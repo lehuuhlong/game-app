@@ -1,48 +1,5 @@
-import { Clues, Puzzle } from './types';
-
-/**
- * Computes consecutive line clues from a 2D binary solution array.
- */
-export function generateClues(solution: number[][]): Clues {
-  const height = solution.length;
-  const width = solution[0]?.length || 0;
-
-  // Row Clues
-  const rowClues: number[][] = [];
-  for (let r = 0; r < height; r++) {
-    const clues: number[] = [];
-    let count = 0;
-    for (let c = 0; c < width; c++) {
-      if (solution[r][c] === 1) {
-        count++;
-      } else if (count > 0) {
-        clues.push(count);
-        count = 0;
-      }
-    }
-    if (count > 0) clues.push(count);
-    rowClues.push(clues.length > 0 ? clues : [0]);
-  }
-
-  // Column Clues
-  const colClues: number[][] = [];
-  for (let c = 0; c < width; c++) {
-    const clues: number[] = [];
-    let count = 0;
-    for (let r = 0; r < height; r++) {
-      if (solution[r][c] === 1) {
-        count++;
-      } else if (count > 0) {
-        clues.push(count);
-        count = 0;
-      }
-    }
-    if (count > 0) clues.push(count);
-    colClues.push(clues.length > 0 ? clues : [0]);
-  }
-
-  return { rowClues, colClues };
-}
+import { Puzzle } from './types';
+export { generateClues, generateRandomPuzzle, isSolvableByLineDeduction } from './generator';
 
 export const PUZZLES: Puzzle[] = [
   // ── 5x5 Easy ──────────────────────────────────────────────────────────────

@@ -36,7 +36,7 @@ export interface GameStats {
   score: number;
   timeTaken: number;
   mistakes: number;
-  hintsUsed: number;
+  hintsUsed?: number;
   stars: number;
   isNewRecord: boolean;
 }
@@ -51,7 +51,7 @@ export interface UseNonogramEngineReturn {
   setGameMode: (mode: GameMode | ((prev: GameMode) => GameMode)) => void;
   status: GameStatus;
   mistakes: number;
-  hintsUsed: number;
+  hintsUsed?: number;
   timer: number;
   score: number;
   stars: number;
@@ -63,7 +63,7 @@ export interface UseNonogramEngineReturn {
   handlePointerDown: (r: number, c: number, isSecondaryClick?: boolean) => void;
   handlePointerEnter: (r: number, c: number) => void;
   handlePointerUp: () => void;
-  useHint: () => void;
+  useHint?: () => void;
   undo: () => void;
   redo: () => void;
   restart: () => void;

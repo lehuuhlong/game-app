@@ -3,15 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   Direction,
+  FloatingScore,
   GameOverReason,
   GameStatus,
+  Particle,
   Point,
   SnakeEngineConfig,
   SnakeGameState,
 } from "./types";
 import { renderSnakeCanvas } from "./renderSnake";
+import {
+  playCrashSound,
+  playEatSound,
+  playStartSound,
+  playTurnSound,
+} from "./sounds";
 
-// ── Grid & Performance Engine Constants ─────────────────────────────────────
+// ── Grid & Game Constants ───────────────────────────────────────────────────
 export const GRID_SIZE = 20;
 export const TILE_SIZE = 20;
 export const CANVAS_SIZE = GRID_SIZE * TILE_SIZE; // 400x400
@@ -20,11 +28,12 @@ export const DEFAULT_CONFIG: SnakeEngineConfig = {
   gridSize: GRID_SIZE,
   tileSize: TILE_SIZE,
   initialTickRate: 120, // 120ms per tick
-  minTickRate: 50,      // Maximum speed cap
-  speedStep: 2,         // Speed increase (-2ms interval) per food
+  minTickRate: 55, // Speed cap
+  speedStep: 2, // Slight acceleration per apple
 };
 
-const STORAGE_KEY = "neon-snake-high-score";
+const STORAGE_KEY = "classic-snake-high-score";
+const MUTE_STORAGE_KEY = "classic-snake-muted";
 
 const DIRECTION_VECTORS: Record<Direction, Point> = {
   UP: { x: 0, y: -1 },
@@ -59,7 +68,19 @@ function saveHighScore(score: number): void {
   }
 }
 
-export function generateRandomFood(snake: Point[], gridSize: number = GRID_SIZE): Point | null {
+function loadMutePreference(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(MUTE_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function generateRandomFood(
+  snake: Point[],
+  gridSize: number = GRID_SIZE
+): Point | null {
   const occupied = new Set(snake.map((segment) => `${segment.x},${segment.y}`));
   const available: Point[] = [];
 
@@ -72,7 +93,7 @@ export function generateRandomFood(snake: Point[], gridSize: number = GRID_SIZE)
   }
 
   if (available.length === 0) {
-    return null; // Victory: grid is completely filled!
+    return null; // Grid is completely filled
   }
 
   const randomIndex = Math.floor(Math.random() * available.length);
@@ -86,14 +107,7 @@ const INITIAL_SNAKE: Point[] = [
 ];
 
 /**
- * useSnakeEngine - High-performance tick-based Snake engine.
- *
- * Implements:
- * 1. Fixed time-step accumulator with delta time.
- * 2. Multi-key input buffer preventing rapid double-turn suicides and 180° turns.
- * 3. Wall, self, and food collision rules with speed scaling.
- * 4. Zero-allocation loop with ref-based physics.
- * 5. High-performance "Fake Glow" canvas rendering strictly redrawn on tick.
+ * useSnakeEngine - Realistic Classic Snake Engine.
  */
 export function useSnakeEngine(
   config: SnakeEngineConfig = DEFAULT_CONFIG,
@@ -101,13 +115,16 @@ export function useSnakeEngine(
 ) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // ── Engine Simulation Refs (Zero-allocation / Outside React Render) ──────
+  // Engine refs
   const snakeRef = useRef<Point[]>([...INITIAL_SNAKE]);
   const foodRef = useRef<Point>({ x: 15, y: 10 });
   const directionRef = useRef<Direction>("RIGHT");
 
-  // Input queue buffer (max length 2) to prevent rapid 180° double-turn self-collisions
+  // Input queue buffer (max length 2)
   const inputQueueRef = useRef<Direction[]>([]);
+
+  // Particle system for juicy apple bite flecks
+  const particlesRef = useRef<Particle[]>([]);
 
   // Tick rate & Delta Time accumulator
   const tickRateRef = useRef<number>(config.initialTickRate);
@@ -116,29 +133,113 @@ export function useSnakeEngine(
   const rafIdRef = useRef<number | null>(null);
   const tickCountRef = useRef<number>(0);
 
-  // Status & Score refs to avoid stale closures in requestAnimationFrame
+  // Status & Score refs
   const statusRef = useRef<GameStatus>("IDLE");
   const scoreRef = useRef<number>(0);
   const highScoreRef = useRef<number>(0);
+  const applesEatenRef = useRef<number>(0);
+  const levelRef = useRef<number>(1);
 
-  // ── React State (Minimal surface: only HUD/UI indicators) ─────────────────
+  // Audio mute state
+  const [isMuted, setIsMuted] = useState<boolean>(false);
+  const isMutedRef = useRef<boolean>(false);
+
+  // Screen shake state on collision
+  const [isShaking, setIsShaking] = useState<boolean>(false);
+  const shakeTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Floating score popups
+  const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
+
+  // React State for HUD
   const [gameState, setGameState] = useState<SnakeGameState>({
     score: 0,
     highScore: 0,
     status: "IDLE",
     speed: config.initialTickRate,
+    length: INITIAL_SNAKE.length,
+    level: 1,
+    foodEaten: 0,
+    combo: 0,
     gameOverReason: null,
   });
 
-  // Sync high score on mount
+  // Sync high score & mute preference on mount
   useEffect(() => {
     const saved = loadHighScore();
     highScoreRef.current = saved;
+
+    const savedMute = loadMutePreference();
+    setIsMuted(savedMute);
+    isMutedRef.current = savedMute;
+
     setGameState((prev) => ({ ...prev, highScore: saved }));
   }, []);
 
-  // ── High-Performance Canvas Redraw Function ───────────────────────────────
-  const draw = useCallback(() => {
+  const toggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      isMutedRef.current = next;
+      try {
+        localStorage.setItem(MUTE_STORAGE_KEY, String(next));
+      } catch {
+        /* noop */
+      }
+      return next;
+    });
+  }, []);
+
+  const triggerScreenShake = useCallback(() => {
+    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    setIsShaking(true);
+    shakeTimerRef.current = setTimeout(() => {
+      setIsShaking(false);
+    }, 350);
+  }, []);
+
+  // Spawn apple bite particles
+  const spawnAppleCrunchEffects = useCallback((fx: number, fy: number) => {
+    const pixelX = fx * config.tileSize + config.tileSize / 2;
+    const pixelY = fy * config.tileSize + config.tileSize / 2;
+
+    // Juicy apple flesh, peel & leaf flecks
+    const colors = ["#ef4444", "#dc2626", "#f87171", "#fee2e2", "#22c55e"];
+    for (let i = 0; i < 14; i++) {
+      const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.5;
+      const speed = 1.2 + Math.random() * 2.8;
+      particlesRef.current.push({
+        x: pixelX,
+        y: pixelY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: 1.2 + Math.random() * 2.0,
+        alpha: 1.0,
+        maxLife: 18 + Math.floor(Math.random() * 10),
+        life: 18 + Math.floor(Math.random() * 10),
+      });
+    }
+
+    // Floating apple score popup (+10)
+    const popupId = `${Date.now()}-${Math.random()}`;
+    setFloatingScores((prev) => [
+      ...prev.slice(-3),
+      {
+        id: popupId,
+        text: "+10 🍎",
+        x: pixelX,
+        y: pixelY,
+        color: "#ef4444",
+      },
+    ]);
+
+    setTimeout(() => {
+      setFloatingScores((prev) => prev.filter((p) => p.id !== popupId));
+    }, 850);
+  }, [config.tileSize]);
+
+  // Canvas Redraw
+  const draw = useCallback((timestamp = performance.now()) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -148,20 +249,21 @@ export function useSnakeEngine(
       snake: snakeRef.current,
       food: foodRef.current,
       config,
+      direction: directionRef.current,
+      particles: particlesRef.current,
+      time: timestamp,
     });
   }, [config]);
 
-  const onRenderRef = useRef<() => void>(draw);
+  const onRenderRef = useRef<((t?: number) => void)>(draw);
   useEffect(() => {
     onRenderRef.current = draw;
   }, [draw]);
 
-  // Initial draw once mounted and canvas ref is available
   useEffect(() => {
     draw();
   }, [draw]);
 
-  // ── Loop Control Lifecycle ────────────────────────────────────────────────
   const stopLoop = useCallback(() => {
     if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current);
@@ -169,11 +271,12 @@ export function useSnakeEngine(
     }
   }, []);
 
-  // ── Game Over Handler ─────────────────────────────────────────────────────
   const handleGameOver = useCallback(
     (reason: GameOverReason) => {
       statusRef.current = "GAME_OVER";
       stopLoop();
+      triggerScreenShake();
+      playCrashSound(isMutedRef.current);
 
       setGameState((prev) => ({
         ...prev,
@@ -185,42 +288,37 @@ export function useSnakeEngine(
         onGameOverCallback(scoreRef.current, reason);
       }
 
-      // Final redraw on game over
       if (onRenderRef.current) {
         onRenderRef.current();
       }
     },
-    [onGameOverCallback, stopLoop]
+    [onGameOverCallback, stopLoop, triggerScreenShake]
   );
 
-  // ── Input Buffering & Direction Control ───────────────────────────────────
   const changeDirection = useCallback((newDir: Direction) => {
     if (statusRef.current !== "PLAYING") {
       return;
     }
 
-    // Reference the latest intended direction
     const lastIntended =
       inputQueueRef.current.length > 0
         ? inputQueueRef.current[inputQueueRef.current.length - 1]
         : directionRef.current;
 
-    // Reject same direction and 180-degree instant reversals
     if (newDir === lastIntended || OPPOSITE_DIRECTIONS[newDir] === lastIntended) {
       return;
     }
 
-    // Buffer up to 2 pending turns
     if (inputQueueRef.current.length < 2) {
       inputQueueRef.current.push(newDir);
+      playTurnSound(isMutedRef.current);
     }
   }, []);
 
-  // ── Tick Step: Movement & Collision Detection ─────────────────────────────
+  // Tick Step: Movement & Collision Detection
   const stepTick = useCallback(() => {
     if (statusRef.current !== "PLAYING") return;
 
-    // 1. Dequeue next buffered input direction if available
     if (inputQueueRef.current.length > 0) {
       directionRef.current = inputQueueRef.current.shift()!;
     }
@@ -235,7 +333,7 @@ export function useSnakeEngine(
       y: head.y + vector.y,
     };
 
-    // 2. Wall Collision Check
+    // 1. Wall Collision
     if (
       newHead.x < 0 ||
       newHead.x >= config.gridSize ||
@@ -246,11 +344,11 @@ export function useSnakeEngine(
       return;
     }
 
-    // 3. Food Collision Check
+    // 2. Apple Collision
     const currentFood = foodRef.current;
     const isEating = newHead.x === currentFood.x && newHead.y === currentFood.y;
 
-    // 4. Self Collision Check
+    // 3. Self Collision
     const checkSegmentsLimit = isEating ? snake.length : snake.length - 1;
     for (let i = 0; i < checkSegmentsLimit; i++) {
       if (snake[i].x === newHead.x && snake[i].y === newHead.y) {
@@ -259,30 +357,36 @@ export function useSnakeEngine(
       }
     }
 
-    // 5. Update Snake Body
     const nextSnake = [newHead, ...snake];
 
     if (isEating) {
-      // Snake grows
+      applesEatenRef.current += 1;
       const newScore = scoreRef.current + 10;
       scoreRef.current = newScore;
 
-      // Speed up slightly
       tickRateRef.current = Math.max(
         config.minTickRate,
         tickRateRef.current - config.speedStep
       );
 
-      // High Score persistence
+      levelRef.current = Math.min(
+        10,
+        Math.floor((config.initialTickRate - tickRateRef.current) / 7) + 1
+      );
+
+      // Play authentic apple crunch sound
+      playEatSound(isMutedRef.current);
+
+      // Spawn apple bite particles
+      spawnAppleCrunchEffects(currentFood.x, currentFood.y);
+
       if (newScore > highScoreRef.current) {
         highScoreRef.current = newScore;
         saveHighScore(newScore);
       }
 
-      // Generate next food position
       const nextFood = generateRandomFood(nextSnake, config.gridSize);
       if (!nextFood) {
-        // Entire grid filled: Victory!
         snakeRef.current = nextSnake;
         handleGameOver("VICTORY");
         return;
@@ -296,39 +400,37 @@ export function useSnakeEngine(
         score: newScore,
         highScore: Math.max(prev.highScore, newScore),
         speed: tickRateRef.current,
+        length: nextSnake.length,
+        level: levelRef.current,
+        foodEaten: applesEatenRef.current,
       }));
     } else {
-      // Normal move: remove tail
       nextSnake.pop();
       snakeRef.current = nextSnake;
     }
   }, [
     config.gridSize,
+    config.initialTickRate,
     config.minTickRate,
     config.speedStep,
     handleGameOver,
+    spawnAppleCrunchEffects,
   ]);
 
-  // ── Delta Time Game Loop ──────────────────────────────────────────────────
+  // 60 FPS RequestAnimationFrame Game Loop
   const runLoop = useCallback(
     (currentTime: number) => {
       if (statusRef.current !== "PLAYING") {
         return;
       }
 
-      // Clamp delta time to 250ms to prevent giant leap after tab switches
       const deltaTime = Math.min(currentTime - lastTimeRef.current, 250);
       lastTimeRef.current = currentTime;
       accumulatedTimeRef.current += deltaTime;
 
-      let ticked = false;
-
-      // Fixed time-step accumulator
       while (accumulatedTimeRef.current >= tickRateRef.current) {
         accumulatedTimeRef.current -= tickRateRef.current;
         tickCountRef.current += 1;
-        ticked = true;
-
         stepTick();
 
         if (statusRef.current !== "PLAYING") {
@@ -336,9 +438,23 @@ export function useSnakeEngine(
         }
       }
 
-      // Extreme Performance: ONLY redraw when a tick actually occurred!
-      if (ticked && onRenderRef.current) {
-        onRenderRef.current();
+      // Update particle physics
+      const particles = particlesRef.current;
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.92;
+        p.vy *= 0.92;
+        p.life -= 1;
+        p.alpha = Math.max(0, p.life / p.maxLife);
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+
+      if (onRenderRef.current) {
+        onRenderRef.current(currentTime);
       }
 
       if (statusRef.current === "PLAYING") {
@@ -355,23 +471,31 @@ export function useSnakeEngine(
     rafIdRef.current = requestAnimationFrame(runLoop);
   }, [runLoop, stopLoop]);
 
-  // ── Public Engine Controls ────────────────────────────────────────────────
+  // Public Controls
   const startGame = useCallback(() => {
     snakeRef.current = INITIAL_SNAKE.map((p) => ({ ...p }));
     directionRef.current = "RIGHT";
     inputQueueRef.current = [];
+    particlesRef.current = [];
     const initialFood = generateRandomFood(snakeRef.current, config.gridSize);
     foodRef.current = initialFood || { x: 15, y: 10 };
     tickRateRef.current = config.initialTickRate;
     scoreRef.current = 0;
+    applesEatenRef.current = 0;
+    levelRef.current = 1;
     tickCountRef.current = 0;
     statusRef.current = "PLAYING";
+
+    playStartSound(isMutedRef.current);
 
     setGameState((prev) => ({
       ...prev,
       score: 0,
       status: "PLAYING",
       speed: config.initialTickRate,
+      length: INITIAL_SNAKE.length,
+      level: 1,
+      foodEaten: 0,
       gameOverReason: null,
     }));
 
@@ -387,6 +511,7 @@ export function useSnakeEngine(
       statusRef.current = "PAUSED";
       stopLoop();
       setGameState((prev) => ({ ...prev, status: "PAUSED" }));
+      if (onRenderRef.current) onRenderRef.current();
     } else if (statusRef.current === "PAUSED") {
       statusRef.current = "PLAYING";
       setGameState((prev) => ({ ...prev, status: "PLAYING" }));
@@ -400,8 +525,11 @@ export function useSnakeEngine(
     snakeRef.current = INITIAL_SNAKE.map((p) => ({ ...p }));
     directionRef.current = "RIGHT";
     inputQueueRef.current = [];
+    particlesRef.current = [];
     foodRef.current = { x: 15, y: 10 };
     scoreRef.current = 0;
+    applesEatenRef.current = 0;
+    levelRef.current = 1;
     tickRateRef.current = config.initialTickRate;
     accumulatedTimeRef.current = 0;
 
@@ -410,6 +538,9 @@ export function useSnakeEngine(
       score: 0,
       status: "IDLE",
       speed: config.initialTickRate,
+      length: INITIAL_SNAKE.length,
+      level: 1,
+      foodEaten: 0,
       gameOverReason: null,
     }));
 
@@ -418,10 +549,9 @@ export function useSnakeEngine(
     }
   }, [config.initialTickRate, stopLoop]);
 
-  // ── Keyboard Controls Listener ────────────────────────────────────────────
+  // Keyboard listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Prevent page scrolling on arrow keys & space
       if (
         ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)
       ) {
@@ -452,7 +582,19 @@ export function useSnakeEngine(
         case " ":
           if (statusRef.current === "IDLE" || statusRef.current === "GAME_OVER") {
             startGame();
+          } else if (statusRef.current === "PLAYING" || statusRef.current === "PAUSED") {
+            pauseGame();
           }
+          break;
+        case "p":
+        case "P":
+          if (statusRef.current === "PLAYING" || statusRef.current === "PAUSED") {
+            pauseGame();
+          }
+          break;
+        case "m":
+        case "M":
+          toggleMute();
           break;
         case "Enter":
           if (statusRef.current === "IDLE" || statusRef.current === "GAME_OVER") {
@@ -466,12 +608,12 @@ export function useSnakeEngine(
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [changeDirection, pauseGame, startGame]);
+  }, [changeDirection, pauseGame, startGame, toggleMute]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       stopLoop();
+      if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
     };
   }, [stopLoop]);
 
@@ -487,6 +629,10 @@ export function useSnakeEngine(
     statusRef,
     scoreRef,
     highScoreRef,
+    isMuted,
+    toggleMute,
+    isShaking,
+    floatingScores,
     setGameState,
     saveHighScore,
     startGame,

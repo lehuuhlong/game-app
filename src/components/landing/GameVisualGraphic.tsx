@@ -1186,89 +1186,81 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
         </div>
       )}
 
-      {/* ── 16. NEON SNAKE ────────────────────────────────────────── */}
+      {/* ── 16. CLASSIC SNAKE ─────────────────────────────────────── */}
       {id === 'neonsnake' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-cyan-100/90 via-sky-50 to-blue-200/80 dark:from-slate-950 dark:via-slate-900 dark:to-cyan-950/50">
+        <div className="relative h-full w-full overflow-hidden bg-surface">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
             preserveAspectRatio="xMidYMid slice"
             role="img"
-            aria-label="Neon Snake"
+            aria-label="Classic Snake"
           >
-            {/* Cyber Grid Pattern */}
-            <defs>
-              <pattern id="ns-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-                <path d="M 16 0 L 0 0 0 16" fill="none" className="stroke-sky-300/60 dark:stroke-slate-800/80" strokeWidth="0.8" />
-              </pattern>
-            </defs>
+            {/* Checkerboard Meadow Board */}
+            <rect x="18" y="10" width="156" height="92" rx="10" fill="#4a7c29" />
+            <g opacity="0.95">
+              <rect x="20" y="12" width="152" height="88" rx="8" fill="#a2d149" />
+              {[...Array(10)].map((_, i) => (
+                <g key={i}>
+                  <rect x={20 + i * 15.2} y="12" width="15.2" height="22" fill={i % 2 === 0 ? '#aad751' : '#a2d149'} />
+                  <rect x={20 + i * 15.2} y="34" width="15.2" height="22" fill={i % 2 === 1 ? '#aad751' : '#a2d149'} />
+                  <rect x={20 + i * 15.2} y="56" width="15.2" height="22" fill={i % 2 === 0 ? '#aad751' : '#a2d149'} />
+                  <rect x={20 + i * 15.2} y="78" width="15.2" height="22" fill={i % 2 === 1 ? '#aad751' : '#a2d149'} />
+                </g>
+              ))}
+            </g>
 
-            {/* Inner Plate Board */}
-            <rect
-              x="20"
-              y="10"
-              width="152"
-              height="92"
-              rx="6"
-              className="fill-white/75 dark:fill-slate-950/60 stroke-cyan-200/60 dark:stroke-cyan-900/40"
-              strokeWidth="1"
+            {/* Solid Red Apple with Stem & Leaf */}
+            <g transform="translate(142, 48)">
+              <ellipse cx="0" cy="9" rx="10" ry="3.5" fill="#000000" opacity="0.18" />
+              <path d="M 0 -4 Q -2 -11 -4 -13" stroke="#78350f" strokeWidth="2" strokeLinecap="round" />
+              <path d="M -1 -8 Q 6 -11 7 -7 Q 3 -5 -1 -8 Z" fill="#22c55e" />
+              <circle cx="0" cy="2" r="10" fill="#ef4444" />
+              <ellipse cx="-3" cy="-1" rx="2" ry="1" fill="#ffffff" />
+            </g>
+
+            {/* Solid Snake Body Path with Outline */}
+            <path
+              d="M 46 74 L 84 74 Q 98 74 98 60 L 98 48 Q 98 34 112 34 L 126 34"
+              fill="none"
+              stroke="#15803d"
+              strokeWidth="15"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-            <rect x="20" y="10" width="152" height="92" rx="6" fill="url(#ns-grid)" />
+            <path
+              d="M 46 74 L 84 74 Q 98 74 98 60 L 98 48 Q 98 34 112 34 L 126 34"
+              fill="none"
+              stroke="#22c55e"
+              strokeWidth="11"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
 
-            {/* Glowing Food (Magenta) */}
-            <g transform="translate(144, 48)">
-              <rect x="-8" y="-8" width="16" height="16" rx="4" className="fill-rose-400/25 dark:fill-pink-500/35">
-                <animate attributeName="opacity" values="0.25;0.5;0.25" dur="1.4s" repeatCount="indefinite" />
-              </rect>
-              <rect x="-5" y="-5" width="10" height="10" rx="2.5" className="fill-rose-600 dark:fill-rose-500" />
-              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#ffffff" />
-            </g>
+            {/* Spine Scale Dots */}
+            <circle cx="52" cy="74" r="1.8" fill="#86efac" />
+            <circle cx="68" cy="74" r="1.8" fill="#86efac" />
+            <circle cx="84" cy="74" r="1.8" fill="#86efac" />
+            <circle cx="98" cy="56" r="1.8" fill="#86efac" />
+            <circle cx="112" cy="34" r="1.8" fill="#86efac" />
 
-            {/* Snake Path with animation */}
-            {/* Tail Segments (Purple / Blue) */}
-            <g transform="translate(48, 72)">
-              <rect x="-7" y="-7" width="14" height="14" rx="3" className="fill-purple-400/25 dark:fill-purple-500/25" />
-              <rect x="-5" y="-5" width="10" height="10" rx="2" className="fill-purple-600 dark:fill-purple-500" />
-              <rect x="-2" y="-2" width="4" height="4" rx="1" className="fill-purple-200 dark:fill-purple-300" />
-            </g>
-
-            <g transform="translate(64, 72)">
-              <rect x="-7" y="-7" width="14" height="14" rx="3" className="fill-indigo-400/25 dark:fill-indigo-500/25" />
-              <rect x="-5" y="-5" width="10" height="10" rx="2" className="fill-indigo-600 dark:fill-indigo-500" />
-              <rect x="-2" y="-2" width="4" height="4" rx="1" className="fill-indigo-200 dark:fill-indigo-300" />
-            </g>
-
-            <g transform="translate(80, 72)">
-              <rect x="-7" y="-7" width="14" height="14" rx="3" className="fill-blue-400/25 dark:fill-blue-500/25" />
-              <rect x="-5" y="-5" width="10" height="10" rx="2" className="fill-blue-600 dark:fill-indigo-500" />
-            </g>
-
-            {/* Corner Turn Up */}
-            <g transform="translate(80, 56)">
-              <rect x="-7" y="-7" width="14" height="14" rx="3" className="fill-sky-400/25 dark:fill-sky-500/25" />
-              <rect x="-5" y="-5" width="10" height="10" rx="2" className="fill-sky-600 dark:fill-cyan-600" />
-            </g>
-
-            {/* Corner Turn Right */}
-            <g transform="translate(96, 56)">
-              <rect x="-7" y="-7" width="14" height="14" rx="3" className="fill-cyan-400/30 dark:fill-cyan-500/30" />
-              <rect x="-5" y="-5" width="10" height="10" rx="2" className="fill-cyan-600 dark:fill-cyan-500" />
-            </g>
-
-            <g transform="translate(112, 56)">
-              <rect x="-7" y="-7" width="14" height="14" rx="3" className="fill-cyan-400/30 dark:fill-cyan-500/30" />
-              <rect x="-5" y="-5" width="10" height="10" rx="2" className="fill-cyan-600 dark:fill-cyan-500" />
-            </g>
-
-            {/* Snake Head (Cyan Glow & Core) */}
-            <g transform="translate(128, 56)">
-              <rect x="-8" y="-8" width="16" height="16" rx="4" className="fill-cyan-400/35 dark:fill-cyan-500/40">
-                <animate attributeName="opacity" values="0.35;0.6;0.35" dur="1s" repeatCount="indefinite" />
-              </rect>
-              <rect x="-5" y="-5" width="10" height="10" rx="2" className="fill-cyan-600 dark:fill-cyan-400" />
-              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#ffffff" />
-              <circle cx="2" cy="-2" r="1" className="fill-cyan-950 dark:fill-cyan-900" />
-              <circle cx="2" cy="2" r="1" className="fill-cyan-950 dark:fill-cyan-900" />
+            {/* Snake Head */}
+            <g transform="translate(126, 34)">
+              <path d="M 7 0 L 16 0 M 16 0 L 20 -3 M 16 0 L 20 3" stroke="#ef4444" strokeWidth="1.6" strokeLinecap="round" />
+              <ellipse cx="2" cy="0" rx="9" ry="8" fill="#15803d" />
+              <ellipse cx="2" cy="0" rx="7.5" ry="6.8" fill="#22c55e" />
+              {/* Cheek Blush */}
+              <circle cx="0" cy="-5" r="1.5" fill="#fca5a5" />
+              <circle cx="0" cy="5" r="1.5" fill="#fca5a5" />
+              {/* Eyes with Double Gleam */}
+              <circle cx="3" cy="-4" r="3.2" fill="#15803d" />
+              <circle cx="3" cy="-4" r="2.6" fill="#ffffff" />
+              <circle cx="4" cy="-4" r="1.4" fill="#0f172a" />
+              <circle cx="4.5" cy="-4.4" r="0.6" fill="#ffffff" />
+              <circle cx="3" cy="4" r="3.2" fill="#15803d" />
+              <circle cx="3" cy="4" r="2.6" fill="#ffffff" />
+              <circle cx="4" cy="4" r="1.4" fill="#0f172a" />
+              <circle cx="4.5" cy="3.6" r="0.6" fill="#ffffff" />
             </g>
           </svg>
         </div>
@@ -1583,6 +1575,221 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
               <path d="M122 28l6 6M128 28l-6 6" />
               <path d="M54 76l6 6M60 76l-6 6" />
               <path d="M122 76l6 6M128 76l-6 6" />
+            </g>
+          </svg>
+        </div>
+      )}
+      {/* ── 20. NEON BRICK BREAKER ────────────────────────────── */}
+      {id === 'brickbreaker' && (
+        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-[#060b18] via-[#091226] to-[#070d1e]">
+          <svg
+            viewBox="0 0 192 112"
+            className="absolute inset-0 h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Neon Brick Breaker"
+          >
+            <defs>
+              <linearGradient id="bb-paddle-grad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
+                <stop offset="50%" stopColor="#ffffff" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.85" />
+              </linearGradient>
+              <filter id="bb-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            {/* Ambient stardust */}
+            <g fill="#e0f2fe" opacity="0.35">
+              <circle cx="18" cy="22" r="0.8" />
+              <circle cx="55" cy="85" r="1.0" />
+              <circle cx="110" cy="18" r="0.7" />
+              <circle cx="170" cy="65" r="0.9" />
+              <circle cx="145" cy="98" r="0.8" />
+            </g>
+
+            {/* Subtle faint grid lines */}
+            <g stroke="#94a3b8" strokeWidth="0.5" opacity="0.08">
+              <line x1="24" y1="0" x2="24" y2="112" />
+              <line x1="64" y1="0" x2="64" y2="112" />
+              <line x1="104" y1="0" x2="104" y2="112" />
+              <line x1="144" y1="0" x2="144" y2="112" />
+              <line x1="0" y1="28" x2="192" y2="28" />
+              <line x1="0" y1="56" x2="192" y2="56" />
+              <line x1="0" y1="84" x2="192" y2="84" />
+            </g>
+
+            {/* Row 1: Soft Blush & Lavender Glass Bricks */}
+            <g filter="url(#bb-glow)">
+              <rect x="26" y="14" width="20" height="8" rx="2" fill="rgba(244,114,182,0.3)" stroke="rgba(249,168,212,0.85)" strokeWidth="0.8" />
+              <rect x="50" y="14" width="20" height="8" rx="2" fill="rgba(56,189,248,0.3)" stroke="rgba(125,211,252,0.85)" strokeWidth="0.8" />
+              <rect x="74" y="14" width="20" height="8" rx="2" fill="rgba(167,139,250,0.3)" stroke="rgba(196,181,253,0.85)" strokeWidth="0.8" />
+              <rect x="98" y="14" width="20" height="8" rx="2" fill="rgba(244,114,182,0.3)" stroke="rgba(249,168,212,0.85)" strokeWidth="0.8" />
+              <rect x="122" y="14" width="20" height="8" rx="2" fill="rgba(56,189,248,0.3)" stroke="rgba(125,211,252,0.85)" strokeWidth="0.8" />
+              <rect x="146" y="14" width="20" height="8" rx="2" fill="rgba(167,139,250,0.3)" stroke="rgba(196,181,253,0.85)" strokeWidth="0.8" />
+            </g>
+
+            {/* Row 2: Soft Mint & Sky Glass Bricks */}
+            <g filter="url(#bb-glow)">
+              <rect x="26" y="26" width="20" height="8" rx="2" fill="rgba(52,211,153,0.3)" stroke="rgba(110,231,183,0.85)" strokeWidth="0.8" />
+              <rect x="50" y="26" width="20" height="8" rx="2" fill="rgba(56,189,248,0.3)" stroke="rgba(125,211,252,0.85)" strokeWidth="0.8" />
+              {/* Broken brick replaced with soft particles */}
+              <circle cx="84" cy="30" r="1.2" fill="#bae6fd" />
+              <circle cx="81" cy="27" r="1.0" fill="#fbcfe8" />
+              <circle cx="87" cy="33" r="1.2" fill="#ddd6fe" />
+              <rect x="98" y="26" width="20" height="8" rx="2" fill="rgba(56,189,248,0.3)" stroke="rgba(125,211,252,0.85)" strokeWidth="0.8" />
+              <rect x="122" y="26" width="20" height="8" rx="2" fill="rgba(52,211,153,0.3)" stroke="rgba(110,231,183,0.85)" strokeWidth="0.8" />
+              <rect x="146" y="26" width="20" height="8" rx="2" fill="rgba(251,146,60,0.3)" stroke="rgba(253,186,116,0.85)" strokeWidth="0.8" />
+            </g>
+
+            {/* Row 3: Soft Peach & Lavender */}
+            <g filter="url(#bb-glow)">
+              <rect x="38" y="38" width="20" height="8" rx="2" fill="rgba(251,146,60,0.3)" stroke="rgba(253,186,116,0.85)" strokeWidth="0.8" />
+              <rect x="62" y="38" width="20" height="8" rx="2" fill="rgba(167,139,250,0.3)" stroke="rgba(196,181,253,0.85)" strokeWidth="0.8" />
+              <rect x="110" y="38" width="20" height="8" rx="2" fill="rgba(167,139,250,0.3)" stroke="rgba(196,181,253,0.85)" strokeWidth="0.8" />
+              <rect x="134" y="38" width="20" height="8" rx="2" fill="rgba(251,146,60,0.3)" stroke="rgba(253,186,116,0.85)" strokeWidth="0.8" />
+            </g>
+
+            {/* Falling Soft Capsule */}
+            <g filter="url(#bb-glow)">
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="0 0; 0 35; 0 70"
+                dur="3s"
+                repeatCount="indefinite"
+              />
+              <rect x="76" y="44" width="16" height="8" rx="4" fill="rgba(15,23,42,0.85)" stroke="#f472b6" strokeWidth="0.8" />
+              <text x="84" y="50" fill="#fbcfe8" fontSize="5.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle">✦</text>
+            </g>
+
+            {/* Animated Frosted Glass Paddle */}
+            <g filter="url(#bb-glow)">
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="0 0; 12 0; -12 0; 0 0"
+                dur="4s"
+                repeatCount="indefinite"
+              />
+              <rect x="66" y="92" width="60" height="7" rx="3.5" fill="url(#bb-paddle-grad)" stroke="rgba(186,230,253,0.9)" strokeWidth="0.7" />
+              <rect x="94" y="93.5" width="4" height="4" rx="1" fill="rgba(15,23,42,0.3)" />
+            </g>
+
+            {/* Animated Luminous Pearl Ball */}
+            <g filter="url(#bb-glow)">
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="0 0; 10 30; 25 58; 15 28; -5 0; 0 0"
+                dur="2.5s"
+                repeatCount="indefinite"
+              />
+              <circle cx="82" cy="34" r="3.5" fill="#ffffff" stroke="#38bdf8" strokeWidth="1.2" />
+            </g>
+          </svg>
+        </div>
+      )}
+      {/* ── 21. CYBER SPACE INVADERS ──────────────────────────── */}
+      {id === 'spaceinvaders' && (
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
+          <svg
+            viewBox="0 0 192 112"
+            className="absolute inset-0 h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Cyber Space Invaders"
+          >
+            <defs>
+              <filter id="si-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            {/* Stars */}
+            <g fill="#ffffff" opacity="0.6">
+              <circle cx="16" cy="18" r="0.8" />
+              <circle cx="48" cy="42" r="1.2" />
+              <circle cx="85" cy="14" r="0.8" />
+              <circle cx="130" cy="30" r="1" />
+              <circle cx="170" cy="20" r="0.8" />
+              <circle cx="28" cy="80" r="1" />
+              <circle cx="160" cy="88" r="1.2" />
+            </g>
+
+            {/* Fleet Oscillation */}
+            <g filter="url(#si-glow)">
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="-8 0; 8 0; -8 0"
+                dur="3s"
+                repeatCount="indefinite"
+              />
+
+              {/* Row 1: Scouts (Cyan) */}
+              <g stroke="#38bdf8" strokeWidth="1.2" fill="#0284c7" fillOpacity="0.3">
+                <path d="M50 20 L44 12 L47 13 L50 9 L53 13 L56 12 Z" />
+                <path d="M74 20 L68 12 L71 13 L74 9 L77 13 L80 12 Z" />
+                <path d="M98 20 L92 12 L95 13 L98 9 L101 13 L104 12 Z" />
+                <path d="M122 20 L116 12 L119 13 L122 9 L125 13 L128 12 Z" />
+                <path d="M146 20 L140 12 L143 13 L146 9 L149 13 L152 12 Z" />
+              </g>
+
+              {/* Row 2: Cruisers (Amber) */}
+              <g stroke="#fbbf24" strokeWidth="1.2" fill="#b45309" fillOpacity="0.3">
+                <polygon points="45,34 48,28 56,28 59,34 55,40 49,40" />
+                <polygon points="69,34 72,28 80,28 83,34 79,40 73,40" />
+                <polygon points="93,34 96,28 104,28 107,34 103,40 97,40" />
+                <polygon points="117,34 120,28 128,28 131,34 127,40 121,40" />
+                <polygon points="141,34 144,28 152,28 155,34 151,40 145,40" />
+              </g>
+
+              {/* Row 3: Dreadnoughts (Rose) */}
+              <g stroke="#f43f5e" strokeWidth="1.2" fill="#9f1239" fillOpacity="0.3">
+                <path d="M44 48 L60 48 L58 58 L52 56 L46 58 Z" />
+                <path d="M68 48 L84 48 L82 58 L76 56 L70 58 Z" />
+                <path d="M92 48 L108 48 L106 58 L100 56 L94 58 Z" />
+                <path d="M116 48 L132 48 L130 58 L124 56 L118 58 Z" />
+                <path d="M140 48 L156 48 L154 58 L148 56 L142 58 Z" />
+              </g>
+            </g>
+
+            {/* Swooping Galaga Invader */}
+            <g filter="url(#si-glow)">
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="135 48; 110 70; 80 85; 135 48"
+                dur="4s"
+                repeatCount="indefinite"
+              />
+              <path d="M0 10 L-8 -6 L-3 -4 L0 -9 L3 -4 L8 -6 Z" stroke="#38bdf8" strokeWidth="1.2" fill="#0284c7" fillOpacity="0.4" />
+            </g>
+
+            {/* Animated Laser Beams */}
+            <g filter="url(#si-glow)">
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="0 0; 0 -45; 0 -90"
+                dur="0.8s"
+                repeatCount="indefinite"
+              />
+              <line x1="93" y1="92" x2="93" y2="76" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" />
+              <line x1="99" y1="92" x2="99" y2="76" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" />
+            </g>
+
+            {/* Player Starfighter */}
+            <g transform="translate(96, 96)" filter="url(#si-glow)">
+              {/* Thruster Plume */}
+              <polygon points="-3,8 3,8 0,14" fill="#38bdf8" />
+              {/* Main Ship */}
+              <polygon points="0,-12 12,8 6,5 0,7 -6,5 -12,8" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
+              <circle cx="0" cy="-2" r="2.5" fill="#38bdf8" />
             </g>
           </svg>
         </div>

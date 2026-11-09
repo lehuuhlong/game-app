@@ -26,7 +26,10 @@ export type AllGameType =
   | "line98"
   | "neonsnake"
   | "blockdrop"
-  | "eggpop";
+  | "eggpop"
+  | "nonogram"
+  | "brickbreaker"
+  | "spaceinvaders";
 
 export interface IMatchPlayer {
   userId?: mongoose.Types.ObjectId | null;
@@ -68,6 +71,9 @@ const MatchSchema = new Schema<IMatch>(
         "neonsnake",
         "blockdrop",
         "eggpop",
+        "nonogram",
+        "brickbreaker",
+        "spaceinvaders",
       ],
     },
     players: [

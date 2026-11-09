@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { type GameInfo } from '@/config/games';
 import { getGameSvgIcon } from './GameIcons';
 import { GameVisualGraphic } from './GameVisualGraphic';
-import { usePerformance } from '@/components/shared';
 
 interface GameCard3DProps {
   game: GameInfo;
@@ -33,6 +32,10 @@ const GAME_DURATIONS: Record<string, string> = {
   'line98': '5–20m',
   'neonsnake': '1–5m',
   'blockdrop': '2–10m',
+  'eggpop': '3–10m',
+  'nonogram': '3–15m',
+  'brickbreaker': '3–10m',
+  'spaceinvaders': '3–8m',
 };
 
 /**
@@ -48,10 +51,7 @@ export function GameCard3D({
 }: GameCard3DProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [isHovered, setIsHovered] = useState(false);
-  const { graphicsMode, isLowPowerDevice } = usePerformance();
-
-  // Enable 3D tilt tracking only on high-power desktop devices
-  const enable3DTilt = graphicsMode === 'high' && !isLowPowerDevice;
+  const enable3DTilt = true;
 
   // Raw mouse coordinates normalized [0, 1]
   const mouseX = useMotionValue(0.5);

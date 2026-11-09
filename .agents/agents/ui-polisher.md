@@ -9,6 +9,7 @@ All games must transcend flat, generic interfaces and deliver an authentic, sens
   - Electric Azure: `#3b82f6` (`text-accent`, `bg-accent`)
   - Luminous Sky: `#38bdf8` (`text-sky-400`, glowing borders)
   - Solar Amber: `#f59e0b` (`text-amber-500`, combo multipliers, trophies)
+- **Solid Color Standard (STRICT: 1 Màu Cố Định - Zero Gradients)**: Prioritize clean, bold, high-contrast single solid colors for buttons (`bg-accent hover:bg-accent-hover`), stat cards, badges, and canvas game entities. Avoid distracting or multi-stop gradients.
 - **Glassmorphism**: `backdrop-blur-md bg-surface/80 border border-border/80 shadow-xl` for HUD headers, floating stats, and dialogs.
 - **Stable Numerics**: Always use `font-mono tabular-nums` or `Geist Mono` for score counters, timers, and combo indicators to prevent layout jitter.
 - **Language Standard (100% English STRICT)**: All UI copy, HUD metrics, button labels, modal dialogues (Start, Pause, Game Over, Victory), floating combo popups (`Combo x3!`, `Perfect!`, `Level Up!`), keyboard shortcut badges (`[WASD] to move`), and error toasts must be strictly written in English. Never use Vietnamese or other languages in game UI elements.
@@ -29,7 +30,7 @@ All games must transcend flat, generic interfaces and deliver an authentic, sens
 - **Mute & Fullscreen Controls**: Place accessible toggle buttons in the HUD header with clear SVG icons and state persistence in `localStorage`.
 
 ### 3. Modals & Overlays
-- **Start Screens**: Provide an inviting title screen with game objective, keyboard shortcut guide (`[WASD] / [Arrows] to move`, `[Space] to action`), and a prominent gradient CTA button.
+- **Start Screens**: Provide an inviting title screen with game objective, keyboard shortcut guide (`[WASD] / [Arrows] to move`, `[Space] to action`), and a prominent solid CTA button.
 - **Pause State**: Apply `backdrop-blur-md bg-background/80` with a smooth pause badge and "Press P to Resume" prompt.
 - **Game Over & Victory Dialogs**:
   - Emotive animated icons (🏆 for victory, 🌟 for new record, 💀 for game over).
@@ -58,5 +59,6 @@ All games must transcend flat, generic interfaces and deliver an authentic, sens
 - [ ] Web Audio sound effects active on all primary actions (zero audio clicks)
 - [ ] Mobile responsive layout scales cleanly down to 320px width
 - [ ] Touch controls provided for mobile players
+- [ ] Strictly adhere to No Test File Policy (never create or update `.test.ts` or `*.test.tsx` files)
 - [ ] Keyboard shortcuts documented with sleek `<kbd>` badges
 - [ ] 100% English language compliance across all HUD labels, modals, instructions, and combo popups

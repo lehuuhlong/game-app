@@ -5,6 +5,15 @@
 
 import mongoose, { Schema, type Document, type Model } from 'mongoose';
 
+export interface IPikachuSavedGame {
+  nextLevelIdx: number;
+  currentLevel: number;
+  score: number;
+  hintsLeft: number;
+  accumulatedDuration: number;
+  savedAt: number;
+}
+
 export interface IUser extends Document {
   username: string;
   avatarUrl?: string | null;
@@ -40,6 +49,7 @@ export interface IUser extends Document {
   monopolyTotal: number; // Monopoly: total games played
   pikachuBestScore: number; // Pikachu: best score
   pikachuHighestLevel: number; // Pikachu: highest level reached
+  pikachuSavedGame?: IPikachuSavedGame | null; // Pikachu: saved checkpoint across devices
   billiardsWins: number; // Billiards: total wins
   billiardsTotal: number; // Billiards: total games played
   bestScoreLine98: number; // Line 98: best score
@@ -47,6 +57,11 @@ export interface IUser extends Document {
   bestScoreBlockDrop: number; // Retro Block Drop: best score
   bestScoreEggPop: number; // Dino Egg Pop: best score
   bestScoreNonogram: number; // Neon Nonogram: best score
+  bestScoreBrickBreaker: number; // Neon Brick Breaker: best score
+  bestScoreSpaceInvaders: number; // Cyber Space Invaders: best score
+  nonogramBestEasy: number; // Neon Nonogram Easy: best time in seconds (0 = never won)
+  nonogramBestMedium: number; // Neon Nonogram Medium: best time in seconds
+  nonogramBestHard: number; // Neon Nonogram Hard: best time in seconds
   createdAt: Date;
   updatedAt: Date;
 }
@@ -95,6 +110,18 @@ const UserSchema = new Schema<IUser>(
     monopolyTotal: { type: Number, default: 0 },
     pikachuBestScore: { type: Number, default: 0 },
     pikachuHighestLevel: { type: Number, default: 0 },
+    pikachuSavedGame: {
+      type: {
+        nextLevelIdx: { type: Number, required: true },
+        currentLevel: { type: Number, required: true },
+        score: { type: Number, required: true },
+        hintsLeft: { type: Number, required: true },
+        accumulatedDuration: { type: Number, required: true },
+        savedAt: { type: Number, required: true },
+      },
+      default: null,
+      _id: false,
+    },
     billiardsWins: { type: Number, default: 0 },
     billiardsTotal: { type: Number, default: 0 },
     bestScoreLine98: { type: Number, default: 0 },
@@ -102,6 +129,11 @@ const UserSchema = new Schema<IUser>(
     bestScoreBlockDrop: { type: Number, default: 0 },
     bestScoreEggPop: { type: Number, default: 0 },
     bestScoreNonogram: { type: Number, default: 0 },
+    bestScoreBrickBreaker: { type: Number, default: 0 },
+    bestScoreSpaceInvaders: { type: Number, default: 0 },
+    nonogramBestEasy: { type: Number, default: 0 },
+    nonogramBestMedium: { type: Number, default: 0 },
+    nonogramBestHard: { type: Number, default: 0 },
   },
   { timestamps: true },
 );
@@ -113,6 +145,8 @@ UserSchema.index({ bestScoreNeonSnake: -1 });
 UserSchema.index({ bestScoreBlockDrop: -1 });
 UserSchema.index({ bestScoreEggPop: -1 });
 UserSchema.index({ bestScoreNonogram: -1 });
+UserSchema.index({ bestScoreBrickBreaker: -1 });
+UserSchema.index({ bestScoreSpaceInvaders: -1 });
 UserSchema.index({ pikachuBestScore: -1 });
 UserSchema.index({ caroWins: -1, caroTotal: -1 });
 UserSchema.index({ chessWins: -1, chessTotal: -1 });
@@ -129,6 +163,9 @@ UserSchema.index({ msBestExpert: 1 });
 UserSchema.index({ sudokuBestEasy: 1 });
 UserSchema.index({ sudokuBestMedium: 1 });
 UserSchema.index({ sudokuBestHard: 1 });
+UserSchema.index({ nonogramBestEasy: 1 });
+UserSchema.index({ nonogramBestMedium: 1 });
+UserSchema.index({ nonogramBestHard: 1 });
 UserSchema.index({ wordleWins: -1, wordleTotal: -1 });
 
 // Always rebuild during dev to pick up schema changes

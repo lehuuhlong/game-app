@@ -45,10 +45,24 @@ export interface AuthUser {
   monopolyTotal?: number;
   pikachuBestScore?: number;
   pikachuHighestLevel?: number;
+  pikachuSavedGame?: {
+    nextLevelIdx: number;
+    currentLevel: number;
+    score: number;
+    hintsLeft: number;
+    accumulatedDuration: number;
+    savedAt: number;
+  } | null;
   bestScoreLine98?: number;
   bestScoreNeonSnake?: number;
   bestScoreBlockDrop?: number;
   bestScoreEggPop?: number;
+  bestScoreNonogram?: number;
+  bestScoreBrickBreaker?: number;
+  bestScoreSpaceInvaders?: number;
+  nonogramBestEasy?: number;
+  nonogramBestMedium?: number;
+  nonogramBestHard?: number;
 }
 
 interface AuthContextValue {

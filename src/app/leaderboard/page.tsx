@@ -30,13 +30,23 @@ type GameTab =
   | "line98"
   | "neonsnake"
   | "blockdrop"
-  | "eggpop";
+  | "eggpop"
+  | "nonogram"
+  | "brickbreaker"
+  | "spaceinvaders";
 
 interface EntryLine98 {
   rank: number;
   username: string;
   avatarUrl: string | null;
   score: number;
+}
+
+interface EntryNonogram {
+  rank: number;
+  username: string;
+  avatarUrl: string | null;
+  time: number;
 }
 
 interface EntryPikachu {
@@ -49,6 +59,7 @@ interface EntryPikachu {
 
 type MsLevel = "beginner" | "intermediate" | "expert";
 type SudokuLevel = "easy" | "medium" | "hard";
+type NonogramLevel = "easy" | "medium" | "hard";
 
 interface Entry2048 {
   rank: number;
@@ -147,6 +158,9 @@ const ALL_GAMES: GameDefinition[] = [
   { id: "neonsnake", label: "Neon Snake", category: "singleplayer" },
   { id: "blockdrop", label: "Block Drop", category: "singleplayer" },
   { id: "eggpop", label: "Dino Egg Pop", category: "singleplayer" },
+  { id: "nonogram", label: "Nonogram", category: "singleplayer" },
+  { id: "brickbreaker", label: "Brick Breaker", category: "singleplayer" },
+  { id: "spaceinvaders", label: "Space Invaders", category: "singleplayer" },
 ];
 
 const GAME_ICONS: Record<GameTab, React.ReactNode> = {
@@ -284,6 +298,33 @@ const GAME_ICONS: Record<GameTab, React.ReactNode> = {
       <circle cx="17" cy="15" r="0.8" fill="currentColor" />
     </svg>
   ),
+  nonogram: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <rect x="7" y="7" width="4" height="4" fill="currentColor" />
+      <rect x="13" y="13" width="4" height="4" fill="currentColor" />
+      <line x1="7" y1="13" x2="11" y2="17" />
+      <line x1="11" y1="13" x2="7" y2="17" />
+    </svg>
+  ),
+  brickbreaker: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="5" height="3" rx="0.5" />
+      <rect x="9.5" y="3" width="5" height="3" rx="0.5" />
+      <rect x="16" y="3" width="5" height="3" rx="0.5" />
+      <circle cx="12" cy="13" r="1.5" fill="currentColor" />
+      <rect x="6" y="18" width="12" height="2" rx="1" fill="currentColor" />
+    </svg>
+  ),
+  spaceinvaders: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 3l2 3M17 3l-2 3" />
+      <rect x="5" y="6" width="14" height="10" rx="2" />
+      <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+      <circle cx="15" cy="10" r="1.5" fill="currentColor" />
+      <path d="M7 16v3M10 16v2M14 16v2M17 16v3" />
+    </svg>
+  ),
 };
 
 const TAB_INDEX: Record<string, number> = {
@@ -305,10 +346,14 @@ const TAB_INDEX: Record<string, number> = {
   neonsnake: 15,
   blockdrop: 16,
   eggpop: 17,
+  nonogram: 18,
+  brickbreaker: 19,
+  spaceinvaders: 20,
 };
 
 const MS_INDEX: Record<string, number> = { beginner: 0, intermediate: 1, expert: 2 };
 const SUDOKU_INDEX: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
+const NONOGRAM_INDEX: Record<string, number> = { easy: 0, medium: 1, hard: 2 };
 const WORDLE_INDEX: Record<WordleLevel, number> = {
   overall: 0,
   "1": 1,
@@ -329,6 +374,12 @@ const SUDOKU_LEVELS: { id: SudokuLevel; label: string }[] = [
   { id: "easy", label: "Easy" },
   { id: "medium", label: "Medium" },
   { id: "hard", label: "Hard" },
+];
+
+const NONOGRAM_LEVELS: { id: NonogramLevel; label: string }[] = [
+  { id: "easy", label: "5×5 Easy" },
+  { id: "medium", label: "10×10 Medium" },
+  { id: "hard", label: "15×15 Hard" },
 ];
 
 const WORDLE_LEVELS: { id: WordleLevel; label: string }[] = [
@@ -377,6 +428,7 @@ export default function LeaderboardPage() {
   const [activeGame, setActiveGame] = useState<GameTab>("caro");
   const [msLevel, setMsLevel] = useState<MsLevel>("beginner");
   const [sudokuLevel, setSudokuLevel] = useState<SudokuLevel>("easy");
+  const [nonogramLevel, setNonogramLevel] = useState<NonogramLevel>("easy");
   const [wordleLevel, setWordleLevel] = useState<WordleLevel>("overall");
 
   // Username search filter on the table
@@ -417,6 +469,9 @@ export default function LeaderboardPage() {
   const [dataNeonSnake, setDataNeonSnake] = useState<EntryLine98[]>([]);
   const [dataBlockDrop, setDataBlockDrop] = useState<EntryLine98[]>([]);
   const [dataEggPop, setDataEggPop] = useState<EntryLine98[]>([]);
+  const [dataNonogram, setDataNonogram] = useState<EntryNonogram[]>([]);
+  const [dataBrickBreaker, setDataBrickBreaker] = useState<EntryLine98[]>([]);
+  const [dataSpaceInvaders, setDataSpaceInvaders] = useState<EntryLine98[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Selected player profile modal
@@ -457,6 +512,12 @@ export default function LeaderboardPage() {
     setSudokuLevel(lv);
   };
 
+  const handleNonogramLevelChange = (lv: NonogramLevel) => {
+    if (lv === nonogramLevel) return;
+    slideDirRef.current = NONOGRAM_INDEX[lv] > NONOGRAM_INDEX[nonogramLevel] ? 1 : -1;
+    setNonogramLevel(lv);
+  };
+
   const handleWordleLevelChange = (lv: WordleLevel) => {
     if (lv === wordleLevel) return;
     slideDirRef.current = WORDLE_INDEX[lv] > WORDLE_INDEX[wordleLevel] ? 1 : -1;
@@ -491,6 +552,8 @@ export default function LeaderboardPage() {
           url += `&level=${msLevel}`;
         } else if (activeGame === "sudoku") {
           url += `&level=${sudokuLevel}`;
+        } else if (activeGame === "nonogram") {
+          url += `&level=${nonogramLevel}`;
         } else if (activeGame === "wordle") {
           url += `&level=${wordleLevel}`;
         }
@@ -512,11 +575,14 @@ export default function LeaderboardPage() {
           else if (activeGame === "trex") setDataTrex(json.leaderboard || []);
           else if (activeGame === "flappybird") setDataFlappy(json.leaderboard || []);
           else if (activeGame === "sudoku") setDataSudoku(json.leaderboard || []);
+          else if (activeGame === "nonogram") setDataNonogram(json.leaderboard || []);
           else if (activeGame === "pikachu") setDataPikachu(json.leaderboard || []);
           else if (activeGame === "line98") setDataLine98(json.leaderboard || []);
           else if (activeGame === "neonsnake") setDataNeonSnake(json.leaderboard || []);
           else if (activeGame === "blockdrop") setDataBlockDrop(json.leaderboard || []);
           else if (activeGame === "eggpop") setDataEggPop(json.leaderboard || []);
+          else if (activeGame === "brickbreaker") setDataBrickBreaker(json.leaderboard || []);
+          else if (activeGame === "spaceinvaders") setDataSpaceInvaders(json.leaderboard || []);
         }
       } catch (error) {
         console.error("Error fetching leaderboard:", error);
@@ -529,7 +595,7 @@ export default function LeaderboardPage() {
     return () => {
       active = false;
     };
-  }, [mode, activeGame, msLevel, sudokuLevel, wordleLevel]);
+  }, [mode, activeGame, msLevel, sudokuLevel, nonogramLevel, wordleLevel]);
 
   const handleInspectH2H = (p1: string, p2: string) => {
     setH2HP1(p1);
@@ -709,8 +775,35 @@ export default function LeaderboardPage() {
         metricLabel: "Score",
       };
     }
+    if (activeGame === "nonogram") {
+      if (dataNonogram.length === 0) return null;
+      return {
+        first: dataNonogram[0] ? { rank: 1 as const, username: dataNonogram[0].username, avatarUrl: dataNonogram[0].avatarUrl, primaryStat: formatTime(dataNonogram[0].time), secondaryStat: "Clear Time" } : null,
+        second: dataNonogram[1] ? { rank: 2 as const, username: dataNonogram[1].username, avatarUrl: dataNonogram[1].avatarUrl, primaryStat: formatTime(dataNonogram[1].time), secondaryStat: "Clear Time" } : null,
+        third: dataNonogram[2] ? { rank: 3 as const, username: dataNonogram[2].username, avatarUrl: dataNonogram[2].avatarUrl, primaryStat: formatTime(dataNonogram[2].time), secondaryStat: "Clear Time" } : null,
+        metricLabel: "Time",
+      };
+    }
+    if (activeGame === "brickbreaker") {
+      if (dataBrickBreaker.length === 0) return null;
+      return {
+        first: dataBrickBreaker[0] ? { rank: 1 as const, username: dataBrickBreaker[0].username, avatarUrl: dataBrickBreaker[0].avatarUrl, primaryStat: `${dataBrickBreaker[0].score.toLocaleString()} pts`, secondaryStat: "Brick Breaker Champion" } : null,
+        second: dataBrickBreaker[1] ? { rank: 2 as const, username: dataBrickBreaker[1].username, avatarUrl: dataBrickBreaker[1].avatarUrl, primaryStat: `${dataBrickBreaker[1].score.toLocaleString()} pts`, secondaryStat: "Brick Breaker Master" } : null,
+        third: dataBrickBreaker[2] ? { rank: 3 as const, username: dataBrickBreaker[2].username, avatarUrl: dataBrickBreaker[2].avatarUrl, primaryStat: `${dataBrickBreaker[2].score.toLocaleString()} pts`, secondaryStat: "Brick Breaker Expert" } : null,
+        metricLabel: "Score",
+      };
+    }
+    if (activeGame === "spaceinvaders") {
+      if (dataSpaceInvaders.length === 0) return null;
+      return {
+        first: dataSpaceInvaders[0] ? { rank: 1 as const, username: dataSpaceInvaders[0].username, avatarUrl: dataSpaceInvaders[0].avatarUrl, primaryStat: `${dataSpaceInvaders[0].score.toLocaleString()} pts`, secondaryStat: "Space Ace Champion" } : null,
+        second: dataSpaceInvaders[1] ? { rank: 2 as const, username: dataSpaceInvaders[1].username, avatarUrl: dataSpaceInvaders[1].avatarUrl, primaryStat: `${dataSpaceInvaders[1].score.toLocaleString()} pts`, secondaryStat: "Fleet Commander" } : null,
+        third: dataSpaceInvaders[2] ? { rank: 3 as const, username: dataSpaceInvaders[2].username, avatarUrl: dataSpaceInvaders[2].avatarUrl, primaryStat: `${dataSpaceInvaders[2].score.toLocaleString()} pts`, secondaryStat: "Starfighter Veteran" } : null,
+        metricLabel: "Score",
+      };
+    }
     return null;
-  }, [activeGame, data2048, dataCaro, dataChess, dataBattleship, dataBilliards, dataWordChain, dataMonopoly, dataAimTrainer, dataMs, dataSudoku, dataTrex, dataFlappy, dataWordle, dataPikachu, dataLine98, dataNeonSnake, dataBlockDrop, dataEggPop]);
+  }, [activeGame, data2048, dataCaro, dataChess, dataBattleship, dataBilliards, dataWordChain, dataMonopoly, dataAimTrainer, dataMs, dataSudoku, dataNonogram, dataBrickBreaker, dataSpaceInvaders, dataTrex, dataFlappy, dataWordle, dataPikachu, dataLine98, dataNeonSnake, dataBlockDrop, dataEggPop]);
 
   const currentGameDef = ALL_GAMES.find((g) => g.id === activeGame) || ALL_GAMES[0];
   const gameRoute = `/games/${activeGame}`;
@@ -723,11 +816,14 @@ export default function LeaderboardPage() {
     if (activeGame === "sudoku") {
       return ` (${SUDOKU_LEVELS.find((l) => l.id === sudokuLevel)?.label || "Easy"})`;
     }
+    if (activeGame === "nonogram") {
+      return ` (${NONOGRAM_LEVELS.find((l) => l.id === nonogramLevel)?.label || "5×5 Easy"})`;
+    }
     if (activeGame === "wordle") {
       return ` (${WORDLE_LEVELS.find((l) => l.id === wordleLevel)?.label || "Overall"})`;
     }
     return "";
-  }, [activeGame, msLevel, sudokuLevel, wordleLevel]);
+  }, [activeGame, msLevel, sudokuLevel, nonogramLevel, wordleLevel]);
 
   const matchesSearch = (username: string) => {
     if (!playerSearchQuery.trim()) return true;
@@ -739,6 +835,8 @@ export default function LeaderboardPage() {
       ? `ms-${msLevel}`
       : activeGame === "sudoku"
       ? `sudoku-${sudokuLevel}`
+      : activeGame === "nonogram"
+      ? `nonogram-${nonogramLevel}`
       : activeGame === "wordle"
       ? `wordle-${wordleLevel}`
       : activeGame;
@@ -973,6 +1071,39 @@ export default function LeaderboardPage() {
                         {isLvActive && (
                           <motion.div
                             layoutId="sudoku-level-pill"
+                            className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
+                            transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                          />
+                        )}
+                        <span className="relative z-10">{lv.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeGame === "nonogram" && (
+              <div className="flex items-center gap-2 pt-2 border-t border-border/60">
+                <span className="text-xs font-bold text-foreground-muted uppercase tracking-wider mr-1">
+                  Grid Size:
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {NONOGRAM_LEVELS.map((lv) => {
+                    const isLvActive = nonogramLevel === lv.id;
+                    return (
+                      <button
+                        key={lv.id}
+                        onClick={() => handleNonogramLevelChange(lv.id)}
+                        className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                          isLvActive
+                            ? "text-accent dark:text-white font-bold"
+                            : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
+                        }`}
+                      >
+                        {isLvActive && (
+                          <motion.div
+                            layoutId="nonogram-level-pill"
                             className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
@@ -1455,6 +1586,39 @@ export default function LeaderboardPage() {
                         </>
                       )}
 
+                      {/* ── Nonogram ── */}
+                      {activeGame === "nonogram" && (
+                        <>
+                          <TableHeader cols="grid-cols-[56px_1fr_120px]">
+                            <span>Rank</span>
+                            <span>Player</span>
+                            <span className="text-right">Best Time</span>
+                          </TableHeader>
+                          {dataNonogram.filter((e) => matchesSearch(e.username)).length === 0 ? (
+                            <Empty text={playerSearchQuery ? `No players found matching "${playerSearchQuery}"` : `No records yet for ${nonogramLevel}. Be the first to solve a Nonogram!`} />
+                          ) : (
+                            dataNonogram
+                              .filter((e) => matchesSearch(e.username))
+                              .map((e, i) => (
+                                <TableRow
+                                  key={e.username}
+                                  index={i}
+                                  isLast={i === dataNonogram.length - 1}
+                                  cols="grid-cols-[56px_1fr_120px]"
+                                  onClick={() => setSelectedPlayer(e.username)}
+                                >
+                                  <RankBadge rank={e.rank} />
+                                  <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
+                                  <span className="text-sm font-bold text-foreground text-right font-mono flex items-center justify-end gap-1.5">
+                                    <span className="text-foreground-muted">⏱</span>
+                                    {formatTime(e.time)}
+                                  </span>
+                                </TableRow>
+                              ))
+                          )}
+                        </>
+                      )}
+
                       {/* ── T-Rex ── */}
                       {activeGame === "trex" && (
                         <>
@@ -1766,6 +1930,72 @@ export default function LeaderboardPage() {
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-teal-400 text-right font-mono flex items-center justify-end gap-1.5">
                                     <span>🦕</span>
+                                    {e.score.toLocaleString()}
+                                  </span>
+                                </TableRow>
+                              ))
+                          )}
+                        </>
+                      )}
+
+                      {/* ── Neon Brick Breaker ── */}
+                      {activeGame === "brickbreaker" && (
+                        <>
+                          <TableHeader cols="grid-cols-[56px_1fr_120px]">
+                            <span>Rank</span>
+                            <span>Player</span>
+                            <span className="text-right">Score</span>
+                          </TableHeader>
+                          {dataBrickBreaker.filter((e) => matchesSearch(e.username)).length === 0 ? (
+                            <Empty text={playerSearchQuery ? `No players found matching "${playerSearchQuery}"` : "No Neon Brick Breaker scores recorded yet. Shatter bricks, trigger combos, and claim #1!"} />
+                          ) : (
+                            dataBrickBreaker
+                              .filter((e) => matchesSearch(e.username))
+                              .map((e, i) => (
+                                <TableRow
+                                  key={e.username}
+                                  index={i}
+                                  isLast={i === dataBrickBreaker.length - 1}
+                                  cols="grid-cols-[56px_1fr_120px]"
+                                  onClick={() => setSelectedPlayer(e.username)}
+                                >
+                                  <RankBadge rank={e.rank} />
+                                  <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
+                                  <span className="text-sm font-bold text-rose-400 text-right font-mono flex items-center justify-end gap-1.5">
+                                    <span>🧱</span>
+                                    {e.score.toLocaleString()}
+                                  </span>
+                                </TableRow>
+                              ))
+                          )}
+                        </>
+                      )}
+
+                      {/* ── Cyber Space Invaders ── */}
+                      {activeGame === "spaceinvaders" && (
+                        <>
+                          <TableHeader cols="grid-cols-[56px_1fr_120px]">
+                            <span>Rank</span>
+                            <span>Player</span>
+                            <span className="text-right">Score</span>
+                          </TableHeader>
+                          {dataSpaceInvaders.filter((e) => matchesSearch(e.username)).length === 0 ? (
+                            <Empty text={playerSearchQuery ? `No players found matching "${playerSearchQuery}"` : "No Cyber Space Invaders scores recorded yet. Repel alien fleets, annihilate Dreadnoughts, and claim #1!"} />
+                          ) : (
+                            dataSpaceInvaders
+                              .filter((e) => matchesSearch(e.username))
+                              .map((e, i) => (
+                                <TableRow
+                                  key={e.username}
+                                  index={i}
+                                  isLast={i === dataSpaceInvaders.length - 1}
+                                  cols="grid-cols-[56px_1fr_120px]"
+                                  onClick={() => setSelectedPlayer(e.username)}
+                                >
+                                  <RankBadge rank={e.rank} />
+                                  <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
+                                  <span className="text-sm font-bold text-cyan-400 text-right font-mono flex items-center justify-end gap-1.5">
+                                    <span>🛸</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>

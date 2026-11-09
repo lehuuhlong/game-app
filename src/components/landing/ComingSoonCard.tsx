@@ -11,7 +11,7 @@ interface ComingSoonGame {
   features: string[];
   accentColor: string;
   glowColor: string;
-  icon: 'crosshair' | 'radar' | 'lightning' | 'breakout' | 'tetris' | 'pacman';
+  icon: 'crosshair' | 'radar' | 'lightning' | 'breakout' | 'tetris' | 'pacman' | 'tank';
   status: string;
 }
 
@@ -241,6 +241,81 @@ export function ComingSoonCard({ game, index }: ComingSoonCardProps) {
                 <div className="h-1.5 w-24 rounded-full bg-blue-500 shadow-sm shadow-blue-500/80 border border-blue-400/60" />
                 <div className="h-1.5 w-14 rounded-full bg-blue-500 shadow-sm shadow-blue-500/80 border border-blue-400/60" />
                 <div className="h-1.5 w-16 rounded-full bg-blue-500 shadow-sm shadow-blue-500/80 border border-blue-400/60" />
+              </div>
+            </div>
+          ) : game.icon === 'tank' ? (
+            /* ── Cyber Tank 1990 (Battle City Neo) Graphic ── */
+            <div className="relative flex flex-col items-center justify-center h-28 w-60 z-10 select-none">
+              {/* Top Fortified Border Reticles */}
+              <div className="w-full flex items-center justify-between px-2">
+                <div className="h-1.5 w-14 rounded-xs bg-amber-500/80 border border-amber-400/70 shadow-xs shadow-amber-500/50" />
+                <div className="h-1.5 w-6 rounded-xs bg-slate-700 border border-slate-600" />
+                <div className="h-1.5 w-20 rounded-xs bg-amber-500/80 border border-amber-400/70 shadow-xs shadow-amber-500/50" />
+              </div>
+
+              {/* Arena Floor: Player Tank, Destructible Bricks & Enemy Tank */}
+              <div className="relative w-full h-18 my-1 flex items-center justify-between px-2.5 overflow-hidden">
+                {/* Player Cyan Tank (Facing Right) */}
+                <div className="relative flex items-center">
+                  <div className="relative flex flex-col items-center">
+                    {/* Upper Tread */}
+                    <div className="w-8 h-1.5 rounded-xs bg-slate-800 border border-cyan-500/50" />
+                    {/* Chassis Body */}
+                    <div className="relative w-6 h-5 bg-gradient-to-r from-cyan-600 to-sky-500 rounded-sm border border-cyan-300 shadow-sm shadow-cyan-400/80 flex items-center justify-center">
+                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-200 border border-cyan-100 shadow-xs shadow-cyan-200" />
+                    </div>
+                    {/* Lower Tread */}
+                    <div className="w-8 h-1.5 rounded-xs bg-slate-800 border border-cyan-500/50" />
+                  </div>
+                  {/* Gun Turret & Muzzle Flash */}
+                  <div className="relative flex items-center -ml-0.5">
+                    <div className="w-4 h-1.5 bg-cyan-300 rounded-r-xs shadow-xs shadow-cyan-300" />
+                    <div className="relative flex items-center">
+                      <span className="h-2 w-2 rounded-full bg-cyan-400 animate-ping absolute" />
+                      <div className="w-5 h-0.5 bg-gradient-to-r from-cyan-400 to-transparent" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Center: Flying Plasma Shell & Destructible Brick Wall */}
+                <div className="flex flex-col items-center gap-1.5">
+                  {/* High-velocity Plasma Shell */}
+                  <div className="flex items-center gap-1 translate-x-1 animate-pulse">
+                    <div className="h-2 w-2 rounded-full bg-yellow-300 shadow-md shadow-yellow-400 border border-white" />
+                    <div className="h-0.5 w-3 bg-gradient-to-l from-yellow-300 to-transparent opacity-80" />
+                  </div>
+
+                  {/* Destructible Voxel Brick Barrier */}
+                  <div className="grid grid-cols-2 gap-0.5 p-1 rounded-xs bg-slate-900/90 border border-amber-600/70 shadow-xs shadow-amber-600/40">
+                    <div className="w-2.5 h-2.5 bg-amber-600 rounded-xs" />
+                    <div className="w-2.5 h-2.5 bg-amber-700/60 rounded-xs border border-amber-500/40" />
+                    <div className="w-2.5 h-2.5 bg-amber-700/40 rounded-xs opacity-50" />
+                    <div className="w-2.5 h-2.5 bg-amber-600 rounded-xs" />
+                  </div>
+                </div>
+
+                {/* Right: Enemy Crimson Scout Tank (Facing Left) */}
+                <div className="relative flex items-center flex-row-reverse">
+                  <div className="relative flex flex-col items-center">
+                    {/* Upper Tread */}
+                    <div className="w-7 h-1.5 rounded-xs bg-slate-800 border border-rose-500/50" />
+                    {/* Chassis Body */}
+                    <div className="relative w-5 h-4.5 bg-gradient-to-l from-rose-600 to-red-500 rounded-sm border border-rose-300 shadow-sm shadow-rose-500/80 flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-rose-200" />
+                    </div>
+                    {/* Lower Tread */}
+                    <div className="w-7 h-1.5 rounded-xs bg-slate-800 border border-rose-500/50" />
+                  </div>
+                  {/* Gun Turret */}
+                  <div className="w-3.5 h-1.5 bg-rose-300 rounded-l-xs shadow-xs shadow-rose-300 -mr-0.5" />
+                </div>
+              </div>
+
+              {/* Bottom Fortified Border Reticles */}
+              <div className="w-full flex items-center justify-between px-2">
+                <div className="h-1.5 w-18 rounded-xs bg-amber-500/80 border border-amber-400/70 shadow-xs shadow-amber-500/50" />
+                <div className="h-1.5 w-8 rounded-xs bg-slate-700 border border-slate-600" />
+                <div className="h-1.5 w-12 rounded-xs bg-amber-500/80 border border-amber-400/70 shadow-xs shadow-amber-500/50" />
               </div>
             </div>
           ) : game.icon === 'crosshair' ? (

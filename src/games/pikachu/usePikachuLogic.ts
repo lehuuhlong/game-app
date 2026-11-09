@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Cell, Point, LevelConfig } from './types';
+import { Cell, Point, LevelConfig, PikachuSaveData } from './types';
+import { loadPikachuProgress } from './storage';
 import {
   LEVELS,
   getLevelConfig,
@@ -43,6 +44,7 @@ export function usePikachuLogic() {
   const [isMuted, setIsMuted] = useState(false);
   const [status, setStatus] = useState<PikachuGameStatus>('ready');
   const [message, setMessage] = useState<string | null>(null);
+  const [savedProgress, setSavedProgress] = useState<PikachuSaveData | null>(null);
 
   const comboTimerRef = useRef<NodeJS.Timeout | null>(null);
   const hintTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -54,9 +56,9 @@ export function usePikachuLogic() {
     messageTimeoutRef.current = setTimeout(() => setMessage(null), duration);
   }, []);
 
-  // ── 1. Start / Reset Level ──────────────────────────────────────────
-  const startLevel = useCallback(
-    (targetLevelIdx: number, carryOverScore = 0) => {
+  // ── 1. Prepare Level in Standby (Ready) State ────────────────────────
+  const prepareLevel = useCallback(
+    (targetLevelIdx: number, carryOverScore = 0, initialHints?: number) => {
       const idx = Math.max(0, targetLevelIdx);
       const config = getLevelConfig(idx);
       setLevelIdx(idx);
@@ -67,8 +69,35 @@ export function usePikachuLogic() {
       setActivePath(null);
       setPairsLeft((config.rows * config.cols) / 2);
       setTimeLeft(config.timeLimit);
-      // Hints are limited to 3 max for the entire run; do not reset on level up
-      if (idx === 0) {
+      if (typeof initialHints === 'number') {
+        setHintsLeft(initialHints);
+      } else if (idx === 0) {
+        setHintsLeft(INITIAL_HINTS);
+      }
+      setShufflesLeft(INITIAL_SHUFFLES);
+      setCombo(0);
+      setScore(carryOverScore);
+      setStatus('ready');
+    },
+    []
+  );
+
+  // ── 2. Start / Reset Level ──────────────────────────────────────────
+  const startLevel = useCallback(
+    (targetLevelIdx: number, carryOverScore = 0, initialHints?: number) => {
+      const idx = Math.max(0, targetLevelIdx);
+      const config = getLevelConfig(idx);
+      setLevelIdx(idx);
+
+      const newBoard = generateBoard(config);
+      setBoard(newBoard);
+      setSelectedCell(null);
+      setActivePath(null);
+      setPairsLeft((config.rows * config.cols) / 2);
+      setTimeLeft(config.timeLimit);
+      if (typeof initialHints === 'number') {
+        setHintsLeft(initialHints);
+      } else if (idx === 0) {
         setHintsLeft(INITIAL_HINTS);
       }
       setShufflesLeft(INITIAL_SHUFFLES);
@@ -80,15 +109,22 @@ export function usePikachuLogic() {
     [showNotification]
   );
 
-  // Initialize first level
+  // Initialize: if saved progress exists, prepare standby state; else start Level 1
   useEffect(() => {
-    startLevel(0, 0);
+    const saved = loadPikachuProgress();
+    if (saved) {
+      setSavedProgress(saved);
+      prepareLevel(saved.nextLevelIdx, saved.score, saved.hintsLeft);
+    } else {
+      startLevel(0, 0);
+    }
+
     return () => {
       if (comboTimerRef.current) clearTimeout(comboTimerRef.current);
       if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
       if (messageTimeoutRef.current) clearTimeout(messageTimeoutRef.current);
     };
-  }, [startLevel]);
+  }, [startLevel, prepareLevel]);
 
   // ── 2. Countdown Timer ──────────────────────────────────────────────
   useEffect(() => {
@@ -340,6 +376,24 @@ export function usePikachuLogic() {
     startLevel(0, 0);
   }, [startLevel]);
 
+  const resumeSavedGame = useCallback(
+    (customSave?: PikachuSaveData) => {
+      const target = customSave || savedProgress;
+      if (!target) {
+        startLevel(0, 0);
+        return;
+      }
+      startLevel(target.nextLevelIdx, target.score, target.hintsLeft);
+      showNotification(`Resumed Level ${target.nextLevelIdx + 1}!`, 2500);
+    },
+    [savedProgress, startLevel, showNotification]
+  );
+
+  const startNewGame = useCallback(() => {
+    setSavedProgress(null);
+    startLevel(0, 0, INITIAL_HINTS);
+  }, [startLevel]);
+
   return {
     levelConfig: currentConfig,
     levelIdx,
@@ -356,6 +410,8 @@ export function usePikachuLogic() {
     isMuted,
     status,
     message,
+    savedProgress,
+    setSavedProgress,
     selectCell,
     useHint,
     useShuffle,
@@ -364,5 +420,10 @@ export function usePikachuLogic() {
     nextLevel,
     restartGame,
     startLevel,
+    prepareLevel,
+    resumeSavedGame,
+    startNewGame,
+    setStatus,
+    showNotification,
   };
 }

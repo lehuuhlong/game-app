@@ -220,10 +220,10 @@ export function ModernGameOverModal({
           </div>
         </div>
 
-        {/* Action Button */}
+        {/* Action Button (Pure Solid Color, No Gradients) */}
         <button
           onClick={onRestart}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 hover:opacity-90 text-white font-bold text-sm tracking-wide shadow-lg shadow-blue-500/20 active:scale-95 transition-all cursor-pointer"
+          className="w-full py-3 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer"
         >
           Play Again (Space)
         </button>

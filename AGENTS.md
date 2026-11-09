@@ -47,7 +47,17 @@ Whenever creating, scaffolding, or updating any game in the portal:
 
 ---
 
-## 4. Mandatory 7-Point Checklist for Adding Any New Game
+## 4. No Test File Policy (STRICT)
+
+Whenever creating, scaffolding, or updating any game in the portal:
+- **Do NOT create, scaffold, or update `.test.ts`, `*.test.tsx`, or test files**.
+- Only create and modify the core game source files: `types.ts`, `sounds.ts`, `use<Game>Engine.ts`, `Game<Game>.tsx`, and `index.ts`.
+- Verification must be conducted strictly via TypeScript checking (`npx tsc --noEmit`), linting (`npm run lint`), and Next.js production builds (`npm run build`).
+- Do NOT generate or update unit tests, stress tests, or mock tests unless the user explicitly and specifically asks for them.
+
+---
+
+## 5. Mandatory 7-Point Checklist for Adding Any New Game
 
 When adding a new game with identifier `<game-id>` (e.g. `brickbreaker`), you **MUST** complete all 7 steps (ensuring all user-facing copy and metadata are strictly in English):
 
@@ -84,7 +94,7 @@ When adding a new game with identifier `<game-id>` (e.g. `brickbreaker`), you **
 
 ---
 
-## 5. Performance & Memory Safety Guidelines
+## 6. Performance & Memory Safety Guidelines
 
 1. **Canvas Lifecycle**:
    - Always cancel `requestAnimationFrame(animId)` in the `useEffect` cleanup return.
@@ -99,14 +109,16 @@ When adding a new game with identifier `<game-id>` (e.g. `brickbreaker`), you **
 
 ---
 
-## 6. Skills & Specialized Agents Available
+## 7. Skills & Specialized Agents Available
 
 The workspace includes custom skills and agents in `.agents/`:
 - **Skills**:
   - `game-creator`: Complete guide & templates to scaffold and register new games.
   - `game-ui-enhancer`: Recipes for elevating visual appeal, animations, sound design, and responsiveness.
   - `game-multiplayer-engine`: Protocols for real-time multiplayer with Socket.io.
+  - `game-database-leaderboard`: End-to-end guide and templates for MongoDB persistence, session tokens, anti-cheat validation, score APIs, and leaderboard UI integration.
 - **Agents**:
   - `game-architect`: Specialist in mechanics, loop timing, math, and code generation.
   - `ui-polisher`: Specialist in UI aesthetics, neon glassmorphism, Framer Motion, and juice.
+  - `db-leaderboard-specialist`: Specialist in MongoDB persistence, game session security, score endpoints, and leaderboard integration.
   - `game-debugger-auditor`: Specialist in TypeScript auditing, memory leaks, and anti-cheat validation.

@@ -8,7 +8,7 @@ import {
   GameStatus,
   UseNonogramEngineReturn,
 } from './types';
-import { generateClues, PUZZLES } from './puzzles';
+import { generateClues, generateRandomPuzzle, PUZZLES } from './puzzles';
 import * as Sounds from './sounds';
 
 /**
@@ -64,14 +64,17 @@ function getInitialCompletedLines(puzzle: Puzzle, initialGrid: CellState[][]): {
   return { rows, cols };
 }
 
-export function useNonogramEngine(initialPuzzleId?: string): UseNonogramEngineReturn {
-  // Find initial puzzle or default to easy_heart
+export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramEngineReturn {
+  // Find initial puzzle or generate a verified random procedural puzzle
   const [currentPuzzle, setCurrentPuzzle] = useState<Puzzle>(() => {
-    return (
-      PUZZLES.find((p) => p.id === initialPuzzleId) ||
-      PUZZLES.find((p) => p.difficulty === 'EASY') ||
-      PUZZLES[0]
-    );
+    if (typeof initialPuzzle === 'object' && initialPuzzle !== null) {
+      return initialPuzzle;
+    }
+    if (typeof initialPuzzle === 'string') {
+      const found = PUZZLES.find((p) => p.id === initialPuzzle);
+      if (found) return found;
+    }
+    return generateRandomPuzzle('EASY');
   });
 
   const [clues, setClues] = useState(() => generateClues(currentPuzzle.solution));

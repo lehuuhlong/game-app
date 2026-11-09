@@ -48,6 +48,12 @@ interface PlayerProfileData {
   bestScoreNeonSnake?: number;
   bestScoreBlockDrop?: number;
   bestScoreEggPop?: number;
+  bestScoreNonogram?: number;
+  bestScoreBrickBreaker?: number;
+  bestScoreSpaceInvaders?: number;
+  nonogramBestEasy?: number;
+  nonogramBestMedium?: number;
+  nonogramBestHard?: number;
 }
 
 interface PlayerProfileModalProps {
@@ -130,6 +136,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
               setProfile({
                 ...matchedUser,
                 bestScoreEggPop: Math.max(matchedUser.bestScoreEggPop ?? 0, currentUser.bestScoreEggPop ?? 0),
+                bestScoreBrickBreaker: Math.max(matchedUser.bestScoreBrickBreaker ?? 0, currentUser.bestScoreBrickBreaker ?? 0),
+                bestScoreSpaceInvaders: Math.max(matchedUser.bestScoreSpaceInvaders ?? 0, (currentUser as unknown as { bestScoreSpaceInvaders?: number }).bestScoreSpaceInvaders ?? 0),
                 bestScoreBlockDrop: Math.max(matchedUser.bestScoreBlockDrop ?? 0, currentUser.bestScoreBlockDrop ?? 0),
                 bestScoreLine98: Math.max(matchedUser.bestScoreLine98 ?? 0, currentUser.bestScoreLine98 ?? 0),
                 bestScoreNeonSnake: Math.max(matchedUser.bestScoreNeonSnake ?? 0, currentUser.bestScoreNeonSnake ?? 0),
@@ -634,6 +642,50 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       </div>
                     </div>
 
+                    {/* Neon Brick Breaker */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-rose-500/30 bg-rose-500/5 text-xs shadow-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xl">⚡</span>
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-foreground">Neon Brick Breaker</span>
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-rose-500/20 text-rose-400">
+                              Arkanoid
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-foreground-muted">Voxel block breaker</span>
+                        </div>
+                      </div>
+                      <div className="text-right font-mono">
+                        <div className="text-sm font-black text-rose-400">
+                          {(profile.bestScoreBrickBreaker || 0).toLocaleString()}{' '}
+                          <span className="text-[10px] font-bold">PTS</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Cyber Space Invaders */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-sky-500/30 bg-sky-500/5 text-xs shadow-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xl">🛸</span>
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-foreground">Cyber Space Invaders</span>
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-sky-500/20 text-sky-400">
+                              Galaga
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-foreground-muted">Retro arcade shooter</span>
+                        </div>
+                      </div>
+                      <div className="text-right font-mono">
+                        <div className="text-sm font-black text-cyan-400">
+                          {(profile.bestScoreSpaceInvaders || 0).toLocaleString()}{' '}
+                          <span className="text-[10px] font-bold">PTS</span>
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Pikachu */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
@@ -701,6 +753,18 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       <div className="text-right font-mono text-[11px]">
                         Easy: <strong className="text-foreground">{formatTime(profile.sudokuBestEasy)}</strong> • Hard:{' '}
                         <strong className="text-foreground">{formatTime(profile.sudokuBestHard)}</strong>
+                      </div>
+                    </div>
+
+                    {/* Nonogram */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
+                      <div className="flex items-center gap-2">
+                        <span>✨</span>
+                        <span className="font-semibold text-foreground">Neon Nonogram</span>
+                      </div>
+                      <div className="text-right font-mono text-[11px]">
+                        5×5: <strong className="text-foreground">{formatTime(profile.nonogramBestEasy || 0)}</strong> • 15×15:{' '}
+                        <strong className="text-foreground">{formatTime(profile.nonogramBestHard || 0)}</strong>
                       </div>
                     </div>
 
@@ -859,6 +923,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       'neonsnake',
                       'blockdrop',
                       'eggpop',
+                      'brickbreaker',
+                      'spaceinvaders',
                     ].includes(m.gameType);
 
                     return (
@@ -895,6 +961,10 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                               ? 'Retro Block Drop'
                               : m.gameType === 'eggpop'
                               ? 'Dino Egg Pop'
+                              : m.gameType === 'brickbreaker'
+                              ? 'Neon Brick Breaker'
+                              : m.gameType === 'spaceinvaders'
+                              ? 'Cyber Space Invaders'
                               : m.gameType}
                           </span>
                           {/* Game Specific Details */}

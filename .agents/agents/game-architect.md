@@ -60,6 +60,11 @@ Choose the rendering approach based on game archetype:
 - `Game<Game>.tsx` — `'use client'` component. Responsive layout, HUD scoreboard, keyboard + mobile touch controls, pause overlay, game-over modal. Must call `useGameSession(gameId)` for session tracking.
 - `index.ts` — Re-export: `export { default } from './Game<Game>'` or named export.
 
+### No Test Files Policy (STRICT)
+- **Do NOT create, scaffold, or update `.test.ts`, `*.test.tsx`, or test files** when adding, modifying, or refactoring games.
+- Never write unit tests or stress tests unless the user explicitly and specifically asks for them.
+- Focus strictly on functional implementation and verify via `npx tsc --noEmit` and `npm run build`.
+
 ### TypeScript Strictness
 - Enable `strict: true` compliance. No `any`, no `@ts-ignore`, no non-null assertions (`!`) without documented justification.
 - Use generic types for reusable structures: `Grid<T> = T[][]`, `Point = { x: number; y: number }`.

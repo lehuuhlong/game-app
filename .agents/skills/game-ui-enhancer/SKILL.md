@@ -2,7 +2,7 @@
 name: game-ui-enhancer
 description: >-
   Use this skill whenever the user asks to polish, modernize, or elevate the UI/UX of a game or portal page
-  to look sleek, modern, and high-end ("trông xịn hơn"). Covers glassmorphism, Framer Motion springs,
+  to look sleek, modern, and high-end ("trông xịn hơn"). Covers solid color palettes, glassmorphism, Framer Motion springs,
   game juice (screen shake, floating combo popups, particle bursts), Web Audio synthesizer sound design,
   and responsive mobile layout improvements.
 ---
@@ -13,19 +13,21 @@ This skill provides design recipes, micro-interactions, animation standards, and
 
 ---
 
-## 1. Visual Polish Principles ("The Neon Sanctuary Aesthetic")
+## 1. Visual Polish Principles ("The Modern Sanctuary Aesthetic")
 
 To make any UI look high-end:
 
 1. **Layered Depth & Glassmorphism**:
-   - Don't use flat solid backgrounds. Use layered surfaces:
+   - Use clean layered surfaces with solid base backgrounds:
      - Base canvas: `bg-background` (`#050a18`)
-     - Card / Panel: `bg-surface/70 backdrop-blur-md border border-border/80 shadow-lg`
-     - Nested Stat Pill: `bg-surface-hover/80 border border-border/60`
-2. **Neon Glow & Light Accents**:
-   - Accent high-value stats or actions with luminous gradients:
-     `bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600`
-   - Use subtle outer ring glow on focused elements: `shadow-[0_0_20px_rgba(56,189,248,0.25)]`
+     - Card / Panel: `bg-surface/80 backdrop-blur-md border border-border/80 shadow-md`
+     - Nested Stat Pill: `bg-surface border border-border`
+2. **Solid Color Philosophy (STRICT: 1 Màu Cố Định - No Gradients)**:
+   - Never use muddy, noisy, or multi-stop gradients (`bg-gradient-to-...`, `linearGradient`, `radialGradient`) unless explicitly requested.
+   - Use confident, bold, high-contrast **single solid colors**:
+     - Action CTA: `bg-accent hover:bg-accent-hover text-white` (or solid theme color like `bg-emerald-600 hover:bg-emerald-700`)
+     - Badges: solid single-color pill with soft alpha (`bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30`)
+     - Game Entities & Canvas: Pure solid flat colors for clean, authentic, readable gameplay (e.g. solid green snake `#22c55e`, solid red apple `#ef4444`).
 3. **Dynamic Font Hierarchy & Monospace Numbers**:
    - Always use `tabular-nums font-mono` or `font-extrabold` for score counters, timers, and combos so numbers do not jump or jitter during rapid updates.
 4. **Juice & Tactile Micro-Interactions**:
@@ -46,11 +48,11 @@ Refer to [ui-components-recipes.md](./references/ui-components-recipes.md) for f
 2. **Screen Shake Wrapper (`ScreenShake`)**:
    - On critical collisions, low health, or explosion events, briefly shake the viewport using an animated offset `[-4, 4, -2, 2, 0]`.
 3. **Particle Burst (`ParticleCanvas` / `Confetti`)**:
-   - Synthesize 20-30 glowing sparks or confetti pieces on high-score or level clear.
+   - Synthesize 15-25 solid-colored sparks or confetti pieces on high-score or level clear.
 4. **Mobile Responsive D-Pad & Control Bar (`VirtualGamepad`)**:
    - Render touch-friendly ergonomic directional buttons and action pads when viewed on mobile screens.
 5. **Modern Game Over / Victory Modal**:
-   - Featuring star ratings (⭐⭐⭐), score breakdown with count-up animations, medal badges, and an immediate replay action (`Space` hotkey).
+   - Featuring star ratings (⭐⭐⭐), score breakdown with count-up animations, medal badges, and an immediate replay action (`Space` hotkey) with solid CTA button.
 
 ---
 
@@ -58,8 +60,9 @@ Refer to [ui-components-recipes.md](./references/ui-components-recipes.md) for f
 
 When asked to "make a game look xịn hơn", perform this audit:
 
-- [ ] **Canvas borders**: Replace plain square canvas with `rounded-2xl border border-border/80 shadow-2xl overflow-hidden`.
-- [ ] **Scoreboard**: Upgrade raw numbers into dedicated HUD cards with uppercase tracking labels and luminous numbers.
+- [ ] **Solid Colors Only**: Verify that all UI buttons, cards, and canvas entities use single solid colors with zero gradients.
+- [ ] **Canvas borders**: Replace plain square canvas with `rounded-2xl border border-border/80 shadow-xl overflow-hidden`.
+- [ ] **Scoreboard**: Upgrade raw numbers into dedicated HUD cards with uppercase tracking labels and solid accent numbers.
 - [ ] **Sounds**: Ensure every interaction (tap, move, match, hit, game over, victory) triggers an immediate, satisfying Web Audio frequency sweep.
 - [ ] **Controls Hint**: Display sleek `<kbd>` tags below the board (e.g. `[WASD] to move`, `[Space] to jump`, `[R] to restart`).
 - [ ] **Mobile Responsiveness**: Verify the board shrinks gracefully on mobile displays using dynamic viewport measurement (`containerRef.clientWidth`).

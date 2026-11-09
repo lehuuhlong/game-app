@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
-import { Difficulty, GameMode, ToolMode, Puzzle } from './types';
-import { PUZZLES } from './puzzles';
+import { Difficulty } from './types';
+import { generateRandomPuzzle } from './puzzles';
 import { useNonogramEngine } from './useNonogramEngine';
 import * as Sounds from './sounds';
 
@@ -18,11 +18,8 @@ export function GameNonogram() {
   const [showRules, setShowRules] = useState(false);
   const scoreSavedRef = useRef(false);
 
-  // Filter puzzles by selected difficulty
-  const availablePuzzles = useMemo(
-    () => PUZZLES.filter((p) => p.difficulty === selectedDifficulty),
-    [selectedDifficulty]
-  );
+  // Generate verified random initial puzzle
+  const initialPuzzle = useMemo(() => generateRandomPuzzle('EASY'), []);
 
   const {
     currentPuzzle,
@@ -34,21 +31,29 @@ export function GameNonogram() {
     setGameMode,
     status,
     mistakes,
-    hintsUsed,
     timer,
     score,
     stars,
     completedRows,
     completedCols,
-    canUndo,
     selectPuzzle,
     handlePointerDown,
     handlePointerEnter,
     handlePointerUp,
-    useHint,
-    undo,
     restart,
-  } = useNonogramEngine(availablePuzzles[0]?.id);
+  } = useNonogramEngine(initialPuzzle);
+
+  // Locally updated best time upon win in current session
+  const [localBestTime, setLocalBestTime] = useState<number | null>(null);
+
+  // Player's personal best time for the current grid difficulty
+  const userBestTime = useMemo(() => {
+    if (localBestTime !== null) return localBestTime;
+    if (!user) return 0;
+    if (selectedDifficulty === 'EASY') return user.nonogramBestEasy || 0;
+    if (selectedDifficulty === 'MEDIUM') return user.nonogramBestMedium || 0;
+    return user.nonogramBestHard || 0;
+  }, [user, selectedDifficulty, localBestTime]);
 
   // Initialize session on mount
   useEffect(() => {
@@ -77,13 +82,6 @@ export function GameNonogram() {
         setToolMode('FILL');
       } else if (e.key === '2' || e.key.toLowerCase() === 'x') {
         setToolMode('CROSS');
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        undo();
-      } else if (e.key.toLowerCase() === 'z') {
-        undo();
-      } else if (e.key.toLowerCase() === 'h') {
-        useHint();
       } else if (e.key.toLowerCase() === 'r') {
         restart();
       }
@@ -91,7 +89,7 @@ export function GameNonogram() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setToolMode, undo, useHint, restart]);
+  }, [setToolMode, restart]);
 
   // Save score and match history when puzzle is won
   useEffect(() => {
@@ -99,9 +97,12 @@ export function GameNonogram() {
     if (scoreSavedRef.current) return;
     scoreSavedRef.current = true;
 
+    const currentUserId = user?.id;
+    const currentUsername = user?.username;
+
     (async () => {
       try {
-        const sessionToken = await ensureSessionToken(user?.id, user?.username);
+        const sessionToken = await ensureSessionToken(currentUserId, currentUsername);
         const elapsed = getElapsedDuration();
 
         await fetch('/api/matches', {
@@ -112,8 +113,8 @@ export function GameNonogram() {
             sessionToken,
             players: [
               {
-                userId: user?.id,
-                username: user?.username || 'Guest',
+                userId: currentUserId,
+                username: currentUsername || 'Guest',
                 score,
                 result: 'win',
               },
@@ -122,22 +123,36 @@ export function GameNonogram() {
           }),
         });
 
-        if (user?.id) {
-          await fetch(`/api/users/${user.id}/score`, {
-            method: 'POST',
+        if (currentUserId) {
+          const res = await fetch(`/api/users/${currentUserId}/score`, {
+            method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               game: 'nonogram',
+              level: selectedDifficulty.toLowerCase(),
+              time: timer,
               score,
               sessionToken,
             }),
           });
+          if (res.ok) {
+            const data = await res.json();
+            const updated =
+              selectedDifficulty === 'EASY'
+                ? data.nonogramBestEasy
+                : selectedDifficulty === 'MEDIUM'
+                ? data.nonogramBestMedium
+                : data.nonogramBestHard;
+            if (typeof updated === 'number') {
+              setLocalBestTime(updated);
+            }
+          }
         }
       } catch (err) {
         console.error('Failed to submit Nonogram score:', err);
       }
     })();
-  }, [status, score, user, timer, ensureSessionToken, getElapsedDuration]);
+  }, [status, score, user?.id, user?.username, timer, selectedDifficulty, ensureSessionToken, getElapsedDuration]);
 
   // Toggle audio
   const toggleSound = () => {
@@ -146,24 +161,18 @@ export function GameNonogram() {
     Sounds.setMuted(next);
   };
 
-  // Next puzzle action
+  // Next puzzle action (generates a fresh verified procedural puzzle)
   const handleNextPuzzle = () => {
-    const currentIndex = availablePuzzles.findIndex((p) => p.id === currentPuzzle.id);
-    if (currentIndex >= 0 && currentIndex < availablePuzzles.length - 1) {
-      selectPuzzle(availablePuzzles[currentIndex + 1]);
-    } else {
-      if (selectedDifficulty === 'EASY') {
-        setSelectedDifficulty('MEDIUM');
-        const nextSet = PUZZLES.filter((p) => p.difficulty === 'MEDIUM');
-        if (nextSet[0]) selectPuzzle(nextSet[0]);
-      } else if (selectedDifficulty === 'MEDIUM') {
-        setSelectedDifficulty('HARD');
-        const nextSet = PUZZLES.filter((p) => p.difficulty === 'HARD');
-        if (nextSet[0]) selectPuzzle(nextSet[0]);
-      } else {
-        selectPuzzle(availablePuzzles[0]);
-      }
-    }
+    const nextPuzzle = generateRandomPuzzle(selectedDifficulty);
+    selectPuzzle(nextPuzzle);
+  };
+
+  // Change difficulty and generate a matching procedural puzzle
+  const handleDifficultyChange = (diff: Difficulty) => {
+    setSelectedDifficulty(diff);
+    setLocalBestTime(null);
+    const newPuzzle = generateRandomPuzzle(diff);
+    selectPuzzle(newPuzzle);
   };
 
   // Format timer MM:SS
@@ -212,7 +221,7 @@ export function GameNonogram() {
     <div className="flex flex-col items-center select-none w-full max-w-4xl mx-auto px-2">
       {/* ── Compact Unified Control Bar ───────────────────────────────── */}
       <div className="w-full flex flex-col gap-2.5 mb-5 p-3 sm:p-4 rounded-2xl border border-border/80 bg-surface/85 backdrop-blur-md shadow-lg">
-        {/* Row 1: Title, Puzzle Dropdown, Mode Pill & Global Actions */}
+        {/* Row 1: Title, Procedural Badge, New Puzzle Button & Global Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">✨</span>
@@ -225,21 +234,15 @@ export function GameNonogram() {
               </h1>
             </div>
 
-            {/* Puzzle Selector Dropdown */}
-            <select
-              value={currentPuzzle.id}
-              onChange={(e) => {
-                const p = PUZZLES.find((item) => item.id === e.target.value);
-                if (p) selectPuzzle(p);
-              }}
-              className="ml-1 sm:ml-2 text-xs font-bold rounded-xl border border-border bg-surface px-3 py-1.5 text-foreground hover:border-accent focus:outline-none focus:border-accent cursor-pointer shadow-xs transition-colors"
+            {/* Random New Puzzle Button */}
+            <button
+              onClick={() => selectPuzzle(generateRandomPuzzle(selectedDifficulty))}
+              className="px-2.5 py-1.5 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
+              title="Generate a new randomized puzzle"
             >
-              {availablePuzzles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.icon} {p.title}
-                </option>
-              ))}
-            </select>
+              <span>🎲</span>
+              <span className="hidden sm:inline">New Puzzle</span>
+            </button>
           </div>
 
           {/* Quick Info & Header Actions */}
@@ -293,11 +296,7 @@ export function GameNonogram() {
             {(['EASY', 'MEDIUM', 'HARD'] as Difficulty[]).map((diff) => (
               <button
                 key={diff}
-                onClick={() => {
-                  setSelectedDifficulty(diff);
-                  const firstInDiff = PUZZLES.find((p) => p.difficulty === diff);
-                  if (firstInDiff) selectPuzzle(firstInDiff);
-                }}
+                onClick={() => handleDifficultyChange(diff)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   selectedDifficulty === diff
                     ? 'bg-accent text-white shadow-xs'
@@ -336,7 +335,7 @@ export function GameNonogram() {
             </button>
           </div>
 
-          {/* Live HUD (Timer, Mistakes, Undo, Hint) */}
+          {/* Live HUD (Timer, Mistakes, Best Time, Undo) */}
           <div className="flex items-center gap-2">
             {/* Timer */}
             <div className="flex items-center gap-1.5 rounded-xl border border-border/80 bg-background/60 px-2.5 py-1 shadow-xs">
@@ -345,6 +344,19 @@ export function GameNonogram() {
                 {formatTime(timer)}
               </span>
             </div>
+
+            {/* Best Time */}
+            {user && (
+              <div
+                className="flex items-center gap-1 rounded-xl border border-border/80 bg-background/60 px-2 py-1 shadow-xs"
+                title="Your best clear time for this grid size"
+              >
+                <span className="text-[11px] text-amber-400 font-bold">🏆</span>
+                <span className="font-mono font-bold text-xs text-foreground-secondary tabular-nums">
+                  {userBestTime > 0 ? formatTime(userBestTime) : '--:--'}
+                </span>
+              </div>
+            )}
 
             {/* Mistakes / Hearts */}
             {gameMode === 'CLASSIC' && (
@@ -361,28 +373,6 @@ export function GameNonogram() {
                 ))}
               </div>
             )}
-
-            {/* Undo */}
-            <button
-              onClick={undo}
-              disabled={!canUndo || status === 'WON' || status === 'LOST'}
-              title="Undo (Z)"
-              className="p-1 sm:px-2 sm:py-1 rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
-            >
-              <span>↩️</span>
-              <span className="hidden sm:inline">Undo</span>
-            </button>
-
-            {/* Hint */}
-            <button
-              onClick={useHint}
-              disabled={status === 'WON' || status === 'LOST'}
-              title="Reveal hint (H)"
-              className="px-2.5 py-1 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
-            >
-              <span>💡</span>
-              <span>Hint ({hintsUsed})</span>
-            </button>
           </div>
         </div>
       </div>
@@ -534,10 +524,6 @@ export function GameNonogram() {
             1 / 2
           </kbd>
           <span>Toggle tool</span>
-          <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface font-mono text-[10px]">
-            Z
-          </kbd>
-          <span>Undo</span>
         </div>
       </div>
 
@@ -566,9 +552,17 @@ export function GameNonogram() {
               <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight mb-1">
                 {currentPuzzle.title} Solved!
               </h2>
-              <p className="text-xs text-foreground-secondary mb-4 max-w-xs">
+              <p className="text-xs text-foreground-secondary mb-3 max-w-xs">
                 You have successfully revealed the hidden Neon Pixel art!
               </p>
+
+              {/* New Record Banner */}
+              {(userBestTime === 0 || timer <= userBestTime) && (
+                <div className="mb-4 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-400 font-black text-xs flex items-center gap-1.5 animate-pulse shadow-xs">
+                  <span>🏆</span>
+                  <span>NEW FASTEST TIME!</span>
+                </div>
+              )}
 
               {/* Stars Animation */}
               <div className="flex items-center gap-2 text-3xl mb-5">
@@ -617,7 +611,7 @@ export function GameNonogram() {
               {/* Action Buttons */}
               <div className="w-full flex items-center gap-3">
                 <button
-                  onClick={restart}
+                  onClick={handleNextPuzzle}
                   className="flex-1 py-3 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-bold text-sm transition-all cursor-pointer"
                 >
                   Play Again
@@ -661,7 +655,7 @@ export function GameNonogram() {
                   Zen Mode
                 </button>
                 <button
-                  onClick={restart}
+                  onClick={handleNextPuzzle}
                   className="flex-1 py-3 rounded-2xl bg-accent text-white font-bold text-xs hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-md"
                 >
                   Try Again

@@ -65,3 +65,4 @@ npm run build
 - [ ] Mobile touch controls functional without triggering browser pull-to-refresh
 - [ ] High score submissions authenticated and rate-limited
 - [ ] 100% English language compliance across all in-game UI, HUD, modals, hints, and metadata
+- [ ] No `.test.ts` or `*.test.tsx` files created or updated (strictly adhere to No Test File Policy)

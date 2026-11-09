@@ -27,16 +27,17 @@ const KINETIC_PHRASES = [
 
 // Top 6 Hot & Trending games showcased on Home Page (2 wide featured + 4 standard = balanced 2-row Bento grid)
 const HOT_GAME_IDS = [
+  'brickbreaker',
   'blockdrop',
   'pikachu',
   'flappybird',
   'neonsnake',
-  'minesweeper',
   'aimtrainer',
 ];
 
 // All completed browser games for the Arcade Bento Grid
 const COMPLETED_GAME_IDS = [
+  'brickbreaker',
   'pikachu',
   'chess',
   'caro',
@@ -56,33 +57,17 @@ const COMPLETED_GAME_IDS = [
   'blockdrop',
   'eggpop',
   'nonogram',
+  'spaceinvaders',
 ];
 
 // Upcoming teaser game profiles
 const COMING_SOON_GAMES = [
   {
-    id: 'brickbreaker',
-    title: 'Neon Brick Breaker',
-    category: 'Arcade Physics Action',
-    description:
-      'High-octane arcade voxel block breaker. Deflect laser-charged spheres, collect multi-ball power-ups, unlock rocket blasters, and shatter indestructible brick bosses.',
-    features: [
-      'Multi-ball & laser paddle power-ups',
-      'Voxel physics particle explosions',
-      'Boss encounter stages',
-      'Endless arcade high-score mode',
-    ],
-    accentColor: 'from-rose-500 to-indigo-600',
-    glowColor: 'bg-rose-500',
-    icon: 'breakout' as const,
-    status: 'Alpha Sandbox Phase',
-  },
-  {
     id: 'mazemuncher',
     title: 'Neon Maze Muncher',
     category: 'Retro Arcade Labyrinth',
     description:
-      'High-speed neon labyrinth chase. Devour glowing energy pellets, hunt ghost chasers with power surges, and survive procedurally generated cyber mazes.',
+      'High-speed neon labyrinth chase. Devour glowing energy pellets, turn the tables on rogue cyber ghosts with power surges, and survive procedurally generated cyber mazes.',
     features: [
       'Smart AI ghost chasing algorithms',
       'Power pellets & chaser eating frenzy',
@@ -92,7 +77,24 @@ const COMING_SOON_GAMES = [
     accentColor: 'from-amber-400 via-yellow-500 to-rose-600',
     glowColor: 'bg-amber-500',
     icon: 'pacman' as const,
-    status: 'In Active Development',
+    status: 'Alpha Testing',
+  },
+  {
+    id: 'tankbattle',
+    title: 'Cyber Tank 1990',
+    category: 'Tactical Voxel Tank Arena',
+    description:
+      'The legendary 8-bit tank combat reimagined in high-octane neon. Defend your eagle core, blast through destructible voxel brick barricades, collect air-drop powerups, and crush waves of enemy armored battalions.',
+    features: [
+      'Destructible voxel terrain & steel fortifications',
+      'Tactical powerups (Star, Shield, Freeze, Nuke)',
+      'Eagle command base defense mechanics',
+      '1v1 Head-to-Head & Co-op Survival mode',
+    ],
+    accentColor: 'from-cyan-400 via-sky-500 to-indigo-600',
+    glowColor: 'bg-cyan-500',
+    icon: 'tank' as const,
+    status: 'In Active Engineering',
   },
 ];
 
@@ -335,6 +337,13 @@ export default function HomePage() {
         <section className="relative z-10 px-4 py-20 sm:px-6 lg:px-8 border-t border-border bg-background-secondary/30">
           <div className="mx-auto max-w-7xl">
             <div className="text-center max-w-2xl mx-auto mb-14">
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-3.5 py-1 text-xs font-mono font-bold text-accent mb-4">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                </span>
+                PORTAL ROADMAP & UPCOMING RELEASES
+              </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
                 Coming Next to the Portal
               </h2>

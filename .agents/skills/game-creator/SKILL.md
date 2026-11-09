@@ -37,6 +37,15 @@ Never use Vietnamese or any other language for in-game content, UI, or game regi
 
 ---
 
+## Mandatory Policy: No Test Files (STRICT)
+
+**Do NOT create, scaffold, or update `.test.ts`, `*.test.tsx`, or test suite files when creating, updating, or maintaining games.**
+- Focus strictly on functional implementation, responsive controls, audio synthesis, and portal integration.
+- Only create and maintain the 5 core game files: `types.ts`, `sounds.ts`, `use<Game>Logic.ts`, `Game<Game>.tsx`, and `index.ts`.
+- Verification must be conducted via `npx tsc --noEmit`, `npm run lint`, and `npm run build`. Never create `.test.ts` files unless explicitly and specifically requested by the user.
+
+---
+
 ## Workflow Overview
 
 ```

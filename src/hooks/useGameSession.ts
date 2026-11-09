@@ -5,7 +5,7 @@ import { useRef, useCallback } from 'react';
 export function useGameSession(gameType: string) {
   const sessionTokenRef = useRef<string | null>(null);
   const sessionIdRef = useRef<string | null>(null);
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef<number>(0);
   const inFlightPromiseRef = useRef<Promise<string | null> | null>(null);
 
   /**
@@ -34,6 +34,10 @@ export function useGameSession(gameType: string) {
       if (force) {
         sessionTokenRef.current = null;
         sessionIdRef.current = null;
+      }
+
+      if (!preserveStartTime || startTimeRef.current === 0) {
+        startTimeRef.current = Date.now();
       }
 
       const savedStartTime = startTimeRef.current;
@@ -100,6 +104,8 @@ export function useGameSession(gameType: string) {
           line98: 24 * 60 * 60 * 1000,
           neonsnake: 60 * 60 * 1000,
           blockdrop: 60 * 60 * 1000,
+          brickbreaker: 60 * 60 * 1000,
+          spaceinvaders: 60 * 60 * 1000,
         };
         const maxTtl = GAME_TTL_MS[gameType] || 2 * 60 * 60 * 1000;
         const PROACTIVE_RENEW_MS = maxTtl * 0.75;
@@ -116,11 +122,13 @@ export function useGameSession(gameType: string) {
       }
       return await startSession(userId, username, false);
     },
-    [startSession]
+    [startSession, gameType]
   );
 
   const getElapsedDuration = useCallback(() => {
-    return Math.max(0, Math.round((Date.now() - startTimeRef.current) / 1000));
+    return startTimeRef.current === 0
+      ? 0
+      : Math.max(0, Math.round((Date.now() - startTimeRef.current) / 1000));
   }, []);
 
   const clearSession = useCallback(() => {
@@ -138,4 +146,7 @@ export function useGameSession(gameType: string) {
     sessionTokenRef,
   };
 }
+
+export type UseGameSessionReturn = ReturnType<typeof useGameSession>;
+
 

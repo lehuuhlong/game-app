@@ -30,6 +30,12 @@ const SUDOKU_FIELD_MAP: Record<string, string> = {
   hard:   "sudokuBestHard",
 };
 
+const NONOGRAM_FIELD_MAP: Record<string, string> = {
+  easy:   "nonogramBestEasy",
+  medium: "nonogramBestMedium",
+  hard:   "nonogramBestHard",
+};
+
 export async function GET(request: Request) {
   try {
     await dbConnect();
@@ -487,6 +493,67 @@ export async function GET(request: Request) {
           username: u.username,
           avatarUrl: u.avatarUrl || null,
           score: u.bestScoreEggPop,
+        })),
+      });
+    }
+
+    if (game === "nonogram") {
+      const level = searchParams.get("level") || "easy";
+      const field = NONOGRAM_FIELD_MAP[level];
+      if (!field) {
+        return NextResponse.json({ error: "Invalid level" }, { status: 400 });
+      }
+
+      const leaderboard = await User.find({ [field]: { $gt: 0 } })
+        .select(`username avatarUrl ${field}`)
+        .sort({ [field]: 1 }) // ascending = fastest time first
+        .limit(10)
+        .lean();
+
+      return NextResponse.json({
+        game: "nonogram",
+        level,
+        leaderboard: leaderboard.map((u, i) => ({
+          rank: i + 1,
+          username: u.username,
+          avatarUrl: u.avatarUrl || null,
+          time: (u as unknown as Record<string, number>)[field] ?? 0,
+        })),
+      });
+    }
+
+    if (game === "brickbreaker") {
+      const leaderboard = await User.find({ bestScoreBrickBreaker: { $gt: 0 } })
+        .select("username avatarUrl bestScoreBrickBreaker")
+        .sort({ bestScoreBrickBreaker: -1 })
+        .limit(10)
+        .lean();
+
+      return NextResponse.json({
+        game: "brickbreaker",
+        leaderboard: leaderboard.map((u, i) => ({
+          rank: i + 1,
+          username: u.username,
+          avatarUrl: u.avatarUrl || null,
+          score: u.bestScoreBrickBreaker,
+        })),
+      });
+    }
+
+    if (game === "spaceinvaders") {
+      const leaderboard = await User.find({ bestScoreSpaceInvaders: { $gt: 0 } })
+        .select("username avatarUrl bestScoreSpaceInvaders")
+        .sort({ bestScoreSpaceInvaders: -1 })
+        .limit(10)
+        .lean();
+
+      return NextResponse.json({
+        game: "spaceinvaders",
+        leaderboard: leaderboard.map((u, i) => ({
+          rank: i + 1,
+          username: u.username,
+          avatarUrl: u.avatarUrl || null,
+          score: u.bestScoreSpaceInvaders,
         })),
       });
     }

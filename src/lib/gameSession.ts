@@ -154,6 +154,8 @@ export async function verifyAndConsumeGameSession(
     line98: 24 * 60 * 60 * 1000, // 24 hours max (allows long strategic play)
     neonsnake: 60 * 60 * 1000,   // 60 minutes max
     blockdrop: 60 * 60 * 1000,   // 60 minutes max
+    brickbreaker: 60 * 60 * 1000, // 60 minutes max
+    spaceinvaders: 60 * 60 * 1000, // 60 minutes max
   };
   const maxAllowedAge = MAX_SESSION_AGE_MS[gameType] || 120 * 60 * 1000;
   if (sessionAgeMs > maxAllowedAge) {

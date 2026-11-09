@@ -2,12 +2,12 @@ import { GameNeonSnake } from "@/games/neonsnake";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Neon Snake — Cyberpunk Arcade | Game Portal",
+  title: "Classic Snake — Garden Arcade | Game Portal",
   description:
-    "Extreme-performance Cyberpunk Neon Snake game. Glide across a high-speed 20x20 grid, absorb glowing energy cells, and beat the global arcade record.",
+    "Play the beloved classic Snake game. Guide the friendly green serpent across a lush garden meadow, munch on crisp red apples, and beat your high score.",
   openGraph: {
-    title: "Neon Snake — Cyberpunk Arcade",
-    description: "High-octane Cyberpunk Neon Snake game optimized for peak performance.",
+    title: "Classic Snake — Garden Arcade",
+    description: "Beloved classic Snake game with smooth slithering mechanics and crisp red apples.",
     type: "website",
   },
 };

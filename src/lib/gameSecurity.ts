@@ -52,21 +52,26 @@ export function validateGameScore(
     }
 
     case 'pikachu': {
-      // Pikachu: Endless mode allows very high scores, but rate of score is constrained
-      // by board size (48 pairs per board) and animations (~30-60s per board).
-      if (score > 2000 && durationSeconds < 10) {
+      // Pikachu: Progressive multi-level board clearing. Rate of score is constrained
+      // by board size (48 pairs per board) and matching animation speed (~30-60s per board).
+      const levelNum = Number(extraData.level || 1);
+      // For resumed progressive games on level 2+, account for minimum duration of completed prior boards
+      const minPriorDuration = levelNum > 1 ? (levelNum - 1) * 20 : 0;
+      const effectiveDuration = Math.max(durationSeconds, minPriorDuration);
+
+      if (score > 2000 && effectiveDuration < 10) {
         return { valid: false, reason: 'Duration too short for Pikachu score' };
       }
       // Rate of score maximum ~600 pts/sec (accommodates fast pair clearing + remaining time bonus)
-      if (durationSeconds > 0 && score / durationSeconds > 600) {
+      if (effectiveDuration > 0 && score / effectiveDuration > 600) {
         return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Pikachu' };
       }
       // Single board (Level 1) cannot yield more than ~25,000 points
-      if (extraData.level !== undefined && Number(extraData.level) <= 1 && score > 25000) {
+      if (levelNum <= 1 && score > 25000) {
         return { valid: false, reason: 'Level 1 score exceeds maximum possible board points' };
       }
       // High score (> 100,000) requires at least ~90 seconds of gameplay
-      if (score > 100000 && durationSeconds < 90) {
+      if (score > 100000 && effectiveDuration < 90) {
         return { valid: false, reason: 'High score requires longer progression duration' };
       }
       return { valid: true };
@@ -158,17 +163,21 @@ export function validateGameScore(
 
     case 'blockdrop': {
       // 1. Hard maximum cap on score
-      if (score > 1000000) {
+      if (score > 2000000) {
         return { valid: false, reason: 'Block Drop score exceeds realistic threshold' };
       }
 
       const lines = typeof extraData.lines === 'number' ? extraData.lines : undefined;
       const level = typeof extraData.level === 'number' ? extraData.level : undefined;
+      const calculatedLevel = level || (lines !== undefined ? Math.floor(lines / 10) + 1 : 1);
 
       // 2. Proportional duration check:
-      // Even with rapid hard-drops, scoring high points requires pieces to fall and lock.
-      if (score > 300) {
-        const minDuration = Math.max(2, (score / 1200) * 1.2);
+      // In Block Drop, rapid hard-drops can yield high points, especially at higher levels
+      // where Tetris clears award 800 * level points.
+      // High-speed players at high levels can achieve 4,000 - 8,000 pts/sec during bursts.
+      if (score > 1500) {
+        const maxPtsPerSecond = Math.max(4000, calculatedLevel * 3000);
+        const minDuration = Math.max(1, score / maxPtsPerSecond);
         if (durationSeconds < minDuration) {
           return { valid: false, reason: 'Block Drop score rate physically impossible' };
         }
@@ -179,13 +188,26 @@ export function validateGameScore(
         if (lines < 0) {
           return { valid: false, reason: 'Invalid lines cleared count' };
         }
-        // If 0 lines cleared, max score is purely from soft/hard drops (at most ~400-500 pts before stacking out)
-        if (lines === 0 && score > 600) {
+        // Sprint line-clearing speed constraint: clearing lines physically requires dropping pieces
+        if (lines > 0 && durationSeconds < lines * 0.1) {
+          return { valid: false, reason: 'Lines cleared too quickly for physical piece drops' };
+        }
+        // If 0 lines cleared, max score is purely from soft/hard drops before stacking out
+        if (lines === 0 && score > 1500) {
           return { valid: false, reason: 'High score reported with 0 lines cleared' };
         }
         // Level consistency: level cannot be significantly higher than lines / 10 + 1
         if (level !== undefined && level > Math.floor(lines / 10) + 2) {
           return { valid: false, reason: 'Reported level does not match cleared lines' };
+        }
+        // Maximum theoretical score for cleared lines:
+        // Optimal play (all 4-line Tetrises at corresponding levels) + hard-drop bonus
+        const effectiveLevel = Math.max(1, Math.floor(lines / 10) + 1);
+        const maxLineClearPts = 1000 * effectiveLevel * (effectiveLevel + 1);
+        const maxHardDropPts = (lines * 3 + 30) * 40;
+        const theoreticalMax = (maxLineClearPts + maxHardDropPts) * 3; // Generous 3x margin
+        if (score > theoreticalMax && score > 3000) {
+          return { valid: false, reason: 'Reported score exceeds theoretical maximum for lines cleared' };
         }
       }
 
@@ -215,12 +237,81 @@ export function validateGameScore(
 
     case 'nonogram': {
       // Neon Nonogram:
-      // Minimum duration: solving any puzzle requires at least 3 seconds of human deduction
-      if (score > 100 && durationSeconds < 3) {
+      if (score > 100 && durationSeconds < 2) {
         return { valid: false, reason: 'Duration too short for Nonogram puzzle completion' };
       }
-      if (score > 1500) {
+      if (score > 2500) {
         return { valid: false, reason: 'Nonogram score exceeds maximum realistic threshold' };
+      }
+      if (extraData.time !== undefined) {
+        const time = Number(extraData.time);
+        const level = String(extraData.level || 'easy').toLowerCase();
+        if (level === 'easy' && time < 1.5) {
+          return { valid: false, reason: 'Nonogram Easy solve time is humanly impossible (< 1.5s)' };
+        }
+        if (level === 'medium' && time < 4.0) {
+          return { valid: false, reason: 'Nonogram Medium solve time is humanly impossible (< 4s)' };
+        }
+        if (level === 'hard' && time < 8.0) {
+          return { valid: false, reason: 'Nonogram Hard solve time is humanly impossible (< 8s)' };
+        }
+        if (time > 14400) {
+          return { valid: false, reason: 'Nonogram solve time exceeds maximum threshold' };
+        }
+      }
+      return { valid: true };
+    }
+
+    case 'brickbreaker': {
+      // Neon Brick Breaker:
+      if (score > 500000) {
+        return { valid: false, reason: 'Brick Breaker score exceeds realistic threshold' };
+      }
+      if (score > 300 && durationSeconds < 2) {
+        return { valid: false, reason: 'Duration too short for Brick Breaker score' };
+      }
+      if (score > 1500 && durationSeconds < 6) {
+        return { valid: false, reason: 'Duration too short for Brick Breaker score' };
+      }
+      if (durationSeconds > 0 && score / durationSeconds > 900) {
+        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Brick Breaker' };
+      }
+      if (typeof extraData.bricksBroken === 'number') {
+        if (score > 500 && extraData.bricksBroken === 0) {
+          return { valid: false, reason: 'Score reported with 0 bricks broken' };
+        }
+      }
+      if (extraData.level !== undefined && Number(extraData.level) <= 1 && score > 35000) {
+        return { valid: false, reason: 'Stage 1 score exceeds maximum possible points' };
+      }
+      return { valid: true };
+    }
+
+    case 'spaceinvaders': {
+      // Cyber Space Invaders:
+      const kills =
+        typeof extraData.kills === 'number'
+          ? extraData.kills
+          : typeof extraData.extraData?.kills === 'number'
+          ? extraData.extraData.kills
+          : undefined;
+
+      if (score > 1000000) {
+        return { valid: false, reason: 'Space Invaders score exceeds maximum realistic threshold' };
+      }
+      if (score > 8000 && durationSeconds < 1) {
+        return { valid: false, reason: 'Duration too short for Space Invaders score' };
+      }
+      if (score > 35000 && durationSeconds < 3) {
+        return { valid: false, reason: 'Duration too short for reported fleet kills' };
+      }
+      if (durationSeconds > 0 && score / durationSeconds > 5000) {
+        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Space Invaders' };
+      }
+      if (kills !== undefined) {
+        if (score > 500 && kills === 0) {
+          return { valid: false, reason: 'Score reported with 0 enemy ships destroyed' };
+        }
       }
       return { valid: true };
     }
