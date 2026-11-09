@@ -195,15 +195,15 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: 'neonsnake',
-    title: 'Neon Snake',
+    title: 'Snake',
     description:
-      'A high-octane cyberpunk twist on the classic snake game. Slither across the neon grid, absorb glowing energy cells, and push your reflexes to the extreme.',
+      'The beloved classic snake game. Slither across a lush garden meadow, munch on crisp red apples, and grow your serpent to beat your high score.',
     thumbnail: '/games/neonsnake/thumbnail.svg',
     route: '/games/neonsnake',
     minPlayers: 1,
     maxPlayers: 1,
-    tags: ['Arcade', 'Single Player', 'Reflex', 'Cyberpunk'],
-    color: 'from-cyan-500 via-blue-600 to-fuchsia-600',
+    tags: ['Arcade', 'Single Player', 'Classic', 'Casual'],
+    color: 'from-emerald-500 via-green-600 to-teal-700',
   },
   {
     id: 'blockdrop',
@@ -229,6 +229,41 @@ export const GAMES: GameInfo[] = [
     tags: ['Arcade', 'Single Player', 'Puzzle', 'Classic', 'Reflex'],
     color: 'from-emerald-500 via-teal-600 to-cyan-700',
   },
+  {
+    id: 'nonogram',
+    title: 'Neon Nonogram',
+    description:
+      'Classic Japanese picture logic puzzle. Deduce row and column number clues to fill neon cells, reveal hidden pixel art, and beat the clock without making mistakes.',
+    thumbnail: '/games/nonogram/thumbnail.svg',
+    route: '/games/nonogram',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Puzzle', 'Single Player', 'Logic', 'Strategy'],
+    color: 'from-sky-400 via-blue-600 to-indigo-700',
+  },
+  {
+    id: 'spaceinvaders',
+    title: 'Cyber Space Invaders',
+    description:
+      'Retro arcade space shooter. Defend Earth against waves of cyber alien fleets, dodge Galaga-style swooping dive-bombs, collect EMP power-ups, and annihilate Dreadnought Bosses.',
+    thumbnail: '/games/spaceinvaders/thumbnail.svg',
+    route: '/games/spaceinvaders',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Arcade', 'Single Player', 'Action', 'Reflex', 'Classic'],
+    color: 'from-sky-500 to-sky-500',
+  },
+  {
+    id: 'brickbreaker',
+    title: 'Neon Brick Breaker',
+    description:
+      'High-octane arcade voxel block breaker. Deflect laser-charged spheres, collect multi-ball power-ups, unlock rocket blasters, and shatter indestructible brick bosses.',
+    thumbnail: '/games/brickbreaker/thumbnail.svg',
+    route: '/games/brickbreaker',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Arcade', 'Single Player', 'Reflex', 'Classic', 'Action'],
+    color: 'from-sky-400 via-indigo-500 to-rose-400',
+  },
 ];
-
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth, LoginModal } from '@/components/auth';
@@ -8,6 +8,16 @@ import { usePikachuLogic } from './usePikachuLogic';
 import { PikachuTile } from './PikachuTile';
 import { ElectricPathOverlay } from './ElectricPathOverlay';
 import { useGameSession } from '@/hooks/useGameSession';
+import {
+  loadPikachuProgress,
+  savePikachuProgress,
+  clearPikachuProgress,
+  fetchPikachuDbProgress,
+  formatSavedTime,
+} from './storage';
+import { PikachuSaveData } from './types';
+import { getLevelConfig } from './constants';
+import { playSelectSound } from './sounds';
 
 export function GamePikachu() {
   const { user, refreshUser } = useAuth();
@@ -26,17 +36,24 @@ export function GamePikachu() {
     isMuted,
     status,
     message,
+    savedProgress,
+    setSavedProgress,
     selectCell,
     useHint,
     togglePause,
     toggleMute,
     nextLevel,
     restartGame,
+    startLevel,
+    prepareLevel,
+    resumeSavedGame,
+    startNewGame,
+    showNotification,
   } = usePikachuLogic();
 
   // ── Sync High Score & Persistence ──────────────────────────────────
   const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession('pikachu');
-  const [localBestScore] = useState(() => {
+  const [localBestScore, setLocalBestScore] = useState(() => {
     if (typeof window === 'undefined') return 0;
     try {
       const saved = Number(localStorage.getItem('pikachu_best_score') || '0');
@@ -46,9 +63,65 @@ export function GamePikachu() {
     }
   });
   const [showLogin, setShowLogin] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
   const wasGameOverRef = useRef(false);
+  const accumulatedDurationRef = useRef(0);
+
+  // Sync accumulated duration whenever a saved game is loaded
+  useEffect(() => {
+    if (savedProgress) {
+      const minPriorDuration = (savedProgress.nextLevelIdx || 0) * 25;
+      accumulatedDurationRef.current = Math.max(
+        savedProgress.accumulatedDuration || 0,
+        minPriorDuration
+      );
+    }
+  }, [savedProgress]);
+
+  // Check cloud saved progress from MongoDB when user logs in during ready state
+  useEffect(() => {
+    if (status !== 'ready') return;
+
+    if (user?.id) {
+      if (user.pikachuSavedGame) {
+        const cloudSave: PikachuSaveData = {
+          nextLevelIdx: user.pikachuSavedGame.nextLevelIdx,
+          currentLevel: user.pikachuSavedGame.currentLevel,
+          score: user.pikachuSavedGame.score,
+          hintsLeft: user.pikachuSavedGame.hintsLeft,
+          accumulatedDuration: user.pikachuSavedGame.accumulatedDuration,
+          savedAt: user.pikachuSavedGame.savedAt,
+          userId: user.id,
+        };
+        setSavedProgress(cloudSave);
+        prepareLevel(cloudSave.nextLevelIdx, cloudSave.score, cloudSave.hintsLeft);
+      } else {
+        // Fetch real-time from DB to handle saves made on other devices
+        fetchPikachuDbProgress(user.id).then((cloudSave) => {
+          if (cloudSave) {
+            setSavedProgress(cloudSave);
+            prepareLevel(cloudSave.nextLevelIdx, cloudSave.score, cloudSave.hintsLeft);
+          } else {
+            // DB has no save (e.g. was consumed on another device)
+            clearPikachuProgress(user.id);
+            setSavedProgress(null);
+          }
+        });
+      }
+    } else {
+      const local = loadPikachuProgress(null);
+      if (local) {
+        setSavedProgress(local);
+        prepareLevel(local.nextLevelIdx, local.score, local.hintsLeft);
+      }
+    }
+  }, [user?.id, user?.pikachuSavedGame, status, setSavedProgress, prepareLevel]);
+
+  const getTotalElapsedDuration = useCallback(() => {
+    return accumulatedDurationRef.current + getElapsedDuration();
+  }, [getElapsedDuration]);
 
   useEffect(() => {
     startSession(user?.id, user?.username);
@@ -60,8 +133,10 @@ export function GamePikachu() {
     if (!isGameOver && wasGameOverRef.current) {
       // Starting a fresh run after previous game over: force new session token & reset start time
       startSession(user?.id, user?.username, true);
+      accumulatedDurationRef.current = 0;
       matchSavedRef.current = false;
       userScoreSavedRef.current = false;
+      setIsSaved(false);
     }
     wasGameOverRef.current = isGameOver;
   }, [status, startSession, user?.id, user?.username]);
@@ -71,6 +146,7 @@ export function GamePikachu() {
     if (score > localBestScore) {
       try {
         localStorage.setItem('pikachu_best_score', String(score));
+        setLocalBestScore(score);
       } catch {}
     }
   }, [score, localBestScore]);
@@ -83,6 +159,24 @@ export function GamePikachu() {
       return () => clearTimeout(t);
     }
   }, [status, user]);
+
+  // Clear save on game over or victory so completed or lost runs cannot be resumed
+  useEffect(() => {
+    if (status === 'game_over' || status === 'victory') {
+      clearPikachuProgress(user?.id);
+      setSavedProgress(null);
+      if (user) {
+        refreshUser({ pikachuSavedGame: null });
+      }
+    }
+  }, [status, user, refreshUser, setSavedProgress]);
+
+  // Reset saved status when a new level begins
+  useEffect(() => {
+    if (status === 'playing') {
+      setIsSaved(false);
+    }
+  }, [status]);
 
   // Sync to database when a level is cleared or the game ends (victory / game_over)
   useEffect(() => {
@@ -98,7 +192,7 @@ export function GamePikachu() {
 
     (async () => {
       const sessionToken = await ensureSessionToken(user?.id, user?.username);
-      const elapsed = getElapsedDuration();
+      const elapsed = getTotalElapsedDuration();
 
       // Save match session to /api/matches on game completion
       if (isGameOver && !matchSavedRef.current) {
@@ -184,26 +278,147 @@ export function GamePikachu() {
         }
       }
     })();
-  }, [status, score, user, levelIdx, refreshUser, ensureSessionToken, startSession, getElapsedDuration]);
+  }, [
+    status,
+    score,
+    user,
+    levelIdx,
+    hintsLeft,
+    refreshUser,
+    ensureSessionToken,
+    startSession,
+    getTotalElapsedDuration,
+  ]);
+
+  // Explicit Save Progress action on Level Cleared screen
+  const handleSaveProgress = useCallback(async () => {
+    const totalDuration = getTotalElapsedDuration();
+    const nextIdx = levelIdx + 1;
+    const nextConfig = getLevelConfig(nextIdx);
+
+    const saveData: PikachuSaveData = {
+      nextLevelIdx: nextIdx,
+      currentLevel: levelConfig.level,
+      score,
+      hintsLeft,
+      accumulatedDuration: totalDuration,
+      savedAt: Date.now(),
+      userId: user?.id || null,
+    };
+
+    const ok = savePikachuProgress(saveData);
+    if (ok) {
+      setSavedProgress(saveData);
+      setIsSaved(true);
+      playSelectSound(isMuted);
+      showNotification(`Progress saved! You can resume from Level ${nextConfig.level} anytime.`, 3000);
+    }
+
+    // Explicitly guarantee user score update to backend for leaderboard
+    if (user && user.id) {
+      try {
+        const sessionToken = await ensureSessionToken(user.id, user.username);
+        const payload = {
+          game: 'pikachu',
+          score,
+          level: levelConfig.level,
+          sessionToken,
+          duration: totalDuration,
+          savedGame: saveData,
+          isFinal: false,
+        };
+
+        const res = await fetch(`/api/users/${user.id}/score`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const d = await res.json();
+        if (d && d.pikachuBestScore !== undefined) {
+          refreshUser({
+            pikachuBestScore: d.pikachuBestScore,
+            pikachuHighestLevel: d.pikachuHighestLevel,
+            pikachuSavedGame: saveData,
+          });
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('userProfileUpdated'));
+          }
+        }
+      } catch (e) {
+        console.error('Failed to sync score to leaderboard on save:', e);
+      }
+    }
+  }, [
+    getTotalElapsedDuration,
+    levelIdx,
+    levelConfig,
+    score,
+    hintsLeft,
+    user,
+    setSavedProgress,
+    isMuted,
+    showNotification,
+    ensureSessionToken,
+    refreshUser,
+  ]);
+
+  const handleResumeSavedGame = useCallback(async () => {
+    if (!savedProgress) return;
+    const minPriorDuration = (savedProgress.nextLevelIdx || 0) * 25;
+    accumulatedDurationRef.current = Math.max(
+      savedProgress.accumulatedDuration || 0,
+      minPriorDuration
+    );
+    await startSession(user?.id, user?.username, true);
+    matchSavedRef.current = false;
+    userScoreSavedRef.current = false;
+    setIsSaved(false);
+
+    // Consume the checkpoint immediately upon starting to play
+    // If player quits mid-level, closes browser, or completes the game, they cannot replay from this checkpoint
+    clearPikachuProgress(user?.id);
+    const targetSave = savedProgress;
+    setSavedProgress(null);
+    if (user) {
+      refreshUser({ pikachuSavedGame: null });
+    }
+
+    resumeSavedGame(targetSave);
+  }, [savedProgress, startSession, user, refreshUser, resumeSavedGame, setSavedProgress]);
+
+  const handleStartNewGame = useCallback(() => {
+    clearPikachuProgress(user?.id);
+    accumulatedDurationRef.current = 0;
+    setSavedProgress(null);
+    if (user) {
+      refreshUser({ pikachuSavedGame: null });
+    }
+    matchSavedRef.current = false;
+    userScoreSavedRef.current = false;
+    setIsSaved(false);
+    setShowLogin(false);
+    startSession(user?.id, user?.username, true);
+    startNewGame();
+  }, [user, refreshUser, setSavedProgress, startSession, startNewGame]);
 
   const handleNextLevel = () => {
+    // When advancing to next level, consume any existing checkpoint
+    clearPikachuProgress(user?.id);
+    setSavedProgress(null);
+    if (user) {
+      refreshUser({ pikachuSavedGame: null });
+    }
+    setIsSaved(false);
     matchSavedRef.current = false;
     userScoreSavedRef.current = false;
     setShowLogin(false);
     // Renew session token (but preserve original start time) when advancing to next level.
-    // - force=true: get a fresh token so the server TTL resets
-    // - preserveStartTime=true: keep the original start time so getElapsedDuration()
-    //   still reports total cumulative play time (needed for score/duration validation)
     startSession(user?.id, user?.username, true, true);
     nextLevel();
   };
 
   const handleRestart = () => {
-    matchSavedRef.current = false;
-    userScoreSavedRef.current = false;
-    setShowLogin(false);
-    startSession(user?.id, user?.username, true);
-    restartGame();
+    handleStartNewGame();
   };
 
   const bestScore = Math.max(user?.pikachuBestScore || 0, localBestScore, score);
@@ -342,6 +557,89 @@ export function GamePikachu() {
           <ElectricPathOverlay path={activePath} rows={levelConfig.rows} cols={levelConfig.cols} boardRef={boardRef} />
         </div>
 
+        {/* Resume Saved Game Overlay */}
+        <AnimatePresence>
+          {status === 'ready' && savedProgress && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 z-40 bg-background/85 backdrop-blur-md flex flex-col items-center justify-center p-3.5 sm:p-6 text-center"
+            >
+              <motion.div
+                initial={{ scale: 0.95, y: 15 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.95, opacity: 0 }}
+                className="w-full max-w-md p-5 sm:p-7 rounded-2xl bg-surface/95 border border-accent/40 shadow-2xl text-center text-foreground backdrop-blur-xl"
+              >
+                <div className="w-13 h-13 sm:w-14 sm:h-14 mx-auto mb-3.5 rounded-full bg-gradient-to-tr from-amber-500/20 to-accent/20 border border-accent/40 flex items-center justify-center text-2xl shadow-inner">
+                  ⚡
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight uppercase mb-1">
+                  Resume Adventure
+                </h2>
+                <p className="text-xs sm:text-sm text-foreground-secondary mb-4">
+                  Welcome back! You conquered Level {savedProgress.currentLevel}. Continue where you left off?
+                </p>
+
+                {/* Bento Stats */}
+                <div className="grid grid-cols-2 gap-2.5 mb-5 text-left">
+                  <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
+                    <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
+                      Next Stage
+                    </span>
+                    <span className="text-xs sm:text-sm font-bold text-accent truncate block">
+                      Level {savedProgress.nextLevelIdx + 1}: {getLevelConfig(savedProgress.nextLevelIdx).name}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
+                    <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
+                      Carried Score
+                    </span>
+                    <span className="text-xs sm:text-sm font-mono font-bold text-foreground block">
+                      {savedProgress.score.toLocaleString()} pts
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
+                    <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
+                      Hints Available
+                    </span>
+                    <span className="text-xs sm:text-sm font-bold text-amber-500 block">
+                      💡 {savedProgress.hintsLeft} / 3
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
+                    <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
+                      Saved Time
+                    </span>
+                    <span className="text-xs sm:text-sm font-medium text-foreground-secondary block">
+                      🕒 {formatSavedTime(savedProgress.savedAt)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex flex-col gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleResumeSavedGame}
+                    className="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-gradient-to-r from-accent to-blue-600 text-white shadow-md shadow-accent/20 hover:opacity-95 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
+                  >
+                    <span>▶️ Continue Game (Level {savedProgress.nextLevelIdx + 1})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleStartNewGame}
+                    className="w-full py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-surface-hover/60 border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <span>🔄 Start New Game (Level 1)</span>
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Pause Overlay */}
         <AnimatePresence>
           {status === 'paused' && (
@@ -457,13 +755,44 @@ export function GamePikachu() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleNextLevel}
-                className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base"
-              >
-                {levelConfig.level === 6 ? 'Enter Endless Mode (Level 7) ➔' : `Next Level (Level ${levelConfig.level + 1}) ➔`}
-              </button>
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleNextLevel}
+                  className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base flex items-center justify-center gap-2"
+                >
+                  <span>
+                    {levelConfig.level === 6
+                      ? 'Enter Endless Mode (Level 7) ➔'
+                      : `Next Level (Level ${levelConfig.level + 1}) ➔`}
+                  </span>
+                </button>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleSaveProgress}
+                    disabled={isSaved}
+                    className={`py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm border transition-all flex items-center justify-center gap-1.5 shadow-xs ${
+                      isSaved
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 cursor-default'
+                        : 'bg-surface-hover/80 border-border hover:bg-surface-hover hover:text-foreground text-foreground-secondary active:scale-95'
+                    }`}
+                  >
+                    <span>{isSaved ? '✓ Saved!' : '💾 Save Progress'}</span>
+                  </button>
+
+                  <Link
+                    href="/games"
+                    onClick={() => {
+                      if (!isSaved) handleSaveProgress();
+                    }}
+                    className="py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-surface border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all text-center flex items-center justify-center gap-1.5 shadow-xs active:scale-95"
+                  >
+                    <span>🚪 Save & Exit</span>
+                  </Link>
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         )}
@@ -543,20 +872,20 @@ export function GamePikachu() {
                 <span className="text-3xl font-mono font-black text-foreground">{score.toLocaleString()}</span>
               </div>
 
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5">
                 <button
                   type="button"
                   onClick={handleNextLevel}
-                  className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base"
+                  className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base flex items-center justify-center gap-2"
                 >
-                  Enter Endless Mode (Level 7) ➔
+                  <span>Enter Endless Mode (Level 7) ➔</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="w-full py-2.5 rounded-xl font-semibold bg-surface border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground text-sm transition-colors text-center shadow-xs"
+                  className="w-full py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-surface border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all text-center flex items-center justify-center gap-1.5 shadow-xs active:scale-95"
                 >
-                  Play Again from Level 1
+                  <span>🔄 Play Again from Level 1</span>
                 </button>
                 <Link
                   href="/leaderboard?game=pikachu"

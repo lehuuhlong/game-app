@@ -15,15 +15,6 @@ import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
 import Link from 'next/link';
 
-function ArrowLeftIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <line x1="19" y1="12" x2="5" y2="12" />
-      <polyline points="12 19 5 12 12 5" />
-    </svg>
-  );
-}
-
 function RotateCcwIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -169,6 +160,22 @@ export function GameBlockDrop() {
     togglePause,
   } = useBlockEngine();
 
+  const [localHighScore, setLocalHighScore] = useState<number>(0);
+  const [showLogin, setShowLogin] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const matchSavedRef = useRef(false);
+  const userScoreSavedRef = useRef(false);
+  const prevGameOverRef = useRef(false);
+
+  // Dedicated restart handler that forces a fresh session token and clears lock refs
+  const handleRestart = useCallback(() => {
+    matchSavedRef.current = false;
+    userScoreSavedRef.current = false;
+    setSaveStatus('idle');
+    startSession(user?.id, user?.username, true);
+    resetGame();
+  }, [resetGame, startSession, user?.id, user?.username]);
+
   // Keyboard input controller
   useBlockInput({
     moveLeft,
@@ -177,16 +184,10 @@ export function GameBlockDrop() {
     softDrop,
     hardDrop,
     togglePause,
-    resetGame,
+    resetGame: handleRestart,
     isGameOver,
     isPaused,
   });
-
-  const [localHighScore, setLocalHighScore] = useState<number>(0);
-  const [showLogin, setShowLogin] = useState(false);
-  const matchSavedRef = useRef(false);
-  const userScoreSavedRef = useRef(false);
-  const wasPlayingRef = useRef(false);
 
   // Load initial high score
   useEffect(() => {
@@ -208,12 +209,13 @@ export function GameBlockDrop() {
 
   // Restart session when resetting after game over
   useEffect(() => {
-    if (!isGameOver && wasPlayingRef.current) {
+    if (!isGameOver && prevGameOverRef.current) {
       matchSavedRef.current = false;
       userScoreSavedRef.current = false;
+      setSaveStatus('idle');
       startSession(user?.id, user?.username, true);
     }
-    wasPlayingRef.current = !isGameOver;
+    prevGameOverRef.current = isGameOver;
   }, [isGameOver, startSession, user?.id, user?.username]);
 
   // Submit high score to user profile & leaderboard
@@ -225,8 +227,9 @@ export function GameBlockDrop() {
       targetLevel: number
     ) => {
       if (userScoreSavedRef.current || !targetUserId) return;
+      setSaveStatus('saving');
       try {
-        const sessionToken = await ensureSessionToken(targetUserId);
+        const sessionToken = await ensureSessionToken(targetUserId, user?.username);
         const elapsed = getElapsedDuration();
 
         const res = await fetch(`/api/users/${targetUserId}/score`, {
@@ -242,15 +245,20 @@ export function GameBlockDrop() {
           }),
         });
         const data = await res.json();
-        if (data.bestScoreBlockDrop !== undefined) {
+        if (res.ok && data.bestScoreBlockDrop !== undefined) {
           userScoreSavedRef.current = true;
+          setSaveStatus('saved');
           refreshUser({ bestScoreBlockDrop: data.bestScoreBlockDrop });
+        } else {
+          setSaveStatus('error');
+          console.warn('Block Drop score update rejected:', data.error);
         }
       } catch (err) {
+        setSaveStatus('error');
         console.error('Failed to update Block Drop score:', err);
       }
     },
-    [ensureSessionToken, getElapsedDuration, refreshUser]
+    [ensureSessionToken, getElapsedDuration, refreshUser, user?.username]
   );
 
   // Show login modal prompt on Game Over if guest
@@ -282,7 +290,12 @@ export function GameBlockDrop() {
         const sessionToken = await ensureSessionToken(user?.id, user?.username);
         const elapsed = getElapsedDuration();
 
-        // 1. Record Match History in MongoDB
+        // 1. Save high score to user profile first (priority operation)
+        if (user?.id) {
+          await submitUserScore(user.id, score, lines, level);
+        }
+
+        // 2. Record Match History in MongoDB
         fetch('/api/matches', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -305,11 +318,6 @@ export function GameBlockDrop() {
             },
           }),
         }).catch((err) => console.error('Failed to save Block Drop match:', err));
-
-        // 2. Save high score to user profile if logged in
-        if (user?.id) {
-          submitUserScore(user.id, score, lines, level);
-        }
       } catch (err) {
         console.error('Match session save error:', err);
       }
@@ -350,32 +358,32 @@ export function GameBlockDrop() {
       )}
 
       <div className="flex flex-col items-center gap-6 w-full max-w-4xl mx-auto select-none py-2 px-3 sm:px-4">
-        {/* ── Header ────────────────────────────────────────── */}
-        <div className="w-full flex items-center justify-between">
-          <Link
-            href="/games"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-foreground-secondary hover:text-foreground transition-colors group px-3 py-1.5 rounded-lg border border-border bg-surface"
-          >
-            <ArrowLeftIcon
-              size={14}
-              className="group-hover:-translate-x-0.5 transition-transform"
-            />
-            <span>All Games</span>
-          </Link>
+        {/* ── Title & Header ───────────────────────────────── */}
+        <div className="w-full relative flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-0">
+          <div className="text-center px-4">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+              Retro Block <span className="text-gradient">Drop</span>
+            </h1>
+            <p className="text-foreground-secondary text-xs sm:text-sm mt-1">
+              Stack blocks, clear lines, and conquer escalating speeds
+            </p>
+          </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 items-center gap-2">
             <button
               onClick={togglePause}
               disabled={isGameOver}
               aria-label={isPaused ? 'Resume Game' : 'Pause Game'}
-              className="p-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs"
+              className="p-2 sm:p-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs"
+              title={isPaused ? 'Resume Game (P)' : 'Pause Game (P)'}
             >
               {isPaused ? <PlayIcon size={16} /> : <PauseIcon size={16} />}
             </button>
             <button
-              onClick={resetGame}
+              onClick={handleRestart}
               aria-label="Restart Game"
-              className="p-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all active:scale-95 cursor-pointer shadow-xs"
+              className="p-2 sm:p-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all active:scale-95 cursor-pointer shadow-xs"
+              title="Restart Game"
             >
               <RotateCcwIcon size={16} />
             </button>
@@ -631,15 +639,23 @@ export function GameBlockDrop() {
                     >
                       <span>⚡</span> Sign in to save high score
                     </button>
-                  ) : (
+                  ) : saveStatus === 'saving' ? (
+                    <div className="mb-3 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 font-medium text-[11px] flex items-center gap-1.5">
+                      <span className="text-xs">⏳</span> Saving score...
+                    </div>
+                  ) : saveStatus === 'saved' ? (
                     <div className="mb-3 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium text-[11px] flex items-center gap-1.5">
                       <span>✓</span> Score saved to Leaderboard
                     </div>
-                  )}
+                  ) : saveStatus === 'error' ? (
+                    <div className="mb-3 px-3.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 font-medium text-[11px] flex items-center gap-1.5">
+                      <span>⚠️</span> Could not save score
+                    </div>
+                  ) : null}
 
                   <div className="flex items-center gap-2.5">
                     <button
-                      onClick={resetGame}
+                      onClick={handleRestart}
                       className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/25 transition-transform active:scale-95 cursor-pointer"
                     >
                       Play Again

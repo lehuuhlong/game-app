@@ -160,7 +160,9 @@ export async function POST(request: Request) {
       gameType === "trex" ||
       gameType === "neonsnake" ||
       gameType === "blockdrop" ||
-      gameType === "eggpop";
+      gameType === "eggpop" ||
+      gameType === "brickbreaker" ||
+      gameType === "spaceinvaders";
     const limit = isFastArcade ? 60 : 25;
     const rateCheck = checkRateLimit(`match_post:${clientIp}`, limit, 60_000);
     if (!rateCheck.success) {

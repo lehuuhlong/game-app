@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { usePerformance } from '@/components/shared';
 
 interface Hero3DProps {
   className?: string;
@@ -11,17 +10,13 @@ interface Hero3DProps {
 /**
   * High-Performance WebGL Hero Canvas built with Three.js.
   * Optimized with IntersectionObserver auto-pause, adaptive pixel ratio,
-  * visibility detection, and a lightweight 2D CSS Aurora mode for low-power devices.
+  * visibility detection, and a lightweight 2D CSS Aurora mode fallback.
   */
 export function Hero3D({ className = '' }: Hero3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const { graphicsMode } = usePerformance();
   const [webGlSupported, setWebGlSupported] = useState(true);
 
   useEffect(() => {
-    // If Eco Mode is active, skip WebGL entirely to save 100% GPU/CPU load
-    if (graphicsMode === 'eco') return;
-
     const container = containerRef.current;
     if (!container) return;
 
@@ -286,7 +281,7 @@ export function Hero3D({ className = '' }: Hero3DProps) {
       particleMaterial.dispose();
       renderer?.dispose();
     };
-  }, [graphicsMode]);
+  }, []);
 
   return (
     <div
@@ -294,8 +289,8 @@ export function Hero3D({ className = '' }: Hero3DProps) {
       className={`pointer-events-none absolute inset-0 -z-0 overflow-hidden ${className}`}
       aria-hidden="true"
     >
-      {/* 2D CSS Aurora fallback when in Eco Mode or on unsupported hardware (0% WebGL GPU Load) */}
-      {(graphicsMode === 'eco' || !webGlSupported) && (
+      {/* 2D CSS Aurora fallback on unsupported hardware */}
+      {!webGlSupported && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="relative h-80 w-80 sm:h-96 sm:w-96 rounded-full bg-gradient-to-tr from-sky-500/20 via-blue-600/15 to-violet-500/20 blur-2xl dark:opacity-40" />
           <div className="absolute h-56 w-56 rounded-full border border-sky-400/20 [animation:pulse_4s_cubic-bezier(0.4,0,0.6,1)_infinite]" />

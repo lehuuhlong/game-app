@@ -1,136 +1,365 @@
-import type { Point, SnakeEngineConfig } from "./types";
+import type { Direction, Particle, Point, SnakeEngineConfig } from "./types";
 
 export interface RenderState {
   snake: Point[];
   food: Point;
   config: SnakeEngineConfig;
+  direction?: Direction;
   isDark?: boolean;
+  particles?: Particle[];
+  time?: number;
 }
 
 /**
- * renderSnakeCanvas — Extreme Performance Canvas Renderer with Light & Dark Theme Support.
+ * renderSnakeCanvas — Charming, Expressive Solid-Color Snake Renderer.
  *
- * Implements the "Fake Neon" dual-rectangle technique without expensive shadow APIs:
- * - STRICTLY FORBIDDEN: No `ctx.shadowBlur` or `ctx.shadowColor`.
- * - For each entity (Food, Body, Head), two rectangles are drawn:
- *   1. Glow rectangle: slightly larger than the tile with low opacity.
- *   2. Core rectangle: smaller, centered, with high-contrast color (alpha 1.0).
- * - Canvas clear & redraw runs ONLY when state changes (on movement tick).
+ * Visual Highlights (100% Solid Colors, Zero Gradients):
+ * 1. Checkerboard garden meadow lawn with crisp tile definitions.
+ * 2. Hand-crafted vector apple with wooden stem, solid leaf & specular shine.
+ * 3. Expressive snake character:
+ *    - Sculpted head with plump cheeks & cute pink blush dots.
+ *    - Anticipation mouth animation: mouth opens eagerly when near an apple!
+ *    - Expressive cartoon eyes with directional pupils & double sparkle catchlights.
+ *    - Animated forked red tongue flicking out and in.
+ *    - Contoured body with solid dark green outline for crisp physical depth.
+ *    - Rhythmically spaced diamond/dot scale markings along the spine.
+ *    - Smooth tapered serpent tail.
+ * 4. Solid apple bite crunch particles on eating.
  */
 export function renderSnakeCanvas(
   ctx: CanvasRenderingContext2D,
   state: RenderState
 ): void {
-  const { snake, food, config } = state;
+  const { snake, food, config, particles = [] } = state;
   const { gridSize, tileSize } = config;
   const width = gridSize * tileSize;
   const height = gridSize * tileSize;
+  const time = state.time || 0;
+  const direction: Direction = state.direction || "RIGHT";
 
-  // Determine current theme mode
-  const isDark =
-    state.isDark ??
-    (typeof document !== "undefined" &&
-      document.documentElement.classList.contains("dark"));
+  const isDark = state.isDark ?? true;
 
-  // 1. Clear background
-  // Light mode: Clean soft slate (#f8fafc) matching site background
-  // Dark mode: Deep modern dark slate (#0b1120)
-  ctx.globalAlpha = 1.0;
-  ctx.fillStyle = isDark ? "#0b1120" : "#f8fafc";
-  ctx.fillRect(0, 0, width, height);
+  // ── 1. Checkerboard Meadow Lawn (Solid Flat Colors) ──────────────────────
+  const tileLight = isDark ? "#1a3425" : "#aad751";
+  const tileDark = isDark ? "#14271c" : "#a2d149";
 
-  // 2. Subtle Grid Lines (single stroke path for peak performance)
-  ctx.strokeStyle = isDark ? "rgba(51, 65, 85, 0.35)" : "rgba(203, 213, 225, 0.65)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let i = 0; i <= gridSize; i++) {
-    const pos = i * tileSize + 0.5;
-    ctx.moveTo(pos, 0);
-    ctx.lineTo(pos, height);
-    ctx.moveTo(0, pos);
-    ctx.lineTo(width, pos);
+  for (let x = 0; x < gridSize; x++) {
+    for (let y = 0; y < gridSize; y++) {
+      ctx.fillStyle = (x + y) % 2 === 0 ? tileLight : tileDark;
+      ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+    }
   }
-  ctx.stroke();
 
-  // 3. Draw Food
+  // Solid perimeter fence rail
+  ctx.strokeStyle = isDark ? "#0f172a" : "#4a7c29";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1.5, 1.5, width - 3, height - 3);
+
+  // ── 2. Draw Solid Crisp Red Apple ────────────────────────────────────────
   if (food) {
-    const fx = food.x * tileSize;
-    const fy = food.y * tileSize;
+    const fx = food.x * tileSize + tileSize / 2;
+    const fy = food.y * tileSize + tileSize / 2;
 
-    // 1st Rectangle: The Glow
-    ctx.globalAlpha = isDark ? 0.35 : 0.22;
-    ctx.fillStyle = isDark ? "#f43f5e" : "#fb7185";
-    ctx.fillRect(fx - 2, fy - 2, tileSize + 4, tileSize + 4);
+    // Gentle subtle float/breathing
+    const applePulse = 1.0 + Math.sin(time * 0.005) * 0.035;
+    const appleR = (tileSize * 0.38) * applePulse;
 
-    // 2nd Rectangle: The Core
-    ctx.globalAlpha = 1.0;
-    ctx.fillStyle = isDark ? "#fb7185" : "#e11d48";
-    ctx.fillRect(fx + 3, fy + 3, tileSize - 6, tileSize - 6);
+    ctx.save();
+    ctx.translate(fx, fy);
 
-    // Center filament
+    // Ground Contact Shadow (Solid transparent black)
+    ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
+    ctx.beginPath();
+    ctx.ellipse(0, appleR * 0.88, appleR * 0.9, appleR * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Apple Stem (Curved wooden twig)
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, -appleR * 0.6);
+    ctx.quadraticCurveTo(-2, -appleR * 1.35, -4, -appleR * 1.45);
+    ctx.stroke();
+
+    // Green Leaf
+    ctx.fillStyle = "#22c55e";
+    ctx.beginPath();
+    ctx.moveTo(-1, -appleR * 1.05);
+    ctx.quadraticCurveTo(appleR * 0.7, -appleR * 1.35, appleR * 0.8, -appleR * 0.9);
+    ctx.quadraticCurveTo(appleR * 0.4, -appleR * 0.75, -1, -appleR * 1.05);
+    ctx.closePath();
+    ctx.fill();
+
+    // Leaf center vein
+    ctx.strokeStyle = "#15803d";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-1, -appleR * 1.05);
+    ctx.lineTo(appleR * 0.65, -appleR * 0.95);
+    ctx.stroke();
+
+    // Solid Red Apple Body (Two merged circles with top indentation)
+    const lobeOffset = appleR * 0.32;
+    const lobeR = appleR * 0.85;
+
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.arc(-lobeOffset, 0, lobeR, 0, Math.PI * 2);
+    ctx.arc(lobeOffset, 0, lobeR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Top Dimple Accent
+    ctx.fillStyle = "#991b1b";
+    ctx.beginPath();
+    ctx.ellipse(0, -appleR * 0.55, 2.4, 1.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Solid White Specular Highlight
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(fx + 6, fy + 6, tileSize - 12, tileSize - 12);
+    ctx.beginPath();
+    ctx.ellipse(
+      -appleR * 0.42,
+      -appleR * 0.38,
+      appleR * 0.24,
+      appleR * 0.12,
+      -Math.PI / 4,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+
+    ctx.restore();
   }
 
-  // 4. Draw Snake Body
-  for (let i = snake.length - 1; i >= 1; i--) {
-    const segment = snake[i];
-    const bx = segment.x * tileSize;
-    const by = segment.y * tileSize;
-
-    const isAlt = i % 2 === 0;
-    const glowColor = isDark
-      ? isAlt
-        ? "#818cf8"
-        : "#a855f7"
-      : isAlt
-      ? "#93c5fd"
-      : "#c4b5fd";
-    const coreColor = isDark
-      ? isAlt
-        ? "#6366f1"
-        : "#8b5cf6"
-      : isAlt
-      ? "#3b82f6"
-      : "#7c3aed";
-    const innerAccent = isDark ? "#c084fc" : "#ffffff";
-
-    // 1st Rectangle: Glow
-    ctx.globalAlpha = isDark ? 0.26 : 0.18;
-    ctx.fillStyle = glowColor;
-    ctx.fillRect(bx - 2, by - 2, tileSize + 4, tileSize + 4);
-
-    // 2nd Rectangle: Core
-    ctx.globalAlpha = 1.0;
-    ctx.fillStyle = coreColor;
-    ctx.fillRect(bx + 2, by + 2, tileSize - 4, tileSize - 4);
-
-    // Inner bright accent
-    ctx.fillStyle = innerAccent;
-    ctx.fillRect(bx + 5, by + 5, tileSize - 10, tileSize - 10);
-  }
-
-  // 5. Draw Snake Head
+  // ── 3. Draw Charming Solid Green Snake ───────────────────────────────────
   if (snake.length > 0) {
-    const head = snake[0];
-    const hx = head.x * tileSize;
-    const hy = head.y * tileSize;
+    const points = snake.map((p) => ({
+      x: p.x * tileSize + tileSize / 2,
+      y: p.y * tileSize + tileSize / 2,
+    }));
 
-    // 1st Rectangle: Glow
-    ctx.globalAlpha = isDark ? 0.35 : 0.22;
-    ctx.fillStyle = isDark ? "#06b6d4" : "#38bdf8";
-    ctx.fillRect(hx - 3, hy - 3, tileSize + 6, tileSize + 6);
+    const solidSnakeColor = isDark ? "#16a34a" : "#22c55e";
+    const outlineColor = isDark ? "#0f3e1c" : "#15803d";
+    const scaleSpotColor = isDark ? "#4ade80" : "#86efac";
 
-    // 2nd Rectangle: Core
-    ctx.globalAlpha = 1.0;
-    ctx.fillStyle = isDark ? "#22d3ee" : "#0284c7";
-    ctx.fillRect(hx + 2, hy + 2, tileSize - 4, tileSize - 4);
+    // ── PASS 1: Ground Contact Shadow Under Snake ──────────────────────────
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.15)";
+    ctx.lineWidth = tileSize * 0.82;
 
-    // Inner highlight
-    ctx.fillStyle = isDark ? "#e0f2fe" : "#ffffff";
-    ctx.fillRect(hx + 5, hy + 5, tileSize - 10, tileSize - 10);
+    ctx.beginPath();
+    if (points.length >= 2) {
+      ctx.moveTo(points[0].x, points[0].y + 2.5);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y + 2.5);
+      }
+      ctx.stroke();
+    }
+
+    // ── PASS 2: Body Outline (Physical Cartoon Definition) ─────────────────
+    if (points.length >= 2) {
+      for (let i = points.length - 1; i >= 1; i--) {
+        const p1 = points[i];
+        const p0 = points[i - 1];
+
+        let baseWidth = tileSize * 0.76;
+        if (i >= points.length - 3) {
+          const tailOffset = points.length - 1 - i;
+          if (tailOffset === 0) baseWidth = tileSize * 0.46;
+          else if (tailOffset === 1) baseWidth = tileSize * 0.58;
+          else if (tailOffset === 2) baseWidth = tileSize * 0.68;
+        }
+
+        ctx.strokeStyle = outlineColor;
+        ctx.lineWidth = baseWidth + 3.5;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p0.x, p0.y);
+        ctx.stroke();
+      }
+    }
+
+    // ── PASS 3: Solid Body Core ────────────────────────────────────────────
+    if (points.length >= 2) {
+      for (let i = points.length - 1; i >= 1; i--) {
+        const p1 = points[i];
+        const p0 = points[i - 1];
+
+        let baseWidth = tileSize * 0.76;
+        if (i >= points.length - 3) {
+          const tailOffset = points.length - 1 - i;
+          if (tailOffset === 0) baseWidth = tileSize * 0.46;
+          else if (tailOffset === 1) baseWidth = tileSize * 0.58;
+          else if (tailOffset === 2) baseWidth = tileSize * 0.68;
+        }
+
+        ctx.strokeStyle = solidSnakeColor;
+        ctx.lineWidth = baseWidth;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p0.x, p0.y);
+        ctx.stroke();
+      }
+    }
+
+    // ── PASS 4: Decorative Scale Diamond Spots Along the Spine ─────────────
+    if (points.length >= 2) {
+      ctx.fillStyle = scaleSpotColor;
+      for (let i = 1; i < points.length; i++) {
+        const p = points[i];
+        // Scale diamond dot
+        let dotR = 2.4;
+        if (i >= points.length - 3) {
+          dotR = 1.6;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // ── PASS 5: Expressive Animated Snake Head ──────────────────────────────
+    const head = points[0];
+    const headRadius = (tileSize * 0.82) / 2; // ~8.2px
+
+    // Check distance between head and apple for eager mouth opening!
+    const headGrid = snake[0];
+    const distToApple = Math.hypot(headGrid.x - food.x, headGrid.y - food.y);
+    const isEager = distToApple <= 2.2; // Eager to chomp when close to food!
+
+    ctx.save();
+    ctx.translate(head.x, head.y);
+
+    let rotation = 0;
+    if (direction === "DOWN") rotation = Math.PI / 2;
+    else if (direction === "LEFT") rotation = Math.PI;
+    else if (direction === "UP") rotation = -Math.PI / 2;
+    ctx.rotate(rotation);
+
+    // 1. Forked Tongue
+    const tongueCycle = (time % 750) / 750;
+    const isFlicking = isEager || tongueCycle < 0.42;
+
+    if (isFlicking) {
+      const extProgress = isEager ? 1.0 : Math.sin((tongueCycle / 0.42) * Math.PI);
+      const tongueLen = headRadius + 3.5 + extProgress * 7;
+      const forkSpread = 2.6 * extProgress;
+
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(headRadius - 1, 0);
+      ctx.lineTo(tongueLen, 0);
+      ctx.lineTo(tongueLen + 2.5, -forkSpread);
+      ctx.moveTo(tongueLen, 0);
+      ctx.lineTo(tongueLen + 2.5, forkSpread);
+      ctx.stroke();
+    }
+
+    // 2. Head Outline (Dark green contour)
+    ctx.fillStyle = outlineColor;
+    ctx.beginPath();
+    ctx.ellipse(1, 0, headRadius + 2.6, headRadius + 1.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Head Silhouette (Solid vibrant green)
+    ctx.fillStyle = solidSnakeColor;
+    ctx.beginPath();
+    ctx.ellipse(1, 0, headRadius + 1.2, headRadius + 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Snout Mouth
+    if (isEager) {
+      // Mouth opens eagerly for the apple!
+      ctx.fillStyle = "#991b1b";
+      ctx.beginPath();
+      ctx.ellipse(headRadius + 0.2, 0, 2.6, 2.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Cute subtle smile curve
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.arc(headRadius - 0.5, 0, 2.2, -Math.PI / 3, Math.PI / 3);
+      ctx.stroke();
+    }
+
+    // 5. Cute Pink Cheek Blush Dots
+    ctx.fillStyle = "#fca5a5";
+    ctx.beginPath();
+    ctx.arc(0, -headRadius * 0.72, 1.8, 0, Math.PI * 2);
+    ctx.arc(0, headRadius * 0.72, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 6. Expressive Cartoon Eyes
+    const eyeForward = 2.2;
+    const eyeSpread = 4.3;
+    const eyeRadius = 3.5;
+
+    // Eye Outline
+    ctx.fillStyle = outlineColor;
+    ctx.beginPath();
+    ctx.arc(eyeForward, -eyeSpread, eyeRadius + 0.8, 0, Math.PI * 2);
+    ctx.arc(eyeForward, eyeSpread, eyeRadius + 0.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // White Sclera
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(eyeForward, -eyeSpread, eyeRadius, 0, Math.PI * 2);
+    ctx.arc(eyeForward, eyeSpread, eyeRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Big Dark Pupils (Looking forward in direction of movement)
+    ctx.fillStyle = "#0f172a";
+    const pupilX = eyeForward + 1.1;
+    const pupilR = 2.0;
+    ctx.beginPath();
+    ctx.arc(pupilX, -eyeSpread, pupilR, 0, Math.PI * 2);
+    ctx.arc(pupilX, eyeSpread, pupilR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sparkling Specular Catchlights (Primary gleam + micro secondary gleam)
+    ctx.fillStyle = "#ffffff";
+    // Primary catchlight
+    ctx.beginPath();
+    ctx.arc(pupilX + 0.5, -eyeSpread - 0.5, 0.75, 0, Math.PI * 2);
+    ctx.arc(pupilX + 0.5, eyeSpread - 0.5, 0.75, 0, Math.PI * 2);
+    ctx.fill();
+    // Secondary micro catchlight
+    ctx.beginPath();
+    ctx.arc(pupilX - 0.6, -eyeSpread + 0.6, 0.4, 0, Math.PI * 2);
+    ctx.arc(pupilX - 0.6, eyeSpread + 0.6, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 7. Nostril Dots
+    ctx.fillStyle = outlineColor;
+    ctx.beginPath();
+    ctx.arc(headRadius + 0.8, -1.8, 0.65, 0, Math.PI * 2);
+    ctx.arc(headRadius + 0.8, 1.8, 0.65, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
-  // Reset alpha
+  // ── 4. Solid Apple Bite Particles ─────────────────────────────────────────
+  if (particles.length > 0) {
+    for (const p of particles) {
+      if (p.alpha <= 0.01) continue;
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
   ctx.globalAlpha = 1.0;
 }

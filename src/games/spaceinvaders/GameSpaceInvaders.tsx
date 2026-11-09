@@ -1,0 +1,867 @@
+'use client';
+
+import { useEffect, useState, useRef, useCallback, useSyncExternalStore } from 'react';
+import { useSpaceInvadersEngine, CANVAS_WIDTH, CANVAS_HEIGHT } from './useSpaceInvadersEngine';
+import { useAuth } from '@/components/auth';
+import { LoginModal } from '@/components/auth/LoginModal';
+import { useGameSession } from '@/hooks/useGameSession';
+import Link from 'next/link';
+
+const STORAGE_KEY = 'cyber-space-invaders-high-score';
+
+function loadLocalHighScore(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const val = localStorage.getItem(STORAGE_KEY);
+    return val ? parseInt(val, 10) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveLocalHighScore(score: number): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, String(score));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('spaceinvaders-highscore-change'));
+    }
+  } catch {
+    /* noop */
+  }
+}
+
+function subscribeHighScore(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('storage', callback);
+  window.addEventListener('spaceinvaders-highscore-change', callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('spaceinvaders-highscore-change', callback);
+  };
+}
+
+function getHighScoreSnapshot(): number {
+  return loadLocalHighScore();
+}
+
+function getHighScoreServerSnapshot(): number {
+  return 0;
+}
+
+export function GameSpaceInvaders() {
+  const { user, refreshUser } = useAuth();
+  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession('spaceinvaders');
+
+  const localHighScore = useSyncExternalStore(
+    subscribeHighScore,
+    getHighScoreSnapshot,
+    getHighScoreServerSnapshot
+  );
+  const [showLogin, setShowLogin] = useState(false);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
+  const userScoreSavedRef = useRef(false);
+  const wasPlayingRef = useRef(false);
+
+  const {
+    canvasRef,
+    hudState,
+    actions,
+    getActionLog,
+  } = useSpaceInvadersEngine(localHighScore);
+
+  // Sync high score to localStorage when current score surpasses it
+  useEffect(() => {
+    if (hudState.score > localHighScore) {
+      saveLocalHighScore(hudState.score);
+    }
+  }, [hudState.score, localHighScore]);
+
+  const displayHighScore = Math.max(user?.bestScoreSpaceInvaders || 0, localHighScore, hudState.score);
+
+  // Initialize and renew game session on game start / restart
+  useEffect(() => {
+    if (hudState.status === 'PLAYING' && !wasPlayingRef.current) {
+      startSession(user?.id, user?.username, false);
+      userScoreSavedRef.current = false;
+    }
+    wasPlayingRef.current = hudState.status === 'PLAYING';
+  }, [hudState.status, startSession, user?.id, user?.username]);
+
+  // Start game session trigger for buttons
+  const handleStartGame = useCallback(() => {
+    userScoreSavedRef.current = false;
+    startSession(user?.id, user?.username, true);
+    actions.startGame();
+  }, [actions, startSession, user?.id, user?.username]);
+
+  // Submit score on Game Over
+  useEffect(() => {
+    if (hudState.status !== 'GAME_OVER') {
+      userScoreSavedRef.current = false;
+      return;
+    }
+
+    if (userScoreSavedRef.current) return;
+    userScoreSavedRef.current = true;
+
+    const targetScore = hudState.score;
+    saveLocalHighScore(targetScore);
+
+    const targetUserId = user?.id;
+    if (!targetUserId || targetScore <= 0) return;
+
+    (async () => {
+      try {
+        const sessionToken = await ensureSessionToken(user?.id, user?.username);
+        if (!sessionToken) {
+          console.warn('Cannot save score: sessionToken unavailable');
+          return;
+        }
+
+        const sessionElapsed = getElapsedDuration();
+        const engineElapsed = actions.getDuration ? actions.getDuration() : 0;
+        const elapsed = Math.max(sessionElapsed, engineElapsed, 1);
+        const actionLog = getActionLog();
+
+        // 1. Record Match in /api/matches (for player stats and history)
+        fetch('/api/matches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gameType: 'spaceinvaders',
+            sessionToken,
+            players: [
+              {
+                userId: targetUserId,
+                username: user?.username || 'Pilot',
+                score: targetScore,
+                result: targetScore >= 2000 ? 'win' : 'loss',
+              },
+            ],
+            duration: elapsed,
+            gameData: {
+              score: targetScore,
+              wave: hudState.wave,
+              kills: hudState.kills,
+            },
+          }),
+        }).catch((err) => console.error('Failed to save Space Invaders match:', err));
+
+        // 2. Submit high score to /api/users/[id]/score
+        const res = await fetch(`/api/users/${targetUserId}/score`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            game: 'spaceinvaders',
+            score: targetScore,
+            sessionToken,
+            duration: elapsed,
+            actionLog,
+            kills: hudState.kills,
+            wave: hudState.wave,
+            extraData: {
+              kills: hudState.kills,
+              wave: hudState.wave,
+            },
+          }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          console.error(`Failed to update Space Invaders score (${res.status}):`, errData);
+          return;
+        }
+
+        const data = await res.json();
+        if (data.bestScoreSpaceInvaders !== undefined) {
+          saveLocalHighScore(data.bestScoreSpaceInvaders);
+          refreshUser({ bestScoreSpaceInvaders: data.bestScoreSpaceInvaders });
+          try {
+            const stored = localStorage.getItem('game-portal-user');
+            if (stored) {
+              const u = JSON.parse(stored);
+              u.bestScoreSpaceInvaders = data.bestScoreSpaceInvaders;
+              localStorage.setItem('game-portal-user', JSON.stringify(u));
+            }
+          } catch {}
+        }
+      } catch (err) {
+        console.error('Error submitting Space Invaders score:', err);
+      }
+    })();
+  }, [
+    hudState.status,
+    hudState.score,
+    hudState.kills,
+    hudState.wave,
+    user?.id,
+    user?.username,
+    ensureSessionToken,
+    getElapsedDuration,
+    getActionLog,
+    actions,
+    refreshUser,
+  ]);
+
+  // Mobile touch handlers for responsive drag movement
+  const handleTouchStartOrMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    const touch = e.touches[0];
+    if (!touch || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    actions.handleTouchMove(touch.clientX, rect.left, rect.width);
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-5 w-full mx-auto p-2 sm:p-4 select-none">
+      {/* ── 1. Game Header (Spacious, Clean & Professional) ── */}
+      <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+            Cyber Space Invaders
+          </h1>
+          <p className="text-sm text-foreground-secondary mt-1">
+            Defend Earth&apos;s orbit, dodge Galaga dive-bombs, and defeat bosses.
+          </p>
+          <div className="flex items-center gap-1.5 text-xs text-foreground-muted mt-2.5 flex-wrap">
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
+              A
+            </kbd>
+            <span>/</span>
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
+              D
+            </kbd>
+            <span className="hidden sm:inline">move</span>
+            <span className="text-foreground-muted/40">|</span>
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
+              Space
+            </kbd>
+            <span>fire</span>
+            <span className="text-foreground-muted/40">|</span>
+            <kbd className="px-1.5 py-0.5 rounded border border-purple-500/30 bg-purple-950/40 text-purple-300 font-mono text-[10px]">
+              E
+            </kbd>
+            <span>emp</span>
+            <span className="text-foreground-muted/40 hidden sm:inline">|</span>
+            <span className="text-[11px] text-foreground-muted hidden sm:inline">touch to glide</span>
+          </div>
+        </div>
+
+        {/* Scoreboard Cards */}
+        <div className="flex items-center gap-2.5 sm:gap-3 self-end sm:self-auto shrink-0">
+          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] sm:min-w-[84px] shadow-xs">
+            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+              Score
+            </span>
+            <span className="text-base sm:text-lg font-bold font-mono text-foreground tabular-nums">
+              {hudState.score.toLocaleString()}
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] sm:min-w-[84px] shadow-xs">
+            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+              Wave
+            </span>
+            <span className="text-base sm:text-lg font-bold font-mono text-cyan-400 tabular-nums">
+              {hudState.wave}
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] sm:min-w-[84px] shadow-xs">
+            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+              Best
+            </span>
+            <span className="text-base sm:text-lg font-bold font-mono text-accent tabular-nums" suppressHydrationWarning>
+              {displayHighScore.toLocaleString()}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── 2. Tactical Cabinet Frame (Clean Solid Border, Zero Glow Halo) ── */}
+      <div className="relative w-full max-w-[600px] rounded-2xl overflow-hidden border border-border bg-surface shadow-xs">
+        {/* Tactical In-Game Bar: Fleet Ships + Combo Indicator */}
+        <div className="relative z-10 flex items-center justify-between px-3.5 sm:px-5 py-2.5 border-b border-border/70 bg-surface/95 backdrop-blur-md">
+          {/* Fleet Lives (Mini Starfighters) */}
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">Fleet</span>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <svg
+                  key={i}
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill={i < hudState.lives ? '#38bdf8' : 'none'}
+                  stroke={i < hudState.lives ? '#38bdf8' : '#334155'}
+                  strokeWidth="2"
+                  className="transition-colors duration-200"
+                >
+                  <polygon points="12 2 22 21 12 17 2 21 12 2" />
+                </svg>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Combo Multiplier Pill */}
+          <div className="flex items-center gap-2">
+            {hudState.comboMultiplier > 1 ? (
+              <span className="px-2 py-0.5 text-[10px] font-black font-mono rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.3)] animate-pulse">
+                COMBO x{hudState.comboMultiplier}
+              </span>
+            ) : (
+              <span className="text-[10px] font-mono font-semibold text-foreground-muted">
+                KILLS: {hudState.kills}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Dual Energy Sub-Headers: Shield Battery + Combo Decay Gauge */}
+        <div className="flex flex-col w-full bg-slate-950/80 border-b border-border/40">
+          {/* Shield Health Gauge */}
+          <div className="w-full bg-slate-900 h-1.5 overflow-hidden">
+            <div
+              className={`h-full transition-all duration-200 ${
+                hudState.shield > 50
+                  ? 'bg-cyan-400'
+                  : hudState.shield > 25
+                  ? 'bg-amber-400'
+                  : 'bg-rose-500 animate-pulse'
+              }`}
+              style={{ width: `${Math.max(0, Math.min(100, hudState.shield))}%` }}
+            />
+          </div>
+
+          {/* Active Combo Timer Drain Line */}
+          {hudState.comboMultiplier > 1 && (
+            <div className="w-full bg-slate-950 h-1 overflow-hidden">
+              <div
+                className="h-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)] transition-all duration-75"
+                style={{ width: `${Math.max(0, Math.min(100, hudState.comboProgress * 100))}%` }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Canvas Gameplay Viewport */}
+        <div className="relative aspect-[4/5] sm:aspect-[600/750] w-full bg-[#050a18] flex items-center justify-center overflow-hidden">
+          <canvas
+            ref={canvasRef}
+            width={CANVAS_WIDTH}
+            height={CANVAS_HEIGHT}
+            onTouchStart={handleTouchStartOrMove}
+            onTouchMove={handleTouchStartOrMove}
+            onTouchEnd={actions.handleTouchEnd}
+            className="w-full h-full object-contain cursor-crosshair touch-none"
+          />
+
+          {/* Active Weapon & Overdrive HUD Badges */}
+          {hudState.status === 'PLAYING' && (
+            <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+              {hudState.activePowerups.rapidFire && (
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-[10px] font-black font-mono text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.4)] backdrop-blur-md animate-pulse">
+                  ⚡ RAPID OVERDRIVE
+                </div>
+              )}
+              {hudState.activePowerups.tripleShot && (
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-500/50 text-[10px] font-black font-mono text-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.4)] backdrop-blur-md animate-pulse">
+                  🔱 TRIPLE LASERS
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* EMP Bomb Trigger Capsule Button (In-Canvas) */}
+          {hudState.status === 'PLAYING' && (
+            <button
+              onClick={actions.triggerEmp}
+              disabled={hudState.empAvailable <= 0}
+              className="absolute bottom-4 right-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-2xl border border-purple-500/50 bg-purple-950/80 hover:bg-purple-900/90 text-purple-200 font-mono text-xs font-bold shadow-[0_0_20px_rgba(168,85,247,0.35)] backdrop-blur-md active:scale-95 transition-all disabled:opacity-35 disabled:cursor-not-allowed"
+              title="Detonate EMP Shockwave [E]"
+            >
+              <span className="flex items-center gap-1">
+                <span>💣 EMP</span>
+                <span className="w-5 h-5 rounded-full bg-purple-500/30 flex items-center justify-center text-[11px] font-black text-purple-300">
+                  {hudState.empAvailable}
+                </span>
+              </span>
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] bg-purple-900/80 rounded border border-purple-400/40">E</kbd>
+            </button>
+          )}
+
+          {/* OVERLAY: START SCREEN */}
+          {hudState.status === 'IDLE' && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/90 backdrop-blur-xl text-center animate-in fade-in duration-300">
+              {/* Animated Hologram Fighter Emblem */}
+              <div className="relative w-20 h-20 rounded-3xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center mb-4 text-cyan-400 shadow-[0_0_30px_rgba(56,189,248,0.25)]">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="animate-pulse">
+                  <polygon points="12 2 22 21 12 17 2 21 12 2" fill="rgba(56,189,248,0.2)" />
+                  <line x1="12" y1="2" x2="12" y2="17" stroke="currentColor" strokeWidth="1.5" />
+                  <circle cx="12" cy="10" r="2" fill="currentColor" />
+                </svg>
+              </div>
+
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground uppercase">
+                Cyber Space Invaders
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-foreground-secondary max-w-sm">
+                Command Earth&apos;s apex interceptor against cybernetic alien fleets. Dodge Galaga dive-bombs and neutralize Dreadnought Bosses!
+              </p>
+
+              {/* High-Tech Controls Dossier */}
+              <div className="my-5 grid grid-cols-2 gap-2 text-left w-full max-w-xs text-xs font-mono bg-surface/90 p-3.5 rounded-2xl border border-border/80 shadow-md">
+                <div className="text-foreground-muted">Flight Maneuver:</div>
+                <div className="text-foreground font-semibold">[A] [D] / Arrows</div>
+                <div className="text-foreground-muted">Plasma Blaster:</div>
+                <div className="text-foreground font-semibold">[Space] / Touch</div>
+                <div className="text-foreground-muted">EMP Shockwave:</div>
+                <div className="text-purple-400 font-semibold">[E] Key</div>
+                <div className="text-foreground-muted">Pause Mission:</div>
+                <div className="text-foreground font-semibold">[P] / [Esc]</div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full max-w-xs">
+                <button
+                  onClick={handleStartGame}
+                  className="flex-1 w-full py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-white font-black text-xs tracking-widest uppercase shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:-translate-y-0.5 active:scale-95 transition-all"
+                >
+                  Launch Starfighter
+                </button>
+                <button
+                  onClick={() => setShowHowToPlay(true)}
+                  className="w-full sm:w-auto px-4 py-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-bold text-xs uppercase tracking-wider active:scale-95 transition-all"
+                >
+                  Intel & Guide
+                </button>
+              </div>
+
+              {!user && (
+                <button
+                  onClick={() => setShowLogin(true)}
+                  className="mt-4 text-xs text-accent hover:underline flex items-center gap-1.5"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                    <polyline points="10 17 15 12 10 7" />
+                    <line x1="15" y1="12" x2="3" y2="12" />
+                  </svg>
+                  <span>Sign in to record your high score on the Global Leaderboard</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* OVERLAY: PAUSE SCREEN */}
+          {hudState.status === 'PAUSED' && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/90 backdrop-blur-xl text-center">
+              <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center mb-3 text-amber-400 shadow-lg shadow-amber-500/20">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" />
+                  <rect x="14" y="4" width="4" height="16" />
+                </svg>
+              </div>
+
+              <h2 className="text-2xl font-black uppercase tracking-wider text-foreground">
+                Mission Paused
+              </h2>
+              <p className="mt-1 text-xs text-foreground-secondary">
+                Press [P], [Escape] or click Resume to rejoin combat
+              </p>
+
+              <div className="mt-6 flex flex-col gap-2.5 w-52">
+                <button
+                  onClick={actions.togglePause}
+                  className="w-full py-3 rounded-xl bg-accent hover:bg-accent/90 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-accent/25 active:scale-95 transition-all"
+                >
+                  Resume Mission
+                </button>
+                <button
+                  onClick={handleStartGame}
+                  className="w-full py-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground font-semibold text-xs transition-all"
+                >
+                  Restart Mission
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* OVERLAY: GAME OVER SCREEN */}
+          {hudState.status === 'GAME_OVER' && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/95 backdrop-blur-xl text-center animate-in zoom-in-95 duration-200">
+              <div className="w-16 h-16 rounded-3xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center mb-3 text-rose-500 shadow-[0_0_30px_rgba(244,63,94,0.25)]">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" y1="9" x2="9" y2="15" />
+                  <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+              </div>
+
+              <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-rose-500">
+                Defense Breached
+              </h2>
+              <p className="text-xs text-foreground-secondary mt-1">
+                Your starfighter was destroyed defending orbital grid sector 7!
+              </p>
+
+              {/* Performance Telemetry Grid */}
+              <div className="grid grid-cols-3 gap-2.5 my-5 w-full max-w-sm">
+                <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Final Score</span>
+                  <span className="text-base font-black font-mono text-foreground tabular-nums">
+                    {hudState.score.toLocaleString()}
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Wave</span>
+                  <span className="text-base font-black font-mono text-cyan-400 tabular-nums">
+                    {hudState.wave}
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Kills</span>
+                  <span className="text-base font-black font-mono text-emerald-400 tabular-nums">
+                    {hudState.kills}
+                  </span>
+                </div>
+              </div>
+
+              {hudState.score >= displayHighScore && hudState.score > 0 && (
+                <div className="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black tracking-wider uppercase shadow-[0_0_15px_rgba(245,158,11,0.3)] animate-bounce">
+                  🏆 New Personal Record!
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
+                <button
+                  onClick={handleStartGame}
+                  className="flex-1 py-3.5 rounded-2xl bg-accent hover:bg-accent/90 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-accent/25 active:scale-95 transition-all"
+                >
+                  Deploy Again
+                </button>
+                <Link
+                  href="/leaderboard?game=spaceinvaders"
+                  className="flex-1 py-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-semibold text-xs flex items-center justify-center transition-all"
+                >
+                  Leaderboard
+                </Link>
+              </div>
+
+              {!user && (
+                <button
+                  onClick={() => setShowLogin(true)}
+                  className="mt-4 text-xs text-accent hover:underline"
+                >
+                  Sign in to record your high score on the Global Leaderboard
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Responsive Mobile Virtual Touch Controller (Visible on touch/small screens) */}
+        <div className="sm:hidden p-3 border-t border-border/70 bg-surface/95 flex items-center justify-between gap-3">
+          {/* Movement Direction Buttons */}
+          <div className="flex items-center gap-2">
+            <button
+              onTouchStart={() => actions.setMoveLeft(true)}
+              onTouchEnd={() => actions.setMoveLeft(false)}
+              onMouseDown={() => actions.setMoveLeft(true)}
+              onMouseUp={() => actions.setMoveLeft(false)}
+              className="w-14 h-12 rounded-2xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-transform active:scale-95"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+
+            <button
+              onTouchStart={() => actions.setMoveRight(true)}
+              onTouchEnd={() => actions.setMoveRight(false)}
+              onMouseDown={() => actions.setMoveRight(true)}
+              onMouseUp={() => actions.setMoveRight(false)}
+              className="w-14 h-12 rounded-2xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-transform active:scale-95"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Action Trigger Buttons */}
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={actions.triggerEmp}
+              disabled={hudState.empAvailable <= 0}
+              className="h-12 px-3 rounded-2xl border border-purple-500/50 bg-purple-950/80 text-purple-200 font-mono text-xs font-bold active:scale-95 disabled:opacity-35 transition-transform"
+            >
+              EMP ({hudState.empAvailable})
+            </button>
+
+            <button
+              onTouchStart={() => actions.setFire(true)}
+              onTouchEnd={() => actions.setFire(false)}
+              onMouseDown={() => actions.setFire(true)}
+              onMouseUp={() => actions.setFire(false)}
+              className="w-22 h-12 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center shadow-md shadow-cyan-500/20 active:scale-95 transition-transform"
+            >
+              FIRE
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ── 3. Bottom Controls & Utility Bar (HQ/Eco, Guide/Intel, Sound, Pause, Restart) ── */}
+      <div className="w-full max-w-[600px] flex items-center justify-between flex-wrap gap-2.5 pt-1">
+        {/* Left: Performance Mode & Intel Guide */}
+        <div className="flex items-center gap-2">
+          {/* Performance Mode Switch (Eco 60FPS vs HQ) */}
+          <button
+            onClick={actions.toggleEcoMode}
+            className={`px-3 py-1.5 rounded-xl border text-xs font-mono font-bold tracking-tight active:scale-95 transition-all shadow-xs ${
+              hudState.isEcoMode
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25'
+                : 'border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground'
+            }`}
+            title={hudState.isEcoMode ? 'Eco Mode Active: 60 FPS' : 'Click to enable 60 FPS Eco Mode'}
+          >
+            {hudState.isEcoMode ? '⚡ ECO (60 FPS)' : '🚀 HQ GRAPHICS'}
+          </button>
+
+          {/* Mission Intel / Guide Modal Trigger */}
+          <button
+            onClick={() => setShowHowToPlay(true)}
+            className="px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all shadow-xs"
+            title="How to Play / Mission Intel"
+          >
+            <span>❓</span>
+            <span>Mission Intel</span>
+          </button>
+        </div>
+
+        {/* Right: Sound, Pause, Restart */}
+        <div className="flex items-center gap-2">
+          {/* Sound Toggle */}
+          <button
+            onClick={actions.toggleMute}
+            className="p-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground active:scale-95 transition-all shadow-xs"
+            title={hudState.isMuted ? 'Unmute Sound' : 'Mute Sound'}
+          >
+            {hudState.isMuted ? (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            ) : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            )}
+          </button>
+
+          {/* Pause Button */}
+          <button
+            onClick={actions.togglePause}
+            disabled={hudState.status !== 'PLAYING' && hudState.status !== 'PAUSED'}
+            className="p-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground active:scale-95 transition-all shadow-xs disabled:opacity-40"
+            title="Pause [P]"
+          >
+            {hudState.status === 'PAUSED' ? (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+            ) : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
+              </svg>
+            )}
+          </button>
+
+          {/* Restart Button */}
+          <button
+            onClick={handleStartGame}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground text-xs font-semibold active:scale-95 transition-all shadow-xs"
+            title="Restart Mission"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+            </svg>
+            <span>Restart</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Login Modal */}
+      {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
+
+      {/* Mission Intel & How To Play Modal */}
+      {showHowToPlay && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="relative w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl border border-border/80 bg-surface/95 p-5 sm:p-7 shadow-2xl text-left">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-4 border-b border-border/80">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-black tracking-tight text-foreground uppercase">
+                    Tactical Mission Intel
+                  </h3>
+                  <p className="text-[11px] text-foreground-muted">Cyber Space Invaders Operations Guide</p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowHowToPlay(false)}
+                className="w-8 h-8 rounded-xl border border-border bg-surface-hover flex items-center justify-center text-foreground-secondary hover:text-foreground active:scale-95 transition-all"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Content Sections */}
+            <div className="mt-5 space-y-5 text-xs text-foreground-secondary leading-relaxed">
+              {/* Mission Objective */}
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-1.5 flex items-center gap-1.5">
+                  <span>🎯 Primary Objective</span>
+                </h4>
+                <p>
+                  Defend Earth&apos;s orbital defense perimeter against cybernetic invaders. Neutralize incoming waves before enemy vessels breach the lower defensive threshold.
+                </p>
+              </div>
+
+              {/* Combat Controls */}
+              <div className="rounded-2xl bg-surface-secondary/40 border border-border/70 p-3.5 space-y-2">
+                <h4 className="text-xs font-black uppercase tracking-wider text-foreground mb-2 flex items-center gap-1.5">
+                  <span>🕹 Combat Controls</span>
+                </h4>
+                <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                  <div><span className="text-foreground font-bold">[A] [D]</span> or <span className="text-foreground font-bold">← →</span></div>
+                  <div>Flight Roll & Movement</div>
+                  <div><span className="text-foreground font-bold">[Space]</span> / Touch</div>
+                  <div>Fire Plasma Blaster</div>
+                  <div><span className="text-purple-400 font-bold">[E] Key</span></div>
+                  <div>Detonate EMP Bomb</div>
+                  <div><span className="text-foreground font-bold">[P] / [Esc]</span></div>
+                  <div>Pause Combat Mission</div>
+                </div>
+                <p className="text-[11px] text-foreground-muted pt-1">
+                  * On mobile devices, drag directly on the screen or use the virtual touch D-pad and Fire buttons.
+                </p>
+              </div>
+
+              {/* Alien Fleet Ranks */}
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-1.5">
+                  <span>🛸 Hostile Fleet Hierarchy</span>
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                  <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 mt-1 shrink-0" />
+                    <div>
+                      <div className="font-bold text-foreground">Scout Interceptor (150 Pts)</div>
+                      <div className="text-foreground-muted">Swift swept-wing raiders that swoop down in aggressive dive-bombs.</div>
+                    </div>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 mt-1 shrink-0" />
+                    <div>
+                      <div className="font-bold text-foreground">Cruiser Corvette (100 Pts)</div>
+                      <div className="text-foreground-muted">Heavier assault gunships armed with twin sponson laser batteries.</div>
+                    </div>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 mt-1 shrink-0" />
+                    <div>
+                      <div className="font-bold text-foreground">Dreadnought (200 Pts)</div>
+                      <div className="text-foreground-muted">Heavy battlecruisers with reinforced armor requiring 2 hits on later waves.</div>
+                    </div>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-purple-400 mt-1 shrink-0" />
+                    <div>
+                      <div className="font-bold text-foreground">Boss Dreadnought (Wave 5, 10...)</div>
+                      <div className="text-foreground-muted">Giant warship with targeting sights, dark matter plasma, and massive HP.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Power-Up Pods */}
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-1.5">
+                  <span>📦 Tactical Power-Up Drops</span>
+                </h4>
+                <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">⚡ RAP</span>
+                    <span>Rapid Overdrive (8s)</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
+                    <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">🔱 TRI</span>
+                    <span>Triple Laser Spread</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">🛡 SHD</span>
+                    <span>+50 Shield Battery</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
+                    <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold">💣 EMP</span>
+                    <span>+1 EMP Bomb Charge</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Scoring & Shield System */}
+              <div className="rounded-2xl bg-surface-secondary/40 border border-border/70 p-3.5 space-y-1.5">
+                <h4 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <span>⚡ Combo Multiplier & Shielding</span>
+                </h4>
+                <p className="text-[11px]">
+                  • <strong>Combo Multiplier</strong>: Destroy invaders in rapid succession to charge up your combo multiplier (up to <strong>x5</strong>). Watch the amber timer bar at the top—if it empties, the multiplier resets!
+                </p>
+                <p className="text-[11px]">
+                  • <strong>Energy Shield</strong>: Your shield absorbs enemy laser damage. If shield collapses to zero, taking another hit destroys 1 fleet life.
+                </p>
+              </div>
+
+              {/* Eco Mode / Low-End Hardware */}
+              <div className="rounded-2xl bg-emerald-950/20 border border-emerald-500/30 p-3.5 space-y-1.5">
+                <h4 className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                  <span>⚡ Eco Mode for Smooth 60 FPS</span>
+                </h4>
+                <p className="text-[11px]">
+                  Click the <strong>⚡ ECO</strong> button in the HUD header to disable heavy GPU blur filters and cap particles. This guarantees silky smooth 60 FPS gameplay on budget laptops and mobile devices!
+                </p>
+              </div>
+            </div>
+
+            {/* Footer Action */}
+            <div className="mt-6 pt-4 border-t border-border flex justify-end">
+              <button
+                onClick={() => setShowHowToPlay(false)}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white font-bold text-xs uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-cyan-500/20"
+              >
+                Acknowledge & Ready
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default GameSpaceInvaders;

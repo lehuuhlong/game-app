@@ -65,12 +65,17 @@ function toClientUser(user: InstanceType<typeof User>) {
     monopolyTotal: user.monopolyTotal ?? 0,
     pikachuBestScore: user.pikachuBestScore ?? 0,
     pikachuHighestLevel: user.pikachuHighestLevel ?? 0,
+    pikachuSavedGame: user.pikachuSavedGame ?? null,
     billiardsWins: user.billiardsWins ?? 0,
     billiardsTotal: user.billiardsTotal ?? 0,
     bestScoreLine98: user.bestScoreLine98 ?? 0,
     bestScoreNeonSnake: user.bestScoreNeonSnake ?? 0,
     bestScoreBlockDrop: user.bestScoreBlockDrop ?? 0,
     bestScoreEggPop: user.bestScoreEggPop ?? 0,
+    bestScoreNonogram: user.bestScoreNonogram ?? 0,
+    nonogramBestEasy: user.nonogramBestEasy ?? 0,
+    nonogramBestMedium: user.nonogramBestMedium ?? 0,
+    nonogramBestHard: user.nonogramBestHard ?? 0,
   };
 }
 

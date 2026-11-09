@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, type ReactNode } from 'react';
 import Lenis from 'lenis';
-import { usePerformance } from '@/components/shared';
 
 interface SmoothScrollProps {
   children: ReactNode;
@@ -10,17 +9,13 @@ interface SmoothScrollProps {
 
 /**
  * Global adaptive smooth scroll wrapper powered by Lenis.
- * Automatically bypassed on touch devices, eco mode, or reduced-motion preferences
+ * Automatically bypassed on touch devices or reduced-motion preferences
  * to achieve 0% JS overhead and silky native hardware momentum scrolling.
  */
 export function SmoothScroll({ children }: SmoothScrollProps) {
   const lenisRef = useRef<Lenis | null>(null);
-  const { graphicsMode, isLowPowerDevice } = usePerformance();
 
   useEffect(() => {
-    // Bypass on low-power devices, Eco Mode, touch devices, or reduced motion
-    if (graphicsMode === 'eco' || isLowPowerDevice) return;
-
     if (typeof window === 'undefined') return;
 
     const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -83,7 +78,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [graphicsMode, isLowPowerDevice]);
+  }, []);
 
   return <>{children}</>;
 }

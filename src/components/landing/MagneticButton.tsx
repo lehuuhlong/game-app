@@ -3,7 +3,6 @@
 import React, { useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import Link from 'next/link';
-import { usePerformance } from '@/components/shared';
 
 interface MagneticButtonProps {
   children: ReactNode;
@@ -26,9 +25,7 @@ export function MagneticButton({
 }: MagneticButtonProps) {
   const buttonRef = useRef<HTMLDivElement | null>(null);
   const [isHovered, setIsHovered] = useState(false);
-  const { graphicsMode, isLowPowerDevice } = usePerformance();
-
-  const enableMagnetic = graphicsMode === 'high' && !isLowPowerDevice;
+  const enableMagnetic = true;
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);

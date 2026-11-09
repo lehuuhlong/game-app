@@ -428,11 +428,93 @@ export function DinoEggPopIcon({ className = '', size = 20 }: IconProps) {
   );
 }
 
-/**
- * Returns the matching SVG icon for any game ID
+export function NonogramIcon({ className = '', size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M3 15h18" />
+      <path d="M9 3v18" />
+      <path d="M15 3v18" />
+      <rect x="10" y="4" width="4" height="4" fill="currentColor" stroke="none" />
+      <rect x="4" y="10" width="4" height="4" fill="currentColor" stroke="none" />
+      <rect x="16" y="10" width="4" height="4" fill="currentColor" stroke="none" />
+      <path d="M10.5 16.5l3 3M13.5 16.5l-3 3" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export function BrickBreakerIcon({ className = '', size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {/* Bricks */}
+      <rect x="3" y="3" width="5" height="3" rx="0.5" />
+      <rect x="9.5" y="3" width="5" height="3" rx="0.5" />
+      <rect x="16" y="3" width="5" height="3" rx="0.5" />
+      <rect x="6" y="7.5" width="5" height="3" rx="0.5" />
+      <rect x="12.5" y="7.5" width="5" height="3" rx="0.5" />
+      {/* Ball */}
+      <circle cx="12" cy="14" r="1.5" fill="currentColor" stroke="none" />
+      {/* Paddle */}
+      <rect x="6" y="19" width="12" height="2.5" rx="1.25" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function SpaceInvadersIcon({ className = '', size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {/* Space Invader Antennae */}
+      <path d="M7 3l2 3M17 3l-2 3" />
+      {/* Invader Hull */}
+      <rect x="5" y="6" width="14" height="10" rx="2" fill="currentColor" fillOpacity="0.2" />
+      {/* Eyes */}
+      <circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="10" r="1.5" fill="currentColor" stroke="none" />
+      {/* Tentacles */}
+      <path d="M7 16v3M10 16v2M14 16v2M17 16v3" />
+    </svg>
+  );
+}
+
+/** * Returns the matching SVG icon for any game ID
  */
 export function getGameSvgIcon(id: string, className = '', size = 20) {
   switch (id) {
+    case 'spaceinvaders':
+      return <SpaceInvadersIcon className={className} size={size} />;
+    case 'brickbreaker':
+      return <BrickBreakerIcon className={className} size={size} />;
     case 'pikachu':
       return <PikachuIcon className={className} size={size} />;
     case 'chess':
@@ -469,6 +551,8 @@ export function getGameSvgIcon(id: string, className = '', size = 20) {
       return <BlockDropIcon className={className} size={size} />;
     case 'eggpop':
       return <DinoEggPopIcon className={className} size={size} />;
+    case 'nonogram':
+      return <NonogramIcon className={className} size={size} />;
     default:
       return <Puzzle2048Icon className={className} size={size} />;
   }

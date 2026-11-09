@@ -1,38 +1,39 @@
 @import "tailwindcss";
 @variant dark (&:where(.dark, .dark *));
-/* ── Design Token Layer ────────────────────────────────────────── */
+/* ── Design Token Layer (Permanent Dark Theme — Neon Arcade Sanctuary) ── */
 
-:root {
+:root,
+.dark {
   /* Surfaces */
-  --background: #f8fafc;
-  --background-secondary: #f1f5f9;
-  --surface: #ffffff;
-  --surface-hover: #f8fafc;
+  --background: #050a18;
+  --background-secondary: #0c1425;
+  --surface: #111827;
+  --surface-hover: #1e293b;
 
   /* Text */
-  --foreground: #0f172a;
-  --foreground-secondary: #475569;
-  --foreground-muted: #94a3b8;
+  --foreground: #f1f5f9;
+  --foreground-secondary: #94a3b8;
+  --foreground-muted: #64748b;
 
-  /* Accents (Blue/Sky) */
-  --accent: #3b82f6; /* blue-500 */
-  --accent-hover: #2563eb; /* blue-600 */
-  --accent-light: #e0f2fe; /* sky-100 */
+  /* Accents */
+  --accent: #60a5fa; /* blue-400 */
+  --accent-hover: #3b82f6; /* blue-500 */
+  --accent-light: #082f49; /* sky-900 */
 
   /* Borders */
-  --border: #e2e8f0;
-  --border-hover: #cbd5e1;
+  --border: #1e293b;
+  --border-hover: #334155;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.08);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --shadow-glow: 0 0 40px rgb(99 102 241 / 0.15);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+  --shadow-glow: 0 0 60px rgb(56 189 248 / 0.2);
 
   /* Glassmorphism */
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-bg: rgba(17, 24, 39, 0.7);
+  --glass-border: rgba(30, 41, 59, 0.5);
   --glass-blur: 16px;
 
   /* Gradients */
@@ -47,33 +48,6 @@
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.dark {
-  --background: #050a18;
-  --background-secondary: #0c1425;
-  --surface: #111827;
-  --surface-hover: #1e293b;
-
-  --foreground: #f1f5f9;
-  --foreground-secondary: #94a3b8;
-  --foreground-muted: #64748b;
-
-  --accent: #60a5fa; /* blue-400 */
-  --accent-hover: #3b82f6; /* blue-500 */
-  --accent-light: #082f49; /* sky-900 */
-
-  --border: #1e293b;
-  --border-hover: #334155;
-
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
-  --shadow-glow: 0 0 60px rgb(56 189 248 / 0.2);
-
-  --glass-bg: rgba(17, 24, 39, 0.7);
-  --glass-border: rgba(30, 41, 59, 0.5);
 }
 
 /* ── Tailwind Theme Tokens ─────────────────────────────────────── */
@@ -165,7 +139,7 @@ button:disabled {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  opacity: 0.35;
+  opacity: 0.18;
   transform: translate3d(0, 0, 0);
   will-change: transform;
   animation: float 14s ease-in-out infinite;
@@ -198,10 +172,6 @@ button:disabled {
   animation-delay: -9s;
 }
 
-.dark .bg-orb {
-  opacity: 0.18;
-}
-
 @keyframes float {
   0%,
   100% {
@@ -213,25 +183,6 @@ button:disabled {
   66% {
     transform: translate3d(-14px, 14px, 0) scale(0.97);
   }
-}
-
-/* ── Performance & Eco Mode Overrides ──────────────────────────── */
-
-.perf-mode .glass {
-  background: var(--surface);
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.perf-mode .bg-orb {
-  animation: none !important;
-  opacity: 0.1 !important;
-  transform: none !important;
-  will-change: auto !important;
-}
-
-.perf-mode .card-shimmer::before {
-  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -32,6 +32,9 @@ const VALID_GAMES = [
   'neonsnake',
   'blockdrop',
   'eggpop',
+  'nonogram',
+  'brickbreaker',
+  'spaceinvaders',
 ];
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
@@ -45,6 +48,14 @@ const SUDOKU_FIELD_MAP: Record<string, 'sudokuBestEasy' | 'sudokuBestMedium' | '
   medium: 'sudokuBestMedium',
   hard: 'sudokuBestHard',
 };
+
+const NONOGRAM_FIELD_MAP: Record<string, 'nonogramBestEasy' | 'nonogramBestMedium' | 'nonogramBestHard'> = {
+  easy: 'nonogramBestEasy',
+  medium: 'nonogramBestMedium',
+  hard: 'nonogramBestHard',
+};
+
+export const POST = PATCH;
 
 export async function PATCH(
   request: Request,
@@ -106,7 +117,10 @@ export async function PATCH(
       isProgressiveGame ||
       game === 'minesweeper' ||
       game === 'sudoku' ||
-      game === 'line98';
+      game === 'line98' ||
+      game === 'blockdrop' ||
+      game === 'spaceinvaders' ||
+      game === 'brickbreaker';
 
     const elapsedSeconds = isPuzzleOrLongGame
       ? Math.max(sessionVerification.elapsedSeconds || 0, reportedDuration)
@@ -270,12 +284,17 @@ export async function PATCH(
         user.monopolyWins = (user.monopolyWins || 0) + 1;
       }
     } else if (game === 'pikachu') {
-      const { score, level } = body;
+      const { score, level, savedGame } = body;
       if (score > (user.pikachuBestScore || 0)) {
         user.pikachuBestScore = score;
       }
       if (typeof level === 'number' && level > (user.pikachuHighestLevel || 0)) {
         user.pikachuHighestLevel = level;
+      }
+      if (savedGame !== undefined) {
+        user.pikachuSavedGame = savedGame;
+      } else if (body.isFinal === true) {
+        user.pikachuSavedGame = null;
       }
     } else if (game === 'line98') {
       const { score } = body;
@@ -296,6 +315,28 @@ export async function PATCH(
       const { score } = body;
       if (score > (user.bestScoreEggPop || 0)) {
         user.bestScoreEggPop = score;
+      }
+    } else if (game === 'nonogram') {
+      const { score, time, level } = body;
+      const field = level ? NONOGRAM_FIELD_MAP[level.toLowerCase()] : undefined;
+      if (field && typeof time === 'number' && time > 0) {
+        const currentBest = user[field] || 0;
+        if (currentBest === 0 || time < currentBest) {
+          user[field] = Math.round(time);
+        }
+      }
+      if (typeof score === 'number' && score > (user.bestScoreNonogram || 0)) {
+        user.bestScoreNonogram = score;
+      }
+    } else if (game === 'brickbreaker') {
+      const { score } = body;
+      if (typeof score === 'number' && score > (user.bestScoreBrickBreaker || 0)) {
+        user.bestScoreBrickBreaker = score;
+      }
+    } else if (game === 'spaceinvaders') {
+      const { score } = body;
+      if (typeof score === 'number' && score > (user.bestScoreSpaceInvaders || 0)) {
+        user.bestScoreSpaceInvaders = score;
       }
     }
 
@@ -334,10 +375,17 @@ export async function PATCH(
       monopolyTotal: user.monopolyTotal,
       pikachuBestScore: user.pikachuBestScore,
       pikachuHighestLevel: user.pikachuHighestLevel,
+      pikachuSavedGame: user.pikachuSavedGame ?? null,
       bestScoreLine98: user.bestScoreLine98,
       bestScoreNeonSnake: user.bestScoreNeonSnake,
       bestScoreBlockDrop: user.bestScoreBlockDrop,
       bestScoreEggPop: user.bestScoreEggPop,
+      bestScoreNonogram: user.bestScoreNonogram,
+      bestScoreBrickBreaker: user.bestScoreBrickBreaker,
+      bestScoreSpaceInvaders: user.bestScoreSpaceInvaders,
+      nonogramBestEasy: user.nonogramBestEasy,
+      nonogramBestMedium: user.nonogramBestMedium,
+      nonogramBestHard: user.nonogramBestHard,
     });
   } catch (error) {
     console.error('PATCH /api/users/[id]/score error:', error);

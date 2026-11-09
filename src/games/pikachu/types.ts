@@ -51,3 +51,13 @@ export interface ActivePathAnimation {
   path: Point[];
   color: string;
 }
+
+export interface PikachuSaveData {
+  nextLevelIdx: number;        // 0-based level index to resume (e.g. 2 for Level 3)
+  currentLevel: number;        // 1-based level number cleared (e.g. 2)
+  score: number;               // Cumulative score achieved
+  hintsLeft: number;           // Remaining hints
+  accumulatedDuration: number; // Cumulative seconds actively played
+  savedAt: number;             // Timestamp in milliseconds
+  userId?: string | null;      // Associated user ID if logged in
+}
