@@ -9,7 +9,7 @@ import { generateRandomPuzzle } from './puzzles';
 import { useNonogramEngine } from './useNonogramEngine';
 import * as Sounds from './sounds';
 
-// ── Difficulty Configurations ──────────────────────────────────────────────────
+// ── Difficulty Configurations (Unified Gentle Solid Palette, No Gradients) ───
 
 interface DifficultyConfig {
   label: string;
@@ -17,11 +17,6 @@ interface DifficultyConfig {
   gridDim: number;
   description: string;
   estTime: string;
-  gradient: string;
-  activeBorder: string;
-  badgeBg: string;
-  accentText: string;
-  accentColor: string;
 }
 
 const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
@@ -31,11 +26,6 @@ const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     gridDim: 5,
     description: 'Quick & breezy 5×5 matrix. Perfect for beginners and fast arcade solves.',
     estTime: '~1 min',
-    gradient: 'from-emerald-500 to-teal-600',
-    activeBorder: 'border-emerald-500 shadow-emerald-500/25',
-    badgeBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-    accentText: 'text-emerald-400',
-    accentColor: '#10b981',
   },
   MEDIUM: {
     label: 'Medium',
@@ -43,11 +33,6 @@ const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     gridDim: 10,
     description: 'Balanced 10×10 grid. Satisfying tactical deduction with multi-cell lines.',
     estTime: '~3-5 min',
-    gradient: 'from-sky-500 to-blue-600',
-    activeBorder: 'border-sky-500 shadow-sky-500/25',
-    badgeBg: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
-    accentText: 'text-sky-400',
-    accentColor: '#38bdf8',
   },
   HARD: {
     label: 'Hard',
@@ -55,11 +40,6 @@ const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     gridDim: 15,
     description: 'Advanced 15×15 matrix. Deep logical cross-referencing for puzzle veterans.',
     estTime: '~8-12 min',
-    gradient: 'from-purple-500 to-rose-600',
-    activeBorder: 'border-purple-500 shadow-purple-500/25',
-    badgeBg: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-    accentText: 'text-purple-400',
-    accentColor: '#a855f7',
   },
 };
 
@@ -100,29 +80,25 @@ function LevelSelectScreen({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -16 }}
       transition={{ duration: 0.3 }}
-      className="flex flex-col items-center w-full max-w-2xl mx-auto py-6 px-4"
+      className="flex flex-col items-center w-full max-w-2xl mx-auto py-8 px-4"
     >
-      {/* Title & Badge */}
+      {/* Title (Badge removed as requested) */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/15 border border-accent/30 text-accent text-xs font-bold mb-3 shadow-xs">
-          <span>✨</span>
-          <span>NEON LOGIC PUZZLE</span>
-        </div>
         <h1 className="text-4xl sm:text-5xl font-black text-foreground tracking-tight">
           Neon <span className="text-accent">Nonogram</span>
         </h1>
         <p className="text-foreground-secondary mt-2 text-sm sm:text-base max-w-md mx-auto">
-          Deduce numerical clues to illuminate the neon matrix & reveal hidden pixel art
+          Deduce numerical clues to illuminate the matrix & reveal lively pixel art
         </p>
       </div>
 
-      {/* Difficulty Selection Cards */}
+      {/* Difficulty Selection Cards (Unified Gentle Theme, No Gradients) */}
       <div className="w-full space-y-3 mb-8">
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
             Select Difficulty
           </span>
-          <span className="text-xs text-foreground-muted">3 Lives Per Game</span>
+          <span className="text-xs text-foreground-muted font-medium">3 Lives Per Game</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -138,18 +114,18 @@ function LevelSelectScreen({
                 onClick={() => onSelectDifficulty(diff)}
                 className={`relative flex flex-col text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer focus:outline-none ${
                   isSelected
-                    ? `border-transparent bg-gradient-to-br ${cfg.gradient} text-white shadow-xl ${cfg.activeBorder} scale-[1.02]`
-                    : 'border-border/80 bg-surface/90 text-foreground hover:bg-surface-hover hover:border-foreground-muted'
+                    ? 'border-accent bg-accent/15 text-foreground ring-1 ring-accent/40 shadow-lg shadow-accent/10 scale-[1.02]'
+                    : 'border-border/80 bg-surface/90 text-foreground-secondary hover:bg-surface-hover hover:text-foreground hover:border-foreground-muted'
                 }`}
               >
                 {/* Header: Label + Size badge */}
                 <div className="flex items-center justify-between w-full mb-2">
-                  <span className="text-lg font-black tracking-tight">{cfg.label}</span>
+                  <span className="text-lg font-black tracking-tight text-foreground">{cfg.label}</span>
                   <span
-                    className={`text-xs px-2 py-0.5 rounded-md font-mono font-bold border ${
+                    className={`text-xs px-2 py-0.5 rounded-md font-mono font-bold border transition-colors ${
                       isSelected
-                        ? 'bg-white/20 border-white/30 text-white'
-                        : `${cfg.badgeBg}`
+                        ? 'bg-accent text-white border-accent'
+                        : 'bg-surface-hover text-foreground-secondary border-border/80'
                     }`}
                   >
                     {cfg.size}
@@ -157,25 +133,17 @@ function LevelSelectScreen({
                 </div>
 
                 {/* Description */}
-                <p
-                  className={`text-xs leading-relaxed mb-4 min-h-[36px] ${
-                    isSelected ? 'text-white/85' : 'text-foreground-secondary'
-                  }`}
-                >
+                <p className="text-xs leading-relaxed mb-4 min-h-[36px] text-foreground-secondary">
                   {cfg.description}
                 </p>
 
                 {/* Footer: Time Estimate + Best Time */}
-                <div
-                  className={`flex items-center justify-between text-[11px] pt-2.5 border-t ${
-                    isSelected ? 'border-white/25 text-white/80' : 'border-border/60 text-foreground-muted'
-                  }`}
-                >
+                <div className="flex items-center justify-between text-[11px] pt-2.5 border-t border-border/60 text-foreground-muted">
                   <span className="flex items-center gap-1 font-medium">
                     <span>⏱️</span>
                     <span>{cfg.estTime}</span>
                   </span>
-                  <span className="flex items-center gap-1 font-mono font-bold">
+                  <span className="flex items-center gap-1 font-mono font-bold text-foreground-secondary">
                     <span>🏆</span>
                     <span>{bestTime > 0 ? formatTime(bestTime) : '--:--'}</span>
                   </span>
@@ -186,30 +154,30 @@ function LevelSelectScreen({
         </div>
       </div>
 
-      {/* Start Button */}
+      {/* Start Button (Clean Solid Color, No Gradient) */}
       <button
         type="button"
         onClick={onStart}
-        className={`w-full max-w-sm h-14 rounded-2xl bg-gradient-to-r ${currentCfg.gradient} text-white font-extrabold text-lg shadow-xl shadow-accent/25 hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mb-6`}
+        className="w-full max-w-sm h-14 rounded-2xl bg-accent hover:bg-accent-hover text-white font-extrabold text-base shadow-lg shadow-accent/25 hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mb-6"
       >
         <span>Play {currentCfg.label} ({currentCfg.size})</span>
-        <span className="text-xl">➔</span>
+        <span className="text-lg">➔</span>
       </button>
 
       {/* Mouse Guide Pill */}
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-foreground-secondary bg-surface/70 border border-border/80 rounded-2xl py-2.5 px-4 shadow-sm mb-6">
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="text-accent">🖱️ Left Click:</span>
-          <span className="text-foreground">Fill Cell</span>
+          <span className="text-accent font-semibold">🖱️ Left Click:</span>
+          <span className="text-foreground">Fill Icon</span>
         </div>
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="text-rose-400">🖱️ Right Click:</span>
+          <span className="text-rose-400 font-semibold">🖱️ Right Click:</span>
           <span className="text-foreground">Mark ✕</span>
         </div>
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="text-amber-400">❤️ 3 Lives:</span>
+          <span className="text-amber-400 font-semibold">❤️ 3 Lives:</span>
           <span className="text-foreground">Mistakes Shake</span>
         </div>
       </div>
@@ -452,6 +420,7 @@ export function GameNonogram() {
         cellWidth: 'w-14 sm:w-16 md:w-20',
         cellHeight: 'h-14 sm:h-16 md:h-20',
         cell: 'w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20',
+        iconSize: 'text-2xl sm:text-3xl md:text-4xl',
         crossSize: 'text-2xl sm:text-3xl',
         colHeaderHeight: 'h-20 sm:h-24 md:h-28',
         rowHeaderWidth: 'w-16 sm:w-20 md:w-24',
@@ -463,6 +432,7 @@ export function GameNonogram() {
         cellWidth: 'w-8 sm:w-10 md:w-12',
         cellHeight: 'h-8 sm:h-10 md:h-12',
         cell: 'w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12',
+        iconSize: 'text-base sm:text-xl md:text-2xl',
         crossSize: 'text-base sm:text-xl',
         colHeaderHeight: 'h-24 sm:h-28 md:h-32',
         rowHeaderWidth: 'w-20 sm:w-24 md:w-28',
@@ -473,6 +443,7 @@ export function GameNonogram() {
       cellWidth: 'w-6 sm:w-7 md:w-8',
       cellHeight: 'h-6 sm:h-7 md:h-8',
       cell: 'w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8',
+      iconSize: 'text-xs sm:text-sm md:text-base',
       crossSize: 'text-xs sm:text-sm',
       colHeaderHeight: 'h-28 sm:h-32 md:h-36',
       rowHeaderWidth: 'w-24 sm:w-28 md:w-32',
@@ -526,7 +497,7 @@ export function GameNonogram() {
                   </p>
                   <p>
                     <strong>3. Controls:</strong>
-                    <br />• <strong>Left Click / Drag:</strong> Fill cell with neon color.
+                    <br />• <strong>Left Click / Drag:</strong> Fill cell with lively icon.
                     <br />• <strong>Right Click / Drag:</strong> Mark cell with an ✕ (cross out empty cells).
                   </p>
                   <p>
@@ -630,7 +601,7 @@ export function GameNonogram() {
         <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-border/60">
           {/* Mouse Controls Indicator */}
           <div className="hidden sm:flex items-center gap-2 text-[11px] text-foreground-muted">
-            <span className="text-accent font-semibold">🖱️ Left: Fill</span>
+            <span className="text-accent font-semibold">🖱️ Left: Fill Icon</span>
             <span>•</span>
             <span className="text-rose-400 font-semibold">🖱️ Right: Mark ✕</span>
           </div>
@@ -855,22 +826,32 @@ export function GameNonogram() {
                             : 'border-b border-border/40'
                         } ${
                           isFilled
-                            ? 'rounded-lg z-10'
+                            ? 'rounded-lg z-10 bg-accent/20 border border-accent/50 shadow-sm'
                             : 'bg-surface/20 hover:bg-surface-hover/80 active:bg-surface-hover'
                         }`}
-                        style={{
-                          backgroundColor: isFilled ? currentPuzzle.accentColor : undefined,
-                          boxShadow: isFilled
-                            ? `0 0 16px ${currentPuzzle.glowColor}, inset 0 0 8px rgba(255,255,255,0.25)`
-                            : undefined,
-                        }}
                       >
+                        {/* Lively Fun Pixel Art Icon inside filled cell */}
+                        {isFilled && (
+                          <motion.span
+                            initial={{ scale: 0, rotate: -15 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            transition={{ type: 'spring', damping: 14, stiffness: 350 }}
+                            className={`${cellSizeConfig.iconSize} select-none pointer-events-none drop-shadow-sm`}
+                          >
+                            {currentPuzzle.icon}
+                          </motion.span>
+                        )}
+
+                        {/* Crossed X mark */}
                         {isCrossed && (
-                          <span
+                          <motion.span
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ duration: 0.12 }}
                             className={`${cellSizeConfig.crossSize} text-rose-400 font-black select-none pointer-events-none drop-shadow-sm`}
                           >
                             ✕
-                          </span>
+                          </motion.span>
                         )}
                       </div>
                     );
@@ -885,7 +866,7 @@ export function GameNonogram() {
       {/* ── Subtitle Hints ────────────────────────────────────────────── */}
       <div className="w-full flex items-center justify-between text-[11px] text-foreground-muted mt-3 px-3">
         <div className="flex items-center gap-2">
-          <span>Left Click: <strong className="text-foreground-secondary">Fill Cell</strong></span>
+          <span>Left Click: <strong className="text-foreground-secondary">Fill Icon</strong></span>
           <span>•</span>
           <span>Right Click: <strong className="text-foreground-secondary">Mark ✕</strong></span>
           <span>•</span>
@@ -916,13 +897,7 @@ export function GameNonogram() {
               className="w-full max-w-md rounded-3xl border border-border/90 bg-surface/95 backdrop-blur-2xl p-7 shadow-2xl flex flex-col items-center text-center"
             >
               {/* Glowing Pixel Art Avatar */}
-              <div
-                className="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl mb-3 shadow-2xl animate-pulse"
-                style={{
-                  backgroundColor: currentPuzzle.accentColor,
-                  boxShadow: `0 0 35px ${currentPuzzle.glowColor}`,
-                }}
-              >
+              <div className="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl mb-3 shadow-2xl bg-accent/20 border border-accent/40 animate-pulse">
                 {currentPuzzle.icon}
               </div>
 
@@ -930,7 +905,7 @@ export function GameNonogram() {
                 {currentPuzzle.title} Solved!
               </h2>
               <p className="text-xs text-foreground-secondary mb-3 max-w-xs">
-                You have successfully revealed the hidden Neon Pixel art!
+                You have successfully revealed the hidden pixel art!
               </p>
 
               {/* New Record Banner */}
@@ -985,7 +960,7 @@ export function GameNonogram() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
+              {/* Action Buttons (Solid gentle colors, no gradients) */}
               <div className="w-full flex flex-col gap-2.5">
                 <div className="flex items-center gap-2.5">
                   <button
@@ -998,7 +973,7 @@ export function GameNonogram() {
                   <button
                     type="button"
                     onClick={handleNextPuzzle}
-                    className="flex-1 py-3 rounded-2xl bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white font-bold text-xs shadow-xl shadow-blue-500/25 hover:opacity-95 active:scale-95 transition-all cursor-pointer"
+                    className="flex-1 py-3 rounded-2xl bg-accent hover:bg-accent-hover text-white font-bold text-xs shadow-lg shadow-accent/20 active:scale-95 transition-all cursor-pointer"
                   >
                     Next Puzzle ➔
                   </button>
@@ -1092,7 +1067,7 @@ export function GameNonogram() {
                 </p>
                 <p>
                   <strong>3. Controls:</strong>
-                  <br />• <strong>Left Click / Drag:</strong> Fill cell with neon color.
+                  <br />• <strong>Left Click / Drag:</strong> Fill cell with lively icon.
                   <br />• <strong>Right Click / Drag:</strong> Mark cell with an ✕ (cross out empty cells).
                 </p>
                 <p>
