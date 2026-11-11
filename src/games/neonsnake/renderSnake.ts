@@ -38,6 +38,7 @@ export function renderSnakeCanvas(
   const direction: Direction = state.direction || "RIGHT";
 
   const isDark = state.isDark ?? true;
+  const scaleRatio = tileSize / 20;
 
   // ── 1. Checkerboard Meadow Lawn (Solid Flat Colors) ──────────────────────
   const tileLight = isDark ? "#1a3425" : "#aad751";
@@ -52,7 +53,7 @@ export function renderSnakeCanvas(
 
   // Solid perimeter fence rail
   ctx.strokeStyle = isDark ? "#0f172a" : "#4a7c29";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 3 * scaleRatio;
   ctx.strokeRect(1.5, 1.5, width - 3, height - 3);
 
   // ── 2. Draw Solid Crisp Red Apple ────────────────────────────────────────
@@ -75,27 +76,27 @@ export function renderSnakeCanvas(
 
     // Apple Stem (Curved wooden twig)
     ctx.strokeStyle = "#78350f";
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.2 * scaleRatio;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(0, -appleR * 0.6);
-    ctx.quadraticCurveTo(-2, -appleR * 1.35, -4, -appleR * 1.45);
+    ctx.quadraticCurveTo(-2 * scaleRatio, -appleR * 1.35, -4 * scaleRatio, -appleR * 1.45);
     ctx.stroke();
 
     // Green Leaf
     ctx.fillStyle = "#22c55e";
     ctx.beginPath();
-    ctx.moveTo(-1, -appleR * 1.05);
+    ctx.moveTo(-1 * scaleRatio, -appleR * 1.05);
     ctx.quadraticCurveTo(appleR * 0.7, -appleR * 1.35, appleR * 0.8, -appleR * 0.9);
-    ctx.quadraticCurveTo(appleR * 0.4, -appleR * 0.75, -1, -appleR * 1.05);
+    ctx.quadraticCurveTo(appleR * 0.4, -appleR * 0.75, -1 * scaleRatio, -appleR * 1.05);
     ctx.closePath();
     ctx.fill();
 
     // Leaf center vein
     ctx.strokeStyle = "#15803d";
-    ctx.lineWidth = 0.8;
+    ctx.lineWidth = 0.8 * scaleRatio;
     ctx.beginPath();
-    ctx.moveTo(-1, -appleR * 1.05);
+    ctx.moveTo(-1 * scaleRatio, -appleR * 1.05);
     ctx.lineTo(appleR * 0.65, -appleR * 0.95);
     ctx.stroke();
 
@@ -112,7 +113,7 @@ export function renderSnakeCanvas(
     // Top Dimple Accent
     ctx.fillStyle = "#991b1b";
     ctx.beginPath();
-    ctx.ellipse(0, -appleR * 0.55, 2.4, 1.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -appleR * 0.55, 2.4 * scaleRatio, 1.2 * scaleRatio, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Solid White Specular Highlight
@@ -151,9 +152,9 @@ export function renderSnakeCanvas(
 
     ctx.beginPath();
     if (points.length >= 2) {
-      ctx.moveTo(points[0].x, points[0].y + 2.5);
+      ctx.moveTo(points[0].x, points[0].y + 2.5 * scaleRatio);
       for (let i = 1; i < points.length; i++) {
-        ctx.lineTo(points[i].x, points[i].y + 2.5);
+        ctx.lineTo(points[i].x, points[i].y + 2.5 * scaleRatio);
       }
       ctx.stroke();
     }
@@ -173,7 +174,7 @@ export function renderSnakeCanvas(
         }
 
         ctx.strokeStyle = outlineColor;
-        ctx.lineWidth = baseWidth + 3.5;
+        ctx.lineWidth = baseWidth + 3.5 * scaleRatio;
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p0.x, p0.y);
@@ -210,9 +211,9 @@ export function renderSnakeCanvas(
       for (let i = 1; i < points.length; i++) {
         const p = points[i];
         // Scale diamond dot
-        let dotR = 2.4;
+        let dotR = 2.4 * scaleRatio;
         if (i >= points.length - 3) {
-          dotR = 1.6;
+          dotR = 1.6 * scaleRatio;
         }
         ctx.beginPath();
         ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
@@ -222,7 +223,7 @@ export function renderSnakeCanvas(
 
     // ── PASS 5: Expressive Animated Snake Head ──────────────────────────────
     const head = points[0];
-    const headRadius = (tileSize * 0.82) / 2; // ~8.2px
+    const headRadius = (tileSize * 0.82) / 2; // ~9.8px at 24 tileSize
 
     // Check distance between head and apple for eager mouth opening!
     const headGrid = snake[0];
@@ -244,31 +245,31 @@ export function renderSnakeCanvas(
 
     if (isFlicking) {
       const extProgress = isEager ? 1.0 : Math.sin((tongueCycle / 0.42) * Math.PI);
-      const tongueLen = headRadius + 3.5 + extProgress * 7;
-      const forkSpread = 2.6 * extProgress;
+      const tongueLen = headRadius + 3.5 * scaleRatio + extProgress * 7 * scaleRatio;
+      const forkSpread = 2.6 * scaleRatio * extProgress;
 
       ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.6 * scaleRatio;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(headRadius - 1, 0);
+      ctx.moveTo(headRadius - 1 * scaleRatio, 0);
       ctx.lineTo(tongueLen, 0);
-      ctx.lineTo(tongueLen + 2.5, -forkSpread);
+      ctx.lineTo(tongueLen + 2.5 * scaleRatio, -forkSpread);
       ctx.moveTo(tongueLen, 0);
-      ctx.lineTo(tongueLen + 2.5, forkSpread);
+      ctx.lineTo(tongueLen + 2.5 * scaleRatio, forkSpread);
       ctx.stroke();
     }
 
     // 2. Head Outline (Dark green contour)
     ctx.fillStyle = outlineColor;
     ctx.beginPath();
-    ctx.ellipse(1, 0, headRadius + 2.6, headRadius + 1.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(1 * scaleRatio, 0, headRadius + 2.6 * scaleRatio, headRadius + 1.8 * scaleRatio, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // 3. Head Silhouette (Solid vibrant green)
     ctx.fillStyle = solidSnakeColor;
     ctx.beginPath();
-    ctx.ellipse(1, 0, headRadius + 1.2, headRadius + 0.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(1 * scaleRatio, 0, headRadius + 1.2 * scaleRatio, headRadius + 0.4 * scaleRatio, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // 4. Snout Mouth
@@ -276,34 +277,34 @@ export function renderSnakeCanvas(
       // Mouth opens eagerly for the apple!
       ctx.fillStyle = "#991b1b";
       ctx.beginPath();
-      ctx.ellipse(headRadius + 0.2, 0, 2.6, 2.0, 0, 0, Math.PI * 2);
+      ctx.ellipse(headRadius + 0.2 * scaleRatio, 0, 2.6 * scaleRatio, 2.0 * scaleRatio, 0, 0, Math.PI * 2);
       ctx.fill();
     } else {
       // Cute subtle smile curve
       ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 1.0;
+      ctx.lineWidth = 1.0 * scaleRatio;
       ctx.beginPath();
-      ctx.arc(headRadius - 0.5, 0, 2.2, -Math.PI / 3, Math.PI / 3);
+      ctx.arc(headRadius - 0.5 * scaleRatio, 0, 2.2 * scaleRatio, -Math.PI / 3, Math.PI / 3);
       ctx.stroke();
     }
 
     // 5. Cute Pink Cheek Blush Dots
     ctx.fillStyle = "#fca5a5";
     ctx.beginPath();
-    ctx.arc(0, -headRadius * 0.72, 1.8, 0, Math.PI * 2);
-    ctx.arc(0, headRadius * 0.72, 1.8, 0, Math.PI * 2);
+    ctx.arc(0, -headRadius * 0.72, 1.8 * scaleRatio, 0, Math.PI * 2);
+    ctx.arc(0, headRadius * 0.72, 1.8 * scaleRatio, 0, Math.PI * 2);
     ctx.fill();
 
     // 6. Expressive Cartoon Eyes
-    const eyeForward = 2.2;
-    const eyeSpread = 4.3;
-    const eyeRadius = 3.5;
+    const eyeForward = 2.2 * scaleRatio;
+    const eyeSpread = 4.3 * scaleRatio;
+    const eyeRadius = 3.5 * scaleRatio;
 
     // Eye Outline
     ctx.fillStyle = outlineColor;
     ctx.beginPath();
-    ctx.arc(eyeForward, -eyeSpread, eyeRadius + 0.8, 0, Math.PI * 2);
-    ctx.arc(eyeForward, eyeSpread, eyeRadius + 0.8, 0, Math.PI * 2);
+    ctx.arc(eyeForward, -eyeSpread, eyeRadius + 0.8 * scaleRatio, 0, Math.PI * 2);
+    ctx.arc(eyeForward, eyeSpread, eyeRadius + 0.8 * scaleRatio, 0, Math.PI * 2);
     ctx.fill();
 
     // White Sclera
@@ -315,8 +316,8 @@ export function renderSnakeCanvas(
 
     // Big Dark Pupils (Looking forward in direction of movement)
     ctx.fillStyle = "#0f172a";
-    const pupilX = eyeForward + 1.1;
-    const pupilR = 2.0;
+    const pupilX = eyeForward + 1.1 * scaleRatio;
+    const pupilR = 2.0 * scaleRatio;
     ctx.beginPath();
     ctx.arc(pupilX, -eyeSpread, pupilR, 0, Math.PI * 2);
     ctx.arc(pupilX, eyeSpread, pupilR, 0, Math.PI * 2);
@@ -326,20 +327,20 @@ export function renderSnakeCanvas(
     ctx.fillStyle = "#ffffff";
     // Primary catchlight
     ctx.beginPath();
-    ctx.arc(pupilX + 0.5, -eyeSpread - 0.5, 0.75, 0, Math.PI * 2);
-    ctx.arc(pupilX + 0.5, eyeSpread - 0.5, 0.75, 0, Math.PI * 2);
+    ctx.arc(pupilX + 0.5 * scaleRatio, -eyeSpread - 0.5 * scaleRatio, 0.75 * scaleRatio, 0, Math.PI * 2);
+    ctx.arc(pupilX + 0.5 * scaleRatio, eyeSpread - 0.5 * scaleRatio, 0.75 * scaleRatio, 0, Math.PI * 2);
     ctx.fill();
     // Secondary micro catchlight
     ctx.beginPath();
-    ctx.arc(pupilX - 0.6, -eyeSpread + 0.6, 0.4, 0, Math.PI * 2);
-    ctx.arc(pupilX - 0.6, eyeSpread + 0.6, 0.4, 0, Math.PI * 2);
+    ctx.arc(pupilX - 0.6 * scaleRatio, -eyeSpread + 0.6 * scaleRatio, 0.4 * scaleRatio, 0, Math.PI * 2);
+    ctx.arc(pupilX - 0.6 * scaleRatio, eyeSpread + 0.6 * scaleRatio, 0.4 * scaleRatio, 0, Math.PI * 2);
     ctx.fill();
 
     // 7. Nostril Dots
     ctx.fillStyle = outlineColor;
     ctx.beginPath();
-    ctx.arc(headRadius + 0.8, -1.8, 0.65, 0, Math.PI * 2);
-    ctx.arc(headRadius + 0.8, 1.8, 0.65, 0, Math.PI * 2);
+    ctx.arc(headRadius + 0.8 * scaleRatio, -1.8 * scaleRatio, 0.65 * scaleRatio, 0, Math.PI * 2);
+    ctx.arc(headRadius + 0.8 * scaleRatio, 1.8 * scaleRatio, 0.65 * scaleRatio, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();

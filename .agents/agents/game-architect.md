@@ -79,10 +79,10 @@ Choose the rendering approach based on game archetype:
 ## Mandatory Integration Points
 1. **`useGameSession(gameId)`** — Call in every game component. Use `startSession()` on game start, `submitScore()` on game over. Located at `src/hooks/useGameSession.ts`.
 2. **`src/lib/gameSecurity.ts`** — Add a `case '<game-id>'` block in `validateGameScore()` with realistic rate-of-score limits, duration checks, and move-count validation.
-3. **`src/config/games.ts`** — Register `GameInfo` entry with `id`, `title`, `description`, `thumbnail`, `route`, `minPlayers`, `maxPlayers`, `tags`, and `color` gradient.
+3. **`src/config/games.ts`** — Register `GameInfo` entry with `id`, `title`, `description`, `route`, `minPlayers`, `maxPlayers`, `tags`, and `color` gradient (no `thumbnail` required).
 4. **`src/app/games/<game-id>/page.tsx`** — Next.js route with `metadata` export and dynamic import of the game component.
-5. **Landing page files** — Add to `COMPLETED_GAME_IDS`, duration maps, icon components, visual graphics, and daily spotlight configs.
-6. **`public/games/<game-id>/thumbnail.svg`** — 384×224 vector thumbnail in the Neon Arcade color palette.
+5. **Landing page files** — Add to `COMPLETED_GAME_IDS`, duration maps, icon components in `src/components/landing/GameIcons.tsx`, and daily spotlight configs.
+6. **`src/components/landing/GameVisualGraphic.tsx`** — Bespoke animated vector graphic for the Bento card preview (supports light/dark mode). Do NOT create static `public/games/<game-id>/thumbnail.svg` files.
 7. **Socket server** (if multiplayer) — Register event types in `socket-server/src/types.ts` and handlers in `socket-server/src/handlers.ts`.
 
 ## Web Audio API Sound Design
@@ -108,7 +108,7 @@ Choose the rendering approach based on game archetype:
 
 ## Verification Protocol
 Before declaring a game implementation complete:
-1. Confirm all 7 registration points are wired (game files, route, thumbnail, registry, landing pages, security, multiplayer if applicable).
+1. Confirm all 7 registration points are wired (game files, route, visual graphic, registry, landing pages, security, multiplayer if applicable).
 2. Confirm 100% English language compliance across all in-game UI, HUD counters, modals, instructions, controls guides, and registry entries.
 3. Run `npx tsc --noEmit` — zero TypeScript errors.
 4. Run `npx next lint` — zero ESLint warnings in game files.

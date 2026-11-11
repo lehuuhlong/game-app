@@ -2,123 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { getGameSvgIcon } from '@/components/landing/GameIcons';
+import {
+  GAMES,
+  isScoreBasedGame,
+  isMultiplayerGame,
+  getGameDisplayTitle,
+} from '@/config/games';
 
 interface LiveMatchFeedProps {
   onInspectH2H?: (p1: string, p2: string) => void;
   onOpenPlayer?: (username: string) => void;
 }
-
-const GAME_ICONS: Record<string, React.ReactNode> = {
-  caro: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <line x1="4" y1="4" x2="10" y2="10" />
-      <line x1="10" y1="4" x2="4" y2="10" />
-      <circle cx="17" cy="17" r="4" />
-    </svg>
-  ),
-  chess: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 2a3 3 0 0 0-3 3c0 1.3.8 2.4 2 2.8V10l-3 3v2h8v-2l-3-3V7.8c1.2-.4 2-1.5 2-2.8a3 3 0 0 0-3-3z" />
-      <path d="M6 21h12a2 2 0 0 0 2-2H4a2 2 0 0 0 2 2z" />
-    </svg>
-  ),
-  battleship: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="5" r="2.5" />
-      <line x1="12" y1="22" x2="12" y2="7.5" />
-      <path d="M5 12H2a10 10 0 0 0 20 0h-3" />
-    </svg>
-  ),
-  wordchain: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-    </svg>
-  ),
-  monopoly: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
-      <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
-      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
-    </svg>
-  ),
-  billiards: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="4" fill="currentColor" />
-    </svg>
-  ),
-  pikachu: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" />
-    </svg>
-  ),
-  '2048': (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-      <rect x="3" y="3" width="8" height="8" rx="1.5" />
-      <rect x="13" y="3" width="8" height="8" rx="1.5" />
-      <rect x="3" y="13" width="8" height="8" rx="1.5" />
-      <rect x="13" y="13" width="8" height="8" rx="1.5" />
-    </svg>
-  ),
-  aimtrainer: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="4.5" />
-      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-    </svg>
-  ),
-  minesweeper: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <circle cx="12" cy="12" r="7.5" />
-      <line x1="12" y1="2" x2="12" y2="4.5" />
-      <line x1="12" y1="19.5" x2="12" y2="22" />
-      <line x1="2" y1="12" x2="4.5" y2="12" />
-      <line x1="19.5" y1="12" x2="22" y2="12" />
-    </svg>
-  ),
-  sudoku: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <line x1="9" y1="3" x2="9" y2="21" />
-      <line x1="15" y1="3" x2="15" y2="21" />
-      <line x1="3" y1="9" x2="21" y2="9" />
-      <line x1="3" y1="15" x2="21" y2="15" />
-    </svg>
-  ),
-  trex: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="10" width="20" height="4" rx="1.5" />
-      <path d="M6 14v5a1 1 0 0 0 1 1h2" />
-      <path d="M14 14v5a1 1 0 0 0 1 1h2" />
-      <path d="M14 10V5a1 1 0 0 1 1-1h4" />
-    </svg>
-  ),
-  flappybird: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="7" />
-      <circle cx="15" cy="10" r="1.5" fill="currentColor" />
-      <path d="M17 12l4 1.5-4 1.5" />
-      <path d="M8 13c-1.5 0-3-1-3-2.5s1.5-2.5 3-1.5" />
-    </svg>
-  ),
-  wordle: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <path d="M7 8h10M12 8v8" />
-    </svg>
-  ),
-  line98: (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-      <circle cx="6" cy="6" r="3" fill="currentColor" />
-      <circle cx="12" cy="12" r="3" fill="currentColor" />
-      <circle cx="18" cy="18" r="3" fill="currentColor" />
-      <circle cx="18" cy="6" r="3" />
-      <circle cx="6" cy="18" r="3" />
-    </svg>
-  ),
-};
 
 function formatTime(seconds: number): string {
   if (!seconds || seconds <= 0) return '--:--';
@@ -186,7 +81,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
     const gameType = m.gameType;
     const gameData = m.gameData || {};
 
-    // 1. Minesweeper & Sudoku
+    // 1. Minesweeper & Sudoku (Logic puzzles)
     if (gameType === 'minesweeper' || gameType === 'sudoku') {
       const difficulty = capitalize(gameData.difficulty || 'Normal');
       if (isWin) {
@@ -204,7 +99,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       );
     }
 
-    // 2. Wordle
+    // 2. Wordle (Word puzzle)
     if (gameType === 'wordle') {
       const solution = gameData.solution ? `"${gameData.solution.toUpperCase()}"` : '';
       if (isWin) {
@@ -223,12 +118,53 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       );
     }
 
-    // 3. Score-based games: 2048, Pikachu, Trex, Aim Trainer
+    // 3. Score-based games: Strictly display score only (no "WIN" or "LOSS" label)
+    if (gameType === 'spaceinvaders') {
+      const score = (p.score ?? gameData.score ?? 0).toLocaleString();
+      const wave = gameData.wave ? ` • Wave ${gameData.wave}` : '';
+      return (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 font-mono">
+          {score} pts{wave}
+        </span>
+      );
+    }
+
+    if (gameType === 'brickbreaker') {
+      const score = (p.score ?? gameData.score ?? 0).toLocaleString();
+      const lvl = gameData.level ? ` • Lvl ${gameData.level}` : '';
+      return (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 font-mono">
+          {score} pts{lvl}
+        </span>
+      );
+    }
+
+    if (gameType === 'eggpop') {
+      const score = (p.score ?? gameData.score ?? 0).toLocaleString();
+      const lvl = gameData.level ? ` • Lvl ${gameData.level}` : '';
+      return (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/10 text-teal-400 border border-teal-500/20 font-mono">
+          {score} pts{lvl}
+        </span>
+      );
+    }
+
+    if (gameType === 'nonogram') {
+      const score = (p.score ?? gameData.score ?? 0).toLocaleString();
+      const timeVal = gameData.time || m.duration || 0;
+      const timeStr = timeVal > 0 ? ` • ${formatTime(timeVal)}` : '';
+      return (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 font-mono">
+          {score} pts{timeStr}
+        </span>
+      );
+    }
+
     if (gameType === '2048') {
       const score = (p.score ?? gameData.score ?? 0).toLocaleString();
       const tile = gameData.highestTile ? ` • Tile ${gameData.highestTile}` : '';
       return (
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-surface-hover text-foreground-secondary border border-border">
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
           {score} pts{tile}
         </span>
       );
@@ -247,7 +183,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
     if (gameType === 'trex' || gameType === 'flappybird') {
       const score = (p.score ?? gameData.score ?? 0).toLocaleString();
       return (
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-surface-hover text-foreground-secondary border border-border">
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 font-mono">
           {score} pts
         </span>
       );
@@ -266,7 +202,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       const score = (p.score ?? gameData.score ?? 0).toLocaleString();
       const lines = gameData.lines !== undefined ? ` • ${gameData.lines} lines` : '';
       return (
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono">
           {score} pts{lines}
         </span>
       );
@@ -276,7 +212,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       const score = (p.score ?? 0).toLocaleString();
       const acc = gameData.accuracy !== undefined ? ` • ${gameData.accuracy}% acc` : '';
       return (
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-surface-hover text-foreground-secondary border border-border">
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 font-mono">
           {score} pts{acc}
         </span>
       );
@@ -292,25 +228,33 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       );
     }
 
-    // Default fallback
-    const scoreText = p.score !== undefined && p.score > 0 ? ` • ${p.score.toLocaleString()} pts` : '';
+    // Default fallback: If score game or any game with score, display only the score (no "WIN")
+    const scoreVal = p.score ?? gameData.score;
+    if (isScoreBasedGame(gameType) || (scoreVal !== undefined && scoreVal > 0)) {
+      return (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
+          {(scoreVal || 0).toLocaleString()} pts
+        </span>
+      );
+    }
+
     if (isWin) {
       return (
         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
-          WIN{scoreText}
+          WIN
         </span>
       );
     }
     if (isLoss) {
       return (
         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-500/10 text-rose-400 border border-rose-500/20 font-mono">
-          {p.score > 0 ? `${p.score.toLocaleString()} pts` : 'LOSS'}
+          LOSS
         </span>
       );
     }
     return (
       <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-surface-hover text-foreground-secondary border border-border font-mono">
-        {p.score !== undefined ? `${p.score.toLocaleString()} pts` : 'Played'}
+        Played
       </span>
     );
   };
@@ -327,23 +271,11 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
             className="rounded-xl border border-border/70 bg-surface-hover/60 hover:bg-surface-hover hover:border-accent/40 px-3 py-1.5 text-xs font-semibold text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/20 transition-all cursor-pointer"
           >
             <option value="all">All Games</option>
-            <option value="caro">Caro (1v1)</option>
-            <option value="chess">Chess (1v1)</option>
-            <option value="battleship">Battleship (1v1)</option>
-            <option value="wordchain">Word Chain (1v1)</option>
-            <option value="monopoly">Monopoly (2-4p)</option>
-            <option value="billiards">8 Ball Pool (1v1)</option>
-            <option value="2048">2048</option>
-            <option value="pikachu">Pikachu</option>
-            <option value="aimtrainer">Aim Trainer</option>
-            <option value="minesweeper">Minesweeper</option>
-            <option value="sudoku">Sudoku</option>
-            <option value="trex">T-Rex</option>
-            <option value="flappybird">Flappy Bird</option>
-            <option value="wordle">Wordle</option>
-            <option value="line98">Line 98</option>
-            <option value="neonsnake">Neon Snake</option>
-            <option value="blockdrop">Retro Block Drop</option>
+            {GAMES.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.title} {isMultiplayerGame(g.id) ? (g.id === 'monopoly' ? '(2-4p)' : '(1v1)') : ''}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -365,7 +297,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       ) : (
         <div className="space-y-3">
           {paginatedMatches.map((m: any, i: number) => {
-            const is1v1 = m.players && m.players.length === 2;
+            const is1v1 = isMultiplayerGame(m.gameType) && m.players && m.players.length === 2;
             const p1 = m.players?.[0];
             const p2 = m.players?.[1];
 
@@ -375,15 +307,17 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.02 }}
-                className="p-4 rounded-2xl bg-surface border border-border shadow-sm hover:border-accent/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                className="p-4 rounded-2xl bg-surface border border-border shadow-sm hover:border-accent/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group"
               >
                 {/* Game & Timestamp */}
-                <div className="flex items-center gap-3 min-w-[140px]">
-                  <div className="h-10 w-10 rounded-xl bg-background border border-border flex items-center justify-center text-foreground-secondary shrink-0 shadow-inner">
-                    {GAME_ICONS[m.gameType] || '🎮'}
+                <div className="flex items-center gap-3 min-w-[150px]">
+                  <div className="h-10 w-10 rounded-xl bg-background border border-border flex items-center justify-center text-foreground-secondary shrink-0 shadow-inner group-hover:text-accent group-hover:border-accent/40 transition-colors">
+                    {getGameSvgIcon(m.gameType, 'text-foreground-secondary', 20)}
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-foreground capitalize tracking-tight">{m.gameType}</h4>
+                    <h4 className="text-sm font-bold text-foreground tracking-tight">
+                      {getGameDisplayTitle(m.gameType)}
+                    </h4>
                     <p className="text-[11px] text-foreground-muted">
                       {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} •{' '}
                       {new Date(m.createdAt).toLocaleDateString()}

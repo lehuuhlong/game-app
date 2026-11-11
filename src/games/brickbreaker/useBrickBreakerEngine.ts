@@ -414,7 +414,7 @@ export function useBrickBreakerEngine() {
   // ── Engine Refs for Hot-Path 60fps Loop ───────────────────────────────────
   const statusRef = useRef<GameStatus>('IDLE');
   const scoreRef = useRef<number>(0);
-  const highScoreRef = useRef<number>(0);
+  const highScoreRef = useRef<number>(loadHighScore());
   const levelRef = useRef<number>(1);
   const livesRef = useRef<number>(3);
   const comboRef = useRef<number>(0);
@@ -444,35 +444,27 @@ export function useBrickBreakerEngine() {
   const keysRef = useRef<Set<string>>(new Set());
   const mousePosRef = useRef<number | null>(null);
   const screenShakeRef = useRef<number>(0);
-  const animFrameRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
   const hudSyncTimerRef = useRef<number>(0);
 
   // ── React State for HUD & UI Overlays ────────────────────────────────────
-  const [hudState, setHudState] = useState<BrickBreakerState>({
+  const [hudState, setHudState] = useState<BrickBreakerState>(() => ({
     status: 'IDLE',
     score: 0,
-    highScore: 0,
+    highScore: loadHighScore(),
     level: 1,
     lives: 3,
     combo: 0,
     maxCombo: 0,
     bricksBroken: 0,
-    isMuted: false,
+    isMuted: getMuted(),
     activePowerups: {
       laser: 0,
       expand: 0,
       fireball: 0,
       slow: 0,
     },
-  });
-
-  // Sync high score from localStorage on mount
-  useEffect(() => {
-    const saved = loadHighScore();
-    highScoreRef.current = saved;
-    setHudState((prev) => ({ ...prev, highScore: saved, isMuted: getMuted() }));
-  }, []);
+  }));
 
   // Sync HUD state reliably
   const syncHud = useCallback(() => {

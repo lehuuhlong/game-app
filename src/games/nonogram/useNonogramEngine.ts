@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   CellState,
-  GameMode,
   MoveAction,
   Puzzle,
-  ToolMode,
+  Difficulty,
   GameStatus,
   UseNonogramEngineReturn,
 } from './types';
@@ -43,7 +42,7 @@ function isColSatisfied(grid: CellState[][], c: number, puzzle: Puzzle): boolean
 
 /**
  * Pre-evaluates row and column completions for a grid.
- * Used during puzzle load/init to immediately mark zero-clue lines ([0]) (F2).
+ * Used during puzzle load/init to immediately mark zero-clue lines ([0]).
  */
 function getInitialCompletedLines(puzzle: Puzzle, initialGrid: CellState[][]): {
   rows: Set<number>;
@@ -86,21 +85,23 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     )
   );
 
-  // Synchronous grid ref to prevent race conditions during rapid dragging (F3)
+  // Synchronous grid ref to prevent race conditions during rapid dragging
   const gridRef = useRef<CellState[][]>(grid);
   useEffect(() => {
     gridRef.current = grid;
   }, [grid]);
 
-  const [toolMode, setToolMode] = useState<ToolMode>('FILL');
-  const [gameMode, setGameMode] = useState<GameMode>('CLASSIC');
-  const [status, setStatus] = useState<GameStatus>('READY');
+  // Initial status is MENU so player selects difficulty and clicks Start Game to begin timer
+  const [status, setStatus] = useState<GameStatus>('MENU');
 
   const [mistakes, setMistakes] = useState(0);
   const mistakesRef = useRef(0);
   useEffect(() => {
     mistakesRef.current = mistakes;
   }, [mistakes]);
+
+  // Mistake trigger increments on every mistake to trigger board and heart shake animations
+  const [mistakeTrigger, setMistakeTrigger] = useState(0);
 
   const [hintsUsed, setHintsUsed] = useState(0);
   const hintsUsedRef = useRef(0);
@@ -114,7 +115,7 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     timerRef.current = timer;
   }, [timer]);
 
-  // Pre-evaluate zero-clue lines ([0]) on initial hook state mount (F2)
+  // Pre-evaluate zero-clue lines ([0]) on initial hook state mount
   const [completedRows, setCompletedRows] = useState<Set<number>>(() => {
     return getInitialCompletedLines(currentPuzzle, grid).rows;
   });
@@ -128,23 +129,23 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
   const [score, setScore] = useState(0);
   const [stars, setStars] = useState(0);
 
-  // Dragging interaction state (F3)
+  // Dragging interaction state
   const isPointerDownRef = useRef(false);
-  const activeDragToolRef = useRef<ToolMode | null>(null);
+  const activeDragToolRef = useRef<'FILL' | 'CROSS' | null>(null);
   const dragTargetValueRef = useRef<CellState | null>(null);
   const visitedCellsRef = useRef<Set<string>>(new Set());
   const currentDragBatchRef = useRef<MoveAction[]>([]);
 
-  // Undo / Redo history state (F5)
+  // Undo / Redo history state
   const undoStackRef = useRef<MoveAction[][]>([]);
   const redoStackRef = useRef<MoveAction[][]>([]);
   const [undoCount, setUndoCount] = useState(0);
   const [redoCount, setRedoCount] = useState(0);
 
-  const canUndo = undoCount > 0 && status !== 'WON' && status !== 'LOST';
-  const canRedo = redoCount > 0 && status !== 'WON' && status !== 'LOST';
+  const canUndo = undoCount > 0 && status === 'PLAYING';
+  const canRedo = redoCount > 0 && status === 'PLAYING';
 
-  // Timer interval effect
+  // Timer interval: strictly ticks ONLY when status is PLAYING
   useEffect(() => {
     if (status !== 'PLAYING') return;
 
@@ -155,7 +156,56 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     return () => clearInterval(interval);
   }, [status]);
 
-  // Load new puzzle
+  // Initialize and start a game with a specific difficulty
+  const startNewGame = useCallback((difficulty: Difficulty) => {
+    const puzzle = generateRandomPuzzle(difficulty);
+    setCurrentPuzzle(puzzle);
+    setClues(generateClues(puzzle.solution));
+
+    const emptyGrid = Array.from({ length: puzzle.height }, () =>
+      Array.from({ length: puzzle.width }, () => 0 as CellState)
+    );
+    gridRef.current = emptyGrid;
+    setGrid(emptyGrid);
+
+    setStatus('PLAYING');
+    setMistakes(0);
+    mistakesRef.current = 0;
+    setMistakeTrigger(0);
+    setHintsUsed(0);
+    hintsUsedRef.current = 0;
+    setTimer(0);
+    timerRef.current = 0;
+    setScore(0);
+    setStars(0);
+
+    const initialCompleted = getInitialCompletedLines(puzzle, emptyGrid);
+    completedRowsRef.current = new Set(initialCompleted.rows);
+    completedColsRef.current = new Set(initialCompleted.cols);
+    setCompletedRows(initialCompleted.rows);
+    setCompletedCols(initialCompleted.cols);
+
+    undoStackRef.current = [];
+    redoStackRef.current = [];
+    setUndoCount(0);
+    setRedoCount(0);
+
+    isPointerDownRef.current = false;
+    activeDragToolRef.current = null;
+    dragTargetValueRef.current = null;
+    visitedCellsRef.current.clear();
+    currentDragBatchRef.current = [];
+  }, []);
+
+  // Return to Level Select Menu
+  const goToMenu = useCallback(() => {
+    setStatus('MENU');
+    setTimer(0);
+    timerRef.current = 0;
+    isPointerDownRef.current = false;
+  }, []);
+
+  // Load specific puzzle
   const selectPuzzle = useCallback((puzzle: Puzzle) => {
     setCurrentPuzzle(puzzle);
     setClues(generateClues(puzzle.solution));
@@ -165,9 +215,10 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     gridRef.current = emptyGrid;
     setGrid(emptyGrid);
 
-    setStatus('READY');
+    setStatus('PLAYING');
     setMistakes(0);
     mistakesRef.current = 0;
+    setMistakeTrigger(0);
     setHintsUsed(0);
     hintsUsedRef.current = 0;
     setTimer(0);
@@ -175,20 +226,17 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     setScore(0);
     setStars(0);
 
-    // Pre-evaluate zero-clue lines ([0]) on puzzle load (F2)
     const initialCompleted = getInitialCompletedLines(puzzle, emptyGrid);
     completedRowsRef.current = new Set(initialCompleted.rows);
     completedColsRef.current = new Set(initialCompleted.cols);
     setCompletedRows(initialCompleted.rows);
     setCompletedCols(initialCompleted.cols);
 
-    // Reset undo/redo stacks (F5)
     undoStackRef.current = [];
     redoStackRef.current = [];
     setUndoCount(0);
     setRedoCount(0);
 
-    // Reset drag state (F3)
     isPointerDownRef.current = false;
     activeDragToolRef.current = null;
     dragTargetValueRef.current = null;
@@ -196,8 +244,7 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     currentDragBatchRef.current = [];
   }, []);
 
-
-  // Bidirectional line completion evaluator (F1)
+  // Bidirectional line completion evaluator
   const evaluateLines = useCallback(
     (
       currentGrid: CellState[][],
@@ -257,7 +304,6 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     []
   );
 
-  // Check if a line (row or column) matches its solution exactly for filled cells (F1)
   const checkLineCompletion = useCallback(
     (currentGrid: CellState[][], rIndex: number, cIndex: number, puzzle: Puzzle) => {
       evaluateLines(currentGrid, [rIndex], [cIndex], puzzle, true);
@@ -311,32 +357,26 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     []
   );
 
-  // Apply uniform target value to a cell with Classic mode safety guards (F3, F4)
+  // Apply uniform target value to a cell: Left click = FILL (1), Right click = CROSS (2)
   const applyTargetToCell = useCallback(
-    (r: number, c: number, targetVal: CellState, tool: ToolMode) => {
-      if (status === 'WON' || status === 'LOST') return;
+    (r: number, c: number, targetVal: CellState, tool: 'FILL' | 'CROSS') => {
+      if (status !== 'PLAYING') return;
       if (r < 0 || r >= currentPuzzle.height || c < 0 || c >= currentPuzzle.width) return;
 
       const currentVal = gridRef.current[r][c];
       const shouldBeFilled = currentPuzzle.solution[r][c] === 1;
 
-      // Solved-cell safety in Classic mode (F4):
-      // If a cell is already correctly solved (currentVal === 1 and touching with CROSS,
-      // or currentVal === 2 and touching with FILL), do NOT penalize with a mistake.
-      if (gameMode === 'CLASSIC') {
-        if (currentVal === 1 && tool === 'CROSS') {
-          return;
-        }
-        if (currentVal === 2 && tool === 'FILL') {
-          return;
-        }
-      }
+      // Solved-cell safety guards:
+      // If a cell is already filled (1), right clicking (CROSS) should NOT penalize it
+      if (currentVal === 1 && tool === 'CROSS') return;
+      // If a cell is already marked X (2), left clicking (FILL) should NOT penalize it
+      if (currentVal === 2 && tool === 'FILL') return;
 
       let newVal = targetVal;
       let isMistake = false;
 
       if (targetVal === 0) {
-        // Erase mode: only erase matching cell type for active tool
+        // Erase mode
         if (tool === 'FILL' && currentVal === 1) {
           newVal = 0;
         } else if (tool === 'CROSS' && currentVal === 2) {
@@ -345,22 +385,22 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
           return;
         }
       } else if (targetVal === 1) {
-        // Painting FILL
-        if (currentVal === 1) return; // Already filled, ignore
+        // Left click: Painting FILL
+        if (currentVal === 1) return;
 
-        if (gameMode === 'CLASSIC' && !shouldBeFilled) {
+        if (!shouldBeFilled) {
           isMistake = true;
-          newVal = 2; // Auto mark as X when mistake
+          newVal = 2; // Auto mark X when player wrongly tries to fill
         } else {
           newVal = 1;
         }
       } else if (targetVal === 2) {
-        // Painting CROSS
-        if (currentVal === 2) return; // Already crossed, ignore
+        // Right click: Painting CROSS (X)
+        if (currentVal === 2) return;
 
-        if (gameMode === 'CLASSIC' && shouldBeFilled) {
+        if (shouldBeFilled) {
           isMistake = true;
-          newVal = 1; // Auto fill correct cell on mistake
+          newVal = 1; // Auto fill correct cell when player wrongly tries to cross
         } else {
           newVal = 2;
         }
@@ -368,38 +408,38 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
 
       if (newVal === currentVal && !isMistake) return;
 
-      // Synchronously update gridRef to prevent race conditions during rapid dragging (F3)
+      // Synchronously update gridRef
       const nextGrid = gridRef.current.map((row) => [...row]);
       nextGrid[r][c] = newVal;
       gridRef.current = nextGrid;
       setGrid(nextGrid);
 
-      // Record move for current drag batch
-      currentDragBatchRef.current.push({
-        row: r,
-        col: c,
-        prevValue: currentVal,
-        newValue: newVal,
-      });
-
-      // Start timer on first move if ready
-      if (status === 'READY') {
-        setStatus('PLAYING');
+      if (!isMistake) {
+        currentDragBatchRef.current.push({
+          row: r,
+          col: c,
+          prevValue: currentVal,
+          newValue: newVal,
+        });
       }
 
       // Handle sound & mistakes
       if (isMistake) {
         Sounds.playMistakeSound();
-        // Cancel dragging immediately on Classic mistake (F3: prevents multi-heart death)
+
+        // Cancel dragging immediately on mistake to prevent multi-heart death on swipe
         isPointerDownRef.current = false;
         dragTargetValueRef.current = null;
         activeDragToolRef.current = null;
+
+        // Trigger board shake and heart shake animations
+        setMistakeTrigger((prev) => prev + 1);
 
         const nextMistakes = mistakesRef.current + 1;
         mistakesRef.current = nextMistakes;
         setMistakes(nextMistakes);
 
-        if (gameMode === 'CLASSIC' && nextMistakes >= 3) {
+        if (nextMistakes >= 3) {
           setStatus('LOST');
           return;
         }
@@ -421,13 +461,13 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
         hintsUsedRef.current
       );
     },
-    [status, currentPuzzle, gameMode, checkLineCompletion, checkVictory]
+    [status, currentPuzzle, checkLineCompletion, checkVictory]
   );
 
-  // Pointer interactions for mouse and touch dragging (F3)
+  // Pointer interactions: Left click = FILL, Right click = CROSS
   const handlePointerDown = useCallback(
     (r: number, c: number, isSecondaryClick = false) => {
-      if (status === 'WON' || status === 'LOST') return;
+      if (status !== 'PLAYING') return;
       if (r < 0 || r >= currentPuzzle.height || c < 0 || c >= currentPuzzle.width) return;
 
       isPointerDownRef.current = true;
@@ -435,36 +475,30 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
       visitedCellsRef.current = new Set();
       visitedCellsRef.current.add(`${r},${c}`);
 
-      const activeTool: ToolMode = isSecondaryClick
-        ? toolMode === 'FILL'
-          ? 'CROSS'
-          : 'FILL'
-        : toolMode;
-
+      // Left click is FILL, Right click is CROSS
+      const activeTool: 'FILL' | 'CROSS' = isSecondaryClick ? 'CROSS' : 'FILL';
       activeDragToolRef.current = activeTool;
 
       const currentVal = gridRef.current[r][c];
 
-      // Determine uniform drag intent based on initial cell value & active tool
+      // Determine uniform drag intent based on initial cell value
       let targetVal: CellState | null = null;
       if (activeTool === 'FILL') {
         if (currentVal === 1) {
-          targetVal = 0; // erase 1 -> 0
-        } else if (currentVal === 2 && gameMode === 'CLASSIC') {
-          // Solved-cell safety (F4)
-          targetVal = null;
+          targetVal = 0; // Erase fill
+        } else if (currentVal === 2) {
+          targetVal = null; // Don't fill over existing X
         } else {
-          targetVal = 1; // paint 1
+          targetVal = 1; // Paint fill
         }
       } else {
         // CROSS
         if (currentVal === 2) {
-          targetVal = 0; // erase 2 -> 0
-        } else if (currentVal === 1 && gameMode === 'CLASSIC') {
-          // Solved-cell safety (F4)
-          targetVal = null;
+          targetVal = 0; // Erase cross
+        } else if (currentVal === 1) {
+          targetVal = null; // Don't cross over existing fill
         } else {
-          targetVal = 2; // paint 2
+          targetVal = 2; // Paint cross
         }
       }
 
@@ -474,7 +508,7 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
         applyTargetToCell(r, c, targetVal, activeTool);
       }
     },
-    [status, currentPuzzle, toolMode, gameMode, applyTargetToCell]
+    [status, currentPuzzle, applyTargetToCell]
   );
 
   const handlePointerEnter = useCallback(
@@ -499,7 +533,7 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     if (currentDragBatchRef.current.length > 0) {
       undoStackRef.current.push([...currentDragBatchRef.current]);
       currentDragBatchRef.current = [];
-      redoStackRef.current = []; // Any new player action clears redo stack (F5)
+      redoStackRef.current = [];
       setUndoCount(undoStackRef.current.length);
       setRedoCount(0);
     }
@@ -507,9 +541,8 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
 
   // Use a hint
   const useHint = useCallback(() => {
-    if (status !== 'PLAYING' && status !== 'READY') return;
+    if (status !== 'PLAYING') return;
 
-    // Find all unfilled cells that should be filled
     const candidateCells: [number, number][] = [];
     for (let r = 0; r < currentPuzzle.height; r++) {
       for (let c = 0; c < currentPuzzle.width; c++) {
@@ -538,15 +571,13 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
         newValue: 1,
       },
     ]);
-    redoStackRef.current = []; // Any new player action clears redo stack (F5)
+    redoStackRef.current = [];
     setUndoCount(undoStackRef.current.length);
     setRedoCount(0);
 
     const nextHints = hintsUsedRef.current + 1;
     hintsUsedRef.current = nextHints;
     setHintsUsed(nextHints);
-
-    if (status === 'READY') setStatus('PLAYING');
 
     Sounds.playHintSound();
     checkLineCompletion(nextGrid, targetR, targetC, currentPuzzle);
@@ -559,13 +590,12 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     );
   }, [status, currentPuzzle, checkLineCompletion, checkVictory]);
 
-  // Undo last action (F5)
+  // Undo last action
   const undo = useCallback(() => {
-    if (undoStackRef.current.length === 0 || status === 'WON' || status === 'LOST') return;
+    if (undoStackRef.current.length === 0 || status !== 'PLAYING') return;
     const lastBatch = undoStackRef.current.pop();
     if (!lastBatch || lastBatch.length === 0) return;
 
-    // Push into redo stack
     redoStackRef.current.push(lastBatch);
     setUndoCount(undoStackRef.current.length);
     setRedoCount(redoStackRef.current.length);
@@ -583,19 +613,16 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     gridRef.current = nextGrid;
     setGrid(nextGrid);
 
-    // Recalculate line completion for all affected rows & columns (F5)
     evaluateLines(nextGrid, affectedRows, affectedCols, currentPuzzle, false);
-
     Sounds.playUndoSound();
   }, [status, currentPuzzle, evaluateLines]);
 
-  // Redo last undone action (F5)
+  // Redo last undone action
   const redo = useCallback(() => {
-    if (redoStackRef.current.length === 0 || status === 'WON' || status === 'LOST') return;
+    if (redoStackRef.current.length === 0 || status !== 'PLAYING') return;
     const nextBatch = redoStackRef.current.pop();
     if (!nextBatch || nextBatch.length === 0) return;
 
-    // Push back into undo stack
     undoStackRef.current.push(nextBatch);
     setUndoCount(undoStackRef.current.length);
     setRedoCount(redoStackRef.current.length);
@@ -613,12 +640,9 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     gridRef.current = nextGrid;
     setGrid(nextGrid);
 
-    // Recalculate line completion for all affected rows & columns (F5)
     evaluateLines(nextGrid, affectedRows, affectedCols, currentPuzzle, true);
-
     Sounds.playFillSound(1);
 
-    // Check victory in case redo completes the puzzle
     checkVictory(
       nextGrid,
       currentPuzzle,
@@ -630,19 +654,48 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
 
   // Restart current puzzle
   const restart = useCallback(() => {
-    selectPuzzle(currentPuzzle);
-  }, [selectPuzzle, currentPuzzle]);
+    const emptyGrid = Array.from({ length: currentPuzzle.height }, () =>
+      Array.from({ length: currentPuzzle.width }, () => 0 as CellState)
+    );
+    gridRef.current = emptyGrid;
+    setGrid(emptyGrid);
+
+    setStatus('PLAYING');
+    setMistakes(0);
+    mistakesRef.current = 0;
+    setMistakeTrigger(0);
+    setHintsUsed(0);
+    hintsUsedRef.current = 0;
+    setTimer(0);
+    timerRef.current = 0;
+    setScore(0);
+    setStars(0);
+
+    const initialCompleted = getInitialCompletedLines(currentPuzzle, emptyGrid);
+    completedRowsRef.current = new Set(initialCompleted.rows);
+    completedColsRef.current = new Set(initialCompleted.cols);
+    setCompletedRows(initialCompleted.rows);
+    setCompletedCols(initialCompleted.cols);
+
+    undoStackRef.current = [];
+    redoStackRef.current = [];
+    setUndoCount(0);
+    setRedoCount(0);
+
+    isPointerDownRef.current = false;
+    activeDragToolRef.current = null;
+    dragTargetValueRef.current = null;
+    visitedCellsRef.current.clear();
+    currentDragBatchRef.current = [];
+  }, [currentPuzzle]);
 
   return {
     currentPuzzle,
     clues,
     grid,
-    toolMode,
-    setToolMode,
-    gameMode,
-    setGameMode,
     status,
     mistakes,
+    mistakeTrigger,
     hintsUsed,
     timer,
     score,
@@ -651,7 +704,9 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     completedCols,
     canUndo,
     canRedo,
+    startNewGame,
     selectPuzzle,
+    goToMenu,
     handlePointerDown,
     handlePointerEnter,
     handlePointerUp,

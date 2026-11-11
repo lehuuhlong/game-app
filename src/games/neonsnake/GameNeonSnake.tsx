@@ -19,7 +19,6 @@ export function GameNeonSnake() {
     pauseGame,
     resetGame,
     changeDirection,
-    draw,
     isMuted,
     toggleMute,
     isShaking,
@@ -52,7 +51,7 @@ export function GameNeonSnake() {
       if (!containerRef.current) return;
       const containerW = containerRef.current.clientWidth;
       const targetSize = CANVAS_SIZE;
-      const scale = Math.min(1, Math.max(0.68, (containerW - 24) / targetSize));
+      const scale = Math.min(1, Math.max(0.45, (containerW - 24) / targetSize));
       setCanvasScale(scale);
     }
     handleResize();
@@ -163,7 +162,7 @@ export function GameNeonSnake() {
         />
       )}
 
-      <div className="flex flex-col items-center gap-5 w-full max-w-xl mx-auto select-none">
+      <div className="flex flex-col items-center gap-5 w-full max-w-2xl mx-auto select-none">
         {/* ── Top Header ────────────────────────────────────────────────────── */}
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -371,7 +370,7 @@ export function GameNeonSnake() {
                 height: CANVAS_SIZE * canvasScale,
               }}
             >
-              {/* 400x400 Canvas */}
+              {/* 600x600 Canvas */}
               <canvas
                 ref={canvasRef}
                 width={CANVAS_SIZE}

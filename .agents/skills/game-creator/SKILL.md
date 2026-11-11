@@ -55,9 +55,9 @@ Step 2: Scaffold `src/games/<id>/` (types, engine, sounds, UI, barrel)
        ↓
 Step 3: Route Creation `src/app/games/<id>/page.tsx`
        ↓
-Step 4: Vector Thumbnail `public/games/<id>/thumbnail.svg`
+Step 4: Dynamic Bento Visual Graphic (`GameVisualGraphic.tsx`) & Icon (`GameIcons.tsx`)
        ↓
-Step 5: Portal System Registration (Config, Home, Discovery, Icons, Visuals, Spotlight)
+Step 5: Portal System Registration (Config, Home, Discovery, Spotlight)
        ↓
 Step 6: Security & Score Recording Integration
        ↓
@@ -352,7 +352,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "<Game Title> — Game Portal",
     description: "<Same description>",
-    images: ["/games/<gameId>/thumbnail.svg"],
   },
   keywords: ["<game-title>", "online game", "browser game", "arcade", "puzzle"],
 };
@@ -367,22 +366,26 @@ export default function GamePage() {
 ```
 
 **SEO best practices:**
-- Include `openGraph` with thumbnail image for social sharing
+- Include `openGraph` title and description for social sharing
 - Add relevant `keywords` for discoverability
 - Keep `description` under 160 characters
 - Title format: `"<Game Title> — Game Portal"`
 
 ---
 
-## Step 4: Vector Thumbnail
+## Step 4: Dynamic Bento Visual Graphic & Icon
 
-Create `public/games/<gameId>/thumbnail.svg`:
-- Dimensions: `viewBox="0 0 384 224"`
-- Use vibrant gradient background matching the game's `color` from the registry
-- Include 2-3 thematic game elements (e.g., paddle + ball + bricks for Breakout)
-- Use `2px` crisp outlines with neon glow via SVG `<filter>` elements
-- No external image URLs — pure inline SVG only
-- Test rendering at both 384×224 and 192×112 (retina and standard)
+All game previews are rendered dynamically with bespoke inline React SVG components instead of static files.
+Do **NOT** create static `public/games/<gameId>/thumbnail.svg` files.
+
+### 4A. `src/components/landing/GameVisualGraphic.tsx`
+Add an animated, theme-adaptive preview graphic:
+- Include 2-3 iconic visual elements of the game (e.g., paddle + ball + neon bricks)
+- Support both Light and Dark mode using Tailwind `dark:` variants
+- Use CSS keyframe animations or `<animateTransform>` for lively arcade motion
+
+### 4B. `src/components/landing/GameIcons.tsx`
+Create a 24×24 SVG icon and register it in `getGameIcon()` and `getGameSvgIcon()`.
 
 ---
 
@@ -397,7 +400,6 @@ You **MUST** update ALL of these files. Missing any will leave the game partiall
   id: '<gameId>',
   title: '<Game Title>',
   description: '<Two sentence description>',
-  thumbnail: '/games/<gameId>/thumbnail.svg',
   route: '/games/<gameId>',
   minPlayers: 1,  // 1 for single, 2+ for multiplayer
   maxPlayers: 1,  // Match actual player count

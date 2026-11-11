@@ -21,8 +21,8 @@ import {
 
 // ── Grid & Game Constants ───────────────────────────────────────────────────
 export const GRID_SIZE = 20;
-export const TILE_SIZE = 20;
-export const CANVAS_SIZE = GRID_SIZE * TILE_SIZE; // 400x400
+export const TILE_SIZE = 30;
+export const CANVAS_SIZE = GRID_SIZE * TILE_SIZE; // 600x600
 
 export const DEFAULT_CONFIG: SnakeEngineConfig = {
   gridSize: GRID_SIZE,
@@ -136,13 +136,13 @@ export function useSnakeEngine(
   // Status & Score refs
   const statusRef = useRef<GameStatus>("IDLE");
   const scoreRef = useRef<number>(0);
-  const highScoreRef = useRef<number>(0);
+  const highScoreRef = useRef<number>(loadHighScore());
   const applesEatenRef = useRef<number>(0);
   const levelRef = useRef<number>(1);
 
   // Audio mute state
-  const [isMuted, setIsMuted] = useState<boolean>(false);
-  const isMutedRef = useRef<boolean>(false);
+  const [isMuted, setIsMuted] = useState<boolean>(() => loadMutePreference());
+  const isMutedRef = useRef<boolean>(loadMutePreference());
 
   // Screen shake state on collision
   const [isShaking, setIsShaking] = useState<boolean>(false);
@@ -152,9 +152,9 @@ export function useSnakeEngine(
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
 
   // React State for HUD
-  const [gameState, setGameState] = useState<SnakeGameState>({
+  const [gameState, setGameState] = useState<SnakeGameState>(() => ({
     score: 0,
-    highScore: 0,
+    highScore: loadHighScore(),
     status: "IDLE",
     speed: config.initialTickRate,
     length: INITIAL_SNAKE.length,
@@ -162,19 +162,7 @@ export function useSnakeEngine(
     foodEaten: 0,
     combo: 0,
     gameOverReason: null,
-  });
-
-  // Sync high score & mute preference on mount
-  useEffect(() => {
-    const saved = loadHighScore();
-    highScoreRef.current = saved;
-
-    const savedMute = loadMutePreference();
-    setIsMuted(savedMute);
-    isMutedRef.current = savedMute;
-
-    setGameState((prev) => ({ ...prev, highScore: saved }));
-  }, []);
+  }));
 
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
@@ -201,19 +189,20 @@ export function useSnakeEngine(
   const spawnAppleCrunchEffects = useCallback((fx: number, fy: number) => {
     const pixelX = fx * config.tileSize + config.tileSize / 2;
     const pixelY = fy * config.tileSize + config.tileSize / 2;
+    const scaleRatio = config.tileSize / 20;
 
     // Juicy apple flesh, peel & leaf flecks
     const colors = ["#ef4444", "#dc2626", "#f87171", "#fee2e2", "#22c55e"];
     for (let i = 0; i < 14; i++) {
       const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.5;
-      const speed = 1.2 + Math.random() * 2.8;
+      const speed = (1.2 + Math.random() * 2.8) * scaleRatio;
       particlesRef.current.push({
         x: pixelX,
         y: pixelY,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         color: colors[Math.floor(Math.random() * colors.length)],
-        size: 1.2 + Math.random() * 2.0,
+        size: (1.2 + Math.random() * 2.0) * scaleRatio,
         alpha: 1.0,
         maxLife: 18 + Math.floor(Math.random() * 10),
         life: 18 + Math.floor(Math.random() * 10),
@@ -418,6 +407,8 @@ export function useSnakeEngine(
   ]);
 
   // 60 FPS RequestAnimationFrame Game Loop
+  const runLoopRef = useRef<(currentTime: number) => void>(() => {});
+
   const runLoop = useCallback(
     (currentTime: number) => {
       if (statusRef.current !== "PLAYING") {
@@ -458,18 +449,22 @@ export function useSnakeEngine(
       }
 
       if (statusRef.current === "PLAYING") {
-        rafIdRef.current = requestAnimationFrame(runLoop);
+        rafIdRef.current = requestAnimationFrame((time) => runLoopRef.current(time));
       }
     },
     [stepTick]
   );
 
+  useEffect(() => {
+    runLoopRef.current = runLoop;
+  }, [runLoop]);
+
   const startLoop = useCallback(() => {
     stopLoop();
     lastTimeRef.current = performance.now();
     accumulatedTimeRef.current = 0;
-    rafIdRef.current = requestAnimationFrame(runLoop);
-  }, [runLoop, stopLoop]);
+    rafIdRef.current = requestAnimationFrame((time) => runLoopRef.current(time));
+  }, [stopLoop]);
 
   // Public Controls
   const startGame = useCallback(() => {

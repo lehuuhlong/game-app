@@ -71,18 +71,18 @@ When adding a new game with identifier `<game-id>` (e.g. `brickbreaker`), you **
 2. **Next.js App Route**:
    - `src/app/games/<game-id>/page.tsx`: Route page with English metadata (title, description, keywords), layout container, and game component.
 
-3. **Vector Thumbnail**:
-   - `public/games/<game-id>/thumbnail.svg`: 384x224 SVG image matching the game's theme.
+3. **Dynamic Visual Graphic (Bento Card Preview)**:
+   - In [src/components/landing/GameVisualGraphic.tsx](file:///c:/Users/OS/Desktop/Study/game-app/src/components/landing/GameVisualGraphic.tsx), add animated SVG graphic for the Bento card preview (supports light/dark mode).
+   - *(Do NOT create static `public/games/<game-id>/thumbnail.svg` files; preview visuals are rendered exclusively via `GameVisualGraphic.tsx`)*.
 
 4. **Game Registry**:
-   - In [src/config/games.ts](file:///c:/Users/OS/Desktop/Study/game-app/src/config/games.ts), add entry to `GAMES` with English `title`, `description`, and `tags`.
+   - In [src/config/games.ts](file:///c:/Users/OS/Desktop/Study/game-app/src/config/games.ts), add entry to `GAMES` with English `title`, `description`, and `tags` (no `thumbnail` required).
 
 5. **Home & Discovery Pages**:
    - [src/app/page.tsx](file:///c:/Users/OS/Desktop/Study/game-app/src/app/page.tsx): Add `<game-id>` to `COMPLETED_GAME_IDS` (and `HOT_GAME_IDS` if featured).
    - [src/app/games/page.tsx](file:///c:/Users/OS/Desktop/Study/game-app/src/app/games/page.tsx): Add estimated session duration.
    - [src/components/landing/GameCard3D.tsx](file:///c:/Users/OS/Desktop/Study/game-app/src/components/landing/GameCard3D.tsx): Add estimated duration map.
    - [src/components/landing/GameIcons.tsx](file:///c:/Users/OS/Desktop/Study/game-app/src/components/landing/GameIcons.tsx): Add 24x24 SVG icon component and case in `getGameIcon()`.
-   - [src/components/landing/GameVisualGraphic.tsx](file:///c:/Users/OS/Desktop/Study/game-app/src/components/landing/GameVisualGraphic.tsx): Add animated SVG graphic for the Bento card.
    - [src/components/landing/DailySpotlight.tsx](file:///c:/Users/OS/Desktop/Study/game-app/src/components/landing/DailySpotlight.tsx): Add daily spotlight target goal with English `label`.
 
 6. **Leaderboard & Security Verification**:

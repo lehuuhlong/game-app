@@ -3,6 +3,8 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
+import { getGameSvgIcon } from '@/components/landing/GameIcons';
+import { isScoreBasedGame, getGameDisplayTitle } from '@/config/games';
 
 interface PlayerProfileData {
   _id?: string;
@@ -913,19 +915,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     );
                     const isWin = myPlayer?.result === 'win';
                     const isDraw = myPlayer?.result === 'draw';
-                    const isScoreGame = [
-                      '2048',
-                      'pikachu',
-                      'trex',
-                      'flappybird',
-                      'aimtrainer',
-                      'line98',
-                      'neonsnake',
-                      'blockdrop',
-                      'eggpop',
-                      'brickbreaker',
-                      'spaceinvaders',
-                    ].includes(m.gameType);
+                    const isScoreGame = isScoreBasedGame(m.gameType) || (myPlayer?.score !== undefined && myPlayer.score > 0);
+                    const scoreVal = myPlayer?.score ?? m.gameData?.score ?? 0;
 
                     return (
                       <div
@@ -933,9 +924,12 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                         className="flex items-center justify-between p-2.5 rounded-xl bg-background border border-border/60 text-xs"
                       >
                         <div className="flex items-center gap-2.5">
+                          <div className="h-7 w-7 rounded-lg bg-surface border border-border flex items-center justify-center text-foreground-secondary shrink-0 shadow-xs">
+                            {getGameSvgIcon(m.gameType, 'text-foreground-secondary', 14)}
+                          </div>
                           {isScoreGame ? (
                             <span className="px-2 py-0.5 rounded-md font-bold text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                              {(myPlayer?.score ?? m.gameData?.score ?? 0).toLocaleString()} PTS
+                              {scoreVal.toLocaleString()} PTS
                             </span>
                           ) : (
                             <span
@@ -950,22 +944,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                               {myPlayer?.result || 'Played'}
                             </span>
                           )}
-                          <span className="font-semibold text-foreground capitalize">
-                            {m.gameType === 'pikachu'
-                              ? 'Pikachu'
-                              : m.gameType === 'line98'
-                              ? 'Line 98'
-                              : m.gameType === 'neonsnake'
-                              ? 'Neon Snake'
-                              : m.gameType === 'blockdrop'
-                              ? 'Retro Block Drop'
-                              : m.gameType === 'eggpop'
-                              ? 'Dino Egg Pop'
-                              : m.gameType === 'brickbreaker'
-                              ? 'Neon Brick Breaker'
-                              : m.gameType === 'spaceinvaders'
-                              ? 'Cyber Space Invaders'
-                              : m.gameType}
+                          <span className="font-semibold text-foreground">
+                            {getGameDisplayTitle(m.gameType)}
                           </span>
                           {/* Game Specific Details */}
                           {m.gameType === 'wordle' && m.gameData?.solution ? (
@@ -985,34 +965,32 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                               {isWin ? (
                                 <span>
                                   {capitalize(m.gameData?.difficulty || 'Normal')} •{' '}
-                                  {formatTime(m.gameData?.time || m.duration || myPlayer?.score || 0)}
+                                  {formatTime(m.gameData?.time || m.duration || scoreVal)}
                                 </span>
                               ) : (
                                 <span>{capitalize(m.gameData?.difficulty || 'Normal')}</span>
                               )}
                             </span>
-                          ) : m.gameType === '2048' ||
-                            m.gameType === 'pikachu' ||
-                            m.gameType === 'trex' ||
-                            m.gameType === 'flappybird' ||
-                            m.gameType === 'aimtrainer' ||
-                            m.gameType === 'line98' ||
-                            m.gameType === 'neonsnake' ||
-                            m.gameType === 'blockdrop' ||
-                            m.gameType === 'eggpop' ? (
+                          ) : isScoreGame ? (
                             <span className="text-[11px] font-mono text-foreground-secondary">
-                              {(myPlayer?.score ?? m.gameData?.score ?? 0).toLocaleString()} pts
                               {m.gameType === 'eggpop' && m.gameData?.level
-                                ? ` • Lvl ${m.gameData.level}`
-                                : ''}
-                              {m.gameType === 'pikachu' && m.gameData?.level
-                                ? ` • Lvl ${m.gameData.level}`
-                                : ''}
-                              {m.gameType === 'line98' && m.gameData?.moveCount
-                                ? ` • ${m.gameData.moveCount} moves`
-                                : ''}
-                              {m.gameType === 'blockdrop' && m.gameData?.lines
-                                ? ` • ${m.gameData.lines} lines`
+                                ? `• Lvl ${m.gameData.level}`
+                                : m.gameType === 'brickbreaker' && m.gameData?.level
+                                ? `• Lvl ${m.gameData.level}`
+                                : m.gameType === 'spaceinvaders' && m.gameData?.wave
+                                ? `• Wave ${m.gameData.wave}`
+                                : m.gameType === 'pikachu' && m.gameData?.level
+                                ? `• Lvl ${m.gameData.level}`
+                                : m.gameType === 'line98' && m.gameData?.moveCount
+                                ? `• ${m.gameData.moveCount} moves`
+                                : m.gameType === 'blockdrop' && m.gameData?.lines
+                                ? `• ${m.gameData.lines} lines`
+                                : m.gameType === 'aimtrainer' && m.gameData?.accuracy !== undefined
+                                ? `• ${m.gameData.accuracy}% acc`
+                                : m.gameType === '2048' && m.gameData?.highestTile
+                                ? `• Tile ${m.gameData.highestTile}`
+                                : m.gameType === 'nonogram' && (m.gameData?.time || m.duration)
+                                ? `• ${formatTime(m.gameData?.time || m.duration)}`
                                 : ''}
                             </span>
                           ) : (

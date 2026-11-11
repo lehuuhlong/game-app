@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/components/auth";
+import { getGameSvgIcon } from "@/components/landing/GameIcons";
+import { getGameDisplayTitle } from "@/config/games";
 
 interface Rival {
   username: string;
@@ -59,48 +61,6 @@ interface HeadToHeadExplorerProps {
   onOpenPlayerProfile?: (username: string) => void;
 }
 
-const GAME_ICONS: Record<string, React.ReactNode> = {
-  caro: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <line x1="4" y1="4" x2="10" y2="10" />
-      <line x1="10" y1="4" x2="4" y2="10" />
-      <circle cx="17" cy="17" r="4" />
-    </svg>
-  ),
-  chess: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 2a3 3 0 0 0-3 3c0 1.3.8 2.4 2 2.8V10l-3 3v2h8v-2l-3-3V7.8c1.2-.4 2-1.5 2-2.8a3 3 0 0 0-3-3z" />
-      <path d="M6 21h12a2 2 0 0 0 2-2H4a2 2 0 0 0 2 2z" />
-    </svg>
-  ),
-  battleship: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="5" r="2.5" />
-      <line x1="12" y1="22" x2="12" y2="7.5" />
-      <path d="M5 12H2a10 10 0 0 0 20 0h-3" />
-    </svg>
-  ),
-  wordchain: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-    </svg>
-  ),
-  monopoly: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
-      <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
-      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
-    </svg>
-  ),
-  billiards: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="4" fill="currentColor" />
-    </svg>
-  ),
-};
 
 export function HeadToHeadExplorer({
   initialPlayer1,
@@ -461,9 +421,11 @@ export function HeadToHeadExplorer({
                     className="p-4 rounded-2xl bg-surface border border-border shadow-sm space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xl">{GAME_ICONS[gt] || "🎮"}</span>
-                        <h4 className="font-bold text-foreground capitalize text-sm">{gt}</h4>
+                      <div className="flex items-center gap-2.5">
+                        <div className="h-7 w-7 rounded-lg bg-background border border-border flex items-center justify-center text-foreground-secondary shrink-0 shadow-xs">
+                          {getGameSvgIcon(gt, "text-foreground-secondary", 14)}
+                        </div>
+                        <h4 className="font-bold text-foreground text-sm tracking-tight">{getGameDisplayTitle(gt)}</h4>
                       </div>
                       <span className="text-xs text-foreground-muted font-semibold">
                         {stats.total} {stats.total === 1 ? "match" : "matches"}
@@ -521,9 +483,11 @@ export function HeadToHeadExplorer({
                       className="p-3.5 rounded-2xl bg-surface border border-border flex items-center justify-between gap-4 text-xs hover:border-accent/40 transition-colors"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-xl">{GAME_ICONS[m.gameType] || "🎮"}</span>
+                        <div className="h-9 w-9 rounded-xl bg-background border border-border flex items-center justify-center text-foreground-secondary shrink-0 shadow-inner">
+                          {getGameSvgIcon(m.gameType, "text-foreground-secondary", 18)}
+                        </div>
                         <div>
-                          <span className="font-bold text-foreground capitalize text-sm">{m.gameType}</span>
+                          <span className="font-bold text-foreground text-sm tracking-tight">{getGameDisplayTitle(m.gameType)}</span>
                           <p className="text-[11px] text-foreground-muted">
                             {new Date(m.createdAt).toLocaleDateString()} • {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </p>

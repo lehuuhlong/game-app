@@ -2,11 +2,7 @@ export type CellState = 0 | 1 | 2; // 0: Empty, 1: Filled, 2: Crossed/Marked (X)
 
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
-export type GameMode = 'CLASSIC' | 'ZEN'; // CLASSIC: 3 lives/mistakes; ZEN: relaxed, unlimited mistakes
-
-export type ToolMode = 'FILL' | 'CROSS';
-
-export type GameStatus = 'READY' | 'PLAYING' | 'WON' | 'LOST';
+export type GameStatus = 'MENU' | 'PLAYING' | 'WON' | 'LOST';
 
 export interface Puzzle {
   id: string;
@@ -45,12 +41,9 @@ export interface UseNonogramEngineReturn {
   currentPuzzle: Puzzle;
   clues: Clues;
   grid: CellState[][];
-  toolMode: ToolMode;
-  setToolMode: (mode: ToolMode | ((prev: ToolMode) => ToolMode)) => void;
-  gameMode: GameMode;
-  setGameMode: (mode: GameMode | ((prev: GameMode) => GameMode)) => void;
   status: GameStatus;
   mistakes: number;
+  mistakeTrigger: number;
   hintsUsed?: number;
   timer: number;
   score: number;
@@ -59,7 +52,9 @@ export interface UseNonogramEngineReturn {
   completedCols: Set<number>;
   canUndo: boolean;
   canRedo: boolean;
+  startNewGame: (difficulty: Difficulty) => void;
   selectPuzzle: (puzzle: Puzzle) => void;
+  goToMenu: () => void;
   handlePointerDown: (r: number, c: number, isSecondaryClick?: boolean) => void;
   handlePointerEnter: (r: number, c: number) => void;
   handlePointerUp: () => void;
@@ -68,4 +63,3 @@ export interface UseNonogramEngineReturn {
   redo: () => void;
   restart: () => void;
 }
-

@@ -207,7 +207,7 @@ game-app/
 │   ├── handlers.ts               # Real-time game logic handlers (Monopoly, Chess, Caro, Battleship)
 │   ├── server.ts                 # Express & Socket.io server entry point
 │   └── types.ts                  # Socket event signatures
-└── public/                       # Static vector thumbnails, icons, and badges
+└── public/                       # Static game assets (e.g. creature sprites), icons, and badges
 ```
 
 ---

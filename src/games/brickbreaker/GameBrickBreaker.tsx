@@ -29,6 +29,21 @@ export function GameBrickBreaker() {
   const [showGuide, setShowGuide] = useState<boolean>(false);
   const [guideTab, setGuideTab] = useState<'basics' | 'angles' | 'bricks' | 'powerups'>('basics');
 
+  // ── Responsive canvas sizing (Standard Portal Layout matching Flappy Bird) ──
+  const [canvasScale, setCanvasScale] = useState<number>(1);
+
+  useEffect(() => {
+    function handleResize() {
+      if (!containerRef.current) return;
+      const containerW = containerRef.current.clientWidth;
+      const scale = Math.min(1, (containerW - 8) / 480);
+      setCanvasScale(scale);
+    }
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   // Initialize and renew game session on game start / restart
   useEffect(() => {
     if (hudState.status === 'PLAYING' && !wasPlayingRef.current) {
@@ -164,11 +179,8 @@ export function GameBrickBreaker() {
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      className="flex flex-col items-center gap-5 w-full max-w-2xl mx-auto select-none"
-    >
-      {/* ── 1. Game Header (Standardized Portal Layout matching Flappy Bird) ── */}
+    <div className="flex flex-col items-center gap-6 w-full select-none">
+      {/* ── 1. Header (Standardized Portal Layout matching Flappy Bird) ── */}
       <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
@@ -181,7 +193,7 @@ export function GameBrickBreaker() {
 
         {/* Scoreboard Cards */}
         <div className="flex items-center gap-3">
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] shadow-sm">
+          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
             <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
               Score
             </span>
@@ -189,7 +201,7 @@ export function GameBrickBreaker() {
               {hudState.score.toLocaleString()}
             </span>
           </div>
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] shadow-sm">
+          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
             <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
               Stage
             </span>
@@ -197,7 +209,7 @@ export function GameBrickBreaker() {
               {hudState.level}
             </span>
           </div>
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] shadow-sm">
+          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
             <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
               Best
             </span>
@@ -208,9 +220,9 @@ export function GameBrickBreaker() {
         </div>
       </div>
 
-      {/* ── 2. Controls & Actions Bar (Clean, Solid, Pro) ─────────────── */}
+      {/* ── 2. Controls Bar (Clean, Solid, Pro matching Flappy Bird) ── */}
       <div className="w-full flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-1.5 text-xs text-foreground-muted">
+        <div className="flex items-center gap-2 text-xs text-foreground-muted">
           <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
             A
           </kbd>
@@ -218,19 +230,21 @@ export function GameBrickBreaker() {
           <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
             D
           </kbd>
-          <span>or drag move</span>
+          <span>move</span>
           <span className="mx-1 text-border">|</span>
           <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
             Space
           </kbd>
           <span>launch / laser</span>
+          <span className="mx-1 text-border">|</span>
+          <span>drag to steer</span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleMute}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all cursor-pointer"
             title={hudState.isMuted ? 'Unmute Sound' : 'Mute Sound'}
           >
             <span>{hudState.isMuted ? '🔇' : '🔊'}</span>
@@ -238,23 +252,12 @@ export function GameBrickBreaker() {
 
           <button
             type="button"
-            onClick={() => {
-              if (hudState.status === 'PLAYING') pauseGame();
-              setShowGuide(true);
-            }}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all cursor-pointer"
-          >
-            <span>Rules ❓</span>
-          </button>
-
-          <button
-            type="button"
             onClick={startGame}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all hover:-translate-y-0.5 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all hover:-translate-y-0.5 cursor-pointer"
           >
             <svg
-              width="13"
-              height="13"
+              width="14"
+              height="14"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -269,61 +272,82 @@ export function GameBrickBreaker() {
         </div>
       </div>
 
-      {/* ── 3. Active Status Strip (Shields & Active Power-ups) ────────── */}
-      <div className="w-full flex items-center justify-between px-1 text-xs">
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">
-            Shields:
-          </span>
-          <div className="flex items-center gap-1">
-            {[1, 2, 3, 4, 5].slice(0, Math.max(3, hudState.lives)).map((heartIndex) => (
-              <span
-                key={heartIndex}
-                className={`text-sm transition-transform duration-200 ${
-                  heartIndex <= hudState.lives
-                    ? 'scale-100 text-rose-400'
-                    : 'scale-75 text-slate-700 opacity-30'
-                }`}
-              >
-                ❤️
+      {/* ── 3. Canvas Container (Centered Arena matching Flappy Bird) ── */}
+      <div ref={containerRef} className="w-full flex flex-col items-center">
+        {/* Active Status Strip (Shields & Active Power-ups) */}
+        <div
+          className="flex items-center justify-between px-1 mb-2 text-xs transition-all"
+          style={{
+            width: 480 * canvasScale,
+            maxWidth: '100%',
+          }}
+        >
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">
+              Shields:
+            </span>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].slice(0, Math.max(3, hudState.lives)).map((heartIndex) => (
+                <span
+                  key={heartIndex}
+                  className={`text-sm transition-transform duration-200 ${
+                    heartIndex <= hudState.lives
+                      ? 'scale-100 text-rose-400'
+                      : 'scale-75 text-slate-700 opacity-30'
+                  }`}
+                >
+                  ❤️
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Power-up Badges */}
+          <div className="flex items-center gap-1.5">
+            {hudState.activePowerups.laser > 0 && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-sky-400/40 bg-sky-950/40 text-sky-300 font-mono text-[11px] font-bold">
+                ⚡ LASER {hudState.activePowerups.laser}s
               </span>
-            ))}
+            )}
+            {hudState.activePowerups.expand > 0 && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-amber-400/40 bg-amber-950/40 text-amber-300 font-mono text-[11px] font-bold">
+                ↔ EXPAND {hudState.activePowerups.expand}s
+              </span>
+            )}
+            {hudState.activePowerups.fireball > 0 && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-rose-400/40 bg-rose-950/40 text-rose-300 font-mono text-[11px] font-bold">
+                🔥 FIREBALL
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Active Power-up Badges */}
-        <div className="flex items-center gap-1.5">
-          {hudState.activePowerups.laser > 0 && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-sky-400/40 bg-sky-950/40 text-sky-300 font-mono text-[11px] font-bold">
-              ⚡ LASER {hudState.activePowerups.laser}s
-            </span>
-          )}
-          {hudState.activePowerups.expand > 0 && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-amber-400/40 bg-amber-950/40 text-amber-300 font-mono text-[11px] font-bold">
-              ↔ EXPAND {hudState.activePowerups.expand}s
-            </span>
-          )}
-          {hudState.activePowerups.fireball > 0 && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-rose-400/40 bg-rose-950/40 text-rose-300 font-mono text-[11px] font-bold">
-              🔥 FIREBALL
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* ── 4. Main Interactive Canvas ────────────────────────────────── */}
-      <div className="relative w-full overflow-hidden rounded-2xl border border-border bg-[#060b18] shadow-2xl">
-        <canvas
-          ref={canvasRef}
-          width={V_WIDTH}
-          height={V_HEIGHT}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className="block w-full touch-none cursor-ew-resize"
-          style={{ aspectRatio: `${V_WIDTH}/${V_HEIGHT}` }}
-        />
+        {/* Main Canvas Arena */}
+        <div
+          className="relative rounded-2xl border border-border bg-[#060b18] overflow-hidden shadow-2xl"
+          style={{
+            width: 480 * canvasScale,
+            height: 600 * canvasScale,
+            maxWidth: '100%',
+          }}
+        >
+          <canvas
+            ref={canvasRef}
+            width={V_WIDTH}
+            height={V_HEIGHT}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className="block cursor-ew-resize touch-none select-none"
+            style={{
+              width: 480 * canvasScale,
+              height: 600 * canvasScale,
+              maxWidth: '100%',
+              aspectRatio: `${V_WIDTH}/${V_HEIGHT}`,
+            }}
+            aria-label="Neon Brick Breaker arena"
+          />
 
         {/* ── Pre-game Overlay (Clean, Human-crafted, No AI Gradients) ─── */}
         <AnimatePresence>
@@ -332,21 +356,21 @@ export function GameBrickBreaker() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-[3px] p-6"
+              className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-[3px] p-4"
             >
-              <div className="w-full max-w-[320px] rounded-2xl border border-border bg-surface/95 p-6 text-center text-foreground shadow-2xl backdrop-blur-md">
-                <div className="text-4xl" aria-hidden="true">
+              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center text-foreground shadow-2xl backdrop-blur-md">
+                <div className="text-3xl" aria-hidden="true">
                   🧱
                 </div>
-                <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground">
                   Ready to Break?
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-foreground-secondary">
-                  Shatter glass bricks, collect power-up modules, and master the paddle deflection physics.
+                <p className="mt-1 text-[11px] leading-relaxed text-foreground-secondary">
+                  Shatter glass bricks, collect power-up modules, and master paddle deflection physics.
                 </p>
 
                 {/* Controls breakdown */}
-                <div className="mt-4 p-3 rounded-xl border border-border bg-background-secondary/60 text-xs text-foreground-secondary space-y-1.5 text-left">
+                <div className="mt-3 p-2.5 rounded-xl border border-border bg-background-secondary/60 text-xs text-foreground-secondary space-y-1 text-left">
                   <div className="flex items-center justify-between">
                     <span className="text-foreground-muted">Move Paddle:</span>
                     <span className="font-mono text-[11px] text-foreground font-medium">[A] / [D] or Drag</span>
@@ -360,9 +384,9 @@ export function GameBrickBreaker() {
                 <button
                   type="button"
                   onClick={startGame}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
                   <span>Start Game</span>
@@ -371,7 +395,7 @@ export function GameBrickBreaker() {
                 <button
                   type="button"
                   onClick={() => setShowGuide(true)}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-2 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
+                  className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
                 >
                   <span>Rules & Guide 📖</span>
                 </button>
@@ -387,34 +411,34 @@ export function GameBrickBreaker() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-[3px] p-6"
+              className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-[3px] p-4"
             >
-              <div className="w-full max-w-[290px] rounded-2xl border border-border bg-surface/95 p-6 text-center shadow-2xl backdrop-blur-md">
-                <h2 className="text-xl font-bold tracking-tight text-foreground">
+              <div className="w-full max-w-[280px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
+                <h2 className="text-lg font-bold tracking-tight text-foreground">
                   Game Paused
                 </h2>
-                <p className="mt-1 text-xs text-foreground-secondary mb-5">
+                <p className="mt-1 text-xs text-foreground-secondary mb-4">
                   Press [P] or click Resume to continue.
                 </p>
                 <div className="flex flex-col gap-2">
                   <button
                     type="button"
                     onClick={pauseGame}
-                    className="w-full rounded-xl bg-accent hover:bg-accent-hover px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                    className="w-full rounded-xl bg-accent hover:bg-accent-hover px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                   >
                     Resume
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowGuide(true)}
-                    className="w-full rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-2 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
+                    className="w-full rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
                   >
                     Rules & Guide 📖
                   </button>
                   <button
                     type="button"
                     onClick={startGame}
-                    className="w-full rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-2 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
+                    className="w-full rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
                   >
                     Restart
                   </button>
@@ -431,40 +455,40 @@ export function GameBrickBreaker() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center bg-slate-950/75 backdrop-blur-[3px] p-6 z-20"
+              className="absolute inset-0 flex items-center justify-center bg-slate-950/75 backdrop-blur-[3px] p-4 z-20"
             >
-              <div className="w-full max-w-[320px] rounded-2xl border border-border bg-surface/95 p-6 text-center shadow-2xl backdrop-blur-md">
-                <div className="text-3xl mb-1">🏆</div>
-                <h2 className="text-xl font-bold text-foreground tracking-tight">
+              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
+                <div className="text-2xl mb-1">🏆</div>
+                <h2 className="text-lg font-bold text-foreground tracking-tight">
                   Stage {hudState.level} Complete!
                 </h2>
-                <p className="text-xs text-foreground-secondary mt-1 mb-4">
+                <p className="text-xs text-foreground-secondary mt-0.5 mb-3">
                   Sector cleared. Power-up modules reset.
                 </p>
 
                 {/* Stats Summary */}
-                <div className="grid grid-cols-2 gap-2 text-center mb-4">
-                  <div className="rounded-xl border border-border bg-background-secondary/60 p-2.5">
-                    <span className="block text-[10px] font-semibold tracking-wider text-foreground-muted uppercase">Sector Bonus</span>
-                    <span className="font-mono text-base font-bold text-emerald-400">
+                <div className="grid grid-cols-2 gap-2 text-center mb-3">
+                  <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Sector Bonus</span>
+                    <span className="font-mono text-sm font-bold text-emerald-400">
                       +{(1000 * hudState.level).toLocaleString()}
                     </span>
                   </div>
-                  <div className="rounded-xl border border-border bg-background-secondary/60 p-2.5">
-                    <span className="block text-[10px] font-semibold tracking-wider text-foreground-muted uppercase">Total Score</span>
-                    <span className="font-mono text-base font-bold text-foreground">
+                  <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Total Score</span>
+                    <span className="font-mono text-sm font-bold text-foreground">
                       {hudState.score.toLocaleString()}
                     </span>
                   </div>
-                  <div className="rounded-xl border border-border bg-background-secondary/60 p-2.5">
-                    <span className="block text-[10px] font-semibold tracking-wider text-foreground-muted uppercase">Bricks Broken</span>
-                    <span className="font-mono text-sm font-semibold text-foreground-secondary">
+                  <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Bricks Broken</span>
+                    <span className="font-mono text-xs font-semibold text-foreground-secondary">
                       {hudState.bricksBroken}
                     </span>
                   </div>
-                  <div className="rounded-xl border border-border bg-background-secondary/60 p-2.5">
-                    <span className="block text-[10px] font-semibold tracking-wider text-foreground-muted uppercase">Max Combo</span>
-                    <span className="font-mono text-sm font-semibold text-amber-400">
+                  <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Max Combo</span>
+                    <span className="font-mono text-xs font-semibold text-amber-400">
                       x{hudState.maxCombo}
                     </span>
                   </div>
@@ -473,7 +497,7 @@ export function GameBrickBreaker() {
                 <button
                   type="button"
                   onClick={nextLevel}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                 >
                   <span>Continue to Stage {hudState.level + 1}</span>
                   <span>▶</span>
@@ -490,32 +514,32 @@ export function GameBrickBreaker() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center bg-slate-950/75 backdrop-blur-[3px] p-6 z-20"
+              className="absolute inset-0 flex items-center justify-center bg-slate-950/75 backdrop-blur-[3px] p-4 z-20"
             >
-              <div className="w-full max-w-[320px] rounded-2xl border border-border bg-surface/95 p-6 text-center shadow-2xl backdrop-blur-md">
-                <div className="text-xs font-bold uppercase tracking-[0.24em] text-rose-400">
+              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
+                <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-rose-400">
                   Game Over
                 </div>
 
-                <div className="mt-3 text-4xl font-extrabold tracking-tight tabular-nums text-foreground">
+                <div className="mt-2 text-3xl font-extrabold tracking-tight tabular-nums text-foreground">
                   {hudState.score.toLocaleString()}
                 </div>
 
-                <p className="mt-1 text-xs text-foreground-secondary">
+                <p className="mt-0.5 text-xs text-foreground-secondary">
                   Best Score: <span className="font-bold text-accent tabular-nums">{hudState.highScore.toLocaleString()}</span>
                 </p>
 
                 {/* Stats Summary */}
-                <div className="grid grid-cols-2 gap-2 text-center my-4">
+                <div className="grid grid-cols-2 gap-2 text-center my-3">
                   <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-                    <span className="block text-[10px] font-semibold tracking-wider text-foreground-muted uppercase">Stage Reached</span>
-                    <span className="font-mono text-sm font-bold text-foreground">
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Stage Reached</span>
+                    <span className="font-mono text-xs font-bold text-foreground">
                       Stage {hudState.level}
                     </span>
                   </div>
                   <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-                    <span className="block text-[10px] font-semibold tracking-wider text-foreground-muted uppercase">Bricks Broken</span>
-                    <span className="font-mono text-sm font-bold text-foreground">
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Bricks Broken</span>
+                    <span className="font-mono text-xs font-bold text-foreground">
                       {hudState.bricksBroken}
                     </span>
                   </div>
@@ -524,7 +548,7 @@ export function GameBrickBreaker() {
                 <button
                   type="button"
                   onClick={startGame}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                 >
                   <svg
                     width="14"
@@ -544,32 +568,12 @@ export function GameBrickBreaker() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+        </div>
 
-      {/* ── 8. Enhanced Mobile Controls (Clean, Solid, No AI Gradients) ── */}
-      <div className="mt-2 flex w-full items-center justify-between gap-2 sm:hidden">
-        <button
-          type="button"
-          onClick={pauseGame}
-          className="flex-1 rounded-xl border border-border bg-surface py-2.5 text-xs font-medium text-foreground-secondary active:scale-95 transition-transform"
-        >
-          {hudState.status === 'PAUSED' ? 'Resume' : 'Pause'}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (hudState.status === 'STAGE_CLEAR') {
-              nextLevel();
-              return;
-            }
-            launchBall();
-            fireLaser();
-          }}
-          className="flex-2 rounded-xl bg-accent hover:bg-accent-hover py-2.5 text-sm font-semibold text-white shadow-sm active:scale-95 transition-transform cursor-pointer"
-        >
-          {hudState.status === 'STAGE_CLEAR' ? 'Next Stage ▶' : 'Launch / Fire ⚡'}
-        </button>
+        {/* Mobile touch hint (Like Flappy Bird) */}
+        <p className="sm:hidden text-xs text-foreground-muted text-center mt-3">
+          Touch and drag anywhere on screen to steer paddle • Tap to launch/fire
+        </p>
       </div>
 
       {/* ── 8. Interactive Game Guide Modal ("How to Play") ─────────────── */}
@@ -896,7 +900,7 @@ export function GameBrickBreaker() {
                   onClick={() => setShowGuide(false)}
                   className="rounded-xl bg-accent hover:bg-accent-hover px-6 py-2 text-xs font-semibold text-white transition-colors cursor-pointer shadow-sm"
                 >
-                  Got It! Let's Play
+                  Got It! Let&apos;s Play
                 </button>
               </div>
             </motion.div>
