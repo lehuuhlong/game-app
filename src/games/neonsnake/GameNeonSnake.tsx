@@ -162,7 +162,7 @@ export function GameNeonSnake() {
         />
       )}
 
-      <div className="flex flex-col items-center gap-5 w-full max-w-2xl mx-auto select-none">
+      <div className="flex flex-col items-center gap-5 w-full max-w-xl mx-auto select-none">
         {/* ── Top Header ────────────────────────────────────────────────────── */}
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -370,7 +370,7 @@ export function GameNeonSnake() {
                 height: CANVAS_SIZE * canvasScale,
               }}
             >
-              {/* 600x600 Canvas */}
+              {/* 500x500 Canvas */}
               <canvas
                 ref={canvasRef}
                 width={CANVAS_SIZE}

@@ -21,8 +21,8 @@ import {
 
 // ── Grid & Game Constants ───────────────────────────────────────────────────
 export const GRID_SIZE = 20;
-export const TILE_SIZE = 30;
-export const CANVAS_SIZE = GRID_SIZE * TILE_SIZE; // 600x600
+export const TILE_SIZE = 25;
+export const CANVAS_SIZE = GRID_SIZE * TILE_SIZE; // 500x500
 
 export const DEFAULT_CONFIG: SnakeEngineConfig = {
   gridSize: GRID_SIZE,
