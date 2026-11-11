@@ -241,7 +241,6 @@ export function GameNonogram() {
     handlePointerDown,
     handlePointerEnter,
     handlePointerUp,
-    restart,
   } = useNonogramEngine();
 
   // Locally updated best time upon win in current session
@@ -283,16 +282,14 @@ export function GameNonogram() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
 
-      if (e.key.toLowerCase() === 'r') {
-        restart();
-      } else if (e.key === 'Escape' || e.key.toLowerCase() === 'm') {
+      if (e.key === 'Escape' || e.key.toLowerCase() === 'm') {
         goToMenu();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [restart, goToMenu]);
+  }, [goToMenu]);
 
   // Save score and match history when puzzle is won
   useEffect(() => {
@@ -554,27 +551,6 @@ export function GameNonogram() {
 
           {/* Header Actions */}
           <div className="flex items-center gap-2">
-            {/* New Random Puzzle */}
-            <button
-              type="button"
-              onClick={handleNextPuzzle}
-              className="px-2.5 py-1.5 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
-              title="Generate a new randomized puzzle"
-            >
-              <span>🎲</span>
-              <span className="hidden sm:inline">New Puzzle</span>
-            </button>
-
-            {/* Reset / Restart */}
-            <button
-              type="button"
-              onClick={restart}
-              title="Restart Puzzle (R)"
-              className="p-1.5 sm:p-2 rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:border-border-hover transition-colors cursor-pointer"
-            >
-              🔄
-            </button>
-
             {/* Sound Toggle */}
             <button
               type="button"
@@ -874,11 +850,6 @@ export function GameNonogram() {
         </div>
         <div className="flex items-center gap-2">
           <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface font-mono text-[10px]">
-            R
-          </kbd>
-          <span>Restart</span>
-          <span className="mx-1">•</span>
-          <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface font-mono text-[10px]">
             Esc
           </kbd>
           <span>Levels</span>
@@ -962,22 +933,14 @@ export function GameNonogram() {
 
               {/* Action Buttons (Solid gentle colors, no gradients) */}
               <div className="w-full flex flex-col gap-2.5">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={restart}
-                    className="flex-1 py-3 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-bold text-xs transition-all cursor-pointer"
-                  >
-                    Play Again
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNextPuzzle}
-                    className="flex-1 py-3 rounded-2xl bg-accent hover:bg-accent-hover text-white font-bold text-xs shadow-lg shadow-accent/20 active:scale-95 transition-all cursor-pointer"
-                  >
-                    Next Puzzle ➔
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleNextPuzzle}
+                  className="w-full py-3 rounded-2xl bg-accent hover:bg-accent-hover text-white font-bold text-xs shadow-lg shadow-accent/20 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span>Play Next Puzzle</span>
+                  <span>➔</span>
+                </button>
                 <button
                   type="button"
                   onClick={goToMenu}
@@ -1008,22 +971,14 @@ export function GameNonogram() {
               </p>
 
               <div className="w-full flex flex-col gap-2.5">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={restart}
-                    className="flex-1 py-3 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-bold text-xs transition-all cursor-pointer"
-                  >
-                    Try Again
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNextPuzzle}
-                    className="flex-1 py-3 rounded-2xl bg-accent text-white font-bold text-xs hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-md"
-                  >
-                    New Puzzle ➔
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleNextPuzzle}
+                  className="w-full py-3 rounded-2xl bg-accent text-white font-bold text-xs hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-md flex items-center justify-center gap-1.5"
+                >
+                  <span>Play Again</span>
+                  <span>➔</span>
+                </button>
                 <button
                   type="button"
                   onClick={goToMenu}

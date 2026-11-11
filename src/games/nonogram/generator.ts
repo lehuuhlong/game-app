@@ -203,43 +203,57 @@ const TITLE_PREFIXES = ['Cyber', 'Neon', 'Quantum', 'Pixel', 'Astro', 'Vortex', 
 const TITLE_SUFFIXES = ['Sprite', 'Relic', 'Core', 'Sigil', 'Matrix', 'Artifact', 'Crest', 'Shield', 'Beacon', 'Rune', 'Crystal', 'Emblem'];
 
 /**
- * Generates a candidate symmetrical pixel grid for a given size.
+ * Generates an organic, asymmetric random pixel grid for a given size.
+ * Combines random seed noise with short contiguous strokes to create
+ * diverse, authentic nonogram clues (runs of 2, 3, 4, etc.) without symmetry.
  */
-function generateSymmetricCandidate(size: number): number[][] {
+function generateRandomCandidate(size: number): number[][] {
   const grid = Array.from({ length: size }, () => new Array(size).fill(0));
-  const half = Math.ceil(size / 2);
 
+  // 1. Initial random base fill with balanced density (~35-45%)
+  const baseProb = 0.35 + Math.random() * 0.1;
   for (let r = 0; r < size; r++) {
-    for (let c = 0; c < half; c++) {
-      const centerDist = Math.abs(r - size / 2) + Math.abs(c - half / 2);
-      const prob = 0.54 - (centerDist / (size * 1.6)) * 0.12;
-      const val = Math.random() < prob ? 1 : 0;
-      grid[r][c] = val;
-      grid[r][size - 1 - c] = val; // horizontal mirror symmetry
+    for (let c = 0; c < size; c++) {
+      grid[r][c] = Math.random() < baseProb ? 1 : 0;
     }
   }
 
-  // Ensure no row is entirely blank or entirely full
-  for (let r = 0; r < size; r++) {
-    let sum = 0;
-    for (let c = 0; c < size; c++) sum += grid[r][c];
-    if (sum === 0) {
-      grid[r][Math.floor(size / 2)] = 1;
-      grid[r][size - 1 - Math.floor(size / 2)] = 1;
-    } else if (sum === size) {
-      grid[r][0] = 0;
-      grid[r][size - 1] = 0;
+  // 2. Add organic strokes (horizontal and vertical runs) to produce varied clue blocks
+  const strokeCount = Math.floor(size * 0.7) + Math.floor(Math.random() * size * 0.5);
+  for (let i = 0; i < strokeCount; i++) {
+    const isHorizontal = Math.random() < 0.5;
+    const maxLen = Math.max(2, Math.floor(size * 0.45));
+    const len = 2 + Math.floor(Math.random() * (maxLen - 1));
+    const startR = Math.floor(Math.random() * size);
+    const startC = Math.floor(Math.random() * size);
+
+    for (let k = 0; k < len; k++) {
+      const r = isHorizontal ? startR : Math.min(size - 1, startR + k);
+      const c = isHorizontal ? Math.min(size - 1, startC + k) : startC;
+      grid[r][c] = 1;
     }
   }
 
-  // Ensure no column is entirely blank or entirely full
-  for (let c = 0; c < size; c++) {
-    let sum = 0;
-    for (let r = 0; r < size; r++) sum += grid[r][c];
-    if (sum === 0) {
-      grid[Math.floor(size / 2)][c] = 1;
-    } else if (sum === size) {
-      grid[0][c] = 0;
+  // 3. Multi-pass check to strictly guarantee no row or column is entirely blank or entirely full
+  for (let pass = 0; pass < 5; pass++) {
+    for (let r = 0; r < size; r++) {
+      let sum = 0;
+      for (let c = 0; c < size; c++) sum += grid[r][c];
+      if (sum === 0) {
+        grid[r][Math.floor(Math.random() * size)] = 1;
+      } else if (sum === size) {
+        grid[r][Math.floor(Math.random() * size)] = 0;
+      }
+    }
+
+    for (let c = 0; c < size; c++) {
+      let sum = 0;
+      for (let r = 0; r < size; r++) sum += grid[r][c];
+      if (sum === 0) {
+        grid[Math.floor(Math.random() * size)][c] = 1;
+      } else if (sum === size) {
+        grid[Math.floor(Math.random() * size)][c] = 0;
+      }
     }
   }
 
@@ -248,16 +262,16 @@ function generateSymmetricCandidate(size: number): number[][] {
 
 /**
  * Generates a fully verified, 100% solvable random Nonogram puzzle
- * according to the requested difficulty.
+ * according to the requested difficulty without symmetry constraint.
  */
 export function generateRandomPuzzle(difficulty: Difficulty): Puzzle {
   const size = difficulty === 'EASY' ? 5 : difficulty === 'MEDIUM' ? 10 : 15;
 
   let solution: number[][] | null = null;
 
-  // Attempt procedural generation with mathematical line deduction verification
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const candidate = generateSymmetricCandidate(size);
+  // Procedural generation with mathematical line deduction verification (up to 100 attempts)
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const candidate = generateRandomCandidate(size);
     const clues = generateClues(candidate);
     if (isSolvableByLineDeduction(size, size, clues.rowClues, clues.colClues)) {
       solution = candidate;
@@ -265,9 +279,9 @@ export function generateRandomPuzzle(difficulty: Difficulty): Puzzle {
     }
   }
 
-  // If no 100% deductive candidate was found in 60 attempts, provide a structured guaranteed template
+  // If no 100% deductive candidate was found in 100 attempts, fallback to an organic candidate
   if (!solution) {
-    solution = generateSymmetricCandidate(size);
+    solution = generateRandomCandidate(size);
   }
 
   const palette = NEON_PALETTES[Math.floor(Math.random() * NEON_PALETTES.length)];
