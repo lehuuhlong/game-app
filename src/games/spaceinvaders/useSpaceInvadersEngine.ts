@@ -5,6 +5,7 @@ import {
   SpaceInvadersState,
   PlayerShip,
   Enemy,
+  EnemyType,
   Projectile,
   PowerUp,
   Particle,
@@ -17,12 +18,409 @@ import {
   InputKeys,
   WaveType,
   Asteroid,
+  SectorInfo,
+  LEVELS_PER_LOOP,
 } from './types';
 import * as Sounds from './sounds';
 
 export const CANVAS_WIDTH = 600;
 export const CANVAS_HEIGHT = 750;
-export const ORBITAL_DEFENSE_Y = CANVAS_HEIGHT - 90; // 660px
+
+export function getLoopNumber(level: number): number {
+  return Math.floor(Math.max(0, level - 1) / LEVELS_PER_LOOP) + 1;
+}
+
+export function getSectorInfo(level: number): SectorInfo {
+  const sectorIdx = (Math.floor(Math.max(0, level - 1) / 10) % 5) + 1;
+  if (sectorIdx === 1) {
+    return { sector: 1, name: 'ORBITAL FRONTIER', accentColor: '#38bdf8', secondaryColor: '#22d3ee' };
+  }
+  if (sectorIdx === 2) {
+    return { sector: 2, name: 'SOLAR FORGE', accentColor: '#fbbf24', secondaryColor: '#f59e0b' };
+  }
+  if (sectorIdx === 3) {
+    return { sector: 3, name: 'CRIMSON NEBULA', accentColor: '#f43f5e', secondaryColor: '#ec4899' };
+  }
+  if (sectorIdx === 4) {
+    return { sector: 4, name: 'QUANTUM RIFT', accentColor: '#a855f7', secondaryColor: '#818cf8' };
+  }
+  return { sector: 5, name: 'VOID CITADEL', accentColor: '#22c55e', secondaryColor: '#f43f5e' };
+}
+
+export function createPowerUpDrop(x: number, y: number, chosenType: PowerUpType, vy = 90): PowerUp {
+  let color = '#38bdf8';
+  let label = 'TRIPLE';
+  if (chosenType === 'rapid') {
+    color = '#fbbf24';
+    label = 'RAPID';
+  } else if (chosenType === 'speed') {
+    color = '#2dd4bf';
+    label = 'SPD';
+  } else if (chosenType === 'shield') {
+    color = '#22c55e';
+    label = 'SHIELD';
+  } else if (chosenType === 'emp') {
+    color = '#a855f7';
+    label = 'HYPER';
+  } else if (chosenType === 'life') {
+    color = '#f43f5e';
+    label = 'LIFE';
+  }
+
+  return {
+    id: `pow_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    x,
+    y,
+    vy,
+    type: chosenType,
+    color,
+    label,
+    bobTimer: Math.random() * 5,
+  };
+}
+
+export function rollWeightedPowerUp(lives: number, maxLives: number): PowerUpType {
+  // Tiered probability weights:
+  // triple: 26%, rapid: 24%, speed: 18%, shield: 16% (+6% at max lives), hyper laser (emp): 10%, life: 6%
+  const lifeWeight = lives >= maxLives ? 0 : 6;
+  const shieldWeight = lives >= maxLives ? 22 : 16;
+  const table: Array<{ type: PowerUpType; weight: number }> = [
+    { type: 'triple', weight: 26 },
+    { type: 'rapid', weight: 24 },
+    { type: 'speed', weight: 18 },
+    { type: 'shield', weight: shieldWeight },
+    { type: 'emp', weight: 10 },
+    { type: 'life', weight: lifeWeight },
+  ];
+
+  let roll = Math.random() * 100;
+  for (const entry of table) {
+    roll -= entry.weight;
+    if (roll <= 0) return entry.type;
+  }
+  return 'triple';
+}
+
+function getEnemyStats(type: EnemyType, sector: number, loop: number): { hp: number; points: number; color: string } {
+  const sectorColors = ['#22d3ee', '#fbbf24', '#f43f5e', '#a855f7', '#22c55e'];
+  const baseAccent = sectorColors[Math.min(4, Math.max(0, sector - 1))];
+  const loopHpBonus = Math.max(0, loop - 1);
+
+  switch (type) {
+    case 'scout':
+      return {
+        hp: (sector >= 5 ? 3 : sector >= 3 ? 2 : 1) + loopHpBonus,
+        points: 120 + (sector - 1) * 25 + loopHpBonus * 40,
+        color: sector === 1 ? '#22d3ee' : baseAccent,
+      };
+    case 'cruiser':
+      return {
+        hp: (sector >= 5 ? 4 : sector >= 4 ? 3 : sector >= 2 ? 2 : 1) + loopHpBonus,
+        points: 150 + (sector - 1) * 35 + loopHpBonus * 50,
+        color: '#fbbf24',
+      };
+    case 'bastion':
+      return {
+        hp: 3 + sector + loopHpBonus * 2,
+        points: 260 + (sector - 1) * 50 + loopHpBonus * 80,
+        color: '#3b82f6',
+      };
+    case 'bomber':
+      return {
+        hp: 2 + Math.floor(sector / 2) + loopHpBonus,
+        points: 220 + (sector - 1) * 45 + loopHpBonus * 65,
+        color: '#f97316',
+      };
+    case 'sniper':
+      return {
+        hp: 2 + Math.floor(sector / 2) + loopHpBonus,
+        points: 240 + (sector - 1) * 50 + loopHpBonus * 75,
+        color: '#c084fc',
+      };
+    case 'dreadnought':
+    default:
+      return {
+        hp: 1 + sector + loopHpBonus * 2,
+        points: 200 + (sector - 1) * 45 + loopHpBonus * 70,
+        color: '#ec4899',
+      };
+  }
+}
+
+function buildFormationEnemies(waveNum: number, waveType: WaveType, sector: SectorInfo, loop: number): Enemy[] {
+  const slots: Array<{
+    x: number;
+    y: number;
+    row: number;
+    col: number;
+    type: EnemyType;
+    sinePhase?: number;
+    orbitRadius?: number;
+    orbitAngle?: number;
+    orbitSpeed?: number;
+  }> = [];
+  const s = sector.sector;
+
+  const pickBackliner = (idx: number): EnemyType => {
+    if (s >= 4 && idx % 3 === 0) return 'sniper';
+    if (s >= 3 && idx % 2 === 0) return 'bomber';
+    if (s >= 2 && idx % 4 === 1) return 'bastion';
+    return idx % 2 === 0 ? 'dreadnought' : 'cruiser';
+  };
+
+  if (waveType === 'ring_vortex') {
+    // Two concentric rotating orbital rings (outer + inner counter-rotating)
+    const outerCount = 14;
+    const innerCount = 8;
+    for (let i = 0; i < outerCount; i++) {
+      const ang = (Math.PI * 2 * i) / outerCount;
+      const r = 175;
+      const type: EnemyType = i % 3 === 0 ? (s >= 2 ? 'bastion' : 'dreadnought') : 'scout';
+      slots.push({
+        x: CANVAS_WIDTH / 2 + Math.cos(ang) * r,
+        y: 215 + Math.sin(ang) * (r * 0.52),
+        row: 0,
+        col: i,
+        type,
+        orbitRadius: r,
+        orbitAngle: ang,
+        orbitSpeed: 0.72 + s * 0.08,
+      });
+    }
+    for (let i = 0; i < innerCount; i++) {
+      const ang = (Math.PI * 2 * i) / innerCount;
+      const r = 92;
+      const type: EnemyType = i % 2 === 0 ? (s >= 3 ? 'bomber' : 'cruiser') : s >= 2 ? 'sniper' : 'cruiser';
+      slots.push({
+        x: CANVAS_WIDTH / 2 + Math.cos(ang) * r,
+        y: 215 + Math.sin(ang) * (r * 0.52),
+        row: 1,
+        col: i,
+        type,
+        orbitRadius: r,
+        orbitAngle: ang,
+        orbitSpeed: -(0.95 + s * 0.1),
+      });
+    }
+  } else if (waveType === 'sniper_corridor') {
+    // Snipers along high perimeter + Bastion shield blocks
+    for (let c = 0; c < 7; c++) {
+      slots.push({ x: 96 + c * 68, y: 78, row: 0, col: c, type: c % 2 === 0 ? 'sniper' : 'cruiser' });
+    }
+    for (let c = 0; c < 5; c++) {
+      slots.push({ x: 132 + c * 84, y: 136, row: 1, col: c, type: c % 2 === 0 ? 'bastion' : 'bomber' });
+    }
+    for (let r = 2; r < 4; r++) {
+      [76, 130, CANVAS_WIDTH - 130, CANVAS_WIDTH - 76].forEach((x, idx) => {
+        slots.push({ x, y: 140 + (r - 1) * 52, row: r, col: idx, type: r === 2 ? 'sniper' : 'scout' });
+      });
+    }
+  } else if (waveType === 'fortress_wall') {
+    // Heavy frontline shield wall guarding artillery backline
+    const cols = 8;
+    const cellW = 56;
+    const startX = (CANVAS_WIDTH - (cols - 1) * cellW) / 2;
+    for (let c = 0; c < cols; c++) {
+      slots.push({ x: startX + c * cellW, y: 80, row: 0, col: c, type: c % 2 === 0 ? 'sniper' : 'dreadnought' });
+      slots.push({ x: startX + c * cellW, y: 126, row: 1, col: c, type: c % 3 === 1 ? 'bomber' : 'cruiser' });
+      slots.push({ x: startX + c * cellW, y: 174, row: 2, col: c, type: c % 2 === 0 ? 'bastion' : 'cruiser' });
+    }
+  } else if (waveType === 'splitter_hive') {
+    // Dense bomber & scout hive
+    const rows = 4;
+    const cols = 7;
+    const cellW = 62;
+    const cellH = 44;
+    const startX = (CANVAS_WIDTH - (cols - 1) * cellW) / 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const type: EnemyType = r <= 1 ? 'bomber' : (r + c) % 2 === 0 ? 'scout' : 'cruiser';
+        slots.push({ x: startX + c * cellW, y: 80 + r * cellH, row: r, col: c, type });
+      }
+    }
+  } else if (waveType === 'meteor_crossfire') {
+    // Fast raider escort paired with diagonal asteroid storm (asteroids added in spawnWave)
+    for (let i = 0; i < 12; i++) {
+      const col = i % 6;
+      const row = Math.floor(i / 6);
+      slots.push({
+        x: 115 + col * 74,
+        y: 84 + row * 48,
+        row,
+        col,
+        type: row === 0 ? (col % 2 === 0 ? 'sniper' : 'cruiser') : 'scout',
+      });
+    }
+  } else if (waveType === 'v_wedge') {
+    // Classic Chicken Invaders / Galaga chevron V-formation
+    const cols = 9;
+    const cellW = 52;
+    const startX = (CANVAS_WIDTH - (cols - 1) * cellW) / 2;
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < cols; c++) {
+        const distFromCenter = Math.abs(c - 4);
+        if (distFromCenter < r - 1) continue;
+        if (r === 4 && distFromCenter < 3) continue;
+        const x = startX + c * cellW;
+        const y = 78 + r * 38 + (4 - distFromCenter) * 18;
+        let type: EnemyType = 'scout';
+        if (distFromCenter === 0 && r === 0) type = s >= 2 ? 'bastion' : 'dreadnought';
+        else if (r <= 1) type = pickBackliner(c + r);
+        else if (r === 2) type = 'cruiser';
+        slots.push({ x, y, row: r, col: c, type });
+      }
+    }
+  } else if (waveType === 'diamond_fortress') {
+    // Armored perimeter around elite core
+    const rows = [1, 3, 5, 7, 5, 3];
+    const cellW = 52;
+    const cellH = 38;
+    rows.forEach((count, r) => {
+      const rowStartX = CANVAS_WIDTH / 2 - ((count - 1) * cellW) / 2;
+      for (let c = 0; c < count; c++) {
+        const isEdge = c === 0 || c === count - 1 || r === 0 || r === rows.length - 1;
+        let type: EnemyType = 'cruiser';
+        if (r === rows.length - 1 || (isEdge && s >= 2)) {
+          type = s >= 2 ? 'bastion' : 'dreadnought';
+        } else if (!isEdge) {
+          type = pickBackliner(r * 3 + c);
+        } else {
+          type = 'scout';
+        }
+        slots.push({
+          x: rowStartX + c * cellW,
+          y: 74 + r * cellH,
+          row: r,
+          col: c,
+          type,
+        });
+      }
+    });
+  } else if (waveType === 'twin_columns') {
+    // Two flanking battle wings leaving an open center lane
+    const cellW = 48;
+    const cellH = 44;
+    for (let side = 0; side < 2; side++) {
+      const baseX = side === 0 ? 78 : CANVAS_WIDTH - 78 - 2 * cellW;
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 3; c++) {
+          let type: EnemyType = 'scout';
+          if (r === 0) type = pickBackliner(side + c);
+          else if (r <= 2) type = c === 1 ? 'bomber' : 'cruiser';
+          else if (r === 4) type = s >= 2 ? 'bastion' : 'dreadnought';
+          if (s === 1 && type === 'bomber') type = 'cruiser';
+          slots.push({
+            x: baseX + c * cellW,
+            y: 80 + r * cellH,
+            row: r,
+            col: side * 3 + c,
+            type,
+          });
+        }
+      }
+    }
+  } else if (waveType === 'sine_serpent') {
+    // Winding S-curve convoy across the upper combat arena
+    const total = 24;
+    for (let i = 0; i < total; i++) {
+      const row = Math.floor(i / 8);
+      const col = i % 8;
+      const x = 90 + col * 60;
+      const y = 92 + row * 56 + Math.sin(col * 0.85 + row) * 20;
+      let type: EnemyType = row === 0 ? pickBackliner(i) : row === 1 ? 'cruiser' : 'scout';
+      if (s === 1 && (type === 'bomber' || type === 'sniper' || type === 'bastion')) {
+        type = row === 0 ? 'dreadnought' : 'cruiser';
+      }
+      slots.push({ x, y, row, col, type, sinePhase: col * 0.7 + row * 1.1 });
+    }
+  } else if (waveType === 'swarm_ambush') {
+    // High-density staggered interceptor swarm
+    const rows = 4;
+    const cols = 9;
+    const cellW = 52;
+    const cellH = 42;
+    const startX = (CANVAS_WIDTH - (cols - 1) * cellW) / 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const staggerX = r % 2 === 1 ? 14 : -14;
+        const type: EnemyType =
+          r === 0
+            ? pickBackliner(c)
+            : r === 1 && s >= 3 && c % 3 === 1
+            ? 'bomber'
+            : r <= 2
+            ? 'scout'
+            : 'cruiser';
+        slots.push({
+          x: startX + c * cellW + staggerX,
+          y: 78 + r * cellH,
+          row: r,
+          col: c,
+          type,
+        });
+      }
+    }
+  } else {
+    // classic_grid, convoy_sweep, dive_squadron
+    const rows = 5;
+    const cols = 8;
+    const cellWidth = 54;
+    const cellHeight = 44;
+    const startX = (CANVAS_WIDTH - cols * cellWidth) / 2 + cellWidth / 2;
+    const startY = 82;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        let type: EnemyType = 'scout';
+        if (r === 0) {
+          type = s >= 4 && c % 3 === 1 ? 'sniper' : 'scout';
+        } else if (r === 1 || r === 2) {
+          type = s >= 3 && (r + c) % 4 === 0 ? 'bomber' : 'cruiser';
+        } else {
+          type = s >= 2 && r === 4 && c % 3 === 1 ? 'bastion' : 'dreadnought';
+        }
+        slots.push({
+          x: startX + c * cellWidth,
+          y: startY + r * cellHeight,
+          row: r,
+          col: c,
+          type,
+        });
+      }
+    }
+  }
+
+  return slots.map((slot, idx) => {
+    const stats = getEnemyStats(slot.type, s, loop);
+    return {
+      id: `inv_${waveNum}_${idx}_${Date.now()}`,
+      type: slot.type,
+      x: slot.x,
+      y: slot.y,
+      width: slot.type === 'bastion' ? 40 : 36,
+      height: slot.type === 'bastion' ? 32 : 30,
+      hp: stats.hp,
+      maxHp: stats.hp,
+      points: stats.points,
+      color: stats.color,
+      gridRow: slot.row,
+      gridCol: slot.col,
+      formationOffsetX: slot.x - CANVAS_WIDTH / 2,
+      formationOffsetY: slot.y,
+      state: 'in_formation',
+      swoopProgress: 0,
+      swoopDuration: Math.max(1.3, (waveType === 'dive_squadron' || waveType === 'swarm_ambush' ? 1.85 : 2.2) - (loop - 1) * 0.12),
+      shootTimer: 0.5 + Math.random() * 2.5,
+      shootInterval: Math.max(1.25, 4.6 - waveNum * 0.04 + Math.random() * 1.6),
+      angle: 0,
+      hitFlashTimer: 0,
+      sniperCharge: 0,
+      sinePhase: slot.sinePhase,
+      orbitRadius: slot.orbitRadius,
+      orbitAngle: slot.orbitAngle,
+      orbitSpeed: slot.orbitSpeed,
+    };
+  });
+}
 
 export function sampleBezier(p0: number, p1: number, p2: number, p3: number, t: number): number {
   const oneMinusT = 1 - t;
@@ -175,6 +573,10 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     score: 0,
     highScore: initialHighScore,
     wave: 1,
+    loop: 1,
+    sector: 1,
+    sectorName: 'ORBITAL FRONTIER',
+    stageLabel: 'VANGUARD FORMATION',
     waveType: 'classic_grid',
     combo: 0,
     comboMultiplier: 1,
@@ -188,11 +590,16 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     empFlash: 0,
     lives: 3,
     shield: 100,
+    weaponLevel: 1,
     activePowerups: {
       rapidFire: false,
       rapidFireTimer: 0,
       tripleShot: false,
       tripleShotTimer: 0,
+      speedBoost: false,
+      speedBoostTimer: 0,
+      hyperLaser: false,
+      hyperLaserTimer: 0,
     },
     bossHealth: null,
   }));
@@ -224,11 +631,15 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
   const scoreRef = useRef<number>(0);
   const waveRef = useRef<number>(1);
   const currentWaveTypeRef = useRef<WaveType>('classic_grid');
+  const stageLabelRef = useRef<string>('VANGUARD FORMATION');
   const comboRef = useRef<number>(0);
   const comboTimerRef = useRef<number>(0);
   const killsRef = useRef<number>(0);
   const screenShakeRef = useRef<number>(0);
   const empFlashRef = useRef<number>(0);
+  const hyperLaserTickRef = useRef<number>(0);
+  const levelsSinceLifeLossRef = useRef<number>(0);
+  const waveDropsCountRef = useRef<number>(0);
 
   // Entities
   const playerRef = useRef<PlayerShip>({
@@ -238,12 +649,15 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     height: 42,
     speed: 400,
     lives: 3,
-    maxLives: 5,
+    maxLives: 3,
     shield: 100,
     maxShield: 100,
     invulnerableTimer: 0,
     rapidFireTimer: 0,
     tripleShotTimer: 0,
+    speedBoostTimer: 0,
+    hyperLaserTimer: 0,
+    weaponLevel: 1,
     empCharges: 1,
     tilt: 0,
     muzzleFlashTimer: 0,
@@ -258,14 +672,16 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
   const starsRef = useRef<Star[]>([]);
   const bossRef = useRef<BossData>({
     active: false,
-    name: 'DREADNOUGHT WARSHIP MK-I',
+    bossTier: 'main',
+    sectorVariant: 1,
+    name: 'IRON LEVIATHAN',
     x: CANVAS_WIDTH / 2,
     y: 125,
     vx: 130,
-    width: 170,
-    height: 85,
-    hp: 1500,
-    maxHp: 1500,
+    width: 220,
+    height: 105,
+    hp: 3200,
+    maxHp: 3200,
     attackTimer: 0,
     pattern: 0,
     aimWarningTimer: 0,
@@ -278,12 +694,14 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
 
   // Fleet oscillation
   const fleetDirectionRef = useRef<number>(1); // 1 = right, -1 = left
+  const fleetVerticalDirRef = useRef<number>(1); // 1 = step down, -1 = step up
   const fleetOffsetXRef = useRef<number>(0);
   const fleetOffsetYRef = useRef<number>(0);
   const fleetStepDownTimerRef = useRef<number>(0);
   const swoopTimerRef = useRef<number>(0);
   const ufoTimerRef = useRef<number>(16);
   const shootCooldownRef = useRef<number>(0);
+  const missileCooldownRef = useRef<number>(2.5);
   const thrusterParticleTimerRef = useRef<number>(0);
 
   // Controls input state
@@ -379,7 +797,27 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     }
   }, []);
 
-  // Spawn Fleet or Hazard for Wave (5-Wave Cyclic Stage Engine)
+  // Upgrade default weapon tier after surviving 5 levels without losing a life
+  const advanceWeaponProgress = useCallback(() => {
+    const p = playerRef.current;
+    if (p.weaponLevel >= 3) return;
+    levelsSinceLifeLossRef.current += 1;
+    if (levelsSinceLifeLossRef.current >= 5) {
+      levelsSinceLifeLossRef.current = 0;
+      p.weaponLevel = (p.weaponLevel + 1) as 1 | 2 | 3;
+      hudStateDirtyRef.current = true;
+      Sounds.playPowerup(isMutedRef.current);
+      addFloatingText(
+        `WEAPON UPGRADE: LV.${p.weaponLevel}!`,
+        CANVAS_WIDTH / 2,
+        CANVAS_HEIGHT / 2 - 42,
+        '#38bdf8',
+        1.35
+      );
+    }
+  }, [addFloatingText]);
+
+  // Spawn Fleet, Special Event, Mini-Boss, or Colossal Main Boss (Endless Loop Progression)
   const spawnWave = useCallback((waveNum: number) => {
     if (waveTransitionTimeoutRef.current) {
       clearTimeout(waveTransitionTimeoutRef.current);
@@ -387,43 +825,59 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     }
     isWaveTransitioningRef.current = false;
 
+    const loop = getLoopNumber(waveNum);
+    const loopMult = 1 + (loop - 1) * 0.55;
+    const sector = getSectorInfo(waveNum);
     waveRef.current = waveNum;
+    waveDropsCountRef.current = 0;
     fleetOffsetXRef.current = 0;
     fleetOffsetYRef.current = 0;
     fleetDirectionRef.current = 1;
+    fleetVerticalDirRef.current = 1;
     projectilesRef.current = [];
     powerUpsRef.current = [];
     asteroidsRef.current = [];
+    hudStateDirtyRef.current = true;
 
-    // Cyclic wave assignment based on waveNum % 5
-    // 1: 'classic_grid'
-    // 2: 'convoy_sweep'
-    // 3: 'asteroid_belt'
-    // 4: 'dive_squadron'
-    // 0: 'boss_dreadnought'
-    const mod = waveNum % 5;
-    let waveType: WaveType = 'classic_grid';
-    if (mod === 1) waveType = 'classic_grid';
-    else if (mod === 2) waveType = 'convoy_sweep';
-    else if (mod === 3) waveType = 'asteroid_belt';
-    else if (mod === 4) waveType = 'dive_squadron';
-    else if (mod === 0) waveType = 'boss_dreadnought';
-    currentWaveTypeRef.current = waveType;
+    if (waveNum > 1 && (waveNum - 1) % LEVELS_PER_LOOP === 0) {
+      addFloatingText(`LOOP ${loop} ENGAGED! ENEMY FLEET OVERCLOCKED`, CANVAS_WIDTH / 2, 115, '#f43f5e', 1.35);
+    }
 
-    // 0: BOSS DREADNOUGHT ENCOUNTER WAVE (waveNum % 5 === 0)
-    if (waveType === 'boss_dreadnought') {
-      const mkNum = Math.max(1, Math.floor(waveNum / 5));
-      const mkRoman = mkNum === 1 ? 'MK-I' : mkNum === 2 ? 'MK-II' : mkNum === 3 ? 'MK-III' : `MK-${mkNum}`;
-      // HP scaling: MK-I (Wave 5) = 1,500 HP; MK-II (Wave 10) = 3,000 HP; MK-III (Wave 15+) = 5,000 HP
-      const bossHp = waveNum <= 5 ? 1500 : waveNum <= 10 ? 3000 : 5000 + (mkNum - 3) * 1000;
+    // 1. EVERY 10 LEVELS (10, 20, 30, 40, 50, 60...) -> COLOSSAL MAIN BOSS
+    if (waveNum % 10 === 0) {
+      const variant = sector.sector;
+      const bossNames = [
+        'IRON LEVIATHAN',
+        'SOLAR HYDRA',
+        'CRIMSON OVERLORD',
+        'QUANTUM CHIMERA',
+        'OMEGA VOID EMPEROR',
+      ];
+      const bossHpTable = [3200, 5200, 7500, 10000, 14000];
+      const bossSizes = [
+        { w: 220, h: 105 },
+        { w: 230, h: 110 },
+        { w: 240, h: 115 },
+        { w: 248, h: 120 },
+        { w: 260, h: 128 },
+      ];
+      const baseName = bossNames[variant - 1];
+      const bossName = loop > 1 ? `${baseName} [L${loop}]` : baseName;
+      const bossHp = Math.round(bossHpTable[variant - 1] * loopMult);
+      const size = bossSizes[variant - 1];
+
+      currentWaveTypeRef.current = 'boss_dreadnought';
+      stageLabelRef.current = `SECTOR ${variant} OVERLORD`;
       bossRef.current = {
         active: true,
-        name: `DREADNOUGHT WARSHIP ${mkRoman}`,
+        bossTier: 'main',
+        sectorVariant: variant,
+        name: bossName,
         x: CANVAS_WIDTH / 2,
-        y: 125,
-        vx: 125 + mkNum * 8,
-        width: 170,
-        height: 85,
+        y: 128,
+        vx: 118 + variant * 14 + (loop - 1) * 18,
+        width: size.w,
+        height: size.h,
         hp: bossHp,
         maxHp: bossHp,
         attackTimer: 0,
@@ -437,105 +891,206 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       };
       enemiesRef.current = [];
       Sounds.playBossSiren(isMutedRef.current);
-      addFloatingText(`BOSS ENGAGED: ${bossRef.current.name}`, CANVAS_WIDTH / 2, 175, '#f59e0b', 1.4);
+      addFloatingText(`MAIN BOSS: ${bossName}`, CANVAS_WIDTH / 2, 185, '#f59e0b', 1.45);
+      return;
+    }
+
+    // 2. EVERY 5 LEVELS (5, 15, 25, 35, 45...) -> 60% MINI-BOSS / 40% RANDOM SPECIAL CHALLENGE
+    if (waveNum % 5 === 0) {
+      const rollMiniBoss = Math.random() < 0.6;
+      if (rollMiniBoss) {
+        const s = sector.sector;
+        const miniNames = [
+          'VULTURE INTERCEPTOR',
+          'SUNFLARE CORVETTE',
+          'BLOODHAWK FRIGATE',
+          'VOID STALKER',
+          'ABYSSAL WARDEN',
+        ];
+        const miniName = loop > 1 ? `${miniNames[s - 1]} [L${loop}]` : miniNames[s - 1];
+        const miniHp = Math.round((1200 + (s - 1) * 650) * loopMult);
+
+        currentWaveTypeRef.current = 'mini_boss';
+        stageLabelRef.current = `MINI-BOSS: ${miniName}`;
+        bossRef.current = {
+          active: true,
+          bossTier: 'mini',
+          sectorVariant: s,
+          name: miniName,
+          x: CANVAS_WIDTH / 2,
+          y: 115,
+          vx: 155 + s * 14 + (loop - 1) * 16,
+          width: 132,
+          height: 64,
+          hp: miniHp,
+          maxHp: miniHp,
+          attackTimer: 0,
+          pattern: 0,
+          aimWarningTimer: 0,
+          phase: 1,
+          phaseTimer: 0,
+          beamActive: false,
+          beamAngle: 0,
+          beamWarning: false,
+        };
+        enemiesRef.current = [];
+        Sounds.playBossSiren(isMutedRef.current);
+        addFloatingText(`MINI-BOSS: ${miniName}`, CANVAS_WIDTH / 2, 175, '#fbbf24', 1.35);
+        return;
+      }
+
+      // 40% Random Special Challenge Wave: UFO Treasure Rush, Comet Storm, or Meteor Crossfire
+      bossRef.current.active = false;
+      const eventRoll = Math.random();
+      if (eventRoll < 0.36) {
+        currentWaveTypeRef.current = 'ufo_rush';
+        stageLabelRef.current = 'SPECIAL: UFO TREASURE RUSH';
+        const ufoCount = 7 + sector.sector * 2;
+        const specialEnemies: Enemy[] = [];
+        for (let i = 0; i < ufoCount; i++) {
+          const dir = i % 2 === 0 ? 1 : -1;
+          specialEnemies.push({
+            id: `ufo_rush_${waveNum}_${i}_${Date.now()}`,
+            type: 'mothership',
+            x: 70 + ((i * 68) % (CANVAS_WIDTH - 140)),
+            y: 68 + (i % 4) * 44,
+            vx: dir * (140 + sector.sector * 18 + (loop - 1) * 20),
+            width: 52,
+            height: 26,
+            hp: 2 + Math.floor(sector.sector / 2) + (loop - 1),
+            maxHp: 2 + Math.floor(sector.sector / 2) + (loop - 1),
+            points: 650 + sector.sector * 150,
+            color: '#c084fc',
+            gridRow: 99,
+            gridCol: i,
+            formationOffsetX: 0,
+            formationOffsetY: 0,
+            state: 'in_formation',
+            swoopProgress: 0,
+            swoopDuration: 0,
+            shootTimer: 1.0 + Math.random() * 2,
+            shootInterval: 2.4,
+            angle: 0,
+            hitFlashTimer: 0,
+          });
+        }
+        enemiesRef.current = specialEnemies;
+        Sounds.playWaveClear(isMutedRef.current);
+        addFloatingText('BONUS EVENT: UFO TREASURE RUSH!', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#c084fc', 1.35);
+        return;
+      }
+
+      if (eventRoll < 0.7) {
+        currentWaveTypeRef.current = 'meteor_crossfire';
+        stageLabelRef.current = 'SPECIAL: METEOR CROSSFIRE';
+        enemiesRef.current = buildFormationEnemies(waveNum, 'meteor_crossfire', sector, loop);
+        const crossAsteroids: Asteroid[] = [];
+        for (let i = 0; i < 8 + sector.sector * 2; i++) {
+          const fromLeft = i % 2 === 0;
+          const x = fromLeft ? 45 + Math.random() * 90 : CANVAS_WIDTH - 45 - Math.random() * 90;
+          const y = -40 - i * 70;
+          const vx = (fromLeft ? 1 : -1) * (85 + Math.random() * 55);
+          const vy = 120 + sector.sector * 12 + Math.random() * 45;
+          crossAsteroids.push(createAsteroid(i % 3 === 0 ? 'large' : 'medium', x, y, vx, vy));
+        }
+        asteroidsRef.current = crossAsteroids;
+        Sounds.playWaveClear(isMutedRef.current);
+        addFloatingText('SPECIAL EVENT: METEOR CROSSFIRE!', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#f97316', 1.35);
+        return;
+      }
+
+      currentWaveTypeRef.current = 'asteroid_belt';
+      stageLabelRef.current = 'SPECIAL: COMET STORM GAUNTLET';
+      enemiesRef.current = [];
+      const stormCount = 12 + sector.sector * 3 + (loop - 1) * 3;
+      const newAsteroids: Asteroid[] = [];
+      for (let i = 0; i < stormCount; i++) {
+        const x = 50 + Math.random() * (CANVAS_WIDTH - 100);
+        const y = -40 - i * 52 - Math.random() * 25;
+        const vx = (Math.random() - 0.5) * 130;
+        const vy = 125 + sector.sector * 14 + Math.random() * 75;
+        newAsteroids.push(createAsteroid('large', x, y, vx, vy));
+      }
+      asteroidsRef.current = newAsteroids;
+      Sounds.playWaveClear(isMutedRef.current);
+      addFloatingText('SPECIAL EVENT: COMET STORM!', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#fbbf24', 1.35);
       return;
     }
 
     bossRef.current.active = false;
 
-    // 3: ASTEROID BELT HAZARD WAVE
+    // 3. STANDARD CAMPAIGN LEVELS (13 Distinct Formations & Special Mechanics)
+    const mod10 = waveNum % 10;
+    let waveType: WaveType = 'classic_grid';
+    let label = 'ORBITAL VANGUARD';
+
+    if (waveNum === 1) {
+      waveType = 'classic_grid';
+      label = 'ORBITAL VANGUARD';
+    } else if (mod10 === 4 || (mod10 === 8 && sector.sector % 2 === 0)) {
+      waveType = Math.random() < 0.5 ? 'asteroid_belt' : 'meteor_crossfire';
+      label = waveType === 'asteroid_belt' ? 'ASTEROID BELT' : 'METEOR CROSSFIRE';
+    } else {
+      const formationPool: Array<{ type: WaveType; label: string }> = [
+        { type: 'v_wedge', label: 'CHEVRON WEDGE' },
+        { type: 'ring_vortex', label: 'ORBITAL VORTEX' },
+        { type: 'twin_columns', label: 'TWIN FLANK WINGS' },
+        { type: 'sine_serpent', label: 'SERPENT CONVOY' },
+        { type: 'diamond_fortress', label: 'DIAMOND FORTRESS' },
+        { type: 'sniper_corridor', label: 'SNIPER MATRIX' },
+        { type: 'fortress_wall', label: 'BASTION SHIELD WALL' },
+        { type: 'splitter_hive', label: 'BOMBER HIVE' },
+        { type: 'convoy_sweep', label: 'PINCER SWEEP' },
+        { type: 'dive_squadron', label: 'DIVE SQUADRON' },
+        { type: 'swarm_ambush', label: 'INTERCEPTOR SWARM' },
+        { type: 'classic_grid', label: 'TACTICAL PHALANX' },
+      ];
+      const pickIdx = (waveNum * 5 + Math.floor(Math.random() * 3)) % formationPool.length;
+      waveType = formationPool[pickIdx].type;
+      label = formationPool[pickIdx].label;
+    }
+
+    currentWaveTypeRef.current = waveType;
+    stageLabelRef.current = label;
+
     if (waveType === 'asteroid_belt') {
       enemiesRef.current = [];
-      const asteroidCount = 6 + waveNum * 2;
+      const asteroidCount = 8 + sector.sector * 2 + (loop - 1) * 3;
       const newAsteroids: Asteroid[] = [];
       for (let i = 0; i < asteroidCount; i++) {
         const x = 50 + Math.random() * (CANVAS_WIDTH - 100);
-        // Stagger vertically above viewport so they cascade into combat continuously
-        const y = -40 - i * 65 - Math.random() * 30;
-        const vx = (Math.random() - 0.5) * 90;
-        const vy = 95 + Math.random() * 85;
+        const y = -40 - i * 62 - Math.random() * 30;
+        const vx = (Math.random() - 0.5) * 100;
+        const vy = 100 + sector.sector * 12 + Math.random() * 75;
         newAsteroids.push(createAsteroid('large', x, y, vx, vy));
       }
       asteroidsRef.current = newAsteroids;
       Sounds.playWaveClear(isMutedRef.current);
-      addFloatingText('ASTEROID BELT HAZARD! DODGE & DESTROY', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#38bdf8', 1.35);
+      addFloatingText(`LEVEL ${waveNum}: ASTEROID BELT!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, sector.accentColor, 1.35);
       return;
     }
 
-    // Grid formations for classic_grid, convoy_sweep, dive_squadron
-    const newEnemies: Enemy[] = [];
-    const rows = 5;
-    const cols = 8;
-    const cellWidth = 54;
-    const cellHeight = 44;
-    const startX = (CANVAS_WIDTH - cols * cellWidth) / 2 + cellWidth / 2;
-    const startY = 88;
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        let type: Enemy['type'] = 'scout';
-        let hp = 1;
-        let points = 100;
-        let color = '#38bdf8'; // Sky cyan
-
-        if (r === 0) {
-          type = 'scout';
-          hp = 1;
-          points = 150;
-          color = '#22d3ee'; // Cyan
-        } else if (r === 1 || r === 2) {
-          type = 'cruiser';
-          hp = waveType === 'convoy_sweep' && waveNum >= 4 ? 2 : 1;
-          points = 100;
-          color = '#fbbf24'; // Amber
-        } else {
-          type = 'dreadnought';
-          hp = waveNum >= 3 ? 2 : 1;
-          points = 200;
-          color = '#ec4899'; // Pink / Fuchsia
-        }
-
-        const id = `invader_${r}_${c}_${Date.now()}`;
-        const x = startX + c * cellWidth;
-        const y = startY + r * cellHeight;
-
-        newEnemies.push({
-          id,
-          type,
-          x,
-          y,
-          width: 36,
-          height: 30,
-          hp,
-          maxHp: hp,
-          points,
-          color,
-          gridRow: r,
-          gridCol: c,
-          formationOffsetX: x - CANVAS_WIDTH / 2,
-          formationOffsetY: y,
-          state: 'in_formation',
-          swoopProgress: 0,
-          swoopDuration: waveType === 'dive_squadron' ? 1.9 : 2.2,
-          shootTimer: Math.random() * 3,
-          shootInterval: Math.max(1.8, 5 - waveNum * 0.3 + Math.random() * 2),
-          angle: 0,
-        });
+    if (waveType === 'meteor_crossfire') {
+      enemiesRef.current = buildFormationEnemies(waveNum, 'meteor_crossfire', sector, loop);
+      const crossAsteroids: Asteroid[] = [];
+      for (let i = 0; i < 6 + sector.sector * 2; i++) {
+        const fromLeft = i % 2 === 0;
+        const x = fromLeft ? 45 + Math.random() * 80 : CANVAS_WIDTH - 45 - Math.random() * 80;
+        const y = -40 - i * 75;
+        const vx = (fromLeft ? 1 : -1) * (80 + Math.random() * 50);
+        const vy = 115 + sector.sector * 10 + Math.random() * 45;
+        crossAsteroids.push(createAsteroid(i % 2 === 0 ? 'large' : 'medium', x, y, vx, vy));
       }
+      asteroidsRef.current = crossAsteroids;
+      addFloatingText(`LEVEL ${waveNum}: METEOR CROSSFIRE!`, CANVAS_WIDTH / 2, 70, '#f97316', 1.25);
+      return;
     }
 
-    enemiesRef.current = newEnemies;
-
-    if (waveType === 'convoy_sweep') {
-      addFloatingText('CONVOY SWEEP! SYNCHRONIZED ATTACK', CANVAS_WIDTH / 2, 70, '#fbbf24', 1.25);
-    } else if (waveType === 'dive_squadron') {
-      addFloatingText('DIVE SQUADRON! INCOMING SWOOP', CANVAS_WIDTH / 2, 70, '#f43f5e', 1.25);
-    } else {
-      addFloatingText(`WAVE ${waveNum}: FLEET VANGUARD`, CANVAS_WIDTH / 2, 70, '#38bdf8', 1.2);
-    }
+    enemiesRef.current = buildFormationEnemies(waveNum, waveType, sector, loop);
+    addFloatingText(`LEVEL ${waveNum}: ${label}`, CANVAS_WIDTH / 2, 70, sector.accentColor, 1.2);
   }, [addFloatingText]);
 
-  // Dreadnought Boss Defeat Sequence
+  // Dreadnought Boss / Mini-Boss Defeat Sequence
   const handleBossDefeat = useCallback(() => {
     const boss = bossRef.current;
     if (!boss.active) return;
@@ -543,34 +1098,44 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     boss.beamActive = false;
     boss.beamWarning = false;
 
-    const mkNum = Math.max(1, Math.floor(waveRef.current / 5));
-    // Score bonus: MK-I = +3000, MK-II = +4500, MK-III = +6000
-    const bossBonus = mkNum === 1 ? 3000 : mkNum === 2 ? 4500 : 6000;
+    const isMainBoss = boss.bossTier === 'main';
+    const sectorNum = boss.sectorVariant;
+    const loop = getLoopNumber(waveRef.current);
+    const bossBonus = (isMainBoss ? 4000 + sectorNum * 1500 : 1800 + sectorNum * 600) * loop;
     scoreRef.current += bossBonus;
     killsRef.current += 1;
-    screenShakeRef.current = 32;
+    screenShakeRef.current = isMainBoss ? 32 : 20;
 
     Sounds.playBossDefeat(isMutedRef.current);
     Sounds.playWaveClear(isMutedRef.current);
 
     // Multi-stage explosion fireworks across the warship footprint
     const explosionColors = ['#f59e0b', '#ef4444', '#38bdf8', '#ec4899', '#a855f7', '#fbbf24'];
-    for (let k = 0; k < 14; k++) {
+    const burstCount = isMainBoss ? 14 : 8;
+    for (let k = 0; k < burstCount; k++) {
       const offX = (Math.random() - 0.5) * (boss.width * 0.95);
       const offY = (Math.random() - 0.5) * (boss.height * 0.85);
-      spawnExplosion(boss.x + offX, boss.y + offY, explosionColors[k % explosionColors.length], 28 + Math.random() * 22);
+      spawnExplosion(boss.x + offX, boss.y + offY, explosionColors[k % explosionColors.length], 24 + Math.random() * 18);
     }
 
-    addFloatingText(`WARSHIP DESTROYED! +${bossBonus}`, boss.x, boss.y, '#f59e0b', 1.55);
+    addFloatingText(`${isMainBoss ? 'OVERLORD' : 'MINI-BOSS'} DESTROYED! +${bossBonus}`, boss.x, boss.y, '#f59e0b', 1.45);
 
-    // Drop bountiful high-tier powerups
-    powerUpsRef.current.push(
-      { id: `pow_${Date.now()}_1`, x: boss.x - 45, y: boss.y, vy: 95, type: 'emp', color: '#a855f7', label: 'EMP', bobTimer: 0 },
-      { id: `pow_${Date.now()}_2`, x: boss.x, y: boss.y, vy: 95, type: 'rapid', color: '#f59e0b', label: 'RAPID', bobTimer: 0.5 },
-      { id: `pow_${Date.now()}_3`, x: boss.x + 45, y: boss.y, vy: 95, type: 'triple', color: '#38bdf8', label: 'TRIPLE', bobTimer: 1.0 }
-    );
+    // Tighter Boss Drops (Main Boss: 2 drops, Mini-Boss: 1 drop)
+    const p = playerRef.current;
+    if (isMainBoss) {
+      const drop1: PowerUpType = p.lives < p.maxLives && Math.random() < 0.45 ? 'life' : 'shield';
+      const drop2 = rollWeightedPowerUp(p.lives, p.maxLives);
+      powerUpsRef.current.push(
+        createPowerUpDrop(boss.x - 32, boss.y, drop1, 95),
+        createPowerUpDrop(boss.x + 32, boss.y, drop2, 95)
+      );
+    } else {
+      const drop = rollWeightedPowerUp(p.lives, p.maxLives);
+      powerUpsRef.current.push(createPowerUpDrop(boss.x, boss.y, drop, 95));
+    }
 
-    // Clean transition to next wave with guard
+    // Clean endless transition to next level with guard
+    advanceWeaponProgress();
     if (!isWaveTransitioningRef.current) {
       isWaveTransitioningRef.current = true;
       if (waveTransitionTimeoutRef.current) {
@@ -582,7 +1147,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         }
       }, 2000);
     }
-  }, [addFloatingText, spawnExplosion, spawnWave]);
+  }, [addFloatingText, spawnExplosion, spawnWave, advanceWeaponProgress]);
 
   // Toggle Eco Mode for ultra-low latency & 60 FPS on potato devices
   const toggleEcoMode = useCallback(() => {
@@ -596,14 +1161,18 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     addFloatingText(next ? '⚡ ECO MODE (60 FPS)' : '🚀 HQ GRAPHICS', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, next ? '#22c55e' : '#38bdf8', 1.2);
   }, [addFloatingText]);
 
-  // Trigger EMP bomb shockwave
+  // Trigger Purple [E] Hyper Plasma Laser Beam (3.0s piercing beam)
   const triggerEmp = useCallback(() => {
-    if (playerRef.current.empCharges <= 0 || !isPlayingRef.current || isPausedRef.current) return;
+    const p = playerRef.current;
+    if (p.empCharges <= 0 || p.hyperLaserTimer > 0 || !isPlayingRef.current || isPausedRef.current) return;
 
-    playerRef.current.empCharges -= 1;
-    empFlashRef.current = 1.0;
-    screenShakeRef.current = 16;
-    Sounds.playEmpBomb(isMutedRef.current);
+    p.empCharges -= 1;
+    p.hyperLaserTimer = 3.0;
+    hyperLaserTickRef.current = 0.09; // Immediate first damage tick
+    empFlashRef.current = 0.45;
+    screenShakeRef.current = 10;
+    hudStateDirtyRef.current = true;
+    Sounds.playHyperLaser(isMutedRef.current);
 
     actionLogRef.current.push({
       t: Date.now(),
@@ -612,52 +1181,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       wave: waveRef.current,
     });
 
-    // Clear all enemy projectiles
-    projectilesRef.current = projectilesRef.current.filter((p) => p.isPlayer);
-
-    // Damage all enemies and remove those neutralized by EMP
-    for (let i = enemiesRef.current.length - 1; i >= 0; i--) {
-      const enemy = enemiesRef.current[i];
-      enemy.hp -= 2;
-      spawnExplosion(enemy.x, enemy.y, '#38bdf8', 8);
-      if (enemy.hp <= 0) {
-        enemiesRef.current.splice(i, 1);
-        killsRef.current += 1;
-        scoreRef.current += enemy.points;
-        spawnExplosion(enemy.x, enemy.y, enemy.color, 20);
-      }
-    }
-
-    // Damage all active asteroids and trigger splitting physics
-    const empFragmentSpawns: Asteroid[] = [];
-    for (let i = asteroidsRef.current.length - 1; i >= 0; i--) {
-      const ast = asteroidsRef.current[i];
-      ast.hp -= 2;
-      spawnExplosion(ast.x, ast.y, '#38bdf8', 8);
-      if (ast.hp <= 0) {
-        const splits = splitAsteroid(ast);
-        empFragmentSpawns.push(...splits);
-        asteroidsRef.current.splice(i, 1);
-        killsRef.current += 1; // Anti-cheat compliance
-        scoreRef.current += ast.scoreValue;
-        spawnExplosion(ast.x, ast.y, ast.color, ast.tier === 'large' ? 24 : 14);
-        Sounds.playAsteroidBreak(isMutedRef.current);
-      }
-    }
-    if (empFragmentSpawns.length > 0) {
-      asteroidsRef.current.push(...empFragmentSpawns);
-    }
-
-    if (bossRef.current.active) {
-      bossRef.current.hp -= 220;
-      spawnExplosion(bossRef.current.x, bossRef.current.y, '#38bdf8', 30);
-      if (bossRef.current.hp <= 0) {
-        handleBossDefeat();
-      }
-    }
-
-    addFloatingText('EMP DETONATED!', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#38bdf8', 1.4);
-  }, [addFloatingText, spawnExplosion, handleBossDefeat]);
+    addFloatingText('HYPER PLASMA LASER! (3.0s)', p.x, p.y - 36, '#c084fc', 1.3);
+  }, [addFloatingText]);
 
   // Launch Galaga-style swoop attack with parametric Bézier curves & wave archetypes
   const launchSwoop = useCallback(() => {
@@ -750,91 +1275,72 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     }
   }, []);
 
-  // Primary firing action
+  // Primary firing action (supports Weapon Levels 1-3 + Golden Triple Overdrive)
   const firePlayerLaser = useCallback(() => {
     if (!isPlayingRef.current || isPausedRef.current) return;
 
     const p = playerRef.current;
     const isRapid = p.rapidFireTimer > 0;
     const isTriple = p.tripleShotTimer > 0;
+    const bulletColor = isRapid ? '#fbbf24' : '#38bdf8';
+    const baseDamage = p.weaponLevel === 3 ? 1.25 : 1;
+    const now = Date.now();
 
     p.muzzleFlashTimer = 0.08;
+    Sounds.playAutoShoot(isMutedRef.current, {
+      isRapid,
+      isTriple: isTriple || p.weaponLevel >= 2,
+    });
+
+    const spawnLaser = (idSuffix: string, ox: number, oy: number, vx: number, vy: number, ang: number) => {
+      projectilesRef.current.push({
+        id: `p_${now}_${idSuffix}`,
+        x: p.x + ox,
+        y: p.y + oy,
+        vx,
+        vy,
+        radius: isRapid ? 3.6 : 3.3,
+        color: bulletColor,
+        isPlayer: true,
+        damage: baseDamage,
+        angle: ang,
+      });
+    };
 
     if (isTriple) {
-      Sounds.playAutoShoot(isMutedRef.current, { isRapid: false, isTriple: true });
-      // Center
-      projectilesRef.current.push({
-        id: `p_${Date.now()}_0`,
-        x: p.x,
-        y: p.y - 20,
-        vx: 0,
-        vy: -720,
-        radius: 3.5,
-        color: '#38bdf8',
-        isPlayer: true,
-        damage: 1,
-        angle: 0,
-      });
-      // Left spread
-      projectilesRef.current.push({
-        id: `p_${Date.now()}_1`,
-        x: p.x - 14,
-        y: p.y - 14,
-        vx: -140,
-        vy: -680,
-        radius: 3.5,
-        color: '#38bdf8',
-        isPlayer: true,
-        damage: 1,
-        angle: -0.2,
-      });
-      // Right spread
-      projectilesRef.current.push({
-        id: `p_${Date.now()}_2`,
-        x: p.x + 14,
-        y: p.y - 14,
-        vx: 140,
-        vy: -680,
-        radius: 3.5,
-        color: '#38bdf8',
-        isPlayer: true,
-        damage: 1,
-        angle: 0.2,
-      });
+      if (p.weaponLevel >= 2) {
+        // Upgraded 5-way fan spread (Golden 5-way if Rapid is also active!)
+        spawnLaser('c', 0, -20, 0, -730, 0);
+        spawnLaser('l1', -10, -16, -95, -705, -0.13);
+        spawnLaser('r1', 10, -16, 95, -705, 0.13);
+        spawnLaser('l2', -18, -12, -205, -660, -0.28);
+        spawnLaser('r2', 18, -12, 205, -660, 0.28);
+      } else {
+        // Standard 3-way spread (Golden Triple if Rapid is also active!)
+        spawnLaser('0', 0, -20, 0, -720, 0);
+        spawnLaser('1', -14, -14, -140, -680, -0.2);
+        spawnLaser('2', 14, -14, 140, -680, 0.2);
+      }
+    } else if (p.weaponLevel === 3) {
+      // Weapon Lv 3: Twin inner cannons + twin angled wingtip cannons
+      spawnLaser('il', -9, -18, 0, -730, 0);
+      spawnLaser('ir', 9, -18, 0, -730, 0);
+      spawnLaser('ol', -18, -12, -105, -695, -0.15);
+      spawnLaser('or', 18, -12, 105, -695, 0.15);
+    } else if (p.weaponLevel === 2) {
+      // Weapon Lv 2: 3-beam default formation
+      spawnLaser('c', 0, -20, 0, -725, 0);
+      spawnLaser('l', -14, -14, -85, -700, -0.12);
+      spawnLaser('r', 14, -14, 85, -700, 0.12);
     } else {
-      Sounds.playAutoShoot(isMutedRef.current, { isRapid, isTriple: false });
-      // Twin wingtip lasers
-      projectilesRef.current.push(
-        {
-          id: `p_${Date.now()}_l`,
-          x: p.x - 12,
-          y: p.y - 16,
-          vx: 0,
-          vy: -720,
-          radius: 3.2,
-          color: isRapid ? '#fbbf24' : '#38bdf8',
-          isPlayer: true,
-          damage: 1,
-          angle: 0,
-        },
-        {
-          id: `p_${Date.now()}_r`,
-          x: p.x + 12,
-          y: p.y - 16,
-          vx: 0,
-          vy: -720,
-          radius: 3.2,
-          color: isRapid ? '#fbbf24' : '#38bdf8',
-          isPlayer: true,
-          damage: 1,
-          angle: 0,
-        }
-      );
+      // Weapon Lv 1 (Default / Post-damage reset): Twin wingtip lasers
+      spawnLaser('l', -12, -16, 0, -720, 0);
+      spawnLaser('r', 12, -16, 0, -720, 0);
     }
 
     if (actionLogRef.current.length < 150) {
       actionLogRef.current.push({
-        t: Date.now(),
+        t: now,
         type: 'shoot',
       });
     }
@@ -847,20 +1353,36 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
 
     switch (power.type) {
       case 'triple':
-        p.tripleShotTimer = 14;
-        addFloatingText('TRIPLE LASER (14s)', p.x, p.y - 20, '#38bdf8', 1.2);
+        p.tripleShotTimer = 8.5;
+        addFloatingText(
+          p.rapidFireTimer > 0 ? 'GOLDEN TRIPLE OVERDRIVE!' : 'TRIPLE LASER (8.5s)',
+          p.x,
+          p.y - 20,
+          p.rapidFireTimer > 0 ? '#fbbf24' : '#38bdf8',
+          1.25
+        );
         break;
       case 'rapid':
-        p.rapidFireTimer = 12;
-        addFloatingText('RAPID OVERDRIVE (12s)', p.x, p.y - 20, '#fbbf24', 1.2);
+        p.rapidFireTimer = 7.5;
+        addFloatingText(
+          p.tripleShotTimer > 0 ? 'GOLDEN TRIPLE OVERDRIVE!' : 'RAPID OVERDRIVE (7.5s)',
+          p.x,
+          p.y - 20,
+          '#fbbf24',
+          1.25
+        );
+        break;
+      case 'speed':
+        p.speedBoostTimer = 9;
+        addFloatingText('TURBO SPEED +30% (9s)', p.x, p.y - 20, '#2dd4bf', 1.2);
         break;
       case 'shield':
-        p.shield = Math.min(p.maxShield, p.shield + 50);
-        addFloatingText('+50 SHIELD', p.x, p.y - 20, '#22c55e', 1.1);
+        p.shield = Math.min(p.maxShield, p.shield + 30);
+        addFloatingText('+30 SHIELD', p.x, p.y - 20, '#22c55e', 1.1);
         break;
       case 'emp':
         p.empCharges = Math.min(3, p.empCharges + 1);
-        addFloatingText('+1 EMP CHARGE', p.x, p.y - 20, '#a855f7', 1.2);
+        addFloatingText('+1 HYPER LASER', p.x, p.y - 20, '#a855f7', 1.2);
         break;
       case 'life':
         p.lives = Math.min(p.maxLives, p.lives + 1);
@@ -876,6 +1398,150 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       score: scoreRef.current,
     });
   }, [addFloatingText]);
+
+  // Shared player damage handler (resets Weapon Level to Lv 1 on life loss)
+  const applyPlayerDamage = useCallback((shieldDmg: number, hitLabel?: string) => {
+    const player = playerRef.current;
+    if (player.invulnerableTimer > 0) return;
+
+    screenShakeRef.current = Math.max(screenShakeRef.current, 14);
+    Sounds.playPlayerHit(isMutedRef.current);
+    spawnExplosion(player.x, player.y, '#ef4444', 18);
+    hudStateDirtyRef.current = true;
+
+    if (player.shield > 0) {
+      player.shield = Math.max(0, player.shield - shieldDmg);
+      player.invulnerableTimer = 0.6;
+      addFloatingText(hitLabel || `SHIELD -${shieldDmg}`, player.x, player.y - 30, '#ef4444', 1.15);
+      return;
+    }
+
+    player.lives -= 1;
+    player.shield = 50;
+    player.invulnerableTimer = 2.0;
+    levelsSinceLifeLossRef.current = 0;
+
+    if (player.weaponLevel > 1) {
+      player.weaponLevel = 1;
+      addFloatingText('SHIP DAMAGED! WEAPON RESET', player.x, player.y - 30, '#f43f5e', 1.3);
+    } else {
+      addFloatingText('SHIP DAMAGED!', player.x, player.y - 30, '#f43f5e', 1.3);
+    }
+
+    if (player.lives <= 0) {
+      isPlayingRef.current = false;
+      Sounds.playGameOver(isMutedRef.current);
+      setHudState((prev) => ({ ...prev, status: 'GAME_OVER' }));
+    }
+  }, [addFloatingText, spawnExplosion]);
+
+  // Shared enemy destruction handler (used by both projectiles and Hyper Plasma Laser)
+  const handleEnemyDestroyed = useCallback((enemy: Enemy) => {
+    killsRef.current += 1;
+    comboRef.current += 1;
+    comboTimerRef.current = 2.5;
+    const mult = Math.min(5, 1 + Math.floor(comboRef.current / 4));
+    const pointsEarned = enemy.points * mult;
+    scoreRef.current += pointsEarned;
+
+    Sounds.playEnemyExplode(isMutedRef.current);
+    spawnExplosion(enemy.x, enemy.y, enemy.color, 22);
+    addFloatingText(
+      mult > 1 ? `+${pointsEarned} (x${mult})` : `+${pointsEarned}`,
+      enemy.x,
+      enemy.y,
+      mult > 1 ? '#fbbf24' : '#38bdf8',
+      mult > 1 ? 1.25 : 1.0
+    );
+
+    // Bomber units release 2 slow dodgeable plasma shards on death in Sector 3+
+    if (enemy.type === 'bomber' && getSectorInfo(waveRef.current).sector >= 3) {
+      [-95, 95].forEach((vx, idx) => {
+        projectilesRef.current.push({
+          id: `bomb_death_${Date.now()}_${idx}_${Math.random()}`,
+          x: enemy.x,
+          y: enemy.y,
+          vx,
+          vy: 195,
+          radius: 4.5,
+          color: '#f97316',
+          isPlayer: false,
+          damage: 20,
+          angle: 0,
+        });
+      });
+    }
+
+    // Tightened power-up drop roll (hard-capped at 2 drops per non-boss wave)
+    const isHeavy =
+      enemy.type === 'bastion' ||
+      enemy.type === 'bomber' ||
+      enemy.type === 'sniper' ||
+      enemy.type === 'dreadnought';
+    const dropChance =
+      enemy.type === 'mothership'
+        ? currentWaveTypeRef.current === 'ufo_rush'
+          ? 0.08
+          : 0.45
+        : isHeavy
+        ? 0.045
+        : currentWaveTypeRef.current === 'swarm_ambush'
+        ? 0.018
+        : 0.025;
+
+    if (waveDropsCountRef.current < 2 && Math.random() < dropChance) {
+      waveDropsCountRef.current += 1;
+      const chosenType = rollWeightedPowerUp(playerRef.current.lives, playerRef.current.maxLives);
+      powerUpsRef.current.push(createPowerUpDrop(enemy.x, enemy.y, chosenType, 90));
+    }
+
+    if (actionLogRef.current.length < 200) {
+      actionLogRef.current.push({
+        t: Date.now(),
+        type: 'kill',
+        score: scoreRef.current,
+      });
+    }
+  }, [addFloatingText, spawnExplosion]);
+
+  // Shared asteroid destruction handler
+  const handleAsteroidDestroyed = useCallback((ast: Asteroid) => {
+    const splits = splitAsteroid(ast);
+    if (splits.length > 0) {
+      asteroidsRef.current.push(...splits);
+    }
+
+    killsRef.current += 1;
+    comboRef.current += 1;
+    comboTimerRef.current = 2.5;
+    const mult = Math.min(5, 1 + Math.floor(comboRef.current / 4));
+    const pointsEarned = ast.scoreValue * mult;
+    scoreRef.current += pointsEarned;
+
+    Sounds.playAsteroidBreak(isMutedRef.current);
+    spawnExplosion(ast.x, ast.y, ast.color, ast.tier === 'large' ? 24 : ast.tier === 'medium' ? 16 : 10);
+    addFloatingText(
+      mult > 1 ? `+${pointsEarned} (x${mult})` : `+${pointsEarned}`,
+      ast.x,
+      ast.y,
+      mult > 1 ? '#fbbf24' : '#38bdf8',
+      mult > 1 ? 1.25 : 1.0
+    );
+
+    if (waveDropsCountRef.current < 2 && Math.random() < 0.03) {
+      waveDropsCountRef.current += 1;
+      const chosenType = rollWeightedPowerUp(playerRef.current.lives, playerRef.current.maxLives);
+      powerUpsRef.current.push(createPowerUpDrop(ast.x, ast.y, chosenType, 90));
+    }
+
+    if (actionLogRef.current.length < 200) {
+      actionLogRef.current.push({
+        t: Date.now(),
+        type: 'kill',
+        score: scoreRef.current,
+      });
+    }
+  }, [addFloatingText, spawnExplosion]);
 
   // Main game tick & render loop
   useEffect(() => {
@@ -965,8 +1631,9 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             dy *= 0.70710678;
           }
 
-          player.x += dx * player.speed * dt;
-          player.y += dy * player.speed * dt;
+          const activeSpeed = player.speedBoostTimer > 0 ? player.speed * 1.3 : player.speed;
+          player.x += dx * activeSpeed * dt;
+          player.y += dy * activeSpeed * dt;
           moveDirX = dx;
         }
 
@@ -980,14 +1647,43 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         const targetTilt = (moveDirX !== 0 ? Math.sign(moveDirX) : 0) * 0.28;
         player.tilt += (targetTilt - player.tilt) * Math.min(1, 14 * dt);
 
-        // Continuous automatic weapon firing
+        // Continuous automatic weapon firing (paused briefly while Hyper Plasma Laser fires)
         shootCooldownRef.current -= dt;
         if (shootCooldownRef.current <= 0) {
-          if (!isWaveTransitioningRef.current) {
+          if (!isWaveTransitioningRef.current && player.hyperLaserTimer <= 0) {
             firePlayerLaser();
           }
           const nextCooldown = player.rapidFireTimer > 0 ? 0.12 : 0.22;
           shootCooldownRef.current = nextCooldown;
+        }
+
+        // Auto Homing Missiles (launches 2 mini-missiles every 4.2s when targets exist)
+        missileCooldownRef.current -= dt;
+        if (missileCooldownRef.current <= 0) {
+          const hasTargets =
+            bossRef.current.active || enemiesRef.current.length > 0 || asteroidsRef.current.length > 0;
+          if (!isWaveTransitioningRef.current && hasTargets) {
+            missileCooldownRef.current = 4.2;
+            Sounds.playMissileLaunch(isMutedRef.current);
+            const mNow = Date.now();
+            [-1, 1].forEach((side, idx) => {
+              projectilesRef.current.push({
+                id: `homing_${mNow}_${idx}`,
+                x: player.x + side * 18,
+                y: player.y - 6,
+                vx: side * 110,
+                vy: -240,
+                radius: 4.5,
+                color: '#2dd4bf',
+                isPlayer: true,
+                damage: 1.5,
+                angle: side * 0.35,
+                isHoming: true,
+              });
+            });
+          } else {
+            missileCooldownRef.current = 0.5;
+          }
         }
 
         // Powerup timers and screen effects
@@ -995,15 +1691,86 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         if (player.invulnerableTimer > 0) player.invulnerableTimer -= dt;
         if (player.rapidFireTimer > 0) player.rapidFireTimer -= dt;
         if (player.tripleShotTimer > 0) player.tripleShotTimer -= dt;
+        if (player.speedBoostTimer > 0) player.speedBoostTimer = Math.max(0, player.speedBoostTimer - dt);
+        if (player.hyperLaserTimer > 0) player.hyperLaserTimer = Math.max(0, player.hyperLaserTimer - dt);
         if (screenShakeRef.current > 0) screenShakeRef.current -= dt * 32;
         if (empFlashRef.current > 0) empFlashRef.current -= dt * 2.5;
+
+        // Active Purple [E] Hyper Plasma Laser Beam Corridor Logic (3.0s piercing beam)
+        if (player.hyperLaserTimer > 0) {
+          const beamHalfW = 19;
+          const beamBottomY = player.y - 18;
+
+          // Vaporize enemy projectiles caught in the beam corridor
+          for (let i = projectilesRef.current.length - 1; i >= 0; i--) {
+            const proj = projectilesRef.current[i];
+            if (!proj.isPlayer && proj.y <= beamBottomY && Math.abs(proj.x - player.x) <= beamHalfW + proj.radius) {
+              projectilesRef.current.splice(i, 1);
+              if (Math.random() < 0.35) {
+                spawnExplosion(proj.x, proj.y, '#c084fc', 3);
+              }
+            }
+          }
+
+          // Apply deterministic 0.09s damage ticks to enemies, asteroids, and boss inside beam
+          hyperLaserTickRef.current += dt;
+          if (hyperLaserTickRef.current >= 0.09) {
+            hyperLaserTickRef.current -= 0.09;
+
+            // 1. Enemies inside beam corridor
+            for (let i = enemiesRef.current.length - 1; i >= 0; i--) {
+              const enemy = enemiesRef.current[i];
+              if (enemy.y <= beamBottomY && Math.abs(enemy.x - player.x) <= beamHalfW + enemy.width / 2) {
+                enemy.hp -= 1;
+                enemy.hitFlashTimer = 0.08;
+                spawnExplosion(enemy.x, enemy.y, '#c084fc', 4);
+                if (enemy.hp <= 0) {
+                  enemiesRef.current.splice(i, 1);
+                  handleEnemyDestroyed(enemy);
+                }
+              }
+            }
+
+            // 2. Asteroids inside beam corridor
+            for (let i = asteroidsRef.current.length - 1; i >= 0; i--) {
+              const ast = asteroidsRef.current[i];
+              if (ast.y <= beamBottomY && Math.abs(ast.x - player.x) <= beamHalfW + ast.radius) {
+                ast.hp -= 1;
+                spawnExplosion(ast.x, ast.y, '#c084fc', 5);
+                if (ast.hp <= 0) {
+                  asteroidsRef.current.splice(i, 1);
+                  handleAsteroidDestroyed(ast);
+                }
+              }
+            }
+
+            // 3. Boss inside beam corridor
+            if (bossRef.current.active) {
+              const b = bossRef.current;
+              if (b.y - b.height / 2 <= beamBottomY && Math.abs(b.x - player.x) <= beamHalfW + b.width / 2) {
+                b.hp -= 18;
+                spawnExplosion(player.x, b.y + b.height * 0.3, '#c084fc', 5);
+                if (b.hp <= 0) {
+                  handleBossDefeat();
+                }
+              }
+            }
+          }
+        }
 
         // Thruster exhaust particle emission (budgeted for frame stability)
         thrusterParticleTimerRef.current += dt;
         const thrusterInterval = isEcoModeRef.current ? 0.08 : 0.04;
         if (thrusterParticleTimerRef.current > thrusterInterval) {
           thrusterParticleTimerRef.current = 0;
-          const plumeColor = player.rapidFireTimer > 0 ? '#fbbf24' : '#38bdf8';
+          const plumeColor =
+            player.hyperLaserTimer > 0
+              ? '#c084fc'
+              : player.speedBoostTimer > 0
+              ? '#2dd4bf'
+              : player.rapidFireTimer > 0
+              ? '#fbbf24'
+              : '#38bdf8';
           particlesRef.current.push(
             {
               x: player.x - 9 + (Math.random() - 0.5) * 4,
@@ -1040,31 +1807,53 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           }
         }
 
-        // Fleet horizontal oscillation & step down (only active during grid fleet waves)
-        if (currentWaveTypeRef.current !== 'asteroid_belt' && !bossRef.current.active) {
+        // Fleet horizontal oscillation & bounded vertical breathing (only active during fleet waves)
+        if (
+          currentWaveTypeRef.current !== 'asteroid_belt' &&
+          currentWaveTypeRef.current !== 'ufo_rush' &&
+          !bossRef.current.active
+        ) {
           fleetStepDownTimerRef.current += dt;
-          const speedMultiplier = currentWaveTypeRef.current === 'convoy_sweep' ? 1.38 : 1.0;
-          const fleetSpeed = (52 + waveRef.current * 14) * speedMultiplier * fleetDirectionRef.current;
+          const sectorSpeedBonus = Math.min(85, waveRef.current * 2.5);
+          const speedMultiplier =
+            currentWaveTypeRef.current === 'convoy_sweep' || currentWaveTypeRef.current === 'swarm_ambush'
+              ? 1.28
+              : 1.0;
+          const fleetSpeed = (50 + sectorSpeedBonus) * speedMultiplier * fleetDirectionRef.current;
           fleetOffsetXRef.current += fleetSpeed * dt;
 
-          // Check boundaries with direction gating and coordinate clamping
-          if (fleetDirectionRef.current > 0 && fleetOffsetXRef.current >= 95) {
+          // Horizontal bounds + gentle bounded vertical oscillation (0px .. 110px)
+          if (fleetDirectionRef.current > 0 && fleetOffsetXRef.current >= 78) {
             fleetDirectionRef.current = -1;
-            fleetOffsetXRef.current = 95;
-            fleetOffsetYRef.current = Math.min(CANVAS_HEIGHT - 240, fleetOffsetYRef.current + 14);
-          } else if (fleetDirectionRef.current < 0 && fleetOffsetXRef.current <= -95) {
+            fleetOffsetXRef.current = 78;
+            fleetOffsetYRef.current += 12 * fleetVerticalDirRef.current;
+            if (fleetOffsetYRef.current >= 108) {
+              fleetOffsetYRef.current = 108;
+              fleetVerticalDirRef.current = -1;
+            } else if (fleetOffsetYRef.current <= 0) {
+              fleetOffsetYRef.current = 0;
+              fleetVerticalDirRef.current = 1;
+            }
+          } else if (fleetDirectionRef.current < 0 && fleetOffsetXRef.current <= -78) {
             fleetDirectionRef.current = 1;
-            fleetOffsetXRef.current = -95;
-            fleetOffsetYRef.current = Math.min(CANVAS_HEIGHT - 240, fleetOffsetYRef.current + 14);
+            fleetOffsetXRef.current = -78;
+            fleetOffsetYRef.current += 12 * fleetVerticalDirRef.current;
+            if (fleetOffsetYRef.current >= 108) {
+              fleetOffsetYRef.current = 108;
+              fleetVerticalDirRef.current = -1;
+            } else if (fleetOffsetYRef.current <= 0) {
+              fleetOffsetYRef.current = 0;
+              fleetVerticalDirRef.current = 1;
+            }
           }
 
           // Swoop attack timer tailored to wave archetype
           swoopTimerRef.current += dt;
-          let swoopInterval = Math.max(1.8, 4.8 - waveRef.current * 0.4);
+          let swoopInterval = Math.max(1.4, 4.4 - waveRef.current * 0.06);
           if (currentWaveTypeRef.current === 'convoy_sweep') {
-            swoopInterval = Math.max(1.4, 2.7 - waveRef.current * 0.15);
-          } else if (currentWaveTypeRef.current === 'dive_squadron') {
-            swoopInterval = Math.max(1.1, 2.0 - waveRef.current * 0.2);
+            swoopInterval = Math.max(1.2, 2.6 - waveRef.current * 0.03);
+          } else if (currentWaveTypeRef.current === 'dive_squadron' || currentWaveTypeRef.current === 'swarm_ambush') {
+            swoopInterval = Math.max(0.95, 2.0 - waveRef.current * 0.025);
           }
 
           if (swoopTimerRef.current > swoopInterval) {
@@ -1085,8 +1874,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               vx: ufoDir * 160,
               width: 52,
               height: 26,
-              hp: 2,
-              maxHp: 2,
+              hp: 2 + Math.floor(getSectorInfo(waveRef.current).sector / 2),
+              maxHp: 2 + Math.floor(getSectorInfo(waveRef.current).sector / 2),
               points: 800,
               color: '#a855f7',
               gridRow: -1,
@@ -1099,217 +1888,248 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               shootTimer: 0,
               shootInterval: 999,
               angle: 0,
+              hitFlashTimer: 0,
             });
           }
         }
 
-        // Update Dreadnought Multi-Phase Boss
+        // Update Mini-Boss & Colossal Main Boss
         const boss = bossRef.current;
         if (boss.active) {
           boss.phaseTimer += dt;
 
           // Lateral strafe movement
           boss.x += boss.vx * dt;
-          if (boss.x - boss.width / 2 < 20) {
-            boss.x = 20 + boss.width / 2;
+          if (boss.x - boss.width / 2 < 18) {
+            boss.x = 18 + boss.width / 2;
             boss.vx = Math.abs(boss.vx);
-          } else if (boss.x + boss.width / 2 > CANVAS_WIDTH - 20) {
-            boss.x = CANVAS_WIDTH - 20 - boss.width / 2;
+          } else if (boss.x + boss.width / 2 > CANVAS_WIDTH - 18) {
+            boss.x = CANVAS_WIDTH - 18 - boss.width / 2;
             boss.vx = -Math.abs(boss.vx);
           }
 
-          // Phase Shifts
-          // Phase 1 -> Phase 2 (HP <= 66%): Radial Barrage & Escort Drones
-          if (boss.phase === 1 && boss.hp <= boss.maxHp * 0.66) {
-            boss.phase = 2;
-            boss.phaseTimer = 0;
-            boss.attackTimer = 0;
-            Sounds.playBossSiren(isMutedRef.current);
-            screenShakeRef.current = 22;
-            spawnExplosion(boss.x - 45, boss.y, '#f59e0b', 25);
-            spawnExplosion(boss.x + 45, boss.y, '#f59e0b', 25);
-            addFloatingText('PHASE 2: RADIAL BARRAGE!', boss.x, boss.y + 40, '#f59e0b', 1.4);
-
-            // Spawns 2 escort drone interceptors that dive-bomb the player
-            const drone1 = createBossEscortDrone(boss.x - 55, boss.y + 20, player.x, player.y, -1);
-            const drone2 = createBossEscortDrone(boss.x + 55, boss.y + 20, player.x, player.y, 1);
-            enemiesRef.current.push(drone1, drone2);
-            Sounds.playSwoopAlarm(isMutedRef.current);
-          }
-          // Phase 2 -> Phase 3 (HP <= 33%): Enraged Overclocked Void Core
-          else if (boss.phase === 2 && boss.hp <= boss.maxHp * 0.33) {
-            boss.phase = 3;
-            boss.phaseTimer = 0;
-            boss.attackTimer = 0;
-            // Movement speed +65%
-            boss.vx = (boss.vx > 0 ? 1 : -1) * (Math.abs(boss.vx) * 1.65);
-            Sounds.playBossSiren(isMutedRef.current);
-            screenShakeRef.current = 28;
-            spawnExplosion(boss.x, boss.y, '#ef4444', 35);
-            addFloatingText('PHASE 3: ENRAGED VOID CORE!', boss.x, boss.y + 40, '#ef4444', 1.5);
-          }
-
-          // Attack Logic per Phase
-          if (boss.phase === 1) {
-            // Phase 1 (100% - 66% HP): Armored Fortress
-            // Heavy kinetic cannons firing twin targeted plasma salvos towards player ship; lateral strafe and directional shields
-            boss.attackTimer += dt;
-            boss.aimWarningTimer = Math.max(0, 0.9 - boss.attackTimer);
-
-            if (boss.attackTimer >= 0.9) {
+          if (boss.bossTier === 'mini') {
+            // MINI-BOSS (2 Phases: 100%-50% Twin Rapid Salvos, 50%-0% 6-Way Radial + Escort)
+            if (boss.phase === 1 && boss.hp <= boss.maxHp * 0.5) {
+              boss.phase = 2;
+              boss.phaseTimer = 0;
               boss.attackTimer = 0;
-              const leftAngle = Math.atan2(player.y - (boss.y + 36), player.x - (boss.x - 38));
-              const rightAngle = Math.atan2(player.y - (boss.y + 36), player.x - (boss.x + 38));
-              const speed = 310;
-              projectilesRef.current.push(
-                {
-                  id: `boss_p1_l_${Date.now()}`,
-                  x: boss.x - 38,
-                  y: boss.y + 36,
-                  vx: Math.cos(leftAngle) * speed,
-                  vy: Math.sin(leftAngle) * speed,
-                  radius: 4.5,
-                  color: '#f59e0b',
-                  isPlayer: false,
-                  damage: 25,
-                  angle: leftAngle - Math.PI / 2,
-                },
-                {
-                  id: `boss_p1_r_${Date.now()}`,
-                  x: boss.x + 38,
-                  y: boss.y + 36,
-                  vx: Math.cos(rightAngle) * speed,
-                  vy: Math.sin(rightAngle) * speed,
-                  radius: 4.5,
-                  color: '#f59e0b',
-                  isPlayer: false,
-                  damage: 25,
-                  angle: rightAngle - Math.PI / 2,
-                }
-              );
+              boss.vx = (boss.vx > 0 ? 1 : -1) * Math.abs(boss.vx) * 1.35;
+              Sounds.playBossSiren(isMutedRef.current);
+              screenShakeRef.current = 18;
+              spawnExplosion(boss.x, boss.y, '#fbbf24', 24);
+              addFloatingText('OVERDRIVE ENGAGED!', boss.x, boss.y + 36, '#fbbf24', 1.3);
+
+              const drone = createBossEscortDrone(boss.x, boss.y + 18, player.x, player.y, Math.random() < 0.5 ? -1 : 1);
+              enemiesRef.current.push(drone);
             }
-          } else if (boss.phase === 2) {
-            // Phase 2 (66% - 33% HP): Radial Barrage
-            // Central core opens, firing 8-way rotating bullet curtains (omega = 1.8 rad/s); spawns 2 escort drone interceptors
-            boss.attackTimer += dt;
 
-            if (boss.attackTimer >= 0.72) {
-              boss.attackTimer = 0;
-              const omega = 1.8;
-              const baseAngle = boss.phaseTimer * omega;
-              for (let k = 0; k < 8; k++) {
-                const ang = baseAngle + (k * (Math.PI * 2)) / 8;
-                const speed = 230;
-                projectilesRef.current.push({
-                  id: `boss_p2_${Date.now()}_${k}`,
-                  x: boss.x,
-                  y: boss.y + 38,
-                  vx: Math.cos(ang) * speed,
-                  vy: Math.sin(ang) * speed,
-                  radius: 4.2,
-                  color: '#f97316',
-                  isPlayer: false,
-                  damage: 20,
-                  angle: ang - Math.PI / 2,
+            boss.attackTimer += dt;
+            if (boss.phase === 1) {
+              boss.aimWarningTimer = Math.max(0, 0.85 - boss.attackTimer);
+              if (boss.attackTimer >= 0.85) {
+                boss.attackTimer = 0;
+                const ang = Math.atan2(player.y - (boss.y + 28), player.x - boss.x);
+                [-0.14, 0.14].forEach((offset, idx) => {
+                  const a = ang + offset;
+                  const spd = 285 + boss.sectorVariant * 15;
+                  projectilesRef.current.push({
+                    id: `miniboss_p1_${Date.now()}_${idx}`,
+                    x: boss.x + (idx === 0 ? -24 : 24),
+                    y: boss.y + 26,
+                    vx: Math.cos(a) * spd,
+                    vy: Math.sin(a) * spd,
+                    radius: 4.2,
+                    color: '#fbbf24',
+                    isPlayer: false,
+                    damage: 20,
+                    angle: a - Math.PI / 2,
+                  });
                 });
+              }
+            } else {
+              if (boss.attackTimer >= 0.78) {
+                boss.attackTimer = 0;
+                const baseAngle = boss.phaseTimer * 1.5;
+                for (let k = 0; k < 6; k++) {
+                  const ang = baseAngle + (k * Math.PI * 2) / 6;
+                  const spd = 225 + boss.sectorVariant * 12;
+                  projectilesRef.current.push({
+                    id: `miniboss_p2_${Date.now()}_${k}`,
+                    x: boss.x,
+                    y: boss.y + 26,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    radius: 4.0,
+                    color: '#f97316',
+                    isPlayer: false,
+                    damage: 20,
+                    angle: ang - Math.PI / 2,
+                  });
+                }
               }
             }
           } else {
-            // Phase 3 (33% - 0% HP): Enraged Overclocked Void Core
-            // Movement speed +65%, red engine afterburner flares, sweeping mega-beam laser across bottom quadrant (with 1.2s telegraph warning line) forcing vertical evasion, and high-frequency targeted plasma bursts
+            // COLOSSAL MAIN BOSS (3 Phases)
+            if (boss.phase === 1 && boss.hp <= boss.maxHp * 0.66) {
+              boss.phase = 2;
+              boss.phaseTimer = 0;
+              boss.attackTimer = 0;
+              Sounds.playBossSiren(isMutedRef.current);
+              screenShakeRef.current = 22;
+              spawnExplosion(boss.x - 55, boss.y, '#f59e0b', 25);
+              spawnExplosion(boss.x + 55, boss.y, '#f59e0b', 25);
+              addFloatingText('PHASE 2: RADIAL BARRAGE!', boss.x, boss.y + 48, '#f59e0b', 1.4);
 
-            // Red engine afterburner flares
-            if (Math.random() < 0.6) {
-              particlesRef.current.push({
-                x: boss.x - 30 + (Math.random() - 0.5) * 10,
-                y: boss.y - boss.height / 2,
-                vx: (Math.random() - 0.5) * 35,
-                vy: -130 - Math.random() * 90,
-                size: 3.5,
-                color: '#ef4444',
-                alpha: 1,
-                life: 0,
-                maxLife: 0.28,
-                type: 'thrust',
-              });
-              particlesRef.current.push({
-                x: boss.x + 20 + (Math.random() - 0.5) * 10,
-                y: boss.y - boss.height / 2,
-                vx: (Math.random() - 0.5) * 35,
-                vy: -130 - Math.random() * 90,
-                size: 3.5,
-                color: '#f43f5e',
-                alpha: 1,
-                life: 0,
-                maxLife: 0.28,
-                type: 'thrust',
-              });
+              const drone1 = createBossEscortDrone(boss.x - 65, boss.y + 20, player.x, player.y, -1);
+              const drone2 = createBossEscortDrone(boss.x + 65, boss.y + 20, player.x, player.y, 1);
+              enemiesRef.current.push(drone1, drone2);
+              Sounds.playSwoopAlarm(isMutedRef.current);
+            } else if (boss.phase === 2 && boss.hp <= boss.maxHp * 0.33) {
+              boss.phase = 3;
+              boss.phaseTimer = 0;
+              boss.attackTimer = 0;
+              boss.vx = (boss.vx > 0 ? 1 : -1) * (Math.abs(boss.vx) * 1.55);
+              Sounds.playBossSiren(isMutedRef.current);
+              screenShakeRef.current = 28;
+              spawnExplosion(boss.x, boss.y, '#ef4444', 35);
+              addFloatingText('PHASE 3: ENRAGED VOID CORE!', boss.x, boss.y + 48, '#ef4444', 1.5);
             }
 
-            // Mega-beam laser cycle (period = 4.2s)
-            const beamCycle = boss.phaseTimer % 4.2;
-            if (beamCycle < 1.2) {
-              // 1.2s telegraph warning line
-              boss.beamWarning = true;
-              boss.beamActive = false;
-              boss.beamAngle = Math.sin(boss.phaseTimer * 2.5) * 0.45;
-              if (Math.floor(beamCycle * 10) % 3 === 0 && Math.random() < 0.3) {
-                Sounds.playSwoopAlarm(isMutedRef.current);
-              }
-            } else if (beamCycle >= 1.2 && beamCycle < 2.4) {
-              // Sweeping mega-beam laser active
-              boss.beamWarning = false;
-              boss.beamActive = true;
-              boss.beamAngle = Math.sin(boss.phaseTimer * 2.5) * 0.45;
+            if (boss.phase === 1) {
+              boss.attackTimer += dt;
+              boss.aimWarningTimer = Math.max(0, 0.88 - boss.attackTimer);
 
-              // Check laser collision with player ship (forces vertical evasion)
-              if (player.y > boss.y + 35) {
-                const beamXAtPlayerY = boss.x + (player.y - (boss.y + 36)) * Math.tan(boss.beamAngle);
-                if (Math.abs(player.x - beamXAtPlayerY) < 22 + player.width / 2) {
-                  if (player.invulnerableTimer <= 0) {
-                    player.invulnerableTimer = 1.4;
-                    screenShakeRef.current = 18;
-                    Sounds.playPlayerHit(isMutedRef.current);
-                    spawnExplosion(player.x, player.y, '#ef4444', 20);
-                    if (player.shield > 0) {
-                      player.shield = Math.max(0, player.shield - 50);
-                      addFloatingText('MEGA-BEAM HIT! -50 SHIELD', player.x, player.y - 30, '#ef4444', 1.3);
-                    } else {
-                      player.lives -= 1;
-                      player.shield = 100;
-                      addFloatingText('CRITICAL DAMAGE!', player.x, player.y - 30, '#f43f5e', 1.4);
-                      if (player.lives <= 0) {
-                        Sounds.playGameOver(isMutedRef.current);
-                        isPlayingRef.current = false;
-                        setHudState((prev) => ({ ...prev, status: 'GAME_OVER' }));
-                      }
-                    }
+              if (boss.attackTimer >= 0.88) {
+                boss.attackTimer = 0;
+                const turretOff = boss.width * 0.28;
+                const leftAngle = Math.atan2(player.y - (boss.y + 40), player.x - (boss.x - turretOff));
+                const rightAngle = Math.atan2(player.y - (boss.y + 40), player.x - (boss.x + turretOff));
+                const speed = 300 + boss.sectorVariant * 14;
+                projectilesRef.current.push(
+                  {
+                    id: `boss_p1_l_${Date.now()}`,
+                    x: boss.x - turretOff,
+                    y: boss.y + 40,
+                    vx: Math.cos(leftAngle) * speed,
+                    vy: Math.sin(leftAngle) * speed,
+                    radius: 4.5,
+                    color: '#f59e0b',
+                    isPlayer: false,
+                    damage: 25,
+                    angle: leftAngle - Math.PI / 2,
+                  },
+                  {
+                    id: `boss_p1_r_${Date.now()}`,
+                    x: boss.x + turretOff,
+                    y: boss.y + 40,
+                    vx: Math.cos(rightAngle) * speed,
+                    vy: Math.sin(rightAngle) * speed,
+                    radius: 4.5,
+                    color: '#f59e0b',
+                    isPlayer: false,
+                    damage: 25,
+                    angle: rightAngle - Math.PI / 2,
                   }
+                );
+              }
+            } else if (boss.phase === 2) {
+              boss.attackTimer += dt;
+              if (boss.attackTimer >= 0.68) {
+                boss.attackTimer = 0;
+                const count = 8 + Math.min(4, boss.sectorVariant - 1);
+                const omega = 1.8;
+                const baseAngle = boss.phaseTimer * omega;
+                for (let k = 0; k < count; k++) {
+                  const ang = baseAngle + (k * (Math.PI * 2)) / count;
+                  const speed = 225 + boss.sectorVariant * 12;
+                  projectilesRef.current.push({
+                    id: `boss_p2_${Date.now()}_${k}`,
+                    x: boss.x,
+                    y: boss.y + 42,
+                    vx: Math.cos(ang) * speed,
+                    vy: Math.sin(ang) * speed,
+                    radius: 4.2,
+                    color: '#f97316',
+                    isPlayer: false,
+                    damage: 20,
+                    angle: ang - Math.PI / 2,
+                  });
                 }
               }
             } else {
-              boss.beamWarning = false;
-              boss.beamActive = false;
-            }
+              // Phase 3: Enraged Overclocked Void Core + Sweeping Mega-Beam
+              if (Math.random() < 0.6) {
+                particlesRef.current.push(
+                  {
+                    x: boss.x - 36 + (Math.random() - 0.5) * 10,
+                    y: boss.y - boss.height / 2,
+                    vx: (Math.random() - 0.5) * 35,
+                    vy: -130 - Math.random() * 90,
+                    size: 3.5,
+                    color: '#ef4444',
+                    alpha: 1,
+                    life: 0,
+                    maxLife: 0.28,
+                    type: 'thrust',
+                  },
+                  {
+                    x: boss.x + 26 + (Math.random() - 0.5) * 10,
+                    y: boss.y - boss.height / 2,
+                    vx: (Math.random() - 0.5) * 35,
+                    vy: -130 - Math.random() * 90,
+                    size: 3.5,
+                    color: '#f43f5e',
+                    alpha: 1,
+                    life: 0,
+                    maxLife: 0.28,
+                    type: 'thrust',
+                  }
+                );
+              }
 
-            // High-frequency targeted plasma bursts
-            boss.attackTimer += dt;
-            if (boss.attackTimer >= 0.42) {
-              boss.attackTimer = 0;
-              const angle = Math.atan2(player.y - (boss.y + 38), player.x - boss.x);
-              const speed = 380;
-              projectilesRef.current.push({
-                id: `boss_p3_${Date.now()}`,
-                x: boss.x,
-                y: boss.y + 38,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed,
-                radius: 4.8,
-                color: '#f43f5e',
-                isPlayer: false,
-                damage: 28,
-                angle: angle - Math.PI / 2,
-              });
+              const beamCycle = boss.phaseTimer % 4.0;
+              if (beamCycle < 1.15) {
+                boss.beamWarning = true;
+                boss.beamActive = false;
+                boss.beamAngle = Math.sin(boss.phaseTimer * 2.5) * 0.48;
+                if (Math.floor(beamCycle * 10) % 3 === 0 && Math.random() < 0.3) {
+                  Sounds.playSwoopAlarm(isMutedRef.current);
+                }
+              } else if (beamCycle >= 1.15 && beamCycle < 2.35) {
+                boss.beamWarning = false;
+                boss.beamActive = true;
+                boss.beamAngle = Math.sin(boss.phaseTimer * 2.5) * 0.48;
+
+                if (player.y > boss.y + 40) {
+                  const beamXAtPlayerY = boss.x + (player.y - (boss.y + 42)) * Math.tan(boss.beamAngle);
+                  if (Math.abs(player.x - beamXAtPlayerY) < 22 + player.width / 2) {
+                    applyPlayerDamage(50, 'MEGA-BEAM HIT! -50 SHIELD');
+                  }
+                }
+              } else {
+                boss.beamWarning = false;
+                boss.beamActive = false;
+              }
+
+              boss.attackTimer += dt;
+              if (boss.attackTimer >= 0.42) {
+                boss.attackTimer = 0;
+                const angle = Math.atan2(player.y - (boss.y + 42), player.x - boss.x);
+                const speed = 365 + boss.sectorVariant * 14;
+                projectilesRef.current.push({
+                  id: `boss_p3_${Date.now()}`,
+                  x: boss.x,
+                  y: boss.y + 42,
+                  vx: Math.cos(angle) * speed,
+                  vy: Math.sin(angle) * speed,
+                  radius: 4.8,
+                  color: '#f43f5e',
+                  isPlayer: false,
+                  damage: 28,
+                  angle: angle - Math.PI / 2,
+                });
+              }
             }
           }
         }
@@ -1317,37 +2137,121 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         // Update Enemies
         for (let i = enemiesRef.current.length - 1; i >= 0; i--) {
           const enemy = enemiesRef.current[i];
+          if (enemy.hitFlashTimer && enemy.hitFlashTimer > 0) {
+            enemy.hitFlashTimer = Math.max(0, enemy.hitFlashTimer - dt);
+          }
 
-          // UFO MotherShip special trajectory
+          // UFO MotherShip trajectory (bounces inside viewport during UFO Rush, or crosses once otherwise)
           if (enemy.type === 'mothership') {
             const vx = enemy.vx || 160;
             enemy.x += vx * dt;
-            if (enemy.x < -60 || enemy.x > CANVAS_WIDTH + 60) {
+            if (enemy.gridRow === 99) {
+              // UFO Treasure Rush: bounce cleanly off side boundaries
+              if (enemy.x < 36 && vx < 0) {
+                enemy.x = 36;
+                enemy.vx = Math.abs(vx);
+              } else if (enemy.x > CANVAS_WIDTH - 36 && vx > 0) {
+                enemy.x = CANVAS_WIDTH - 36;
+                enemy.vx = -Math.abs(vx);
+              }
+              enemy.shootTimer -= dt;
+              if (enemy.shootTimer <= 0) {
+                enemy.shootTimer = enemy.shootInterval;
+                if (Math.random() < 0.3) {
+                  projectilesRef.current.push({
+                    id: `uforush_${Date.now()}_${i}`,
+                    x: enemy.x,
+                    y: enemy.y + 12,
+                    vx: 0,
+                    vy: 240,
+                    radius: 3.5,
+                    color: '#e879f9',
+                    isPlayer: false,
+                    damage: 18,
+                    angle: 0,
+                  });
+                }
+              }
+            } else if (enemy.x < -60 || enemy.x > CANVAS_WIDTH + 60) {
               enemiesRef.current.splice(i, 1);
               continue;
             }
           } else if (enemy.state === 'in_formation') {
-            enemy.x = CANVAS_WIDTH / 2 + enemy.formationOffsetX + fleetOffsetXRef.current;
-            enemy.y = enemy.formationOffsetY + fleetOffsetYRef.current;
-            enemy.angle = 0;
+            if (enemy.orbitRadius !== undefined) {
+              enemy.orbitAngle = (enemy.orbitAngle ?? 0) + (enemy.orbitSpeed ?? 0.8) * dt;
+              enemy.x = CANVAS_WIDTH / 2 + fleetOffsetXRef.current * 0.35 + Math.cos(enemy.orbitAngle) * enemy.orbitRadius;
+              enemy.y = 215 + fleetOffsetYRef.current * 0.35 + Math.sin(enemy.orbitAngle) * (enemy.orbitRadius * 0.52);
+              enemy.angle = enemy.orbitAngle + Math.PI / 2;
+            } else {
+              const serpentWaveY =
+                enemy.sinePhase !== undefined ? Math.sin(timestamp * 0.003 + enemy.sinePhase) * 14 : 0;
+              enemy.x = CANVAS_WIDTH / 2 + enemy.formationOffsetX + fleetOffsetXRef.current;
+              enemy.y = enemy.formationOffsetY + fleetOffsetYRef.current + serpentWaveY;
+              enemy.angle = 0;
+            }
 
-            // Enemy firing
-            enemy.shootTimer -= dt;
-            if (enemy.shootTimer <= 0) {
-              enemy.shootTimer = enemy.shootInterval;
-              if (Math.random() < 0.28) {
+            // Sniper telegraph lock-on behavior
+            if (enemy.type === 'sniper' && enemy.sniperCharge && enemy.sniperCharge > 0) {
+              enemy.sniperCharge -= dt;
+              if (enemy.sniperCharge <= 0) {
+                enemy.sniperCharge = 0;
+                const tx = enemy.sniperTargetX ?? player.x;
+                const ty = enemy.sniperTargetY ?? player.y;
+                const ang = Math.atan2(ty - (enemy.y + 14), tx - enemy.x);
+                const spd = 430;
                 projectilesRef.current.push({
-                  id: `ep_${Date.now()}_${i}`,
+                  id: `sniper_${Date.now()}_${i}`,
                   x: enemy.x,
-                  y: enemy.y + enemy.height / 2,
-                  vx: (Math.random() - 0.5) * 45,
-                  vy: 250 + waveRef.current * 10,
-                  radius: 3.5,
-                  color: enemy.color,
+                  y: enemy.y + 14,
+                  vx: Math.cos(ang) * spd,
+                  vy: Math.sin(ang) * spd,
+                  radius: 4.0,
+                  color: '#c084fc',
                   isPlayer: false,
-                  damage: 20,
-                  angle: 0,
+                  damage: 25,
+                  angle: ang - Math.PI / 2,
                 });
+              }
+            } else {
+              // Standard / archetype firing
+              enemy.shootTimer -= dt;
+              if (enemy.shootTimer <= 0) {
+                enemy.shootTimer = enemy.shootInterval;
+                if (enemy.type === 'sniper' && Math.random() < 0.45) {
+                  enemy.sniperCharge = 0.95;
+                  enemy.sniperTargetX = player.x;
+                  enemy.sniperTargetY = player.y;
+                } else if (enemy.type === 'bomber' && Math.random() < 0.35) {
+                  // 3-way spread shot
+                  [-0.25, 0, 0.25].forEach((angOff, bIdx) => {
+                    const spd = 250 + Math.min(80, waveRef.current * 2);
+                    projectilesRef.current.push({
+                      id: `bomber_${Date.now()}_${i}_${bIdx}`,
+                      x: enemy.x,
+                      y: enemy.y + enemy.height / 2,
+                      vx: Math.sin(angOff) * spd,
+                      vy: Math.cos(angOff) * spd,
+                      radius: 3.8,
+                      color: '#f97316',
+                      isPlayer: false,
+                      damage: 20,
+                      angle: angOff,
+                    });
+                  });
+                } else if (Math.random() < 0.26) {
+                  projectilesRef.current.push({
+                    id: `ep_${Date.now()}_${i}`,
+                    x: enemy.x,
+                    y: enemy.y + enemy.height / 2,
+                    vx: (Math.random() - 0.5) * 45,
+                    vy: 245 + Math.min(140, waveRef.current * 3.2),
+                    radius: 3.5,
+                    color: enemy.color,
+                    isPlayer: false,
+                    damage: 20,
+                    angle: 0,
+                  });
+                }
               }
             }
           } else if (enemy.state === 'swooping') {
@@ -1359,15 +2263,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               enemy.x = sampleBezier(c.p0.x, c.p1.x, c.p2.x, c.p3.x, t);
               enemy.y = sampleBezier(c.p0.y, c.p1.y, c.p2.y, c.p3.y, t);
 
-              // Parametric cubic Bézier tangent derivative: B'(t) = 3(1-t)^2(P1-P0) + 6(1-t)t(P2-P1) + 3t^2(P3-P2)
               const vx = sampleBezierTangent(c.p0.x, c.p1.x, c.p2.x, c.p3.x, t);
               const vy = sampleBezierTangent(c.p0.y, c.p1.y, c.p2.y, c.p3.y, t);
-              // Tangent-derived orientation angle: θ(t) = atan2(B'y, B'x) - π/2
               enemy.angle = Math.atan2(vy, vx) - Math.PI / 2;
             }
 
-            // Swoop enemy laser
-            if (enemy.swoopProgress > 0.4 && enemy.swoopProgress < 0.7 && Math.random() < 0.05) {
+            if (enemy.swoopProgress > 0.4 && enemy.swoopProgress < 0.7 && Math.random() < 0.045) {
               projectilesRef.current.push({
                 id: `swoop_${Date.now()}_${i}`,
                 x: enemy.x,
@@ -1382,37 +2283,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               });
             }
 
-            // Check physical collision between swooping enemy and player ship (Ramming attack)
-            const distToPlayer = Math.hypot(enemy.x - player.x, enemy.y - player.y);
-            if (distToPlayer < (player.width + enemy.width) / 2.6) {
-              spawnExplosion(enemy.x, enemy.y, enemy.color, 18);
-              enemiesRef.current.splice(i, 1);
-              killsRef.current += 1;
-
-              if (player.invulnerableTimer <= 0) {
-                screenShakeRef.current = 14;
-                Sounds.playPlayerHit(isMutedRef.current);
-                if (player.shield > 0) {
-                  player.shield = Math.max(0, player.shield - 40);
-                  addFloatingText('SHIELD -40', player.x, player.y - 30, '#ef4444', 1.1);
-                } else {
-                  player.lives -= 1;
-                  player.shield = 100;
-                  player.invulnerableTimer = 2.0;
-                  addFloatingText('SHIP DAMAGED!', player.x, player.y - 30, '#f43f5e', 1.3);
-                  if (player.lives <= 0) {
-                    Sounds.playGameOver(isMutedRef.current);
-                    isPlayingRef.current = false;
-                    setHudState((prev) => ({ ...prev, status: 'GAME_OVER' }));
-                    break;
-                  }
-                }
-              }
-              continue;
-            }
-
             if (enemy.swoopProgress >= 1 || enemy.y > CANVAS_HEIGHT + 35) {
-              // Transition smoothly to returning state (wrap around to top ceiling)
               enemy.state = 'returning';
               enemy.y = -35;
               enemy.x = Math.max(30, Math.min(CANVAS_WIDTH - 30, enemy.x));
@@ -1421,6 +2292,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           } else if (enemy.state === 'returning') {
             let targetX = CANVAS_WIDTH / 2 + enemy.formationOffsetX + fleetOffsetXRef.current;
             let targetY = enemy.formationOffsetY + fleetOffsetYRef.current;
+
+            if (enemy.orbitRadius !== undefined) {
+              enemy.orbitAngle = (enemy.orbitAngle ?? 0) + (enemy.orbitSpeed ?? 0.8) * dt;
+              targetX = CANVAS_WIDTH / 2 + fleetOffsetXRef.current * 0.35 + Math.cos(enemy.orbitAngle) * enemy.orbitRadius;
+              targetY = 215 + fleetOffsetYRef.current * 0.35 + Math.sin(enemy.orbitAngle) * (enemy.orbitRadius * 0.52);
+            }
 
             if (bossRef.current.active) {
               targetX = bossRef.current.x + enemy.formationOffsetX;
@@ -1438,7 +2315,6 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               enemy.angle = Math.atan2(dy, dx) - Math.PI / 2;
             } else {
               if (bossRef.current.active) {
-                // Re-launch escort drone dive-bomb swoop towards player
                 enemy.state = 'swooping';
                 enemy.swoopProgress = 0;
                 enemy.swoopDuration = 2.4;
@@ -1449,7 +2325,6 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   p3: { x: enemy.formationOffsetX < 0 ? 80 : CANVAS_WIDTH - 80, y: CANVAS_HEIGHT + 60 },
                 };
               } else {
-                // Snap to formation slot only when within 10px! Zero teleportation!
                 enemy.x = targetX;
                 enemy.y = targetY;
                 enemy.angle = 0;
@@ -1458,14 +2333,15 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             }
           }
 
-          // Check if enemies in formation reached Earth defense baseline
-          if (enemy.state === 'in_formation' && enemy.y >= ORBITAL_DEFENSE_Y && enemy.type !== 'mothership') {
-            player.lives = 0;
-            Sounds.playPlayerHit(isMutedRef.current);
-            Sounds.playGameOver(isMutedRef.current);
-            isPlayingRef.current = false;
-            setHudState((prev) => ({ ...prev, status: 'GAME_OVER' }));
-            break;
+          // Physical collision between any enemy ship and player ship (full-screen 2D contact safety)
+          const distToPlayer = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+          if (distToPlayer < (player.width + enemy.width) / 2.6) {
+            spawnExplosion(enemy.x, enemy.y, enemy.color, 18);
+            enemiesRef.current.splice(i, 1);
+            killsRef.current += 1;
+
+            applyPlayerDamage(40, 'SHIELD -40');
+            if (!isPlayingRef.current) break;
           }
         }
 
@@ -1509,22 +2385,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
 
             if (player.invulnerableTimer <= 0) {
               screenShakeRef.current = shake;
-              Sounds.playPlayerHit(isMutedRef.current);
-              if (player.shield > 0) {
-                player.shield = Math.max(0, player.shield - dmg);
-                addFloatingText(`SHIELD -${dmg}`, player.x, player.y - 30, '#ef4444', 1.1);
-              } else {
-                player.lives -= 1;
-                player.shield = 50;
-                player.invulnerableTimer = 2.0;
-                addFloatingText('HULL BREACH!', player.x, player.y - 30, '#f43f5e', 1.3);
-                if (player.lives <= 0) {
-                  isPlayingRef.current = false;
-                  Sounds.playGameOver(isMutedRef.current);
-                  setHudState((prev) => ({ ...prev, status: 'GAME_OVER' }));
-                  break;
-                }
-              }
+              applyPlayerDamage(dmg, `SHIELD -${dmg}`);
+              if (!isPlayingRef.current) break;
             }
             continue;
           }
@@ -1533,6 +2395,52 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         // Update Projectiles & Collisions
         for (let i = projectilesRef.current.length - 1; i >= 0; i--) {
           const p = projectilesRef.current[i];
+
+          // Homing mini-missile target tracking
+          if (p.isPlayer && p.isHoming) {
+            let targetX: number | null = null;
+            let targetY: number | null = null;
+            let minDist = Infinity;
+
+            if (boss.active) {
+              minDist = Math.hypot(boss.x - p.x, boss.y - p.y);
+              targetX = boss.x;
+              targetY = boss.y;
+            }
+            for (const e of enemiesRef.current) {
+              const d = Math.hypot(e.x - p.x, e.y - p.y);
+              if (d < minDist) {
+                minDist = d;
+                targetX = e.x;
+                targetY = e.y;
+              }
+            }
+            if (targetX === null) {
+              for (const a of asteroidsRef.current) {
+                const d = Math.hypot(a.x - p.x, a.y - p.y);
+                if (d < minDist) {
+                  minDist = d;
+                  targetX = a.x;
+                  targetY = a.y;
+                }
+              }
+            }
+
+            if (targetX !== null && targetY !== null) {
+              const desired = Math.atan2(targetY - p.y, targetX - p.x);
+              const current = Math.atan2(p.vy, p.vx);
+              let diff = desired - current;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              const maxTurn = 6.2 * dt;
+              const nextAng = current + Math.max(-maxTurn, Math.min(maxTurn, diff));
+              const spd = 400;
+              p.vx = Math.cos(nextAng) * spd;
+              p.vy = Math.sin(nextAng) * spd;
+              p.angle = nextAng + Math.PI / 2;
+            }
+          }
+
           p.x += p.vx * dt;
           p.y += p.vy * dt;
 
@@ -1581,62 +2489,14 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   p.y <= enemy.y + halfH
                 ) {
                   enemy.hp -= p.damage;
+                  enemy.hitFlashTimer = 0.08;
                   hit = true;
                   Sounds.playEnemyHit(isMutedRef.current);
                   spawnExplosion(p.x, p.y, enemy.color, 5);
 
                   if (enemy.hp <= 0) {
                     enemiesRef.current.splice(j, 1);
-                    killsRef.current += 1;
-
-                    // Combo increment
-                    comboRef.current += 1;
-                    comboTimerRef.current = 2.5;
-                    const mult = Math.min(5, 1 + Math.floor(comboRef.current / 4));
-                    const pointsEarned = enemy.points * mult;
-                    scoreRef.current += pointsEarned;
-
-                    Sounds.playEnemyExplode(isMutedRef.current);
-                    spawnExplosion(enemy.x, enemy.y, enemy.color, 22);
-                    addFloatingText(
-                      mult > 1 ? `+${pointsEarned} (x${mult})` : `+${pointsEarned}`,
-                      enemy.x,
-                      enemy.y,
-                      mult > 1 ? '#fbbf24' : '#38bdf8',
-                      mult > 1 ? 1.25 : 1.0
-                    );
-
-                    // Chance to drop powerup
-                    const dropChance = enemy.type === 'mothership' ? 1.0 : 0.09;
-                    if (Math.random() < dropChance) {
-                      const types: PowerUpType[] = ['triple', 'rapid', 'shield', 'emp', 'life'];
-                      const chosenType = types[Math.floor(Math.random() * types.length)];
-                      let color = '#38bdf8';
-                      let label = 'TRIPLE';
-                      if (chosenType === 'rapid') { color = '#fbbf24'; label = 'RAPID'; }
-                      else if (chosenType === 'shield') { color = '#22c55e'; label = 'SHIELD'; }
-                      else if (chosenType === 'emp') { color = '#a855f7'; label = 'EMP'; }
-                      else if (chosenType === 'life') { color = '#f43f5e'; label = 'LIFE'; }
-
-                      powerUpsRef.current.push({
-                        id: `p_${Date.now()}_${j}`,
-                        x: enemy.x,
-                        y: enemy.y,
-                        vy: 90,
-                        type: chosenType,
-                        color,
-                        label,
-                        bobTimer: Math.random() * 5,
-                      });
-                    }
-
-                    if (actionLogRef.current.length < 200) {
-                      actionLogRef.current.push({
-                        t: Date.now(),
-                        type: 'kill',
-                        score: scoreRef.current,
-                      });
-                    }
+                    handleEnemyDestroyed(enemy);
                   }
                   break;
                 }
@@ -1662,57 +2522,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   spawnExplosion(p.x, p.y, ast.color, 6);
 
                   if (ast.hp <= 0) {
-                    const splits = splitAsteroid(ast);
                     asteroidsRef.current.splice(j, 1);
-                    asteroidsRef.current.push(...splits);
-
-                    killsRef.current += 1; // Strict anti-cheat increment
-                    comboRef.current += 1;
-                    comboTimerRef.current = 2.5;
-                    const mult = Math.min(5, 1 + Math.floor(comboRef.current / 4));
-                    const pointsEarned = ast.scoreValue * mult;
-                    scoreRef.current += pointsEarned;
-
-                    Sounds.playAsteroidBreak(isMutedRef.current);
-                    spawnExplosion(ast.x, ast.y, ast.color, ast.tier === 'large' ? 24 : ast.tier === 'medium' ? 16 : 10);
-                    addFloatingText(
-                      mult > 1 ? `+${pointsEarned} (x${mult})` : `+${pointsEarned}`,
-                      ast.x,
-                      ast.y,
-                      mult > 1 ? '#fbbf24' : '#38bdf8',
-                      mult > 1 ? 1.25 : 1.0
-                    );
-
-                    // Chance to drop powerup
-                    if (Math.random() < 0.10) {
-                      const types: PowerUpType[] = ['triple', 'rapid', 'shield', 'emp', 'life'];
-                      const chosenType = types[Math.floor(Math.random() * types.length)];
-                      let color = '#38bdf8';
-                      let label = 'TRIPLE';
-                      if (chosenType === 'rapid') { color = '#fbbf24'; label = 'RAPID'; }
-                      else if (chosenType === 'shield') { color = '#22c55e'; label = 'SHIELD'; }
-                      else if (chosenType === 'emp') { color = '#a855f7'; label = 'EMP'; }
-                      else if (chosenType === 'life') { color = '#f43f5e'; label = 'LIFE'; }
-
-                      powerUpsRef.current.push({
-                        id: `p_ast_${Date.now()}_${j}`,
-                        x: ast.x,
-                        y: ast.y,
-                        vy: 90,
-                        type: chosenType,
-                        color,
-                        label,
-                        bobTimer: Math.random() * 5,
-                      });
-                    }
-
-                    if (actionLogRef.current.length < 200) {
-                      actionLogRef.current.push({
-                        t: Date.now(),
-                        type: 'kill',
-                        score: scoreRef.current,
-                      });
-                    }
+                    handleAsteroidDestroyed(ast);
                   }
                   break;
                 }
@@ -1729,35 +2540,27 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               const dist = Math.hypot(p.x - player.x, p.y - player.y);
               if (dist < player.width / 2 + p.radius) {
                 projectilesRef.current.splice(i, 1);
-                screenShakeRef.current = 14;
-                Sounds.playPlayerHit(isMutedRef.current);
-                spawnExplosion(p.x, p.y, '#ef4444', 16);
-
-                if (player.shield > 0) {
-                  player.shield = Math.max(0, player.shield - p.damage);
-                  addFloatingText(`SHIELD -${p.damage}`, player.x, player.y - 30, '#ef4444', 1.1);
-                } else {
-                  player.lives -= 1;
-                  player.shield = 50; // Recharge emergency shield
-                  player.invulnerableTimer = 2.0; // 2 seconds safety
-                  addFloatingText('SHIP DAMAGED!', player.x, player.y - 30, '#f43f5e', 1.3);
-
-                  if (player.lives <= 0) {
-                    isPlayingRef.current = false;
-                    Sounds.playGameOver(isMutedRef.current);
-                    setHudState((prev) => ({ ...prev, status: 'GAME_OVER' }));
-                  }
-                }
+                applyPlayerDamage(p.damage, `SHIELD -${p.damage}`);
                 continue;
               }
             }
           }
         }
 
-        // Update Powerups
+        // Update Powerups (with Passive Magnetic Pull within 145px)
         for (let i = powerUpsRef.current.length - 1; i >= 0; i--) {
           const power = powerUpsRef.current[i];
-          power.y += power.vy * dt;
+          const dx = player.x - power.x;
+          const dy = player.y - power.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 145 && dist > 1) {
+            const pullSpeed = 370;
+            power.x += (dx / dist) * pullSpeed * dt;
+            power.y += (dy / dist) * pullSpeed * dt;
+          } else {
+            power.y += power.vy * dt;
+          }
           power.bobTimer += dt * 4;
 
           if (power.y > CANVAS_HEIGHT + 30) {
@@ -1765,7 +2568,6 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             continue;
           }
 
-          const dist = Math.hypot(power.x - player.x, power.y - player.y);
           if (dist < player.width / 2 + 20) {
             collectPowerUp(power);
             powerUpsRef.current.splice(i, 1);
@@ -1780,8 +2582,9 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           !isWaveTransitioningRef.current
         ) {
           isWaveTransitioningRef.current = true;
+          advanceWeaponProgress();
           Sounds.playWaveClear(isMutedRef.current);
-          addFloatingText(`WAVE ${waveRef.current} CLEARED!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#22c55e', 1.5);
+          addFloatingText(`LEVEL ${waveRef.current} CLEARED!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#22c55e', 1.5);
 
           if (waveTransitionTimeoutRef.current) {
             clearTimeout(waveTransitionTimeoutRef.current);
@@ -1790,18 +2593,23 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             if (isPlayingRef.current) {
               spawnWave(waveRef.current + 1);
             }
-          }, 1400);
+          }, 1350);
         }
 
-        // Throttled sync to React HUD (~10 FPS) to eliminate frame stutter & high CPU on weak machines
+        // Throttled sync to React HUD (~12 FPS) to eliminate frame stutter & high CPU on weak machines
         hudUpdateTimerRef.current += dt;
         if (hudUpdateTimerRef.current >= 0.08 || hudStateDirtyRef.current) {
           hudUpdateTimerRef.current = 0;
           hudStateDirtyRef.current = false;
+          const activeSector = getSectorInfo(waveRef.current);
           setHudState((prev) => ({
             ...prev,
             score: scoreRef.current,
             wave: waveRef.current,
+            loop: getLoopNumber(waveRef.current),
+            sector: activeSector.sector,
+            sectorName: activeSector.name,
+            stageLabel: stageLabelRef.current,
             waveType: currentWaveTypeRef.current,
             combo: comboRef.current,
             comboMultiplier: Math.min(5, 1 + Math.floor(comboRef.current / 4)),
@@ -1814,12 +2622,17 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             empFlash: empFlashRef.current,
             lives: player.lives,
             shield: player.shield,
+            weaponLevel: player.weaponLevel,
             empAvailable: player.empCharges,
             activePowerups: {
               rapidFire: player.rapidFireTimer > 0,
               rapidFireTimer: Math.max(0, Math.round(player.rapidFireTimer * 10) / 10),
               tripleShot: player.tripleShotTimer > 0,
               tripleShotTimer: Math.max(0, Math.round(player.tripleShotTimer * 10) / 10),
+              speedBoost: player.speedBoostTimer > 0,
+              speedBoostTimer: Math.max(0, Math.round(player.speedBoostTimer * 10) / 10),
+              hyperLaser: player.hyperLaserTimer > 0,
+              hyperLaserTimer: Math.max(0, Math.round(player.hyperLaserTimer * 10) / 10),
             },
             bossHealth: bossRef.current.active
               ? {
@@ -1828,6 +2641,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   maxHp: bossRef.current.maxHp,
                   phase: bossRef.current.phase,
                   name: bossRef.current.name,
+                  bossTier: bossRef.current.bossTier,
                 }
               : null,
           }));
@@ -1870,24 +2684,51 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         }
       });
 
-      // EMP Flash overlay
+      // Hyper Laser Activation Flash overlay
       if (empFlashRef.current > 0) {
-        ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(0.65, empFlashRef.current)})`;
+        ctx.fillStyle = `rgba(168, 85, 247, ${Math.min(0.35, empFlashRef.current)})`;
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       }
 
-      // Planetary Horizon Defense Line
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.moveTo(0, ORBITAL_DEFENSE_Y);
-      ctx.lineTo(CANVAS_WIDTH, ORBITAL_DEFENSE_Y);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      // Active Purple [E] Hyper Plasma Laser Beam (Piercing vertical corridor)
+      if (isPlayingRef.current && playerRef.current.hyperLaserTimer > 0) {
+        const px = playerRef.current.x;
+        const py = playerRef.current.y - 18;
+        const pulse = 1 + Math.sin(timestamp * 0.04) * 0.14;
+        ctx.save();
+        // Outer violet plasma sheath
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+        ctx.fillRect(px - 21 * pulse, 0, 42 * pulse, py);
+        // Mid electric purple beam
+        ctx.fillStyle = '#c084fc';
+        ctx.fillRect(px - 11 * pulse, 0, 22 * pulse, py);
+        // White-hot piercing core
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px - 4.5, 0, 9, py);
+        // Muzzle flare cone
+        ctx.fillStyle = '#e879f9';
+        ctx.beginPath();
+        ctx.arc(px, py, 14 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Draw Enemies with authentic sci-fi mechanical details (zero blur on stationary fleet for 60fps)
       enemiesRef.current.forEach((enemy) => {
+        // Draw sniper telegraph lock-on sightline before rotation transform
+        if (enemy.type === 'sniper' && enemy.sniperCharge && enemy.sniperCharge > 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.75)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(enemy.x, enemy.y + 14);
+          ctx.lineTo(enemy.sniperTargetX ?? playerRef.current.x, enemy.sniperTargetY ?? playerRef.current.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
         ctx.save();
         ctx.translate(enemy.x, enemy.y);
         if (enemy.angle !== 0) {
@@ -1900,11 +2741,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.shadowBlur = 8;
         }
         ctx.lineWidth = 1.5;
+        const isFlashing = Boolean(enemy.hitFlashTimer && enemy.hitFlashTimer > 0);
 
         if (enemy.type === 'scout') {
           // --- VIPER INTERCEPTOR (Swept-forward fighter) ---
-          ctx.fillStyle = '#083344';
-          ctx.strokeStyle = '#22d3ee';
+          ctx.fillStyle = isFlashing ? '#ffffff' : '#083344';
+          ctx.strokeStyle = isFlashing ? '#ffffff' : enemy.color;
 
           ctx.beginPath();
           ctx.moveTo(0, 16);
@@ -1917,20 +2759,18 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.fill();
           ctx.stroke();
 
-          // Wing Plasma Fins
           ctx.fillStyle = '#67e8f9';
           ctx.fillRect(-17, -9, 3, 6);
           ctx.fillRect(14, -9, 3, 6);
 
-          // Glowing Biomechanical Cockpit Eye
-          ctx.fillStyle = '#22d3ee';
+          ctx.fillStyle = enemy.color;
           ctx.beginPath();
           ctx.arc(0, -2, 3, 0, Math.PI * 2);
           ctx.fill();
         } else if (enemy.type === 'cruiser') {
           // --- WRAITH CORVETTE (Heavy armored assault gunship) ---
-          ctx.fillStyle = '#451a03';
-          ctx.strokeStyle = '#fbbf24';
+          ctx.fillStyle = isFlashing ? '#ffffff' : '#451a03';
+          ctx.strokeStyle = isFlashing ? '#ffffff' : '#fbbf24';
 
           ctx.beginPath();
           ctx.moveTo(-18, 2);
@@ -1943,32 +2783,90 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.fill();
           ctx.stroke();
 
-          // Twin Sponson Cannons
           ctx.strokeStyle = '#fef08a';
           ctx.strokeRect(-16, -6, 4, 8);
           ctx.strokeRect(12, -6, 4, 8);
 
-          // Central Reactor Core
           ctx.fillStyle = '#f59e0b';
           ctx.beginPath();
           ctx.arc(0, 0, 4, 0, Math.PI * 2);
           ctx.fill();
+        } else if (enemy.type === 'bastion') {
+          // --- ARMORED BASTION (Heavy Cobalt Shieldbearer) ---
+          ctx.fillStyle = isFlashing ? '#ffffff' : '#0f172a';
+          ctx.strokeStyle = isFlashing ? '#ffffff' : '#3b82f6';
+          ctx.lineWidth = 2;
+
+          ctx.beginPath();
+          ctx.moveTo(-20, -10);
+          ctx.lineTo(20, -10);
+          ctx.lineTo(16, 12);
+          ctx.lineTo(-16, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Frontal energy barrier arc
+          ctx.strokeStyle = '#60a5fa';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 8, 20, 0.25, Math.PI - 0.25);
+          ctx.stroke();
+
+          ctx.fillStyle = '#3b82f6';
+          ctx.fillRect(-8, -4, 16, 6);
+        } else if (enemy.type === 'bomber') {
+          // --- CLUSTER BOMBER (Heavy Orange Tri-Spread Raider) ---
+          ctx.fillStyle = isFlashing ? '#ffffff' : '#431407';
+          ctx.strokeStyle = isFlashing ? '#ffffff' : '#f97316';
+
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(18, -2);
+          ctx.lineTo(12, 14);
+          ctx.lineTo(-12, 14);
+          ctx.lineTo(-18, -2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          ctx.arc(-8, 4, 3, 0, Math.PI * 2);
+          ctx.arc(8, 4, 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (enemy.type === 'sniper') {
+          // --- PHANTOM SNIPER (Sleek Violet Marksman) ---
+          ctx.fillStyle = isFlashing ? '#ffffff' : '#2e1065';
+          ctx.strokeStyle = isFlashing ? '#ffffff' : '#c084fc';
+
+          ctx.beginPath();
+          ctx.moveTo(0, 17);
+          ctx.lineTo(-14, -12);
+          ctx.lineTo(0, -6);
+          ctx.lineTo(14, -12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = enemy.sniperCharge && enemy.sniperCharge > 0 ? '#ffffff' : '#e879f9';
+          ctx.beginPath();
+          ctx.arc(0, 2, 3.2, 0, Math.PI * 2);
+          ctx.fill();
         } else if (enemy.type === 'mothership') {
           // --- NEXUS HARVESTER (Rotating alien saucer) ---
-          ctx.fillStyle = 'rgba(88, 28, 135, 0.7)';
+          ctx.fillStyle = isFlashing ? '#ffffff' : 'rgba(88, 28, 135, 0.7)';
           ctx.strokeStyle = '#c084fc';
           ctx.beginPath();
           ctx.ellipse(0, 0, 26, 11, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          // Upper Dome
           ctx.fillStyle = '#e879f9';
           ctx.beginPath();
           ctx.arc(0, -4, 9, Math.PI, 0);
           ctx.fill();
 
-          // Ventral Pulsing Light
           const ufoPulse = 0.5 + Math.sin(timestamp * 0.01) * 0.5;
           ctx.fillStyle = `rgba(232, 121, 249, ${ufoPulse})`;
           ctx.beginPath();
@@ -1976,8 +2874,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.fill();
         } else {
           // --- GOLIATH DREADNOUGHT (Heavy Crimson Battlecruiser) ---
-          ctx.fillStyle = '#4c0519';
-          ctx.strokeStyle = '#f43f5e';
+          ctx.fillStyle = isFlashing ? '#ffffff' : '#4c0519';
+          ctx.strokeStyle = isFlashing ? '#ffffff' : '#f43f5e';
 
           ctx.beginPath();
           ctx.moveTo(-19, -13);
@@ -1989,7 +2887,6 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.fill();
           ctx.stroke();
 
-          // Front Ramming Spikes
           ctx.strokeStyle = '#fda4af';
           ctx.beginPath();
           ctx.moveTo(-10, -13);
@@ -1998,33 +2895,41 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.lineTo(10, -17);
           ctx.stroke();
 
-          // Pulsing Core Visor
           ctx.fillStyle = '#f43f5e';
           ctx.beginPath();
           ctx.ellipse(0, 0, 5, 2.5, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
+        // Compact HP indicator bar for damaged multi-HP enemies
+        if (enemy.maxHp > 1 && enemy.hp < enemy.maxHp) {
+          const barW = 24;
+          const pct = Math.max(0, enemy.hp / enemy.maxHp);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-barW / 2, -enemy.height / 2 - 7, barW, 3);
+          ctx.fillStyle = enemy.color;
+          ctx.fillRect(-barW / 2, -enemy.height / 2 - 7, barW * pct, 3);
+        }
+
         ctx.restore();
       });
 
-      // Draw Boss Dreadnought Warship (Multi-Phase Visuals)
+      // Draw Mini-Boss or Colossal Sector Overlord Boss
       const boss = bossRef.current;
       if (boss.active) {
-        // 1. Sweeping Mega-Beam Telegraph Warning Line
+        // 1. Sweeping Mega-Beam Telegraph Warning Line (Main Boss Phase 3)
         if (boss.beamWarning) {
           ctx.save();
           ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
           ctx.lineWidth = 1.8;
           ctx.setLineDash([8, 6]);
           ctx.beginPath();
-          ctx.moveTo(boss.x, boss.y + 36);
-          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 36)) * Math.tan(boss.beamAngle);
+          ctx.moveTo(boss.x, boss.y + 42);
+          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 42)) * Math.tan(boss.beamAngle);
           ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Warning reticle at bottom impact
           ctx.strokeStyle = '#ef4444';
           ctx.beginPath();
           ctx.arc(targetBeamX, CANVAS_HEIGHT - 25, 14, 0, Math.PI * 2);
@@ -2032,33 +2937,30 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.restore();
         }
 
-        // 2. Sweeping Mega-Beam Laser (Searing Full-Quadrant Pillar)
+        // 2. Sweeping Mega-Beam Laser
         if (boss.beamActive) {
           ctx.save();
-          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 36)) * Math.tan(boss.beamAngle);
+          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 42)) * Math.tan(boss.beamAngle);
           const beamWidth = 28;
 
-          // Outer Neon Glow Aura
           ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
           ctx.lineWidth = beamWidth + 16;
           ctx.beginPath();
-          ctx.moveTo(boss.x, boss.y + 36);
+          ctx.moveTo(boss.x, boss.y + 42);
           ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
           ctx.stroke();
 
-          // Main Laser Beam
           ctx.strokeStyle = '#ef4444';
           ctx.lineWidth = beamWidth;
           ctx.beginPath();
-          ctx.moveTo(boss.x, boss.y + 36);
+          ctx.moveTo(boss.x, boss.y + 42);
           ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
           ctx.stroke();
 
-          // White-Hot High-Energy Core
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 10;
           ctx.beginPath();
-          ctx.moveTo(boss.x, boss.y + 36);
+          ctx.moveTo(boss.x, boss.y + 42);
           ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
           ctx.stroke();
           ctx.restore();
@@ -2066,91 +2968,121 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
 
         // Boss Aim Warning Sightlines for Phase 1 twin kinetic cannons
         if (boss.phase === 1 && boss.aimWarningTimer < 0.3) {
+          const turretOff = boss.bossTier === 'mini' ? 24 : boss.width * 0.28;
+          const turretY = boss.bossTier === 'mini' ? boss.y + 26 : boss.y + 40;
           ctx.save();
           ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
           ctx.lineWidth = 1;
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
-          ctx.moveTo(boss.x - 38, boss.y + 36);
+          ctx.moveTo(boss.x - turretOff, turretY);
           ctx.lineTo(playerRef.current.x, playerRef.current.y);
-          ctx.moveTo(boss.x + 38, boss.y + 36);
+          ctx.moveTo(boss.x + turretOff, turretY);
           ctx.lineTo(playerRef.current.x, playerRef.current.y);
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
         }
 
-        // 3. Render Dreadnought Warship Hull
+        // 3. Render Mini-Boss or Colossal Main Boss Hull
         ctx.save();
         ctx.translate(boss.x, boss.y);
         const isEnraged = boss.phase === 3;
-        const mainColor = isEnraged ? '#ef4444' : '#f59e0b';
+        const sectorPalette = ['#38bdf8', '#fbbf24', '#f43f5e', '#a855f7', '#22c55e'];
+        const variantColor = sectorPalette[boss.sectorVariant - 1] || '#f59e0b';
+        const mainColor = isEnraged ? '#ef4444' : boss.bossTier === 'mini' ? '#fbbf24' : variantColor;
 
         if (!isEco) {
           ctx.shadowColor = mainColor;
-          ctx.shadowBlur = isEnraged ? 22 : 16;
+          ctx.shadowBlur = isEnraged ? 22 : boss.bossTier === 'main' ? 18 : 12;
         }
 
-        // Heavy Warship Chassis (Solid Stone Black)
-        ctx.fillStyle = isEnraged ? '#2a0a0a' : '#1c1917';
+        ctx.fillStyle = isEnraged ? '#2a0a0a' : '#0f172a';
         ctx.strokeStyle = mainColor;
         ctx.lineWidth = isEnraged ? 3 : 2.5;
 
-        // Multi-segment armored hull
-        ctx.beginPath();
-        ctx.moveTo(-boss.width / 2, -boss.height / 2);
-        ctx.lineTo(boss.width / 2, -boss.height / 2);
-        ctx.lineTo(boss.width / 2 - 20, boss.height / 2);
-        ctx.lineTo(0, boss.height / 2 + 20);
-        ctx.lineTo(-boss.width / 2 + 20, boss.height / 2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Phase 1: Directional Armor / Front Kinetic Barrier
-        if (boss.phase === 1) {
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
-          ctx.lineWidth = 2;
+        if (boss.bossTier === 'mini') {
+          // Agile Twin-Wing Mini-Boss Silhouette
           ctx.beginPath();
-          ctx.arc(0, boss.height / 2 + 6, 52, 0.25, Math.PI - 0.25);
+          ctx.moveTo(0, boss.height / 2 + 10);
+          ctx.lineTo(boss.width / 2, 0);
+          ctx.lineTo(boss.width / 2 - 14, -boss.height / 2);
+          ctx.lineTo(16, -boss.height / 2 + 10);
+          ctx.lineTo(-16, -boss.height / 2 + 10);
+          ctx.lineTo(-boss.width / 2 + 14, -boss.height / 2);
+          ctx.lineTo(-boss.width / 2, 0);
+          ctx.closePath();
+          ctx.fill();
           ctx.stroke();
-        }
 
-        // Gun Batteries on Sponsons
-        ctx.fillStyle = isEnraged ? '#dc2626' : '#d97706';
-        ctx.fillRect(-boss.width / 2 + 12, -boss.height / 2 + 10, 14, 25);
-        ctx.fillRect(boss.width / 2 - 26, -boss.height / 2 + 10, 14, 25);
+          ctx.fillStyle = boss.phase === 2 ? '#f97316' : '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(0, 2, 11, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Colossal Main Boss Dreadnought Hull (scales 220..260px wide)
+          ctx.beginPath();
+          ctx.moveTo(-boss.width / 2, -boss.height / 2 + 10);
+          ctx.lineTo(-boss.width / 3, -boss.height / 2);
+          ctx.lineTo(boss.width / 3, -boss.height / 2);
+          ctx.lineTo(boss.width / 2, -boss.height / 2 + 10);
+          ctx.lineTo(boss.width / 2 - 18, boss.height / 2 - 6);
+          ctx.lineTo(boss.width / 4, boss.height / 2 + 8);
+          ctx.lineTo(0, boss.height / 2 + 22);
+          ctx.lineTo(-boss.width / 4, boss.height / 2 + 8);
+          ctx.lineTo(-boss.width / 2 + 18, boss.height / 2 - 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
 
-        // Giant Exhaust Ports with Afterburners
-        const bossPlume = (isEnraged ? 24 : 12) + Math.random() * (isEnraged ? 16 : 8);
-        ctx.fillStyle = isEnraged ? '#f43f5e' : '#ef4444';
-        ctx.fillRect(-30, -boss.height / 2 - bossPlume, 10, bossPlume);
-        ctx.fillRect(20, -boss.height / 2 - bossPlume, 10, bossPlume);
+          // Armored Wing Struts & Inner Chassis Plates
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(-boss.width * 0.32, -boss.height * 0.25, boss.width * 0.64, boss.height * 0.5);
 
-        // Central Reactor Core
-        const pulse = 1 + Math.sin(timestamp * (isEnraged ? 0.022 : 0.009)) * (isEnraged ? 0.35 : 0.2);
-        ctx.fillStyle = isEnraged ? '#f43f5e' : boss.phase === 2 ? '#f59e0b' : '#ef4444';
-        ctx.beginPath();
-        ctx.arc(0, 4, (isEnraged ? 20 : 16) * pulse, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Phase 2: Rotating 8-spoke reactor emitter
-        if (boss.phase === 2) {
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 2;
-          const rotAngle = timestamp * 0.003;
-          for (let sp = 0; sp < 8; sp++) {
-            const a = rotAngle + (sp * Math.PI) / 4;
+          // Phase 1: Directional Armor / Front Kinetic Barrier
+          if (boss.phase === 1) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.moveTo(0, 4);
-            ctx.lineTo(Math.cos(a) * 22, 4 + Math.sin(a) * 22);
+            ctx.arc(0, boss.height / 2 + 6, boss.width * 0.3, 0.25, Math.PI - 0.25);
             ctx.stroke();
+          }
+
+          // Twin Heavy Gun Batteries on Sponsons
+          ctx.fillStyle = isEnraged ? '#dc2626' : mainColor;
+          ctx.fillRect(-boss.width * 0.28 - 8, boss.height / 2 - 16, 16, 22);
+          ctx.fillRect(boss.width * 0.28 - 8, boss.height / 2 - 16, 16, 22);
+
+          // Giant Exhaust Ports with Afterburners
+          const bossPlume = (isEnraged ? 24 : 12) + Math.random() * (isEnraged ? 16 : 8);
+          ctx.fillStyle = isEnraged ? '#f43f5e' : '#ef4444';
+          ctx.fillRect(-boss.width * 0.22, -boss.height / 2 - bossPlume, 12, bossPlume);
+          ctx.fillRect(boss.width * 0.22 - 12, -boss.height / 2 - bossPlume, 12, bossPlume);
+
+          // Central Reactor Core
+          const pulse = 1 + Math.sin(timestamp * (isEnraged ? 0.022 : 0.009)) * (isEnraged ? 0.35 : 0.2);
+          ctx.fillStyle = isEnraged ? '#f43f5e' : boss.phase === 2 ? '#f59e0b' : mainColor;
+          ctx.beginPath();
+          ctx.arc(0, 4, (isEnraged ? 24 : 18) * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Phase 2: Rotating 8-spoke reactor emitter
+          if (boss.phase === 2) {
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            const rotAngle = timestamp * 0.003;
+            for (let sp = 0; sp < 8; sp++) {
+              const a = rotAngle + (sp * Math.PI) / 4;
+              ctx.beginPath();
+              ctx.moveTo(0, 4);
+              ctx.lineTo(Math.cos(a) * 26, 4 + Math.sin(a) * 26);
+              ctx.stroke();
+            }
           }
         }
 
         ctx.restore();
-        // Notice: In-canvas health bar at top removed completely
-        // so it never occludes or collides visually when player ship ascends to y < 80!
       }
 
       // Draw Asteroids (100% Solid Color Palette, Zero Gradients, precomputed vertices)
@@ -2234,17 +3166,34 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         }
 
         if (proj.isPlayer) {
-          // Sleek high-energy plasma beam bolt
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.roundRect(-proj.radius / 1.8, -10, proj.radius * 1.1, 20, 2);
-          ctx.fill();
+          if (proj.isHoming) {
+            // Sleek teal Homing Mini-Missile
+            ctx.fillStyle = '#2dd4bf';
+            ctx.beginPath();
+            ctx.moveTo(0, -10);
+            ctx.lineTo(4.5, 4);
+            ctx.lineTo(0, 1);
+            ctx.lineTo(-4.5, 4);
+            ctx.closePath();
+            ctx.fill();
 
-          ctx.fillStyle = proj.color;
-          ctx.beginPath();
-          ctx.roundRect(-proj.radius, -12, proj.radius * 2, 24, 3);
-          ctx.globalAlpha = 0.6;
-          ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, -3, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Sleek high-energy plasma beam bolt
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(-proj.radius / 1.8, -10, proj.radius * 1.1, 20, 2);
+            ctx.fill();
+
+            ctx.fillStyle = proj.color;
+            ctx.beginPath();
+            ctx.roundRect(-proj.radius, -12, proj.radius * 2, 24, 3);
+            ctx.globalAlpha = 0.6;
+            ctx.fill();
+          }
         } else {
           // Menacing alien plasma sphere
           ctx.fillStyle = proj.color;
@@ -2271,8 +3220,13 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         ctx.rotate(player.tilt);
 
         // Active Twin Thruster Plumes
-        const plumeHeight = 12 + Math.random() * 12;
-        const plumeColor = player.rapidFireTimer > 0 ? '#fbbf24' : '#38bdf8';
+        const plumeHeight = (player.speedBoostTimer > 0 ? 18 : 12) + Math.random() * 12;
+        const plumeColor =
+          player.speedBoostTimer > 0
+            ? '#2dd4bf'
+            : player.rapidFireTimer > 0
+            ? '#fbbf24'
+            : '#38bdf8';
 
         [-9, 9].forEach((engineX) => {
           ctx.fillStyle = plumeColor;
@@ -2349,7 +3303,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         }
 
         // Translucent Holographic Cockpit Canopy
-        ctx.fillStyle = player.tripleShotTimer > 0 ? '#38bdf8' : '#0284c7';
+        ctx.fillStyle = player.hyperLaserTimer > 0 ? '#c084fc' : player.tripleShotTimer > 0 ? '#38bdf8' : '#0284c7';
         ctx.beginPath();
         ctx.ellipse(0, -5, 4.5, 9, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -2460,7 +3414,20 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         clearTimeout(waveTransitionTimeoutRef.current);
       }
     };
-  }, [initStars, firePlayerLaser, launchSwoop, spawnWave, collectPowerUp, addFloatingText, spawnExplosion, handleBossDefeat]);
+  }, [
+    initStars,
+    firePlayerLaser,
+    launchSwoop,
+    spawnWave,
+    collectPowerUp,
+    addFloatingText,
+    spawnExplosion,
+    handleBossDefeat,
+    handleEnemyDestroyed,
+    handleAsteroidDestroyed,
+    applyPlayerDamage,
+    advanceWeaponProgress,
+  ]);
 
   // Public Actions
   const startGame = useCallback(() => {
@@ -2474,9 +3441,13 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     scoreRef.current = 0;
     waveRef.current = 1;
     currentWaveTypeRef.current = 'classic_grid';
+    stageLabelRef.current = 'ORBITAL VANGUARD';
     asteroidsRef.current = [];
     comboRef.current = 0;
     killsRef.current = 0;
+    hyperLaserTickRef.current = 0;
+    levelsSinceLifeLossRef.current = 0;
+    missileCooldownRef.current = 2.5;
     actionLogRef.current = [{ t: Date.now(), type: 'wave_clear', wave: 1 }];
 
     playerRef.current = {
@@ -2486,12 +3457,15 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       height: 42,
       speed: 400,
       lives: 3,
-      maxLives: 5,
+      maxLives: 3,
       shield: 100,
       maxShield: 100,
       invulnerableTimer: 0,
       rapidFireTimer: 0,
       tripleShotTimer: 0,
+      speedBoostTimer: 0,
+      hyperLaserTimer: 0,
+      weaponLevel: 1,
       empCharges: 1,
       tilt: 0,
       muzzleFlashTimer: 0,
@@ -2510,18 +3484,27 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       status: 'PLAYING',
       score: 0,
       wave: 1,
+      loop: 1,
+      sector: 1,
+      sectorName: 'ORBITAL FRONTIER',
+      stageLabel: stageLabelRef.current,
       waveType: 'classic_grid',
       combo: 0,
       comboProgress: 0,
       kills: 0,
       lives: 3,
       shield: 100,
+      weaponLevel: 1,
       empAvailable: 1,
       activePowerups: {
         rapidFire: false,
         rapidFireTimer: 0,
         tripleShot: false,
         tripleShotTimer: 0,
+        speedBoost: false,
+        speedBoostTimer: 0,
+        hyperLaser: false,
+        hyperLaserTimer: 0,
       },
       bossHealth: null,
     }));

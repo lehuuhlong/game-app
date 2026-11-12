@@ -623,3 +623,143 @@ export function playBossDefeat(isMuted: boolean): void {
     };
   } catch {}
 }
+
+/**
+ * Piercing Hyper Plasma Laser ignition + sustained energy hum.
+ */
+export function playHyperLaser(isMuted: boolean): void {
+  if (isMuted) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    // 1. Ignition sweep
+    const sweepOsc = ctx.createOscillator();
+    const sweepGain = ctx.createGain();
+    sweepOsc.type = 'sawtooth';
+    sweepOsc.frequency.setValueAtTime(180, now);
+    sweepOsc.frequency.exponentialRampToValueAtTime(1240, now + 0.14);
+    sweepOsc.frequency.exponentialRampToValueAtTime(420, now + 0.45);
+
+    sweepGain.gain.setValueAtTime(0.0001, now);
+    sweepGain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+    sweepGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+    sweepOsc.connect(sweepGain);
+    sweepGain.connect(dest);
+    sweepOsc.start(now);
+    sweepOsc.stop(now + 0.5);
+
+    sweepOsc.onended = () => {
+      sweepOsc.disconnect();
+      sweepGain.disconnect();
+    };
+
+    // 2. Sustained plasma beam hum (2.8s fade)
+    const beamOsc = ctx.createOscillator();
+    const beamFilter = ctx.createBiquadFilter();
+    const beamGain = ctx.createGain();
+
+    beamOsc.type = 'triangle';
+    beamOsc.frequency.setValueAtTime(145, now + 0.04);
+    beamOsc.frequency.linearRampToValueAtTime(165, now + 1.5);
+    beamOsc.frequency.linearRampToValueAtTime(110, now + 2.95);
+
+    beamFilter.type = 'bandpass';
+    beamFilter.frequency.setValueAtTime(680, now);
+    beamFilter.Q.setValueAtTime(2.5, now);
+
+    beamGain.gain.setValueAtTime(0.0001, now + 0.04);
+    beamGain.gain.linearRampToValueAtTime(0.16, now + 0.12);
+    beamGain.gain.setValueAtTime(0.14, now + 2.5);
+    beamGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.98);
+
+    beamOsc.connect(beamFilter);
+    beamFilter.connect(beamGain);
+    beamGain.connect(dest);
+
+    beamOsc.start(now + 0.04);
+    beamOsc.stop(now + 3.0);
+
+    beamOsc.onended = () => {
+      beamOsc.disconnect();
+      beamFilter.disconnect();
+      beamGain.disconnect();
+    };
+  } catch {}
+}
+
+/**
+ * Triumphant arcade victory fanfare on Level 50 campaign completion.
+ */
+export function playVictory(isMuted: boolean): void {
+  if (isMuted) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5]; // C5, E5, G5, B5, C6
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const startAt = now + idx * 0.095;
+      const dur = idx === notes.length - 1 ? 0.45 : 0.2;
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, startAt);
+
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(0.2, startAt + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
+      osc.connect(gain);
+      gain.connect(dest);
+
+      osc.start(startAt);
+      osc.stop(startAt + dur + 0.02);
+
+      osc.onended = () => {
+        osc.disconnect();
+        gain.disconnect();
+      };
+    });
+  } catch {}
+}
+
+/**
+ * Subtle twin homing-missile launch chirp (micro-ramped, voice-capped).
+ */
+export function playMissileLaunch(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    osc.start(now);
+    osc.stop(now + 0.12);
+
+    osc.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}

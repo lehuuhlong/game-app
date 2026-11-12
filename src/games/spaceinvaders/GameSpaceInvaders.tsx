@@ -112,9 +112,9 @@ export function GameSpaceInvaders() {
     actions.startGame();
   }, [actions, startSession, user?.id, user?.username]);
 
-  // Submit score on Game Over
+  // Submit score on Game Over or Campaign Victory
   useEffect(() => {
-    if (hudState.status !== 'GAME_OVER') {
+    if (hudState.status !== 'GAME_OVER' && hudState.status !== 'VICTORY') {
       userScoreSavedRef.current = false;
       return;
     }
@@ -153,7 +153,7 @@ export function GameSpaceInvaders() {
                 userId: targetUserId,
                 username: user?.username || 'Pilot',
                 score: targetScore,
-                result: targetScore >= 2000 ? 'win' : 'loss',
+                result: hudState.status === 'VICTORY' || targetScore >= 2000 ? 'win' : 'loss',
               },
             ],
             duration: elapsed,
@@ -265,7 +265,7 @@ export function GameSpaceInvaders() {
             <kbd className="px-1.5 py-0.5 rounded border border-purple-500/30 bg-purple-950/40 text-purple-300 font-mono text-[10px]">
               E
             </kbd>
-            <span>emp</span>
+            <span>hyper laser</span>
             <span className="text-foreground-muted/40 hidden sm:inline">|</span>
             <span className="text-[11px] text-foreground-muted hidden sm:inline">touch &amp; drag to glide</span>
           </div>
@@ -284,7 +284,7 @@ export function GameSpaceInvaders() {
 
           <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] sm:min-w-[84px] shadow-xs">
             <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
-              Wave
+              Level
             </span>
             <span className="text-base sm:text-lg font-bold font-mono text-cyan-400 tabular-nums">
               {hudState.wave}
@@ -310,7 +310,7 @@ export function GameSpaceInvaders() {
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">Fleet</span>
             <div className="flex items-center gap-1">
-              {Array.from({ length: 5 }).map((_, i) => (
+              {Array.from({ length: 3 }).map((_, i) => (
                 <svg
                   key={i}
                   width="14"
@@ -360,6 +360,21 @@ export function GameSpaceInvaders() {
                 KILLS: {hudState.kills}
               </span>
             )}
+          </div>
+        </div>
+
+        {/* Sector & Stage Telemetry Strip */}
+        <div className="flex items-center justify-between px-3.5 sm:px-5 py-1 bg-slate-950/90 border-b border-border/50 text-[10px] font-mono gap-2">
+          <span className="font-bold text-cyan-400 tracking-wider uppercase truncate">
+            {hudState.loop > 1 ? `LOOP ${hudState.loop} • ` : ''}SECTOR {hudState.sector}: {hudState.sectorName}
+          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
+              WPN LV.{hudState.weaponLevel}
+            </span>
+            <span className="text-foreground-muted font-semibold uppercase tracking-wide">
+              {hudState.stageLabel}
+            </span>
           </div>
         </div>
 
@@ -425,7 +440,11 @@ export function GameSpaceInvaders() {
                       : 'bg-sky-500/20 text-sky-300 border-sky-500/60'
                   }`}
                 >
-                  {hudState.bossHealth.phase === 1
+                  {hudState.bossHealth.bossTier === 'mini'
+                    ? hudState.bossHealth.phase === 1
+                      ? 'MINI-BOSS ESCORT'
+                      : 'OVERDRIVE RADIAL'
+                    : hudState.bossHealth.phase === 1
                     ? 'ARMORED FORTRESS'
                     : hudState.bossHealth.phase === 2
                     ? 'RADIAL BARRAGE'
@@ -492,8 +511,64 @@ export function GameSpaceInvaders() {
           />
 
           {/* Active Weapon & Overdrive HUD Dock with Exact Countdowns */}
-          {hudState.status === 'PLAYING' && (hudState.activePowerups.rapidFire || hudState.activePowerups.tripleShot) && (
+          {hudState.status === 'PLAYING' &&
+            (hudState.activePowerups.rapidFire ||
+              hudState.activePowerups.tripleShot ||
+              hudState.activePowerups.speedBoost ||
+              hudState.activePowerups.hyperLaser) && (
             <div className="absolute top-3 left-3 flex flex-col gap-2 pointer-events-none z-10 w-44 sm:w-48">
+              {hudState.activePowerups.hyperLaser && (
+                <div className="px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md bg-purple-950/90 border-purple-400 text-purple-200">
+                  <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
+                    <span className="flex items-center gap-1.5">
+                      <span>HYPER LASER</span>
+                    </span>
+                    <span className="tabular-nums text-purple-300 font-bold">
+                      {hudState.activePowerups.hyperLaserTimer.toFixed(1)}s
+                    </span>
+                  </div>
+                  <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-purple-400 transition-all duration-75"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, (hudState.activePowerups.hyperLaserTimer / 3.0) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {hudState.activePowerups.speedBoost && (
+                <div
+                  className={`px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md ${
+                    hudState.activePowerups.speedBoostTimer < 3.0
+                      ? 'bg-rose-950/85 border-rose-500 text-rose-300 animate-pulse'
+                      : 'bg-slate-950/85 border-teal-400/60 text-teal-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
+                    <span className="flex items-center gap-1.5">
+                      <span>TURBO SPEED +30%</span>
+                    </span>
+                    <span className={`tabular-nums ${
+                      hudState.activePowerups.speedBoostTimer < 3.0 ? 'text-rose-400 font-bold' : 'text-teal-300 font-bold'
+                    }`}>
+                      {hudState.activePowerups.speedBoostTimer.toFixed(1)}s
+                    </span>
+                  </div>
+                  <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-75 ${
+                        hudState.activePowerups.speedBoostTimer < 3.0 ? 'bg-rose-500' : 'bg-teal-400'
+                      }`}
+                      style={{
+                        width: `${Math.min(100, Math.max(0, (hudState.activePowerups.speedBoostTimer / 9) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
               {hudState.activePowerups.rapidFire && (
                 <div
                   className={`px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md ${
@@ -505,7 +580,7 @@ export function GameSpaceInvaders() {
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
                       <span>⚡</span>
-                      <span>RAPID OVERDRIVE</span>
+                      <span>{hudState.activePowerups.tripleShot ? 'GOLDEN OVERDRIVE' : 'RAPID OVERDRIVE'}</span>
                     </span>
                     <span className={`tabular-nums ${
                       hudState.activePowerups.rapidFireTimer < 3.0 ? 'text-rose-400 font-bold' : 'text-amber-400 font-bold'
@@ -520,7 +595,7 @@ export function GameSpaceInvaders() {
                         hudState.activePowerups.rapidFireTimer < 3.0 ? 'bg-rose-500' : 'bg-amber-400'
                       }`}
                       style={{
-                        width: `${Math.min(100, Math.max(0, (hudState.activePowerups.rapidFireTimer / 12) * 100))}%`,
+                        width: `${Math.min(100, Math.max(0, (hudState.activePowerups.rapidFireTimer / 7.5) * 100))}%`,
                       }}
                     />
                   </div>
@@ -532,16 +607,22 @@ export function GameSpaceInvaders() {
                   className={`px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md ${
                     hudState.activePowerups.tripleShotTimer < 3.0
                       ? 'bg-rose-950/85 border-rose-500 text-rose-300 animate-pulse'
+                      : hudState.activePowerups.rapidFire
+                      ? 'bg-slate-950/85 border-amber-400/70 text-amber-300'
                       : 'bg-slate-950/85 border-sky-500/60 text-sky-300'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
                       <span>🔱</span>
-                      <span>TRIPLE LASER</span>
+                      <span>{hudState.activePowerups.rapidFire ? 'GOLDEN TRIPLE' : 'TRIPLE LASER'}</span>
                     </span>
                     <span className={`tabular-nums ${
-                      hudState.activePowerups.tripleShotTimer < 3.0 ? 'text-rose-400 font-bold' : 'text-sky-400 font-bold'
+                      hudState.activePowerups.tripleShotTimer < 3.0
+                        ? 'text-rose-400 font-bold'
+                        : hudState.activePowerups.rapidFire
+                        ? 'text-amber-400 font-bold'
+                        : 'text-sky-400 font-bold'
                     }`}>
                       {hudState.activePowerups.tripleShotTimer.toFixed(1)}s
                     </span>
@@ -550,10 +631,14 @@ export function GameSpaceInvaders() {
                   <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-75 ${
-                        hudState.activePowerups.tripleShotTimer < 3.0 ? 'bg-rose-500' : 'bg-sky-400'
+                        hudState.activePowerups.tripleShotTimer < 3.0
+                          ? 'bg-rose-500'
+                          : hudState.activePowerups.rapidFire
+                          ? 'bg-amber-400'
+                          : 'bg-sky-400'
                       }`}
                       style={{
-                        width: `${Math.min(100, Math.max(0, (hudState.activePowerups.tripleShotTimer / 14) * 100))}%`,
+                        width: `${Math.min(100, Math.max(0, (hudState.activePowerups.tripleShotTimer / 8.5) * 100))}%`,
                       }}
                     />
                   </div>
@@ -562,20 +647,20 @@ export function GameSpaceInvaders() {
             </div>
           )}
 
-          {/* EMP Bomb Trigger Capsule Button (In-Canvas) */}
+          {/* Hyper Plasma Laser Trigger Capsule Button (In-Canvas) */}
           {hudState.status === 'PLAYING' && (
             <button
               onClick={actions.triggerEmp}
-              disabled={hudState.empAvailable <= 0}
+              disabled={hudState.empAvailable <= 0 || hudState.activePowerups.hyperLaser}
               className={`absolute bottom-4 right-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-2xl border font-mono text-xs font-bold backdrop-blur-md active:scale-95 transition-all ${
-                hudState.empAvailable > 0
+                hudState.empAvailable > 0 && !hudState.activePowerups.hyperLaser
                   ? 'border-purple-500 bg-purple-950/90 hover:bg-purple-900 text-purple-200 shadow-[0_0_20px_rgba(168,85,247,0.4)] cursor-pointer'
                   : 'border-slate-800 bg-slate-950/60 text-slate-500 opacity-40 cursor-not-allowed'
               }`}
-              title="Detonate EMP Shockwave [E]"
+              title="Fire Hyper Plasma Laser [E]"
             >
               <span className="flex items-center gap-1.5">
-                <span>💣 EMP</span>
+                <span>⚡ HYPER</span>
                 <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${
                   hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-500'
                 }`}>
@@ -611,7 +696,7 @@ export function GameSpaceInvaders() {
                 <div className="text-foreground font-semibold">[WASD] / Arrows / Touch</div>
                 <div className="text-foreground-muted">Plasma Blaster:</div>
                 <div className="text-cyan-400 font-semibold">Continuous Auto-Fire</div>
-                <div className="text-foreground-muted">EMP Shockwave:</div>
+                <div className="text-foreground-muted">Hyper Laser (3s):</div>
                 <div className="text-purple-400 font-semibold">[E] Key</div>
                 <div className="text-foreground-muted">Pause Mission:</div>
                 <div className="text-foreground font-semibold">[P] / [Esc]</div>
@@ -678,6 +763,71 @@ export function GameSpaceInvaders() {
                 >
                   Restart Mission
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* OVERLAY: CAMPAIGN VICTORY SCREEN (50/50 LEVELS CLEARED) */}
+          {hudState.status === 'VICTORY' && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/95 backdrop-blur-xl text-center animate-in zoom-in-95 duration-200">
+              <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center mb-3 text-emerald-400 shadow-[0_0_30px_rgba(34,197,94,0.25)]">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+              </div>
+
+              <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-emerald-400">
+                Campaign Complete
+              </h2>
+              <p className="text-xs text-foreground-secondary mt-1">
+                All 50 Cosmic Levels and Sector Overlords neutralized!
+              </p>
+
+              <div className="grid grid-cols-3 gap-2.5 my-5 w-full max-w-sm">
+                <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Final Score</span>
+                  <span className="text-base font-black font-mono text-foreground tabular-nums">
+                    {hudState.score.toLocaleString()}
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Levels</span>
+                  <span className="text-base font-black font-mono text-emerald-400 tabular-nums">
+                    50 / 50
+                  </span>
+                </div>
+                <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Kills</span>
+                  <span className="text-base font-black font-mono text-cyan-400 tabular-nums">
+                    {hudState.kills}
+                  </span>
+                </div>
+              </div>
+
+              {hudState.score >= displayHighScore && hudState.score > 0 && (
+                <div className="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black tracking-wider uppercase animate-bounce">
+                  🏆 New Personal Record!
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
+                <button
+                  onClick={handleStartGame}
+                  className="flex-1 py-3.5 rounded-2xl bg-accent hover:bg-accent/90 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-accent/25 active:scale-95 transition-all"
+                >
+                  Play Again
+                </button>
+                <Link
+                  href="/leaderboard?game=spaceinvaders"
+                  className="flex-1 py-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-semibold text-xs flex items-center justify-center transition-all"
+                >
+                  Leaderboard
+                </Link>
               </div>
             </div>
           )}
@@ -846,29 +996,29 @@ export function GameSpaceInvaders() {
             </span>
           </div>
 
-          {/* Tactical EMP Superweapon Trigger */}
+          {/* Tactical Hyper Plasma Laser Trigger */}
           <div className="flex flex-col items-center justify-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={actions.triggerEmp}
-              disabled={hudState.empAvailable <= 0}
+              disabled={hudState.empAvailable <= 0 || hudState.activePowerups.hyperLaser}
               className={`w-20 h-20 rounded-3xl border flex flex-col items-center justify-center gap-1 font-mono active:scale-95 transition-all shadow-lg select-none ${
-                hudState.empAvailable > 0
+                hudState.empAvailable > 0 && !hudState.activePowerups.hyperLaser
                   ? 'border-purple-500 bg-purple-950/90 text-purple-200 shadow-purple-950/50 hover:bg-purple-900 active:bg-purple-800 cursor-pointer'
                   : 'border-slate-800 bg-slate-950/50 text-slate-600 opacity-40 cursor-not-allowed'
               }`}
-              title="Detonate EMP Shockwave [E]"
-              aria-label="Detonate EMP Shockwave"
+              title="Fire Hyper Plasma Laser [E]"
+              aria-label="Fire Hyper Plasma Laser"
             >
-              <span className="text-2xl leading-none">💣</span>
-              <span className="text-xs font-black uppercase tracking-wider">EMP</span>
+              <span className="text-2xl leading-none">⚡</span>
+              <span className="text-xs font-black uppercase tracking-wider">HYPER</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                 hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-600'
               }`}>
                 {hudState.empAvailable} READY
               </span>
             </button>
-            <span className="text-[9px] uppercase tracking-wider font-mono text-foreground-muted">Superweapon</span>
+            <span className="text-[9px] uppercase tracking-wider font-mono text-foreground-muted">3s Beam</span>
           </div>
         </div>
       </div>
@@ -995,10 +1145,10 @@ export function GameSpaceInvaders() {
               {/* Mission Objective */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-1.5 flex items-center gap-1.5">
-                  <span>🎯 Primary Objective</span>
+                  <span>🎯 Endless Loop Campaign</span>
                 </h4>
                 <p>
-                  Defend Earth&apos;s orbital defense perimeter against cybernetic invaders. Neutralize incoming waves before enemy vessels breach the lower defensive threshold.
+                  Pilot freely across an <strong>infinite 50-level cosmic loop</strong> across 5 Sectors (Loop 2+ overclocks enemy speed and armor). Expect Mini-Bosses or Random Bonus Events every 5 levels, and colossal Sector Overlord Bosses every 10 levels!
                 </p>
               </div>
 
@@ -1009,16 +1159,16 @@ export function GameSpaceInvaders() {
                 </h4>
                 <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
                   <div><span className="text-foreground font-bold">[WASD]</span> or <span className="text-foreground font-bold">Arrows</span></div>
-                  <div>Full 2D Flight Navigation</div>
+                  <div>Full-Screen 2D Flight</div>
                   <div><span className="text-cyan-400 font-bold">Auto-Fire</span></div>
                   <div>Continuous Laser Blaster</div>
                   <div><span className="text-purple-400 font-bold">[E] Key</span></div>
-                  <div>Detonate EMP Bomb</div>
+                  <div>Hyper Plasma Laser (3.0s)</div>
                   <div><span className="text-foreground font-bold">[P] / [Esc]</span></div>
                   <div>Pause Combat Mission</div>
                 </div>
                 <p className="text-[11px] text-foreground-muted pt-1">
-                  * On mobile devices, drag directly on the canvas to glide or use the virtual 4-way D-Pad.
+                  * On mobile devices, drag anywhere on the canvas to glide or use the virtual 4-way D-Pad.
                 </p>
               </div>
 
@@ -1031,32 +1181,32 @@ export function GameSpaceInvaders() {
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Scout Interceptor (150 Pts)</div>
-                      <div className="text-foreground-muted">Swift swept-wing raiders that swoop down in aggressive dive-bombs.</div>
+                      <div className="font-bold text-foreground">Scout &amp; Cruiser</div>
+                      <div className="text-foreground-muted">Agile V-wedge &amp; serpent formations that dive-bomb in Bézier arcs.</div>
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 mt-1 shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Cruiser Corvette (100 Pts)</div>
-                      <div className="text-foreground-muted">Heavier assault gunships armed with twin sponson laser batteries.</div>
+                      <div className="font-bold text-foreground">Armored Bastion</div>
+                      <div className="text-foreground-muted">Heavy shieldbearers guarding the front lines of Sector 2+ fleets.</div>
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 mt-1 shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-orange-400 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Dreadnought (200 Pts)</div>
-                      <div className="text-foreground-muted">Heavy battlecruisers with reinforced armor requiring 2 hits on later waves.</div>
+                      <div className="font-bold text-foreground">Cluster Bomber &amp; Sniper</div>
+                      <div className="text-foreground-muted">Tri-spread bombers and violet marksmen with telegraph laser locks.</div>
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-purple-400 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Dreadnought Boss (Wave 5, 10...)</div>
-                      <div className="text-foreground-muted">Colossal multi-phase warship with kinetic salvos, radial bullet curtains, escort dive-drones, and sweeping mega-beam lasers.</div>
+                      <div className="font-bold text-foreground">Mini-Boss &amp; Sector Overlords</div>
+                      <div className="text-foreground-muted">Mini-Bosses/Events at Lv 5, 15, 25, 35, 45; colossal Bosses at Lv 10, 20, 30, 40, 50.</div>
                     </div>
                   </div>
                 </div>
@@ -1065,26 +1215,35 @@ export function GameSpaceInvaders() {
               {/* Power-Up Pods */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-1.5">
-                  <span>📦 Tactical Power-Up Drops</span>
+                  <span>📦 Tactical Power-Up Drops &amp; Ship Tech</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">⚡ RAP</span>
-                    <span>Rapid Overdrive (12s)</span>
+                    <span>Rapid Overdrive (7.5s)</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">🔱 TRI</span>
-                    <span>Triple Laser (14s)</span>
+                    <span>Triple / Golden Combo (8.5s)</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
+                    <span className="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold">🚀 SPD</span>
+                    <span>Turbo Speed +30% (9s)</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">🛡 SHD</span>
-                    <span>+50 Shield Battery</span>
+                    <span>+30 Shield Battery</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold">💣 EMP</span>
-                    <span>+1 EMP Bomb Charge</span>
+                  <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2 col-span-2">
+                    <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold">⚡ HYP</span>
+                    <span>+1 Hyper Plasma Laser Charge (3.0s Beam)</span>
                   </div>
                 </div>
+                <p className="text-[11px] text-foreground-muted mt-2">
+                  • <strong>Stage Variety</strong>: Battle through Orbital Vortex rings, Sniper Matrices, Bastion Shield Walls, Bomber Hives, and Meteor Crossfire storms.<br />
+                  • <strong>Item Magnet &amp; Homing Missiles</strong>: Nearby power-ups pull toward your ship automatically, and twin mini-missiles launch every 4.2s.<br />
+                  • <strong>Weapon Upgrade (Lv.1–3)</strong>: Surviving 5 levels upgrades your base cannon (resets to Lv.1 twin lasers if a ship is lost).
+                </p>
               </div>
 
               {/* Scoring & Shield System */}

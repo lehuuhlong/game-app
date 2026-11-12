@@ -1,10 +1,44 @@
+export const LEVELS_PER_LOOP = 50;
+
 export type GameStatus = 'IDLE' | 'PLAYING' | 'PAUSED' | 'GAME_OVER' | 'VICTORY';
 
-export type EnemyType = 'scout' | 'cruiser' | 'dreadnought' | 'mothership' | 'boss';
+export type EnemyType =
+  | 'scout'
+  | 'cruiser'
+  | 'dreadnought'
+  | 'bastion'
+  | 'bomber'
+  | 'sniper'
+  | 'mothership'
+  | 'boss';
 
-export type PowerUpType = 'triple' | 'shield' | 'emp' | 'rapid' | 'life';
+export type PowerUpType = 'triple' | 'shield' | 'emp' | 'rapid' | 'speed' | 'life';
 
-export type WaveType = 'classic_grid' | 'convoy_sweep' | 'asteroid_belt' | 'dive_squadron' | 'boss_dreadnought';
+export type WaveType =
+  | 'classic_grid'
+  | 'v_wedge'
+  | 'diamond_fortress'
+  | 'twin_columns'
+  | 'sine_serpent'
+  | 'ring_vortex'
+  | 'sniper_corridor'
+  | 'fortress_wall'
+  | 'splitter_hive'
+  | 'meteor_crossfire'
+  | 'convoy_sweep'
+  | 'asteroid_belt'
+  | 'dive_squadron'
+  | 'swarm_ambush'
+  | 'ufo_rush'
+  | 'mini_boss'
+  | 'boss_dreadnought';
+
+export interface SectorInfo {
+  sector: 1 | 2 | 3 | 4 | 5;
+  name: string;
+  accentColor: string;
+  secondaryColor: string;
+}
 
 export interface Asteroid {
   id: string;
@@ -51,6 +85,9 @@ export interface PlayerShip {
   invulnerableTimer: number;
   rapidFireTimer: number;
   tripleShotTimer: number;
+  speedBoostTimer: number;
+  hyperLaserTimer: number;
+  weaponLevel: 1 | 2 | 3;
   empCharges: number;
   tilt: number; // Current banking roll angle in radians (-0.35 to 0.35)
   muzzleFlashTimer: number;
@@ -79,6 +116,14 @@ export interface Enemy {
   shootInterval: number;
   angle: number; // Orientation angle in radians
   vx?: number; // Horizontal velocity (for UFO motherships)
+  hitFlashTimer?: number;
+  sniperCharge?: number; // Telegraph lock-on timer for sniper units
+  sniperTargetX?: number;
+  sniperTargetY?: number;
+  sinePhase?: number; // Phase offset for sine_serpent convoy motion
+  orbitRadius?: number;
+  orbitAngle?: number;
+  orbitSpeed?: number;
 }
 
 export interface Projectile {
@@ -92,6 +137,7 @@ export interface Projectile {
   isPlayer: boolean;
   damage: number;
   angle: number;
+  isHoming?: boolean;
 }
 
 export interface PowerUp {
@@ -143,6 +189,8 @@ export interface Star {
 
 export interface BossData {
   active: boolean;
+  bossTier: 'mini' | 'main';
+  sectorVariant: 1 | 2 | 3 | 4 | 5;
   name: string;
   x: number;
   y: number;
@@ -166,6 +214,10 @@ export interface SpaceInvadersState {
   score: number;
   highScore: number;
   wave: number;
+  loop: number;
+  sector: number;
+  sectorName: string;
+  stageLabel: string;
   waveType?: WaveType;
   combo: number;
   comboMultiplier: number;
@@ -179,11 +231,16 @@ export interface SpaceInvadersState {
   empFlash: number;
   lives: number;
   shield: number;
+  weaponLevel: 1 | 2 | 3;
   activePowerups: {
     rapidFire: boolean;
     rapidFireTimer: number; // Remaining seconds with decimals
     tripleShot: boolean;
     tripleShotTimer: number; // Remaining seconds with decimals
+    speedBoost: boolean;
+    speedBoostTimer: number; // Remaining seconds with decimals
+    hyperLaser: boolean;
+    hyperLaserTimer: number; // Remaining seconds with decimals
   };
   bossHealth: {
     visible: boolean;
@@ -191,6 +248,7 @@ export interface SpaceInvadersState {
     maxHp: number;
     phase: number;
     name: string;
+    bossTier: 'mini' | 'main';
   } | null;
 }
 

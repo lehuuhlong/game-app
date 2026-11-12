@@ -276,7 +276,7 @@ export function validateGameScore(
           ? extraData.extraData.kills
           : undefined;
 
-      if (score > 1000000) {
+      if (score > 5000000) {
         return { valid: false, reason: 'Space Invaders score exceeds maximum realistic threshold' };
       }
       if (score > 8000 && durationSeconds < 1) {
