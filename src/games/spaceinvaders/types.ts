@@ -51,6 +51,7 @@ export interface Enemy {
   shootTimer: number;
   shootInterval: number;
   angle: number; // Orientation angle in radians
+  vx?: number; // Horizontal velocity (for UFO motherships)
 }
 
 export interface Projectile {
@@ -147,7 +148,9 @@ export interface SpaceInvadersState {
   shield: number;
   activePowerups: {
     rapidFire: boolean;
+    rapidFireTimer: number; // Remaining seconds with decimals
     tripleShot: boolean;
+    tripleShotTimer: number; // Remaining seconds with decimals
   };
 }
 
