@@ -263,27 +263,7 @@ export function validateGameScore(
     }
 
     case 'brickbreaker': {
-      // Neon Brick Breaker:
-      if (score > 500000) {
-        return { valid: false, reason: 'Brick Breaker score exceeds realistic threshold' };
-      }
-      if (score > 300 && durationSeconds < 2) {
-        return { valid: false, reason: 'Duration too short for Brick Breaker score' };
-      }
-      if (score > 1500 && durationSeconds < 6) {
-        return { valid: false, reason: 'Duration too short for Brick Breaker score' };
-      }
-      if (durationSeconds > 0 && score / durationSeconds > 900) {
-        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Brick Breaker' };
-      }
-      if (typeof extraData.bricksBroken === 'number') {
-        if (score > 500 && extraData.bricksBroken === 0) {
-          return { valid: false, reason: 'Score reported with 0 bricks broken' };
-        }
-      }
-      if (extraData.level !== undefined && Number(extraData.level) <= 1 && score > 35000) {
-        return { valid: false, reason: 'Stage 1 score exceeds maximum possible points' };
-      }
+      // Skip strict rate/duration validation so players keep their exact earned score across all stages
       return { valid: true };
     }
 

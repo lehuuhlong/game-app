@@ -112,7 +112,8 @@ export async function PATCH(
         ? body.time
         : sessionVerification.elapsedSeconds || 0;
 
-    const isProgressiveGame = game === 'pikachu' || game === '2048';
+    const isProgressiveGame =
+      game === 'pikachu' || game === '2048' || game === 'brickbreaker';
     const isPuzzleOrLongGame =
       isProgressiveGame ||
       game === 'minesweeper' ||

@@ -167,7 +167,8 @@ export async function verifyAndConsumeGameSession(
   }
 
   const action = options?.action || "score";
-  const isProgressiveGame = gameType === "pikachu" || gameType === "2048";
+  const isProgressiveGame =
+    gameType === "pikachu" || gameType === "2048" || gameType === "brickbreaker";
   const isFinal = options?.isFinal ?? (!isProgressiveGame);
 
   // 3. Prevent Replay Attack via MongoDB consumed session registry

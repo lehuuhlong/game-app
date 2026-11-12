@@ -124,6 +124,7 @@ export interface FloatingText {
 }
 
 export interface BrickBreakerState {
+  runId: number;
   status: GameStatus;
   score: number;
   highScore: number;

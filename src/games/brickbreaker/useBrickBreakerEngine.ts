@@ -412,6 +412,7 @@ export function useBrickBreakerEngine() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // ── Engine Refs for Hot-Path 60fps Loop ───────────────────────────────────
+  const runIdRef = useRef<number>(0);
   const statusRef = useRef<GameStatus>('IDLE');
   const scoreRef = useRef<number>(0);
   const highScoreRef = useRef<number>(loadHighScore());
@@ -449,6 +450,7 @@ export function useBrickBreakerEngine() {
 
   // ── React State for HUD & UI Overlays ────────────────────────────────────
   const [hudState, setHudState] = useState<BrickBreakerState>(() => ({
+    runId: 0,
     status: 'IDLE',
     score: 0,
     highScore: loadHighScore(),
@@ -470,6 +472,7 @@ export function useBrickBreakerEngine() {
   const syncHud = useCallback(() => {
     const activeFireball = ballsRef.current.some((b) => b.isFireball);
     setHudState({
+      runId: runIdRef.current,
       status: statusRef.current,
       score: scoreRef.current,
       highScore: highScoreRef.current,
@@ -486,6 +489,14 @@ export function useBrickBreakerEngine() {
         slow: 0,
       },
     });
+  }, []);
+
+  const addScore = useCallback((points: number) => {
+    scoreRef.current += points;
+    if (scoreRef.current > highScoreRef.current) {
+      highScoreRef.current = scoreRef.current;
+      saveHighScore(scoreRef.current);
+    }
   }, []);
 
   // Spawn an initial ball resting on the paddle
@@ -660,13 +671,13 @@ export function useBrickBreakerEngine() {
         if (dist <= blastRadius) {
           brick.health = 0;
           bricksBrokenRef.current += 1;
-          scoreRef.current += 150 * levelRef.current;
+          addScore(150 * levelRef.current);
           spawnParticles(bCenterX, bCenterY, brick.glowColor, 5);
         }
       });
       syncHud();
     },
-    [spawnParticles, syncHud]
+    [addScore, spawnParticles, syncHud]
   );
 
   // Apply collected power-up
@@ -738,7 +749,7 @@ export function useBrickBreakerEngine() {
           victims.forEach((vic) => {
             vic.health = 0;
             bricksBrokenRef.current += 1;
-            scoreRef.current += 120 * levelRef.current;
+            addScore(120 * levelRef.current);
             spawnParticles(vic.x + vic.width / 2, vic.y + vic.height / 2, vic.glowColor, 5);
           });
           break;
@@ -746,7 +757,7 @@ export function useBrickBreakerEngine() {
       }
       syncHud();
     },
-    [spawnFloatingText, spawnParticles, syncHud]
+    [addScore, spawnFloatingText, spawnParticles, syncHud]
   );
 
   // Load a stage
@@ -782,6 +793,7 @@ export function useBrickBreakerEngine() {
 
   // Start / Restart game
   const startGame = useCallback(() => {
+    runIdRef.current += 1;
     statusRef.current = 'PLAYING';
     scoreRef.current = 0;
     livesRef.current = 3;
@@ -915,11 +927,7 @@ export function useBrickBreakerEngine() {
                 brick.health -= 1;
                 if (brick.health <= 0) {
                   bricksBrokenRef.current += 1;
-                  scoreRef.current += 100 * levelRef.current;
-                  if (scoreRef.current > highScoreRef.current) {
-                    highScoreRef.current = scoreRef.current;
-                    saveHighScore(scoreRef.current);
-                  }
+                  addScore(100 * levelRef.current);
                   playBrickDestroySound();
                   spawnParticles(laser.x, laser.y, brick.color, 5);
                   if (brick.type === 'explosive') {
@@ -1086,12 +1094,7 @@ export function useBrickBreakerEngine() {
 
                     const comboMultiplier = Math.min(5, 1 + (comboRef.current - 1) * 0.25);
                     const pointsGained = Math.round(100 * comboMultiplier * levelRef.current);
-                    scoreRef.current += pointsGained;
-
-                    if (scoreRef.current > highScoreRef.current) {
-                      highScoreRef.current = scoreRef.current;
-                      saveHighScore(scoreRef.current);
-                    }
+                    addScore(pointsGained);
 
                     playBrickDestroySound();
                     spawnParticles(closestX, closestY, brick.color, 8);
@@ -1147,11 +1150,7 @@ export function useBrickBreakerEngine() {
         const breakableRemaining = bricksRef.current.filter((b) => b.type !== 'unbreakable' && b.health > 0);
         if (breakableRemaining.length === 0 && statusRef.current === 'PLAYING') {
           playLevelCompleteSound();
-          scoreRef.current += 1000 * levelRef.current;
-          if (scoreRef.current > highScoreRef.current) {
-            highScoreRef.current = scoreRef.current;
-            saveHighScore(scoreRef.current);
-          }
+          addScore(1000 * levelRef.current);
 
           // Reset all active power-ups and transient objects immediately
           paddleRef.current.laserTimer = 0;
@@ -1390,7 +1389,7 @@ export function useBrickBreakerEngine() {
     return () => {
       cancelAnimationFrame(animId);
     };
-  }, [applyPowerUp, detonateExplosiveBrick, fireLaser, loadLevel, resetBallOnPaddle, spawnFloatingText, spawnParticles, spawnPowerUp, syncHud]);
+  }, [addScore, applyPowerUp, detonateExplosiveBrick, fireLaser, loadLevel, resetBallOnPaddle, spawnFloatingText, spawnParticles, spawnPowerUp, syncHud]);
 
   // Handle Keyboard Inputs
   useEffect(() => {

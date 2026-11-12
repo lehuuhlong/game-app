@@ -86,3 +86,4 @@ coverage/
 # Local / Custom Scripts (Contains private migration/credentials)
 # ==========================================
 /scripts/
+.agents/teamwork
