@@ -279,7 +279,7 @@ export function GameSpaceInvaders() {
 
       {/* ── 2. Tactical Cabinet Frame (Clean Solid Border, Zero Glow Halo) ── */}
       <div className="relative w-full max-w-[600px] rounded-2xl overflow-hidden border border-border bg-surface shadow-xs">
-        {/* Tactical In-Game Bar: Fleet Ships + Combo Indicator */}
+        {/* Tactical In-Game Bar: Fleet Ships + Shield Status + Combo Indicator */}
         <div className="relative z-10 flex items-center justify-between px-3.5 sm:px-5 py-2.5 border-b border-border/70 bg-surface/95 backdrop-blur-md">
           {/* Fleet Lives (Mini Starfighters) */}
           <div className="flex items-center gap-2">
@@ -302,7 +302,29 @@ export function GameSpaceInvaders() {
             </div>
           </div>
 
-          {/* Active Combo Multiplier Pill */}
+          {/* Shield Battery Status */}
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900/60 border border-border/60">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">Shield</span>
+            <div className="w-14 sm:w-20 h-2 rounded-full bg-slate-950 p-0.5 border border-slate-800 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-200 ${
+                  hudState.shield > 50
+                    ? 'bg-cyan-400'
+                    : hudState.shield > 25
+                    ? 'bg-amber-400'
+                    : 'bg-rose-500 animate-pulse'
+                }`}
+                style={{ width: `${Math.max(0, Math.min(100, hudState.shield))}%` }}
+              />
+            </div>
+            <span className={`text-[10px] font-mono font-bold tabular-nums ${
+              hudState.shield > 50 ? 'text-cyan-400' : hudState.shield > 25 ? 'text-amber-400' : 'text-rose-400'
+            }`}>
+              {Math.round(hudState.shield)}%
+            </span>
+          </div>
+
+          {/* Active Combo Multiplier Pill / Kills */}
           <div className="flex items-center gap-2">
             {hudState.comboMultiplier > 1 ? (
               <span className="px-2 py-0.5 text-[10px] font-black font-mono rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.3)] animate-pulse">
@@ -355,17 +377,72 @@ export function GameSpaceInvaders() {
             className="w-full h-full object-contain cursor-crosshair touch-none"
           />
 
-          {/* Active Weapon & Overdrive HUD Badges */}
-          {hudState.status === 'PLAYING' && (
-            <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+          {/* Active Weapon & Overdrive HUD Dock with Exact Countdowns */}
+          {hudState.status === 'PLAYING' && (hudState.activePowerups.rapidFire || hudState.activePowerups.tripleShot) && (
+            <div className="absolute top-3 left-3 flex flex-col gap-2 pointer-events-none z-10 w-44 sm:w-48">
               {hudState.activePowerups.rapidFire && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-[10px] font-black font-mono text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.4)] backdrop-blur-md animate-pulse">
-                  ⚡ RAPID OVERDRIVE
+                <div
+                  className={`px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md ${
+                    hudState.activePowerups.rapidFireTimer < 3.0
+                      ? 'bg-rose-950/85 border-rose-500 text-rose-300 animate-pulse'
+                      : 'bg-slate-950/85 border-amber-500/60 text-amber-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
+                    <span className="flex items-center gap-1.5">
+                      <span>⚡</span>
+                      <span>RAPID OVERDRIVE</span>
+                    </span>
+                    <span className={`tabular-nums ${
+                      hudState.activePowerups.rapidFireTimer < 3.0 ? 'text-rose-400 font-bold' : 'text-amber-400 font-bold'
+                    }`}>
+                      {hudState.activePowerups.rapidFireTimer.toFixed(1)}s
+                    </span>
+                  </div>
+                  {/* Progress Countdown Bar */}
+                  <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-75 ${
+                        hudState.activePowerups.rapidFireTimer < 3.0 ? 'bg-rose-500' : 'bg-amber-400'
+                      }`}
+                      style={{
+                        width: `${Math.min(100, Math.max(0, (hudState.activePowerups.rapidFireTimer / 12) * 100))}%`,
+                      }}
+                    />
+                  </div>
                 </div>
               )}
+
               {hudState.activePowerups.tripleShot && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-500/50 text-[10px] font-black font-mono text-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.4)] backdrop-blur-md animate-pulse">
-                  🔱 TRIPLE LASERS
+                <div
+                  className={`px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md ${
+                    hudState.activePowerups.tripleShotTimer < 3.0
+                      ? 'bg-rose-950/85 border-rose-500 text-rose-300 animate-pulse'
+                      : 'bg-slate-950/85 border-sky-500/60 text-sky-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
+                    <span className="flex items-center gap-1.5">
+                      <span>🔱</span>
+                      <span>TRIPLE LASER</span>
+                    </span>
+                    <span className={`tabular-nums ${
+                      hudState.activePowerups.tripleShotTimer < 3.0 ? 'text-rose-400 font-bold' : 'text-sky-400 font-bold'
+                    }`}>
+                      {hudState.activePowerups.tripleShotTimer.toFixed(1)}s
+                    </span>
+                  </div>
+                  {/* Progress Countdown Bar */}
+                  <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-75 ${
+                        hudState.activePowerups.tripleShotTimer < 3.0 ? 'bg-rose-500' : 'bg-sky-400'
+                      }`}
+                      style={{
+                        width: `${Math.min(100, Math.max(0, (hudState.activePowerups.tripleShotTimer / 14) * 100))}%`,
+                      }}
+                    />
+                  </div>
                 </div>
               )}
             </div>
@@ -376,12 +453,18 @@ export function GameSpaceInvaders() {
             <button
               onClick={actions.triggerEmp}
               disabled={hudState.empAvailable <= 0}
-              className="absolute bottom-4 right-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-2xl border border-purple-500/50 bg-purple-950/80 hover:bg-purple-900/90 text-purple-200 font-mono text-xs font-bold shadow-[0_0_20px_rgba(168,85,247,0.35)] backdrop-blur-md active:scale-95 transition-all disabled:opacity-35 disabled:cursor-not-allowed"
+              className={`absolute bottom-4 right-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-2xl border font-mono text-xs font-bold backdrop-blur-md active:scale-95 transition-all ${
+                hudState.empAvailable > 0
+                  ? 'border-purple-500 bg-purple-950/90 hover:bg-purple-900 text-purple-200 shadow-[0_0_20px_rgba(168,85,247,0.4)] cursor-pointer'
+                  : 'border-slate-800 bg-slate-950/60 text-slate-500 opacity-40 cursor-not-allowed'
+              }`}
               title="Detonate EMP Shockwave [E]"
             >
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1.5">
                 <span>💣 EMP</span>
-                <span className="w-5 h-5 rounded-full bg-purple-500/30 flex items-center justify-center text-[11px] font-black text-purple-300">
+                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${
+                  hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-500'
+                }`}>
                   {hudState.empAvailable}
                 </span>
               </span>
@@ -807,11 +890,11 @@ export function GameSpaceInvaders() {
                 <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">⚡ RAP</span>
-                    <span>Rapid Overdrive (8s)</span>
+                    <span>Rapid Overdrive (12s)</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">🔱 TRI</span>
-                    <span>Triple Laser Spread</span>
+                    <span>Triple Laser (14s)</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">🛡 SHD</span>

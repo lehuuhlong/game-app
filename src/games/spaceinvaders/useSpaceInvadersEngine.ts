@@ -66,7 +66,9 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     shield: 100,
     activePowerups: {
       rapidFire: false,
+      rapidFireTimer: 0,
       tripleShot: false,
+      tripleShotTimer: 0,
     },
   }));
 
@@ -75,6 +77,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
   const lastTimeRef = useRef<number>(0);
   const actionLogRef = useRef<ActionLogItem[]>([]);
   const gameStartTimeRef = useRef<number>(0);
+  const isWaveTransitioningRef = useRef<boolean>(false);
+  const waveTransitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Performance & Eco Mode settings
   const isEcoModeRef = useRef<boolean>(initialEco);
@@ -180,6 +184,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
 
   // Spawn Fleet for Wave
   const spawnWave = useCallback((waveNum: number) => {
+    if (waveTransitionTimeoutRef.current) {
+      clearTimeout(waveTransitionTimeoutRef.current);
+      waveTransitionTimeoutRef.current = null;
+    }
+    isWaveTransitioningRef.current = false;
+
     waveRef.current = waveNum;
     fleetOffsetXRef.current = 0;
     fleetOffsetYRef.current = 0;
@@ -368,11 +378,18 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     // Clear all enemy projectiles
     projectilesRef.current = projectilesRef.current.filter((p) => p.isPlayer);
 
-    // Damage all enemies
-    enemiesRef.current.forEach((enemy) => {
+    // Damage all enemies and remove those neutralized by EMP
+    for (let i = enemiesRef.current.length - 1; i >= 0; i--) {
+      const enemy = enemiesRef.current[i];
       enemy.hp -= 2;
       spawnExplosion(enemy.x, enemy.y, '#38bdf8', 8);
-    });
+      if (enemy.hp <= 0) {
+        enemiesRef.current.splice(i, 1);
+        killsRef.current += 1;
+        scoreRef.current += enemy.points;
+        spawnExplosion(enemy.x, enemy.y, enemy.color, 20);
+      }
+    }
 
     if (bossRef.current.active) {
       bossRef.current.hp -= 180;
@@ -509,11 +526,11 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     switch (power.type) {
       case 'triple':
         p.tripleShotTimer = 14;
-        addFloatingText('TRIPLE LASER!', p.x, p.y - 20, '#38bdf8', 1.2);
+        addFloatingText('TRIPLE LASER (14s)', p.x, p.y - 20, '#38bdf8', 1.2);
         break;
       case 'rapid':
         p.rapidFireTimer = 12;
-        addFloatingText('RAPID OVERDRIVE!', p.x, p.y - 20, '#fbbf24', 1.2);
+        addFloatingText('RAPID OVERDRIVE (12s)', p.x, p.y - 20, '#fbbf24', 1.2);
         break;
       case 'shield':
         p.shield = Math.min(p.maxShield, p.shield + 50);
@@ -528,6 +545,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         addFloatingText('+1 EXTRA SHIP', p.x, p.y - 20, '#f43f5e', 1.3);
         break;
     }
+
+    hudStateDirtyRef.current = true;
 
     actionLogRef.current.push({
       t: Date.now(),
@@ -668,10 +687,15 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         const fleetSpeed = (52 + waveRef.current * 14) * fleetDirectionRef.current;
         fleetOffsetXRef.current += fleetSpeed * dt;
 
-        // Check boundaries
-        if (Math.abs(fleetOffsetXRef.current) > 95) {
-          fleetDirectionRef.current *= -1;
-          fleetOffsetYRef.current += 14;
+        // Check boundaries with direction gating and coordinate clamping
+        if (fleetDirectionRef.current > 0 && fleetOffsetXRef.current >= 95) {
+          fleetDirectionRef.current = -1;
+          fleetOffsetXRef.current = 95;
+          fleetOffsetYRef.current = Math.min(CANVAS_HEIGHT - 240, fleetOffsetYRef.current + 14);
+        } else if (fleetDirectionRef.current < 0 && fleetOffsetXRef.current <= -95) {
+          fleetDirectionRef.current = 1;
+          fleetOffsetXRef.current = -95;
+          fleetOffsetYRef.current = Math.min(CANVAS_HEIGHT - 240, fleetOffsetYRef.current + 14);
         }
 
         // Swoop attack timer
@@ -691,6 +715,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             type: 'mothership',
             x: ufoDir === 1 ? -45 : CANVAS_WIDTH + 45,
             y: 45,
+            vx: ufoDir * 160,
             width: 52,
             height: 26,
             hp: 2,
@@ -778,8 +803,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
 
           // UFO MotherShip special trajectory
           if (enemy.type === 'mothership') {
-            const ufoSpeed = 160;
-            enemy.x += (enemy.x < CANVAS_WIDTH / 2 ? 1 : -1) * ufoSpeed * dt;
+            const vx = enemy.vx || 160;
+            enemy.x += vx * dt;
             if (enemy.x < -60 || enemy.x > CANVAS_WIDTH + 60) {
               enemiesRef.current.splice(i, 1);
               continue;
@@ -814,7 +839,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             enemy.swoopProgress += dt / enemy.swoopDuration;
 
             if (enemy.swoopCurve) {
-              const t = enemy.swoopProgress;
+              const t = Math.min(1, enemy.swoopProgress);
               enemy.x = sampleBezier(enemy.swoopCurve.p0.x, enemy.swoopCurve.p1.x, enemy.swoopCurve.p2.x, enemy.swoopCurve.p3.x, t);
               enemy.y = sampleBezier(enemy.swoopCurve.p0.y, enemy.swoopCurve.p1.y, enemy.swoopCurve.p2.y, enemy.swoopCurve.p3.y, t);
 
@@ -840,16 +865,47 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               });
             }
 
-            if (enemy.swoopProgress >= 1 || enemy.y > CANVAS_HEIGHT + 45) {
-              // Return to formation
+            // Check physical collision between swooping enemy and player ship (Ramming attack)
+            const distToPlayer = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+            if (distToPlayer < (player.width + enemy.width) / 2.6) {
+              spawnExplosion(enemy.x, enemy.y, enemy.color, 18);
+              enemiesRef.current.splice(i, 1);
+              killsRef.current += 1;
+
+              if (player.invulnerableTimer <= 0) {
+                screenShakeRef.current = 14;
+                Sounds.playPlayerHit(isMutedRef.current);
+                if (player.shield > 0) {
+                  player.shield = Math.max(0, player.shield - 40);
+                  addFloatingText('SHIELD -40', player.x, player.y - 30, '#ef4444', 1.1);
+                } else {
+                  player.lives -= 1;
+                  player.shield = 100;
+                  player.invulnerableTimer = 2.0;
+                  addFloatingText('SHIP DAMAGED!', player.x, player.y - 30, '#f43f5e', 1.3);
+                  if (player.lives <= 0) {
+                    Sounds.playGameOver(isMutedRef.current);
+                    isPlayingRef.current = false;
+                    setHudState((prev) => ({ ...prev, status: 'GAME_OVER' }));
+                    break;
+                  }
+                }
+              }
+              continue;
+            }
+
+            if (enemy.swoopProgress >= 1 || enemy.y > CANVAS_HEIGHT + 35) {
+              // Return to formation safely and immediately reset coordinates
               enemy.state = 'in_formation';
               enemy.swoopProgress = 0;
               enemy.angle = 0;
+              enemy.x = CANVAS_WIDTH / 2 + enemy.formationOffsetX + fleetOffsetXRef.current;
+              enemy.y = enemy.formationOffsetY + fleetOffsetYRef.current;
             }
           }
 
-          // Check if enemies reached Earth defense baseline
-          if (enemy.y >= player.y - 10 && enemy.type !== 'mothership') {
+          // Check if enemies in formation reached Earth defense baseline
+          if (enemy.state === 'in_formation' && enemy.y >= player.y - 15 && enemy.type !== 'mothership') {
             player.lives = 0;
             Sounds.playPlayerHit(isMutedRef.current);
             Sounds.playGameOver(isMutedRef.current);
@@ -906,10 +962,18 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                     { id: `pow_${Date.now()}_2`, x: boss.x + 30, y: boss.y, vy: 95, type: 'triple', color: '#38bdf8', label: 'TRIPLE', bobTimer: 0 }
                   );
 
-                  // Proceed to next wave
-                  setTimeout(() => {
-                    if (isPlayingRef.current) spawnWave(waveRef.current + 1);
-                  }, 1800);
+                  // Proceed to next wave with unified transition guard
+                  if (!isWaveTransitioningRef.current) {
+                    isWaveTransitioningRef.current = true;
+                    if (waveTransitionTimeoutRef.current) {
+                      clearTimeout(waveTransitionTimeoutRef.current);
+                    }
+                    waveTransitionTimeoutRef.current = setTimeout(() => {
+                      if (isPlayingRef.current) {
+                        spawnWave(waveRef.current + 1);
+                      }
+                    }, 1800);
+                  }
                 }
               }
             }
@@ -1044,15 +1108,24 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         }
 
         // Check Wave Clear
-        if (enemiesRef.current.length === 0 && !boss.active) {
+        if (enemiesRef.current.length === 0 && !boss.active && !isWaveTransitioningRef.current) {
+          isWaveTransitioningRef.current = true;
           Sounds.playWaveClear(isMutedRef.current);
           addFloatingText(`WAVE ${waveRef.current} CLEARED!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#22c55e', 1.5);
-          spawnWave(waveRef.current + 1);
+
+          if (waveTransitionTimeoutRef.current) {
+            clearTimeout(waveTransitionTimeoutRef.current);
+          }
+          waveTransitionTimeoutRef.current = setTimeout(() => {
+            if (isPlayingRef.current) {
+              spawnWave(waveRef.current + 1);
+            }
+          }, 1400);
         }
 
         // Throttled sync to React HUD (~10 FPS) to eliminate frame stutter & high CPU on weak machines
         hudUpdateTimerRef.current += dt;
-        if (hudUpdateTimerRef.current >= 0.09 || hudStateDirtyRef.current) {
+        if (hudUpdateTimerRef.current >= 0.08 || hudStateDirtyRef.current) {
           hudUpdateTimerRef.current = 0;
           hudStateDirtyRef.current = false;
           setHudState((prev) => ({
@@ -1073,7 +1146,9 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             empAvailable: player.empCharges,
             activePowerups: {
               rapidFire: player.rapidFireTimer > 0,
+              rapidFireTimer: Math.max(0, Math.round(player.rapidFireTimer * 10) / 10),
               tripleShot: player.tripleShotTimer > 0,
+              tripleShotTimer: Math.max(0, Math.round(player.tripleShotTimer * 10) / 10),
             },
           }));
         }
@@ -1595,11 +1670,20 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       if (animFrameRef.current) {
         cancelAnimationFrame(animFrameRef.current);
       }
+      if (waveTransitionTimeoutRef.current) {
+        clearTimeout(waveTransitionTimeoutRef.current);
+      }
     };
   }, [initStars, firePlayerLaser, launchSwoop, spawnWave, collectPowerUp, addFloatingText, spawnExplosion]);
 
   // Public Actions
   const startGame = useCallback(() => {
+    if (waveTransitionTimeoutRef.current) {
+      clearTimeout(waveTransitionTimeoutRef.current);
+      waveTransitionTimeoutRef.current = null;
+    }
+    isWaveTransitioningRef.current = false;
+
     gameStartTimeRef.current = Date.now();
     scoreRef.current = 0;
     waveRef.current = 1;
@@ -1640,6 +1724,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       lives: 3,
       shield: 100,
       empAvailable: 1,
+      activePowerups: {
+        rapidFire: false,
+        rapidFireTimer: 0,
+        tripleShot: false,
+        tripleShotTimer: 0,
+      },
     }));
   }, [spawnWave]);
 
