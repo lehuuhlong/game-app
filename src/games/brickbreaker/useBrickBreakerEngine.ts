@@ -106,7 +106,213 @@ export const SOFT_PALETTE = {
   },
 };
 
-// ── Handcrafted Levels with Translucent Glass Styling ───────────────────────
+const PATTERN_POWERUPS: Record<string, PowerUpType> = {
+  '1': 'multiball',
+  '2': 'laser',
+  '3': 'expand',
+  '4': 'fireball',
+  '5': 'slow',
+  '6': 'life',
+  '7': 'bomb',
+};
+
+const PATTERN_PALETTES: Record<string, (typeof SOFT_PALETTE)[keyof typeof SOFT_PALETTE]> = {
+  S: SOFT_PALETTE.sky,
+  B: SOFT_PALETTE.blush,
+  M: SOFT_PALETTE.mint,
+  L: SOFT_PALETTE.lavender,
+  P: SOFT_PALETTE.peach,
+  R: SOFT_PALETTE.lavender,
+  T: SOFT_PALETTE.blush,
+  U: SOFT_PALETTE.ice,
+  X: SOFT_PALETTE.rose,
+};
+
+// Pattern key: '.' empty | S/B/M/L/P normal | R 2-HP reinforced | T 3-HP reinforced | U unbreakable | X explosive | 1-7 powerup
+const HANDCRAFTED_PATTERNS: Record<number, string[]> = {
+  5: [
+    'RR.12.RR',
+    'RS.XX.SR',
+    'RS.LL.SR',
+    'RM.34.MR',
+    'RM.BB.MR',
+    'RS.XX.SR',
+    'RS.MM.SR',
+    'RR.SS.RR',
+  ],
+  6: [
+    'RRRRRRRR',
+    '.B1SS2B.',
+    '..MXXM..',
+    '...43...',
+    '...XX...',
+    '..LMML..',
+    '.S5BB7S.',
+    'RRRRRRRR',
+  ],
+  7: [
+    '.RRRRRR.',
+    'R.1SS2.R',
+    'U.MXXM.U',
+    'U.L47L.U',
+    'U.MXXM.U',
+    'R.B35B.R',
+    '.RLLLLR.',
+    '..SSSS..',
+  ],
+  8: [
+    'R.L.L.R.',
+    '.S.X.S.2',
+    'M.R.R.M.',
+    '.1.T.4.B',
+    'B.X.X.B.',
+    '.M.R.R.M',
+    '3.S.7.S.',
+    '.R.L.L.R',
+  ],
+  9: [
+    '.RR..RR.',
+    'R1BRRB2R',
+    'BMX46XMB',
+    'BSLLLLSB',
+    '.BMMMMB.',
+    '..RSSR..',
+    '...X7...',
+    '....R...',
+  ],
+  10: [
+    'TTTTTTTT',
+    'R.1X4X2R',
+    'UULLLLUU',
+    '.S.MM.S.',
+    'UU.73.UU',
+    'R.XBBX.R',
+    '.L5SS6L.',
+    'U..RR..U',
+    '.SSSSSS.',
+  ],
+  11: [
+    'SSSS.LLL',
+    '.MMMM.BB',
+    '1.XXXX.2',
+    'RRR..RRR',
+    'B.PPPP.M',
+    '.L.47.S.',
+    'MM.RR.LL',
+    '3.SSSS.6',
+    '.RRRRRR.',
+  ],
+  12: [
+    '1..46..2',
+    'R..XX..R',
+    'RL.TT.LR',
+    'RSMTTMSR',
+    'RBBXXBBR',
+    'RLLLLLLR',
+    'U.R37R.U',
+    '.SSSSSS.',
+    '..RRRR..',
+  ],
+  13: [
+    'RR....RR',
+    '.RL..LR.',
+    '..TXXT..',
+    '.1B..B2.',
+    'MS....SM',
+    '.4L..L7.',
+    '..TXXT..',
+    '.RM..MR.',
+    'RR.36.RR',
+  ],
+  14: [
+    'T.TTTT.T',
+    'RX1MM2XR',
+    'UU.RR.UU',
+    'L.X47X.L',
+    'TT.SS.TT',
+    '.U.BB.U.',
+    'M.R53R.M',
+    'RRX61XRR',
+    '.LLLLLL.',
+    'RR.SS.RR',
+  ],
+  15: [
+    '.TTTTTT.',
+    'T1XLLX2T',
+    'U.M46M.U',
+    'RL.XX.LR',
+    'TS7TT3ST',
+    'RL.XX.LR',
+    'U.B51B.U',
+    'T.SSSS.T',
+    '.RRRRRR.',
+    '..XXXX..',
+  ],
+};
+
+function buildBricksFromPattern(
+  pattern: string[],
+  paddingX: number,
+  paddingTop: number,
+  brickWidth: number,
+  brickHeight: number,
+  gap: number
+): Brick[] {
+  const bricks: Brick[] = [];
+
+  pattern.forEach((rowStr, r) => {
+    for (let c = 0; c < rowStr.length; c++) {
+      const ch = rowStr[c];
+      if (!ch || ch === '.') continue;
+
+      const x = paddingX + c * (brickWidth + gap);
+      const y = paddingTop + r * (brickHeight + gap);
+      const pUp = PATTERN_POWERUPS[ch];
+
+      let type: Brick['type'] = 'normal';
+      let health = 1;
+      let style = PATTERN_PALETTES[ch] || SOFT_PALETTE.sky;
+
+      if (pUp) {
+        type = 'powerup';
+        style = SOFT_PALETTE.peach;
+      } else if (ch === 'U') {
+        type = 'unbreakable';
+        health = 999;
+      } else if (ch === 'X') {
+        type = 'explosive';
+      } else if (ch === 'R') {
+        type = 'reinforced';
+        health = 2;
+      } else if (ch === 'T') {
+        type = 'reinforced';
+        health = 3;
+      }
+
+      bricks.push({
+        id: `b-${r}-${c}`,
+        row: r,
+        col: c,
+        x,
+        y,
+        width: brickWidth,
+        height: brickHeight,
+        type,
+        health,
+        maxHealth: health,
+        color: style.main,
+        glowColor: style.glow,
+        glassFill: style.glass,
+        borderColor: style.border,
+        powerUp: pUp,
+      });
+    }
+  });
+
+  return bricks;
+}
+
+// ── Handcrafted Levels (1–15) + Endless Procedural (16+) ────────────────────
 function buildLevelBricks(level: number): Brick[] {
   const bricks: Brick[] = [];
   const cols = 8;
@@ -331,11 +537,19 @@ function buildLevelBricks(level: number): Brick[] {
     return bricks;
   }
 
-  // Level 5+: "Core Reactor" & Procedural Soft-Neon Labyrinth
-  const rows = Math.min(10, 7 + Math.floor((level - 5) / 2));
+  // Levels 5–15: Handcrafted themed sectors
+  const pattern = HANDCRAFTED_PATTERNS[level];
+  if (pattern) {
+    return buildBricksFromPattern(pattern, paddingX, paddingTop, brickWidth, brickHeight, gap);
+  }
+
+  // Level 16+: Endless Procedural Soft-Neon Labyrinth
+  const rows = Math.min(10, 8 + Math.floor((level - 16) / 2));
+  const grid: (Brick | null)[][] = Array.from({ length: rows }, () => Array(cols).fill(null));
+
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      if ((r + c + level) % 7 === 0 && level > 5) continue;
+      if ((r + c + level) % 7 === 0) continue;
 
       const x = paddingX + c * (brickWidth + gap);
       const y = paddingTop + r * (brickHeight + gap);
@@ -348,7 +562,8 @@ function buildLevelBricks(level: number): Brick[] {
       let style = SOFT_PALETTE.sky;
       let pUp: PowerUpType | undefined;
 
-      if (seed < 0.08 && level >= 5) {
+      // Leave center columns and bottom row clear of unbreakable blocks to prevent trapping bricks
+      if (seed < 0.08 && c !== 3 && c !== 4 && r < rows - 1) {
         type = 'unbreakable';
         health = 999;
         style = SOFT_PALETTE.ice;
@@ -369,7 +584,7 @@ function buildLevelBricks(level: number): Brick[] {
         style = colorPalette[(r + c) % colorPalette.length];
       }
 
-      bricks.push({
+      const brick: Brick = {
         id: `b-${r}-${c}`,
         row: r,
         col: c,
@@ -385,8 +600,82 @@ function buildLevelBricks(level: number): Brick[] {
         glassFill: style.glass,
         borderColor: style.border,
         powerUp: pUp,
-      });
+      };
+      grid[r][c] = brick;
+      bricks.push(brick);
     }
+  }
+
+  // Guarantee 100% reachability: BFS from perimeter through non-unbreakable cells.
+  // If any breakable brick is sealed off, downgrade blocking unbreakable bricks to reinforced.
+  for (let pass = 0; pass < rows * cols; pass++) {
+    const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+    const queue: [number, number][] = [];
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const isBorder = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
+        if (isBorder && grid[r][c]?.type !== 'unbreakable') {
+          visited[r][c] = true;
+          queue.push([r, c]);
+        }
+      }
+    }
+
+    const dirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ];
+    let head = 0;
+    while (head < queue.length) {
+      const [cr, cc] = queue[head++];
+      for (const [dr, dc] of dirs) {
+        const nr = cr + dr;
+        const nc = cc + dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || visited[nr][nc]) continue;
+        if (grid[nr][nc]?.type === 'unbreakable') continue;
+        visited[nr][nc] = true;
+        queue.push([nr, nc]);
+      }
+    }
+
+    const hasUnreachableBreakable = grid.some((row, r) =>
+      row.some((cell, c) => cell && cell.type !== 'unbreakable' && !visited[r][c])
+    );
+    if (!hasUnreachableBreakable) break;
+
+    let downgraded = false;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const brick = grid[r][c];
+        if (!brick || brick.type !== 'unbreakable') continue;
+        const touchesUnvisitedOpen = dirs.some(([dr, dc]) => {
+          const nr = r + dr;
+          const nc = c + dc;
+          return (
+            nr >= 0 &&
+            nr < rows &&
+            nc >= 0 &&
+            nc < cols &&
+            !visited[nr][nc] &&
+            grid[nr][nc]?.type !== 'unbreakable'
+          );
+        });
+        if (touchesUnvisitedOpen) {
+          brick.type = 'reinforced';
+          brick.health = 3;
+          brick.maxHealth = 3;
+          brick.color = SOFT_PALETTE.lavender.main;
+          brick.glowColor = SOFT_PALETTE.lavender.glow;
+          brick.glassFill = SOFT_PALETTE.lavender.glass;
+          brick.borderColor = SOFT_PALETTE.lavender.border;
+          downgraded = true;
+        }
+      }
+    }
+    if (!downgraded) break;
   }
 
   return bricks;
@@ -510,7 +799,7 @@ export function useBrickBreakerEngine() {
         vx: 0,
         vy: 0,
         radius: 6.5,
-        speed: 8.0 + (levelRef.current - 1) * 0.45,
+        speed: Math.min(14.5, 8.0 + (levelRef.current - 1) * 0.35),
         isFireball: false,
         fireballTimer: 0,
         trail: [],
@@ -659,22 +948,32 @@ export function useBrickBreakerEngine() {
       spawnParticles(targetBrick.x + targetBrick.width / 2, targetBrick.y + targetBrick.height / 2, SOFT_PALETTE.rose.main, 10);
 
       const blastRadius = 85;
-      const blastCenterX = targetBrick.x + targetBrick.width / 2;
-      const blastCenterY = targetBrick.y + targetBrick.height / 2;
+      const chainQueue: Brick[] = [targetBrick];
+      const visitedIds = new Set<string>([targetBrick.id]);
 
-      bricksRef.current.forEach((brick) => {
-        if (brick.id === targetBrick.id || brick.type === 'unbreakable') return;
-        const bCenterX = brick.x + brick.width / 2;
-        const bCenterY = brick.y + brick.height / 2;
-        const dist = Math.hypot(bCenterX - blastCenterX, bCenterY - blastCenterY);
+      while (chainQueue.length > 0) {
+        const current = chainQueue.shift()!;
+        const blastCenterX = current.x + current.width / 2;
+        const blastCenterY = current.y + current.height / 2;
 
-        if (dist <= blastRadius) {
-          brick.health = 0;
-          bricksBrokenRef.current += 1;
-          addScore(150 * levelRef.current);
-          spawnParticles(bCenterX, bCenterY, brick.glowColor, 5);
-        }
-      });
+        bricksRef.current.forEach((brick) => {
+          if (brick.health <= 0 || visitedIds.has(brick.id) || brick.type === 'unbreakable') return;
+          const bCenterX = brick.x + brick.width / 2;
+          const bCenterY = brick.y + brick.height / 2;
+          const dist = Math.hypot(bCenterX - blastCenterX, bCenterY - blastCenterY);
+
+          if (dist <= blastRadius) {
+            visitedIds.add(brick.id);
+            brick.health = 0;
+            bricksBrokenRef.current += 1;
+            addScore(150 * levelRef.current);
+            spawnParticles(bCenterX, bCenterY, brick.glowColor, 5);
+            if (brick.type === 'explosive') {
+              chainQueue.push(brick);
+            }
+          }
+        });
+      }
       syncHud();
     },
     [addScore, spawnParticles, syncHud]
@@ -713,10 +1012,10 @@ export function useBrickBreakerEngine() {
         case 'multiball': {
           const currentBalls = [...ballsRef.current];
           currentBalls.forEach((base) => {
-            const speed = Math.hypot(base.vx, base.vy) || base.speed;
+            const speed = base.stuckToPaddle ? base.speed : Math.hypot(base.vx, base.vy) || base.speed;
+            const baseAngle = base.stuckToPaddle ? -Math.PI / 2 : Math.atan2(base.vy, base.vx);
             const angles = [-0.38, 0.38];
             angles.forEach((offsetAngle) => {
-              const baseAngle = Math.atan2(base.vy, base.vx);
               const newAngle = baseAngle + offsetAngle;
               ballsRef.current.push({
                 id: `ball-${Date.now()}-${Math.random()}`,
@@ -1041,8 +1340,8 @@ export function useBrickBreakerEngine() {
 
               const maxAngle = Math.PI * 0.38;
               const angle = clampedOffset * maxAngle;
-              const minSpeed = 8.0 + (levelRef.current - 1) * 0.45;
               const maxSpeed = 15.5;
+              const minSpeed = Math.min(14.5, 8.0 + (levelRef.current - 1) * 0.35);
               const curSpeed = Math.min(maxSpeed, Math.max(minSpeed, Math.hypot(ball.vx, ball.vy) * 1.01));
 
               ball.vx = curSpeed * Math.sin(angle);

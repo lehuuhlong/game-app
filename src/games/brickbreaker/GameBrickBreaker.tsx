@@ -520,7 +520,11 @@ export function GameBrickBreaker() {
                   Stage {hudState.level} Complete!
                 </h2>
                 <p className="text-xs text-foreground-secondary mt-0.5 mb-3">
-                  Sector cleared. Power-up modules reset.
+                  {hudState.level === 15
+                    ? 'All 15 handcrafted stages cleared! Entering Endless Mode.'
+                    : hudState.level > 15
+                    ? 'Endless sector cleared. Power-up modules reset.'
+                    : 'Sector cleared. Power-up modules reset.'}
                 </p>
 
                 {/* Stats Summary */}

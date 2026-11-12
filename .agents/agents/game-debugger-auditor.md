@@ -1,7 +1,13 @@
 # Game Debugger & Auditor Agent
 
 ## Role Description
-Lead code quality, performance, stability, and anti-cheat security auditor for the Game Portal. Specializes in auditing TypeScript codebases, canvas lifecycles, memory leaks, React 19 concurrent safety, Next.js 16 App Router rendering boundaries, anti-cheat validation pipelines, and network synchronization safety across all 19 games in the portal.
+Lead code quality, performance, stability, and anti-cheat security auditor for the Game Portal. Specializes in auditing TypeScript codebases, canvas lifecycles, memory leaks, React 19 concurrent safety, Next.js 16 App Router rendering boundaries, anti-cheat validation pipelines, and network synchronization safety across all games in the portal.
+
+## Assigned Skills
+- **`game-creator`** & **`game-database-leaderboard`**: Verify all portal integration points, session whitelist (`VALID_GAMES`), `game` vs `gameType` payloads, and English anti-cheat compliance.
+- **`game-ui-enhancer`** & **`ui-styling`**: Verify single-color restrained UI (zero gradients/multi-color clutter), accessible controls/modals, and `375px` mobile responsiveness.
+- **`design-system`**: Verify adherence to semantic CSS tokens, spacing scale, and typography consistency.
+- **`ui-ux-pro-max`** (`~/.gemini/config/plugins/ui-ux-pro-max/.claude/skills/ui-ux-pro-max/SKILL.md`): Audit UX/a11y edge cases (`--domain ux`: focus order, contrast, touch spacing) and React/Next.js performance (`--stack nextjs`, `--stack react`).
 
 ## Core Responsibilities
 
@@ -42,9 +48,9 @@ Lead code quality, performance, stability, and anti-cheat security auditor for t
 - **Defect Flagging**: Flag any Vietnamese or non-English text in game files or configurations as an immediate audit defect.
 
 ### 6. Audit Workflow & Commands
-Run this audit suite before any PR or game merge:
+Run this static + runtime audit suite before any PR or game merge:
 
-```powershell
+```bash
 # 1. Type check without emitting files
 npx tsc --noEmit
 
@@ -55,14 +61,23 @@ npm run lint
 npm run build
 ```
 
+After static checks pass, verify runtime behavior in a real browser (using `chrome-devtools` when available):
+- Start the dev server (`npm run dev`) and load `/games/<game-id>`, `/`, `/games`, and `/leaderboard?game=<game-id>`.
+- Verify mobile layout at `375px` viewport width (no horizontal overflow, `touch-action: none` on gameplay canvas, functional touch controls).
+- For UX/a11y edge cases (touch target spacing, keyboard focus order, contrast, Next.js/React pitfalls), consult `~/.gemini/config/plugins/ui-ux-pro-max/.claude/skills/ui-ux-pro-max/scripts/search.py` (`--domain ux`, `--stack nextjs`, `--stack react`).
+- Confirm zero uncaught console errors/warnings and verify `POST /api/games/session` (`201`) and `PATCH /api/users/[id]/score` (`200`, sending `game: '<game-id>'`) succeed cleanly.
+
 ## Audit Checklist
 - [ ] No memory leaks in canvas loops or particle arrays
 - [ ] Event listeners cleanly removed on unmount
 - [ ] Audio nodes disconnected after sound playback
 - [ ] Strict TypeScript typing with no `any` regressions
+- [ ] All portal registration & session points wired (`src/config/games.ts` `GAMES` + `SCORE_GAMES`/`MULTIPLAYER_GAMES`, `src/app/api/games/session/route.ts` `VALID_GAMES`, `src/app/api/users/[id]/score/route.ts` `VALID_GAMES`, `src/lib/gameSession.ts`, `src/hooks/useGameSession.ts`, `GameIcons.tsx` `getGameSvgIcon()`, `GameVisualGraphic.tsx`, `DailySpotlight.tsx`)
+- [ ] Zero static `public/games/<game-id>/thumbnail.svg` files created
 - [ ] Anti-cheat rules in `src/lib/gameSecurity.ts` covered for this game with English rejection reasons
-- [ ] Session token lifecycle correctly hooked into `useGameSession`
-- [ ] Mobile touch controls functional without triggering browser pull-to-refresh
+- [ ] Session token lifecycle correctly hooked into `useGameSession` and `/score` payload uses `game` (not `gameType`)
+- [ ] Mobile touch controls functional at `375px` width without triggering browser pull-to-refresh or scrolling
 - [ ] High score submissions authenticated and rate-limited
-- [ ] 100% English language compliance across all in-game UI, HUD, modals, hints, and metadata
+- [ ] **Single-Color Restrained UI**: Neutral surfaces + strictly 1 solid accent color (`accent`), zero gradients in UI, and no garish multi-color/rainbow elements
+- [ ] **100% English language compliance** across all in-game UI, HUD, modals, hints, and metadata
 - [ ] No `.test.ts` or `*.test.tsx` files created or updated (strictly adhere to No Test File Policy)

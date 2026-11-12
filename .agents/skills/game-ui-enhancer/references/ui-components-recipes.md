@@ -30,8 +30,7 @@ export function FloatingScorePopups({ items }: { items: FloatingTextItem[] }) {
             animate={{ opacity: 0, y: item.y - 40, scale: 1.25 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.75, ease: 'easeOut' }}
-            className={`absolute font-extrabold text-sm select-none ${item.color || 'text-amber-400'}`}
-            style={{ textShadow: '0 0 10px rgba(245, 158, 11, 0.5)' }}
+            className={`absolute font-extrabold text-sm select-none ${item.color || 'text-accent'}`}
           >
             {item.text}
           </motion.div>

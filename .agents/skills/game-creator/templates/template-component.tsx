@@ -67,12 +67,14 @@ export function GameTemplate() {
 
         if (user?.id) {
           await fetch(`/api/users/${user.id}/score`, {
-            method: 'POST',
+            method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               game: 'template_game',
               score: gameState.score,
+              duration: elapsed,
               sessionToken,
+              isFinal: true,
             }),
           });
         }
@@ -86,6 +88,12 @@ export function GameTemplate() {
     const next = !isMuted;
     setIsMuted(next);
     Sounds.setMuted(next);
+  };
+
+  const handleStartGame = async () => {
+    scoreSavedRef.current = false;
+    await startSession(user?.id, user?.username, true);
+    startGame();
   };
 
   return (
@@ -144,7 +152,7 @@ export function GameTemplate() {
                 Tap anywhere or press Space to jump and begin.
               </p>
               <button
-                onClick={startGame}
+                onClick={handleStartGame}
                 className="px-6 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 Play Now
@@ -161,7 +169,7 @@ export function GameTemplate() {
                 Score: <span className="font-bold text-foreground">{gameState.score}</span>
               </p>
               <button
-                onClick={startGame}
+                onClick={handleStartGame}
                 className="px-6 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-sm shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 Try Again (Space)

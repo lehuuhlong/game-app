@@ -7,6 +7,8 @@ let audioCtx: AudioContext | null = null;
 let masterCompressor: DynamicsCompressorNode | null = null;
 let activeVoices = 0;
 const MAX_VOICES = 16;
+let activeShootVoices = 0;
+const MAX_SHOOT_VOICES = 2;
 
 function getAudioContext(): AudioContext {
   if (!audioCtx) {
@@ -33,6 +35,56 @@ function getMasterDestination(): AudioNode {
   return masterCompressor || ctx.destination;
 }
 
+export interface AutoShootOptions {
+  isRapid?: boolean;
+  isTriple?: boolean;
+}
+
+export function playAutoShoot(isMuted: boolean, options: AutoShootOptions = {}): void {
+  if (isMuted || activeShootVoices >= MAX_SHOOT_VOICES || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeShootVoices++;
+    activeVoices++;
+
+    const isRapid = !!options.isRapid;
+    const isTriple = !!options.isTriple;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = isTriple ? 'triangle' : 'sawtooth';
+    const startFreq = isTriple ? 1160 : isRapid ? 1080 : 940;
+    const endFreq = isTriple ? 360 : isRapid ? 280 : 220;
+    const duration = isRapid ? 0.042 : 0.052;
+    const targetGain = isTriple ? 0.085 : isRapid ? 0.080 : 0.065;
+
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+    // Micro-ramped envelope: 2ms linear attack eliminates DC step click
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(targetGain, now + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.005);
+
+    osc.onended = () => {
+      activeShootVoices = Math.max(0, activeShootVoices - 1);
+      activeVoices = Math.max(0, activeVoices - 1);
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}
+
 export function playShoot(isMuted: boolean): void {
   if (isMuted || activeVoices >= MAX_VOICES) return;
   try {
@@ -48,7 +100,8 @@ export function playShoot(isMuted: boolean): void {
     osc.frequency.setValueAtTime(960, now);
     osc.frequency.exponentialRampToValueAtTime(180, now + 0.11);
 
-    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.002);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
 
     osc.connect(gain);
@@ -81,7 +134,8 @@ export function playTripleShoot(isMuted: boolean): void {
       osc.frequency.setValueAtTime(freq, now + idx * 0.012);
       osc.frequency.exponentialRampToValueAtTime(freq * 0.25, now + 0.13);
 
-      gain.gain.setValueAtTime(0.11, now + idx * 0.012);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.012);
+      gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.012 + 0.002);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
 
       osc.connect(gain);
@@ -114,7 +168,8 @@ export function playEnemyHit(isMuted: boolean): void {
     osc.frequency.setValueAtTime(620, now);
     osc.frequency.exponentialRampToValueAtTime(280, now + 0.04);
 
-    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.002);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
 
     osc.connect(gain);
@@ -156,7 +211,8 @@ export function playEnemyExplode(isMuted: boolean): void {
     filter.frequency.exponentialRampToValueAtTime(90, now + 0.22);
 
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.28, now + 0.002);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
 
     noise.connect(filter);
@@ -189,7 +245,8 @@ export function playPlayerHit(isMuted: boolean): void {
     osc.frequency.setValueAtTime(280, now);
     osc.frequency.exponentialRampToValueAtTime(35, now + 0.32);
 
-    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.35, now + 0.002);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
 
     osc.connect(gain);
@@ -220,7 +277,7 @@ export function playPowerup(isMuted: boolean): void {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now + idx * 0.045);
 
-      gain.gain.setValueAtTime(0, now + idx * 0.045);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.045);
       gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.045 + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.14);
 
@@ -252,7 +309,8 @@ export function playEmpBomb(isMuted: boolean): void {
     osc.frequency.setValueAtTime(220, now);
     osc.frequency.exponentialRampToValueAtTime(25, now + 0.55);
 
-    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.45, now + 0.003);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
 
     osc.connect(gain);
@@ -283,7 +341,8 @@ export function playWaveClear(isMuted: boolean): void {
       osc.type = 'square';
       osc.frequency.setValueAtTime(freq, now + idx * 0.075);
 
-      gain.gain.setValueAtTime(0.12, now + idx * 0.075);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
+      gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.075 + 0.003);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.18);
 
       osc.connect(gain);
@@ -315,7 +374,8 @@ export function playGameOver(isMuted: boolean): void {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, now + idx * 0.15);
 
-      gain.gain.setValueAtTime(0.18, now + idx * 0.15);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.15);
+      gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.15 + 0.003);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.15 + 0.28);
 
       osc.connect(gain);
@@ -329,5 +389,237 @@ export function playGameOver(isMuted: boolean): void {
         gain.disconnect();
       };
     });
+  } catch {}
+}
+
+/**
+ * Warning siren when dive squadron or boss attacks launch.
+ * Zero DC click linear ramp attack and dynamic frequency warble.
+ */
+export function playSwoopAlarm(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.linearRampToValueAtTime(980, now + 0.08);
+    osc.frequency.linearRampToValueAtTime(520, now + 0.18);
+    osc.frequency.linearRampToValueAtTime(840, now + 0.26);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    osc.start(now);
+    osc.stop(now + 0.29);
+
+    osc.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}
+
+/**
+ * Crunchy noise/filter synthesizer for rock shattering.
+ * Filtered white noise with exponential decay + resonant sub-bass thump.
+ */
+export function playAsteroidBreak(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const bufferSize = Math.floor(ctx.sampleRate * 0.18);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.045));
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.18);
+    filter.Q.setValueAtTime(3.0, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.24, now + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(dest);
+
+    noise.start(now);
+    noise.stop(now + 0.19);
+
+    noise.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      noise.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
+
+    // Sub-bass resonant crunch thump
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    subOsc.type = 'triangle';
+    subOsc.frequency.setValueAtTime(130, now);
+    subOsc.frequency.exponentialRampToValueAtTime(42, now + 0.15);
+
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.linearRampToValueAtTime(0.22, now + 0.003);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+
+    subOsc.connect(subGain);
+    subGain.connect(dest);
+
+    subOsc.start(now);
+    subOsc.stop(now + 0.16);
+
+    subOsc.onended = () => {
+      subOsc.disconnect();
+      subGain.disconnect();
+    };
+  } catch {}
+}
+
+/**
+ * Deep oscillating klaxon/siren for boss phase shifts.
+ * Frequency modulated menacing horn with zero DC click.
+ */
+export function playBossSiren(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(240, now);
+
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(6, now);
+    lfoGain.gain.setValueAtTime(70, now);
+
+    lfo.connect(osc.frequency);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.03);
+    gain.gain.setValueAtTime(0.22, now + 0.55);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    lfo.start(now);
+    osc.start(now);
+    lfo.stop(now + 0.76);
+    osc.stop(now + 0.76);
+
+    osc.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      lfo.disconnect();
+      lfoGain.disconnect();
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}
+
+/**
+ * Multi-stage cascading explosions and sub-bass boom for Dreadnought defeat.
+ */
+export function playBossDefeat(isMuted: boolean): void {
+  if (isMuted) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    // 1. Cascading explosion bursts (3 staggered noise thuds)
+    [0, 0.18, 0.38].forEach((offset, idx) => {
+      const bufferSize = Math.floor(ctx.sampleRate * 0.45);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.12));
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(950 - idx * 150, now + offset);
+      filter.frequency.exponentialRampToValueAtTime(45, now + offset + 0.42);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.linearRampToValueAtTime(0.28, now + offset + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.45);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(dest);
+
+      noise.start(now + offset);
+      noise.stop(now + offset + 0.46);
+
+      noise.onended = () => {
+        noise.disconnect();
+        filter.disconnect();
+        gain.disconnect();
+      };
+    });
+
+    // 2. Sub-bass resonant climax boom
+    const boomOsc = ctx.createOscillator();
+    const boomGain = ctx.createGain();
+
+    boomOsc.type = 'sine';
+    boomOsc.frequency.setValueAtTime(95, now + 0.25);
+    boomOsc.frequency.exponentialRampToValueAtTime(28, now + 1.15);
+
+    boomGain.gain.setValueAtTime(0.0001, now + 0.25);
+    boomGain.gain.linearRampToValueAtTime(0.40, now + 0.28);
+    boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+
+    boomOsc.connect(boomGain);
+    boomGain.connect(dest);
+
+    boomOsc.start(now + 0.25);
+    boomOsc.stop(now + 1.28);
+
+    boomOsc.onended = () => {
+      boomOsc.disconnect();
+      boomGain.disconnect();
+    };
   } catch {}
 }

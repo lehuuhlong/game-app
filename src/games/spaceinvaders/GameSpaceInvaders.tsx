@@ -69,6 +69,24 @@ export function GameSpaceInvaders() {
     getActionLog,
   } = useSpaceInvadersEngine(localHighScore);
 
+  // Dedicated Boss Health Bar smooth lag-damage animation state
+  const [bossLagHp, setBossLagHp] = useState<number>(0);
+  const currentBossHp = hudState.bossHealth?.hp;
+
+  useEffect(() => {
+    if (currentBossHp !== undefined && currentBossHp !== null) {
+      const timer = setTimeout(() => {
+        setBossLagHp(currentBossHp);
+      }, 260);
+      return () => clearTimeout(timer);
+    } else {
+      const timer = setTimeout(() => {
+        setBossLagHp(0);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [currentBossHp]);
+
   // Sync high score to localStorage when current score surpasses it
   useEffect(() => {
     if (hudState.score > localHighScore) {
@@ -203,12 +221,19 @@ export function GameSpaceInvaders() {
     refreshUser,
   ]);
 
-  // Mobile touch handlers for responsive drag movement
+  // Mobile touch handlers for responsive 2D drag movement
   const handleTouchStartOrMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
     const touch = e.touches[0];
     if (!touch || !canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
-    actions.handleTouchMove(touch.clientX, rect.left, rect.width);
+    actions.handleTouchMove(
+      touch.clientX,
+      touch.clientY,
+      rect.left,
+      rect.top,
+      rect.width,
+      rect.height
+    );
   };
 
   return (
@@ -224,25 +249,25 @@ export function GameSpaceInvaders() {
           </p>
           <div className="flex items-center gap-1.5 text-xs text-foreground-muted mt-2.5 flex-wrap">
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              A
+              WASD
             </kbd>
             <span>/</span>
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              D
+              Arrows
             </kbd>
             <span className="hidden sm:inline">move</span>
             <span className="text-foreground-muted/40">|</span>
-            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              Space
+            <kbd className="px-1.5 py-0.5 rounded border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 font-mono text-[10px]">
+              Auto-Fire
             </kbd>
-            <span>fire</span>
+            <span>continuous</span>
             <span className="text-foreground-muted/40">|</span>
             <kbd className="px-1.5 py-0.5 rounded border border-purple-500/30 bg-purple-950/40 text-purple-300 font-mono text-[10px]">
               E
             </kbd>
             <span>emp</span>
             <span className="text-foreground-muted/40 hidden sm:inline">|</span>
-            <span className="text-[11px] text-foreground-muted hidden sm:inline">touch to glide</span>
+            <span className="text-[11px] text-foreground-muted hidden sm:inline">touch &amp; drag to glide</span>
           </div>
         </div>
 
@@ -365,6 +390,94 @@ export function GameSpaceInvaders() {
           )}
         </div>
 
+        {/* ── Dedicated React DOM Dreadnought Boss Health Bar ── */}
+        {hudState.bossHealth && hudState.bossHealth.visible && (
+          <div
+            className={`w-full px-3.5 sm:px-5 py-2.5 border-b transition-all duration-300 ${
+              hudState.bossHealth.phase === 3
+                ? 'bg-rose-950/75 border-rose-500/80 text-rose-300 shadow-[0_0_20px_rgba(244,63,94,0.35)]'
+                : hudState.bossHealth.phase === 2
+                ? 'bg-amber-950/70 border-amber-500/70 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
+                : 'bg-slate-950/90 border-amber-500/50 text-amber-200'
+            }`}
+          >
+            {/* Boss Identity & Phase Indicator */}
+            <div className="flex items-center justify-between mb-1.5 flex-wrap gap-1">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                    hudState.bossHealth.phase === 3
+                      ? 'bg-rose-500 animate-ping'
+                      : hudState.bossHealth.phase === 2
+                      ? 'bg-amber-400 animate-pulse'
+                      : 'bg-amber-500'
+                  }`}
+                />
+                <span className="text-xs sm:text-sm font-black font-mono tracking-wide uppercase">
+                  {`${hudState.bossHealth.name} // PHASE ${hudState.bossHealth.phase}`}
+                </span>
+                <span
+                  className={`text-[9px] font-bold px-1.5 py-0.5 rounded border font-mono tracking-wider ${
+                    hudState.bossHealth.phase === 3
+                      ? 'bg-rose-500/20 text-rose-300 border-rose-500/60 animate-pulse'
+                      : hudState.bossHealth.phase === 2
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/60'
+                      : 'bg-sky-500/20 text-sky-300 border-sky-500/60'
+                  }`}
+                >
+                  {hudState.bossHealth.phase === 1
+                    ? 'ARMORED FORTRESS'
+                    : hudState.bossHealth.phase === 2
+                    ? 'RADIAL BARRAGE'
+                    : 'OVERCLOCKED VOID CORE'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] sm:text-xs">
+                <span className="font-bold tabular-nums text-foreground">
+                  {Math.ceil(hudState.bossHealth.hp)} / {hudState.bossHealth.maxHp}
+                </span>
+                <span
+                  className={`font-black ${
+                    hudState.bossHealth.phase === 3
+                      ? 'text-rose-400'
+                      : 'text-amber-400'
+                  }`}
+                >
+                  ({Math.max(0, Math.ceil((hudState.bossHealth.hp / hudState.bossHealth.maxHp) * 100))}%)
+                </span>
+              </div>
+            </div>
+
+            {/* Dual-Layer Animated Lag-Damage Health Bar */}
+            <div className="relative w-full h-3 sm:h-3.5 bg-slate-950 rounded-md overflow-hidden border border-border/80 shadow-inner">
+              {/* Delayed Damage Lag Bar (smooth catch-up) */}
+              <div
+                className="absolute top-0 left-0 h-full bg-amber-600/70 transition-all duration-500 ease-out"
+                style={{
+                  width: `${Math.max(0, Math.min(100, (bossLagHp / hudState.bossHealth.maxHp) * 100))}%`,
+                }}
+              />
+              {/* Immediate Health Foreground Bar (amber shifting to rose red in enraged phase) */}
+              <div
+                className={`relative h-full transition-all duration-150 ${
+                  hudState.bossHealth.phase === 3
+                    ? 'bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.8)]'
+                    : hudState.bossHealth.phase === 2
+                    ? 'bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.7)]'
+                    : 'bg-amber-400'
+                }`}
+                style={{
+                  width: `${Math.max(0, Math.min(100, (hudState.bossHealth.hp / hudState.bossHealth.maxHp) * 100))}%`,
+                }}
+              />
+              {/* Tri-Segment Phase Dividers (33.3% and 66.6%) */}
+              <div className="absolute top-0 bottom-0 left-[33.3%] w-0.5 bg-slate-900/90 pointer-events-none" />
+              <div className="absolute top-0 bottom-0 left-[66.6%] w-0.5 bg-slate-900/90 pointer-events-none" />
+            </div>
+          </div>
+        )}
+
         {/* Canvas Gameplay Viewport */}
         <div className="relative aspect-[4/5] sm:aspect-[600/750] w-full bg-[#050a18] flex items-center justify-center overflow-hidden">
           <canvas
@@ -374,7 +487,8 @@ export function GameSpaceInvaders() {
             onTouchStart={handleTouchStartOrMove}
             onTouchMove={handleTouchStartOrMove}
             onTouchEnd={actions.handleTouchEnd}
-            className="w-full h-full object-contain cursor-crosshair touch-none"
+            onTouchCancel={actions.handleTouchEnd}
+            className="w-full h-full object-contain cursor-crosshair touch-none select-none"
           />
 
           {/* Active Weapon & Overdrive HUD Dock with Exact Countdowns */}
@@ -494,9 +608,9 @@ export function GameSpaceInvaders() {
               {/* High-Tech Controls Dossier */}
               <div className="my-5 grid grid-cols-2 gap-2 text-left w-full max-w-xs text-xs font-mono bg-surface/90 p-3.5 rounded-2xl border border-border/80 shadow-md">
                 <div className="text-foreground-muted">Flight Maneuver:</div>
-                <div className="text-foreground font-semibold">[A] [D] / Arrows</div>
+                <div className="text-foreground font-semibold">[WASD] / Arrows / Touch</div>
                 <div className="text-foreground-muted">Plasma Blaster:</div>
-                <div className="text-foreground font-semibold">[Space] / Touch</div>
+                <div className="text-cyan-400 font-semibold">Continuous Auto-Fire</div>
                 <div className="text-foreground-muted">EMP Shockwave:</div>
                 <div className="text-purple-400 font-semibold">[E] Key</div>
                 <div className="text-foreground-muted">Pause Mission:</div>
@@ -641,54 +755,120 @@ export function GameSpaceInvaders() {
           )}
         </div>
 
-        {/* Responsive Mobile Virtual Touch Controller (Visible on touch/small screens) */}
-        <div className="sm:hidden p-3 border-t border-border/70 bg-surface/95 flex items-center justify-between gap-3">
-          {/* Movement Direction Buttons */}
-          <div className="flex items-center gap-2">
+        {/* Responsive Mobile Virtual Controller Dock (sm:hidden) */}
+        <div className="sm:hidden p-3 border-t border-border/70 bg-surface/95 flex items-center justify-between gap-2 select-none touch-none">
+          {/* 4-Way Virtual D-Pad Matrix */}
+          <div className="grid grid-cols-3 gap-1.5 w-32 h-32 shrink-0">
+            {/* Row 1 */}
+            <div />
             <button
-              onTouchStart={() => actions.setMoveLeft(true)}
-              onTouchEnd={() => actions.setMoveLeft(false)}
+              type="button"
+              onTouchStart={(e) => { e.preventDefault(); actions.setMoveUp(true); }}
+              onTouchEnd={(e) => { e.preventDefault(); actions.setMoveUp(false); }}
+              onTouchCancel={(e) => { e.preventDefault(); actions.setMoveUp(false); }}
+              onMouseDown={() => actions.setMoveUp(true)}
+              onMouseUp={() => actions.setMoveUp(false)}
+              onMouseLeave={() => actions.setMoveUp(false)}
+              className="w-10 h-10 rounded-xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-all active:scale-95 shadow-xs"
+              aria-label="Move Up"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M18 15l-6-6-6 6" />
+              </svg>
+            </button>
+            <div />
+
+            {/* Row 2 */}
+            <button
+              type="button"
+              onTouchStart={(e) => { e.preventDefault(); actions.setMoveLeft(true); }}
+              onTouchEnd={(e) => { e.preventDefault(); actions.setMoveLeft(false); }}
+              onTouchCancel={(e) => { e.preventDefault(); actions.setMoveLeft(false); }}
               onMouseDown={() => actions.setMoveLeft(true)}
               onMouseUp={() => actions.setMoveLeft(false)}
-              className="w-14 h-12 rounded-2xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-transform active:scale-95"
+              onMouseLeave={() => actions.setMoveLeft(false)}
+              className="w-10 h-10 rounded-xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-all active:scale-95 shadow-xs"
+              aria-label="Move Left"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
-
+            <div className="w-10 h-10 rounded-xl bg-surface/50 border border-border/40 flex items-center justify-center pointer-events-none">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
+            </div>
             <button
-              onTouchStart={() => actions.setMoveRight(true)}
-              onTouchEnd={() => actions.setMoveRight(false)}
+              type="button"
+              onTouchStart={(e) => { e.preventDefault(); actions.setMoveRight(true); }}
+              onTouchEnd={(e) => { e.preventDefault(); actions.setMoveRight(false); }}
+              onTouchCancel={(e) => { e.preventDefault(); actions.setMoveRight(false); }}
               onMouseDown={() => actions.setMoveRight(true)}
               onMouseUp={() => actions.setMoveRight(false)}
-              className="w-14 h-12 rounded-2xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-transform active:scale-95"
+              onMouseLeave={() => actions.setMoveRight(false)}
+              className="w-10 h-10 rounded-xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-all active:scale-95 shadow-xs"
+              aria-label="Move Right"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>
+
+            {/* Row 3 */}
+            <div />
+            <button
+              type="button"
+              onTouchStart={(e) => { e.preventDefault(); actions.setMoveDown(true); }}
+              onTouchEnd={(e) => { e.preventDefault(); actions.setMoveDown(false); }}
+              onTouchCancel={(e) => { e.preventDefault(); actions.setMoveDown(false); }}
+              onMouseDown={() => actions.setMoveDown(true)}
+              onMouseUp={() => actions.setMoveDown(false)}
+              onMouseLeave={() => actions.setMoveDown(false)}
+              className="w-10 h-10 rounded-xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-all active:scale-95 shadow-xs"
+              aria-label="Move Down"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div />
           </div>
 
-          {/* Action Trigger Buttons */}
-          <div className="flex items-center gap-2.5">
+          {/* Center Tactical Guidance Pill */}
+          <div className="flex flex-col items-center justify-center gap-1 text-center px-1">
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-[9px] font-mono font-bold text-cyan-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              AUTO-FIRE
+            </div>
+            <span className="text-[9px] text-foreground-muted font-mono leading-tight">
+              Drag canvas
+              <br />
+              or D-Pad
+            </span>
+          </div>
+
+          {/* Tactical EMP Superweapon Trigger */}
+          <div className="flex flex-col items-center justify-center gap-1.5 shrink-0">
             <button
+              type="button"
               onClick={actions.triggerEmp}
               disabled={hudState.empAvailable <= 0}
-              className="h-12 px-3 rounded-2xl border border-purple-500/50 bg-purple-950/80 text-purple-200 font-mono text-xs font-bold active:scale-95 disabled:opacity-35 transition-transform"
+              className={`w-20 h-20 rounded-3xl border flex flex-col items-center justify-center gap-1 font-mono active:scale-95 transition-all shadow-lg select-none ${
+                hudState.empAvailable > 0
+                  ? 'border-purple-500 bg-purple-950/90 text-purple-200 shadow-purple-950/50 hover:bg-purple-900 active:bg-purple-800 cursor-pointer'
+                  : 'border-slate-800 bg-slate-950/50 text-slate-600 opacity-40 cursor-not-allowed'
+              }`}
+              title="Detonate EMP Shockwave [E]"
+              aria-label="Detonate EMP Shockwave"
             >
-              EMP ({hudState.empAvailable})
+              <span className="text-2xl leading-none">💣</span>
+              <span className="text-xs font-black uppercase tracking-wider">EMP</span>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-600'
+              }`}>
+                {hudState.empAvailable} READY
+              </span>
             </button>
-
-            <button
-              onTouchStart={() => actions.setFire(true)}
-              onTouchEnd={() => actions.setFire(false)}
-              onMouseDown={() => actions.setFire(true)}
-              onMouseUp={() => actions.setFire(false)}
-              className="w-22 h-12 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center shadow-md shadow-cyan-500/20 active:scale-95 transition-transform"
-            >
-              FIRE
-            </button>
+            <span className="text-[9px] uppercase tracking-wider font-mono text-foreground-muted">Superweapon</span>
           </div>
         </div>
       </div>
@@ -828,17 +1008,17 @@ export function GameSpaceInvaders() {
                   <span>🕹 Combat Controls</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
-                  <div><span className="text-foreground font-bold">[A] [D]</span> or <span className="text-foreground font-bold">← →</span></div>
-                  <div>Flight Roll & Movement</div>
-                  <div><span className="text-foreground font-bold">[Space]</span> / Touch</div>
-                  <div>Fire Plasma Blaster</div>
+                  <div><span className="text-foreground font-bold">[WASD]</span> or <span className="text-foreground font-bold">Arrows</span></div>
+                  <div>Full 2D Flight Navigation</div>
+                  <div><span className="text-cyan-400 font-bold">Auto-Fire</span></div>
+                  <div>Continuous Laser Blaster</div>
                   <div><span className="text-purple-400 font-bold">[E] Key</span></div>
                   <div>Detonate EMP Bomb</div>
                   <div><span className="text-foreground font-bold">[P] / [Esc]</span></div>
                   <div>Pause Combat Mission</div>
                 </div>
                 <p className="text-[11px] text-foreground-muted pt-1">
-                  * On mobile devices, drag directly on the screen or use the virtual touch D-pad and Fire buttons.
+                  * On mobile devices, drag directly on the canvas to glide or use the virtual 4-way D-Pad.
                 </p>
               </div>
 
@@ -875,8 +1055,8 @@ export function GameSpaceInvaders() {
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-purple-400 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Boss Dreadnought (Wave 5, 10...)</div>
-                      <div className="text-foreground-muted">Giant warship with targeting sights, dark matter plasma, and massive HP.</div>
+                      <div className="font-bold text-foreground">Dreadnought Boss (Wave 5, 10...)</div>
+                      <div className="text-foreground-muted">Colossal multi-phase warship with kinetic salvos, radial bullet curtains, escort dive-drones, and sweeping mega-beam lasers.</div>
                     </div>
                   </div>
                 </div>

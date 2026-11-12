@@ -277,14 +277,17 @@ if (game === 'mygame') {
 
 Before considering the database and leaderboard pipeline complete, verify all items:
 
-- [ ] **Mongoose Schema**: Field added to `IUser` and `UserSchema` with correct default value.
+- [ ] **Session Whitelist & TTL**: Game key added to `VALID_GAMES` (and `isFastArcade` if applicable) in `src/app/api/games/session/route.ts`, plus `MAX_SESSION_AGE_MS` in `src/lib/gameSession.ts` and `GAME_TTL_MS` in `src/hooks/useGameSession.ts` if non-default.
+- [ ] **Game Classification**: Game ID added to `SCORE_GAMES` or `MULTIPLAYER_GAMES` in `src/config/games.ts`, and `Match.ts` (`AllGameType` + `MatchSchema` enum).
+- [ ] **Mongoose Schema**: Field added to `IUser` and `UserSchema` in `src/models/User.ts` with correct default value.
 - [ ] **B-tree Index**: `UserSchema.index(...)` exists and matches sorting direction.
-- [ ] **Game Whitelist**: Game key exists in `VALID_GAMES` in `src/app/api/users/[id]/score/route.ts`.
-- [ ] **Anti-Cheat Thresholds**: Realistic upper bounds, min duration, and rate-of-score configured.
+- [ ] **Auth & Profile Exposure**: User best-score field included in `src/app/api/auth/login/route.ts`, `src/components/auth/AuthProvider.tsx`, `src/components/leaderboard/PlayerProfileModal.tsx`, and `src/components/leaderboard/LiveMatchFeed.tsx`.
+- [ ] **Game Whitelist**: Game key exists in `VALID_GAMES` in `src/app/api/users/[id]/score/route.ts`, and client payload sends `game: '<game-id>'` (not `gameType`).
+- [ ] **Anti-Cheat Thresholds**: Realistic upper bounds, min duration, and rate-of-score configured in `src/lib/gameSecurity.ts`.
 - [ ] **English Logs**: All anti-cheat rejection reasons are 100% in English.
 - [ ] **Session Consumption**: Single-use token properly verified and consumed.
 - [ ] **Guest Storage**: Unauthenticated scores stored in `localStorage` under `portal_<game-id>_best`.
 - [ ] **Leaderboard Route**: `GET /api/leaderboard?game=<id>` returns formatted Top 10 with ranks.
-- [ ] **Leaderboard Page**: Game appears in tabs, shows podium for Top 3, and renders ranking rows.
+- [ ] **Leaderboard Page**: Game appears in tabs (`src/app/leaderboard/page.tsx`), shows podium for Top 3, and renders ranking rows.
 - [ ] **TypeScript Build**: `npx tsc --noEmit` runs with 0 errors.
 - [ ] **No Test Files**: Strictly adhere to No Test File Policy (never create or update `.test.ts` or `*.test.tsx` files).

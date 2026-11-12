@@ -4,6 +4,33 @@ export type EnemyType = 'scout' | 'cruiser' | 'dreadnought' | 'mothership' | 'bo
 
 export type PowerUpType = 'triple' | 'shield' | 'emp' | 'rapid' | 'life';
 
+export type WaveType = 'classic_grid' | 'convoy_sweep' | 'asteroid_belt' | 'dive_squadron' | 'boss_dreadnought';
+
+export interface Asteroid {
+  id: string;
+  tier: 'large' | 'medium' | 'small';
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  hp: number;
+  maxHp: number;
+  angle: number;
+  rotationSpeed: number;
+  vertices: Array<{ x: number; y: number }>;
+  color: string;
+  scoreValue: number;
+}
+
+export interface InputKeys {
+  left: boolean;
+  right: boolean;
+  up: boolean;
+  down: boolean;
+  fire?: boolean;
+}
+
 export interface BezierCurve {
   p0: { x: number; y: number };
   p1: { x: number; y: number };
@@ -44,7 +71,7 @@ export interface Enemy {
   gridCol: number;
   formationOffsetX: number;
   formationOffsetY: number;
-  state: 'in_formation' | 'swooping' | 'returning';
+  state: 'in_formation' | 'peel_off' | 'swooping' | 'returning';
   swoopProgress: number;
   swoopDuration: number;
   swoopCurve?: BezierCurve;
@@ -127,6 +154,11 @@ export interface BossData {
   attackTimer: number;
   pattern: number;
   aimWarningTimer: number;
+  phase: 1 | 2 | 3;
+  phaseTimer: number;
+  beamActive: boolean;
+  beamAngle: number;
+  beamWarning: boolean;
 }
 
 export interface SpaceInvadersState {
@@ -134,6 +166,7 @@ export interface SpaceInvadersState {
   score: number;
   highScore: number;
   wave: number;
+  waveType?: WaveType;
   combo: number;
   comboMultiplier: number;
   comboProgress: number; // 0.0 to 1.0 time left on combo
@@ -152,6 +185,13 @@ export interface SpaceInvadersState {
     tripleShot: boolean;
     tripleShotTimer: number; // Remaining seconds with decimals
   };
+  bossHealth: {
+    visible: boolean;
+    hp: number;
+    maxHp: number;
+    phase: number;
+    name: string;
+  } | null;
 }
 
 export interface ActionLogItem {

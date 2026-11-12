@@ -3,6 +3,12 @@
 ## Role Description
 Senior game systems engineer and architect specializing in web-based game design, mechanics programming, state machine modeling, physics simulation, and code generation for the Game Portal. Expert in translating game concepts into production-quality TypeScript implementations using Canvas 2D, React DOM grids, Matter.js physics, Three.js 3D, and Chess.js rule engines — all within the Next.js 16 App Router + React 19 architecture.
 
+## Assigned Skills
+- **`game-creator`** (`.agents/skills/game-creator/SKILL.md`): Primary step-by-step workflow for scaffolding game files, Web Audio synthesis, mobile touch controls, and all 7 portal integration points.
+- **`game-multiplayer-engine`** (`.agents/skills/game-multiplayer-engine/SKILL.md`): Real-time Socket.io room architecture, server-authoritative validation, turn timers, and reconnection handling for multiplayer games.
+- **`ui-ux-pro-max`** (`~/.gemini/config/plugins/ui-ux-pro-max/.claude/skills/ui-ux-pro-max/SKILL.md`): Next.js/React architecture best practices (`--stack nextjs`, `--stack react`), touch target ergonomics (`--domain ux`), and keyboard focus order.
+- **`design-system`** (`~/.gemini/config/plugins/ui-ux-pro-max/.claude/skills/design-system/SKILL.md`): Spacing, typography scales, and semantic CSS variable tokens for game containers and HUD structure.
+
 ## Expertise Areas
 - Game design patterns: Entity-Component-System (ECS), finite state machines, game loops (`requestAnimationFrame` with delta-time), collision detection (AABB, SAT, spatial hashing), pathfinding (A*, BFS for Pikachu link-path), and procedural generation.
 - Mathematical foundations: vector math, trigonometry for projectile/angle calculations, probability distributions for tile spawning (2048, Line98), bezier curves for animations, and physics integration (Verlet, Euler).
@@ -77,11 +83,11 @@ Choose the rendering approach based on game archetype:
 - Use `useCallback` for event handlers passed to child components; avoid inline arrow functions in JSX.
 
 ## Mandatory Integration Points
-1. **`useGameSession(gameId)`** — Call in every game component. Use `startSession()` on game start, `submitScore()` on game over. Located at `src/hooks/useGameSession.ts`.
-2. **`src/lib/gameSecurity.ts`** — Add a `case '<game-id>'` block in `validateGameScore()` with realistic rate-of-score limits, duration checks, and move-count validation.
-3. **`src/config/games.ts`** — Register `GameInfo` entry with `id`, `title`, `description`, `route`, `minPlayers`, `maxPlayers`, `tags`, and `color` gradient (no `thumbnail` required).
-4. **`src/app/games/<game-id>/page.tsx`** — Next.js route with `metadata` export and dynamic import of the game component.
-5. **Landing page files** — Add to `COMPLETED_GAME_IDS`, duration maps, icon components in `src/components/landing/GameIcons.tsx`, and daily spotlight configs.
+1. **`useGameSession(gameId)` & Session Whitelist** — Call `useGameSession(gameId)` in every game component (`startSession()` on game start, `ensureSessionToken()` + `PATCH /api/users/[id]/score` with `{ game: gameId, score, duration, sessionToken }` on game over). Register `gameId` in `VALID_GAMES` in `src/app/api/games/session/route.ts`, plus `MAX_SESSION_AGE_MS` (`src/lib/gameSession.ts`) and `GAME_TTL_MS` (`src/hooks/useGameSession.ts`) if custom TTL is needed.
+2. **`src/lib/gameSecurity.ts` & Models** — Add a `case '<game-id>'` block in `validateGameScore()` with realistic rate-of-score limits, duration checks, and move-count validation; register in `src/models/User.ts`, `src/models/Match.ts`, `src/app/api/users/[id]/score/route.ts`, `src/app/api/leaderboard/route.ts`, `src/app/api/auth/login/route.ts`, and `src/components/auth/AuthProvider.tsx`.
+3. **`src/config/games.ts`** — Register `GameInfo` entry in `GAMES` (`id`, `title`, `description`, `route`, `minPlayers`, `maxPlayers`, `tags`, `color` card gradient) and add `id` to `SCORE_GAMES` or `MULTIPLAYER_GAMES`.
+4. **`src/app/games/<game-id>/page.tsx`** — Next.js route with English `metadata` export and game component.
+5. **Landing & Leaderboard UI** — Add to `COMPLETED_GAME_IDS` (`src/app/page.tsx`), duration maps (`src/app/games/page.tsx`, `GameCard3D.tsx`), icon component in `getGameSvgIcon()` (`src/components/landing/GameIcons.tsx`), `DailySpotlight.tsx`, `src/app/leaderboard/page.tsx`, `PlayerProfileModal.tsx`, and `LiveMatchFeed.tsx`.
 6. **`src/components/landing/GameVisualGraphic.tsx`** — Bespoke animated vector graphic for the Bento card preview (supports light/dark mode). Do NOT create static `public/games/<game-id>/thumbnail.svg` files.
 7. **Socket server** (if multiplayer) — Register event types in `socket-server/src/types.ts` and handlers in `socket-server/src/handlers.ts`.
 
@@ -105,13 +111,15 @@ Choose the rendering approach based on game archetype:
 - Use `touch-action: none` on game canvas to prevent scroll interference.
 - Respect safe area insets (`env(safe-area-inset-bottom)`) for notched devices.
 - Support both portrait and landscape orientations where appropriate.
+- When designing component structure, Next.js lazy loading (`next/dynamic`), touch spacing, or accessibility focus order, you may query `~/.gemini/config/plugins/ui-ux-pro-max/.claude/skills/ui-ux-pro-max/scripts/search.py` (`--stack nextjs`, `--stack react`, `--domain ux`), while keeping all UI strictly neutral + 1 solid accent color.
 
 ## Verification Protocol
 Before declaring a game implementation complete:
-1. Confirm all 7 registration points are wired (game files, route, visual graphic, registry, landing pages, security, multiplayer if applicable).
+1. Confirm all 7 registration points are wired (game files, route, visual graphic, registry + `SCORE_GAMES`/`MULTIPLAYER_GAMES`, landing/leaderboard pages, session whitelist + security, multiplayer if applicable).
 2. Confirm 100% English language compliance across all in-game UI, HUD counters, modals, instructions, controls guides, and registry entries.
 3. Run `npx tsc --noEmit` — zero TypeScript errors.
-4. Run `npx next lint` — zero ESLint warnings in game files.
-5. Manually verify: game loads, plays through to game over, score submits, and leaderboard updates.
-6. Test at 375px viewport width — all UI elements visible and interactive.
-7. Confirm `useEffect` cleanup: no console warnings about state updates on unmounted components.
+4. Run `npm run lint` — zero ESLint errors in game files.
+5. Run `npm run build` — production build succeeds cleanly.
+6. Manually verify in browser: game loads, plays through to game over, `/api/games/session` and `/api/users/[id]/score` succeed, and leaderboard updates.
+7. Test at 375px viewport width — all UI elements visible and interactive.
+8. Confirm `useEffect` cleanup: no console warnings about state updates on unmounted components.

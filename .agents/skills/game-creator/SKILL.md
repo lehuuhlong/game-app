@@ -242,9 +242,9 @@ Structure (top to bottom):
      </div>
    </div>
    ```
-3. **Game Container**: Responsive wrapper with neon glow border
+3. **Game Container**: Clean responsive wrapper with subtle border (no loud neon glows)
    ```tsx
-   <div className="relative rounded-2xl border border-border/80 shadow-[0_0_30px_rgba(59,130,246,0.15)] overflow-hidden">
+   <div className="relative rounded-2xl border border-border/80 bg-surface shadow-md overflow-hidden">
      <canvas ref={canvasRef} className="w-full" style={{ aspectRatio: '16/9' }} />
    </div>
    ```
@@ -284,10 +284,11 @@ const handleGameEnd = async (finalScore: number) => {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      gameType: '<gameId>',
+      game: '<gameId>', // NOTE: /score expects `game`, whereas /api/matches expects `gameType`
       score: finalScore,
       duration: getElapsedDuration(),
       sessionToken: token,
+      isFinal: true,
       // Game-specific extra data for anti-cheat:
       extraData: { level, moveCount, accuracy, highestTile },
     }),
@@ -385,7 +386,7 @@ Add an animated, theme-adaptive preview graphic:
 - Use CSS keyframe animations or `<animateTransform>` for lively arcade motion
 
 ### 4B. `src/components/landing/GameIcons.tsx`
-Create a 24×24 SVG icon and register it in `getGameIcon()` and `getGameSvgIcon()`.
+Create a 24×24 SVG icon and register it in `getGameSvgIcon()`.
 
 ---
 
@@ -404,9 +405,11 @@ You **MUST** update ALL of these files. Missing any will leave the game partiall
   minPlayers: 1,  // 1 for single, 2+ for multiplayer
   maxPlayers: 1,  // Match actual player count
   tags: ['Arcade', 'Single Player', 'Reflex'],  // Use existing tag vocabulary
-  color: 'from-amber-500 via-orange-600 to-red-700',  // Unique gradient, avoid duplicating existing games
+  color: 'from-slate-700 to-slate-800',  // Keep understated single-hue card tone; keep all in-game UI strictly 1 solid accent color + neutral surfaces (zero gradients, zero garish multi-color)
 }
 ```
+
+Also register `'<gameId>'` in `SCORE_GAMES` (for solo/score-based games) or `MULTIPLAYER_GAMES` (for multiplayer games) at the bottom of `src/config/games.ts`.
 
 **Existing tag vocabulary**: `Arcade`, `Single Player`, `Multiplayer`, `Puzzle`, `Strategy`, `Board Game`, `Reflex`, `Endless`, `Word`, `Logic`, `Classic`, `Retro`, `Action`, `War`, `Fast Paced`, `Number`, `Physics`, `Cyberpunk`.
 
@@ -429,15 +432,18 @@ Add matching duration: `'<gameId>': '1-5m'`
 
 Create a 24×24 SVG icon and register it:
 ```tsx
-const <GameTitle>Icon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-       strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-    {/* Game-specific icon paths */}
-  </svg>
-);
+export function <GameTitle>Icon({ className = '', size = 20 }: { className?: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+         strokeLinecap="round" strokeLinejoin="round" className={className}>
+      {/* Game-specific icon paths */}
+    </svg>
+  );
+}
 
-// In getGameIcon() switch:
-case '<gameId>': return <GameTitle>Icon;
+// In getGameSvgIcon() switch:
+case '<gameId>':
+  return <<GameTitle>Icon className={className} size={size} />;
 ```
 
 ### 5F. `src/components/landing/GameVisualGraphic.tsx` — Bento Visual
@@ -448,14 +454,20 @@ Add an animated SVG preview graphic for the landing page bento grid.
 
 Add target goal configuration:
 ```typescript
-'<gameId>': { goal: 500, label: 'Score 500+ points' }
+'<gameId>': { goal: '<Achievable English daily goal>', reward: '+200 Arcade XP', difficulty: 'Reflex' }
 ```
 
 ---
 
-## Step 6: Security & Score Recording
+## Step 6: Security, Session & Score Recording
 
-### 6A. `src/lib/gameSecurity.ts` — Anti-Cheat Rules
+### 6A. Session Whitelist & TTL Configuration
+Missing `<gameId>` from `src/app/api/games/session/route.ts` will cause `startSession()` to immediately fail with `400 Invalid or missing gameType`.
+- `src/app/api/games/session/route.ts`: Add `'<gameId>'` to `VALID_GAMES` (and `isFastArcade` if it is a quick-restart arcade game).
+- `src/lib/gameSession.ts` (`MAX_SESSION_AGE_MS`) & `src/hooks/useGameSession.ts` (`GAME_TTL_MS`): Configure matching session TTL if different from the 2-hour default.
+- `src/app/api/matches/route.ts`: Add `'<gameId>'` to `isFastArcade` if it submits rapid matches.
+
+### 6B. `src/lib/gameSecurity.ts` — Anti-Cheat Rules
 
 Add a `case '<gameId>':` block in `validateGameScore()`:
 
@@ -488,27 +500,37 @@ case '<gameId>': {
 }
 ```
 
-### 6B. `src/models/Match.ts` — Type Registration
+### 6C. `src/models/User.ts` & `src/models/Match.ts` — Schema & Type Registration
 
-Add `'<gameId>'` to the `AllGameType` union and the `enum` array in `MatchSchema`.
+- `src/models/User.ts`: Add `bestScore<Game>` (or time/win fields) to `IUser`, `UserSchema`, and `UserSchema.index(...)`.
+- `src/models/Match.ts`: Add `'<gameId>'` to the `AllGameType` union and the `enum` array in `MatchSchema`.
 
-### 6C. `src/app/api/users/[id]/score/route.ts`
-
-Ensure the score PATCH handler processes `<gameId>` and updates user best scores.
+### 6D. Score, Auth, Leaderboard & Profile Integration
+- `src/app/api/users/[id]/score/route.ts`: Add `'<gameId>'` to `VALID_GAMES`, update logic in `PATCH`, and include field in the JSON response.
+- `src/app/api/auth/login/route.ts` & `src/components/auth/AuthProvider.tsx`: Expose `bestScore<Game>` on the authenticated user payload/type.
+- `src/app/api/leaderboard/route.ts` & `src/app/leaderboard/page.tsx`: Add query handler and leaderboard tab/table UI.
+- `src/components/leaderboard/PlayerProfileModal.tsx` & `src/components/leaderboard/LiveMatchFeed.tsx`: Surface personal best and match feed summary.
 
 ---
 
 ## Step 7: Pre-Launch Verification & Testing
 
-### 7A. Build Verification
+### 7A. Build & Runtime Verification
 
-```powershell
-# TypeScript compilation — must pass with zero errors
-npm run build
+```bash
+# TypeScript type check — must pass with zero errors
+npx tsc --noEmit
 
 # Lint check
 npm run lint
+
+# Production build
+npm run build
 ```
+
+After static checks pass, start the dev server (`npm run dev`) and verify in a real browser (using `chrome-devtools` if available):
+- Desktop & `375px` mobile viewport responsiveness (`touch-action: none` and mobile touch controls).
+- Zero console errors and valid `POST /api/games/session` (`201`) and `PATCH /api/users/[id]/score` (`200`) responses.
 
 ### 7B. Functional Testing Checklist
 

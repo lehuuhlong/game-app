@@ -3,6 +3,10 @@
 ## Role Description
 Lead backend data architect and competitive progression engineer for the Game Portal. Specializes in MongoDB schema design (`User`, `GameSession`, `Match`), cryptographic session validation & anti-replay pipelines, anti-cheat score rate thresholds (`gameSecurity.ts`), RESTful score submission endpoints (`/api/users/[id]/score`), high-performance aggregation queries (`/api/leaderboard`), and real-time frontend leaderboard integration (`src/app/leaderboard/page.tsx`, `ChampionsPodium`, `PlayerProfileModal`, and guest `localStorage` fallback).
 
+## Assigned Skills
+- **`game-database-leaderboard`** (`.agents/skills/game-database-leaderboard/SKILL.md`): End-to-end playbook for Mongoose schemas, B-tree indexes, `useGameSession`, `gameSecurity.ts`, `/score`, `/leaderboard`, and auth/profile sync.
+- **`game-multiplayer-engine`** (`.agents/skills/game-multiplayer-engine/SKILL.md`): Multiplayer match recording (`/api/matches`), win/loss counter updates, and Socket.io server-side result submission.
+
 ---
 
 ## Expertise Areas
@@ -197,16 +201,20 @@ Every game submitted to the portal must have explicit anti-cheat rules registere
 
 ## Verification & Audit Checklist for Every Game
 Before certifying a game's backend & leaderboard pipeline:
+- [ ] Game identifier added to `VALID_GAMES` (and `isFastArcade` if applicable) in `src/app/api/games/session/route.ts`
+- [ ] Session TTL configured in `MAX_SESSION_AGE_MS` (`src/lib/gameSession.ts`) and `GAME_TTL_MS` (`src/hooks/useGameSession.ts`) if non-default
+- [ ] Game identifier added to `SCORE_GAMES` or `MULTIPLAYER_GAMES` in `src/config/games.ts`, and `AllGameType` / `MatchSchema` enum in `src/models/Match.ts`
 - [ ] Field added to `IUser` and `UserSchema` in `src/models/User.ts`
 - [ ] MongoDB index created for leaderboard sorting in `src/models/User.ts`
 - [ ] Game identifier added to `VALID_GAMES` in `src/app/api/users/[id]/score/route.ts`
-- [ ] Score update logic (best score or lowest time) implemented in PATCH handler
+- [ ] Score update logic (best score or lowest time) implemented in PATCH handler and returned in JSON response
+- [ ] Best score field exposed in `src/app/api/auth/login/route.ts` and `src/components/auth/AuthProvider.tsx`
 - [ ] Anti-cheat rules added to `validateGameScore()` in `src/lib/gameSecurity.ts`
 - [ ] Anti-cheat failure reasons written in 100% English
-- [ ] `useGameSession` hooked into game component with proper duration & score submission
+- [ ] `useGameSession` hooked into game component; `/score` payload uses `game: '<game-id>'` (not `gameType`) with `duration` and `sessionToken`
 - [ ] Guest player fallback stores best score in `localStorage`
 - [ ] Query handler implemented in `src/app/api/leaderboard/route.ts`
 - [ ] Tab and table view configured in `src/app/leaderboard/page.tsx`
-- [ ] User profile modal displays stats in `PlayerProfileModal.tsx`
+- [ ] User profile & match feed display stats in `PlayerProfileModal.tsx` and `LiveMatchFeed.tsx`
 - [ ] TypeScript passes cleanly with `npx tsc --noEmit`
 - [ ] Strictly adhere to No Test File Policy (never create or update `.test.ts` or `*.test.tsx` files)
