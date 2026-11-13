@@ -672,6 +672,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
   const starsRef = useRef<Star[]>([]);
   const asteroidDestroyedCountRef = useRef<number>(0);
   const asteroidTargetQuotaRef = useRef<number>(0);
+  const squadronEliminatedNoticeRef = useRef<boolean>(false);
   const waveWatchdogTimerRef = useRef<number>(0);
   const bossRef = useRef<BossData>({
     active: false,
@@ -836,6 +837,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     waveDropsCountRef.current = 0;
     asteroidDestroyedCountRef.current = 0;
     asteroidTargetQuotaRef.current = 10 + sector.sector * 2 + (loop - 1) * 2;
+    squadronEliminatedNoticeRef.current = false;
+    ufoTimerRef.current = 18 + Math.random() * 12;
     fleetOffsetXRef.current = 0;
     fleetOffsetYRef.current = 0;
     fleetDirectionRef.current = 1;
@@ -1038,6 +1041,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       stageLabelRef.current = 'SPECIAL: COMET STORM GAUNTLET';
       enemiesRef.current = [];
       const stormCount = 12 + sector.sector * 3 + (loop - 1) * 3;
+      asteroidTargetQuotaRef.current = stormCount * 2 + 4;
       const newAsteroids: Asteroid[] = [];
       for (let i = 0; i < stormCount; i++) {
         const x = 50 + Math.random() * (CANVAS_WIDTH - 100);
@@ -1091,6 +1095,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     if (waveType === 'asteroid_belt') {
       enemiesRef.current = [];
       const asteroidCount = 8 + sector.sector * 2 + (loop - 1) * 3;
+      asteroidTargetQuotaRef.current = asteroidCount * 2 + 2;
       const newAsteroids: Asteroid[] = [];
       for (let i = 0; i < asteroidCount; i++) {
         const x = 50 + Math.random() * (CANVAS_WIDTH - 100);
@@ -1583,22 +1588,15 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       mult > 1 ? 1.25 : 1.0
     );
 
-    // Asteroid Belt Quota Progress & Auto-Clear
+    // Asteroid Belt Quota Progress (No abrupt auto-purge; player clears active hazards naturally)
     if (currentWaveTypeRef.current === 'asteroid_belt') {
       asteroidDestroyedCountRef.current += 1;
       hudStateDirtyRef.current = true;
       if (
         asteroidTargetQuotaRef.current > 0 &&
-        asteroidDestroyedCountRef.current >= asteroidTargetQuotaRef.current &&
-        asteroidsRef.current.length > 0
+        asteroidDestroyedCountRef.current === asteroidTargetQuotaRef.current
       ) {
-        asteroidsRef.current.forEach((a) => {
-          spawnExplosion(a.x, a.y, a.color, 16);
-          scoreRef.current += a.scoreValue;
-          killsRef.current += 1;
-        });
-        asteroidsRef.current = [];
-        addFloatingText('ASTEROID FIELD CLEARED!', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#22c55e', 1.5);
+        addFloatingText('QUOTA MET! CLEAR REMAINING HAZARDS', CANVAS_WIDTH / 2, 85, '#22c55e', 1.25);
         Sounds.playWaveClear(isMutedRef.current);
       }
     }
@@ -1936,35 +1934,41 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             launchSwoop();
           }
 
-          // UFO Mystery Ship spawn
-          ufoTimerRef.current -= dt;
-          if (ufoTimerRef.current <= 0) {
-            ufoTimerRef.current = 18 + Math.random() * 14;
-            const ufoDir = Math.random() > 0.5 ? 1 : -1;
-            enemiesRef.current.push({
-              id: `ufo_${Date.now()}`,
-              type: 'mothership',
-              x: ufoDir === 1 ? -45 : CANVAS_WIDTH + 45,
-              y: 45,
-              vx: ufoDir * 160,
-              width: 52,
-              height: 26,
-              hp: 2 + Math.floor(getSectorInfo(waveRef.current).sector / 2),
-              maxHp: 2 + Math.floor(getSectorInfo(waveRef.current).sector / 2),
-              points: 800,
-              color: '#a855f7',
-              gridRow: -1,
-              gridCol: -1,
-              formationOffsetX: 0,
-              formationOffsetY: 0,
-              state: 'in_formation',
-              swoopProgress: 0,
-              swoopDuration: 0,
-              shootTimer: 0,
-              shootInterval: 999,
-              angle: 0,
-              hitFlashTimer: 0,
-            });
+          // UFO Mystery Ship spawn (only when active fleet remains, no existing UFO, and not transitioning)
+          const hasFormationEnemies = enemiesRef.current.some((e) => e.type !== 'mothership');
+          const hasExistingUfo = enemiesRef.current.some((e) => e.type === 'mothership');
+          if (hasFormationEnemies && !hasExistingUfo && !isWaveTransitioningRef.current) {
+            ufoTimerRef.current -= dt;
+            if (ufoTimerRef.current <= 0) {
+              ufoTimerRef.current = 22 + Math.random() * 14;
+              const ufoDir = Math.random() > 0.5 ? 1 : -1;
+              enemiesRef.current.push({
+                id: `ufo_${Date.now()}`,
+                type: 'mothership',
+                x: ufoDir === 1 ? -45 : CANVAS_WIDTH + 45,
+                y: 45,
+                vx: ufoDir * 160,
+                width: 52,
+                height: 26,
+                hp: 2 + Math.floor(getSectorInfo(waveRef.current).sector / 2),
+                maxHp: 2 + Math.floor(getSectorInfo(waveRef.current).sector / 2),
+                points: 800,
+                color: '#a855f7',
+                gridRow: -1,
+                gridCol: -1,
+                formationOffsetX: 0,
+                formationOffsetY: 0,
+                state: 'in_formation',
+                swoopProgress: 0,
+                swoopDuration: 0,
+                shootTimer: 0,
+                shootInterval: 999,
+                angle: 0,
+                hitFlashTimer: 0,
+              });
+              Sounds.playUfoSiren(isMutedRef.current);
+              addFloatingText('MYSTERY SHIP DETECTED!', CANVAS_WIDTH / 2, 60, '#c084fc', 1.25);
+            }
           }
         }
 
@@ -2967,20 +2971,15 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           }
         }
 
-        // Check meteor_crossfire auto-purge when alien fleet is defeated
+        // Announce when alien squadron in meteor_crossfire is eliminated, letting player clear remaining meteors
         if (
           currentWaveTypeRef.current === 'meteor_crossfire' &&
           enemiesRef.current.length === 0 &&
-          asteroidsRef.current.length > 0
+          asteroidsRef.current.length > 0 &&
+          !squadronEliminatedNoticeRef.current
         ) {
-          asteroidsRef.current.forEach((a) => {
-            spawnExplosion(a.x, a.y, a.color, 16);
-            scoreRef.current += a.scoreValue;
-            killsRef.current += 1;
-          });
-          asteroidsRef.current = [];
-          addFloatingText('SQUADRON ELIMINATED! HAZARD PURGED', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#22c55e', 1.4);
-          Sounds.playWaveClear(isMutedRef.current);
+          squadronEliminatedNoticeRef.current = true;
+          addFloatingText('SQUADRON ELIMINATED! CLEAR REMAINING METEORS', CANVAS_WIDTH / 2, 85, '#38bdf8', 1.25);
         }
 
         // Update Asteroid Hazards & Player-Asteroid Collisions
@@ -3247,23 +3246,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         }
 
         // Check Wave Clear (both alien fleet and asteroid hazard field must be eliminated)
-        const activeFormationEnemies = enemiesRef.current.filter((e) => !(e.type === 'mothership' && e.gridRow !== 99));
         if (
-          activeFormationEnemies.length === 0 &&
+          enemiesRef.current.length === 0 &&
           asteroidsRef.current.length === 0 &&
           !boss.active &&
           !isWaveTransitioningRef.current
         ) {
-          // If only a cruising mystery ship remains, detonate it with bonus score
-          if (enemiesRef.current.length > 0) {
-            enemiesRef.current.forEach((u) => {
-              spawnExplosion(u.x, u.y, '#c084fc', 18);
-              scoreRef.current += u.points;
-              killsRef.current += 1;
-            });
-            enemiesRef.current = [];
-          }
-
           isWaveTransitioningRef.current = true;
           advanceWeaponProgress();
           Sounds.playWaveClear(isMutedRef.current);

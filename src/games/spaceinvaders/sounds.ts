@@ -432,6 +432,45 @@ export function playSwoopAlarm(isMuted: boolean): void {
 }
 
 /**
+ * Classic high-pitched oscillating saucer siren when Mystery UFO appears.
+ */
+export function playUfoSiren(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(820, now);
+    osc.frequency.linearRampToValueAtTime(1180, now + 0.12);
+    osc.frequency.linearRampToValueAtTime(740, now + 0.24);
+    osc.frequency.linearRampToValueAtTime(1100, now + 0.36);
+    osc.frequency.linearRampToValueAtTime(800, now + 0.48);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    osc.start(now);
+    osc.stop(now + 0.51);
+
+    osc.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}
+
+/**
  * Crunchy noise/filter synthesizer for rock shattering.
  * Filtered white noise with exponential decay + resonant sub-bass thump.
  */

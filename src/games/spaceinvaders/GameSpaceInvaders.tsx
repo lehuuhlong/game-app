@@ -370,8 +370,15 @@ export function GameSpaceInvaders() {
           </span>
           <div className="flex items-center gap-2 shrink-0">
             {hudState.asteroidQuota && (
-              <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold font-mono text-[11px] animate-pulse">
+              <span
+                className={`px-2 py-0.5 rounded font-bold font-mono text-[11px] ${
+                  hudState.asteroidQuota.current >= hudState.asteroidQuota.target
+                    ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300'
+                    : 'bg-amber-500/20 border border-amber-500/50 text-amber-300 animate-pulse'
+                }`}
+              >
                 METEORS: {hudState.asteroidQuota.current} / {hudState.asteroidQuota.target}
+                {hudState.asteroidQuota.current >= hudState.asteroidQuota.target ? ' ✓' : ''}
               </span>
             )}
             <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
