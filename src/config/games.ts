@@ -180,14 +180,14 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: 'neonsnake',
-    title: 'Snake',
+    title: 'Neon Snake',
     description:
-      'The beloved classic snake game. Slither across a lush garden meadow, munch on crisp red apples, and grow your serpent to beat your high score.',
+      'A high-octane cyberpunk twist on the classic snake game. Slither across the neon grid, absorb glowing energy cells, and push your reflexes to the extreme.',
     route: '/games/neonsnake',
     minPlayers: 1,
     maxPlayers: 1,
-    tags: ['Arcade', 'Single Player', 'Classic', 'Casual'],
-    color: 'from-emerald-500 via-green-600 to-teal-700',
+    tags: ['Arcade', 'Single Player', 'Reflex', 'Cyberpunk'],
+    color: 'from-cyan-500 via-blue-600 to-fuchsia-600',
   },
   {
     id: 'blockdrop',

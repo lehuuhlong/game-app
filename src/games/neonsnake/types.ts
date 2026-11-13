@@ -25,15 +25,6 @@ export interface Particle {
   life: number;
 }
 
-export interface Shockwave {
-  x: number;
-  y: number;
-  radius: number;
-  maxRadius: number;
-  color: string;
-  alpha: number;
-}
-
 export interface FloatingScore {
   id: string;
   text: string;
@@ -48,9 +39,7 @@ export interface SnakeGameState {
   status: GameStatus;
   speed: number;
   length: number;
-  level: number;
   foodEaten: number;
-  combo: number;
   gameOverReason?: GameOverReason | null;
 }
 

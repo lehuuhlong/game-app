@@ -1,6 +1,6 @@
 /**
- * Web Audio API sound synthesizer for Realistic Classic Snake.
- * Zero external audio dependencies.
+ * Web Audio API sound synthesizer for Neon Snake (Cyberpunk Arcade).
+ * Pure synthesized audio — Zero external audio dependencies.
  */
 
 let audioCtx: AudioContext | null = null;
@@ -26,8 +26,8 @@ function getAudioContext(): AudioContext | null {
 }
 
 /**
- * Satisfying crisp Apple Bite / Crunch sound effect.
- * Synthesized using high-frequency crackle burst + resonant juicy pop.
+ * Futuristic energy cell absorption chirp.
+ * High-tech dual-oscillator pitch sweep.
  */
 export function playEatSound(isMuted: boolean): void {
   if (isMuted) return;
@@ -36,56 +36,45 @@ export function playEatSound(isMuted: boolean): void {
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // 1. Crisp Apple Skin Crackle (filtered noise burst)
-    const bufferSize = Math.floor(ctx.sampleRate * 0.05);
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
-    }
+    // Primary bright laser chime
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
 
-    const noise = ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(540, now);
+    osc1.frequency.exponentialRampToValueAtTime(1180, now + 0.08);
 
-    const noiseFilter = ctx.createBiquadFilter();
-    noiseFilter.type = "bandpass";
-    noiseFilter.frequency.setValueAtTime(3200, now);
-    noiseFilter.Q.setValueAtTime(2.5, now);
+    gain1.gain.setValueAtTime(0.24, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
 
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.35, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
 
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.095);
 
-    noise.start(now);
-    noise.stop(now + 0.06);
+    // Harmonic sparkle
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
 
-    // 2. Juicy Apple Chomp Pop (triangle pitch drop)
-    const osc = ctx.createOscillator();
-    const oscGain = ctx.createGain();
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(1080, now);
+    osc2.frequency.exponentialRampToValueAtTime(2160, now + 0.08);
 
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(620, now + 0.01);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.09);
+    gain2.gain.setValueAtTime(0.12, now);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
 
-    oscGain.gain.setValueAtTime(0.28, now + 0.01);
-    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
 
-    osc.connect(oscGain);
-    oscGain.connect(ctx.destination);
+    osc2.start(now);
+    osc2.stop(now + 0.075);
 
-    osc.start(now + 0.01);
-    osc.stop(now + 0.11);
-
-    osc.onended = () => {
-      osc.disconnect();
-      oscGain.disconnect();
-      noise.disconnect();
-      noiseFilter.disconnect();
-      noiseGain.disconnect();
+    osc1.onended = () => {
+      osc1.disconnect();
+      gain1.disconnect();
+      osc2.disconnect();
+      gain2.disconnect();
     };
   } catch {
     // Autoplay policy or context error
@@ -93,7 +82,7 @@ export function playEatSound(isMuted: boolean): void {
 }
 
 /**
- * Dull physical "Bonk" collision sound when hitting a wall or tail.
+ * Cyber crash & glitch impact when hitting boundary or self.
  */
 export function playCrashSound(isMuted: boolean): void {
   if (isMuted) return;
@@ -102,14 +91,15 @@ export function playCrashSound(isMuted: boolean): void {
     if (!ctx) return;
     const now = ctx.currentTime;
 
+    // 1. Bass punch drop
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(240, now);
-    osc.frequency.exponentialRampToValueAtTime(60, now + 0.22);
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(36, now + 0.22);
 
-    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.setValueAtTime(0.3, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
 
     osc.connect(gain);
@@ -118,9 +108,39 @@ export function playCrashSound(isMuted: boolean): void {
     osc.start(now);
     osc.stop(now + 0.24);
 
+    // 2. Short noise burst (digital glitch impact)
+    const bufferSize = Math.floor(ctx.sampleRate * 0.06);
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1800, now);
+    filter.Q.setValueAtTime(1.5, now);
+
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.2, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+
+    noise.start(now);
+    noise.stop(now + 0.065);
+
     osc.onended = () => {
       osc.disconnect();
       gain.disconnect();
+      noise.disconnect();
+      filter.disconnect();
+      noiseGain.disconnect();
     };
   } catch {
     // Ignore error
@@ -128,7 +148,7 @@ export function playCrashSound(isMuted: boolean): void {
 }
 
 /**
- * Soft subtle slither / turn whoosh.
+ * Subtle cyber micro-blip when changing direction.
  */
 export function playTurnSound(isMuted: boolean): void {
   if (isMuted) return;
@@ -141,17 +161,17 @@ export function playTurnSound(isMuted: boolean): void {
     const gain = ctx.createGain();
 
     osc.type = "sine";
-    osc.frequency.setValueAtTime(420, now);
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.04);
+    osc.frequency.setValueAtTime(580, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.03);
 
     gain.gain.setValueAtTime(0.04, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
 
     osc.start(now);
-    osc.stop(now + 0.05);
+    osc.stop(now + 0.04);
 
     osc.onended = () => {
       osc.disconnect();
@@ -163,7 +183,7 @@ export function playTurnSound(isMuted: boolean): void {
 }
 
 /**
- * Cheerful melodic game start jingle.
+ * Synthwave power-up arpeggio on game launch.
  */
 export function playStartSound(isMuted: boolean): void {
   if (isMuted) return;
@@ -172,24 +192,24 @@ export function playStartSound(isMuted: boolean): void {
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // C5 -> E5 -> G5 -> C6
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, idx) => {
+    // Ascending cyber chord: E4 -> A4 -> C#5 -> E5 -> A5
+    const freqs = [329.63, 440.0, 554.37, 659.25, 880.0];
+    freqs.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
       osc.type = "triangle";
-      const start = now + idx * 0.055;
+      const start = now + idx * 0.05;
       osc.frequency.setValueAtTime(freq, start);
 
-      gain.gain.setValueAtTime(0.16, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+      gain.gain.setValueAtTime(0.14, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
 
       osc.start(start);
-      osc.stop(start + 0.15);
+      osc.stop(start + 0.13);
 
       osc.onended = () => {
         osc.disconnect();
@@ -216,16 +236,16 @@ export function playClickSound(isMuted: boolean): void {
 
     osc.type = "sine";
     osc.frequency.setValueAtTime(800, now);
-    osc.frequency.exponentialRampToValueAtTime(500, now + 0.035);
+    osc.frequency.exponentialRampToValueAtTime(500, now + 0.03);
 
-    gain.gain.setValueAtTime(0.1, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
 
     osc.start(now);
-    osc.stop(now + 0.045);
+    osc.stop(now + 0.04);
 
     osc.onended = () => {
       osc.disconnect();

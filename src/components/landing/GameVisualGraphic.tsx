@@ -1186,82 +1186,114 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
         </div>
       )}
 
-      {/* ── 16. CLASSIC SNAKE ─────────────────────────────────────── */}
+      {/* ── 16. NEON SNAKE ─────────────────────────────────────────── */}
       {id === 'neonsnake' && (
-        <div className="relative h-full w-full overflow-hidden bg-surface">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
             preserveAspectRatio="xMidYMid slice"
             role="img"
-            aria-label="Classic Snake"
+            aria-label="Neon Snake"
           >
-            {/* Checkerboard Meadow Board */}
-            <rect x="18" y="10" width="156" height="92" rx="10" fill="#4a7c29" />
-            <g opacity="0.95">
-              <rect x="20" y="12" width="152" height="88" rx="8" fill="#a2d149" />
-              {[...Array(10)].map((_, i) => (
-                <g key={i}>
-                  <rect x={20 + i * 15.2} y="12" width="15.2" height="22" fill={i % 2 === 0 ? '#aad751' : '#a2d149'} />
-                  <rect x={20 + i * 15.2} y="34" width="15.2" height="22" fill={i % 2 === 1 ? '#aad751' : '#a2d149'} />
-                  <rect x={20 + i * 15.2} y="56" width="15.2" height="22" fill={i % 2 === 0 ? '#aad751' : '#a2d149'} />
-                  <rect x={20 + i * 15.2} y="78" width="15.2" height="22" fill={i % 2 === 1 ? '#aad751' : '#a2d149'} />
-                </g>
+            {/* Cyber Tech Outer Frame */}
+            <rect x="8" y="6" width="176" height="100" rx="6" fill="#0b1120" stroke="#1e293b" strokeWidth="1" />
+
+            {/* Cyberpunk Grid Lines */}
+            <g stroke="#1e293b" strokeWidth="0.8" opacity="0.6">
+              {[20, 34, 48, 62, 76, 90, 104, 118, 132, 146, 160, 174].map((x) => (
+                <line key={`x${x}`} x1={x} y1="6" x2={x} y2="106" />
+              ))}
+              {[18, 32, 46, 60, 74, 88, 102].map((y) => (
+                <line key={`y${y}`} x1="8" y1={y} x2="184" y2={y} />
               ))}
             </g>
 
-            {/* Solid Red Apple with Stem & Leaf */}
-            <g transform="translate(142, 48)">
-              <ellipse cx="0" cy="9" rx="10" ry="3.5" fill="#000000" opacity="0.18" />
-              <path d="M 0 -4 Q -2 -11 -4 -13" stroke="#78350f" strokeWidth="2" strokeLinecap="round" />
-              <path d="M -1 -8 Q 6 -11 7 -7 Q 3 -5 -1 -8 Z" fill="#22c55e" />
-              <circle cx="0" cy="2" r="10" fill="#ef4444" />
-              <ellipse cx="-3" cy="-1" rx="2" ry="1" fill="#ffffff" />
+            {/* Glowing Food (Magenta Energy Cell) */}
+            <g transform="translate(146, 32)">
+              <rect x="-8" y="-8" width="16" height="16" rx="3" fill="#ec4899" opacity="0.35">
+                <animate attributeName="opacity" values="0.25;0.6;0.25" dur="1.4s" repeatCount="indefinite" />
+              </rect>
+              <rect x="-6" y="-6" width="12" height="12" rx="2" fill="#f43f5e" />
+              <rect x="-2.5" y="-2.5" width="5" height="5" rx="1" fill="#ffffff" />
             </g>
 
-            {/* Solid Snake Body Path with Outline */}
-            <path
-              d="M 46 74 L 84 74 Q 98 74 98 60 L 98 48 Q 98 34 112 34 L 126 34"
-              fill="none"
-              stroke="#15803d"
-              strokeWidth="15"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M 46 74 L 84 74 Q 98 74 98 60 L 98 48 Q 98 34 112 34 L 126 34"
-              fill="none"
-              stroke="#22c55e"
-              strokeWidth="11"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Spine Scale Dots */}
-            <circle cx="52" cy="74" r="1.8" fill="#86efac" />
-            <circle cx="68" cy="74" r="1.8" fill="#86efac" />
-            <circle cx="84" cy="74" r="1.8" fill="#86efac" />
-            <circle cx="98" cy="56" r="1.8" fill="#86efac" />
-            <circle cx="112" cy="34" r="1.8" fill="#86efac" />
-
-            {/* Snake Head */}
-            <g transform="translate(126, 34)">
-              <path d="M 7 0 L 16 0 M 16 0 L 20 -3 M 16 0 L 20 3" stroke="#ef4444" strokeWidth="1.6" strokeLinecap="round" />
-              <ellipse cx="2" cy="0" rx="9" ry="8" fill="#15803d" />
-              <ellipse cx="2" cy="0" rx="7.5" ry="6.8" fill="#22c55e" />
-              {/* Cheek Blush */}
-              <circle cx="0" cy="-5" r="1.5" fill="#fca5a5" />
-              <circle cx="0" cy="5" r="1.5" fill="#fca5a5" />
-              {/* Eyes with Double Gleam */}
-              <circle cx="3" cy="-4" r="3.2" fill="#15803d" />
-              <circle cx="3" cy="-4" r="2.6" fill="#ffffff" />
-              <circle cx="4" cy="-4" r="1.4" fill="#0f172a" />
-              <circle cx="4.5" cy="-4.4" r="0.6" fill="#ffffff" />
-              <circle cx="3" cy="4" r="3.2" fill="#15803d" />
-              <circle cx="3" cy="4" r="2.6" fill="#ffffff" />
-              <circle cx="4" cy="4" r="1.4" fill="#0f172a" />
-              <circle cx="4.5" cy="3.6" r="0.6" fill="#ffffff" />
+            {/* Neon Snake Body Segments */}
+            {/* Tail 4 */}
+            <g transform="translate(34, 74)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#a855f7" opacity="0.25" />
+              <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#9333ea" />
+              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#c084fc" />
             </g>
+
+            {/* Body 3 */}
+            <g transform="translate(48, 74)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#818cf8" opacity="0.28" />
+              <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#6366f1" />
+              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#a855f7" />
+            </g>
+
+            {/* Body 2 */}
+            <g transform="translate(62, 74)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#a855f7" opacity="0.28" />
+              <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#8b5cf6" />
+              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#c084fc" />
+            </g>
+
+            {/* Body 1 (Turn) */}
+            <g transform="translate(76, 74)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#818cf8" opacity="0.28" />
+              <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#6366f1" />
+              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#a5b4fc" />
+            </g>
+
+            {/* Body Up 1 */}
+            <g transform="translate(76, 60)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#38bdf8" opacity="0.3" />
+              <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#0284c7" />
+              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#38bdf8" />
+            </g>
+
+            {/* Body Up 2 */}
+            <g transform="translate(76, 46)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#06b6d4" opacity="0.32" />
+              <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#0891b2" />
+              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#22d3ee" />
+            </g>
+
+            {/* Body Right Turn */}
+            <g transform="translate(90, 46)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#06b6d4" opacity="0.35" />
+              <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#06b6d4" />
+              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#67e8f9" />
+            </g>
+
+            {/* Body Right 2 */}
+            <g transform="translate(104, 46)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#06b6d4" opacity="0.35" />
+              <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#06b6d4" />
+              <rect x="-2" y="-2" width="4" height="4" rx="1" fill="#67e8f9" />
+            </g>
+
+            {/* Snake Head (Facing Right towards Energy Cell) */}
+            <g transform="translate(118, 46)">
+              <rect x="-7.5" y="-7.5" width="15" height="15" rx="3.5" fill="#06b6d4" opacity="0.45">
+                <animate attributeName="opacity" values="0.35;0.6;0.35" dur="1.2s" repeatCount="indefinite" />
+              </rect>
+              <rect x="-5.5" y="-5.5" width="11" height="11" rx="2.5" fill="#22d3ee" />
+              <rect x="-2.5" y="-2.5" width="5" height="5" rx="1" fill="#e0f2fe" />
+              {/* Sensor Eyes */}
+              <circle cx="3.5" cy="-2.5" r="1" fill="#0891b2" />
+              <circle cx="3.5" cy="2.5" r="1" fill="#0891b2" />
+              <circle cx="3.8" cy="-2.5" r="0.4" fill="#ffffff" />
+              <circle cx="3.8" cy="2.5" r="0.4" fill="#ffffff" />
+            </g>
+
+            {/* Corner Cyber Brackets */}
+            <path d="M 12 16 L 12 10 L 18 10" fill="none" stroke="#22d3ee" strokeWidth="1.2" opacity="0.6" />
+            <path d="M 180 16 L 180 10 L 174 10" fill="none" stroke="#22d3ee" strokeWidth="1.2" opacity="0.6" />
+            <path d="M 12 96 L 12 102 L 18 102" fill="none" stroke="#22d3ee" strokeWidth="1.2" opacity="0.6" />
+            <path d="M 180 96 L 180 102 L 174 102" fill="none" stroke="#22d3ee" strokeWidth="1.2" opacity="0.6" />
           </svg>
         </div>
       )}
