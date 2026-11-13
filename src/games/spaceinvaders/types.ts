@@ -187,6 +187,19 @@ export interface Star {
   color: string;
 }
 
+export interface BossSubNode {
+  id: string;
+  x: number;
+  y: number;
+  offsetX: number;
+  offsetY: number;
+  hp: number;
+  maxHp: number;
+  color: string;
+  active: boolean;
+  angle?: number;
+}
+
 export interface BossData {
   active: boolean;
   bossTier: 'mini' | 'main';
@@ -200,6 +213,7 @@ export interface BossData {
   hp: number;
   maxHp: number;
   attackTimer: number;
+  skillTimer: number;
   pattern: number;
   aimWarningTimer: number;
   phase: 1 | 2 | 3;
@@ -207,6 +221,18 @@ export interface BossData {
   beamActive: boolean;
   beamAngle: number;
   beamWarning: boolean;
+  // Specialized skill states
+  shieldActive?: boolean;
+  shieldAngle?: number;
+  teleportTimer?: number;
+  teleportAlpha?: number;
+  teleportTargetX?: number;
+  singularityActive?: boolean;
+  singularityIntensity?: number;
+  cloakTimer?: number;
+  isCloaked?: boolean;
+  subNodes?: BossSubNode[];
+  skillTitle?: string;
 }
 
 export interface SpaceInvadersState {
@@ -232,6 +258,10 @@ export interface SpaceInvadersState {
   lives: number;
   shield: number;
   weaponLevel: 1 | 2 | 3;
+  asteroidQuota?: {
+    current: number;
+    target: number;
+  } | null;
   activePowerups: {
     rapidFire: boolean;
     rapidFireTimer: number; // Remaining seconds with decimals
@@ -249,6 +279,7 @@ export interface SpaceInvadersState {
     phase: number;
     name: string;
     bossTier: 'mini' | 'main';
+    skillTitle?: string;
   } | null;
 }
 

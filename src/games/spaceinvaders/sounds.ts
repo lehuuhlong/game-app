@@ -763,3 +763,147 @@ export function playMissileLaunch(isMuted: boolean): void {
     };
   } catch {}
 }
+
+/**
+ * Boss heavy skill charge sound (pitch ramp upward with slight distortion).
+ */
+export function playBossCharge(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(540, now + 0.38);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    osc.start(now);
+    osc.stop(now + 0.43);
+
+    osc.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}
+
+/**
+ * Boss mega-beam laser burst sound.
+ */
+export function playBossLaser(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(80, now + 0.45);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    osc.start(now);
+    osc.stop(now + 0.5);
+
+    osc.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}
+
+/**
+ * Boss quantum phase-shift blink / teleport sound.
+ */
+export function playBossTeleport(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.1, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    osc.start(now);
+    osc.stop(now + 0.19);
+
+    osc.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}
+
+/**
+ * Boss shield deflection metallic clank.
+ */
+export function playBossShieldHit(isMuted: boolean): void {
+  if (isMuted || activeVoices >= MAX_VOICES) return;
+  try {
+    const ctx = getAudioContext();
+    const dest = getMasterDestination();
+    const now = ctx.currentTime;
+
+    activeVoices++;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(580, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.08, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+
+    osc.connect(gain);
+    gain.connect(dest);
+
+    osc.start(now);
+    osc.stop(now + 0.08);
+
+    osc.onended = () => {
+      activeVoices = Math.max(0, activeVoices - 1);
+      osc.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}

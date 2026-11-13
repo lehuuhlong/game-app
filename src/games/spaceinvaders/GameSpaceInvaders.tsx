@@ -369,6 +369,11 @@ export function GameSpaceInvaders() {
             {hudState.loop > 1 ? `LOOP ${hudState.loop} • ` : ''}SECTOR {hudState.sector}: {hudState.sectorName}
           </span>
           <div className="flex items-center gap-2 shrink-0">
+            {hudState.asteroidQuota && (
+              <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold font-mono text-[11px] animate-pulse">
+                METEORS: {hudState.asteroidQuota.current} / {hudState.asteroidQuota.target}
+              </span>
+            )}
             <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
               WPN LV.{hudState.weaponLevel}
             </span>
@@ -440,15 +445,16 @@ export function GameSpaceInvaders() {
                       : 'bg-sky-500/20 text-sky-300 border-sky-500/60'
                   }`}
                 >
-                  {hudState.bossHealth.bossTier === 'mini'
-                    ? hudState.bossHealth.phase === 1
-                      ? 'MINI-BOSS ESCORT'
-                      : 'OVERDRIVE RADIAL'
-                    : hudState.bossHealth.phase === 1
-                    ? 'ARMORED FORTRESS'
-                    : hudState.bossHealth.phase === 2
-                    ? 'RADIAL BARRAGE'
-                    : 'OVERCLOCKED VOID CORE'}
+                  {hudState.bossHealth.skillTitle ||
+                    (hudState.bossHealth.bossTier === 'mini'
+                      ? hudState.bossHealth.phase === 1
+                        ? 'MINI-BOSS ESCORT'
+                        : 'OVERDRIVE RADIAL'
+                      : hudState.bossHealth.phase === 1
+                      ? 'ARMORED FORTRESS'
+                      : hudState.bossHealth.phase === 2
+                      ? 'RADIAL BARRAGE'
+                      : 'OVERCLOCKED VOID CORE')}
                 </span>
               </div>
 
