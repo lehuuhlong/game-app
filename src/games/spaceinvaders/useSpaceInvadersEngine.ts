@@ -1149,12 +1149,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     });
     enemiesRef.current = [];
 
-    // Vaporize all hostile enemy projectiles into spark dust
-    for (let pi = projectilesRef.current.length - 1; pi >= 0; pi--) {
+    // Vaporize all hostile enemy projectiles into spark dust safely without in-loop splice
+    for (let pi = 0; pi < projectilesRef.current.length; pi++) {
       const pr = projectilesRef.current[pi];
-      if (!pr.isPlayer) {
+      if (pr && !pr.isPlayer) {
         spawnExplosion(pr.x, pr.y, '#f59e0b', 3);
-        projectilesRef.current.splice(pi, 1);
+        pr.y = CANVAS_HEIGHT + 999; // Move cleanly out of bounds so the main projectile loop cleans them up without array index shifting
       }
     }
 
@@ -1626,7 +1626,9 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     if (!ctx) return;
 
     const gameLoop = (timestamp: number) => {
-      if (!lastTimeRef.current) lastTimeRef.current = timestamp;
+      animFrameRef.current = requestAnimationFrame(gameLoop);
+      try {
+        if (!lastTimeRef.current) lastTimeRef.current = timestamp;
       const rawDt = (timestamp - lastTimeRef.current) / 1000;
       const dt = Math.min(rawDt, 0.08);
       lastTimeRef.current = timestamp;
@@ -3040,46 +3042,53 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         // Update Projectiles & Collisions
         for (let i = projectilesRef.current.length - 1; i >= 0; i--) {
           const p = projectilesRef.current[i];
+          if (!p) continue;
 
-          // Homing mini-missile target tracking
-          if (p.isPlayer && p.isHoming) {
+          // Homing mini-missile target tracking (both player homing missiles and boss seeker torpedoes)
+          if (p.isHoming) {
             let targetX: number | null = null;
             let targetY: number | null = null;
-            let minDist = Infinity;
 
-            if (boss.active) {
-              minDist = Math.hypot(boss.x - p.x, boss.y - p.y);
-              targetX = boss.x;
-              targetY = boss.y;
-            }
-            for (const e of enemiesRef.current) {
-              const d = Math.hypot(e.x - p.x, e.y - p.y);
-              if (d < minDist) {
-                minDist = d;
-                targetX = e.x;
-                targetY = e.y;
+            if (p.isPlayer) {
+              let minDist = Infinity;
+              if (boss.active) {
+                minDist = Math.hypot(boss.x - p.x, boss.y - p.y);
+                targetX = boss.x;
+                targetY = boss.y;
               }
-            }
-            if (targetX === null) {
-              for (const a of asteroidsRef.current) {
-                const d = Math.hypot(a.x - p.x, a.y - p.y);
+              for (const e of enemiesRef.current) {
+                const d = Math.hypot(e.x - p.x, e.y - p.y);
                 if (d < minDist) {
                   minDist = d;
-                  targetX = a.x;
-                  targetY = a.y;
+                  targetX = e.x;
+                  targetY = e.y;
                 }
               }
+              if (targetX === null) {
+                for (const a of asteroidsRef.current) {
+                  const d = Math.hypot(a.x - p.x, a.y - p.y);
+                  if (d < minDist) {
+                    minDist = d;
+                    targetX = a.x;
+                    targetY = a.y;
+                  }
+                }
+              }
+            } else {
+              // Enemy/Boss seeker torpedo tracking player ship
+              targetX = player.x;
+              targetY = player.y;
             }
 
-            if (targetX !== null && targetY !== null) {
+            if (targetX !== null && targetY !== null && Number.isFinite(targetX) && Number.isFinite(targetY)) {
               const desired = Math.atan2(targetY - p.y, targetX - p.x);
               const current = Math.atan2(p.vy, p.vx);
-              let diff = desired - current;
-              while (diff > Math.PI) diff -= Math.PI * 2;
-              while (diff < -Math.PI) diff += Math.PI * 2;
-              const maxTurn = 6.2 * dt;
+              // Robust O(1) angle normalization in [-PI, PI] (strictly zero infinite while loops)
+              let diff = Math.atan2(Math.sin(desired - current), Math.cos(desired - current));
+              if (!Number.isFinite(diff)) diff = 0;
+              const maxTurn = (p.isPlayer ? 6.2 : 3.5) * dt;
               const nextAng = current + Math.max(-maxTurn, Math.min(maxTurn, diff));
-              const spd = 400;
+              const spd = p.isPlayer ? 400 : 220;
               p.vx = Math.cos(nextAng) * spd;
               p.vy = Math.sin(nextAng) * spd;
               p.angle = nextAng + Math.PI / 2;
@@ -3609,7 +3618,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       // Draw Mini-Boss or Colossal Sector Overlord Boss
       const boss = bossRef.current;
       if (boss.active) {
-        // 1. Sweeping Mega-Beam Telegraph Warning Line (Main Boss Phase 3)
+        // 1. Sweeping Mega-Beam Telegraph Warning Line
         if (boss.beamWarning) {
           ctx.save();
           ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
@@ -3617,49 +3626,58 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.setLineDash([8, 6]);
           ctx.beginPath();
           ctx.moveTo(boss.x, boss.y + 42);
-          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 42)) * Math.tan(boss.beamAngle);
-          ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
-          ctx.stroke();
-          ctx.setLineDash([]);
+          const beamAngle = Number.isFinite(boss.beamAngle) ? boss.beamAngle : 0;
+          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 42)) * Math.tan(beamAngle);
+          if (Number.isFinite(targetBeamX)) {
+            ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
+            ctx.stroke();
+            ctx.setLineDash([]);
 
-          ctx.strokeStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.arc(targetBeamX, CANVAS_HEIGHT - 25, 14, 0, Math.PI * 2);
-          ctx.stroke();
+            ctx.strokeStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(targetBeamX, CANVAS_HEIGHT - 25, 14, 0, Math.PI * 2);
+            ctx.stroke();
+          }
           ctx.restore();
         }
 
         // 2. Sweeping Mega-Beam Laser
         if (boss.beamActive) {
           ctx.save();
-          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 42)) * Math.tan(boss.beamAngle);
-          const beamWidth = 28;
+          const beamAngle = Number.isFinite(boss.beamAngle) ? boss.beamAngle : 0;
+          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 42)) * Math.tan(beamAngle);
+          if (Number.isFinite(targetBeamX)) {
+            const beamWidth = 28;
 
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
-          ctx.lineWidth = beamWidth + 16;
-          ctx.beginPath();
-          ctx.moveTo(boss.x, boss.y + 42);
-          ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
-          ctx.stroke();
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+            ctx.lineWidth = beamWidth + 16;
+            ctx.beginPath();
+            ctx.moveTo(boss.x, boss.y + 42);
+            ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
+            ctx.stroke();
 
-          ctx.strokeStyle = '#ef4444';
-          ctx.lineWidth = beamWidth;
-          ctx.beginPath();
-          ctx.moveTo(boss.x, boss.y + 42);
-          ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
-          ctx.stroke();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = beamWidth;
+            ctx.beginPath();
+            ctx.moveTo(boss.x, boss.y + 42);
+            ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
+            ctx.stroke();
 
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 10;
-          ctx.beginPath();
-          ctx.moveTo(boss.x, boss.y + 42);
-          ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
-          ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(boss.x, boss.y + 42);
+            ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
+            ctx.stroke();
+          }
           ctx.restore();
         }
 
-        // Boss Aim Warning Sightlines for Phase 1 twin kinetic cannons
-        if (boss.phase === 1 && boss.aimWarningTimer < 0.3) {
+        // Boss Aim Warning Sightlines for Phase 1 twin kinetic cannons (Sector 1 Mini-Boss & Overlord)
+        const hasKineticSightlines =
+          (boss.bossTier === 'mini' && boss.sectorVariant === 1) ||
+          (boss.bossTier === 'main' && boss.sectorVariant === 1);
+        if (boss.phase === 1 && hasKineticSightlines && boss.aimWarningTimer < 0.3) {
           const turretOff = boss.bossTier === 'mini' ? 24 : boss.width * 0.28;
           const turretY = boss.bossTier === 'mini' ? boss.y + 26 : boss.y + 40;
           ctx.save();
@@ -4115,9 +4133,11 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
 
       // Draw Projectiles
       projectilesRef.current.forEach((proj) => {
+        if (!proj || !Number.isFinite(proj.x) || !Number.isFinite(proj.y)) return;
         ctx.save();
         ctx.translate(proj.x, proj.y);
-        if (proj.angle !== 0) ctx.rotate(proj.angle);
+        const ang = Number.isFinite(proj.angle) ? proj.angle : 0;
+        if (ang !== 0) ctx.rotate(ang);
 
         if (!isEco) {
           ctx.shadowColor = proj.color;
@@ -4360,8 +4380,10 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       }
 
       ctx.restore();
-      animFrameRef.current = requestAnimationFrame(gameLoop);
-    };
+    } catch (err) {
+      console.error('SpaceInvaders gameLoop error caught:', err);
+    }
+  };
 
     animFrameRef.current = requestAnimationFrame(gameLoop);
 
