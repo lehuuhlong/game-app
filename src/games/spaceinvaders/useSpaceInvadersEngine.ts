@@ -486,23 +486,29 @@ export function splitAsteroid(parent: Asteroid): Asteroid[] {
   if (parent.tier === 'small') return [];
 
   const nextTier = parent.tier === 'large' ? 'medium' : 'small';
-  const divergenceDeg = parent.tier === 'large' ? 35 : 45;
+  const divergenceDeg = parent.tier === 'large' ? 32 : 40;
   const divergenceRad = (divergenceDeg * Math.PI) / 180;
 
   const currentSpeed = Math.max(90, Math.hypot(parent.vx, parent.vy));
-  const currentAngle = Math.atan2(parent.vy, parent.vx);
-  const speedBoost = 1.18;
+  // Anchor base angle to downwards vector (vy >= 80) so fragments always travel toward the combat zone
+  const safeVy = Math.max(80, Math.abs(parent.vy) || 90);
+  const currentAngle = Math.atan2(safeVy, parent.vx);
+  const speedBoost = 1.15;
 
   const angle1 = currentAngle + divergenceRad;
   const angle2 = currentAngle - divergenceRad;
 
   const vx1 = Math.cos(angle1) * currentSpeed * speedBoost;
-  const vy1 = Math.sin(angle1) * currentSpeed * speedBoost;
+  // Strictly enforce positive downwards velocity (fragments must never fly away into outer space)
+  const vy1 = Math.max(70, Math.abs(Math.sin(angle1)) * currentSpeed * speedBoost);
   const vx2 = Math.cos(angle2) * currentSpeed * speedBoost;
-  const vy2 = Math.sin(angle2) * currentSpeed * speedBoost;
+  const vy2 = Math.max(70, Math.abs(Math.sin(angle2)) * currentSpeed * speedBoost);
 
-  const child1 = createAsteroid(nextTier, parent.x, parent.y, vx1, vy1);
-  const child2 = createAsteroid(nextTier, parent.x, parent.y, vx2, vy2);
+  const safeX = Number.isFinite(parent.x) ? Math.max(30, Math.min(CANVAS_WIDTH - 30, parent.x)) : CANVAS_WIDTH / 2;
+  const safeY = Number.isFinite(parent.y) ? parent.y : 100;
+
+  const child1 = createAsteroid(nextTier, safeX, safeY, Number.isFinite(vx1) ? vx1 : 40, vy1);
+  const child2 = createAsteroid(nextTier, safeX, safeY, Number.isFinite(vx2) ? vx2 : -40, vy2);
 
   return [child1, child2];
 }
@@ -674,6 +680,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
   const asteroidTargetQuotaRef = useRef<number>(0);
   const squadronEliminatedNoticeRef = useRef<boolean>(false);
   const waveWatchdogTimerRef = useRef<number>(0);
+  const emptyScreenWatchdogTimerRef = useRef<number>(0);
   const bossRef = useRef<BossData>({
     active: false,
     bossTier: 'main',
@@ -829,6 +836,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       waveTransitionTimeoutRef.current = null;
     }
     isWaveTransitioningRef.current = false;
+    waveWatchdogTimerRef.current = 0;
+    emptyScreenWatchdogTimerRef.current = 0;
 
     const loop = getLoopNumber(waveNum);
     const loopMult = 1 + (loop - 1) * 0.55;
@@ -846,6 +855,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     projectilesRef.current = [];
     powerUpsRef.current = [];
     asteroidsRef.current = [];
+    waveWatchdogTimerRef.current = 0;
+    emptyScreenWatchdogTimerRef.current = 0;
     hudStateDirtyRef.current = true;
 
     if (waveNum > 1 && (waveNum - 1) % LEVELS_PER_LOOP === 0) {
@@ -2882,10 +2893,11 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               }
             }
           } else if (enemy.state === 'swooping') {
-            enemy.swoopProgress += dt / enemy.swoopDuration;
+            const duration = enemy.swoopDuration && Number.isFinite(enemy.swoopDuration) ? enemy.swoopDuration : 2.0;
+            enemy.swoopProgress += dt / duration;
 
             if (enemy.swoopCurve) {
-              const t = Math.min(1, enemy.swoopProgress);
+              const t = Math.min(1, Math.max(0, enemy.swoopProgress));
               const c = enemy.swoopCurve;
               enemy.x = sampleBezier(c.p0.x, c.p1.x, c.p2.x, c.p3.x, t);
               enemy.y = sampleBezier(c.p0.y, c.p1.y, c.p2.y, c.p3.y, t);
@@ -2910,7 +2922,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               });
             }
 
-            if (enemy.swoopProgress >= 1 || enemy.y > CANVAS_HEIGHT + 35) {
+            if (!Number.isFinite(enemy.swoopProgress) || enemy.swoopProgress >= 1 || enemy.y > CANVAS_HEIGHT + 35) {
               enemy.state = 'returning';
               enemy.y = -35;
               enemy.x = Math.max(30, Math.min(CANVAS_WIDTH - 30, enemy.x));
@@ -2929,6 +2941,14 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             if (bossRef.current.active) {
               targetX = bossRef.current.x + enemy.formationOffsetX;
               targetY = bossRef.current.y + enemy.formationOffsetY;
+            }
+
+            if (!Number.isFinite(targetX) || !Number.isFinite(targetY) || !Number.isFinite(enemy.x) || !Number.isFinite(enemy.y)) {
+              enemy.x = CANVAS_WIDTH / 2 + (enemy.formationOffsetX || 0);
+              enemy.y = enemy.formationOffsetY || 80;
+              enemy.state = 'in_formation';
+              enemy.angle = 0;
+              continue;
             }
 
             const dx = targetX - enemy.x;
@@ -2987,6 +3007,19 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         // Update Asteroid Hazards & Player-Asteroid Collisions
         for (let i = asteroidsRef.current.length - 1; i >= 0; i--) {
           const ast = asteroidsRef.current[i];
+          if (!ast || !Number.isFinite(ast.x) || !Number.isFinite(ast.y)) {
+            asteroidsRef.current.splice(i, 1);
+            continue;
+          }
+
+          // Enforce positive downwards descent: meteors must always descend toward the player
+          if (!Number.isFinite(ast.vy) || ast.vy <= 30) {
+            ast.vy = Math.max(70, Math.abs(ast.vy) || 90);
+          }
+          if (!Number.isFinite(ast.vx)) {
+            ast.vx = (Math.random() - 0.5) * 80;
+          }
+
           ast.x += ast.vx * dt;
           ast.y += ast.vy * dt;
           ast.angle += ast.rotationSpeed * dt;
@@ -2998,6 +3031,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           } else if (ast.x + ast.radius > CANVAS_WIDTH - 10 && ast.vx > 0) {
             ast.x = CANVAS_WIDTH - 10 - ast.radius;
             ast.vx = -Math.abs(ast.vx);
+          }
+
+          // Ceiling bounce safety: if an asteroid somehow goes above the screen, force downwards
+          if (ast.y < -80) {
+            ast.y = -60;
+            ast.vy = Math.max(80, Math.abs(ast.vy));
           }
 
           // Screen bottom wrap: re-enters from top until quota or wave condition is met
@@ -3287,6 +3326,41 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           }
         } else {
           waveWatchdogTimerRef.current = 0;
+        }
+
+        // Empty-screen Failsafe Watchdog: if no targets exist on-screen for > 3.0s, purge any off-screen stragglers and advance cleanly
+        if (!boss.active && !isWaveTransitioningRef.current && isPlayingRef.current && !isPausedRef.current) {
+          const hasVisibleEnemy = enemiesRef.current.some(
+            (e) => Number.isFinite(e.y) && e.y >= -20 && e.y <= CANVAS_HEIGHT + 25
+          );
+          const hasVisibleAsteroid = asteroidsRef.current.some(
+            (a) => Number.isFinite(a.y) && a.y >= -30 && a.y <= CANVAS_HEIGHT + 30
+          );
+
+          if (!hasVisibleEnemy && !hasVisibleAsteroid) {
+            emptyScreenWatchdogTimerRef.current += dt;
+            if (emptyScreenWatchdogTimerRef.current > 3.0) {
+              emptyScreenWatchdogTimerRef.current = 0;
+              enemiesRef.current = [];
+              asteroidsRef.current = [];
+              isWaveTransitioningRef.current = true;
+              advanceWeaponProgress();
+              Sounds.playWaveClear(isMutedRef.current);
+              addFloatingText(`LEVEL ${waveRef.current} CLEARED!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#22c55e', 1.5);
+              if (waveTransitionTimeoutRef.current) {
+                clearTimeout(waveTransitionTimeoutRef.current);
+              }
+              waveTransitionTimeoutRef.current = setTimeout(() => {
+                if (isPlayingRef.current) {
+                  spawnWave(waveRef.current + 1);
+                }
+              }, 1350);
+            }
+          } else {
+            emptyScreenWatchdogTimerRef.current = 0;
+          }
+        } else {
+          emptyScreenWatchdogTimerRef.current = 0;
         }
 
         // Throttled sync to React HUD (~12 FPS) to eliminate frame stutter & high CPU on weak machines
@@ -4417,6 +4491,8 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       waveTransitionTimeoutRef.current = null;
     }
     isWaveTransitioningRef.current = false;
+    waveWatchdogTimerRef.current = 0;
+    emptyScreenWatchdogTimerRef.current = 0;
 
     gameStartTimeRef.current = Date.now();
     scoreRef.current = 0;
