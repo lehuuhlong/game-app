@@ -160,44 +160,99 @@ export function GameNeonSnake() {
         />
       )}
 
-      <div className="flex flex-col items-center gap-5 w-full max-w-xl mx-auto select-none">
-        {/* ── Top Header ────────────────────────────────────────────────────── */}
+      <div className="flex flex-col items-center gap-6 w-full max-w-xl mx-auto select-none">
+        {/* ── Header ──────────────────────────────────────────────── */}
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-xs">
-              <NeonSnakeIcon size={24} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                  Neon Snake
-                </h1>
-                <span className="px-2 py-0.5 text-[10px] font-mono font-bold tracking-wider uppercase rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-                  Cyber Arcade
-                </span>
-              </div>
-              <p className="text-xs text-foreground-secondary mt-0.5">
-                Absorb glowing energy cells across the 20×20 cyber grid.
-              </p>
-            </div>
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+              Neon Snake
+            </h1>
+            <p className="text-sm text-foreground-secondary mt-0.5">
+              Slither through the grid, absorb energy cells, and chase your high score.
+            </p>
           </div>
 
-          {/* Controls & Sound Actions */}
+          {/* Scoreboard */}
+          <div className="flex items-center gap-3">
+            <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
+              <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+                Score
+              </span>
+              <span className="text-lg font-bold text-foreground tabular-nums">
+                {gameState.score}
+              </span>
+            </div>
+            <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
+              <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+                Best
+              </span>
+              <span
+                className="text-lg font-bold text-accent tabular-nums"
+                suppressHydrationWarning
+              >
+                {displayHighScore}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Controls Bar ────────────────────────────────────────── */}
+        <div className="w-full flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs text-foreground-muted flex-wrap">
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
+              WASD
+            </kbd>
+            <span>/</span>
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
+              ↑↓←→
+            </kbd>
+            <span>steer</span>
+            <span className="mx-1 text-border">|</span>
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
+              Space
+            </kbd>
+            <span>pause</span>
+          </div>
+
           <div className="flex items-center gap-2">
+            {(gameState.status === "PLAYING" || gameState.status === "PAUSED") && (
+              <button
+                type="button"
+                onClick={pauseGame}
+                aria-label={gameState.status === "PAUSED" ? "Resume" : "Pause"}
+                title={gameState.status === "PAUSED" ? "Resume (Space)" : "Pause (Space)"}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all cursor-pointer shadow-xs active:scale-95"
+              >
+                {gameState.status === "PAUSED" ? (
+                  <>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                    <span>Resume</span>
+                  </>
+                ) : (
+                  <>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="4" width="4" height="16" rx="1" />
+                      <rect x="14" y="4" width="4" height="16" rx="1" />
+                    </svg>
+                    <span>Pause</span>
+                  </>
+                )}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleMute}
               aria-label={isMuted ? "Unmute Audio" : "Mute Audio"}
-              className={`p-2 rounded-xl border transition-all active:scale-95 cursor-pointer ${
-                isMuted
-                  ? "bg-surface border-border text-foreground-muted hover:text-foreground"
-                  : "bg-cyan-500/10 border-cyan-500/40 text-cyan-400 shadow-xs"
-              }`}
+              title={isMuted ? "Unmute Audio (M)" : "Mute Audio (M)"}
+              className="p-2 rounded-lg border border-border bg-surface text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all cursor-pointer shadow-xs active:scale-95"
             >
               {isMuted ? (
                 <svg
-                  width="18"
-                  height="18"
+                  width="16"
+                  height="16"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -211,8 +266,8 @@ export function GameNeonSnake() {
                 </svg>
               ) : (
                 <svg
-                  width="18"
-                  height="18"
+                  width="16"
+                  height="16"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -227,98 +282,25 @@ export function GameNeonSnake() {
               )}
             </button>
 
-            {gameState.status === "PLAYING" || gameState.status === "PAUSED" ? (
-              <button
-                type="button"
-                onClick={pauseGame}
-                aria-label={gameState.status === "PAUSED" ? "Resume" : "Pause"}
-                className="px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-xs"
-              >
-                {gameState.status === "PAUSED" ? (
-                  <>
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <polygon points="5 3 19 12 5 21 5 3" />
-                    </svg>
-                    <span>Resume</span>
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <rect x="6" y="4" width="4" height="16" rx="1" />
-                      <rect x="14" y="4" width="4" height="16" rx="1" />
-                    </svg>
-                    <span>Pause</span>
-                  </>
-                )}
-              </button>
-            ) : null}
-          </div>
-        </div>
-
-        {/* ── Scoreboard Row ────────────────────────────────────────────────── */}
-        <div className="w-full grid grid-cols-3 gap-3">
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2.5 shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
-              Score
-            </span>
-            <span className="text-xl font-mono font-bold text-foreground tabular-nums">
-              {gameState.score}
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2.5 shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
-              Best
-            </span>
-            <span
-              className="text-xl font-mono font-bold text-accent tabular-nums"
-              suppressHydrationWarning
+            <button
+              type="button"
+              onClick={startGame}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all hover:-translate-y-0.5 cursor-pointer shadow-xs active:scale-95"
             >
-              {displayHighScore}
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2.5 shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
-              Length
-            </span>
-            <span className="text-xl font-mono font-bold text-cyan-400 tabular-nums">
-              {gameState.length}
-            </span>
-          </div>
-        </div>
-
-        {/* ── Controls Hint Row ────────────────────────────────────────────── */}
-        <div className="w-full flex items-center justify-between text-xs text-foreground-muted">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              W A S D
-            </kbd>
-            <span>/</span>
-            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              ↑ ↓ ← →
-            </kbd>
-            <span>to steer</span>
-            <span className="mx-1 text-border">|</span>
-            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              Space
-            </kbd>
-            <span>pause</span>
-            <span className="mx-1 text-border">|</span>
-            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              M
-            </kbd>
-            <span>mute</span>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              Restart
+            </button>
           </div>
         </div>
 
