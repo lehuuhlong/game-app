@@ -887,7 +887,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         'QUANTUM BLINK',
         'GRAVITATIONAL SINGULARITY',
       ];
-      const bossHpTable = [3200, 5200, 7500, 10000, 14000];
+      const bossHpTable = [2400, 5200, 7500, 10000, 14000];
       const bossSizes = [
         { w: 220, h: 105 },
         { w: 230, h: 110 },
@@ -2267,10 +2267,9 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               if (v === 1) {
                 boss.skillTitle = 'CLUSTER MORTARS & WINGMEN';
                 addFloatingText('PHASE 2: CLUSTER MORTARS & WINGMEN!', boss.x, boss.y + 48, '#38bdf8', 1.4);
-                // Deploy escort interceptors
+                // Deploy 1 escort interceptor (balanced for Sector 1 early game)
                 enemiesRef.current.push(
-                  createBossEscortDrone(boss.x - 70, boss.y, player.x, player.y, -1),
-                  createBossEscortDrone(boss.x + 70, boss.y, player.x, player.y, 1)
+                  createBossEscortDrone(boss.x + (Math.random() < 0.5 ? -70 : 70), boss.y, player.x, player.y, 1)
                 );
                 Sounds.playMissileLaunch(isMutedRef.current);
               } else if (v === 2) {
@@ -2293,7 +2292,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               boss.skillTimer = 0;
               boss.specialTimer = 0;
               boss.shieldActive = false; // Armor shatters on Phase 3!
-              boss.vx = (boss.vx > 0 ? 1 : -1) * (Math.abs(boss.vx) * 1.45);
+              boss.vx = (boss.vx > 0 ? 1 : -1) * (Math.abs(boss.vx) * (v === 1 ? 1.15 : 1.45));
               Sounds.playBossSiren(isMutedRef.current);
               screenShakeRef.current = 30;
               spawnExplosion(boss.x, boss.y, '#ef4444', 35);
@@ -2301,10 +2300,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               if (v === 1) {
                 boss.skillTitle = 'SIEGE OVERDRIVE BARRAGE';
                 addFloatingText('PHASE 3: SIEGE OVERDRIVE BARRAGE!', boss.x, boss.y + 48, '#ef4444', 1.5);
-                enemiesRef.current.push(
-                  createBossEscortDrone(boss.x - 75, boss.y, player.x, player.y, -1),
-                  createBossEscortDrone(boss.x + 75, boss.y, player.x, player.y, 1)
-                );
+                // Level 10 Phase 3: Pure 1v1 enrage duel without extra escort spam
               } else if (v === 2) {
                 boss.skillTitle = 'SUPERNOVA INFERNO';
                 addFloatingText('PHASE 3: SUPERNOVA INFERNO!', boss.x, boss.y + 48, '#f97316', 1.5);
@@ -2328,12 +2324,12 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             boss.skillTimer += dt;
             boss.specialTimer = (boss.specialTimer ?? 0) + dt;
 
-            // VARIANT 1: IRON LEVIATHAN (Heavy Kinetic Railguns + Aegis Blast Shield + Cluster Mortars + Escort Drones)
+            // VARIANT 1: IRON LEVIATHAN (Heavy Kinetic Railguns + Aegis Blast Shield + Cluster Mortars + Escort Drone)
             if (v === 1) {
               if (boss.phase === 1) {
                 boss.shieldActive = true;
-                boss.aimWarningTimer = Math.max(0, 0.9 - boss.attackTimer);
-                if (boss.attackTimer >= 0.9) {
+                boss.aimWarningTimer = Math.max(0, 0.95 - boss.attackTimer);
+                if (boss.attackTimer >= 0.95) {
                   boss.attackTimer = 0;
                   const turretOff = boss.width * 0.35;
                   [-turretOff, turretOff].forEach((offX, rIdx) => {
@@ -2342,158 +2338,140 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                       id: `leviathan_rail_${Date.now()}_${rIdx}`,
                       x: boss.x + offX,
                       y: boss.y + 36,
-                      vx: Math.cos(ang) * 350,
-                      vy: Math.sin(ang) * 350,
-                      radius: 5.0,
+                      vx: Math.cos(ang) * 310,
+                      vy: Math.sin(ang) * 310,
+                      radius: 4.8,
                       color: '#38bdf8',
                       isPlayer: false,
-                      damage: 26,
+                      damage: 20,
                       angle: ang - Math.PI / 2,
                     });
                   });
                 }
               } else if (boss.phase === 2) {
-                // Phase 2: Aegis Front Shield + Escort Wingmen + Alternating Railguns + Detonating Cluster Mortars
+                // Phase 2: Front Shield + 1 Escort Wingman + Alternating Railguns + Detonating Cluster Mortar
                 boss.shieldActive = true;
-                boss.aimWarningTimer = Math.max(0, 0.55 - boss.attackTimer);
+                boss.aimWarningTimer = Math.max(0, 0.85 - boss.attackTimer);
 
-                // Alternating twin railgun volleys
-                if (boss.attackTimer >= 0.55) {
+                // Alternating twin railgun volleys (slower, predictable dodging window)
+                if (boss.attackTimer >= 0.85) {
                   boss.attackTimer = 0;
-                  const fromLeft = boss.phaseTimer % 1.1 < 0.55;
+                  const fromLeft = boss.phaseTimer % 1.7 < 0.85;
                   const offX = fromLeft ? -boss.width * 0.35 : boss.width * 0.35;
                   const ang = Math.atan2(player.y - (boss.y + 36), player.x - (boss.x + offX));
-                  // 2-round rapid kinetic burst
-                  [0, 0.08].forEach((delay, bIdx) => {
-                    setTimeout(() => {
-                      if (!isPlayingRef.current || !bossRef.current.active) return;
-                      projectilesRef.current.push({
-                        id: `leviathan_p2_${Date.now()}_${bIdx}`,
-                        x: boss.x + offX,
-                        y: boss.y + 36,
-                        vx: Math.cos(ang) * 380,
-                        vy: Math.sin(ang) * 380,
-                        radius: 4.8,
-                        color: '#38bdf8',
-                        isPlayer: false,
-                        damage: 24,
-                        angle: ang - Math.PI / 2,
-                      });
-                    }, delay * 1000);
+                  projectilesRef.current.push({
+                    id: `leviathan_p2_${Date.now()}`,
+                    x: boss.x + offX,
+                    y: boss.y + 36,
+                    vx: Math.cos(ang) * 305,
+                    vy: Math.sin(ang) * 305,
+                    radius: 4.6,
+                    color: '#38bdf8',
+                    isPlayer: false,
+                    damage: 20,
+                    angle: ang - Math.PI / 2,
                   });
                 }
 
-                // Detonating High-Explosive Cluster Mortars (detonates at player altitude)
-                if (boss.skillTimer >= 2.2) {
+                // Detonating High-Explosive Cluster Mortar (1 shell at a time, 5 shrapnels)
+                if (boss.skillTimer >= 3.2) {
                   boss.skillTimer = 0;
                   Sounds.playMissileLaunch(isMutedRef.current);
-                  [-55, 55].forEach((ox, cIdx) => {
-                    projectilesRef.current.push({
-                      id: `cluster_mortar_${Date.now()}_${cIdx}`,
-                      x: boss.x + ox,
-                      y: boss.y + 38,
-                      vx: (player.x - (boss.x + ox)) * 0.32,
-                      vy: 165,
-                      radius: 6.5,
-                      color: '#f59e0b',
-                      isPlayer: false,
-                      damage: 26,
-                      angle: 0,
-                      clusterTimer: 0.95,
-                      clusterCount: 8,
-                      clusterColor: '#f59e0b',
-                    });
+                  const offX = (Math.random() - 0.5) * 60;
+                  projectilesRef.current.push({
+                    id: `cluster_mortar_${Date.now()}`,
+                    x: boss.x + offX,
+                    y: boss.y + 38,
+                    vx: (player.x - (boss.x + offX)) * 0.22,
+                    vy: 145,
+                    radius: 6.0,
+                    color: '#f59e0b',
+                    isPlayer: false,
+                    damage: 20,
+                    angle: 0,
+                    clusterTimer: 1.05,
+                    clusterCount: 5,
+                    clusterColor: '#f59e0b',
                   });
                 }
 
-                // Escort Drone Reinforcement if none active
-                if (enemiesRef.current.length === 0 && (boss.specialTimer ?? 0) >= 5.5) {
+                // Escort Drone Reinforcement only after 12s if none active
+                if (enemiesRef.current.length === 0 && (boss.specialTimer ?? 0) >= 12.0) {
                   boss.specialTimer = 0;
                   enemiesRef.current.push(
-                    createBossEscortDrone(boss.x - 70, boss.y, player.x, player.y, -1),
-                    createBossEscortDrone(boss.x + 70, boss.y, player.x, player.y, 1)
+                    createBossEscortDrone(boss.x + (Math.random() < 0.5 ? -70 : 70), boss.y, player.x, player.y, 1)
                   );
                   Sounds.playMissileLaunch(isMutedRef.current);
-                  addFloatingText('ESCORT DRONES RE-ENGAGED', boss.x, boss.y + 40, '#f59e0b', 1.2);
+                  addFloatingText('ESCORT DRONE REINFORCEMENT', boss.x, boss.y + 40, '#f59e0b', 1.15);
                 }
               } else {
-                // Phase 3: Siege Overdrive (Continuous Gatling Sweep + Carpet Bombing + EMP Shockwave)
+                // Phase 3: Siege Overdrive (Gatling Sweep + Occasional Mortar + Minor EMP Shockwave)
                 boss.shieldActive = false;
 
-                // Continuous Sweeping Gatling Railgun Barrage
-                if (boss.attackTimer >= 0.14) {
+                // Sweeping Gatling Railgun Barrage (fired every 0.25s, moderate speed)
+                if (boss.attackTimer >= 0.25) {
                   boss.attackTimer = 0;
-                  const sweepAngle = Math.sin(boss.phaseTimer * 4.2) * 0.32;
+                  const sweepAngle = Math.sin(boss.phaseTimer * 3.2) * 0.24;
                   const baseAng = Math.atan2(player.y - (boss.y + 36), player.x - boss.x) + sweepAngle;
-                  const turretOff = (Math.random() - 0.5) * (boss.width * 0.75);
+                  const turretOff = (Math.random() - 0.5) * (boss.width * 0.65);
                   projectilesRef.current.push({
                     id: `siege_gatling_${Date.now()}`,
                     x: boss.x + turretOff,
                     y: boss.y + 36,
-                    vx: Math.cos(baseAng) * 410,
-                    vy: Math.sin(baseAng) * 410,
-                    radius: 5.0,
+                    vx: Math.cos(baseAng) * 330,
+                    vy: Math.sin(baseAng) * 330,
+                    radius: 4.8,
                     color: '#ef4444',
                     isPlayer: false,
-                    damage: 25,
+                    damage: 22,
                     angle: baseAng - Math.PI / 2,
                   });
                 }
 
-                // Defensive EMP Shockwave Pulse & Radial Kinetic Ring
-                if (boss.skillTimer >= 3.6) {
+                // Defensive EMP Shockwave Pulse & Radial Kinetic Ring (every 4.5s, 6 bullets, no player bullet wipe)
+                if (boss.skillTimer >= 4.5) {
                   boss.skillTimer = 0;
                   Sounds.playEmpBomb(isMutedRef.current);
-                  screenShakeRef.current = 16;
-                  spawnExplosion(boss.x, boss.y + 30, '#ef4444', 30);
-                  addFloatingText('DEFENSIVE EMP PULSE!', boss.x, boss.y + 45, '#ef4444', 1.35);
+                  screenShakeRef.current = 12;
+                  spawnExplosion(boss.x, boss.y + 30, '#ef4444', 22);
+                  addFloatingText('EMP PULSE!', boss.x, boss.y + 45, '#ef4444', 1.25);
 
-                  // Vaporize nearby player projectiles in a 130px defensive bubble
-                  for (let pi = projectilesRef.current.length - 1; pi >= 0; pi--) {
-                    const pr = projectilesRef.current[pi];
-                    if (pr && pr.isPlayer && Math.hypot(pr.x - boss.x, pr.y - (boss.y + 30)) < 130) {
-                      spawnExplosion(pr.x, pr.y, '#38bdf8', 4);
-                      projectilesRef.current.splice(pi, 1);
-                    }
-                  }
-
-                  // 10-way kinetic bullet ring
-                  for (let k = 0; k < 10; k++) {
-                    const a = (k * Math.PI * 2) / 10;
+                  // 6-way kinetic bullet ring (fair to weave between)
+                  for (let k = 0; k < 6; k++) {
+                    const a = (k * Math.PI * 2) / 6;
                     projectilesRef.current.push({
                       id: `emp_shrapnel_${Date.now()}_${k}`,
                       x: boss.x,
                       y: boss.y + 35,
-                      vx: Math.cos(a) * 270,
-                      vy: Math.sin(a) * 270,
-                      radius: 4.5,
+                      vx: Math.cos(a) * 230,
+                      vy: Math.sin(a) * 230,
+                      radius: 4.2,
                       color: '#ef4444',
                       isPlayer: false,
-                      damage: 24,
+                      damage: 20,
                       angle: a - Math.PI / 2,
                     });
                   }
                 }
 
-                // Carpet Bombing Mortars across 3 lanes
-                if ((boss.specialTimer ?? 0) >= 2.6) {
+                // Mortar Bombing (1 shell every 3.8s)
+                if ((boss.specialTimer ?? 0) >= 3.8) {
                   boss.specialTimer = 0;
-                  [-90, 0, 90].forEach((ox, mIdx) => {
-                    projectilesRef.current.push({
-                      id: `carpet_mortar_${Date.now()}_${mIdx}`,
-                      x: boss.x + ox,
-                      y: boss.y + 38,
-                      vx: (Math.random() - 0.5) * 40,
-                      vy: 175,
-                      radius: 6.5,
-                      color: '#f97316',
-                      isPlayer: false,
-                      damage: 26,
-                      angle: 0,
-                      clusterTimer: 0.9,
-                      clusterCount: 8,
-                      clusterColor: '#f97316',
-                    });
+                  const ox = (Math.random() - 0.5) * 80;
+                  projectilesRef.current.push({
+                    id: `carpet_mortar_${Date.now()}`,
+                    x: boss.x + ox,
+                    y: boss.y + 38,
+                    vx: (player.x - (boss.x + ox)) * 0.2,
+                    vy: 160,
+                    radius: 6.0,
+                    color: '#f97316',
+                    isPlayer: false,
+                    damage: 22,
+                    angle: 0,
+                    clusterTimer: 0.95,
+                    clusterCount: 5,
+                    clusterColor: '#f97316',
                   });
                 }
               }
@@ -3757,11 +3735,14 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                 if (boss.bossTier === 'mini') {
                   dmgMult = boss.phase === 2 ? 6.0 : 8.5;
                 }
+                // For Sector 1 (Iron Leviathan), keep damage responsive because player only has early weapons (Lv1/2)
+                if (boss.sectorVariant === 1 && boss.bossTier === 'main') {
+                  dmgMult = boss.phase === 3 ? 7.0 : boss.phase === 2 ? 7.5 : 8.5;
+                }
                 // Iron Leviathan front kinetic barrier deflection
                 if (boss.shieldActive && p.y >= boss.y + 6 && Math.abs(p.x - boss.x) < boss.width * 0.35) {
-                  dmgMult = 1.5; // Absorbs 85% from front!
+                  dmgMult = boss.sectorVariant === 1 ? dmgMult * 0.7 : 2.5; // Moderate 30% reduction for Sector 1, not an 85% brick wall!
                   Sounds.playBossShieldHit(isMutedRef.current);
-                  addFloatingText('DEFLECTED', p.x, p.y - 12, '#38bdf8', 0.9);
                 } else {
                   Sounds.playEnemyHit(isMutedRef.current);
                 }
