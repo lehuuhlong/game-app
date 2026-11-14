@@ -702,6 +702,13 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     beamActive: false,
     beamAngle: 0,
     beamWarning: false,
+    beamActive2: false,
+    beamAngle2: 0,
+    beamWarning2: false,
+    specialTimer: 0,
+    diveTimer: 0,
+    orbitalStrikeActive: false,
+    orbitalStrikeWarn: false,
   });
 
   // Fleet oscillation
@@ -916,8 +923,24 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
         beamActive: false,
         beamAngle: 0,
         beamWarning: false,
+        beamActive2: false,
+        beamAngle2: 0,
+        beamWarning2: false,
+        specialTimer: 0,
+        diveTimer: 0,
+        orbitalStrikeActive: false,
+        orbitalStrikeWarn: false,
         shieldActive: variant === 1,
         singularityActive: variant === 5,
+        subNodes:
+          variant === 5
+            ? [
+                { id: 'v_pylon_0', x: CANVAS_WIDTH / 2 - 120, y: 128, offsetX: -120, offsetY: 0, hp: 450, maxHp: 450, color: '#10b981', active: true, angle: 0 },
+                { id: 'v_pylon_1', x: CANVAS_WIDTH / 2 + 120, y: 128, offsetX: 120, offsetY: 0, hp: 450, maxHp: 450, color: '#10b981', active: true, angle: Math.PI },
+                { id: 'v_pylon_2', x: CANVAS_WIDTH / 2, y: 128 - 70, offsetX: 0, offsetY: -70, hp: 450, maxHp: 450, color: '#10b981', active: true, angle: Math.PI / 2 },
+                { id: 'v_pylon_3', x: CANVAS_WIDTH / 2, y: 128 + 70, offsetX: 0, offsetY: 70, hp: 450, maxHp: 450, color: '#10b981', active: true, angle: (3 * Math.PI) / 2 },
+              ]
+            : undefined,
         skillTitle: mainSkillTitles[variant - 1],
       };
       enemiesRef.current = [];
@@ -1148,9 +1171,17 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     boss.active = false;
     boss.beamActive = false;
     boss.beamWarning = false;
+    boss.beamActive2 = false;
+    boss.beamWarning2 = false;
+    boss.orbitalStrikeActive = false;
+    boss.orbitalStrikeWarn = false;
+    boss.orbitalStrikeX = undefined;
     boss.shieldActive = false;
     boss.singularityActive = false;
     boss.isCloaked = false;
+    boss.mirageX1 = undefined;
+    boss.mirageX2 = undefined;
+    boss.subNodes = undefined;
 
     // Immediately neutralize all escort drones and minions
     enemiesRef.current.forEach((drone) => {
@@ -2227,60 +2258,77 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
               boss.phaseTimer = 0;
               boss.attackTimer = 0;
               boss.skillTimer = 0;
+              boss.specialTimer = 0;
               Sounds.playBossSiren(isMutedRef.current);
               screenShakeRef.current = 22;
               spawnExplosion(boss.x - 55, boss.y, '#f59e0b', 25);
               spawnExplosion(boss.x + 55, boss.y, '#f59e0b', 25);
 
               if (v === 1) {
-                boss.skillTitle = 'CLUSTER CHARGES';
-                addFloatingText('PHASE 2: CLUSTER CHARGES!', boss.x, boss.y + 48, '#38bdf8', 1.4);
+                boss.skillTitle = 'CLUSTER MORTARS & WINGMEN';
+                addFloatingText('PHASE 2: CLUSTER MORTARS & WINGMEN!', boss.x, boss.y + 48, '#38bdf8', 1.4);
+                // Deploy escort interceptors
+                enemiesRef.current.push(
+                  createBossEscortDrone(boss.x - 70, boss.y, player.x, player.y, -1),
+                  createBossEscortDrone(boss.x + 70, boss.y, player.x, player.y, 1)
+                );
+                Sounds.playMissileLaunch(isMutedRef.current);
               } else if (v === 2) {
-                boss.skillTitle = 'SOLAR FLARE BEAM';
-                addFloatingText('PHASE 2: SOLAR FLARE BEAM!', boss.x, boss.y + 48, '#fbbf24', 1.4);
+                boss.skillTitle = 'SOLAR FLARE BEAM SWEEP';
+                addFloatingText('PHASE 2: SOLAR FLARE BEAM SWEEP!', boss.x, boss.y + 48, '#fbbf24', 1.4);
               } else if (v === 3) {
-                boss.skillTitle = 'BLOODSEEKER ORBS';
-                addFloatingText('PHASE 2: BLOODSEEKER ORBS!', boss.x, boss.y + 48, '#f43f5e', 1.4);
+                boss.skillTitle = 'BLOODSEEKER SWARM';
+                addFloatingText('PHASE 2: BLOODSEEKER SWARM!', boss.x, boss.y + 48, '#f43f5e', 1.4);
               } else if (v === 4) {
-                boss.skillTitle = 'SCISSOR LASERS';
-                addFloatingText('PHASE 2: SCISSOR LASERS!', boss.x, boss.y + 48, '#a855f7', 1.4);
+                boss.skillTitle = 'SCISSOR MATRIX & BLINK';
+                addFloatingText('PHASE 2: SCISSOR MATRIX & BLINK!', boss.x, boss.y + 48, '#a855f7', 1.4);
               } else if (v === 5) {
-                boss.skillTitle = 'QUAD DEATH BEAMS';
-                addFloatingText('PHASE 2: QUAD DEATH BEAMS!', boss.x, boss.y + 48, '#ef4444', 1.4);
+                boss.skillTitle = 'QUAD DEATH BEAMS & VORTEX';
+                addFloatingText('PHASE 2: QUAD DEATH BEAMS & VORTEX!', boss.x, boss.y + 48, '#ef4444', 1.4);
               }
             } else if (boss.phase === 2 && boss.hp <= boss.maxHp * 0.33) {
               boss.phase = 3;
               boss.phaseTimer = 0;
               boss.attackTimer = 0;
               boss.skillTimer = 0;
+              boss.specialTimer = 0;
               boss.shieldActive = false; // Armor shatters on Phase 3!
-              boss.vx = (boss.vx > 0 ? 1 : -1) * (Math.abs(boss.vx) * 1.5);
+              boss.vx = (boss.vx > 0 ? 1 : -1) * (Math.abs(boss.vx) * 1.45);
               Sounds.playBossSiren(isMutedRef.current);
-              screenShakeRef.current = 28;
+              screenShakeRef.current = 30;
               spawnExplosion(boss.x, boss.y, '#ef4444', 35);
 
               if (v === 1) {
-                boss.skillTitle = 'SIEGE OVERDRIVE';
-                addFloatingText('PHASE 3: SIEGE OVERDRIVE!', boss.x, boss.y + 48, '#ef4444', 1.5);
+                boss.skillTitle = 'SIEGE OVERDRIVE BARRAGE';
+                addFloatingText('PHASE 3: SIEGE OVERDRIVE BARRAGE!', boss.x, boss.y + 48, '#ef4444', 1.5);
+                enemiesRef.current.push(
+                  createBossEscortDrone(boss.x - 75, boss.y, player.x, player.y, -1),
+                  createBossEscortDrone(boss.x + 75, boss.y, player.x, player.y, 1)
+                );
               } else if (v === 2) {
-                boss.skillTitle = 'TRIPLE CORE OVERDRIVE';
-                addFloatingText('PHASE 3: TRIPLE CORE OVERDRIVE!', boss.x, boss.y + 48, '#f97316', 1.5);
+                boss.skillTitle = 'SUPERNOVA INFERNO';
+                addFloatingText('PHASE 3: SUPERNOVA INFERNO!', boss.x, boss.y + 48, '#f97316', 1.5);
               } else if (v === 3) {
                 boss.skillTitle = 'SUPERSONIC DIVE BLITZ';
                 addFloatingText('PHASE 3: SUPERSONIC DIVE BLITZ!', boss.x, boss.y + 48, '#e11d48', 1.5);
               } else if (v === 4) {
-                boss.skillTitle = 'DIMENSIONAL DISTORTION';
-                addFloatingText('PHASE 3: DIMENSIONAL DISTORTION!', boss.x, boss.y + 48, '#c084fc', 1.5);
+                boss.skillTitle = 'DIMENSIONAL TEMPEST';
+                addFloatingText('PHASE 3: DIMENSIONAL TEMPEST!', boss.x, boss.y + 48, '#c084fc', 1.5);
               } else if (v === 5) {
                 boss.skillTitle = 'VOID CITADEL COLLAPSE';
                 addFloatingText('PHASE 3: VOID CITADEL COLLAPSE!', boss.x, boss.y + 48, '#ef4444', 1.5);
+                enemiesRef.current.push(
+                  createBossEscortDrone(boss.x - 85, boss.y, player.x, player.y, -1),
+                  createBossEscortDrone(boss.x + 85, boss.y, player.x, player.y, 1)
+                );
               }
             }
 
             boss.attackTimer += dt;
             boss.skillTimer += dt;
+            boss.specialTimer = (boss.specialTimer ?? 0) + dt;
 
-            // VARIANT 1: IRON LEVIATHAN (Heavy Kinetic Railguns + Aegis Blast Shield + Cluster Mines)
+            // VARIANT 1: IRON LEVIATHAN (Heavy Kinetic Railguns + Aegis Blast Shield + Cluster Mortars + Escort Drones)
             if (v === 1) {
               if (boss.phase === 1) {
                 boss.shieldActive = true;
@@ -2305,64 +2353,152 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   });
                 }
               } else if (boss.phase === 2) {
+                // Phase 2: Aegis Front Shield + Escort Wingmen + Alternating Railguns + Detonating Cluster Mortars
                 boss.shieldActive = true;
-                if (boss.attackTimer >= 0.75) {
+                boss.aimWarningTimer = Math.max(0, 0.55 - boss.attackTimer);
+
+                // Alternating twin railgun volleys
+                if (boss.attackTimer >= 0.55) {
                   boss.attackTimer = 0;
-                  const ang = Math.atan2(player.y - (boss.y + 36), player.x - boss.x);
-                  projectilesRef.current.push({
-                    id: `leviathan_p2_${Date.now()}`,
-                    x: boss.x,
-                    y: boss.y + 36,
-                    vx: Math.cos(ang) * 320,
-                    vy: Math.sin(ang) * 320,
-                    radius: 4.8,
-                    color: '#38bdf8',
-                    isPlayer: false,
-                    damage: 24,
-                    angle: ang - Math.PI / 2,
+                  const fromLeft = boss.phaseTimer % 1.1 < 0.55;
+                  const offX = fromLeft ? -boss.width * 0.35 : boss.width * 0.35;
+                  const ang = Math.atan2(player.y - (boss.y + 36), player.x - (boss.x + offX));
+                  // 2-round rapid kinetic burst
+                  [0, 0.08].forEach((delay, bIdx) => {
+                    setTimeout(() => {
+                      if (!isPlayingRef.current || !bossRef.current.active) return;
+                      projectilesRef.current.push({
+                        id: `leviathan_p2_${Date.now()}_${bIdx}`,
+                        x: boss.x + offX,
+                        y: boss.y + 36,
+                        vx: Math.cos(ang) * 380,
+                        vy: Math.sin(ang) * 380,
+                        radius: 4.8,
+                        color: '#38bdf8',
+                        isPlayer: false,
+                        damage: 24,
+                        angle: ang - Math.PI / 2,
+                      });
+                    }, delay * 1000);
                   });
                 }
+
+                // Detonating High-Explosive Cluster Mortars (detonates at player altitude)
                 if (boss.skillTimer >= 2.2) {
                   boss.skillTimer = 0;
-                  // Eject 3 cluster depth charge mines
-                  [-50, 0, 50].forEach((ox, cIdx) => {
+                  Sounds.playMissileLaunch(isMutedRef.current);
+                  [-55, 55].forEach((ox, cIdx) => {
                     projectilesRef.current.push({
-                      id: `cluster_mine_${Date.now()}_${cIdx}`,
+                      id: `cluster_mortar_${Date.now()}_${cIdx}`,
                       x: boss.x + ox,
                       y: boss.y + 38,
-                      vx: (Math.random() - 0.5) * 50,
-                      vy: 110,
+                      vx: (player.x - (boss.x + ox)) * 0.32,
+                      vy: 165,
                       radius: 6.5,
                       color: '#f59e0b',
                       isPlayer: false,
-                      damage: 28,
+                      damage: 26,
                       angle: 0,
+                      clusterTimer: 0.95,
+                      clusterCount: 8,
+                      clusterColor: '#f59e0b',
                     });
                   });
                 }
+
+                // Escort Drone Reinforcement if none active
+                if (enemiesRef.current.length === 0 && (boss.specialTimer ?? 0) >= 5.5) {
+                  boss.specialTimer = 0;
+                  enemiesRef.current.push(
+                    createBossEscortDrone(boss.x - 70, boss.y, player.x, player.y, -1),
+                    createBossEscortDrone(boss.x + 70, boss.y, player.x, player.y, 1)
+                  );
+                  Sounds.playMissileLaunch(isMutedRef.current);
+                  addFloatingText('ESCORT DRONES RE-ENGAGED', boss.x, boss.y + 40, '#f59e0b', 1.2);
+                }
               } else {
-                // Phase 3: Siege Overdrive (Rapid 3-burst railguns + radial shrapnel)
+                // Phase 3: Siege Overdrive (Continuous Gatling Sweep + Carpet Bombing + EMP Shockwave)
                 boss.shieldActive = false;
-                if (boss.attackTimer >= 0.38) {
+
+                // Continuous Sweeping Gatling Railgun Barrage
+                if (boss.attackTimer >= 0.14) {
                   boss.attackTimer = 0;
-                  const turretOff = (Math.random() - 0.5) * (boss.width * 0.7);
-                  const ang = Math.atan2(player.y - (boss.y + 36), player.x - (boss.x + turretOff));
+                  const sweepAngle = Math.sin(boss.phaseTimer * 4.2) * 0.32;
+                  const baseAng = Math.atan2(player.y - (boss.y + 36), player.x - boss.x) + sweepAngle;
+                  const turretOff = (Math.random() - 0.5) * (boss.width * 0.75);
                   projectilesRef.current.push({
-                    id: `siege_overdrive_${Date.now()}`,
+                    id: `siege_gatling_${Date.now()}`,
                     x: boss.x + turretOff,
                     y: boss.y + 36,
-                    vx: Math.cos(ang) * 400,
-                    vy: Math.sin(ang) * 400,
-                    radius: 5.2,
+                    vx: Math.cos(baseAng) * 410,
+                    vy: Math.sin(baseAng) * 410,
+                    radius: 5.0,
                     color: '#ef4444',
                     isPlayer: false,
-                    damage: 28,
-                    angle: ang - Math.PI / 2,
+                    damage: 25,
+                    angle: baseAng - Math.PI / 2,
+                  });
+                }
+
+                // Defensive EMP Shockwave Pulse & Radial Kinetic Ring
+                if (boss.skillTimer >= 3.6) {
+                  boss.skillTimer = 0;
+                  Sounds.playEmpBomb(isMutedRef.current);
+                  screenShakeRef.current = 16;
+                  spawnExplosion(boss.x, boss.y + 30, '#ef4444', 30);
+                  addFloatingText('DEFENSIVE EMP PULSE!', boss.x, boss.y + 45, '#ef4444', 1.35);
+
+                  // Vaporize nearby player projectiles in a 130px defensive bubble
+                  for (let pi = projectilesRef.current.length - 1; pi >= 0; pi--) {
+                    const pr = projectilesRef.current[pi];
+                    if (pr && pr.isPlayer && Math.hypot(pr.x - boss.x, pr.y - (boss.y + 30)) < 130) {
+                      spawnExplosion(pr.x, pr.y, '#38bdf8', 4);
+                      projectilesRef.current.splice(pi, 1);
+                    }
+                  }
+
+                  // 10-way kinetic bullet ring
+                  for (let k = 0; k < 10; k++) {
+                    const a = (k * Math.PI * 2) / 10;
+                    projectilesRef.current.push({
+                      id: `emp_shrapnel_${Date.now()}_${k}`,
+                      x: boss.x,
+                      y: boss.y + 35,
+                      vx: Math.cos(a) * 270,
+                      vy: Math.sin(a) * 270,
+                      radius: 4.5,
+                      color: '#ef4444',
+                      isPlayer: false,
+                      damage: 24,
+                      angle: a - Math.PI / 2,
+                    });
+                  }
+                }
+
+                // Carpet Bombing Mortars across 3 lanes
+                if ((boss.specialTimer ?? 0) >= 2.6) {
+                  boss.specialTimer = 0;
+                  [-90, 0, 90].forEach((ox, mIdx) => {
+                    projectilesRef.current.push({
+                      id: `carpet_mortar_${Date.now()}_${mIdx}`,
+                      x: boss.x + ox,
+                      y: boss.y + 38,
+                      vx: (Math.random() - 0.5) * 40,
+                      vy: 175,
+                      radius: 6.5,
+                      color: '#f97316',
+                      isPlayer: false,
+                      damage: 26,
+                      angle: 0,
+                      clusterTimer: 0.9,
+                      clusterCount: 8,
+                      clusterColor: '#f97316',
+                    });
                   });
                 }
               }
             }
-            // VARIANT 2: SOLAR HYDRA (Tri-Head Plasma Volleys + Scorching Solar Flare Beam)
+            // VARIANT 2: SOLAR HYDRA (Dynamic Sweeping Solar Prominence Beam + Twin Scissor Lasers + Pinwheel Danmaku)
             else if (v === 2) {
               if (boss.phase === 1) {
                 // Alternating left and right head 3-way fan spreads
@@ -2388,52 +2524,123 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   });
                 }
               } else if (boss.phase === 2) {
-                // Center Solar Flare Scorcher Beam (Vertical column down)
+                // Phase 2: Dynamic Sweeping Solar Prominence Beam + Side Heads Crossfire + Pulsing Solar Bomb
                 const beamCycle = boss.phaseTimer % 4.2;
+                const dynamicSweep = Math.sin(boss.phaseTimer * 2.8) * 0.46;
+
                 if (beamCycle < 1.0) {
                   boss.beamWarning = true;
                   boss.beamActive = false;
-                  boss.beamAngle = 0;
-                } else if (beamCycle >= 1.0 && beamCycle < 2.5) {
+                  boss.beamAngle = dynamicSweep;
+                } else if (beamCycle >= 1.0 && beamCycle < 2.6) {
                   boss.beamWarning = false;
                   boss.beamActive = true;
-                  boss.beamAngle = 0;
-                  if (player.y > boss.y + 35 && Math.abs(player.x - boss.x) < 26 + player.width / 2) {
-                    applyPlayerDamage(45, 'SOLAR FLARE BEAM! -45 SHIELD');
+                  boss.beamAngle = dynamicSweep;
+
+                  // Sweeping beam hit detection against player
+                  if (player.y > boss.y + 35) {
+                    const targetXAtPlayerY = boss.x + (player.y - (boss.y + 42)) * Math.tan(boss.beamAngle);
+                    if (Math.abs(player.x - targetXAtPlayerY) < 26 + player.width / 2) {
+                      applyPlayerDamage(45, 'SOLAR FLARE BEAM! -45 SHIELD');
+                    }
                   }
                 } else {
                   boss.beamWarning = false;
                   boss.beamActive = false;
                 }
 
-                if (boss.attackTimer >= 0.65) {
+                // Crossfire Plasma Volleys from left & right serpent heads
+                if (boss.attackTimer >= 0.52) {
                   boss.attackTimer = 0;
                   [-boss.width * 0.35, boss.width * 0.35].forEach((hx, hIdx) => {
                     const ang = Math.atan2(player.y - (boss.y + 32), player.x - (boss.x + hx));
-                    projectilesRef.current.push({
-                      id: `hydra_side_${Date.now()}_${hIdx}`,
-                      x: boss.x + hx,
-                      y: boss.y + 32,
-                      vx: Math.cos(ang) * 310,
-                      vy: Math.sin(ang) * 310,
-                      radius: 4.2,
-                      color: '#f97316',
-                      isPlayer: false,
-                      damage: 20,
-                      angle: ang - Math.PI / 2,
+                    [-0.15, 0.15].forEach((offA, aIdx) => {
+                      const a = ang + offA;
+                      projectilesRef.current.push({
+                        id: `hydra_side_${Date.now()}_${hIdx}_${aIdx}`,
+                        x: boss.x + hx,
+                        y: boss.y + 32,
+                        vx: Math.cos(a) * 320,
+                        vy: Math.sin(a) * 320,
+                        radius: 4.4,
+                        color: '#f97316',
+                        isPlayer: false,
+                        damage: 22,
+                        angle: a - Math.PI / 2,
+                      });
                     });
                   });
                 }
+
+                // Pulsing Solar Flare Core Bomb (drifts slowly, detonates into 12-way solar ring)
+                if (boss.skillTimer >= 2.8) {
+                  boss.skillTimer = 0;
+                  Sounds.playBossCharge(isMutedRef.current);
+                  projectilesRef.current.push({
+                    id: `solar_core_bomb_${Date.now()}`,
+                    x: boss.x,
+                    y: boss.y + 35,
+                    vx: (player.x - boss.x) * 0.25,
+                    vy: 110,
+                    radius: 7.5,
+                    color: '#fbbf24',
+                    isPlayer: false,
+                    damage: 28,
+                    angle: 0,
+                    clusterTimer: 1.4,
+                    clusterCount: 12,
+                    clusterColor: '#fbbf24',
+                  });
+                }
               } else {
-                // Phase 3: Triple Core Overdrive (Criss-crossing spiral flame streams)
-                if (boss.attackTimer >= 0.35) {
+                // Phase 3: Supernova Inferno (Twin Solar Scissor Lasers + 4-Arm Pinwheel Danmaku + Plasma Eruptions)
+                const scissorCycle = boss.phaseTimer % 3.6;
+                const leftSweep = -0.34 + Math.sin(boss.phaseTimer * 2.4) * 0.32;
+                const rightSweep = 0.34 - Math.sin(boss.phaseTimer * 2.4) * 0.32;
+
+                if (scissorCycle < 0.9) {
+                  boss.beamWarning = true;
+                  boss.beamWarning2 = true;
+                  boss.beamActive = false;
+                  boss.beamActive2 = false;
+                  boss.beamAngle = leftSweep;
+                  boss.beamAngle2 = rightSweep;
+                } else if (scissorCycle >= 0.9 && scissorCycle < 2.3) {
+                  boss.beamWarning = false;
+                  boss.beamWarning2 = false;
+                  boss.beamActive = true;
+                  boss.beamActive2 = true;
+                  boss.beamAngle = leftSweep;
+                  boss.beamAngle2 = rightSweep;
+
+                  // Twin Scissor laser collision
+                  if (player.y > boss.y + 35) {
+                    const leftBeamX = boss.x - boss.width * 0.35 + (player.y - (boss.y + 42)) * Math.tan(boss.beamAngle);
+                    const rightBeamX = boss.x + boss.width * 0.35 + (player.y - (boss.y + 42)) * Math.tan(boss.beamAngle2 ?? 0);
+                    if (
+                      Math.abs(player.x - leftBeamX) < 24 + player.width / 2 ||
+                      Math.abs(player.x - rightBeamX) < 24 + player.width / 2
+                    ) {
+                      applyPlayerDamage(45, 'SCISSOR SOLAR BEAM! -45 SHIELD');
+                    }
+                  }
+                } else {
+                  boss.beamWarning = false;
+                  boss.beamWarning2 = false;
+                  boss.beamActive = false;
+                  boss.beamActive2 = false;
+                }
+
+                // 4-Arm Rotating Solar Pinwheel Danmaku (swirling fire vortex)
+                if (boss.attackTimer >= 0.26) {
                   boss.attackTimer = 0;
-                  const rotA = boss.phaseTimer * 2.8;
-                  projectilesRef.current.push(
-                    {
-                      id: `hydra_l_${Date.now()}`,
-                      x: boss.x - boss.width * 0.35,
-                      y: boss.y + 32,
+                  const baseRot = boss.phaseTimer * 3.2;
+                  for (let k = 0; k < 4; k++) {
+                    const rotA = baseRot + (k * Math.PI) / 2;
+                    projectilesRef.current.push({
+                      id: `hydra_pinwheel_${Date.now()}_${k}`,
+                      x: boss.x,
+                      y: boss.y + 35,
                       vx: Math.cos(rotA) * 270,
                       vy: Math.sin(rotA) * 270,
                       radius: 4.6,
@@ -2441,24 +2648,33 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                       isPlayer: false,
                       damage: 22,
                       angle: rotA - Math.PI / 2,
-                    },
-                    {
-                      id: `hydra_r_${Date.now()}`,
-                      x: boss.x + boss.width * 0.35,
-                      y: boss.y + 32,
-                      vx: Math.cos(-rotA) * 270,
-                      vy: Math.sin(-rotA) * 270,
-                      radius: 4.6,
-                      color: '#f97316',
+                    });
+                  }
+                }
+
+                // Downward 5-Way Plasma Eruptions
+                if (boss.skillTimer >= 0.75) {
+                  boss.skillTimer = 0;
+                  const baseAng = Math.atan2(player.y - (boss.y + 35), player.x - boss.x);
+                  [-0.24, -0.12, 0, 0.12, 0.24].forEach((offA, pIdx) => {
+                    const a = baseAng + offA;
+                    projectilesRef.current.push({
+                      id: `solar_eruption_${Date.now()}_${pIdx}`,
+                      x: boss.x,
+                      y: boss.y + 35,
+                      vx: Math.cos(a) * 360,
+                      vy: Math.sin(a) * 360,
+                      radius: 4.8,
+                      color: '#ef4444',
                       isPlayer: false,
-                      damage: 22,
-                      angle: -rotA - Math.PI / 2,
-                    }
-                  );
+                      damage: 24,
+                      angle: a - Math.PI / 2,
+                    });
+                  });
                 }
               }
             }
-            // VARIANT 3: CRIMSON OVERLORD (Spiral Danmaku + Bloodseeker Seeker Orbs + Supersonic Dive Blitz)
+            // VARIANT 3: CRIMSON OVERLORD (Bloodseeker Homing Salvos + Interleaving Danmaku + Supersonic Dive Blitz)
             else if (v === 3) {
               if (boss.phase === 1) {
                 // Dual counter-rotating spiral danmaku curtains
@@ -2497,33 +2713,54 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   }
                 }
               } else if (boss.phase === 2) {
-                if (boss.attackTimer >= 0.65) {
+                // Phase 2: Dual Interleaving Danmaku + Homing Bloodseeker Salvo + Zigzag Mines
+                if (boss.attackTimer >= 0.46) {
                   boss.attackTimer = 0;
-                  const ang = Math.atan2(player.y - (boss.y + 36), player.x - boss.x);
-                  projectilesRef.current.push({
-                    id: `crimson_p2_${Date.now()}`,
-                    x: boss.x,
-                    y: boss.y + 36,
-                    vx: Math.cos(ang) * 340,
-                    vy: Math.sin(ang) * 340,
-                    radius: 4.5,
-                    color: '#f43f5e',
-                    isPlayer: false,
-                    damage: 22,
-                    angle: ang - Math.PI / 2,
-                  });
+                  const baseA = boss.phaseTimer * 2.6;
+                  for (let k = 0; k < 5; k++) {
+                    const a1 = baseA + (k * Math.PI * 2) / 5;
+                    const a2 = -baseA + (k * Math.PI * 2) / 5;
+                    projectilesRef.current.push(
+                      {
+                        id: `crimson_p2_1_${Date.now()}_${k}`,
+                        x: boss.x - 30,
+                        y: boss.y + 36,
+                        vx: Math.cos(a1) * 250,
+                        vy: Math.sin(a1) * 250,
+                        radius: 4.2,
+                        color: '#f43f5e',
+                        isPlayer: false,
+                        damage: 22,
+                        angle: a1 - Math.PI / 2,
+                      },
+                      {
+                        id: `crimson_p2_2_${Date.now()}_${k}`,
+                        x: boss.x + 30,
+                        y: boss.y + 36,
+                        vx: Math.cos(a2) * 250,
+                        vy: Math.sin(a2) * 250,
+                        radius: 4.2,
+                        color: '#fb7185',
+                        isPlayer: false,
+                        damage: 22,
+                        angle: a2 - Math.PI / 2,
+                      }
+                    );
+                  }
                 }
-                // Spawns 3 bloodseeker tracking orbs every 2.4s
-                if (boss.skillTimer >= 2.4) {
+
+                // 4 Homing Bloodseeker Tracking Torpedoes
+                if (boss.skillTimer >= 2.0) {
                   boss.skillTimer = 0;
-                  [-40, 0, 40].forEach((ox, sIdx) => {
+                  Sounds.playMissileLaunch(isMutedRef.current);
+                  [-50, -18, 18, 50].forEach((ox, sIdx) => {
                     projectilesRef.current.push({
                       id: `bloodseeker_${Date.now()}_${sIdx}`,
                       x: boss.x + ox,
                       y: boss.y + 36,
-                      vx: (Math.random() - 0.5) * 60,
-                      vy: 160,
-                      radius: 6.0,
+                      vx: (Math.random() - 0.5) * 80,
+                      vy: 180,
+                      radius: 5.5,
                       color: '#e11d48',
                       isPlayer: false,
                       damage: 25,
@@ -2532,49 +2769,128 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                     });
                   });
                 }
+
+                // Zigzag wingtip proximity warp mines
+                if ((boss.specialTimer ?? 0) >= 1.6) {
+                  boss.specialTimer = 0;
+                  [-boss.width * 0.45, boss.width * 0.45].forEach((ox, mIdx) => {
+                    projectilesRef.current.push({
+                      id: `crimson_mine_${Date.now()}_${mIdx}`,
+                      x: boss.x + ox,
+                      y: boss.y + 38,
+                      vx: 0,
+                      vy: 75,
+                      radius: 6.0,
+                      color: '#be123c',
+                      isPlayer: false,
+                      damage: 28,
+                      angle: 0,
+                    });
+                  });
+                }
               } else {
-                // Phase 3: Supersonic Dive Blitz (dives down toward player, sweeps, and retreats)
-                const cycle = boss.phaseTimer % 4.0;
-                if (cycle < 1.2) {
-                  // Swoop dive down
-                  boss.y = 128 + Math.sin((cycle / 1.2) * Math.PI) * 130;
+                // Phase 3: Supersonic Dive Blitz (Deep swoop + Apex 12-way Detonation + Blade Rain + Phantasms)
+                const diveCycle = boss.phaseTimer % 4.2;
+
+                if (diveCycle < 1.5) {
+                  // Swoop dive down deep toward player ship (reaching y ~ 390!)
+                  const prog = Math.sin((diveCycle / 1.5) * Math.PI);
+                  boss.y = 128 + prog * 265;
+
+                  // Play alarm at start of dive
+                  if (diveCycle < 0.1 && (boss.diveTimer ?? 0) === 0) {
+                    Sounds.playSwoopAlarm(isMutedRef.current);
+                    screenShakeRef.current = 10;
+                  }
+
+                  // Apex Ring Detonation at the lowest point of the swoop dive
+                  if (prog > 0.95 && (boss.diveTimer ?? 0) === 0) {
+                    boss.diveTimer = 1;
+                    Sounds.playEnemyExplode(isMutedRef.current);
+                    screenShakeRef.current = 24;
+                    spawnExplosion(boss.x, boss.y, '#ef4444', 28);
+                    addFloatingText('APEX DETONATION!', boss.x, boss.y - 25, '#ef4444', 1.35);
+
+                    // 12-way razor shrapnel ring point-blank!
+                    for (let k = 0; k < 12; k++) {
+                      const a = (k * Math.PI * 2) / 12;
+                      projectilesRef.current.push({
+                        id: `apex_shrapnel_${Date.now()}_${k}`,
+                        x: boss.x,
+                        y: boss.y,
+                        vx: Math.cos(a) * 310,
+                        vy: Math.sin(a) * 310,
+                        radius: 4.8,
+                        color: '#ef4444',
+                        isPlayer: false,
+                        damage: 26,
+                        angle: a - Math.PI / 2,
+                      });
+                    }
+                  }
                 } else {
                   boss.y = 128;
+                  boss.diveTimer = 0;
                 }
-                if (boss.attackTimer >= 0.4) {
+
+                // Staggered Crimson Blade Rain (downward fan barrages every 0.28s)
+                if (boss.attackTimer >= 0.28) {
                   boss.attackTimer = 0;
-                  const ang = Math.atan2(player.y - (boss.y + 36), player.x - boss.x);
-                  projectilesRef.current.push({
-                    id: `crimson_blitz_${Date.now()}`,
-                    x: boss.x,
-                    y: boss.y + 36,
-                    vx: Math.cos(ang) * 390,
-                    vy: Math.sin(ang) * 390,
-                    radius: 5.0,
-                    color: '#ef4444',
-                    isPlayer: false,
-                    damage: 26,
-                    angle: ang - Math.PI / 2,
+                  const baseAng = Math.atan2(player.y - (boss.y + 36), player.x - boss.x);
+                  [-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45].forEach((offA, bIdx) => {
+                    const a = baseAng + offA;
+                    projectilesRef.current.push({
+                      id: `blade_rain_${Date.now()}_${bIdx}`,
+                      x: boss.x + (bIdx - 3) * 16,
+                      y: boss.y + 36,
+                      vx: Math.cos(a) * 390,
+                      vy: Math.sin(a) * 390,
+                      radius: 4.6,
+                      color: '#ef4444',
+                      isPlayer: false,
+                      damage: 25,
+                      angle: a - Math.PI / 2,
+                    });
+                  });
+                }
+
+                // Shadow Phantasm Afterimages firing targeted needles
+                boss.mirageX1 = boss.x - 75;
+                boss.mirageX2 = boss.x + 75;
+                if (boss.skillTimer >= 0.85) {
+                  boss.skillTimer = 0;
+                  [boss.mirageX1, boss.mirageX2].forEach((mx, mIdx) => {
+                    const ang = Math.atan2(player.y - (boss.y + 30), player.x - mx);
+                    projectilesRef.current.push({
+                      id: `phantasm_needle_${Date.now()}_${mIdx}`,
+                      x: mx,
+                      y: boss.y + 30,
+                      vx: Math.cos(ang) * 370,
+                      vy: Math.sin(ang) * 370,
+                      radius: 4.0,
+                      color: '#f43f5e',
+                      isPlayer: false,
+                      damage: 20,
+                      angle: ang - Math.PI / 2,
+                    });
                   });
                 }
               }
             }
-            // VARIANT 4: QUANTUM CHIMERA (Phase Blink Teleport + Scissor Laser Matrix + Dimensional Distortion)
+            // VARIANT 4: QUANTUM CHIMERA (Quantum Phase Blink + Scissor Laser Matrix + Dimensional Mirage Clones)
             else if (v === 4) {
               if (boss.phase === 1) {
                 // Quantum Phase Blink every 3.0s
                 if (boss.skillTimer >= 3.0) {
                   boss.skillTimer = 0;
                   Sounds.playBossTeleport(isMutedRef.current);
-                  // Leave an unstable quantum rift decoy
                   const decoyX = boss.x;
                   const decoyY = boss.y;
                   spawnExplosion(decoyX, decoyY, '#a855f7', 20);
                   boss.x = 100 + Math.random() * (CANVAS_WIDTH - 200);
                   addFloatingText('QUANTUM BLINK!', boss.x, boss.y + 36, '#c084fc', 1.2);
-                  // Decoy detonates after short delay
                   setTimeout(() => {
-                    if (isPlayingRef.current) {
+                    if (isPlayingRef.current && bossRef.current.active) {
                       for (let k = 0; k < 6; k++) {
                         const a = (k * Math.PI * 2) / 6;
                         projectilesRef.current.push({
@@ -2591,7 +2907,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                         });
                       }
                     }
-                  }, 800);
+                  }, 700);
                 }
 
                 if (boss.attackTimer >= 0.68) {
@@ -2611,19 +2927,62 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   });
                 }
               } else if (boss.phase === 2) {
-                // Scissor Laser Matrix (Sweeping angled lasers from wingtips)
-                const beamCycle = boss.phaseTimer % 3.8;
-                if (beamCycle < 1.0) {
+                // Phase 2: Quantum Blink Ambush + Dual Sweeping Scissor Lasers + Tachyon Spreads
+                if (boss.skillTimer >= 2.6) {
+                  boss.skillTimer = 0;
+                  Sounds.playBossTeleport(isMutedRef.current);
+                  const decoyX = boss.x;
+                  const decoyY = boss.y;
+                  spawnExplosion(decoyX, decoyY, '#c084fc', 22);
+                  boss.x = 80 + Math.random() * (CANVAS_WIDTH - 160);
+                  addFloatingText('QUANTUM BLINK AMBUSH!', boss.x, boss.y + 36, '#c084fc', 1.3);
+
+                  // Decoy detonates into 8-way tachyon ring
+                  setTimeout(() => {
+                    if (isPlayingRef.current && bossRef.current.active) {
+                      Sounds.playEnemyExplode(isMutedRef.current);
+                      spawnExplosion(decoyX, decoyY, '#a855f7', 16);
+                      for (let k = 0; k < 8; k++) {
+                        const a = (k * Math.PI * 2) / 8;
+                        projectilesRef.current.push({
+                          id: `decoy_shrap2_${Date.now()}_${k}`,
+                          x: decoyX,
+                          y: decoyY,
+                          vx: Math.cos(a) * 270,
+                          vy: Math.sin(a) * 270,
+                          radius: 4.2,
+                          color: '#a855f7',
+                          isPlayer: false,
+                          damage: 22,
+                          angle: a - Math.PI / 2,
+                        });
+                      }
+                    }
+                  }, 650);
+                }
+
+                // Dual Sweeping Scissor Lasers
+                const beamCycle = boss.phaseTimer % 3.6;
+                const sweepA = Math.sin(boss.phaseTimer * 2.2) * 0.44;
+
+                if (beamCycle < 0.9) {
                   boss.beamWarning = true;
+                  boss.beamWarning2 = true;
                   boss.beamActive = false;
-                  boss.beamAngle = Math.sin(boss.phaseTimer * 2.0) * 0.45;
-                } else if (beamCycle >= 1.0 && beamCycle < 2.4) {
+                  boss.beamActive2 = false;
+                  boss.beamAngle = sweepA;
+                  boss.beamAngle2 = -sweepA;
+                } else if (beamCycle >= 0.9 && beamCycle < 2.3) {
                   boss.beamWarning = false;
+                  boss.beamWarning2 = false;
                   boss.beamActive = true;
-                  boss.beamAngle = Math.sin(boss.phaseTimer * 2.0) * 0.45;
+                  boss.beamActive2 = true;
+                  boss.beamAngle = sweepA;
+                  boss.beamAngle2 = -sweepA;
+
                   if (player.y > boss.y + 40) {
                     const beamX1 = boss.x - 50 + (player.y - (boss.y + 40)) * Math.tan(boss.beamAngle);
-                    const beamX2 = boss.x + 50 - (player.y - (boss.y + 40)) * Math.tan(boss.beamAngle);
+                    const beamX2 = boss.x + 50 + (player.y - (boss.y + 40)) * Math.tan(boss.beamAngle2 ?? 0);
                     if (
                       Math.abs(player.x - beamX1) < 22 + player.width / 2 ||
                       Math.abs(player.x - beamX2) < 22 + player.width / 2
@@ -2633,20 +2992,79 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   }
                 } else {
                   boss.beamWarning = false;
+                  boss.beamWarning2 = false;
                   boss.beamActive = false;
+                  boss.beamActive2 = false;
                 }
 
-                if (boss.attackTimer >= 0.6) {
+                // 5-way tachyon shard spreads
+                if (boss.attackTimer >= 0.48) {
                   boss.attackTimer = 0;
-                  [-0.2, 0.2].forEach((offA, qIdx) => {
-                    const ang = Math.atan2(player.y - (boss.y + 36), player.x - boss.x) + offA;
+                  const baseAng = Math.atan2(player.y - (boss.y + 36), player.x - boss.x);
+                  [-0.24, -0.12, 0, 0.12, 0.24].forEach((offA, qIdx) => {
+                    const ang = baseAng + offA;
                     projectilesRef.current.push({
                       id: `quantum_q2_${Date.now()}_${qIdx}`,
                       x: boss.x,
                       y: boss.y + 36,
-                      vx: Math.cos(ang) * 330,
-                      vy: Math.sin(ang) * 330,
-                      radius: 4.2,
+                      vx: Math.cos(ang) * 340,
+                      vy: Math.sin(ang) * 340,
+                      radius: 4.4,
+                      color: '#a855f7',
+                      isPlayer: false,
+                      damage: 22,
+                      angle: ang - Math.PI / 2,
+                    });
+                  });
+                }
+              } else {
+                // Phase 3: Dimensional Collapse (Rapid Hyper-Space Blink + Holographic Mirages + Tachyon Tempest)
+                boss.beamActive = false;
+                boss.beamActive2 = false;
+                boss.beamWarning = false;
+                boss.beamWarning2 = false;
+
+                // Rapid Hyper-Space Blink (every 1.6s) with point-blank 10-way shockwave ring!
+                if (boss.skillTimer >= 1.6) {
+                  boss.skillTimer = 0;
+                  Sounds.playBossTeleport(isMutedRef.current);
+                  screenShakeRef.current = 14;
+                  spawnExplosion(boss.x, boss.y, '#c084fc', 25);
+                  boss.x = 80 + Math.random() * (CANVAS_WIDTH - 160);
+                  addFloatingText('WARP SHIFT!', boss.x, boss.y + 36, '#c084fc', 1.25);
+
+                  // Instant Point-Blank Tachyon Shockwave Ring
+                  for (let k = 0; k < 10; k++) {
+                    const a = (k * Math.PI * 2) / 10;
+                    projectilesRef.current.push({
+                      id: `warp_ring_${Date.now()}_${k}`,
+                      x: boss.x,
+                      y: boss.y + 36,
+                      vx: Math.cos(a) * 280,
+                      vy: Math.sin(a) * 280,
+                      radius: 4.5,
+                      color: '#c084fc',
+                      isPlayer: false,
+                      damage: 24,
+                      angle: a - Math.PI / 2,
+                    });
+                  }
+                }
+
+                // Dual Holographic Mirage Projections
+                boss.mirageX1 = Math.max(60, boss.x - 115);
+                boss.mirageX2 = Math.min(CANVAS_WIDTH - 60, boss.x + 115);
+                if ((boss.specialTimer ?? 0) >= 0.65) {
+                  boss.specialTimer = 0;
+                  [boss.mirageX1, boss.mirageX2].forEach((mx, mIdx) => {
+                    const ang = Math.atan2(player.y - (boss.y + 30), player.x - mx);
+                    projectilesRef.current.push({
+                      id: `mirage_laser_${Date.now()}_${mIdx}`,
+                      x: mx,
+                      y: boss.y + 30,
+                      vx: Math.cos(ang) * 360,
+                      vy: Math.sin(ang) * 360,
+                      radius: 4.0,
                       color: '#a855f7',
                       isPlayer: false,
                       damage: 20,
@@ -2654,20 +3072,20 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                     });
                   });
                 }
-              } else {
-                // Phase 3: Dimensional Distortion (Rapid 5-way tachyon bursts + erratic warp blinks)
-                if (boss.attackTimer >= 0.45) {
+
+                // Continuous Tachyon Tempest (5-way spread every 0.28s)
+                if (boss.attackTimer >= 0.28) {
                   boss.attackTimer = 0;
                   const baseAng = Math.atan2(player.y - (boss.y + 36), player.x - boss.x);
-                  [-0.3, -0.15, 0, 0.15, 0.3].forEach((offA, tIdx) => {
+                  [-0.32, -0.16, 0, 0.16, 0.32].forEach((offA, tIdx) => {
                     const a = baseAng + offA;
                     projectilesRef.current.push({
-                      id: `tachyon_${Date.now()}_${tIdx}`,
+                      id: `tachyon_tempest_${Date.now()}_${tIdx}`,
                       x: boss.x,
                       y: boss.y + 36,
-                      vx: Math.cos(a) * 380,
-                      vy: Math.sin(a) * 380,
-                      radius: 4.4,
+                      vx: Math.cos(a) * 390,
+                      vy: Math.sin(a) * 390,
+                      radius: 4.6,
                       color: '#c084fc',
                       isPlayer: false,
                       damage: 24,
@@ -2677,12 +3095,23 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                 }
               }
             }
-            // VARIANT 5: OMEGA VOID EMPEROR (Gravitational Singularity + Quad Sweeping Death Beams + Void Satellites)
+            // VARIANT 5: OMEGA VOID EMPEROR (Gravitational Singularity + Dual Sweeping Death Beams + Orbiting Pylons + Orbital Strikes)
             else if (v === 5) {
-              // Gravitational Singularity Pull: Gently pulls player ship toward center-top!
+              // Update orbiting barrier satellite pylons positions
+              if (boss.subNodes) {
+                const rotPylons = timestamp * 0.0018;
+                const orbRadius = boss.phase === 3 ? 135 : 115;
+                boss.subNodes.forEach((node, pIdx) => {
+                  node.x = boss.x + Math.cos(rotPylons + (pIdx * Math.PI) / 2) * orbRadius;
+                  node.y = boss.y + Math.sin(rotPylons + (pIdx * Math.PI) / 2) * (orbRadius * 0.65);
+                });
+              }
+
+              // Event Horizon Gravitational Singularity Pull: pulls player ship toward center-top
               if (boss.phase >= 1 && player.y > boss.y + 50) {
-                player.y = Math.max(player.height / 2 + 50, player.y - 32 * dt);
-                player.x += (boss.x - player.x) * 0.45 * dt;
+                const pullPower = boss.phase === 3 ? 55 : 42;
+                player.y = Math.max(player.height / 2 + 50, player.y - pullPower * dt);
+                player.x += (boss.x - player.x) * (boss.phase === 3 ? 0.75 : 0.55) * dt;
               }
 
               if (boss.phase === 1) {
@@ -2708,28 +3137,65 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   }
                 }
               } else if (boss.phase === 2) {
-                // Quad Sweeping Apocalyptic Death Beams
+                // Phase 2: Dual Sweeping Death Beams + Orbiting Pylons + Seeker Torpedoes
                 const beamCycle = boss.phaseTimer % 4.0;
-                if (beamCycle < 1.1) {
+                const sweepA = Math.sin(boss.phaseTimer * 2.2) * 0.48;
+
+                if (beamCycle < 1.0) {
                   boss.beamWarning = true;
+                  boss.beamWarning2 = true;
                   boss.beamActive = false;
-                  boss.beamAngle = Math.sin(boss.phaseTimer * 2.2) * 0.52;
-                } else if (beamCycle >= 1.1 && beamCycle < 2.5) {
+                  boss.beamActive2 = false;
+                  boss.beamAngle = sweepA;
+                  boss.beamAngle2 = -sweepA;
+                } else if (beamCycle >= 1.0 && beamCycle < 2.5) {
                   boss.beamWarning = false;
+                  boss.beamWarning2 = false;
                   boss.beamActive = true;
-                  boss.beamAngle = Math.sin(boss.phaseTimer * 2.2) * 0.52;
+                  boss.beamActive2 = true;
+                  boss.beamAngle = sweepA;
+                  boss.beamAngle2 = -sweepA;
+
                   if (player.y > boss.y + 40) {
-                    const beamXAtPlayerY = boss.x + (player.y - (boss.y + 42)) * Math.tan(boss.beamAngle);
-                    if (Math.abs(player.x - beamXAtPlayerY) < 24 + player.width / 2) {
+                    const beamX1 = boss.x + (player.y - (boss.y + 42)) * Math.tan(boss.beamAngle);
+                    const beamX2 = boss.x + (player.y - (boss.y + 42)) * Math.tan(boss.beamAngle2 ?? 0);
+                    if (
+                      Math.abs(player.x - beamX1) < 24 + player.width / 2 ||
+                      Math.abs(player.x - beamX2) < 24 + player.width / 2
+                    ) {
                       applyPlayerDamage(50, 'VOID MEGA-BEAM HIT! -50 SHIELD');
                     }
                   }
                 } else {
                   boss.beamWarning = false;
+                  boss.beamWarning2 = false;
                   boss.beamActive = false;
+                  boss.beamActive2 = false;
                 }
 
-                if (boss.attackTimer >= 0.55) {
+                // 3 Homing Dark-Matter Seeker Torpedoes
+                if (boss.skillTimer >= 2.2) {
+                  boss.skillTimer = 0;
+                  Sounds.playMissileLaunch(isMutedRef.current);
+                  [-45, 0, 45].forEach((ox, sIdx) => {
+                    projectilesRef.current.push({
+                      id: `void_torp_${Date.now()}_${sIdx}`,
+                      x: boss.x + ox,
+                      y: boss.y + 42,
+                      vx: (Math.random() - 0.5) * 80,
+                      vy: 175,
+                      radius: 5.5,
+                      color: '#10b981',
+                      isPlayer: false,
+                      damage: 26,
+                      angle: 0,
+                      isHoming: true,
+                    });
+                  });
+                }
+
+                // Pylons fire alternating emerald plasma bolts
+                if (boss.attackTimer >= 0.45) {
                   boss.attackTimer = 0;
                   const ang = Math.atan2(player.y - (boss.y + 42), player.x - boss.x);
                   projectilesRef.current.push({
@@ -2746,19 +3212,30 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                   });
                 }
               } else {
-                // Phase 3: Void Citadel Collapse (Relentless 12-way void vortex + singularity pulse)
-                if (boss.attackTimer >= 0.38) {
-                  boss.attackTimer = 0;
-                  const count = 12;
-                  const baseA = boss.phaseTimer * 2.5;
+                // Phase 3: Void Citadel Collapse (Supermassive Black Hole Pulse + Counter-Rotating Danmaku + Apocalyptic Orbital Strikes)
+                boss.beamActive = false;
+                boss.beamActive2 = false;
+                boss.beamWarning = false;
+                boss.beamWarning2 = false;
+
+                // Supermassive Singularity Shockwave Pulse (16-way vortex ring every 2.4s)
+                if (boss.skillTimer >= 2.4) {
+                  boss.skillTimer = 0;
+                  Sounds.playBossSiren(isMutedRef.current);
+                  screenShakeRef.current = 26;
+                  spawnExplosion(boss.x, boss.y + 40, '#ef4444', 35);
+                  addFloatingText('SUPERMASSIVE SINGULARITY COLLAPSE!', boss.x, boss.y + 48, '#ef4444', 1.45);
+
+                  const count = 16;
+                  const baseA = boss.phaseTimer * 2.8;
                   for (let k = 0; k < count; k++) {
                     const a = baseA + (k * Math.PI * 2) / count;
                     projectilesRef.current.push({
-                      id: `void_collapse_${Date.now()}_${k}`,
+                      id: `singularity_vortex_${Date.now()}_${k}`,
                       x: boss.x,
                       y: boss.y + 40,
-                      vx: Math.cos(a) * 260,
-                      vy: Math.sin(a) * 260,
+                      vx: Math.cos(a) * 270,
+                      vy: Math.sin(a) * 270,
                       radius: 4.8,
                       color: '#ef4444',
                       isPlayer: false,
@@ -2766,6 +3243,78 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                       angle: a - Math.PI / 2,
                     });
                   }
+                }
+
+                // Dual-Vortex Counter-Rotating Danmaku (every 0.28s)
+                if (boss.attackTimer >= 0.28) {
+                  boss.attackTimer = 0;
+                  const baseA = boss.phaseTimer * 3.0;
+                  for (let k = 0; k < 6; k++) {
+                    const a1 = baseA + (k * Math.PI * 2) / 6;
+                    const a2 = -baseA + (k * Math.PI * 2) / 6;
+                    projectilesRef.current.push(
+                      {
+                        id: `void_cw_${Date.now()}_${k}`,
+                        x: boss.x - 20,
+                        y: boss.y + 40,
+                        vx: Math.cos(a1) * 255,
+                        vy: Math.sin(a1) * 255,
+                        radius: 4.5,
+                        color: '#ef4444',
+                        isPlayer: false,
+                        damage: 24,
+                        angle: a1 - Math.PI / 2,
+                      },
+                      {
+                        id: `void_ccw_${Date.now()}_${k}`,
+                        x: boss.x + 20,
+                        y: boss.y + 40,
+                        vx: Math.cos(a2) * 255,
+                        vy: Math.sin(a2) * 255,
+                        radius: 4.5,
+                        color: '#10b981',
+                        isPlayer: false,
+                        damage: 24,
+                        angle: a2 - Math.PI / 2,
+                      }
+                    );
+                  }
+                }
+
+                // Apocalyptic Orbital Strikes (Marks vertical columns, strikes with lightning beams!)
+                const orbitalCycle = boss.phaseTimer % 3.4;
+                if (orbitalCycle < 0.7) {
+                  // Warning phase: lock-on columns
+                  if (!boss.orbitalStrikeActive) {
+                    boss.orbitalStrikeActive = true;
+                    boss.orbitalStrikeWarn = true;
+                    const lane1 = Math.max(45, Math.min(CANVAS_WIDTH - 45, player.x - 75 + (Math.random() - 0.5) * 40));
+                    const lane2 = Math.max(45, Math.min(CANVAS_WIDTH - 45, player.x + 75 + (Math.random() - 0.5) * 40));
+                    boss.orbitalStrikeX = [lane1, lane2];
+                    Sounds.playBossCharge(isMutedRef.current);
+                  }
+                } else if (orbitalCycle >= 0.7 && orbitalCycle < 1.3) {
+                  // Blast strike phase: high-voltage lightning columns!
+                  boss.orbitalStrikeWarn = false;
+                  if (boss.orbitalStrikeX) {
+                    boss.orbitalStrikeX.forEach((laneX) => {
+                      if (Math.abs(player.x - laneX) < 24) {
+                        applyPlayerDamage(48, 'ORBITAL STRIKE HIT! -48 SHIELD');
+                      }
+                    });
+                  }
+                } else {
+                  boss.orbitalStrikeActive = false;
+                  boss.orbitalStrikeWarn = false;
+                }
+
+                // Escort Void Interceptors Reinforcement
+                if (enemiesRef.current.length === 0 && (boss.specialTimer ?? 0) >= 5.5) {
+                  boss.specialTimer = 0;
+                  enemiesRef.current.push(
+                    createBossEscortDrone(boss.x - 85, boss.y, player.x, player.y, -1),
+                    createBossEscortDrone(boss.x + 85, boss.y, player.x, player.y, 1)
+                  );
                 }
               }
             }
@@ -3137,6 +3686,35 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           p.x += p.vx * dt;
           p.y += p.vy * dt;
 
+          // Cluster Mortar Shell mid-air detonation
+          if (p.clusterTimer !== undefined) {
+            p.clusterTimer -= dt;
+            if (p.clusterTimer <= 0) {
+              const count = p.clusterCount || 8;
+              const clr = p.clusterColor || p.color;
+              for (let k = 0; k < count; k++) {
+                const a = (k * Math.PI * 2) / count;
+                const spd = 260;
+                projectilesRef.current.push({
+                  id: `shrapnel_${Date.now()}_${k}_${Math.random().toString(36).substring(2, 5)}`,
+                  x: p.x,
+                  y: p.y,
+                  vx: Math.cos(a) * spd,
+                  vy: Math.sin(a) * spd,
+                  radius: 3.8,
+                  color: clr,
+                  isPlayer: false,
+                  damage: 20,
+                  angle: a - Math.PI / 2,
+                });
+              }
+              spawnExplosion(p.x, p.y, clr, 18);
+              Sounds.playEnemyExplode(isMutedRef.current);
+              projectilesRef.current.splice(i, 1);
+              continue;
+            }
+          }
+
           // Boundary removal
           if (p.y < -30 || p.y > CANVAS_HEIGHT + 30 || p.x < -30 || p.x > CANVAS_WIDTH + 30) {
             projectilesRef.current.splice(i, 1);
@@ -3174,10 +3752,14 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
                 p.y >= boss.y - boss.height / 2 &&
                 p.y <= boss.y + boss.height / 2
               ) {
-                let dmgMult = 10;
+                // Phase-scaled boss defense mitigation so Phase 2 & 3 aren't instantly melted in 2.5s
+                let dmgMult = boss.phase === 3 ? 4.0 : boss.phase === 2 ? 5.2 : 7.5;
+                if (boss.bossTier === 'mini') {
+                  dmgMult = boss.phase === 2 ? 6.0 : 8.5;
+                }
                 // Iron Leviathan front kinetic barrier deflection
                 if (boss.shieldActive && p.y >= boss.y + 6 && Math.abs(p.x - boss.x) < boss.width * 0.35) {
-                  dmgMult = 2; // Absorbs 80% from front!
+                  dmgMult = 1.5; // Absorbs 85% from front!
                   Sounds.playBossShieldHit(isMutedRef.current);
                   addFloatingText('DEFLECTED', p.x, p.y - 12, '#38bdf8', 0.9);
                 } else {
@@ -3692,71 +4274,121 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       // Draw Mini-Boss or Colossal Sector Overlord Boss
       const boss = bossRef.current;
       if (boss.active) {
-        // 1. Sweeping Mega-Beam Telegraph Warning Line
-        if (boss.beamWarning) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
-          ctx.lineWidth = 1.8;
-          ctx.setLineDash([8, 6]);
-          ctx.beginPath();
-          ctx.moveTo(boss.x, boss.y + 42);
-          const beamAngle = Number.isFinite(boss.beamAngle) ? boss.beamAngle : 0;
-          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 42)) * Math.tan(beamAngle);
-          if (Number.isFinite(targetBeamX)) {
-            ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
+        // Helper to render high-energy sweeping lasers (both warning telegraph and active fire)
+        const renderBeam = (
+          originX: number,
+          originY: number,
+          angle: number,
+          isWarning: boolean,
+          isActive: boolean,
+          primaryColor = '#ef4444'
+        ) => {
+          if (!Number.isFinite(angle)) angle = 0;
+          const targetX = originX + (CANVAS_HEIGHT - originY) * Math.tan(angle);
+          if (!Number.isFinite(targetX)) return;
+
+          if (isWarning) {
+            ctx.save();
+            ctx.strokeStyle = primaryColor === '#f97316' ? 'rgba(249, 115, 22, 0.75)' : 'rgba(239, 68, 68, 0.75)';
+            ctx.lineWidth = 2.0;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(targetX, CANVAS_HEIGHT);
             ctx.stroke();
             ctx.setLineDash([]);
 
-            ctx.strokeStyle = '#ef4444';
+            ctx.strokeStyle = primaryColor;
             ctx.beginPath();
-            ctx.arc(targetBeamX, CANVAS_HEIGHT - 25, 14, 0, Math.PI * 2);
+            ctx.arc(targetX, CANVAS_HEIGHT - 25, 14, 0, Math.PI * 2);
             ctx.stroke();
+            ctx.restore();
           }
-          ctx.restore();
-        }
 
-        // 2. Sweeping Mega-Beam Laser
-        if (boss.beamActive) {
-          ctx.save();
-          const beamAngle = Number.isFinite(boss.beamAngle) ? boss.beamAngle : 0;
-          const targetBeamX = boss.x + (CANVAS_HEIGHT - (boss.y + 42)) * Math.tan(beamAngle);
-          if (Number.isFinite(targetBeamX)) {
-            const beamWidth = 28;
+          if (isActive) {
+            ctx.save();
+            const beamWidth = 26;
 
-            ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
-            ctx.lineWidth = beamWidth + 16;
+            ctx.strokeStyle = primaryColor === '#f97316' ? 'rgba(249, 115, 22, 0.45)' : 'rgba(239, 68, 68, 0.45)';
+            ctx.lineWidth = beamWidth + 14;
             ctx.beginPath();
-            ctx.moveTo(boss.x, boss.y + 42);
-            ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(targetX, CANVAS_HEIGHT);
             ctx.stroke();
 
-            ctx.strokeStyle = '#ef4444';
+            ctx.strokeStyle = primaryColor;
             ctx.lineWidth = beamWidth;
             ctx.beginPath();
-            ctx.moveTo(boss.x, boss.y + 42);
-            ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(targetX, CANVAS_HEIGHT);
             ctx.stroke();
 
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 10;
+            ctx.lineWidth = 8;
             ctx.beginPath();
-            ctx.moveTo(boss.x, boss.y + 42);
-            ctx.lineTo(targetBeamX, CANVAS_HEIGHT);
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(targetX, CANVAS_HEIGHT);
             ctx.stroke();
+            ctx.restore();
           }
+        };
+
+        // 1. Render Primary Sweeping Laser (Center or Left Head)
+        const primaryBeamColor = boss.sectorVariant === 2 ? '#f97316' : '#ef4444';
+        const beam1OriginX = boss.sectorVariant === 2 && boss.phase === 3 ? boss.x - boss.width * 0.35 : boss.x;
+        renderBeam(beam1OriginX, boss.y + 42, boss.beamAngle, boss.beamWarning, boss.beamActive, primaryBeamColor);
+
+        // 2. Render Secondary Sweeping Laser (Right Head or Scissor Wing)
+        if (boss.beamActive2 || boss.beamWarning2) {
+          const beam2OriginX = boss.sectorVariant === 2 && boss.phase === 3 ? boss.x + boss.width * 0.35 : boss.x;
+          renderBeam(
+            beam2OriginX,
+            boss.y + 42,
+            boss.beamAngle2 ?? 0,
+            !!boss.beamWarning2,
+            !!boss.beamActive2,
+            primaryBeamColor
+          );
+        }
+
+        // 3. Render Apocalyptic Orbital Strike Warning Columns (Void Emperor Phase 3)
+        if (boss.orbitalStrikeActive && boss.orbitalStrikeX) {
+          ctx.save();
+          boss.orbitalStrikeX.forEach((laneX) => {
+            if (boss.orbitalStrikeWarn) {
+              // Warning phase: translucent column + dashed borders + target beacon
+              ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+              ctx.fillRect(laneX - 22, 0, 44, CANVAS_HEIGHT);
+              ctx.strokeStyle = 'rgba(239, 68, 68, 0.8)';
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([6, 4]);
+              ctx.strokeRect(laneX - 22, 0, 44, CANVAS_HEIGHT);
+              ctx.setLineDash([]);
+              ctx.strokeStyle = '#ef4444';
+              ctx.beginPath();
+              ctx.arc(laneX, CANVAS_HEIGHT - 35, 18, 0, Math.PI * 2);
+              ctx.stroke();
+            } else {
+              // Lightning strike blast phase: high-voltage lightning column!
+              ctx.fillStyle = 'rgba(239, 68, 68, 0.55)';
+              ctx.fillRect(laneX - 26, 0, 52, CANVAS_HEIGHT);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(laneX - 8, 0, 16, CANVAS_HEIGHT);
+            }
+          });
           ctx.restore();
         }
 
-        // Boss Aim Warning Sightlines for Phase 1 twin kinetic cannons (Sector 1 Mini-Boss & Overlord)
+        // 4. Boss Aim Warning Sightlines for kinetic cannons (Leviathan across Phase 1, 2, 3)
         const hasKineticSightlines =
           (boss.bossTier === 'mini' && boss.sectorVariant === 1) ||
           (boss.bossTier === 'main' && boss.sectorVariant === 1);
-        if (boss.phase === 1 && hasKineticSightlines && boss.aimWarningTimer < 0.3) {
+        if (hasKineticSightlines && boss.aimWarningTimer > 0 && boss.aimWarningTimer < 0.35) {
           const turretOff = boss.bossTier === 'mini' ? 24 : boss.width * 0.28;
           const turretY = boss.bossTier === 'mini' ? boss.y + 26 : boss.y + 40;
           ctx.save();
-          ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = boss.phase === 3 ? 'rgba(239, 68, 68, 0.75)' : 'rgba(245, 158, 11, 0.6)';
+          ctx.lineWidth = 1.4;
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
           ctx.moveTo(boss.x - turretOff, turretY);
@@ -3766,6 +4398,19 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
+        }
+
+        // 5. Render Holographic Mirage Clones / Phantasms (Quantum Chimera & Crimson Overlord)
+        if (boss.mirageX1 !== undefined && boss.mirageX2 !== undefined) {
+          [boss.mirageX1, boss.mirageX2].forEach((mx) => {
+            ctx.save();
+            ctx.translate(mx, boss.y);
+            ctx.globalAlpha = 0.35;
+            ctx.strokeStyle = boss.sectorVariant === 4 ? '#c084fc' : '#ef4444';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(-boss.width * 0.35, -boss.height * 0.35, boss.width * 0.7, boss.height * 0.7);
+            ctx.restore();
+          });
         }
 
         // 3. Render Mini-Boss or Colossal Main Boss Hull
@@ -4105,13 +4750,28 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2);
             ctx.stroke();
 
-            // 4 floating perimeter satellite pylons
+            // 4 floating perimeter satellite barrier pylons
             for (let pIdx = 0; pIdx < 4; pIdx++) {
+              const node = boss.subNodes && boss.subNodes[pIdx];
+              if (node && !node.active) continue; // destroyed!
               const pAng = rot + (pIdx * Math.PI) / 2;
-              const px = Math.cos(pAng) * (hw + 12);
-              const py = Math.sin(pAng) * (hh + 8);
-              ctx.fillStyle = '#10b981';
-              ctx.fillRect(px - 6, py - 6, 12, 12);
+              const px = Math.cos(pAng) * (hw + 14);
+              const py = Math.sin(pAng) * (hh + 10);
+              ctx.fillStyle = isEnraged ? '#ef4444' : '#10b981';
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              // Energy conduit beam connecting to citadel core
+              ctx.strokeStyle = isEnraged ? 'rgba(239, 68, 68, 0.45)' : 'rgba(16, 185, 129, 0.45)';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(px, py);
+              ctx.stroke();
             }
             ctx.restore();
 
@@ -4248,16 +4908,48 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
             ctx.fill();
           }
         } else {
-          // Menacing alien plasma sphere
-          ctx.fillStyle = proj.color;
-          ctx.beginPath();
-          ctx.arc(0, 0, proj.radius, 0, Math.PI * 2);
-          ctx.fill();
+          // Menacing alien projectile
+          if (proj.clusterTimer !== undefined) {
+            // High-explosive cluster mortar shell (ticking pulsation)
+            const pulse = 1 + Math.sin(Date.now() * 0.02) * 0.25;
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(0, 0, proj.radius * pulse, 0, Math.PI * 2);
+            ctx.fill();
 
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(0, 0, proj.radius * 0.45, 0, Math.PI * 2);
-          ctx.fill();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 0, proj.radius * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (proj.isHoming) {
+            // Seeker micro-torpedo
+            ctx.fillStyle = proj.color;
+            ctx.beginPath();
+            ctx.moveTo(0, 8);
+            ctx.lineTo(4, -4);
+            ctx.lineTo(-4, -4);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 4, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = proj.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, proj.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 0, proj.radius * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
         ctx.restore();
@@ -4534,6 +5226,14 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     bossRef.current.active = false;
     bossRef.current.beamActive = false;
     bossRef.current.beamWarning = false;
+    bossRef.current.beamActive2 = false;
+    bossRef.current.beamWarning2 = false;
+    bossRef.current.orbitalStrikeActive = false;
+    bossRef.current.orbitalStrikeWarn = false;
+    bossRef.current.orbitalStrikeX = undefined;
+    bossRef.current.mirageX1 = undefined;
+    bossRef.current.mirageX2 = undefined;
+    bossRef.current.subNodes = undefined;
     spawnWave(1);
 
     setHudState((prev) => ({

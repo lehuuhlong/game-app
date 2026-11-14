@@ -138,6 +138,9 @@ export interface Projectile {
   damage: number;
   angle: number;
   isHoming?: boolean;
+  clusterTimer?: number;
+  clusterCount?: number;
+  clusterColor?: string;
 }
 
 export interface PowerUp {
@@ -222,6 +225,17 @@ export interface BossData {
   beamAngle: number;
   beamWarning: boolean;
   // Specialized skill states
+  beamActive2?: boolean;
+  beamAngle2?: number;
+  beamWarning2?: boolean;
+  specialTimer?: number;
+  diveTimer?: number;
+  orbitalStrikeTimer?: number;
+  orbitalStrikeX?: number[];
+  orbitalStrikeActive?: boolean;
+  orbitalStrikeWarn?: boolean;
+  mirageX1?: number;
+  mirageX2?: number;
   shieldActive?: boolean;
   shieldAngle?: number;
   teleportTimer?: number;
