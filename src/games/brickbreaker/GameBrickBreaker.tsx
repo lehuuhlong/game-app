@@ -4,11 +4,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBrickBreakerEngine, V_WIDTH, V_HEIGHT } from './useBrickBreakerEngine';
 import { useAuth } from '@/components/auth';
+import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 
 export function GameBrickBreaker() {
   const { user, refreshUser } = useAuth();
   const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession('brickbreaker');
+
+  const userDbBest = user?.bestScoreBrickBreaker || 0;
 
   const {
     canvasRef,
@@ -20,17 +23,25 @@ export function GameBrickBreaker() {
     pauseGame,
     toggleMute,
     nextLevel,
-  } = useBrickBreakerEngine();
+  } = useBrickBreakerEngine(userDbBest);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const lastRunIdRef = useRef<number>(0);
   const lastSavedStageKeyRef = useRef<string>('');
   const matchSavedRunIdRef = useRef<number>(0);
+  const userScoreSavedRef = useRef<boolean>(false);
+  const lastScoreRef = useRef<number>(0);
+  const lastStatsRef = useRef<{ level: number; bricksBroken: number; maxCombo: number }>({
+    level: 1,
+    bricksBroken: 0,
+    maxCombo: 0,
+  });
+  const [showLogin, setShowLogin] = useState<boolean>(false);
   const isDraggingRef = useRef<boolean>(false);
   const [showGuide, setShowGuide] = useState<boolean>(false);
   const [guideTab, setGuideTab] = useState<'basics' | 'angles' | 'bricks' | 'powerups'>('basics');
 
-  const displayHighScore = Math.max(user?.bestScoreBrickBreaker || 0, hudState.highScore);
+  const displayHighScore = Math.max(userDbBest, hudState.highScore);
 
   // ── Responsive canvas sizing (Standard Portal Layout matching Flappy Bird) ──
   const [canvasScale, setCanvasScale] = useState<number>(1);
@@ -47,44 +58,172 @@ export function GameBrickBreaker() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Initialize a fresh game session only when a brand new run starts (not on pause/stage resume)
+  // ── Proactive Game Session Initialization on Mount ────────────────────────
+  useEffect(() => {
+    startSession(user?.id, user?.username);
+  }, [startSession, user?.id, user?.username]);
+
+  // ── Auto-renew session on fresh run start ─────────────────────────────────
   useEffect(() => {
     if (hudState.runId > 0 && hudState.runId !== lastRunIdRef.current) {
       lastRunIdRef.current = hudState.runId;
       lastSavedStageKeyRef.current = '';
+      userScoreSavedRef.current = false;
       startSession(user?.id, user?.username, true);
     }
   }, [hudState.runId, startSession, user?.id, user?.username]);
 
-  // Save Score at each Stage Clear and on Game Over
+  // ── Guest login prompt on Game Over ───────────────────────────────────────
+  useEffect(() => {
+    if (hudState.status === 'GAME_OVER') {
+      lastScoreRef.current = hudState.score;
+      lastStatsRef.current = {
+        level: hudState.level,
+        bricksBroken: hudState.bricksBroken,
+        maxCombo: hudState.maxCombo,
+      };
+      if (!user && hudState.score > 0) {
+        const timer = setTimeout(() => setShowLogin(true), 650);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [hudState.bricksBroken, hudState.level, hudState.maxCombo, hudState.score, hudState.status, user]);
+
+  // ── Helper to persist score to user profile & update global state ─────────
+  const saveUserScore = useCallback(
+    async (
+      targetUserId: string,
+      targetUsername: string | null | undefined,
+      scoreToSave: number,
+      stats: { level: number; bricksBroken: number; maxCombo: number },
+      isFinal: boolean
+    ) => {
+      if (!targetUserId || scoreToSave <= 0) return;
+
+      try {
+        const sessionToken = await ensureSessionToken(targetUserId, targetUsername);
+        const elapsed = getElapsedDuration();
+
+        const doSubmit = async (token: string | null) => {
+          return fetch(`/api/users/${targetUserId}/score`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              game: 'brickbreaker',
+              score: scoreToSave,
+              sessionToken: token,
+              duration: elapsed,
+              isFinal,
+              level: stats.level,
+              bricksBroken: stats.bricksBroken,
+              maxCombo: stats.maxCombo,
+              extraData: {
+                level: stats.level,
+                bricksBroken: stats.bricksBroken,
+                maxCombo: stats.maxCombo,
+              },
+            }),
+          });
+        };
+
+        let scoreRes = await doSubmit(sessionToken);
+
+        // Auto-recover if session expired or was already consumed
+        if (!scoreRes.ok && (scoreRes.status === 400 || scoreRes.status === 403 || scoreRes.status === 409)) {
+          const freshToken = await startSession(targetUserId, targetUsername, true, true);
+          if (freshToken) {
+            scoreRes = await doSubmit(freshToken);
+          }
+        }
+
+        if (scoreRes.ok) {
+          const data = await scoreRes.json().catch(() => ({}));
+          const nextBest =
+            typeof data.bestScoreBrickBreaker === 'number'
+              ? data.bestScoreBrickBreaker
+              : Math.max(userDbBest, scoreToSave);
+          refreshUser({
+            bestScoreBrickBreaker: nextBest,
+          });
+          if (typeof window !== 'undefined') {
+            const local = Number.parseInt(localStorage.getItem('neon-brick-breaker-high-score') || '0', 10);
+            if (nextBest > local) {
+              localStorage.setItem('neon-brick-breaker-high-score', String(nextBest));
+            }
+          }
+        } else {
+          const errData = await scoreRes.json().catch(() => ({}));
+          console.error(`Failed to save Brick Breaker score (${scoreRes.status}):`, errData);
+        }
+      } catch (err) {
+        console.error('Failed to submit Brick Breaker score:', err);
+      }
+    },
+    [ensureSessionToken, getElapsedDuration, refreshUser, startSession, userDbBest]
+  );
+
+  // ── Auto-save pending score when guest logs in ─────────────────────────────
+  useEffect(() => {
+    if (user?.id && lastScoreRef.current > 0 && !userScoreSavedRef.current) {
+      userScoreSavedRef.current = true;
+      saveUserScore(
+        user.id,
+        user.username,
+        lastScoreRef.current,
+        lastStatsRef.current,
+        true
+      );
+    }
+  }, [saveUserScore, user?.id, user?.username]);
+
+  // ── Primary Save lifecycle for Stage Clear & Game Over ─────────────────────
   useEffect(() => {
     if (hudState.status !== 'STAGE_CLEAR' && hudState.status !== 'GAME_OVER') {
       return;
     }
 
     const isGameOver = hudState.status === 'GAME_OVER';
+    const currentRunId = hudState.runId;
+    const currentScore = hudState.score;
     const stateKey = isGameOver
-      ? `${hudState.runId}:GAME_OVER`
-      : `${hudState.runId}:STAGE_CLEAR:${hudState.level}`;
+      ? `${currentRunId}:GAME_OVER`
+      : `${currentRunId}:STAGE_CLEAR:${hudState.level}`;
 
     if (lastSavedStageKeyRef.current === stateKey) return;
     lastSavedStageKeyRef.current = stateKey;
 
-    const currentScore = hudState.score;
     const currentLevel = hudState.level;
     const currentBricksBroken = hudState.bricksBroken;
     const currentMaxCombo = hudState.maxCombo;
-    const currentRunId = hudState.runId;
-    const userId = user?.id;
-    const username = user?.username;
-    const currentUserBest = user?.bestScoreBrickBreaker || 0;
+    const stats = {
+      level: currentLevel,
+      bricksBroken: currentBricksBroken,
+      maxCombo: currentMaxCombo,
+    };
+
+    if (isGameOver) {
+      lastScoreRef.current = currentScore;
+      lastStatsRef.current = stats;
+      if (typeof window !== 'undefined') {
+        const local = Number.parseInt(localStorage.getItem('neon-brick-breaker-high-score') || '0', 10);
+        if (currentScore > local) {
+          localStorage.setItem('neon-brick-breaker-high-score', String(currentScore));
+        }
+      }
+    }
 
     (async () => {
       try {
-        const sessionToken = await ensureSessionToken(userId, username);
+        const sessionToken = await ensureSessionToken(user?.id, user?.username);
         const elapsed = getElapsedDuration();
 
-        // 1. Record Match History once per run on Game Over
+        // 1. Submit score to user profile first (if authenticated)
+        if (user?.id && currentScore > 0) {
+          userScoreSavedRef.current = true;
+          await saveUserScore(user.id, user.username, currentScore, stats, isGameOver);
+        }
+
+        // 2. Record Match History once per run on Game Over (sequential, after score save)
         if (isGameOver && matchSavedRunIdRef.current !== currentRunId) {
           matchSavedRunIdRef.current = currentRunId;
           fetch('/api/matches', {
@@ -95,8 +234,8 @@ export function GameBrickBreaker() {
               sessionToken,
               players: [
                 {
-                  userId,
-                  username: username || 'Guest',
+                  userId: user?.id,
+                  username: user?.username || 'Guest',
                   score: currentScore,
                   result: currentScore >= 1000 ? 'win' : 'loss',
                 },
@@ -111,57 +250,8 @@ export function GameBrickBreaker() {
             }),
           }).catch((err) => console.error('Failed to save Brick Breaker match:', err));
         }
-
-        // 2. Submit score to user profile if authenticated
-        if (!userId) return;
-
-        const submitScore = async (token: string | null) => {
-          return fetch(`/api/users/${userId}/score`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              game: 'brickbreaker',
-              score: currentScore,
-              sessionToken: token,
-              duration: elapsed,
-              isFinal: isGameOver,
-              level: currentLevel,
-              bricksBroken: currentBricksBroken,
-              maxCombo: currentMaxCombo,
-              extraData: {
-                level: currentLevel,
-                bricksBroken: currentBricksBroken,
-                maxCombo: currentMaxCombo,
-              },
-            }),
-          });
-        };
-
-        let scoreRes = await submitScore(sessionToken);
-
-        // Auto-recover if session expired or was already consumed
-        if (!scoreRes.ok && (scoreRes.status === 400 || scoreRes.status === 403 || scoreRes.status === 409)) {
-          const freshToken = await startSession(userId, username, true, true);
-          if (freshToken) {
-            scoreRes = await submitScore(freshToken);
-          }
-        }
-
-        if (scoreRes.ok) {
-          const data = await scoreRes.json().catch(() => ({}));
-          const nextBest =
-            typeof data.bestScoreBrickBreaker === 'number'
-              ? data.bestScoreBrickBreaker
-              : Math.max(currentUserBest, currentScore);
-          refreshUser({
-            bestScoreBrickBreaker: nextBest,
-          });
-        } else {
-          const errData = await scoreRes.json().catch(() => ({}));
-          console.error(`Failed to save Brick Breaker score (${scoreRes.status}):`, errData);
-        }
       } catch (err) {
-        console.error('Failed to submit Brick Breaker score:', err);
+        console.error('Failed in score/match lifecycle:', err);
       }
     })();
   }, [
@@ -173,9 +263,7 @@ export function GameBrickBreaker() {
     hudState.runId,
     hudState.score,
     hudState.status,
-    refreshUser,
-    startSession,
-    user?.bestScoreBrickBreaker,
+    saveUserScore,
     user?.id,
     user?.username,
   ]);
@@ -236,7 +324,18 @@ export function GameBrickBreaker() {
   }, []);
 
   return (
-    <div className="flex flex-col items-center gap-6 w-full select-none">
+    <>
+      {showLogin && (
+        <LoginModal
+          title="Save your score!"
+          subtitle={`You scored ${(lastScoreRef.current || hudState.score).toLocaleString()}! Choose a username to save your score to the global leaderboard.`}
+          onSuccess={() => {
+            setShowLogin(false);
+          }}
+          onClose={() => setShowLogin(false)}
+        />
+      )}
+      <div className="flex flex-col items-center gap-6 w-full select-none">
       {/* ── 1. Header (Standardized Portal Layout matching Flappy Bird) ── */}
       <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
@@ -969,5 +1068,6 @@ export function GameBrickBreaker() {
         )}
       </AnimatePresence>
     </div>
-  );
+  </>
+);
 }

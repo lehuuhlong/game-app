@@ -697,14 +697,15 @@ function createAmbientStars(count = 20): AmbientStar[] {
   return stars;
 }
 
-export function useBrickBreakerEngine() {
+export function useBrickBreakerEngine(initialHighScore = 0) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // ── Engine Refs for Hot-Path 60fps Loop ───────────────────────────────────
   const runIdRef = useRef<number>(0);
   const statusRef = useRef<GameStatus>('IDLE');
   const scoreRef = useRef<number>(0);
-  const highScoreRef = useRef<number>(loadHighScore());
+  const highScoreRef = useRef<number>(Math.max(loadHighScore(), initialHighScore));
+  const gameOverTimeRef = useRef<number>(0);
   const levelRef = useRef<number>(1);
   const livesRef = useRef<number>(3);
   const comboRef = useRef<number>(0);
@@ -742,7 +743,7 @@ export function useBrickBreakerEngine() {
     runId: 0,
     status: 'IDLE',
     score: 0,
-    highScore: loadHighScore(),
+    highScore: Math.max(loadHighScore(), initialHighScore),
     level: 1,
     lives: 3,
     combo: 0,
@@ -756,6 +757,17 @@ export function useBrickBreakerEngine() {
       slow: 0,
     },
   }));
+
+  // Sync high score if external best score (e.g. from user profile) updates
+  useEffect(() => {
+    if (initialHighScore > highScoreRef.current) {
+      highScoreRef.current = initialHighScore;
+      setHudState((prev) => ({
+        ...prev,
+        highScore: Math.max(prev.highScore, initialHighScore),
+      }));
+    }
+  }, [initialHighScore]);
 
   // Sync HUD state reliably
   const syncHud = useCallback(() => {
@@ -1440,6 +1452,7 @@ export function useBrickBreakerEngine() {
             syncHud();
           } else {
             statusRef.current = 'GAME_OVER';
+            gameOverTimeRef.current = Date.now();
             playGameOverSound();
             syncHud();
           }
@@ -1711,7 +1724,13 @@ export function useBrickBreakerEngine() {
         if (statusRef.current === 'PLAYING') {
           launchBall();
           fireLaser();
-        } else if (statusRef.current === 'IDLE' || statusRef.current === 'GAME_OVER') {
+        } else if (statusRef.current === 'GAME_OVER') {
+          // Require at least 750ms cooldown so rapid Space taps during laser fire don't skip Game Over and cancel score saving
+          if (Date.now() - gameOverTimeRef.current < 750) {
+            return;
+          }
+          startGame();
+        } else if (statusRef.current === 'IDLE') {
           startGame();
         }
       }
@@ -1721,6 +1740,9 @@ export function useBrickBreakerEngine() {
       }
 
       if (e.code === 'KeyR') {
+        if (statusRef.current === 'GAME_OVER' && Date.now() - gameOverTimeRef.current < 750) {
+          return;
+        }
         startGame();
       }
 
