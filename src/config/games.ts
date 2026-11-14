@@ -244,6 +244,17 @@ export const GAMES: GameInfo[] = [
     tags: ['Arcade', 'Single Player', 'Reflex', 'Classic', 'Action'],
     color: 'from-sky-400 via-indigo-500 to-rose-400',
   },
+  {
+    id: 'neondrift',
+    title: 'Neon Drift',
+    description:
+      'High-octane 3D cyber GT racing. Pilot a sleek supercar with animated wheels, carve drift lines across glowing neon curves, and race against your 3D Holographic Ghost in real time.',
+    route: '/games/neondrift',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Arcade', 'Single Player', 'Racing', 'Reflex'],
+    color: 'from-sky-500 to-blue-600',
+  },
 ];
 
 export const MULTIPLAYER_GAMES = [
@@ -268,6 +279,7 @@ export const SCORE_GAMES = [
   'brickbreaker',
   'spaceinvaders',
   'nonogram',
+  'neondrift',
 ];
 
 export function isScoreBasedGame(gameType: string): boolean {

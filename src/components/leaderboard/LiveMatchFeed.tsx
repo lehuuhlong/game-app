@@ -139,6 +139,16 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       );
     }
 
+    if (gameType === 'neondrift') {
+      const lapTime = typeof gameData.lapTime === 'number' ? `${(gameData.lapTime / 1000).toFixed(3)}s` : '';
+      const score = (p.score ?? gameData.driftScore ?? 0).toLocaleString();
+      return (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 font-mono">
+          {lapTime || `${score} pts`}
+        </span>
+      );
+    }
+
     if (gameType === 'eggpop') {
       const score = (p.score ?? gameData.score ?? 0).toLocaleString();
       const lvl = gameData.level ? ` • Lvl ${gameData.level}` : '';

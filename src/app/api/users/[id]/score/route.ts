@@ -35,6 +35,7 @@ const VALID_GAMES = [
   'nonogram',
   'brickbreaker',
   'spaceinvaders',
+  'neondrift',
 ];
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
@@ -339,6 +340,17 @@ export async function PATCH(
       if (typeof score === 'number' && score > (user.bestScoreSpaceInvaders || 0)) {
         user.bestScoreSpaceInvaders = score;
       }
+    } else if (game === 'neondrift') {
+      const { lapTime, score } = body;
+      if (typeof lapTime === 'number' && lapTime > 0) {
+        const currentBest = user.bestLapTimeNeonDrift || 0;
+        if (currentBest === 0 || lapTime < currentBest) {
+          user.bestLapTimeNeonDrift = Math.round(lapTime);
+        }
+      }
+      if (typeof score === 'number' && score > (user.bestScoreNeonDrift || 0)) {
+        user.bestScoreNeonDrift = score;
+      }
     }
 
     await user.save();
@@ -384,6 +396,8 @@ export async function PATCH(
       bestScoreNonogram: user.bestScoreNonogram,
       bestScoreBrickBreaker: user.bestScoreBrickBreaker,
       bestScoreSpaceInvaders: user.bestScoreSpaceInvaders,
+      bestLapTimeNeonDrift: user.bestLapTimeNeonDrift,
+      bestScoreNeonDrift: user.bestScoreNeonDrift,
       nonogramBestEasy: user.nonogramBestEasy,
       nonogramBestMedium: user.nonogramBestMedium,
       nonogramBestHard: user.nonogramBestHard,

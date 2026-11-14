@@ -75,6 +75,8 @@ function toClientUser(user: InstanceType<typeof User>) {
     bestScoreNonogram: user.bestScoreNonogram ?? 0,
     bestScoreBrickBreaker: user.bestScoreBrickBreaker ?? 0,
     bestScoreSpaceInvaders: user.bestScoreSpaceInvaders ?? 0,
+    bestLapTimeNeonDrift: user.bestLapTimeNeonDrift ?? 0,
+    bestScoreNeonDrift: user.bestScoreNeonDrift ?? 0,
     nonogramBestEasy: user.nonogramBestEasy ?? 0,
     nonogramBestMedium: user.nonogramBestMedium ?? 0,
     nonogramBestHard: user.nonogramBestHard ?? 0,

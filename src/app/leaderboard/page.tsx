@@ -33,7 +33,16 @@ type GameTab =
   | "eggpop"
   | "nonogram"
   | "brickbreaker"
-  | "spaceinvaders";
+  | "spaceinvaders"
+  | "neondrift";
+
+interface EntryNeonDrift {
+  rank: number;
+  username: string;
+  avatarUrl: string | null;
+  lapTime: number;
+  score: number;
+}
 
 interface EntryLine98 {
   rank: number;
@@ -161,6 +170,7 @@ const ALL_GAMES: GameDefinition[] = [
   { id: "nonogram", label: "Nonogram", category: "singleplayer" },
   { id: "brickbreaker", label: "Brick Breaker", category: "singleplayer" },
   { id: "spaceinvaders", label: "Space Invaders", category: "singleplayer" },
+  { id: "neondrift", label: "Neon Drift", category: "singleplayer" },
 ];
 
 const GAME_ICONS: Record<GameTab, React.ReactNode> = {
@@ -325,6 +335,13 @@ const GAME_ICONS: Record<GameTab, React.ReactNode> = {
       <path d="M7 16v3M10 16v2M14 16v2M17 16v3" />
     </svg>
   ),
+  neondrift: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
+    </svg>
+  ),
 };
 
 const TAB_INDEX: Record<string, number> = {
@@ -349,6 +366,7 @@ const TAB_INDEX: Record<string, number> = {
   nonogram: 18,
   brickbreaker: 19,
   spaceinvaders: 20,
+  neondrift: 21,
 };
 
 const MS_INDEX: Record<string, number> = { beginner: 0, intermediate: 1, expert: 2 };
@@ -472,6 +490,7 @@ export default function LeaderboardPage() {
   const [dataNonogram, setDataNonogram] = useState<EntryNonogram[]>([]);
   const [dataBrickBreaker, setDataBrickBreaker] = useState<EntryLine98[]>([]);
   const [dataSpaceInvaders, setDataSpaceInvaders] = useState<EntryLine98[]>([]);
+  const [dataNeonDrift, setDataNeonDrift] = useState<EntryNeonDrift[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Selected player profile modal
@@ -583,6 +602,7 @@ export default function LeaderboardPage() {
           else if (activeGame === "eggpop") setDataEggPop(json.leaderboard || []);
           else if (activeGame === "brickbreaker") setDataBrickBreaker(json.leaderboard || []);
           else if (activeGame === "spaceinvaders") setDataSpaceInvaders(json.leaderboard || []);
+          else if (activeGame === "neondrift") setDataNeonDrift(json.leaderboard || []);
         }
       } catch (error) {
         console.error("Error fetching leaderboard:", error);
@@ -802,8 +822,23 @@ export default function LeaderboardPage() {
         metricLabel: "Score",
       };
     }
+    if (activeGame === "neondrift") {
+      if (dataNeonDrift.length === 0) return null;
+      const fmt = (ms: number) => {
+        const sec = ms / 1000;
+        const m = Math.floor(sec / 60);
+        const s = (sec % 60).toFixed(3);
+        return `${m}:${Number(s) < 10 ? '0' : ''}${s}`;
+      };
+      return {
+        first: dataNeonDrift[0] ? { rank: 1 as const, username: dataNeonDrift[0].username, avatarUrl: dataNeonDrift[0].avatarUrl, primaryStat: fmt(dataNeonDrift[0].lapTime), secondaryStat: "Apex Drift King" } : null,
+        second: dataNeonDrift[1] ? { rank: 2 as const, username: dataNeonDrift[1].username, avatarUrl: dataNeonDrift[1].avatarUrl, primaryStat: fmt(dataNeonDrift[1].lapTime), secondaryStat: "Pro Drift Master" } : null,
+        third: dataNeonDrift[2] ? { rank: 3 as const, username: dataNeonDrift[2].username, avatarUrl: dataNeonDrift[2].avatarUrl, primaryStat: fmt(dataNeonDrift[2].lapTime), secondaryStat: "Track Ace" } : null,
+        metricLabel: "Lap Time",
+      };
+    }
     return null;
-  }, [activeGame, data2048, dataCaro, dataChess, dataBattleship, dataBilliards, dataWordChain, dataMonopoly, dataAimTrainer, dataMs, dataSudoku, dataNonogram, dataBrickBreaker, dataSpaceInvaders, dataTrex, dataFlappy, dataWordle, dataPikachu, dataLine98, dataNeonSnake, dataBlockDrop, dataEggPop]);
+  }, [activeGame, data2048, dataCaro, dataChess, dataBattleship, dataBilliards, dataWordChain, dataMonopoly, dataAimTrainer, dataMs, dataSudoku, dataNonogram, dataBrickBreaker, dataSpaceInvaders, dataNeonDrift, dataTrex, dataFlappy, dataWordle, dataPikachu, dataLine98, dataNeonSnake, dataBlockDrop, dataEggPop]);
 
   const currentGameDef = ALL_GAMES.find((g) => g.id === activeGame) || ALL_GAMES[0];
   const gameRoute = `/games/${activeGame}`;
@@ -2000,6 +2035,49 @@ export default function LeaderboardPage() {
                                   </span>
                                 </TableRow>
                               ))
+                          )}
+                        </>
+                      )}
+
+                      {/* ── Neon Drift ── */}
+                      {activeGame === "neondrift" && (
+                        <>
+                          <TableHeader cols="grid-cols-[56px_1fr_130px_110px]">
+                            <span>Rank</span>
+                            <span>Player</span>
+                            <span className="text-right">Best Lap</span>
+                            <span className="text-right">Drift Score</span>
+                          </TableHeader>
+                          {dataNeonDrift.filter((e) => matchesSearch(e.username)).length === 0 ? (
+                            <Empty text={playerSearchQuery ? `No drivers found matching "${playerSearchQuery}"` : "No Neon Drift lap times recorded yet. Hit the track, shave fractions of a second, and claim pole position!"} />
+                          ) : (
+                            dataNeonDrift
+                              .filter((e) => matchesSearch(e.username))
+                              .map((e, i) => {
+                                const sec = e.lapTime / 1000;
+                                const m = Math.floor(sec / 60);
+                                const s = (sec % 60).toFixed(3);
+                                const formattedLap = `${m.toString().padStart(2, '0')}:${Number(s) < 10 ? '0' : ''}${s}`;
+                                return (
+                                  <TableRow
+                                    key={e.username}
+                                    index={i}
+                                    isLast={i === dataNeonDrift.length - 1}
+                                    cols="grid-cols-[56px_1fr_130px_110px]"
+                                    onClick={() => setSelectedPlayer(e.username)}
+                                  >
+                                    <RankBadge rank={e.rank} />
+                                    <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
+                                    <span className="text-sm font-bold text-accent text-right font-mono flex items-center justify-end gap-1.5">
+                                      <span>⏱️</span>
+                                      {formattedLap}
+                                    </span>
+                                    <span className="text-xs font-semibold text-foreground-secondary text-right font-mono">
+                                      {e.score ? e.score.toLocaleString() : '0'} pts
+                                    </span>
+                                  </TableRow>
+                                );
+                              })
                           )}
                         </>
                       )}

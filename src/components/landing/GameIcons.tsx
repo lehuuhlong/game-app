@@ -507,10 +507,33 @@ export function SpaceInvadersIcon({ className = '', size = 20 }: IconProps) {
   );
 }
 
+export function NeonDriftIcon({ className = '', size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {/* Steering Wheel / Racing Icon */}
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="3" fill="currentColor" fillOpacity="0.3" />
+      <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
+    </svg>
+  );
+}
+
 /** * Returns the matching SVG icon for any game ID
  */
 export function getGameSvgIcon(id: string, className = '', size = 20) {
   switch (id) {
+    case 'neondrift':
+      return <NeonDriftIcon className={className} size={size} />;
     case 'spaceinvaders':
       return <SpaceInvadersIcon className={className} size={size} />;
     case 'brickbreaker':

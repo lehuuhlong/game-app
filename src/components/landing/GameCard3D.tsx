@@ -36,6 +36,7 @@ const GAME_DURATIONS: Record<string, string> = {
   'nonogram': '3–15m',
   'brickbreaker': '3–10m',
   'spaceinvaders': '3–8m',
+  'neondrift': '2–5m',
 };
 
 /**

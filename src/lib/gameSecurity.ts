@@ -296,6 +296,31 @@ export function validateGameScore(
       return { valid: true };
     }
 
+    case 'neondrift': {
+      // Neon Drift: Time-trial racing & drift precision.
+      // Theoretical track physical minimum is ~18s (18000ms) for 3200m+ circuit.
+      const lapTime = typeof extraData.lapTime === 'number' ? extraData.lapTime : undefined;
+
+      if (lapTime !== undefined) {
+        if (lapTime < 18000) {
+          return { valid: false, reason: 'Lap time is below theoretical track physics limit (< 18s)' };
+        }
+        if (lapTime > 600000) {
+          return { valid: false, reason: 'Lap time exceeds maximum tracking threshold (> 10m)' };
+        }
+        if (durationSeconds > 0 && durationSeconds < lapTime / 1000 - 3) {
+          return { valid: false, reason: 'Game duration shorter than reported lap time' };
+        }
+      }
+
+      // Drift score sanity check per 3-lap session
+      if (score > 30000) {
+        return { valid: false, reason: 'Drift score exceeds maximum realistic potential' };
+      }
+
+      return { valid: true };
+    }
+
     case 'aimtrainer': {
       // Aim Trainer is a fixed 60-second challenge
       if (durationSeconds < 15) {

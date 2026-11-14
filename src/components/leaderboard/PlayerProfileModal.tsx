@@ -53,6 +53,8 @@ interface PlayerProfileData {
   bestScoreNonogram?: number;
   bestScoreBrickBreaker?: number;
   bestScoreSpaceInvaders?: number;
+  bestLapTimeNeonDrift?: number;
+  bestScoreNeonDrift?: number;
   nonogramBestEasy?: number;
   nonogramBestMedium?: number;
   nonogramBestHard?: number;
@@ -140,6 +142,10 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                 bestScoreEggPop: Math.max(matchedUser.bestScoreEggPop ?? 0, currentUser.bestScoreEggPop ?? 0),
                 bestScoreBrickBreaker: Math.max(matchedUser.bestScoreBrickBreaker ?? 0, currentUser.bestScoreBrickBreaker ?? 0),
                 bestScoreSpaceInvaders: Math.max(matchedUser.bestScoreSpaceInvaders ?? 0, (currentUser as unknown as { bestScoreSpaceInvaders?: number }).bestScoreSpaceInvaders ?? 0),
+                bestLapTimeNeonDrift: (matchedUser.bestLapTimeNeonDrift && currentUser.bestLapTimeNeonDrift)
+                  ? Math.min(matchedUser.bestLapTimeNeonDrift, currentUser.bestLapTimeNeonDrift)
+                  : matchedUser.bestLapTimeNeonDrift || currentUser.bestLapTimeNeonDrift || 0,
+                bestScoreNeonDrift: Math.max(matchedUser.bestScoreNeonDrift ?? 0, currentUser.bestScoreNeonDrift ?? 0),
                 bestScoreBlockDrop: Math.max(matchedUser.bestScoreBlockDrop ?? 0, currentUser.bestScoreBlockDrop ?? 0),
                 bestScoreLine98: Math.max(matchedUser.bestScoreLine98 ?? 0, currentUser.bestScoreLine98 ?? 0),
                 bestScoreNeonSnake: Math.max(matchedUser.bestScoreNeonSnake ?? 0, currentUser.bestScoreNeonSnake ?? 0),
@@ -688,6 +694,34 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       </div>
                     </div>
 
+                    {/* Neon Drift */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-accent/30 bg-accent/5 text-xs shadow-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xl">🏎️</span>
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-foreground">Neon Drift</span>
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-accent/20 text-accent">
+                              Racing
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-foreground-muted">Top-down time-trial</span>
+                        </div>
+                      </div>
+                      <div className="text-right font-mono">
+                        <div className="text-sm font-black text-accent">
+                          {profile.bestLapTimeNeonDrift && profile.bestLapTimeNeonDrift > 0
+                            ? `${(profile.bestLapTimeNeonDrift / 1000).toFixed(3)}s`
+                            : 'No Time'}
+                        </div>
+                        {profile.bestScoreNeonDrift ? (
+                          <div className="text-[10px] text-foreground-secondary">
+                            {profile.bestScoreNeonDrift.toLocaleString()} drift pts
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+
                     {/* Pikachu */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
@@ -979,6 +1013,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                                 ? `• Lvl ${m.gameData.level}`
                                 : m.gameType === 'spaceinvaders' && m.gameData?.wave
                                 ? `• Wave ${m.gameData.wave}`
+                                : m.gameType === 'neondrift' && m.gameData?.lapTime
+                                ? `• ${(Number(m.gameData.lapTime) / 1000).toFixed(3)}s lap`
                                 : m.gameType === 'pikachu' && m.gameData?.level
                                 ? `• Lvl ${m.gameData.level}`
                                 : m.gameType === 'line98' && m.gameData?.moveCount

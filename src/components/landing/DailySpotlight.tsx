@@ -30,6 +30,7 @@ const DAILY_CHALLENGES: Record<string, { goal: string; reward: string; difficult
   'nonogram': { goal: 'Solve any 10x10 or 15x15 pixel art grid without making 3 mistakes', reward: '+250 Arcade XP', difficulty: 'Master Logic' },
   'brickbreaker': { goal: 'Shatter 30+ bricks and reach Stage 2 in a single run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
   'spaceinvaders': { goal: 'Score 3,500+ points and repel the alien invasion fleet', reward: '+250 Arcade XP', difficulty: 'Fleet Ace' },
+  'neondrift': { goal: 'Complete a clean lap under 1:15.00 and accumulate 600+ drift score', reward: '+300 Arcade XP', difficulty: 'Reflex' },
 };
 
 export function DailySpotlight() {

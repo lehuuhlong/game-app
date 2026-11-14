@@ -558,6 +558,25 @@ export async function GET(request: Request) {
       });
     }
 
+    if (game === "neondrift") {
+      const leaderboard = await User.find({ bestLapTimeNeonDrift: { $gt: 0 } })
+        .select("username avatarUrl bestLapTimeNeonDrift bestScoreNeonDrift")
+        .sort({ bestLapTimeNeonDrift: 1 })
+        .limit(10)
+        .lean();
+
+      return NextResponse.json({
+        game: "neondrift",
+        leaderboard: leaderboard.map((u, i) => ({
+          rank: i + 1,
+          username: u.username,
+          avatarUrl: u.avatarUrl || null,
+          lapTime: u.bestLapTimeNeonDrift,
+          score: u.bestScoreNeonDrift || 0,
+        })),
+      });
+    }
+
     return NextResponse.json({ error: "Missing or invalid ?game= parameter" }, { status: 400 });
   } catch (error) {
     console.error("GET /api/leaderboard error:", error);

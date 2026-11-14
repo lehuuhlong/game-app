@@ -27,16 +27,17 @@ const KINETIC_PHRASES = [
 
 // Top 6 Hot & Trending games showcased on Home Page (2 wide featured + 4 standard = balanced 2-row Bento grid)
 const HOT_GAME_IDS = [
+  'neondrift',
   'brickbreaker',
   'blockdrop',
   'pikachu',
   'flappybird',
   'neonsnake',
-  'aimtrainer',
 ];
 
 // All completed browser games for the Arcade Bento Grid
 const COMPLETED_GAME_IDS = [
+  'neondrift',
   'brickbreaker',
   'pikachu',
   'chess',

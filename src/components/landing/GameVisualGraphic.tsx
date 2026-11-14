@@ -1826,6 +1826,120 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
           </svg>
         </div>
       )}
+      {/* ── 22. NEON DRIFT ────────────────────────────────────────── */}
+      {id === 'neondrift' && (
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
+          <svg
+            viewBox="0 0 192 112"
+            className="absolute inset-0 h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Neon Drift Racing"
+          >
+            <defs>
+              <filter id="nd-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="1.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            {/* Faint Grid Lines */}
+            <g stroke="#1e293b" strokeWidth="0.5" opacity="0.4">
+              <line x1="0" y1="28" x2="192" y2="28" />
+              <line x1="0" y1="56" x2="192" y2="56" />
+              <line x1="0" y1="84" x2="192" y2="84" />
+              <line x1="48" y1="0" x2="48" y2="112" />
+              <line x1="96" y1="0" x2="96" y2="112" />
+              <line x1="144" y1="0" x2="144" y2="112" />
+            </g>
+
+            {/* Curving Neon Racetrack Asphalt Ribbon */}
+            <path
+              d="M -10 90 Q 70 85 100 50 Q 130 15 205 20"
+              fill="none"
+              stroke="#0c1425"
+              strokeWidth="48"
+            />
+            {/* Outer and Inner Neon Barrier Rails */}
+            <path
+              d="M -10 114 Q 70 109 100 74 Q 130 39 205 44"
+              fill="none"
+              stroke="#1e293b"
+              strokeWidth="2.5"
+            />
+            <path
+              d="M -10 66 Q 70 61 100 26 Q 130 -9 205 -4"
+              fill="none"
+              stroke="#1e293b"
+              strokeWidth="2.5"
+            />
+            {/* Dashed Center Guide Line */}
+            <path
+              d="M -10 90 Q 70 85 100 50 Q 130 15 205 20"
+              fill="none"
+              stroke="#60a5fa"
+              strokeWidth="1.2"
+              strokeDasharray="6 8"
+              opacity="0.6"
+            />
+
+            {/* Burning Skidmarks */}
+            <path
+              d="M 25 86 Q 65 80 88 54"
+              fill="none"
+              stroke="#020617"
+              strokeWidth="2.2"
+              opacity="0.8"
+            />
+            <path
+              d="M 32 94 Q 72 88 94 62"
+              fill="none"
+              stroke="#020617"
+              strokeWidth="2.2"
+              opacity="0.8"
+            />
+
+            {/* Drift Smoke Particles */}
+            <g opacity="0.45" fill="#60a5fa">
+              <circle cx="82" cy="58" r="2.5">
+                <animate attributeName="r" values="2;4;1" dur="1.2s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.6;0.1;0" dur="1.2s" repeatCount="indefinite" />
+              </circle>
+              <circle cx="76" cy="64" r="3">
+                <animate attributeName="r" values="2.5;5;1" dur="1.4s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.7;0.2;0" dur="1.4s" repeatCount="indefinite" />
+              </circle>
+            </g>
+
+            {/* Ghost Car (Translucent wireframe racing ahead) */}
+            <g transform="translate(138, 28) rotate(-45)" opacity="0.42">
+              <rect x="-6" y="-12" width="12" height="24" rx="2" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
+              <rect x="-4" y="-5" width="8" height="8" rx="1" fill="none" stroke="#94a3b8" strokeWidth="0.8" />
+              <rect x="-5" y="-12" width="3" height="2" fill="#60a5fa" />
+              <rect x="2" y="-12" width="3" height="2" fill="#60a5fa" />
+            </g>
+
+            {/* Player Sports Car (Active high-angle drift) */}
+            <g transform="translate(100, 52) rotate(-52)" filter="url(#nd-glow)">
+              {/* Tires */}
+              <rect x="-8" y="-10" width="2" height="5" rx="0.5" fill="#020617" />
+              <rect x="6" y="-10" width="2" height="5" rx="0.5" fill="#020617" />
+              <rect x="-8" y="5" width="2" height="5" rx="0.5" fill="#020617" />
+              <rect x="6" y="5" width="2" height="5" rx="0.5" fill="#020617" />
+              {/* Chassis */}
+              <rect x="-6" y="-12" width="12" height="24" rx="2" fill="#111827" stroke="#1e293b" strokeWidth="1.2" />
+              {/* Windshield */}
+              <rect x="-4.5" y="-6" width="9" height="5" rx="1" fill="#1e293b" />
+              {/* Headlights */}
+              <rect x="-5" y="-12" width="2.5" height="1.5" fill="#60a5fa" />
+              <rect x="2.5" y="-12" width="2.5" height="1.5" fill="#60a5fa" />
+              {/* Taillights */}
+              <rect x="-5" y="10.5" width="2.5" height="1.5" fill="#3b82f6" />
+              <rect x="2.5" y="10.5" width="2.5" height="1.5" fill="#3b82f6" />
+            </g>
+          </svg>
+        </div>
+      )}
     </div>
   );
 }
