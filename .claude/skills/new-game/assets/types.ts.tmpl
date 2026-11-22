@@ -1,0 +1,46 @@
+/**
+ * Type definitions for __TITLE__.
+ * Keep everything serializable; per-frame state lives in refs inside the engine hook.
+ */
+
+export type GameStatus = 'IDLE' | 'PLAYING' | 'PAUSED' | 'GAME_OVER';
+
+export interface Vec2 {
+  x: number;
+  y: number;
+}
+
+export interface Entity extends Vec2 {
+  id: number;
+  vx: number; // px per second
+  vy: number; // px per second
+  radius: number;
+  /** Mark-for-removal flag. Arrays are compacted once per frame; never splice mid-iteration. */
+  dead: boolean;
+}
+
+export interface Particle extends Vec2 {
+  vx: number;
+  vy: number;
+  life: number; // seconds remaining
+  maxLife: number;
+  size: number;
+  color: string;
+}
+
+export interface FloatingText extends Vec2 {
+  text: string;
+  life: number; // seconds remaining
+  maxLife: number;
+}
+
+/** Snapshot rendered by React (HUD + overlays). Everything else stays in refs. */
+export interface HudState {
+  runId: number; // increments on every new run; drives session renewal + save de-duplication
+  status: GameStatus;
+  score: number;
+  highScore: number;
+  level: number;
+  lives: number;
+  isMuted: boolean;
+}

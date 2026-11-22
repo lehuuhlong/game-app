@@ -1,0 +1,468 @@
+'use client';
+
+/**
+ * Game engine hook for __TITLE__.
+ *
+ * Conventions (see .claude/skills/new-game/SKILL.md):
+ * - Per-frame state lives in refs. React state is only the HUD snapshot, synced on
+ *   discrete events + throttled every CONFIG.hudSyncInterval while playing.
+ * - ONE requestAnimationFrame loop, scheduled first thing every frame and wrapped in
+ *   try/catch, so a single exception can never freeze the game.
+ * - Physics in px/second with a clamped delta time.
+ * - Entities are flagged `dead` and compacted once per frame — never splice while iterating.
+ * - Never return `someRef.current` from this hook or read refs during render (react-hooks/refs).
+ *
+ * The placeholder gameplay ("dodge the falling hazards") exists only to demonstrate the
+ * patterns — replace update()/render() with the real game. Move pure logic (level data,
+ * collision math, AI) into sibling modules so this hook stays small (< ~800 lines).
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Entity, FloatingText, GameStatus, HudState, Particle } from './types';
+import * as Sfx from './sounds';
+
+// Fixed logical resolution. The component CSS-scales the canvas; physics never depends on screen size.
+export const V_WIDTH = 480;
+export const V_HEIGHT = 640;
+
+// Every balance number lives here (see .claude/skills/balance-gameplay/SKILL.md).
+export const CONFIG = {
+  startLives: 3,
+  maxDt: 0.05, // s — clamps tab-switch / GC spikes
+  hudSyncInterval: 0.12, // s between throttled HUD syncs while playing
+  restartCooldownMs: 750, // ignore restart input right after game over (protects the score save)
+  maxParticles: 160,
+  playerRadius: 14,
+  playerSpeed: 340, // px/s
+  hazardRadius: 12,
+  hazardSpeed: 140, // px/s at level 1
+  hazardSpeedPerLevel: 0.12, // +12% per level
+  spawnInterval: 1.0, // s at level 1
+  spawnIntervalMin: 0.3,
+  spawnIntervalPerLevel: 0.08,
+  pointsPerDodge: 10,
+  dodgesPerLevel: 15,
+} as const;
+
+const HIGH_SCORE_KEY = '__GAME_ID__-high-score';
+
+function readLocalHighScore(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const n = Number.parseInt(localStorage.getItem(HIGH_SCORE_KEY) || '0', 10);
+    return Number.isFinite(n) ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveLocalHighScore(score: number): void {
+  try {
+    if (score > readLocalHighScore()) localStorage.setItem(HIGH_SCORE_KEY, String(score));
+  } catch {
+    /* storage unavailable (private mode) */
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+}
+
+export function use__Name__Engine(externalHighScore = 0) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // ── Hot-path refs ────────────────────────────────────────────────────────────
+  const statusRef = useRef<GameStatus>('IDLE');
+  const runIdRef = useRef(0);
+  const scoreRef = useRef(0);
+  const highScoreRef = useRef(externalHighScore);
+  const levelRef = useRef(1);
+  const livesRef = useRef<number>(CONFIG.startLives);
+  const dodgesRef = useRef(0);
+  const gameOverAtRef = useRef(0);
+  const hydratedRef = useRef(false);
+
+  const playerRef = useRef({ x: V_WIDTH / 2, y: V_HEIGHT - 64 });
+  const hazardsRef = useRef<Entity[]>([]);
+  const particlesRef = useRef<Particle[]>([]);
+  const textsRef = useRef<FloatingText[]>([]);
+  const nextIdRef = useRef(1);
+  const spawnTimerRef = useRef(0);
+
+  const keysRef = useRef<Set<string>>(new Set());
+  const pointerXRef = useRef<number | null>(null);
+  const shakeRef = useRef(0);
+  const lastTsRef = useRef(0);
+  const hudTimerRef = useRef(0);
+
+  // ── React state: HUD snapshot only ──────────────────────────────────────────
+  const [hud, setHud] = useState<HudState>(() => ({
+    runId: 0,
+    status: 'IDLE',
+    score: 0,
+    highScore: externalHighScore,
+    level: 1,
+    lives: CONFIG.startLives,
+    isMuted: false, // real value is hydrated on the first animation frame (avoids SSR mismatch)
+  }));
+
+  const syncHud = useCallback(() => {
+    setHud({
+      runId: runIdRef.current,
+      status: statusRef.current,
+      score: scoreRef.current,
+      highScore: highScoreRef.current,
+      level: levelRef.current,
+      lives: livesRef.current,
+      isMuted: Sfx.isMuted(),
+    });
+  }, []);
+
+  // The DB best (from the logged-in profile) can arrive after mount or after a guest logs in.
+  useEffect(() => {
+    if (externalHighScore > highScoreRef.current) {
+      highScoreRef.current = externalHighScore;
+      setHud((h) => ({ ...h, highScore: externalHighScore }));
+    }
+  }, [externalHighScore]);
+
+  // ── Helpers (stable: they only touch refs) ──────────────────────────────────
+  const addScore = useCallback((points: number) => {
+    scoreRef.current += points;
+    if (scoreRef.current > highScoreRef.current) highScoreRef.current = scoreRef.current;
+  }, []);
+
+  const spawnBurst = useCallback((x: number, y: number, color: string, count = 10) => {
+    const wanted = prefersReducedMotion() ? Math.ceil(count / 2) : count;
+    const room = Math.max(0, CONFIG.maxParticles - particlesRef.current.length);
+    for (let i = 0; i < Math.min(wanted, room); i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 60 + Math.random() * 180;
+      const life = 0.35 + Math.random() * 0.3;
+      particlesRef.current.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life,
+        maxLife: life,
+        size: 2 + Math.random() * 3,
+        color,
+      });
+    }
+  }, []);
+
+  const floatText = useCallback((text: string, x: number, y: number) => {
+    textsRef.current.push({ text, x, y, life: 0.8, maxLife: 0.8 });
+  }, []);
+
+  const resetWorld = useCallback(() => {
+    playerRef.current = { x: V_WIDTH / 2, y: V_HEIGHT - 64 };
+    hazardsRef.current = [];
+    particlesRef.current = [];
+    textsRef.current = [];
+    spawnTimerRef.current = 0.6;
+    shakeRef.current = 0;
+    keysRef.current.clear();
+  }, []);
+
+  // ── Public actions ──────────────────────────────────────────────────────────
+  const startGame = useCallback(() => {
+    if (
+      statusRef.current === 'GAME_OVER' &&
+      Date.now() - gameOverAtRef.current < CONFIG.restartCooldownMs
+    ) {
+      return;
+    }
+    Sfx.unlockAudio();
+    runIdRef.current += 1;
+    statusRef.current = 'PLAYING';
+    scoreRef.current = 0;
+    levelRef.current = 1;
+    livesRef.current = CONFIG.startLives;
+    dodgesRef.current = 0;
+    lastTsRef.current = 0;
+    resetWorld();
+    Sfx.playStartSound();
+    syncHud();
+  }, [resetWorld, syncHud]);
+
+  const endGame = useCallback(() => {
+    statusRef.current = 'GAME_OVER';
+    gameOverAtRef.current = Date.now();
+    saveLocalHighScore(highScoreRef.current);
+    Sfx.playGameOverSound();
+    syncHud();
+  }, [syncHud]);
+
+  const togglePause = useCallback(() => {
+    if (statusRef.current === 'PLAYING') {
+      statusRef.current = 'PAUSED';
+    } else if (statusRef.current === 'PAUSED') {
+      statusRef.current = 'PLAYING';
+      lastTsRef.current = 0; // no giant dt after resuming
+    } else {
+      return;
+    }
+    keysRef.current.clear();
+    syncHud();
+  }, [syncHud]);
+
+  const toggleMute = useCallback(() => {
+    Sfx.setMuted(!Sfx.isMuted());
+    syncHud();
+  }, [syncHud]);
+
+  /** Primary action (tap / Space / Enter): start, restart, or the game's main verb. */
+  const primaryAction = useCallback(() => {
+    const status = statusRef.current;
+    if (status === 'IDLE' || status === 'GAME_OVER') {
+      startGame();
+      return;
+    }
+    if (status !== 'PLAYING') return;
+    // TODO(game): fire / jump / launch …
+    Sfx.playActionSound();
+  }, [startGame]);
+
+  /** Lets on-screen buttons (D-pad) share the keyboard input path. */
+  const pressKey = useCallback((code: string, down: boolean) => {
+    if (down) keysRef.current.add(code);
+    else keysRef.current.delete(code);
+  }, []);
+
+  /** Pointer steering in logical canvas coordinates (null = release). */
+  const setPointerX = useCallback((x: number | null) => {
+    pointerXRef.current = x;
+  }, []);
+
+  // ── Main loop ───────────────────────────────────────────────────────────────
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    let rafId = 0;
+
+    // Crisp on high-DPI screens: back the logical canvas with up to 2x device pixels.
+    // (The component sets only the CSS size — never width/height attributes.)
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(V_WIDTH * dpr);
+    canvas.height = Math.round(V_HEIGHT * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const updateWorld = (dt: number) => {
+      const player = playerRef.current;
+      const level = levelRef.current;
+
+      // Input → movement (keyboard wins over pointer)
+      let dir = 0;
+      if (keysRef.current.has('ArrowLeft') || keysRef.current.has('KeyA')) dir -= 1;
+      if (keysRef.current.has('ArrowRight') || keysRef.current.has('KeyD')) dir += 1;
+      if (dir !== 0) {
+        pointerXRef.current = null;
+        player.x += dir * CONFIG.playerSpeed * dt;
+      } else if (pointerXRef.current !== null) {
+        const dx = pointerXRef.current - player.x;
+        player.x += Math.sign(dx) * Math.min(Math.abs(dx), CONFIG.playerSpeed * 1.6 * dt);
+      }
+      player.x = Math.max(CONFIG.playerRadius, Math.min(V_WIDTH - CONFIG.playerRadius, player.x));
+
+      // Spawning — difficulty ramps with level, clamped
+      spawnTimerRef.current -= dt;
+      if (spawnTimerRef.current <= 0) {
+        spawnTimerRef.current = Math.max(
+          CONFIG.spawnIntervalMin,
+          CONFIG.spawnInterval - (level - 1) * CONFIG.spawnIntervalPerLevel,
+        );
+        hazardsRef.current.push({
+          id: nextIdRef.current++,
+          x: CONFIG.hazardRadius + Math.random() * (V_WIDTH - CONFIG.hazardRadius * 2),
+          y: -CONFIG.hazardRadius,
+          vx: (Math.random() - 0.5) * 60,
+          vy: CONFIG.hazardSpeed * (1 + (level - 1) * CONFIG.hazardSpeedPerLevel),
+          radius: CONFIG.hazardRadius,
+          dead: false,
+        });
+      }
+
+      // Entities: mutate in place, flag `dead`, compact once below
+      for (const h of hazardsRef.current) {
+        h.x += h.vx * dt;
+        h.y += h.vy * dt;
+        if (!Number.isFinite(h.x) || !Number.isFinite(h.y)) {
+          h.dead = true; // NaN guard: never let a corrupt entity poison the frame
+          continue;
+        }
+        if (h.x < h.radius || h.x > V_WIDTH - h.radius) h.vx = -h.vx;
+
+        const hitDist = h.radius + CONFIG.playerRadius;
+        const dx = h.x - player.x;
+        const dy = h.y - player.y;
+        if (dx * dx + dy * dy < hitDist * hitDist) {
+          h.dead = true;
+          livesRef.current -= 1;
+          shakeRef.current = prefersReducedMotion() ? 0 : 8;
+          spawnBurst(player.x, player.y, '#f87171', 14);
+          Sfx.playLifeLostSound();
+          if (livesRef.current <= 0) {
+            endGame();
+            break;
+          }
+          syncHud();
+        } else if (h.y > V_HEIGHT + h.radius) {
+          h.dead = true;
+          dodgesRef.current += 1;
+          addScore(CONFIG.pointsPerDodge * level);
+          if (dodgesRef.current % CONFIG.dodgesPerLevel === 0) {
+            levelRef.current += 1;
+            floatText(`LEVEL ${levelRef.current}`, V_WIDTH / 2, V_HEIGHT / 2);
+            Sfx.playLevelUpSound();
+            syncHud();
+          }
+        }
+      }
+      hazardsRef.current = hazardsRef.current.filter((h) => !h.dead);
+    };
+
+    // Effects keep animating on the game-over screen
+    const updateFx = (dt: number) => {
+      for (const p of particlesRef.current) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.life -= dt;
+      }
+      particlesRef.current = particlesRef.current.filter((p) => p.life > 0);
+      for (const t of textsRef.current) {
+        t.y -= 30 * dt;
+        t.life -= dt;
+      }
+      textsRef.current = textsRef.current.filter((t) => t.life > 0);
+      shakeRef.current = Math.max(0, shakeRef.current - 40 * dt);
+    };
+
+    const render = () => {
+      ctx.save();
+      const shake = shakeRef.current;
+      if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+      ctx.fillStyle = '#050a18'; // --background
+      ctx.fillRect(-12, -12, V_WIDTH + 24, V_HEIGHT + 24);
+
+      ctx.fillStyle = '#64748b'; // hazards: neutral slate (single-accent restraint)
+      for (const h of hazardsRef.current) {
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const p = playerRef.current;
+      ctx.fillStyle = '#60a5fa'; // the one accent
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, CONFIG.playerRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const pt of particlesRef.current) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.font = 'bold 16px ui-monospace, SFMono-Regular, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#60a5fa';
+      for (const t of textsRef.current) {
+        ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
+        ctx.fillText(t.text, t.x, t.y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    };
+
+    const frame = (ts: number) => {
+      rafId = requestAnimationFrame(frame); // schedule first: an exception below cannot kill the loop
+      try {
+        if (!hydratedRef.current) {
+          // First frame: pull client-only values (localStorage) without an SSR mismatch
+          hydratedRef.current = true;
+          highScoreRef.current = Math.max(highScoreRef.current, readLocalHighScore());
+          syncHud();
+        }
+
+        const dt = lastTsRef.current ? Math.min((ts - lastTsRef.current) / 1000, CONFIG.maxDt) : 0;
+        lastTsRef.current = ts;
+
+        if (statusRef.current === 'PLAYING') {
+          updateWorld(dt);
+          hudTimerRef.current += dt;
+          if (hudTimerRef.current >= CONFIG.hudSyncInterval) {
+            hudTimerRef.current = 0;
+            syncHud();
+          }
+        }
+        if (statusRef.current !== 'PAUSED') updateFx(dt);
+        render();
+      } catch (err) {
+        console.error('[__GAME_ID__] frame error:', err);
+      }
+    };
+
+    rafId = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(rafId);
+  }, [addScore, endGame, floatText, spawnBurst, syncHud]);
+
+  // ── Keyboard, focus loss & tab visibility ───────────────────────────────────
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the LoginModal username field
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        e.preventDefault(); // stop page scroll
+      }
+      keysRef.current.add(e.code);
+      if (e.repeat) return; // held keys must not restart / toggle repeatedly
+      if (e.code === 'Space' || e.code === 'Enter') primaryAction();
+      else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+      else if (e.code === 'KeyM') toggleMute();
+      else if (e.code === 'KeyR' && statusRef.current !== 'IDLE') startGame();
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.code);
+    };
+    const onBlur = () => keysRef.current.clear(); // no stuck keys after alt-tab
+    const onVisibility = () => {
+      if (document.hidden && statusRef.current === 'PLAYING') togglePause();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [primaryAction, startGame, toggleMute, togglePause]);
+
+  return {
+    canvasRef,
+    hud,
+    startGame,
+    togglePause,
+    toggleMute,
+    primaryAction,
+    pressKey,
+    setPointerX,
+  };
+}

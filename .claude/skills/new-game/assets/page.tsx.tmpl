@@ -1,0 +1,25 @@
+import type { Metadata } from 'next';
+import { Game__Name__ } from '@/games/__GAME_ID__';
+
+const TITLE = '__TITLE__ — Game Portal';
+const DESCRIPTION = '__ONE_OR_TWO_SENTENCE_ENGLISH_DESCRIPTION__';
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: ['__PRIMARY_KEYWORD__', '__GENRE_KEYWORD__', 'browser game', 'arcade', 'single player'],
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    type: 'website',
+  },
+};
+
+// The root layout already renders <main>; use a <div> here (no nested <main>).
+export default function __Name__Page() {
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
+      <Game__Name__ />
+    </div>
+  );
+}

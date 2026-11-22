@@ -1,0 +1,128 @@
+# Bug catalog — recurring bug classes in this repo
+
+Each entry: **symptom → cause → fix**, with the commit or file where it happened. Check these before inventing a new theory.
+
+## Game loop & simulation
+
+### 1. Exception inside the frame kills the loop (total freeze)
+
+- **Symptom**: canvas stops; HUD frozen; an error once in the console.
+- **Cause**: `requestAnimationFrame(loop)` is called at the *end* of the frame, so any throw stops scheduling forever.
+- **Fix**: schedule first, then `try { … } catch (err) { console.error('[<id>] frame error', err) }` (Space Invaders `7d7641e`; the new-game engine template does this). Still fix the underlying exception.
+
+### 2. Mutating an array while something iterates it
+
+- **Symptom**: random `TypeError: Cannot read properties of undefined`, entities skipped or hit twice.
+- **Cause**: a helper (explosion, wave clear, power-up) `splice`s `projectilesRef.current` while the outer update loop is iterating it → indexes shift.
+- **Fix**: never splice from helpers; set `dead = true` (or move the entity off-screen) and compact once per frame with `filter`; guard `if (!p) continue;`. Only splice inside the loop that owns the index, iterating backwards (Space Invaders `7d7641e`).
+
+### 3. NaN / Infinity propagation and runaway loops
+
+- **Symptom**: entities vanish, freeze, or the tab hangs.
+- **Cause**: division by a zero duration, `Math.tan` near ±π/2, angle normalisation with `while (diff > Math.PI) diff -= 2π` (never ends for `Infinity`), NaN positions spreading through collisions.
+- **Fix**: `Math.atan2(Math.sin(d), Math.cos(d))` for normalisation; `Number.isFinite` guards with safe fallbacks on positions, velocities, durations and angles; never loop unbounded on a float (Space Invaders `7d7641e`, `ce71981`).
+
+### 4. Level never clears (stall)
+
+- **Symptom**: wave/level counter stuck, empty screen, nothing happens.
+- **Cause**: the clear condition counts entities that can never be destroyed or leave (asteroid fragments flying upward, enemies parked off-screen, unbreakable bricks counted as remaining).
+- **Fix**: enforce invariants (minimum downward velocity, clamp positions, exclude unbreakables), plus watchdogs: if the screen has no targets for > 3 s → purge stragglers and advance; if a transition flag is stuck > 3.2 s → force the next wave (Space Invaders `ce71981`, `f4f109c`; Brick Breaker filters `type !== 'unbreakable'`).
+
+### 5. Premature wave skip
+
+- **Symptom**: a wave ends before it starts / mini-events (UFO) never appear.
+- **Cause**: "level complete" evaluated while spawns are still pending (only on-screen enemies counted).
+- **Fix**: track spawn quotas / pending spawns and require `pending === 0 && alive === 0` (Space Invaders `96587f5`).
+
+### 6. Timers that outlive the run
+
+- **Symptom**: after restart, stray bullets/effects from the previous run appear, or state flips unexpectedly.
+- **Cause**: bare `setTimeout` inside game logic (e.g. boss skill follow-ups around `useSpaceInvadersEngine.ts:2870`) are not cleared on reset/unmount and only partially guarded.
+- **Fix**: prefer in-loop timers (accumulate `dt` in entity/state fields). If you must use `setTimeout`, store the id in a ref, clear it in `reset` and in the effect cleanup, and check the `runId` captured at scheduling time before acting.
+
+## Input
+
+### 7. Held or fast keys skip Game Over (score never saved)
+
+- **Cause**: Space is held for firing; at game over the same key immediately restarts → a new run replaces the finished one before the save effect runs.
+- **Fix**: 750 ms restart cooldown after `GAME_OVER`, ignore `e.repeat` (Brick Breaker `9b1ca61`).
+
+### 8. Global key handlers hijack text inputs
+
+- **Symptom**: while typing in a text field on a game page (the game-over "Save your score" `LoginModal`, the Navbar login modal, the profile username field) spaces/arrows don't type, and letters fire game shortcuts (e.g. in Brick Breaker R restarts the run, M toggles mute; in Flappy Bird Space/W flap).
+- **Cause**: `window.addEventListener('keydown', …)` handlers call `preventDefault()` and act on keys without checking `e.target`. Handlers without a typing-target guard today: brickbreaker, flappybird, trex, 2048, eggpop, blockdrop, neonsnake, spaceinvaders, billiards, battleship, sudoku (impact varies per game); wordchain, nonogram and wordle already guard.
+- **Fix**: first line of the handler: `if (isTypingTarget(e.target)) return;` (input/textarea/select/contentEditable — helper in the engine template).
+
+## Saving scores & stats
+
+### 9. Score-save race conditions
+
+- **Causes**: the save effect re-runs (deps change) → double PATCH → 409; restart before the async save finishes → values read after `await` belong to the next run; guest logs in after game over → score dropped.
+- **Fix** (Brick Breaker `9b1ca61`, mirrored in the component template): de-dupe with a ref keyed by `runId` (+ stage for checkpoints); capture score/level **before** any `await`; force a new session per run; retry once with a renewed token on 403/409; keep a pending guest score and submit it when `user.id` appears.
+
+### 10. Session expired on long runs
+
+- **Cause**: run longer than `MAX_SESSION_AGE_MS`, or the game is missing from `MAX_SESSION_AGE_MS` / `GAME_TTL_MS` (or the two maps disagree).
+- **Fix**: add the id to both maps with the same value; renew mid-run with `startSession(id, name, true, true)` (`c3af950`).
+
+### 11. 409 "Score has already been recorded"
+
+- **Cause**: two score submissions with one token in a non-progressive game, or a progressive game sent `isFinal: true` on a checkpoint.
+- **Fix**: renew per run; checkpoints send `isFinal: false`; add the game to `isProgressiveGame` in **both** `lib/gameSession.ts` and the score route.
+
+### 12. Anti-cheat rejects legitimate scores (400 + reason)
+
+- **Cause**: scoring or speed was rebalanced but `validateGameScore` thresholds were not; or duration was sent in ms instead of seconds.
+- **Fix**: recalibrate from mechanics (`score-leaderboard` skill). Don't delete the rule.
+
+### 13. `POST /api/matches` 500
+
+- **Cause**: the id is missing from the `Match.ts` enum (Mongoose validation error).
+
+### 14. Saved but the UI shows a stale best / 0
+
+- **Cause**: the stat field is missing from the score route response, `toClientUser` (login route), `AuthUser`, the `PlayerProfileModal` merge, or `refreshUser` isn't called after a successful save (`a1e17a1` synced local and DB highs).
+
+## Multiplayer
+
+### 15. Stale closures / duplicate listeners
+
+- **Cause**: socket handlers registered once read old React state; re-joining adds a second set of listeners.
+- **Fix**: mirror values in refs (`userRef`, `boardRef`, `refreshUserRef`), call `.off(event)` before `.on(event)` in `setupSocket` (`f0a3918`, `306c399`).
+
+### 16. Duplicate or missing match records
+
+- **Fix**: only the winner (host on draw) submits; the loser's 6 s fallback is cancelled by `match_saved`; keep `gameData.roomId` + `moves` so the server de-dupes (`88223b1`, `e12b34c`).
+
+### 17. Desync after refresh / reconnect
+
+- **Fix**: server re-sends state to a socket re-joining with the same username; the client must treat `*_game_started` as both "start" and "resync" (`0ecf0f9`). Optimistic UI must reconcile with the server result (`eb5588e`, Battleship `localShotsRef`).
+
+### 18. Turn/word logic diverges between client and server
+
+- **Fix**: the server is the source of truth for validity and turns; the client only renders server state (`52589af`).
+
+## Platform
+
+### 19. Audio problems
+
+- No sound on first play → `AudioContext` created/resumed outside a user gesture; call `unlockAudio()` from Start. Clicks → missing gain envelope. Sound dies after a while → a new `AudioContext` per effect (browsers cap them) or nodes never disconnected. Distortion → too many simultaneous voices; throttle repeats.
+
+### 20. Hydration mismatch warnings
+
+- **Cause**: reading `localStorage` / `window` during render or in a `useState` initializer (server renders 0, client renders the stored value).
+- **Fix**: hydrate on the first animation frame or in an event callback (engine template), or `suppressHydrationWarning` on the single element that differs.
+
+### 21. `tsc` fails in `.next/types/validator.ts`
+
+- **Symptom**: `Cannot find module '../../src/app/games/<x>/page.js'`.
+- **Cause**: stale generated route types for a route folder that is now empty or deleted (e.g. leftover `src/app/games/tankbattle/`).
+- **Fix**: delete the empty folder, or regenerate (`npx next typegen`) / `rm -rf .next/types`. Not a source bug.
+
+### 22. Blurry canvas or touch lands in the wrong place
+
+- **Fix**: back the canvas with `devicePixelRatio` (cap 2) + `ctx.setTransform(dpr,…)`; map pointers with `(clientX - rect.left) / rect.width * V_WIDTH`; `touch-none` on the canvas; pointer capture for drags.
+
+### 23. Leaks after restarts or navigation
+
+- Checklist: `cancelAnimationFrame` in cleanup; every `addEventListener` has a matching remove; `ResizeObserver.disconnect()`; intervals/timeouts cleared; Three.js geometries/materials/renderer `dispose()` (`Hero3D.tsx`); Matter.js `World.clear` + `Engine.clear` (`billiards/usePhysicsEngine.ts`); `socket.disconnect()` on unmount.

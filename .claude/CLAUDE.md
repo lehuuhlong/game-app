@@ -1,0 +1,66 @@
+# Game Portal — Claude Code guide
+
+Browser game portal (21 games): Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 + Framer Motion, MongoDB/Mongoose, and a standalone Express + Socket.io server in `socket-server/`. Games live in `src/games/<id>/`, routes in `src/app/games/<id>/page.tsx`, the registry in `src/config/games.ts`, design tokens in `DESIGN.md` + `src/app/globals.css`.
+
+## Hard rules
+
+1. **English only** for everything shipped: UI copy, metadata, tags, code, comments, logs, anti-cheat reasons (exception: Word Chain's Vietnamese language mode). Talk to the user in their language (usually Vietnamese).
+2. **No test files** (`*.test.ts(x)`) unless the user explicitly asks; verify with tsc, targeted ESLint, build and the browser.
+3. **Design**: DESIGN.md "Restrained Dark Sanctuary" — neutral dark surfaces + one blue accent, no gradients or neon glows in new UI, SVG icons instead of emoji controls, `font-mono tabular-nums` for numbers, primary CTA `bg-blue-600`.
+4. **Assets**: sounds are synthesized with the Web Audio API (no audio files); card previews are SVG in `GameVisualGraphic.tsx` (no thumbnail files).
+5. **New games are original** takes on a genre — own name, art and levels; never a clone of a specific commercial game.
+6. Keep the duplicated lists in sync (see Sync points). Don't refactor unrelated code; report problems you notice instead.
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Dev app (:3000) | `npm run dev` |
+| Socket server (:4000) | `cd socket-server && npm run dev` |
+| Type-check | `npx tsc --noEmit` (if it fails in `.next/types/validator.ts` → stale route types: `npx next typegen`) |
+| Lint | `npx eslint <changed files or one folder>` — **not** `npm run lint` (broken on Next 16) and **not** `npx eslint src` (out of memory). Many files have pre-existing errors: add none. |
+| Build | `npm run build` (not while the dev server runs; needs `MONGODB_URI` in `.env.local`) |
+| Socket types | `cd socket-server && npx tsc --noEmit` |
+| Wiring audit | `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>` |
+
+Skills use the Agent Skills layout: `SKILL.md`, plus `scripts/` (Python 3.9+, standard library only — on Windows run with `py -3` instead of `python3`; never bash), `references/` (docs loaded on demand) and `assets/` (templates). Keep new skills and files in the same layout.
+
+## Skills — `/name` or auto-triggered
+
+| Skill | Use for |
+|---|---|
+| `/new-game` | create a game end to end (scaffold script, templates, 22-file touchpoint list) |
+| `/fix-game-bug` | debugging workflow + catalog of this repo's recurring bug classes |
+| `/optimize-game` | measure-first performance work + recipes |
+| `/balance-gameplay` | difficulty/scoring tuning that keeps anti-cheat and goals consistent |
+| `/score-leaderboard` | sessions, score API, anti-cheat calibration, DB fields, leaderboard UI, error table |
+| `/multiplayer-socket` | Socket.io rooms, server authority, client pattern, match recording |
+| `/game-ui-polish` | design rules, Tailwind recipes, preview graphic + icon authoring, copy |
+| `/game-audio` | Web Audio `sounds.ts` pattern + effect recipes |
+| `/verify-game` | the verification gate to run before calling work done |
+
+## Agents — delegate for an isolated or parallel pass
+
+Skills in the main conversation are the default (cheaper, keep context). Delegate when the task is large and self-contained, or when you want an independent review.
+
+| Agent | Role |
+|---|---|
+| `game-builder` | builds and registers a complete new game, then verifies it |
+| `game-debugger` | root-causes and fixes a bug with a minimal, verified diff |
+| `game-optimizer` | profiles and speeds up a game without changing gameplay |
+| `game-auditor` | read-only review (wiring, leaks, loop safety, anti-cheat, design, English) |
+| `multiplayer-engineer` | socket server + client multiplayer work |
+| `ui-polisher` | UI/UX consistency, accessibility, mobile, juice |
+
+Typical flow for a new game: `/new-game` (or `game-builder`) → `game-auditor` review → fix findings → `/verify-game`.
+
+## Sync points (same data in several files)
+
+- `VALID_GAMES`: `src/app/api/games/session/route.ts` + `src/app/api/users/[id]/score/route.ts`
+- `isFastArcade`: session route + `src/app/api/matches/route.ts`
+- `isProgressiveGame`: `src/lib/gameSession.ts` + score route
+- Session TTL: `MAX_SESSION_AGE_MS` (`src/lib/gameSession.ts`) + `GAME_TTL_MS` (`src/hooks/useGameSession.ts`)
+- `MULTIPLAYER_GAMES`: `src/config/games.ts` + matches route (+ `ActiveRoomsBar.tsx`, `HeadToHeadExplorer.tsx` options)
+- `GAME_DURATIONS`: `src/app/games/page.tsx` + `src/components/landing/GameCard3D.tsx`
+- Socket types: `socket-server/types.ts` ⇄ `src/types/socket.ts`
+- User stat fields: `User.ts` → score route response → login `toClientUser` → `AuthUser` → `PlayerProfileModal`

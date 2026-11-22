@@ -1,0 +1,444 @@
+'use client';
+
+/**
+ * __TITLE__ — main component.
+ * Layout follows the portal standard (Flappy Bird / Brick Breaker):
+ *   1. Header: title + subtitle | Score · Level · Best cards
+ *   2. Controls bar: keyboard hints | mute + restart
+ *   3. Arena: fixed-resolution canvas CSS-scaled to the container, with AnimatePresence overlays
+ *   4. Mobile controls (sm:hidden) sharing the keyboard input path
+ * Persistence: useGameSession → PATCH /api/users/:id/score → POST /api/matches (see score-leaderboard skill).
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useAuth } from '@/components/auth';
+import { LoginModal } from '@/components/auth/LoginModal';
+import { useGameSession } from '@/hooks/useGameSession';
+import { use__Name__Engine, V_HEIGHT, V_WIDTH } from './use__Name__Engine';
+
+const GAME_ID = '__GAME_ID__';
+const ARENA_MAX_WIDTH = 480; // CSS px
+const ARENA_ASPECT = V_HEIGHT / V_WIDTH;
+const MATCH_WIN_SCORE = 500; // TODO(game): score that counts as a "win" in match history
+
+const BTN_PRIMARY =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const BTN_SECONDARY =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-foreground-secondary transition-all duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const OVERLAY = 'absolute inset-0 z-10 flex items-center justify-center bg-background/75 p-4 backdrop-blur-[3px]';
+const OVERLAY_CARD =
+  'w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-5 text-center shadow-2xl backdrop-blur-md';
+
+export function Game__Name__() {
+  const { user, refreshUser } = useAuth();
+  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
+  const dbBest = user?.__STAT_FIELD__ ?? 0;
+
+  const { canvasRef, hud, startGame, togglePause, toggleMute, primaryAction, pressKey, setPointerX } =
+    use__Name__Engine(dbBest);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [arenaWidth, setArenaWidth] = useState(ARENA_MAX_WIDTH);
+  const [showLogin, setShowLogin] = useState(false);
+
+  // Save bookkeeping lives in refs (never read during render)
+  const lastRunIdRef = useRef(0);
+  const savedRunIdRef = useRef(0);
+  const pendingGuestScoreRef = useRef<{ score: number; level: number } | null>(null);
+  const draggingRef = useRef(false);
+
+  const displayBest = Math.max(dbBest, hud.highScore);
+  const arenaHeight = Math.round(arenaWidth * ARENA_ASPECT);
+
+  // ── Responsive arena: fit the container width (ResizeObserver also fires once on observe) ──
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setArenaWidth(Math.max(240, Math.min(ARENA_MAX_WIDTH, Math.floor(entry.contentRect.width))));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // ── Session lifecycle: pre-warm on mount, force a fresh token for every new run ──
+  useEffect(() => {
+    startSession(user?.id, user?.username);
+  }, [startSession, user?.id, user?.username]);
+
+  useEffect(() => {
+    if (hud.runId > 0 && hud.runId !== lastRunIdRef.current) {
+      lastRunIdRef.current = hud.runId;
+      pendingGuestScoreRef.current = null;
+      startSession(user?.id, user?.username, true);
+    }
+  }, [hud.runId, startSession, user?.id, user?.username]);
+
+  // ── PATCH /api/users/:id/score — one automatic retry on an expired/consumed token ──
+  const submitScore = useCallback(
+    async (userId: string, username: string, score: number, level: number, isFinal: boolean) => {
+      if (score <= 0) return;
+      try {
+        const send = (sessionToken: string | null) =>
+          fetch(`/api/users/${userId}/score`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              game: GAME_ID, // the API reads `game`, NOT `gameType`
+              score,
+              level,
+              isFinal, // progressive games: false for checkpoints, true for the final save
+              duration: getElapsedDuration(),
+              sessionToken,
+            }),
+          });
+
+        let res = await send(await ensureSessionToken(userId, username));
+        if (res.status === 403 || res.status === 409) {
+          // Renew while keeping the original start time, so duration checks still see the whole run
+          res = await send(await startSession(userId, username, true, true));
+        }
+        if (!res.ok) {
+          // 400 = anti-cheat rejection (reason in body) — recalibrate gameSecurity.ts, don't hide it
+          console.error(`[${GAME_ID}] score rejected (${res.status}):`, await res.json().catch(() => ({})));
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (typeof data.__STAT_FIELD__ === 'number') {
+          refreshUser({ __STAT_FIELD__: data.__STAT_FIELD__ });
+        }
+      } catch (err) {
+        console.error(`[${GAME_ID}] score submission failed:`, err);
+      }
+    },
+    [ensureSessionToken, getElapsedDuration, refreshUser, startSession],
+  );
+
+  // ── Run end: save score once per run, then record the match (same session token) ──
+  useEffect(() => {
+    if (hud.status !== 'GAME_OVER' || hud.score <= 0) return;
+    if (savedRunIdRef.current === hud.runId) return; // effect may re-run; save exactly once
+    savedRunIdRef.current = hud.runId;
+
+    const score = hud.score; // capture before any await — the next run may start meanwhile
+    const level = hud.level;
+    const userId = user?.id;
+    const username = user?.username ?? 'Guest';
+
+    void (async () => {
+      if (userId) {
+        await submitScore(userId, username, score, level, true);
+      } else {
+        pendingGuestScoreRef.current = { score, level }; // saved after the guest logs in
+      }
+      const sessionToken = await ensureSessionToken(userId, username);
+      fetch('/api/matches', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gameType: GAME_ID, // Match.ts enum must include this id
+          sessionToken,
+          duration: getElapsedDuration(),
+          players: [{ userId, username, score, result: score >= MATCH_WIN_SCORE ? 'win' : 'loss' }],
+          gameData: { score, level },
+        }),
+      }).catch((err) => console.error(`[${GAME_ID}] match record failed:`, err));
+    })();
+  }, [
+    hud.status,
+    hud.runId,
+    hud.score,
+    hud.level,
+    user?.id,
+    user?.username,
+    submitScore,
+    ensureSessionToken,
+    getElapsedDuration,
+  ]);
+
+  // ── Guests: offer login after game over; save the pending score once they log in ──
+  useEffect(() => {
+    if (hud.status !== 'GAME_OVER' || user || hud.score <= 0) return;
+    const timer = setTimeout(() => setShowLogin(true), 650);
+    return () => clearTimeout(timer);
+  }, [hud.status, hud.score, user]);
+
+  useEffect(() => {
+    const pending = pendingGuestScoreRef.current;
+    if (!user?.id || !pending) return;
+    pendingGuestScoreRef.current = null;
+    void submitScore(user.id, user.username, pending.score, pending.level, true);
+  }, [user?.id, user?.username, submitScore]);
+
+  // ── Pointer: drag to steer, tap for the primary action (canvas has touch-none) ──
+  const toLogicalX = useCallback(
+    (clientX: number) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * V_WIDTH;
+    },
+    [canvasRef],
+  );
+
+  const handlePointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* unsupported */
+    }
+    draggingRef.current = true;
+    setPointerX(toLogicalX(e.clientX));
+    primaryAction();
+  };
+  const handlePointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === 'touch' && !draggingRef.current) return;
+    setPointerX(toLogicalX(e.clientX));
+  };
+  const handlePointerUp = () => {
+    draggingRef.current = false;
+  };
+
+  const holdKey = (code: string) => ({
+    onPointerDown: () => pressKey(code, true),
+    onPointerUp: () => pressKey(code, false),
+    onPointerLeave: () => pressKey(code, false),
+    onPointerCancel: () => pressKey(code, false),
+  });
+
+  return (
+    <>
+      {showLogin && (
+        <LoginModal
+          title="Save your score!"
+          subtitle={`You scored ${hud.score.toLocaleString()}! Pick a username to save it to the global leaderboard.`}
+          onSuccess={() => setShowLogin(false)}
+          onClose={() => setShowLogin(false)}
+        />
+      )}
+
+      <div className="flex w-full select-none flex-col items-center gap-6">
+        {/* 1. Header */}
+        <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="text-center sm:text-left">
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">__TITLE__</h1>
+            <p className="mt-0.5 text-sm text-foreground-secondary">__ONE_LINE_PITCH__</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <StatCard label="Score" value={hud.score.toLocaleString()} />
+            <StatCard label="Level" value={String(hud.level)} />
+            <StatCard label="Best" value={displayBest.toLocaleString()} accent />
+          </div>
+        </div>
+
+        {/* 2. Controls bar */}
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <div className="hidden items-center gap-2 text-xs text-foreground-muted sm:flex">
+            <Kbd>A</Kbd>/<Kbd>D</Kbd>
+            <span>move</span>
+            <span className="mx-1 text-border">|</span>
+            <Kbd>Space</Kbd>
+            <span>action</span>
+            <span className="mx-1 text-border">|</span>
+            <Kbd>P</Kbd>
+            <span>pause</span>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleMute}
+              className={BTN_SECONDARY}
+              aria-label={hud.isMuted ? 'Unmute sound' : 'Mute sound'}
+              title={hud.isMuted ? 'Unmute (M)' : 'Mute (M)'}
+            >
+              {hud.isMuted ? <IconMuted /> : <IconSound />}
+            </button>
+            <button type="button" onClick={startGame} className={BTN_SECONDARY}>
+              <IconRestart />
+              <span>Restart</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 3. Arena */}
+        <div ref={containerRef} className="flex w-full flex-col items-center">
+          <div
+            className="relative overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
+            style={{ width: arenaWidth, height: arenaHeight }}
+          >
+            <canvas
+              ref={canvasRef}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              className="block touch-none select-none"
+              style={{ width: arenaWidth, height: arenaHeight }}
+              aria-label="__TITLE__ arena"
+            />
+
+            <AnimatePresence>
+              {hud.status === 'IDLE' && (
+                <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={OVERLAY}>
+                  <div className={OVERLAY_CARD}>
+                    <h2 className="text-xl font-bold tracking-tight text-foreground">Ready?</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">__HOW_TO_PLAY_ONE_LINER__</p>
+                    <button type="button" onClick={startGame} className={`${BTN_PRIMARY} mt-4 w-full`}>
+                      <IconPlay />
+                      <span>Play Now</span>
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+
+              {hud.status === 'PAUSED' && (
+                <motion.div key="paused" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={OVERLAY}>
+                  <div className={OVERLAY_CARD}>
+                    <h2 className="text-lg font-bold tracking-tight text-foreground">Paused</h2>
+                    <p className="mb-4 mt-1 text-xs text-foreground-secondary">Press P or tap Resume to continue.</p>
+                    <div className="flex flex-col gap-2">
+                      <button type="button" onClick={togglePause} className={`${BTN_PRIMARY} w-full`}>
+                        Resume
+                      </button>
+                      <button type="button" onClick={startGame} className={`${BTN_SECONDARY} w-full`}>
+                        Restart
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {hud.status === 'GAME_OVER' && (
+                <motion.div
+                  key="over"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className={OVERLAY}
+                >
+                  <div className={OVERLAY_CARD}>
+                    <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-foreground-muted">Game Over</div>
+                    <div className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-foreground">
+                      {hud.score.toLocaleString()}
+                    </div>
+                    <p className="mt-0.5 text-xs text-foreground-secondary">
+                      Best: <span className="font-mono font-bold tabular-nums text-accent">{displayBest.toLocaleString()}</span>
+                    </p>
+                    <div className="my-3 grid grid-cols-2 gap-2">
+                      <MiniStat label="Level" value={String(hud.level)} />
+                      <MiniStat label="Lives Left" value={String(Math.max(0, hud.lives))} />
+                    </div>
+                    <button type="button" onClick={startGame} className={`${BTN_PRIMARY} w-full`}>
+                      <IconRestart />
+                      <span>Play Again</span>
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* 4. Mobile controls (≥ 44px targets, same input path as the keyboard) */}
+          <div className="mt-4 flex w-full max-w-[480px] items-center justify-between gap-3 sm:hidden">
+            <button type="button" aria-label="Move left" className={`${BTN_SECONDARY} h-14 flex-1 touch-none`} {...holdKey('ArrowLeft')}>
+              <IconArrow dir="left" />
+            </button>
+            <button type="button" aria-label="Action" className={`${BTN_PRIMARY} h-14 flex-1 touch-none`} onPointerDown={primaryAction}>
+              <IconPlay />
+            </button>
+            <button type="button" aria-label="Move right" className={`${BTN_SECONDARY} h-14 flex-1 touch-none`} {...holdKey('ArrowRight')}>
+              <IconArrow dir="right" />
+            </button>
+          </div>
+          <p className="mt-3 text-center text-xs text-foreground-muted sm:hidden">Drag on the arena to steer · tap to act</p>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ── Small presentational pieces ───────────────────────────────────────────────
+
+function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
+  return (
+    <div className="flex min-w-[80px] flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 shadow-sm">
+      <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>
+      <span className={`font-mono text-lg font-bold tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}>{value}</span>
+    </div>
+  );
+}
+
+function MiniStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
+      <span className="block text-[9px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>
+      <span className="font-mono text-xs font-bold tabular-nums text-foreground">{value}</span>
+    </div>
+  );
+}
+
+function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-foreground-secondary">
+      {children}
+    </kbd>
+  );
+}
+
+const ICON_PROPS = {
+  width: 16,
+  height: 16,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2.2,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+};
+
+function IconPlay() {
+  return (
+    <svg {...ICON_PROPS} fill="currentColor" stroke="none">
+      <polygon points="6 4 20 12 6 20 6 4" />
+    </svg>
+  );
+}
+
+function IconRestart() {
+  return (
+    <svg {...ICON_PROPS}>
+      <polyline points="1 4 1 10 7 10" />
+      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+    </svg>
+  );
+}
+
+function IconSound() {
+  return (
+    <svg {...ICON_PROPS}>
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+  );
+}
+
+function IconMuted() {
+  return (
+    <svg {...ICON_PROPS}>
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <line x1="23" y1="9" x2="17" y2="15" />
+      <line x1="17" y1="9" x2="23" y2="15" />
+    </svg>
+  );
+}
+
+function IconArrow({ dir }: { dir: 'left' | 'right' }) {
+  return (
+    <svg {...ICON_PROPS} width={20} height={20}>
+      {dir === 'left' ? <polyline points="15 18 9 12 15 6" /> : <polyline points="9 18 15 12 9 6" />}
+    </svg>
+  );
+}
