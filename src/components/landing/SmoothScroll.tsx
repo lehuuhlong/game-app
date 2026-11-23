@@ -25,6 +25,9 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
 
     // Initialize lightweight Lenis smooth scroll engine
     const lenis = new Lenis({
+      // <html> is fixed to the viewport height (h-full), so its ResizeObserver never fires
+      // when the page grows; measure <body> so late content (data, fonts) extends the scroll limit.
+      content: document.body,
       duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
