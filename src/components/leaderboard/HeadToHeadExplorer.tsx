@@ -253,7 +253,7 @@ export function HeadToHeadExplorer({
                     }}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                       isSelected
-                        ? "bg-blue-600 text-white scale-105"
+                        ? "bg-cta text-cta-foreground scale-105"
                         : "bg-background border border-border text-foreground-secondary hover:text-foreground hover:border-accent/50"
                     }`}
                   >

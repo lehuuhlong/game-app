@@ -6,7 +6,7 @@ Browser game portal (21 games): Next.js 16 App Router + React 19 + TypeScript + 
 
 1. **English only** for everything shipped: UI copy, metadata, tags, code, comments, logs, anti-cheat reasons (exception: Word Chain's Vietnamese language mode). Talk to the user in their language (usually Vietnamese).
 2. **No test files** (`*.test.ts(x)`) unless the user explicitly asks; verify with tsc, targeted ESLint, build and the browser.
-3. **Design**: DESIGN.md "Restrained Dark Sanctuary" — neutral dark surfaces + one blue accent, no gradients or neon glows in new UI, SVG icons instead of emoji controls, `font-mono tabular-nums` for numbers, primary CTA `bg-blue-600`.
+3. **Design**: DESIGN.md "Restrained Dark Sanctuary" — neutral dark surfaces + one blue accent, no gradients or neon glows in new UI, SVG icons instead of emoji controls, `font-mono tabular-nums` for numbers, primary CTA `bg-cta` + `text-cta-foreground` (soft steel blue `#5070b8` with white text, hover `bg-cta-hover`; tokens in `globals.css`) instead of a raw `bg-blue-600`.
 4. **Assets**: sounds are synthesized with the Web Audio API (no audio files); card previews are SVG in `GameVisualGraphic.tsx` (no thumbnail files).
 5. **New games are original** takes on a genre — own name, art and levels; never a clone of a specific commercial game.
 6. Keep the duplicated lists in sync (see Sync points). Don't refactor unrelated code; report problems you notice instead.

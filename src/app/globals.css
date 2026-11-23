@@ -20,6 +20,12 @@
   --accent-hover: #3b82f6; /* blue-500 */
   --accent-light: #082f49; /* sky-900 */
 
+  /* Primary call-to-action: soft steel blue taken from the hero ring's cold side.
+     White text holds 4.8:1 at rest and 5.5:1 on the darker hover. */
+  --cta: #5070b8;
+  --cta-hover: #4a66b0;
+  --cta-foreground: #ffffff;
+
   /* Borders */
   --border: #1e293b;
   --border-hover: #334155;
@@ -63,6 +69,9 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-light: var(--accent-light);
+  --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
+  --color-cta-foreground: var(--cta-foreground);
   --color-border: var(--border);
   --color-border-hover: var(--border-hover);
   --font-sans: var(--font-inter);

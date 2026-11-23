@@ -11,7 +11,7 @@ export const PANEL = 'rounded-[22px] border border-white/[0.09] bg-[#05070d]/80'
 export const FOCUS =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400';
 
-export const BTN_PRIMARY = `inline-flex h-12 items-center justify-center gap-3 rounded-full bg-blue-600 pl-7 pr-2 text-[12px] font-medium uppercase tracking-[0.28em] text-white transition-colors duration-200 hover:bg-blue-500 font-[family-name:var(--font-display)] [font-stretch:112%] ${FOCUS}`;
+export const BTN_PRIMARY = `inline-flex h-12 items-center justify-center gap-3 rounded-full bg-cta pl-7 pr-2 text-[12px] font-medium uppercase tracking-[0.28em] text-cta-foreground transition-colors duration-200 hover:bg-cta-hover font-[family-name:var(--font-display)] [font-stretch:112%] ${FOCUS}`;
 
 export const BTN_GHOST = `inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-7 text-[12px] font-medium uppercase tracking-[0.28em] text-slate-200 transition-colors duration-200 hover:border-white/45 hover:text-white font-[family-name:var(--font-display)] [font-stretch:112%] ${FOCUS}`;
 
