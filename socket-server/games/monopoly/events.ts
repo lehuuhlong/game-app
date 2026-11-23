@@ -263,7 +263,6 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
       } else if (space.type === "property") {
         // Unowned property — can buy and build immediately Lv.1 to Lv.3 on 1st visit
         const upgradeCostPerLevel = Math.floor((space.price ?? 0) * 0.5);
-        const minCost = (space.price ?? 0) + upgradeCostPerLevel; // Lv.1 minimum
 
         if (mpPlayer.balance < (space.price ?? 0)) {
           mpLog(

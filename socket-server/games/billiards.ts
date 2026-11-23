@@ -47,6 +47,7 @@ function registerBilliardsEvents(socket: GameSocket, io: GameIO) {
     socket.to(data.roomId).emit("billiards_remote_ball_in_hand_confirm", data);
   });
 
+  // Rematch sent by the Billiards client (keeps player order, unlike the shared restart_game)
   socket.on("billiards_restart", ({ roomId }) => {
     const room = rooms.get(roomId);
     if (!room || room.players.length < 2) {
@@ -54,12 +55,7 @@ function registerBilliardsEvents(socket: GameSocket, io: GameIO) {
       return;
     }
     room.status = "playing";
-    io.to(roomId).emit("billiards_game_restarted");
-    io.to(roomId).emit("billiards_game_started", {
-      room,
-      player1Id: room.players[0].id,
-      player2Id: room.players[1].id,
-    });
+    restartBilliards(room, io);
   });
 
   socket.on("billiards_sync_physics", (data) => {
@@ -77,15 +73,17 @@ function startBilliards(room: Room, io: GameIO) {
   });
 }
 
+function restartBilliards(room: Room, io: GameIO) {
+  io.to(room.id).emit("billiards_game_restarted");
+  startBilliards(room, io);
+}
+
 export const billiardsModule: GameModule = {
   title: "Billiards",
   maxPlayers: 2,
   autoStart: true,
   start: startBilliards,
-  restart(room, io) {
-    io.to(room.id).emit("billiards_game_restarted");
-    startBilliards(room, io);
-  },
+  restart: restartBilliards,
   resync(room, socket) {
     const p1 = room.players[0];
     const p2 = room.players[1];
