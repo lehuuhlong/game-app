@@ -310,6 +310,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
             const is1v1 = isMultiplayerGame(m.gameType) && m.players && m.players.length === 2;
             const p1 = m.players?.[0];
             const p2 = m.players?.[1];
+            const isBotMatch = m.players?.some((p: { isBot?: boolean }) => p.isBot) ?? false;
 
             return (
               <motion.div
@@ -342,8 +343,9 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
                       {/* P1 */}
                       <button
                         type="button"
-                        onClick={() => onOpenPlayer?.(p1.username)}
-                        className="font-bold text-foreground hover:text-accent transition-colors flex items-center gap-1.5"
+                        onClick={() => !p1.isBot && onOpenPlayer?.(p1.username)}
+                        disabled={p1.isBot}
+                        className="font-bold text-foreground enabled:hover:text-accent disabled:cursor-default transition-colors flex items-center gap-1.5"
                       >
                         <Avatar avatarUrl={p1.avatarUrl} username={p1.username} />
                         <span>{p1.username}</span>
@@ -368,8 +370,9 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
                       {/* P2 */}
                       <button
                         type="button"
-                        onClick={() => onOpenPlayer?.(p2.username)}
-                        className="font-bold text-foreground hover:text-accent transition-colors flex items-center gap-1.5"
+                        onClick={() => !p2.isBot && onOpenPlayer?.(p2.username)}
+                        disabled={p2.isBot}
+                        className="font-bold text-foreground enabled:hover:text-accent disabled:cursor-default transition-colors flex items-center gap-1.5"
                       >
                         <Avatar avatarUrl={p2.avatarUrl} username={p2.username} />
                         <span>{p2.username}</span>
@@ -388,6 +391,14 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
                           {p2.result}
                         </span>
                       </button>
+                      {isBotMatch && (
+                        <span
+                          className="px-2 py-0.5 rounded-md text-[10px] uppercase font-bold border border-border text-foreground-secondary"
+                          title="Practice game against the bot. Not counted on the leaderboard."
+                        >
+                          Practice
+                        </span>
+                      )}
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2.5 text-xs">
@@ -409,7 +420,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
                 </div>
 
                 {/* Inspect H2H Action for 1v1 */}
-                {is1v1 && onInspectH2H && (
+                {is1v1 && !isBotMatch && onInspectH2H && (
                   <button
                     type="button"
                     onClick={() => onInspectH2H(p1.username, p2.username)}
