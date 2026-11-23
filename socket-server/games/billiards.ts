@@ -78,7 +78,7 @@ function startBilliards(room: Room, io: GameIO) {
 }
 
 export const billiardsModule: GameModule = {
-  // No lobby title: the lobby list falls back to the raw game id ("billiards")
+  title: "Billiards",
   maxPlayers: 2,
   autoStart: true,
   start: startBilliards,

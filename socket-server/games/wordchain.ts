@@ -74,6 +74,30 @@ async function validateEnglishWord(word: string): Promise<boolean> {
 }
 
 /**
+ * Normalize a Vietnamese word for dictionary lookups: NFC (the dictionary and user input
+ * may mix precomposed and combining diacritics), lower case, underscores and runs of
+ * whitespace collapsed to single spaces.
+ */
+function normalizeVietnameseWord(word: string): string {
+  return word.normalize("NFC").trim().toLowerCase().replace(/[_\s]+/g, " ");
+}
+
+/**
+ * Read one dictionary line. src/data/vietnamese-words.txt is JSON Lines
+ * (`{"text": "bóng đá", "source": [...]}`); plain one-word-per-line files are accepted too.
+ */
+function parseDictionaryLine(line: string): string {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("{")) return trimmed;
+  try {
+    const entry = JSON.parse(trimmed) as { text?: unknown };
+    return typeof entry.text === "string" ? entry.text : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
  * Load Vietnamese dictionary into a global Set for O(1) lookups.
  * It attempts to read from src/data/vietnamese-words.txt to avoid API rate limits.
  */
@@ -84,8 +108,7 @@ try {
   if (fs.existsSync(dictPath)) {
     const fileContent = fs.readFileSync(dictPath, "utf-8");
     fileContent.split(/\r?\n/).forEach((line) => {
-      // Normalize: lower case and replace underscores with spaces just in case
-      const normalized = line.trim().toLowerCase().replace(/_/g, " ");
+      const normalized = normalizeVietnameseWord(parseDictionaryLine(line));
       if (normalized) {
         vietnameseDictionary.add(normalized);
       }
@@ -115,9 +138,9 @@ try {
 }
 
 async function validateVietnameseWord(word: string): Promise<boolean> {
-  const lower = word.trim().toLowerCase().replace(/_/g, " ");
+  const lower = normalizeVietnameseWord(word);
   // Optional: check if it's at least 2 syllables (compound word) for your game rules
-  if (lower.split(/\s+/).length < 2) return false;
+  if (lower.split(" ").length < 2) return false;
   return vietnameseDictionary.has(lower);
 }
 
