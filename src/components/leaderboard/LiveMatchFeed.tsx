@@ -457,7 +457,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
                 onClick={() => setCurrentPage(pageNum)}
                 className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
                   currentPage === pageNum
-                    ? 'bg-cta text-cta-foreground shadow-xs'
+                    ? 'border border-amber-200/55 bg-amber-300/[0.07] text-amber-100'
                     : 'border border-border bg-surface text-foreground-secondary hover:text-foreground hover:bg-surface-hover'
                 }`}
               >

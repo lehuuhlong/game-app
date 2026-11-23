@@ -87,6 +87,7 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
     let cy = 0;
     let R = 0;
     let stars: HTMLCanvasElement | null = null;
+    let innerGlow: HTMLCanvasElement | null = null;
     let raf = 0;
     let visible = true;
     let last = performance.now();
@@ -111,6 +112,40 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
       return layer;
     };
 
+    /**
+     * The ring's light bleeding inward and fading into the shadow: a smooth radial
+     * falloff tinted with the ring's own cold-left / hot-right gradient. Built once
+     * per resize and composited every frame.
+     */
+    const buildInnerGlow = () => {
+      const size = Math.ceil(R * 2 * dpr) + 2;
+      const layer = document.createElement('canvas');
+      layer.width = size;
+      layer.height = size;
+      const gctx = layer.getContext('2d');
+      if (!gctx) return null;
+      const c = size / 2;
+      const r = R * dpr;
+      const falloff = gctx.createRadialGradient(c, c, r * 0.62, c, c, r);
+      falloff.addColorStop(0, 'rgba(0,0,0,0)');
+      falloff.addColorStop(0.55, 'rgba(0,0,0,0.05)');
+      falloff.addColorStop(0.82, 'rgba(0,0,0,0.2)');
+      falloff.addColorStop(0.95, 'rgba(0,0,0,0.55)');
+      falloff.addColorStop(1, 'rgba(0,0,0,0.85)');
+      gctx.fillStyle = falloff;
+      gctx.beginPath();
+      gctx.arc(c, c, r, 0, Math.PI * 2);
+      gctx.fill();
+      gctx.globalCompositeOperation = 'source-in';
+      const tint = gctx.createLinearGradient(c - r, c, c + r, c);
+      tint.addColorStop(0, 'rgb(170,200,255)');
+      tint.addColorStop(0.45, 'rgb(255,226,180)');
+      tint.addColorStop(1, 'rgb(255,140,60)');
+      gctx.fillStyle = tint;
+      gctx.fillRect(0, 0, size, size);
+      return layer;
+    };
+
     const measure = () => {
       const box = canvas.getBoundingClientRect();
       const a = anchor.getBoundingClientRect();
@@ -123,6 +158,7 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
       cy = a.top - box.top + a.height / 2;
       R = Math.min(a.width, a.height) * 0.25;
       stars = buildStars();
+      innerGlow = buildInnerGlow();
     };
 
     const TILT = -0.07; // radians, slight roll of the disk
@@ -177,21 +213,30 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
     };
 
     const drawCore = () => {
-      // Event horizon.
+      // Event horizon: black right up to the ring, so there is no gap between them.
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#010205';
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#000000';
       ctx.beginPath();
-      ctx.arc(cx, cy, R * 0.97, 0, Math.PI * 2);
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fill();
 
-      // Photon ring: cold on the left, hot on the right.
+      // Photon ring colour: cold on the left, hot on the right.
       const ring = ctx.createLinearGradient(cx - R, cy, cx + R, cy);
       ring.addColorStop(0, 'rgb(170,200,255)');
       ring.addColorStop(0.45, 'rgb(255,226,180)');
       ring.addColorStop(1, 'rgb(255,140,60)');
+
+      // Inner glow: the ring's light fades smoothly into the shadow.
       ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.6;
+      if (innerGlow) ctx.drawImage(innerGlow, cx - R, cy - R, R * 2, R * 2);
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = ring;
+
+      // The ring itself, with a soft outer halo.
+      ctx.globalAlpha = 1;
       ctx.shadowColor = 'rgba(255,160,80,0.8)';
       ctx.shadowBlur = R * 0.22;
       ctx.lineWidth = Math.max(1.5, R * 0.018);
@@ -203,12 +248,6 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
       ctx.lineWidth = Math.max(4, R * 0.06);
       ctx.stroke();
       ctx.shadowBlur = 0;
-      ctx.globalAlpha = 0.25;
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgb(200,215,255)';
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * 0.9, 0, Math.PI * 2);
-      ctx.stroke();
       ctx.globalAlpha = 1;
     };
 

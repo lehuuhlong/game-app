@@ -24,7 +24,7 @@ export function BrandMark({ className = "" }: { className?: string }) {
         <span className="font-[family-name:var(--font-display)] text-[15px] font-light uppercase tracking-[0.42em] text-white [font-stretch:118%]">
           Game
         </span>
-        <span className="mt-1 font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.5em] text-blue-300 [font-stretch:112%]">
+        <span className="mt-1 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.3em] text-blue-300 [font-stretch:112%]">
           Portal
         </span>
       </span>

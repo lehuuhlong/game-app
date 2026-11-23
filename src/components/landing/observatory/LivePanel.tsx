@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useReducedMotion, motion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { GAMES, getGameDisplayTitle } from '@/config/games';
 import { GameVisualGraphic } from '../GameVisualGraphic';
 import type { ArcadeLive } from './useArcadeLive';
+import { H2, OpenRooms, Shell } from './Sections';
 import { FOCUS, LABEL, PANEL, timeAgo } from './ui';
 
 interface MatchPlayer {
@@ -109,13 +110,19 @@ function LobbyRadar({ ids }: { ids: string[] }) {
         <path d="M100 4v192M4 100h192" strokeDasharray="1 4" />
       </g>
       {!reduce && (
-        <motion.g
-          style={{ originX: '100px', originY: '100px' }}
-          animate={{ rotate: 360 }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-        >
-          <line x1="100" y1="100" x2="100" y2="4" stroke="rgba(147,197,253,0.55)" />
-        </motion.g>
+        // SVG-native rotation about the radar centre; Framer Motion resolves SVG
+        // transform origins against the element's own bounding box, which made the
+        // zero-width sweep line pivot off-centre.
+        <line x1="100" y1="100" x2="100" y2="4" stroke="rgba(147,197,253,0.55)">
+          <animateTransform
+            attributeName="transform"
+            type="rotate"
+            from="0 100 100"
+            to="360 100 100"
+            dur="6s"
+            repeatCount="indefinite"
+          />
+        </line>
       )}
       <circle cx="100" cy="100" r="3" fill="rgba(226,232,240,0.9)" />
       {blips.map((b) => (
@@ -155,7 +162,11 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
 
   const { bins, last24, capped } = activity;
 
-  const latest = matches.filter((m) => GAMES.some((g) => g.id === m.gameType)).slice(0, 3);
+  // One tile per game so the strip shows the arcade's range, not one game three times.
+  const latest = matches
+    .filter((m, i, all) => GAMES.some((g) => g.id === m.gameType) && all.findIndex((x) => x.gameType === m.gameType) === i)
+    .slice(0, 3);
+  const roomsKnown = live.status !== 'offline' && !live.loading;
 
   const metrics = [
     {
@@ -165,7 +176,7 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
     },
     {
       label: 'Open rooms',
-      value: String(live.lobbies.length),
+      value: roomsKnown ? String(live.lobbies.length) : '—',
       chart: null,
     },
     {
@@ -181,13 +192,32 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
   ];
 
   return (
-    <section aria-label="Live arcade activity" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className={`${PANEL} grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]`}>
+    <Shell className="pt-24 sm:pt-32">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className={H2}>Live now</h2>
+          <p className="mt-3 max-w-[34rem] text-pretty text-[15px] leading-relaxed text-slate-400">
+            The latest results, and rooms waiting for a challenger.
+          </p>
+        </div>
+        <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-slate-400" aria-live="polite">
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${live.status === 'live' ? 'bg-blue-400' : live.status === 'offline' ? 'bg-slate-500' : 'animate-pulse bg-slate-400'}`}
+            aria-hidden="true"
+          />
+          {live.status === 'live' ? 'Connected' : live.status === 'offline' ? 'Game server offline' : 'Connecting…'}
+        </p>
+      </div>
+
+      <div className={`${PANEL} mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]`}>
         {/* Latest matches */}
         <div className="p-5 sm:p-7">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className={`${LABEL} text-blue-300`}>Latest matches</h2>
-            <Link href="/leaderboard" className={`text-[11px] uppercase tracking-[0.22em] text-slate-400 transition-colors hover:text-white ${FOCUS}`}>
+            <h3 className={`${LABEL} text-slate-400`}>Latest matches</h3>
+            <Link
+              href="/leaderboard"
+              className={`-my-2 inline-flex h-10 items-center rounded-full px-2 text-[11px] uppercase tracking-[0.22em] text-slate-400 transition-colors hover:text-white ${FOCUS}`}
+            >
               Leaderboards
             </Link>
           </div>
@@ -216,23 +246,25 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
             <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
               {latest.map((m) => {
                 const game = GAMES.find((g) => g.id === m.gameType);
+                const title = getGameDisplayTitle(m.gameType);
                 return (
                   <li key={m._id}>
                     <Link
                       href={game?.route ?? '/games'}
+                      aria-label={`${title}: ${matchSummary(m)}, ${timeAgo(m.createdAt)}`}
                       className={`group block overflow-hidden rounded-[16px] border border-white/[0.09] bg-black/40 transition-colors duration-200 hover:border-white/25 ${FOCUS}`}
                     >
                       <div className="relative h-32 overflow-hidden">
-                        <div className="h-full w-full opacity-80 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100">
+                        <div className="h-full w-full opacity-75 saturate-[0.7] transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 group-hover:saturate-100">
                           <GameVisualGraphic id={m.gameType} />
                         </div>
-                        <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-200">
+                        <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-200">
                           {timeAgo(m.createdAt)}
                         </span>
                       </div>
                       <div className="border-t border-white/[0.08] px-4 py-3.5">
                         <p className="truncate font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.2em] text-slate-100 [font-stretch:112%]">
-                          {getGameDisplayTitle(m.gameType)}
+                          {title}
                         </p>
                         <p className="mt-1 truncate font-mono text-xs tabular-nums text-slate-400">{matchSummary(m)}</p>
                       </div>
@@ -246,12 +278,12 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
 
         {/* Live metrics */}
         <div className="border-t border-white/[0.09] p-5 sm:p-7 lg:border-l lg:border-t-0">
-          <h2 className={`${LABEL} text-blue-300`}>Live metrics</h2>
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-5 sm:grid-cols-[minmax(0,1fr)_9rem]">
+          <h3 className={`${LABEL} text-slate-400`}>Live metrics</h3>
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-5 sm:grid-cols-[minmax(0,1fr)_7.5rem]">
             <dl className="divide-y divide-white/[0.07]">
               {metrics.map((m) => (
                 <div key={m.label} className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-[10px] uppercase leading-tight tracking-[0.2em] text-slate-400">{m.label}</dt>
+                  <dt className="whitespace-nowrap text-[11px] uppercase leading-tight tracking-[0.12em] text-slate-400">{m.label}</dt>
                   <dd className="flex items-center gap-3">
                     <span className="hidden sm:block">{m.chart}</span>
                     <span className="min-w-[3ch] text-right font-mono text-sm tabular-nums text-slate-100">{m.value}</span>
@@ -263,12 +295,10 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
               <LobbyRadar ids={live.lobbies.map((l) => l.id)} />
             </div>
           </div>
-          <p className="mt-3 flex items-center gap-2 text-[11px] text-slate-500">
-            <span className={`h-1.5 w-1.5 rounded-full ${live.connected ? 'bg-blue-400' : 'bg-slate-600'}`} />
-            {live.connected ? 'Live connection to the game server' : 'Connecting to the game server…'}
-          </p>
         </div>
       </div>
-    </section>
+
+      <OpenRooms live={live} />
+    </Shell>
   );
 }

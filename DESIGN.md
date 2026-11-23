@@ -81,10 +81,10 @@ typography:
     fontVariation: "'wdth' 112"
   landing-label-sm:
     fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "10px"
+    fontSize: "11px"
     fontWeight: 400
     lineHeight: 1.3
-    letterSpacing: "0.24em"
+    letterSpacing: "0.2em"
   landing-body:
     fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "15px"
@@ -188,16 +188,17 @@ The palette pairs deep neutral navy/slate surfaces with **1 single blue accent f
 - **Faint Slate** (`#64748b`): Tertiary text, disabled states, and subtle placeholder hints.
 
 ### Named Rules
-**The Single-Accent Restraint Rule.** Deep neutral backgrounds anchor the entire viewport. Only 1 solid accent color (`accent` blue) is used in UI chrome—reserved strictly for primary CTAs, active tabs, and key score/focus indicators. Never mix secondary rainbow accents (amber, violet, emerald, rose) or gradients into portal UI chrome.
+**The Single-Accent Restraint Rule.** Deep neutral backgrounds anchor the entire viewport. Only 1 solid accent color (`accent` blue) is used in UI chrome—reserved strictly for primary CTAs, active tabs, and key score/focus indicators. Never mix secondary rainbow accents (amber, violet, emerald, rose) or gradients into portal UI chrome. Exception: the landing observatory pages (home, /games, /leaderboard) use the black hole's warm gold for frames and current state; see the gold rules under Do's and Don'ts.
 
 ### Landing observatory
 - **Deep Space Ground** (`landing-ground`): the landing page canvas, darker and more neutral than Abyssal Navy, so the hero artwork's light reads as the only luminous thing on the page.
 - **Instrument Black** (`landing-panel`): panel and plate-card fill, laid at 80% over the ground for HUD panels and solid for game plate cards; target and mode-strip cards use a near-identical `#04060c` at 70%.
-- **Signal Blue** (`landing-signal`, Tailwind `blue-300`): HUD section labels ("Active target", "Latest matches", "Live metrics"), orbit and radar markers, and hover arrows. Lighter tints (`blue-100`, `blue-200`) carry the active target name and the selected mode. All within the one blue family.
+- **Signal Blue** (`landing-signal`, Tailwind `blue-300`): orbit and radar markers, the live dot and hover arrows. `blue-100` carries the daily challenge game name.
+- **Instrument Gold** (Tailwind `amber-200`/`amber-300`): `.frame-gold` panel frames, the active nav item and every current/selected state. Never actions, never section labels.
 - **Hairline** (`landing-hairline`, white at 9%) and **Hairline Strong** (`landing-hairline-strong`, white at 25%): the full stroke vocabulary runs white at 7–25% (7% dividers, 8–12% panel and plate edges, 15–20% chip and icon rings, 25% hover). Icon disc rings go to 35%; HUD corner ticks sit at 60%.
-- **Text:** `slate-100`/white for titles, `slate-300` body, `slate-400` labels, `slate-500` timestamps and quiet notes.
+- **Text:** `slate-100`/white for titles, `slate-300` body, `slate-400` labels, notes and timestamps. `slate-500` only for decorative glyphs (hover arrows), never for readable text: it fails AA at 11–12px on the ground.
 
-**The Hero-Only Heat Rule.** The cold-blue to warm-amber glow (the accretion ring, its radial washes and warm star specks) lives only inside the hero orbit artwork: the canvas and the SVG HUD drawn over it (user decision 2026-11-23). Amber, orange and gradients never appear in landing UI chrome: buttons, panels, labels, cards, chips and sections stay neutral hairline plus blue.
+**The Hero-Only Heat Rule.** The cold-blue to warm-amber glow (the accretion ring, its radial washes and warm star specks) lives only inside the hero orbit artwork: the canvas and the SVG HUD drawn over it (user decision 2026-11-23). Outside the art, warm colour is limited to the gold hairline frames and current-state marks below; buttons, labels, cards and chips stay neutral hairline plus blue, and no glow or warm fill leaves the hero.
 
 ## Typography
 
@@ -227,9 +228,10 @@ The palette pairs deep neutral navy/slate surfaces with **1 single blue accent f
 - **Landing Headline** (200 / Extralight, uppercase, stretch 118%, clamp(1.75rem, 3.4vw, 2.75rem), line-height 1.08, tracking 0.06em): section titles ("Daily challenge", "Open rooms", "Featured games"). Game names shown as targets use the same face at 26–34px with 0.12–0.14em tracking in `blue-100` or white; the closing call goes up to clamp(2rem, 4.2vw, 3.5rem).
 - **Landing Title** (400, uppercase, stretch 112%, 13px, tracking 0.2em): game names on plate cards, match tiles and room rows.
 - **HUD Label ramp**, all uppercase and wide-tracked:
-  - 11px, tracking 0.3em, stretch 112%, Saira: panel section labels, tinted Signal Blue.
-  - 10px, tracking 0.2–0.24em, Inter: stat terms (`dt`) and metric names in `slate-400`; the satellite caption in the hero art uses Saira at 10px / 0.3em.
-  - 9px (10px from `sm`), tracking 0.14em (0.22em from `sm`), Saira: mode-strip segment names.
+  - 11px, tracking 0.3em, stretch 112%, Saira: panel section labels in `slate-400`.
+  - 11px, tracking 0.12–0.2em, Inter: stat terms (`dt`) and metric names in `slate-400` (single line); the satellite caption in the hero art uses Saira at 11px / 0.3em.
+  - 11px, tracking 0.08em (0.2em from `sm`), Saira: genre-strip segment names.
+  - Nothing on the landing page goes below 11px.
   - 13px is the title step above.
 - **Landing Body** (400, 15px, line-height 1.75, tracking 0.02em, `slate-300`): hero subcopy and section copy, kept to 32–40rem measure.
 
@@ -307,10 +309,11 @@ Refined and instrument-like: hairline, pill-shaped, uppercase, never filled exce
 - **Ghost pill:** transparent with a white-20% hairline, `slate-200` text, same type and height; hover raises the stroke to white 45% and text to white.
 - **Focus:** every landing control shows a 2px `blue-400` outline at 2px offset.
 - **HUD panel:** Instrument Black at 80%, 22px radius, white-9% hairline; internal splits are hairline dividers (white 7–9%), never nested cards.
-- **Observation plate card:** solid Instrument Black, 20px radius, 8px inner padding, holding a 14px-radius black plate (white-8% edge) with the four corner ticks, a mono duration pill (`bg-black/70`, 10px, 0.18em) top right, and a Landing Title name plus mono meta line beneath. The preview inside sits at 75% opacity and 70% saturation and comes up to full on hover.
-- **Mode strip:** a five-segment radio group in an 18px hairline tray; the active segment is outlined `blue-400` at 60% over `blue-500` at 7%, sliding between segments with a spring (instant under reduced motion).
-- **Stat rows:** 10px uppercase term over `font-mono tabular-nums` value, separated from the card body by a white-9% top rule.
-- **Live dot:** a 6px `blue-400` dot when the socket is connected, `slate-600` when not.
+- **Observation plate card:** solid Instrument Black, 20px radius, 8px inner padding, holding a 14px-radius black plate (white-8% edge) with the four corner ticks (the shared `Plate` component in `CatalogCard.tsx`), and a Landing Title name plus mono meta line beneath. The preview inside sits at 75% opacity and 70% saturation and comes up to full on hover.
+- **Genre strip** ("Pick a genre"): sits above the hero's Play button it drives, defaults to a solo game, one tab stop with arrow-key movement. A five-segment radio group in an 18px hairline tray; the active segment is outlined `amber-200` at 55% over `amber-300` at 7% with `amber-100` text, sliding between segments with a spring (instant under reduced motion).
+- **Stat rows:** 11px uppercase term over `font-mono tabular-nums` value, separated from the card body by a white-9% top rule.
+- **Live dot:** a 6px `blue-400` dot labelled "Connected", a pulsing `slate-400` dot for "Connecting…", and `slate-500` with "Game server offline" once reconnection gives up. Offline, live counts show "—" (never a confident 0) and Host actions are withdrawn.
+- **Page order:** Hero → Featured games → Daily challenge → Live now (latest matches + live metrics + open rooms in one section) → In development → Closing call. Games come before telemetry so a quiet arcade never greets a visitor with empty counters.
 
 ## Do's and Don'ts
 
@@ -333,7 +336,9 @@ Refined and instrument-like: hairline, pill-shaped, uppercase, never filled exce
 - **Do** set landing display and HUD labels in Saira extralight, uppercase, stretched 112–118%, with wide tracking; keep reading text in Inter.
 - **Do** keep the single CTA a `bg-cta` pill and every secondary action a hairline pill.
 - **Do** keep every figure on the landing page in `font-mono tabular-nums`.
-- **Don't** let the cold-blue to warm-amber glow leave the hero orbit artwork: no amber, orange or gradient in landing buttons, panels, labels or cards.
+- **Do** use the black hole's warm gold for structure and wayfinding: `.frame-gold` hairline frames on panels (warm gold top-left, neutral sides, cool blue trace bottom-right, faint warm corner wash), and the active nav item (`text-amber-200` with a gold gradient underline, no marker glyph) (user decision, 2026-11-23). Section labels are `slate-400` and tile hover borders white 25%, so gold keeps one meaning: frame + where you are.
+- **Do** mark every current state in gold: selected mode, filter, tab, view toggle, pagination page and rival chip use an `amber-200/55` hairline over an `amber-300/[0.07]` wash with `text-amber-100` (user decision, 2026-11-23).
+- **Don't** use gold for actions: primary buttons stay `bg-cta` steel blue, so gold reads as "where you are" and blue as "what you can do". Keep gold gradients to hairlines and faint washes; no gold fills, gradient text or glows outside the hero art.
 - **Do** let a portal page opt into this language with the `.observatory` class (catalog and leaderboard already do); it re-points the shared surface, border and text tokens. Overlays opened from any page use `.observatory-tokens`.
 - **Don't** carry landing tokens (Saira display, `#03050b`, the 14–22px radius ladder) into in-game screens; game arenas keep the site-wide system.
 - The 10px / 16px / 24px radius rule above does not bind the landing page, which uses its own ladder (14 / 16 / 18 / 20 / 22 / 28px).

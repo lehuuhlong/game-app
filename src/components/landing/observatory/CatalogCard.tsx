@@ -9,7 +9,21 @@ import { FOCUS, playersLabel } from './ui';
 interface CatalogCardProps {
   game: GameInfo;
   duration: string;
-  index: number;
+}
+
+/** Observation plate: framed, desaturated game preview with HUD corner ticks. Lives inside a `group`. */
+export function Plate({ id }: { id: string }) {
+  return (
+    <>
+      <div className="absolute inset-0 opacity-75 saturate-[0.7] transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 group-hover:saturate-100">
+        <GameVisualGraphic id={id} />
+      </div>
+      <span className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-white/60" />
+      <span className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-white/60" />
+      <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l border-white/60" />
+      <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-2.5 w-2.5 border-b border-r border-white/60" />
+    </>
+  );
 }
 
 function PlayIcon() {
@@ -34,7 +48,7 @@ const ACTION =
   'inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.22em] transition-colors duration-200';
 
 /** Observation-plate card used by the catalog grid. */
-export function CatalogCard({ game, duration, index }: CatalogCardProps) {
+export function CatalogCard({ game, duration }: CatalogCardProps) {
   const isDuel = game.maxPlayers > 1;
 
   return (
@@ -44,16 +58,7 @@ export function CatalogCard({ game, duration, index }: CatalogCardProps) {
         aria-label={`Play ${game.title}`}
         className={`relative block h-44 overflow-hidden rounded-[14px] border border-white/[0.08] bg-black ${FOCUS}`}
       >
-        <div className="absolute inset-0 opacity-75 saturate-[0.7] transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 group-hover:saturate-100">
-          <GameVisualGraphic id={game.id} />
-        </div>
-        <span className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-white/60" />
-        <span className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-white/60" />
-        <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l border-white/60" />
-        <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-2.5 w-2.5 border-b border-r border-white/60" />
-        <span className="absolute right-4 top-3.5 rounded-full bg-black/70 px-2 py-0.5 font-mono text-[10px] tabular-nums tracking-[0.18em] text-slate-300">
-          {String(index + 1).padStart(2, '0')}
-        </span>
+        <Plate id={game.id} />
       </Link>
 
       <div className="flex flex-1 flex-col px-3 pb-2 pt-4">
@@ -91,7 +96,7 @@ export function CatalogCard({ game, duration, index }: CatalogCardProps) {
 }
 
 /** Dense row used by the catalog list view. */
-export function CatalogRow({ game, duration, index }: CatalogCardProps) {
+export function CatalogRow({ game, duration, index }: CatalogCardProps & { index: number }) {
   const isDuel = game.maxPlayers > 1;
 
   return (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { GAMES } from '@/config/games';
@@ -41,6 +41,14 @@ function orbitPoint(deg: number) {
   };
 }
 
+const BRAND_PREFIXES = ['Cyber', 'Retro', 'Neon', 'Dino'];
+
+/** Compact hero name, used everywhere in the hero: drops a leading brand word from 3+ word titles. */
+function shortTitle(title: string) {
+  const words = title.split(' ');
+  return words.length >= 3 && BRAND_PREFIXES.includes(words[0]) ? words.slice(1).join(' ') : title;
+}
+
 const TICKS = Array.from({ length: 31 }, (_, i) => 240 + i * 2);
 
 interface ObservatoryHeroProps {
@@ -50,7 +58,9 @@ interface ObservatoryHeroProps {
 
 export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
   const visualRef = useRef<HTMLDivElement | null>(null);
-  const [modeIndex, setModeIndex] = useState(2);
+  // Default to a solo game a first-time visitor can start instantly.
+  const [modeIndex, setModeIndex] = useState(0);
+  const modeRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduce = useReducedMotion();
 
   const mode = MODES[modeIndex];
@@ -58,6 +68,21 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
   const modeCount = useMemo(() => gamesInMode(mode).length, [mode]);
   const sat = orbitPoint(mode.angle);
   const soloCount = useMemo(() => GAMES.filter((g) => g.maxPlayers === 1).length, []);
+  const name = shortTitle(target.title);
+
+  // Radio group keyboard model: one tab stop, arrows move the selection.
+  const onModeKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const last = MODES.length - 1;
+    let next: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = modeIndex === last ? 0 : modeIndex + 1;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = modeIndex === 0 ? last : modeIndex - 1;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = last;
+    if (next === null) return;
+    e.preventDefault();
+    setModeIndex(next);
+    modeRefs.current[next]?.focus();
+  };
 
   const ease = [0.16, 1, 0.3, 1] as const;
   const spring = reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 60, damping: 18 };
@@ -87,130 +112,142 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.1, ease }}
-            className="mt-6 max-w-[38rem] text-[15px] leading-[1.75] tracking-[0.02em] text-slate-300 sm:text-base"
+            className="mt-6 max-w-[38rem] text-pretty text-[15px] leading-[1.75] tracking-[0.02em] text-slate-300 sm:text-base"
           >
             Game Portal is a browser arcade of {totalGames} games: quick reflex runs, logic puzzles and
             live 1v1 duels with friends. No downloads, no passwords.
           </motion.p>
 
+          {/* Genre picker: drives the button and the card below it */}
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.18, ease }}
-            className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4"
+            transition={{ duration: 0.9, delay: 0.16, ease }}
+            className="mt-6 max-w-[35rem] sm:mt-8"
           >
-            <Link href={target.route} className={BTN_PRIMARY}>
-              <span>Play {target.title}</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-current/30">
+            <h2 id="genre-label" className={`${LABEL} text-slate-400`}>
+              Pick a genre
+            </h2>
+            <div
+              role="radiogroup"
+              aria-labelledby="genre-label"
+              onKeyDown={onModeKey}
+              className="frame-gold relative mt-3 flex rounded-[18px] border border-white/[0.1] bg-[#04060c]/70 p-1"
+            >
+              {MODES.map((m, i) => {
+                const active = i === modeIndex;
+                return (
+                  <button
+                    key={m.id}
+                    ref={(el) => {
+                      modeRefs.current[i] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    tabIndex={active ? 0 : -1}
+                    onClick={() => setModeIndex(i)}
+                    className={`group relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-[14px] px-0.5 py-3 sm:gap-2.5 sm:px-3 sm:py-3.5 transition-colors duration-200 sm:min-w-[104px] ${FOCUS} ${
+                      active ? 'text-amber-100' : 'text-slate-400 hover:bg-white/[0.03] hover:text-slate-200'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="mode-active"
+                        transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 34 }}
+                        className="absolute inset-0 rounded-[13px] border border-amber-200/55 bg-amber-300/[0.07]"
+                      />
+                    )}
+                    <span className="relative">
+                      <ModeIcon id={m.id} />
+                    </span>
+                    <span className="relative whitespace-nowrap font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.08em] sm:tracking-[0.2em]">
+                      {m.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.22, ease }}
+            className="mt-6 flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4"
+          >
+            <Link href={target.route} className={`${BTN_PRIMARY} min-w-0`}>
+              <span className="min-w-0 truncate">Play {name}</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-current/30">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <polygon points="7 4 20 12 7 20 7 4" />
                 </svg>
               </span>
             </Link>
-            <Link href="/games" className={BTN_GHOST}>
+            <Link href="/games" className={`${BTN_GHOST} shrink-0 whitespace-nowrap`}>
               Browse all games
             </Link>
           </motion.div>
 
-          {/* Active target */}
-          <div className="mt-10">
-            <h2 id="active-target" className={`${LABEL} text-blue-300`}>
-              Active target
-            </h2>
-            <div
-              aria-labelledby="active-target"
-              aria-live="polite"
-              className="mt-3 max-w-[35rem] rounded-[18px] border border-white/[0.12] bg-[#04060c]/70 p-5 backdrop-blur-[2px] sm:p-6"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <motion.p
-                    key={target.id}
-                    initial={reduce ? false : { opacity: 0, filter: 'blur(6px)' }}
-                    animate={{ opacity: 1, filter: 'blur(0px)' }}
-                    transition={{ duration: 0.5, ease }}
-                    className={`${DISPLAY} truncate text-[26px] leading-tight tracking-[0.14em] text-blue-100 sm:text-[30px]`}
+          {/* Selected game */}
+          <div
+            aria-label="Selected game"
+            aria-live="polite"
+            role="group"
+            className="frame-gold relative mt-6 max-w-[35rem] rounded-[18px] border border-white/[0.12] bg-[#04060c]/70 p-5 backdrop-blur-[2px] sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <motion.p
+                  key={target.id}
+                  initial={reduce ? false : { opacity: 0, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.5, ease }}
+                  className={`${DISPLAY} text-balance text-[26px] leading-tight tracking-[0.14em] text-amber-50 sm:text-[30px]`}
+                >
+                  {name}
+                </motion.p>
+                <p className="mt-1 text-[11px] uppercase leading-relaxed tracking-[0.22em] text-slate-400">
+                  {target.tags.slice(0, 3).join(' · ')}
+                </p>
+              </div>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 text-slate-200">
+                {getGameSvgIcon(target.id, '', 18)}
+              </span>
+            </div>
+            <dl className="mt-5 grid grid-cols-3 items-end gap-4 border-t border-white/[0.09] pt-4">
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Players</dt>
+                <dd className="mt-1 font-mono text-sm tabular-nums text-slate-200">
+                  {playersLabel(target.minPlayers, target.maxPlayers)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Session</dt>
+                <dd className="mt-1 font-mono text-sm tabular-nums text-slate-200">
+                  {GAME_DURATIONS[target.id] ?? '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.2em] text-slate-400">{mode.label}</dt>
+                <dd className="mt-1">
+                  <Link
+                    href={mode.href}
+                    className={`flex w-fit items-center gap-1.5 rounded font-mono text-sm tabular-nums text-slate-200 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60 ${FOCUS}`}
                   >
-                    {target.title}
-                  </motion.p>
-                  <p className="mt-1 text-[11px] uppercase leading-relaxed tracking-[0.22em] text-slate-400">
-                    {target.tags.slice(0, 3).join(' · ')}
-                  </p>
-                </div>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 text-slate-200">
-                  {getGameSvgIcon(target.id, '', 18)}
-                </span>
+                    {modeCount} games
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </Link>
+                </dd>
               </div>
-              <dl className="mt-5 grid grid-cols-3 items-end gap-4 border-t border-white/[0.09] pt-4">
-                <div>
-                  <dt className="text-[10px] uppercase tracking-[0.24em] text-slate-400">Players</dt>
-                  <dd className="mt-1 font-mono text-sm tabular-nums text-slate-200">
-                    {playersLabel(target.minPlayers, target.maxPlayers)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[10px] uppercase tracking-[0.24em] text-slate-400">Session</dt>
-                  <dd className="mt-1 font-mono text-sm tabular-nums text-slate-200">
-                    {GAME_DURATIONS[target.id] ?? '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[10px] uppercase tracking-[0.24em] text-slate-400">Mode</dt>
-                  <dd className="mt-1 font-mono text-sm tabular-nums text-slate-200">{modeCount} games</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-
-          {/* Observation modes */}
-          <div className="mt-8">
-            <h2 id="modes-label" className={`${LABEL} text-blue-300`}>
-              Observation modes
-            </h2>
-            <div
-              role="radiogroup"
-              aria-labelledby="modes-label"
-              className="mt-3 max-w-[35rem]"
-            >
-              <div className="flex rounded-[18px] border border-white/[0.1] bg-[#04060c]/70 p-1">
-                {MODES.map((m, i) => {
-                  const active = i === modeIndex;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setModeIndex(i)}
-                      className={`group relative flex min-w-0 flex-1 flex-col items-center gap-2 rounded-[14px] px-1 py-3 sm:gap-2.5 sm:px-3 sm:py-3.5 transition-colors duration-200 sm:min-w-[104px] ${FOCUS} ${
-                        active
-                          ? 'text-blue-200'
-                          : 'text-slate-400 hover:bg-white/[0.03] hover:text-slate-200'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="mode-active"
-                          transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 34 }}
-                          className="absolute inset-0 rounded-[13px] border border-blue-400/60 bg-blue-500/[0.07]"
-                        />
-                      )}
-                      <span className="relative">
-                        <ModeIcon id={m.id} />
-                      </span>
-                      <span className="relative whitespace-nowrap font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.14em] sm:text-[10px] sm:tracking-[0.22em]">
-                        {m.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            </dl>
           </div>
         </div>
 
         {/* ── Right column: instrument ───────────────────────────── */}
-        <div className="relative order-1 mx-auto w-full max-w-[300px] sm:max-w-[520px] lg:order-2 lg:max-w-[760px]">
+        <div className="relative order-1 mx-auto w-full max-w-[260px] sm:max-w-[520px] lg:order-2 lg:max-w-[760px]">
           <div ref={visualRef} className="relative aspect-square w-full">
             <svg viewBox="0 0 800 800" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
               <defs>
@@ -261,7 +298,11 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
                 </text>
                 <text>
                   <textPath href="#arc-right" startOffset="50%" textAnchor="middle">
-                    Live duels · {live.lobbies.length} open
+                    {live.status === 'offline'
+                      ? 'Live duels · offline'
+                      : live.loading
+                        ? 'Live duels · —'
+                        : `Live duels · ${live.lobbies.length} open`}
                   </textPath>
                 </text>
                 <text>
@@ -310,12 +351,12 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
                     : '-translate-y-1/2 translate-x-[22px] text-left'
                 }
               >
-              <span className="block font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.3em] text-orange-200/90">
-                Locked
-              </span>
-              <span className="block font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] text-slate-200">
-                {target.title}
-              </span>
+                <span className="block font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.3em] text-orange-200/90">
+                  Selected
+                </span>
+                <span className="block font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] text-slate-200">
+                  {name}
+                </span>
               </div>
             </motion.div>
           </div>

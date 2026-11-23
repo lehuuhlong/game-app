@@ -892,14 +892,14 @@ export default function LeaderboardPage() {
                 onClick={() => setMode(m.id as LeaderboardMode)}
                 className={`relative px-4 py-2 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                   isModeActive
-                    ? "text-blue-100"
+                    ? "text-amber-100"
                     : "text-foreground-secondary hover:text-foreground"
                 }`}
               >
                 {isModeActive && (
                   <motion.div
                     layoutId="activeModeIndicator"
-                    className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                    className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
                     transition={{ type: "spring", stiffness: 450, damping: 35 }}
                   />
                 )}
@@ -914,7 +914,7 @@ export default function LeaderboardPage() {
       {mode === "rankings" && (
         <div className="space-y-6">
           {/* Category Filter + Game Selector Pill Bar + Sub-Level Selectors */}
-          <div className="rounded-[22px] border border-border bg-surface shadow-sm p-4 sm:p-5 space-y-4">
+          <div className="frame-gold relative rounded-[22px] border border-border bg-surface shadow-sm p-4 sm:p-5 space-y-4">
             {/* Category Filter Segmented Control with layoutId Slide */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
               <div className="flex items-center gap-2">
@@ -934,14 +934,14 @@ export default function LeaderboardPage() {
                         onClick={() => setCategoryFilter(cat.id as GameCategory)}
                         className={`relative px-3.5 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                           isCatActive
-                            ? "text-blue-100 "
+                            ? "text-amber-100 "
                             : "text-foreground-secondary hover:text-foreground"
                         }`}
                       >
                         {isCatActive && (
                           <motion.div
                             layoutId="activeCategoryIndicator"
-                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                            className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -995,19 +995,19 @@ export default function LeaderboardPage() {
                       onClick={() => handleGameChange(g.id)}
                       className={`relative shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                         isActive
-                          ? "text-blue-100 "
+                          ? "text-amber-100 "
                           : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover/70"
                       }`}
                     >
                       {isActive && (
                         <motion.div
                           layoutId="activeGameIndicator"
-                          className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                          className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
                           transition={{ type: "spring", stiffness: 450, damping: 35 }}
                         />
                       )}
                       <span className="relative z-10 flex items-center gap-2">
-                        <span className={isActive ? "text-blue-100" : "text-foreground-muted"}>
+                        <span className={isActive ? "text-amber-100" : "text-foreground-muted"}>
                           {GAME_ICONS[g.id]}
                         </span>
                         <span>{g.label}</span>
@@ -1055,14 +1055,14 @@ export default function LeaderboardPage() {
                         onClick={() => handleLevelChange(lv.id)}
                         className={`relative px-3 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                           isLvActive
-                            ? "text-blue-100 "
+                            ? "text-amber-100 "
                             : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
                         }`}
                       >
                         {isLvActive && (
                           <motion.div
                             layoutId="ms-level-pill"
-                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                            className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -1088,14 +1088,14 @@ export default function LeaderboardPage() {
                         onClick={() => handleSudokuLevelChange(lv.id)}
                         className={`relative px-3 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                           isLvActive
-                            ? "text-blue-100 "
+                            ? "text-amber-100 "
                             : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
                         }`}
                       >
                         {isLvActive && (
                           <motion.div
                             layoutId="sudoku-level-pill"
-                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                            className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -1121,14 +1121,14 @@ export default function LeaderboardPage() {
                         onClick={() => handleNonogramLevelChange(lv.id)}
                         className={`relative px-3 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                           isLvActive
-                            ? "text-blue-100 "
+                            ? "text-amber-100 "
                             : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
                         }`}
                       >
                         {isLvActive && (
                           <motion.div
                             layoutId="nonogram-level-pill"
-                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                            className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -1154,14 +1154,14 @@ export default function LeaderboardPage() {
                         onClick={() => handleWordleLevelChange(lv.id)}
                         className={`relative px-3 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal whitespace-nowrap transition-colors ${
                           isLvActive
-                            ? "text-blue-100 "
+                            ? "text-amber-100 "
                             : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
                         }`}
                       >
                         {isLvActive && (
                           <motion.div
                             layoutId="wordle-level-pill"
-                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                            className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -1184,7 +1184,7 @@ export default function LeaderboardPage() {
           />
 
           {/* ── Main Rankings Card ─────────────────────────────────── */}
-          <div className="rounded-[22px] border border-border bg-surface shadow-sm overflow-hidden">
+          <div className="frame-gold relative rounded-[22px] border border-border bg-surface shadow-sm overflow-hidden">
             {/* Game Header Banner with Launch CTA and Search Filter */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-b border-border/60 bg-background-secondary/20">
               <div className="flex items-center gap-3">

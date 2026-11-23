@@ -9,12 +9,14 @@ import { BTN_GHOST, DISPLAY, FOCUS, LABEL, PANEL } from '@/components/landing/ob
 
 const GENRE_TAGS = [
   'All',
+  'Arcade',
   'Board Game',
   'Puzzle',
   'Strategy',
   'Single Player',
   'Action',
   'Reflex',
+  'Word',
 ];
 
 type PlayerFilter = 'all' | 'solo' | 'multiplayer';
@@ -54,7 +56,10 @@ function GamesCatalogContent() {
   const [selectedTag, setSelectedTag] = useState(
     GENRE_TAGS.find((t) => t.toLowerCase() === initialFilter.toLowerCase()) || 'All'
   );
-  const [playerFilter, setPlayerFilter] = useState<PlayerFilter>('all');
+  const initialPlayers = searchParams.get('players');
+  const [playerFilter, setPlayerFilter] = useState<PlayerFilter>(
+    initialPlayers === 'solo' || initialPlayers === 'multiplayer' ? initialPlayers : 'all'
+  );
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
@@ -219,14 +224,14 @@ function GamesCatalogContent() {
                       aria-checked={active}
                       onClick={() => setPlayerFilter(m.id)}
                       className={`relative h-9 rounded-full px-4 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.22em] transition-colors ${FOCUS} ${
-                        active ? 'text-blue-100' : 'text-slate-400 hover:text-slate-100'
+                        active ? 'text-amber-100' : 'text-slate-400 hover:text-slate-100'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="catalog-mode"
                           transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
-                          className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                          className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
                         />
                       )}
                       <span className="relative">
@@ -246,7 +251,7 @@ function GamesCatalogContent() {
                     aria-pressed={viewMode === mode}
                     aria-label={mode === 'grid' ? 'Grid view' : 'List view'}
                     className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${FOCUS} ${
-                      viewMode === mode ? 'bg-white/[0.08] text-blue-200' : 'text-slate-500 hover:text-slate-200'
+                      viewMode === mode ? 'bg-amber-300/[0.09] text-amber-100' : 'text-slate-500 hover:text-slate-200'
                     }`}
                   >
                     {mode === 'grid' ? (
@@ -310,7 +315,7 @@ function GamesCatalogContent() {
                     aria-pressed={isSelected}
                     className={`h-8 rounded-full border px-3.5 text-[11px] uppercase tracking-[0.16em] transition-colors ${FOCUS} ${
                       isSelected
-                        ? 'border-blue-400/60 bg-blue-500/[0.08] text-blue-100'
+                        ? 'border-amber-200/55 bg-amber-300/[0.07] text-amber-100'
                         : 'border-white/[0.1] text-slate-400 hover:border-white/25 hover:text-slate-100'
                     }`}
                   >
@@ -319,7 +324,7 @@ function GamesCatalogContent() {
                 );
               })}
             </div>
-            <p className={`${LABEL} tracking-[0.2em]`} aria-live="polite">
+            <p className={`${LABEL} tracking-[0.2em] text-slate-400`} aria-live="polite">
               <span className="font-mono tabular-nums text-slate-200">{filteredGames.length}</span> of{' '}
               <span className="font-mono tabular-nums">{GAMES.length}</span> games
             </p>
@@ -354,9 +359,9 @@ function GamesCatalogContent() {
               exit={{ opacity: 0 }}
               className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
-              {filteredGames.map((game, i) => (
+              {filteredGames.map((game) => (
                 <li key={game.id}>
-                  <CatalogCard game={game} index={i} duration={GAME_DURATIONS[game.id] || '5–15m'} />
+                  <CatalogCard game={game} duration={GAME_DURATIONS[game.id] || '5–15m'} />
                 </li>
               ))}
             </motion.ul>

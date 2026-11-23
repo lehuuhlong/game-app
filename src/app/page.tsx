@@ -7,7 +7,6 @@ import { ObservatoryHero } from '@/components/landing/observatory/ObservatoryHer
 import { LivePanel } from '@/components/landing/observatory/LivePanel';
 import {
   DailyTarget,
-  OpenRooms,
   FeaturedGames,
   Roadmap,
   ClosingCall,
@@ -77,10 +76,9 @@ export default function HomePage() {
         className={`relative min-h-screen overflow-hidden bg-[#03050b] text-slate-100 selection:bg-blue-500/30 selection:text-white`}
       >
         <ObservatoryHero live={live} totalGames={total} />
-        <LivePanel live={live} />
-        <DailyTarget />
-        <OpenRooms live={live} />
         <FeaturedGames ids={HOT_GAME_IDS} total={total} />
+        <DailyTarget />
+        <LivePanel live={live} />
         <Roadmap games={COMING_SOON_GAMES} />
         <ClosingCall total={total} />
       </div>

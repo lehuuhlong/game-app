@@ -3,7 +3,7 @@ import { GAMES, MULTIPLAYER_GAMES } from '@/config/games';
 import { BrandMark } from './BrandMark';
 
 const LINK =
-  'font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.3em] [font-stretch:112%] text-slate-400 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400';
+  '-my-2 inline-block py-2 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.3em] [font-stretch:112%] text-slate-400 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400';
 
 export function Footer() {
   return (

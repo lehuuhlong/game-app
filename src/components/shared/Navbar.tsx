@@ -42,7 +42,7 @@ export function Navbar() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={`relative px-5 py-2 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.32em] [font-stretch:112%] transition-colors duration-200 ${FOCUS} ${
-                    active ? "text-white" : "text-slate-400 hover:text-slate-100"
+                    active ? "text-amber-200" : "text-slate-400 hover:text-slate-100"
                   }`}
                 >
                   {link.label}
@@ -50,7 +50,7 @@ export function Navbar() {
                     <motion.span
                       layoutId="nav-indicator"
                       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-x-5 -bottom-[17px] h-px bg-blue-400"
+                      className="absolute inset-x-5 -bottom-[17px] h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent"
                     />
                   )}
                 </Link>
@@ -106,11 +106,11 @@ export function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center justify-between border-b border-white/[0.06] py-4 font-[family-name:var(--font-display)] text-xs uppercase tracking-[0.3em] last:border-b-0 ${FOCUS} ${
-                      active ? "text-white" : "text-slate-400"
+                      active ? "text-amber-200" : "text-slate-400"
                     }`}
                   >
                     {link.label}
-                    {active && <span className="h-1.5 w-1.5 rounded-full bg-blue-400" aria-hidden="true" />}
+                    {active && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden="true" />}
                   </Link>
                 );
               })}

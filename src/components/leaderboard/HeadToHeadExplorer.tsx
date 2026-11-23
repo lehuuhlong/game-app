@@ -166,7 +166,7 @@ export function HeadToHeadExplorer({
   return (
     <div className="space-y-6">
       {/* ── Selection Control Card ────────────────────────────── */}
-      <div className="rounded-[22px] border border-border bg-surface shadow-sm p-6 sm:p-8 space-y-6">
+      <div className="frame-gold relative rounded-[22px] border border-border bg-surface shadow-sm p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-[family-name:var(--font-display)] font-extralight uppercase [font-stretch:118%] text-xl sm:text-2xl text-foreground tracking-[0.06em]">
@@ -253,7 +253,7 @@ export function HeadToHeadExplorer({
                     }}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                       isSelected
-                        ? "bg-cta text-cta-foreground scale-105"
+                        ? "border border-amber-200/55 bg-amber-300/[0.07] text-amber-100 scale-105"
                         : "bg-background border border-border text-foreground-secondary hover:text-foreground hover:border-accent/50"
                     }`}
                   >
@@ -305,7 +305,7 @@ export function HeadToHeadExplorer({
           className="space-y-6"
         >
           {/* Main Rivalry Scoreboard Card */}
-          <div className="rounded-[22px] border border-border bg-surface shadow-sm p-6 sm:p-8 space-y-6">
+          <div className="frame-gold relative rounded-[22px] border border-border bg-surface shadow-sm p-6 sm:p-8 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-6 text-center">
               {/* Player 1 Card */}
               <div className="p-5 rounded-2xl bg-background border border-border/80 space-y-2">

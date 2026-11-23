@@ -4,9 +4,9 @@ export const DISPLAY =
   'font-[family-name:var(--font-display)] font-extralight uppercase [font-stretch:118%]';
 
 export const LABEL =
-  'font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.3em] [font-stretch:112%] text-slate-400';
+  'font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.3em] [font-stretch:112%]';
 
-export const PANEL = 'rounded-[22px] border border-white/[0.09] bg-[#05070d]/80';
+export const PANEL = 'frame-gold relative rounded-[22px] border border-white/[0.09] bg-[#05070d]/80';
 
 export const FOCUS =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400';

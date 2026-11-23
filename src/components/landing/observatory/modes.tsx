@@ -1,10 +1,12 @@
-import { GAMES, MULTIPLAYER_GAMES, type GameInfo } from '@/config/games';
+import { GAMES, type GameInfo } from '@/config/games';
 
 export interface ObservationMode {
   id: string;
   label: string;
   targetId: string;
   orbitLabel: string;
+  /** Catalog URL showing exactly the games `match` selects. */
+  href: string;
   /** Satellite angle on the outer orbit, degrees (0 = right, clockwise). */
   angle: number;
   match: (game: GameInfo) => boolean;
@@ -16,39 +18,44 @@ export const MODES: ObservationMode[] = [
     label: 'Arcade',
     targetId: 'spaceinvaders',
     orbitLabel: 'Reflex orbit',
-    angle: 146,
-    match: (g) => g.tags.includes('Arcade') || g.tags.includes('Action'),
+    href: '/games?filter=Arcade',
+    angle: 298,
+    match: (g) => g.tags.includes('Arcade'),
   },
   {
     id: 'puzzle',
     label: 'Puzzle',
     targetId: 'blockdrop',
     orbitLabel: 'Logic orbit',
-    angle: 166,
-    match: (g) => g.tags.includes('Puzzle') || g.tags.includes('Logic'),
+    href: '/games?filter=Puzzle',
+    angle: 314,
+    match: (g) => g.tags.includes('Puzzle'),
   },
   {
     id: 'strategy',
     label: 'Strategy',
     targetId: 'chess',
     orbitLabel: 'Strategy orbit',
-    angle: 194,
-    match: (g) => g.tags.includes('Strategy') || g.tags.includes('Board Game'),
+    href: '/games?filter=Strategy',
+    angle: 330,
+    match: (g) => g.tags.includes('Strategy'),
   },
   {
     id: 'duels',
     label: 'Duels',
     targetId: 'caro',
     orbitLabel: 'Duel orbit',
-    angle: 214,
-    match: (g) => MULTIPLAYER_GAMES.includes(g.id),
+    href: '/games?players=multiplayer',
+    angle: 40,
+    match: (g) => g.maxPlayers > 1,
   },
   {
     id: 'words',
     label: 'Words',
     targetId: 'wordle',
     orbitLabel: 'Word orbit',
-    angle: 22,
+    href: '/games?filter=Word',
+    angle: 56,
     match: (g) => g.tags.includes('Word'),
   },
 ];
