@@ -3,8 +3,8 @@ name: Game Portal
 description: Modern web gaming portal featuring classic logic puzzles and real-time multiplayer games
 colors:
   primary: "#60a5fa"
-  primary-solid: "#2563eb"
-  primary-solid-hover: "#1d4ed8"
+  primary-solid: "#5070b8"
+  primary-solid-hover: "#4a66b0"
   primary-hover: "#3b82f6"
   background: "#050a18"
   background-secondary: "#0c1425"
@@ -131,7 +131,7 @@ components:
     height: "48px"
     padding: "0 8px 0 28px"
   landing-button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-solid-hover}"
   landing-button-ghost:
     backgroundColor: "transparent"
     textColor: "#e2e8f0"
@@ -174,8 +174,9 @@ The palette pairs deep neutral navy/slate surfaces with **1 single blue accent f
 
 ### Primary Accent (Single Hue)
 - **Accent Text / Border (`--accent`)** (`#60a5fa`): High-visibility blue used for text highlights, icons, active indicators, and focus outlines on dark surfaces.
-- **Solid CTA Fill (`--accent-solid`)** (`#2563eb`): Accessible solid blue fill (`>= 4.5:1` contrast with `#ffffff` white text) reserved for primary action buttons.
-- **Solid CTA Hover (`--accent-solid-hover`)** (`#1d4ed8`) / **Accent Hover (`--accent-hover`)** (`#3b82f6`): Pressed and hover states within the same blue hue.
+- **CTA Fill (`--cta`, Tailwind `bg-cta`)** (`#5070b8`): Soft steel blue taken from the cold side of the hero orbit ring, reserved for primary action buttons. White `--cta-foreground` text holds 4.8:1. About half the saturation of the retired `#2563eb`, so it reads calm on the near-black grounds instead of glaring.
+- **CTA Hover (`--cta-hover`, `hover:bg-cta-hover`)** (`#4a66b0`): One step darker on hover (5.5:1 with white). A lighter hover cannot keep white text at 4.5:1.
+- **Accent Hover (`--accent-hover`)** (`#3b82f6`): Hover tone for accent text and icons.
 
 ### Neutral
 - **Abyssal Navy** (`#050a18`): Deep base canvas background.
@@ -280,8 +281,8 @@ Soft instrument geometry: large nested radii stepping down from panel to tile, e
 
 ### Primary Buttons
 - **Shape:** 12px rounded rectangular button (`rounded-xl`), minimum `44px` height for touch accessibility.
-- **Color:** Solid blue fill (`#2563eb`) with white `#ffffff` text (`>= 4.5:1` contrast) — zero gradients.
-- **Hover / Focus:** Smooth transition to `#1d4ed8`, visible 2px `:focus-visible` outline (`#60a5fa`), `active:scale-95` tactile press.
+- **Color:** `bg-cta` steel-blue fill (`#5070b8`) with `text-cta-foreground` white text (4.8:1) — zero gradients. Use the tokens, never a raw `bg-blue-600`; existing `bg-blue-600` buttons inside game screens are legacy and move to `bg-cta` when touched.
+- **Hover / Focus:** Smooth transition to `hover:bg-cta-hover` (`#4a66b0`), visible 2px `:focus-visible` outline (`#60a5fa`), `active:scale-95` tactile press.
 
 ### Game Cards
 - **Structure:** Clean card with restrained neutral header, framed SVG preview (`GameVisualGraphic.tsx`), title, concise description, neutral tag chips, and single-accent CTA.
@@ -302,7 +303,7 @@ Soft instrument geometry: large nested radii stepping down from panel to tile, e
 ### Landing observatory
 Refined and instrument-like: hairline, pill-shaped, uppercase, never filled except for the one blue action.
 
-- **Primary pill:** `bg-blue-600` fill, white 12px Saira uppercase at 0.28em tracking and 112% stretch, 48px tall, `rounded-full`, padded 28px left / 8px right so a 32px hairline arrow disc (white 35%) sits at the trailing edge. Hover moves to `blue-500` in 200ms. Compact variant in room rows: 36px tall, 11px, 0.2em.
+- **Primary pill:** `bg-cta` fill (`#5070b8`), `text-cta-foreground` white 12px Saira uppercase at 0.28em tracking and 112% stretch, 48px tall, `rounded-full`, padded 28px left / 8px right so a 32px hairline arrow disc (`border-current/30`) sits at the trailing edge. Hover darkens to `bg-cta-hover` (`#4a66b0`) in 200ms. Compact variant in room rows: 36px tall, 11px, 0.2em.
 - **Ghost pill:** transparent with a white-20% hairline, `slate-200` text, same type and height; hover raises the stroke to white 45% and text to white.
 - **Focus:** every landing control shows a 2px `blue-400` outline at 2px offset.
 - **HUD panel:** Instrument Black at 80%, 22px radius, white-9% hairline; internal splits are hairline dividers (white 7–9%), never nested cards.
@@ -330,8 +331,9 @@ Refined and instrument-like: hairline, pill-shaped, uppercase, never filled exce
 ### Landing observatory
 - **Do** keep the landing ground at `#03050b` and build structure from white hairlines (7–25%) and rings, not fills or shadows.
 - **Do** set landing display and HUD labels in Saira extralight, uppercase, stretched 112–118%, with wide tracking; keep reading text in Inter.
-- **Do** keep the single CTA a `bg-blue-600` pill and every secondary action a hairline pill.
+- **Do** keep the single CTA a `bg-cta` pill and every secondary action a hairline pill.
 - **Do** keep every figure on the landing page in `font-mono tabular-nums`.
 - **Don't** let the cold-blue to warm-amber glow leave the hero orbit artwork: no amber, orange or gradient in landing buttons, panels, labels or cards.
-- **Don't** carry landing tokens (Saira, `#03050b`, the 14–22px radius ladder) onto game, catalog or leaderboard pages; they keep the site-wide system.
+- **Do** let a portal page opt into this language with the `.observatory` class (catalog and leaderboard already do); it re-points the shared surface, border and text tokens. Overlays opened from any page use `.observatory-tokens`.
+- **Don't** carry landing tokens (Saira display, `#03050b`, the 14–22px radius ladder) into in-game screens; game arenas keep the site-wide system.
 - The 10px / 16px / 24px radius rule above does not bind the landing page, which uses its own ladder (14 / 16 / 18 / 20 / 22 / 28px).

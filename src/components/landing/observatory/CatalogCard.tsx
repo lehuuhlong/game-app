@@ -71,7 +71,7 @@ export function CatalogCard({ game, duration, index }: CatalogCardProps) {
         </p>
 
         <div className="mt-auto flex gap-2 pt-4">
-          <Link href={game.route} className={`${ACTION} flex-1 bg-blue-600 text-white hover:bg-blue-500 ${FOCUS}`}>
+          <Link href={game.route} className={`${ACTION} flex-1 bg-cta text-cta-foreground hover:bg-cta-hover ${FOCUS}`}>
             <PlayIcon />
             {isDuel ? 'Play' : 'Play now'}
           </Link>
@@ -115,7 +115,7 @@ export function CatalogRow({ game, duration, index }: CatalogCardProps) {
         </p>
       </div>
       <div className="col-span-2 flex gap-2 sm:col-span-1">
-        <Link href={game.route} className={`${ACTION} bg-blue-600 text-white hover:bg-blue-500 ${FOCUS}`}>
+        <Link href={game.route} className={`${ACTION} bg-cta text-cta-foreground hover:bg-cta-hover ${FOCUS}`}>
           <PlayIcon />
           {isDuel ? 'Play' : 'Play now'}
         </Link>

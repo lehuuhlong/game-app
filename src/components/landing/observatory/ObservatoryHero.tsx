@@ -101,7 +101,7 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
           >
             <Link href={target.route} className={BTN_PRIMARY}>
               <span>Play {target.title}</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-current/30">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <polygon points="7 4 20 12 7 20 7 4" />
                 </svg>

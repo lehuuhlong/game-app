@@ -14,7 +14,7 @@ const H2 = `${DISPLAY} text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] tracki
 
 function PlayGlyph() {
   return (
-    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35">
+    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-current/30">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <polygon points="7 4 20 12 7 20 7 4" />
       </svg>
@@ -186,7 +186,7 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
                 </span>
                 <Link
                   href={`${lobby.route}?room=${lobby.roomCode}`}
-                  className={`inline-flex h-9 items-center rounded-full bg-blue-600 px-4 text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:bg-blue-500 ${FOCUS}`}
+                  className={`inline-flex h-9 items-center rounded-full bg-cta px-4 text-[11px] uppercase tracking-[0.2em] text-cta-foreground transition-colors hover:bg-cta-hover ${FOCUS}`}
                 >
                   Join
                 </Link>

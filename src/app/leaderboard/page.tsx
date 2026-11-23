@@ -1231,7 +1231,7 @@ export default function LeaderboardPage() {
                 {/* Direct Play CTA Link */}
                 <Link
                   href={gameRoute}
-                  className="inline-flex h-10 items-center gap-2 px-5 rounded-full bg-blue-600 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:bg-blue-500 whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-2 px-5 rounded-full bg-cta font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.2em] text-cta-foreground transition-colors hover:bg-cta-hover whitespace-nowrap"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="5 3 19 12 5 21 5 3" />

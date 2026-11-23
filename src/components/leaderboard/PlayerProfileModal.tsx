@@ -436,7 +436,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       <button
                         onClick={handleSaveName}
                         disabled={savingName}
-                        className="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-accent/90 disabled:opacity-50 transition-all shadow-xs cursor-pointer"
+                        className="rounded-xl bg-cta px-3 py-1.5 text-xs font-bold text-cta-foreground hover:bg-cta-hover disabled:opacity-50 transition-all shadow-xs cursor-pointer"
                       >
                         {savingName ? 'Saving...' : 'Save'}
                       </button>
@@ -502,7 +502,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       onCompareWithMe(profile.username);
                       onClose();
                     }}
-                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md hover:from-sky-600 hover:to-blue-700 transition-all hover:scale-105 cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground text-xs font-bold transition-all hover:scale-105 cursor-pointer"
                   >
                     <svg width="14" height="14" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><ellipse cx="16" cy="16" rx="12" ry="6" opacity="0.6" /><circle cx="8" cy="13" r="2.6" /><circle cx="24" cy="19" r="2.6" /></svg>
                     <span>Compare rivalry with me</span>
