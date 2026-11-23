@@ -88,3 +88,15 @@ After init writes PRODUCT.md, resume without rerunning `impeccable context`; ini
 **Foundations:** `/impeccable foundations` runs `.claude/skills/impeccable/scripts/impeccable foundations` and walks the user through the product-foundations roadmap (secrets, 404 page, icons, CI and more); `/impeccable foundations <id>` fixes that one item. Load [reference/foundations.md](reference/foundations.md) when the user invokes it.
 
 **Never repair drift as a side effect of a design task.** A `CONTEXT_STALE` finding is reported, not acted on, unless the user asks. The one exception is a finding marked `auto`, which the next write to that file performs anyway.
+
+## Cleanup after a run
+
+When a command or design task finishes, after the last verification pass and the final report, delete the scratch files that this run created:
+
+- **Test captures:** screenshots, crops, diff and repro images written by this run under `.impeccable/review/` (for example `desktop.png`, `mobile.png`, `*-crop.png`, `diff/`, `hero-repro.png`, `cta-candidates/`).
+- **Mocks:** decision and comp images under `.impeccable/mocks/` once the chosen direction is recorded in the surface brief or DESIGN.md.
+- **Temp files:** temp body or JSON files, and `.impeccable/build/` scratch (`spec.json`, `state.json`, `scaffold/`) after their phase completes.
+
+Keep the durable record: PRODUCT.md, DESIGN.md and its sidecar, `.impeccable/design.json`, `.impeccable/config*.json`, surface briefs under `.impeccable/surfaces/`, critique reports under `.impeccable/critique/`, `.impeccable/hook.cache.json`, and any image that DESIGN.md, a surface brief, or a visual-regression golden (for example `review/gold/`) still references. Also keep anything that predates this run. If you cannot tell whether a file came from this run, keep it and name it in the final message.
+
+Delete only named files or folders this run wrote. Never delete the whole `.impeccable/review/` or `.impeccable/mocks/` directory. Finish with one line listing what was removed and what was kept.
