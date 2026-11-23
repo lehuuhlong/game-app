@@ -129,6 +129,16 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       );
     }
 
+    if (gameType === 'tankbattle') {
+      const score = (p.score ?? gameData.score ?? 0).toLocaleString();
+      const sector = gameData.level ? ` • Sector ${gameData.level}` : '';
+      return (
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-accent border border-blue-500/20 font-mono tabular-nums">
+          {score} pts{sector}
+        </span>
+      );
+    }
+
     if (gameType === 'brickbreaker') {
       const score = (p.score ?? gameData.score ?? 0).toLocaleString();
       const lvl = gameData.level ? ` • Lvl ${gameData.level}` : '';

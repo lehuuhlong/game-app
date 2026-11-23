@@ -15,6 +15,11 @@ colors:
   foreground-muted: "#64748b"
   border: "#1e293b"
   border-hover: "#334155"
+  landing-ground: "#03050b"
+  landing-panel: "#05070d"
+  landing-signal: "#93c5fd"
+  landing-hairline: "rgba(255, 255, 255, 0.09)"
+  landing-hairline-strong: "rgba(255, 255, 255, 0.25)"
 typography:
   display:
     fontFamily: "Inter, system-ui, -apple-system, sans-serif"
@@ -46,11 +51,55 @@ typography:
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "0.05em"
+  landing-display:
+    fontFamily: "Saira, system-ui, sans-serif"
+    fontSize: "clamp(2.4rem, 5.4vw, 4.75rem)"
+    fontWeight: 200
+    lineHeight: 1.02
+    letterSpacing: "0.03em"
+    fontVariation: "'wdth' 118"
+  landing-headline:
+    fontFamily: "Saira, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 3.4vw, 2.75rem)"
+    fontWeight: 200
+    lineHeight: 1.08
+    letterSpacing: "0.06em"
+    fontVariation: "'wdth' 118"
+  landing-title:
+    fontFamily: "Saira, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0.2em"
+    fontVariation: "'wdth' 112"
+  landing-label:
+    fontFamily: "Saira, system-ui, sans-serif"
+    fontSize: "11px"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0.3em"
+    fontVariation: "'wdth' 112"
+  landing-label-sm:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "10px"
+    fontWeight: 400
+    lineHeight: 1.3
+    letterSpacing: "0.24em"
+  landing-body:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.75
+    letterSpacing: "0.02em"
 rounded:
   sm: "10px"
   md: "16px"
   lg: "24px"
   full: "9999px"
+  landing-plate: "14px"
+  landing-tile: "16px"
+  landing-card: "20px"
+  landing-panel: "22px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -75,6 +124,30 @@ components:
     textColor: "{colors.foreground}"
     rounded: "{rounded.sm}"
     padding: "12px 16px"
+  landing-button-primary:
+    backgroundColor: "{colors.primary-solid}"
+    textColor: "#ffffff"
+    rounded: "{rounded.full}"
+    height: "48px"
+    padding: "0 8px 0 28px"
+  landing-button-primary-hover:
+    backgroundColor: "{colors.primary-hover}"
+  landing-button-ghost:
+    backgroundColor: "transparent"
+    textColor: "#e2e8f0"
+    rounded: "{rounded.full}"
+    height: "48px"
+    padding: "0 28px"
+  landing-panel:
+    backgroundColor: "{colors.landing-panel}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.landing-panel}"
+    padding: "28px"
+  landing-plate-card:
+    backgroundColor: "{colors.landing-panel}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.landing-card}"
+    padding: "8px"
 ---
 
 # Design System: Game Portal
@@ -92,6 +165,8 @@ The visual interface prioritizes clarity: interactive cards lift smoothly on hov
 - Subtle frosted glassmorphism (`16px` blur with `1px` `#1e293b` borders) across headers, cards, and modals.
 - **Strictly 1 accent hue (Blue)** + neutral slates — zero multi-color UI gradients and zero heavy neon halos.
 - Tactile micro-interactions: clean elevation lift, `active:scale-95` press feedback, and `prefers-reduced-motion` support.
+
+**Scope.** Everything above is the site-wide system and governs every page except the landing page (`/`). The landing page runs a scoped dialect, **"Landing observatory"**: the same single blue accent and stable numerics, re-voiced as a deep-space instrument panel (near-black ground, hairline rings and panels, an ultra-thin expanded display face, wide-tracked HUD labels). Each section below ends with a `### Landing observatory` block; those rules apply only inside the landing page and are never inherited by game, leaderboard, or catalog pages. Tokens prefixed `landing-` belong to this dialect.
 
 ## Colors
 
@@ -114,6 +189,15 @@ The palette pairs deep neutral navy/slate surfaces with **1 single blue accent f
 ### Named Rules
 **The Single-Accent Restraint Rule.** Deep neutral backgrounds anchor the entire viewport. Only 1 solid accent color (`accent` blue) is used in UI chrome—reserved strictly for primary CTAs, active tabs, and key score/focus indicators. Never mix secondary rainbow accents (amber, violet, emerald, rose) or gradients into portal UI chrome.
 
+### Landing observatory
+- **Deep Space Ground** (`landing-ground`): the landing page canvas, darker and more neutral than Abyssal Navy, so the hero artwork's light reads as the only luminous thing on the page.
+- **Instrument Black** (`landing-panel`): panel and plate-card fill, laid at 80% over the ground for HUD panels and solid for game plate cards; target and mode-strip cards use a near-identical `#04060c` at 70%.
+- **Signal Blue** (`landing-signal`, Tailwind `blue-300`): HUD section labels ("Active target", "Latest matches", "Live metrics"), orbit and radar markers, and hover arrows. Lighter tints (`blue-100`, `blue-200`) carry the active target name and the selected mode. All within the one blue family.
+- **Hairline** (`landing-hairline`, white at 9%) and **Hairline Strong** (`landing-hairline-strong`, white at 25%): the full stroke vocabulary runs white at 7–25% (7% dividers, 8–12% panel and plate edges, 15–20% chip and icon rings, 25% hover). Icon disc rings go to 35%; HUD corner ticks sit at 60%.
+- **Text:** `slate-100`/white for titles, `slate-300` body, `slate-400` labels, `slate-500` timestamps and quiet notes.
+
+**The Hero-Only Heat Rule.** The cold-blue to warm-amber glow (the accretion ring, its radial washes and warm star specks) lives only inside the hero orbit artwork: the canvas and the SVG HUD drawn over it (user decision 2026-11-23). Amber, orange and gradients never appear in landing UI chrome: buttons, panels, labels, cards, chips and sections stay neutral hairline plus blue.
+
 ## Typography
 
 **Display Font:** Inter (with system-ui, -apple-system, sans-serif fallback)
@@ -132,12 +216,36 @@ The palette pairs deep neutral navy/slate surfaces with **1 single blue accent f
 ### Named Rules
 **The Stable Numerics Rule.** All timer counters, high scores, and live move clocks must use monospace / tabular font variants (`font-mono tabular-nums`) to prevent visual jitter and layout width shifts during rapid countdowns.
 
+### Landing observatory
+**Display / HUD Font:** Saira variable (loaded via `next/font` as `--font-display`, width axis `wdth` enabled), scoped to the landing page wrapper.
+**Body Font:** Inter, as site-wide. **Figures:** `font-mono tabular-nums`, as site-wide.
+
+**Character:** an extralight, stretched, all-caps instrument voice over plain Inter reading text; the display is quiet by weight and loud only by size and width.
+
+- **Landing Display** (200 / Extralight, uppercase, `font-stretch: 118%`, clamp(2.4rem, 5.4vw, 4.75rem), line-height 1.02, tracking 0.03em): the hero headline only.
+- **Landing Headline** (200 / Extralight, uppercase, stretch 118%, clamp(1.75rem, 3.4vw, 2.75rem), line-height 1.08, tracking 0.06em): section titles ("Daily challenge", "Open rooms", "Featured games"). Game names shown as targets use the same face at 26–34px with 0.12–0.14em tracking in `blue-100` or white; the closing call goes up to clamp(2rem, 4.2vw, 3.5rem).
+- **Landing Title** (400, uppercase, stretch 112%, 13px, tracking 0.2em): game names on plate cards, match tiles and room rows.
+- **HUD Label ramp**, all uppercase and wide-tracked:
+  - 11px, tracking 0.3em, stretch 112%, Saira: panel section labels, tinted Signal Blue.
+  - 10px, tracking 0.2–0.24em, Inter: stat terms (`dt`) and metric names in `slate-400`; the satellite caption in the hero art uses Saira at 10px / 0.3em.
+  - 9px (10px from `sm`), tracking 0.14em (0.22em from `sm`), Saira: mode-strip segment names.
+  - 13px is the title step above.
+- **Landing Body** (400, 15px, line-height 1.75, tracking 0.02em, `slate-300`): hero subcopy and section copy, kept to 32–40rem measure.
+
+**The Thin Voice Rule.** The Saira display is always extralight (200) and stretched (112–118%); never bold it, never set it in sentence case, never use it for running text or numbers.
+
 ## Layout
 
 - **Max Width Containers:** Main content uses a structured 1280px max-width container (`max-w-7xl`) centered with responsive gutters (`px-4 sm:px-6 lg:px-8`).
 - **Responsive Game Grid:** Game catalogs dynamically scale from 1 column on mobile screens (`grid-cols-1`), to 2 columns on tablets (`sm:grid-cols-2`), and 3-4 columns on desktop displays (`lg:grid-cols-3 xl:grid-cols-4`).
 - **Game Arena Centering:** In-game play screens center the active board (Sudoku 9x9, Caro grid, 2048 tiles, Wordle board) vertically and horizontally with sticky header HUD controls.
 - **Rhythm & Spacing:** Standard spatial increments follow 8px steps (8px, 16px, 24px, 32px, 48px), with minimum `44px` interactive touch targets on mobile (`375px` viewport baseline).
+
+### Landing observatory
+- **Container:** the same `max-w-7xl` with `px-4 sm:px-6 lg:px-8` gutters.
+- **Hero:** two columns from `lg`, copy left (`minmax(0,1fr)`) and orbit artwork right (`minmax(0,1.05fr)`, artwork capped at 760px; 520px on `sm`, 300px on phones, where it stacks above the copy).
+- **Section rhythm:** sections open with `pt-24 sm:pt-32`; the closing call adds matching bottom padding. Panels pad 20px on phones and 28px from `sm`.
+- **Grids:** match tiles go 1 to 3 columns; featured plate cards go 1, 2, then 3 columns with 16px gaps.
 
 ## Elevation & Depth
 
@@ -150,6 +258,9 @@ Game Portal utilizes clean, restrained elevation combining flat dark canvas laye
 ### Named Rules
 **The Glass Depth Hierarchy Rule.** The base canvas rests flat at `#050a18`. Interactive cards and navigation rise into subtle frosted layers (`rgba(17, 24, 39, 0.8)` with `backdrop-filter: blur(16px)` and `1px` `#1e293b` borders), and active modals float with crisp dark drop shadows.
 
+### Landing observatory
+The landing page is flat. Depth comes from the hero artwork's light against the near-black ground and from hairline strokes, not from shadows or glass: panels carry no box-shadow and no frosted blur (the target card's 2px backdrop blur is the only exception). Hover raises a hairline from 9% to 25% white instead of lifting the element.
+
 ## Shapes
 
 - **Base Radius:** 16px (`--radius: 16px` / `rounded-2xl`) for game cards, lobby panels, and dialogue windows.
@@ -157,6 +268,13 @@ Game Portal utilizes clean, restrained elevation combining flat dark canvas laye
 - **Large Radius:** 24px (`--radius-lg: 24px` / `rounded-3xl`) for hero banners and leaderboard containers.
 - **Pill Geometry:** 9999px (`rounded-full`) for player avatar containers, tag chips, and status badges.
 - **Border Treatment:** Consistent 1px subtle strokes (`#1e293b`) with hover transition to `#334155`.
+
+### Landing observatory
+Soft instrument geometry: large nested radii stepping down from panel to tile, every action a pill, every icon a hairline disc.
+- **Radius ladder:** panels 22px (`landing-panel`), plate cards 20px (`landing-card`), target card and mode strip 18px, match tiles 16px (`landing-tile`), plate frames and mode segments 14px (`landing-plate`), the closing call 28px.
+- **Pills and discs:** buttons, chips, status pills and icon holders are `rounded-full`.
+- **Rings:** hairline circles, dotted orbits (`1 6` / `1 7` dashes) and tick scales are the recurring silhouette, drawn in SVG at slate 14–35% opacity.
+- **Corner ticks:** observation plates carry four 10px L-shaped ticks inset 10px from each corner, 1px white at 60%.
 
 ## Components
 
@@ -167,7 +285,7 @@ Game Portal utilizes clean, restrained elevation combining flat dark canvas laye
 
 ### Game Cards
 - **Structure:** Clean card with restrained neutral header, framed SVG preview (`GameVisualGraphic.tsx`), title, concise description, neutral tag chips, and single-accent CTA.
-- **Hover Effect:** Subtle `-translate-y-1` lift and `#334155` / `accent/40` border highlight (tilt/animation suppressed under `prefers-reduced-motion`).
+- **Hover Effect:** Spring 3D tilt with a `sky-500` border highlight at 50% on the card (40% on the preview frame and icon tile) and a soft `shadow-xl` (tilt/animation suppressed under `prefers-reduced-motion`).
 - **Background:** `#111827` surface with 1px `#1e293b` border.
 
 ### Inputs / Text Fields
@@ -180,6 +298,18 @@ Game Portal utilizes clean, restrained elevation combining flat dark canvas laye
 
 ### Stat & Badge Chips
 - **Style:** Neutral background (`#050a18` or `#111827`) with subtle `1px` border (`#1e293b`) and crisp inline SVG icons (no structural emojis).
+
+### Landing observatory
+Refined and instrument-like: hairline, pill-shaped, uppercase, never filled except for the one blue action.
+
+- **Primary pill:** `bg-blue-600` fill, white 12px Saira uppercase at 0.28em tracking and 112% stretch, 48px tall, `rounded-full`, padded 28px left / 8px right so a 32px hairline arrow disc (white 35%) sits at the trailing edge. Hover moves to `blue-500` in 200ms. Compact variant in room rows: 36px tall, 11px, 0.2em.
+- **Ghost pill:** transparent with a white-20% hairline, `slate-200` text, same type and height; hover raises the stroke to white 45% and text to white.
+- **Focus:** every landing control shows a 2px `blue-400` outline at 2px offset.
+- **HUD panel:** Instrument Black at 80%, 22px radius, white-9% hairline; internal splits are hairline dividers (white 7–9%), never nested cards.
+- **Observation plate card:** solid Instrument Black, 20px radius, 8px inner padding, holding a 14px-radius black plate (white-8% edge) with the four corner ticks, a mono duration pill (`bg-black/70`, 10px, 0.18em) top right, and a Landing Title name plus mono meta line beneath. The preview inside sits at 75% opacity and 70% saturation and comes up to full on hover.
+- **Mode strip:** a five-segment radio group in an 18px hairline tray; the active segment is outlined `blue-400` at 60% over `blue-500` at 7%, sliding between segments with a spring (instant under reduced motion).
+- **Stat rows:** 10px uppercase term over `font-mono tabular-nums` value, separated from the card body by a white-9% top rule.
+- **Live dot:** a 6px `blue-400` dot when the socket is connected, `slate-600` when not.
 
 ## Do's and Don'ts
 
@@ -196,3 +326,12 @@ Game Portal utilizes clean, restrained elevation combining flat dark canvas laye
 - **Don't** use emojis as structural UI icons or navigation indicators.
 - **Don't** use sharp unrounded corners; adhere to the 10px / 16px / 24px continuous radius curve.
 - **Don't** use abrupt instantaneous state transitions; always apply smooth 150–250ms transitions (`cubic-bezier(0.4, 0, 0.2, 1)`).
+
+### Landing observatory
+- **Do** keep the landing ground at `#03050b` and build structure from white hairlines (7–25%) and rings, not fills or shadows.
+- **Do** set landing display and HUD labels in Saira extralight, uppercase, stretched 112–118%, with wide tracking; keep reading text in Inter.
+- **Do** keep the single CTA a `bg-blue-600` pill and every secondary action a hairline pill.
+- **Do** keep every figure on the landing page in `font-mono tabular-nums`.
+- **Don't** let the cold-blue to warm-amber glow leave the hero orbit artwork: no amber, orange or gradient in landing buttons, panels, labels or cards.
+- **Don't** carry landing tokens (Saira, `#03050b`, the 14–22px radius ladder) onto game, catalog or leaderboard pages; they keep the site-wide system.
+- The 10px / 16px / 24px radius rule above does not bind the landing page, which uses its own ladder (14 / 16 / 18 / 20 / 22 / 28px).

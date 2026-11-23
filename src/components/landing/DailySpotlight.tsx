@@ -8,7 +8,7 @@ import { GameVisualGraphic } from './GameVisualGraphic';
 import { getGameSvgIcon } from './GameIcons';
 
 // Daily custom challenge goals mapped per game
-const DAILY_CHALLENGES: Record<string, { goal: string; reward: string; difficulty: string }> = {
+export const DAILY_CHALLENGES: Record<string, { goal: string; reward: string; difficulty: string }> = {
   'billiards': { goal: 'Clear all object balls and sink the 8-ball to win', reward: '+250 Arcade XP', difficulty: 'Precision' },
   'flappybird': { goal: 'Navigate through 25 pipes in a single flight run', reward: '+150 Arcade XP', difficulty: 'Reflex' },
   '2048': { goal: 'Merge to 2048 tile in under 350 total moves', reward: '+150 Arcade XP', difficulty: 'Medium' },
@@ -30,6 +30,7 @@ const DAILY_CHALLENGES: Record<string, { goal: string; reward: string; difficult
   'nonogram': { goal: 'Solve any 10x10 or 15x15 pixel art grid without making 3 mistakes', reward: '+250 Arcade XP', difficulty: 'Master Logic' },
   'brickbreaker': { goal: 'Shatter 30+ bricks and reach Stage 2 in a single run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
   'spaceinvaders': { goal: 'Score 3,500+ points and repel the alien invasion fleet', reward: '+250 Arcade XP', difficulty: 'Fleet Ace' },
+  'tankbattle': { goal: 'Clear Sector 3 and score 15,000+ points in one run', reward: '+250 Arcade XP', difficulty: 'Tactical' },
 };
 
 export function DailySpotlight() {

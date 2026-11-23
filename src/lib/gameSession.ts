@@ -156,6 +156,7 @@ export async function verifyAndConsumeGameSession(
     blockdrop: 60 * 60 * 1000,   // 60 minutes max
     brickbreaker: 60 * 60 * 1000, // 60 minutes max
     spaceinvaders: 60 * 60 * 1000, // 60 minutes max
+    tankbattle: 60 * 60 * 1000, // 60 minutes max (renewed at 75 % with preserveStartTime)
   };
   const maxAllowedAge = MAX_SESSION_AGE_MS[gameType] || 120 * 60 * 1000;
   if (sessionAgeMs > maxAllowedAge) {
@@ -168,7 +169,7 @@ export async function verifyAndConsumeGameSession(
 
   const action = options?.action || "score";
   const isProgressiveGame =
-    gameType === "pikachu" || gameType === "2048" || gameType === "brickbreaker";
+    gameType === "pikachu" || gameType === "2048" || gameType === "brickbreaker" || gameType === "tankbattle";
   const isFinal = options?.isFinal ?? (!isProgressiveGame);
 
   // 3. Prevent Replay Attack via MongoDB consumed session registry

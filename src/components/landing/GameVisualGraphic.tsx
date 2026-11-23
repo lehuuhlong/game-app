@@ -1826,6 +1826,104 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
           </svg>
         </div>
       )}
+      {/* ── 22. CYBER TANK ────────────────────────────────────── */}
+      {id === 'tankbattle' && (
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
+          <svg
+            viewBox="0 0 192 112"
+            className="absolute inset-0 h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Cyber Tank"
+          >
+            <defs>
+              <pattern id="tankbattle-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+                <path d="M16 0H0V16" fill="none" stroke="#0f1b30" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="192" height="112" fill="url(#tankbattle-grid)" />
+
+            {/* Slow-field */}
+            <rect x="0" y="80" width="32" height="32" fill="#0a1222" />
+            <g stroke="#60a5fa" strokeOpacity="0.15" strokeWidth="1">
+              <path d="M0 88l8-8M0 96l16-16M0 104l24-24M0 112l32-32M8 112l24-24M16 112l16-16M24 112l8-8" />
+            </g>
+
+            {/* Data-blocks */}
+            <g fill="#1e293b" stroke="#334155" strokeWidth="1">
+              <rect x="16.5" y="16.5" width="15" height="15" />
+              <rect x="32.5" y="16.5" width="15" height="15" />
+              <rect x="16.5" y="32.5" width="15" height="15" />
+              <rect x="128.5" y="80.5" width="15" height="15" />
+              <rect x="144.5" y="80.5" width="15" height="15" />
+              <rect x="144.5" y="96.5" width="15" height="15" />
+            </g>
+
+            {/* Steel pylons */}
+            <g>
+              <rect x="96" y="8" width="16" height="16" fill="#475569" />
+              <rect x="99" y="11" width="10" height="10" fill="#64748b" />
+              <rect x="64" y="80" width="16" height="16" fill="#475569" />
+              <rect x="67" y="83" width="10" height="10" fill="#64748b" />
+            </g>
+
+            {/* Uplink node: capture ring fills, then resets */}
+            <circle cx="172" cy="28" r="8" fill="#0a1222" stroke="#334155" strokeWidth="1.5" strokeDasharray="3 3" />
+            <circle
+              cx="172"
+              cy="28"
+              r="11"
+              fill="none"
+              stroke="#60a5fa"
+              strokeWidth="2.5"
+              strokeDasharray="69.1"
+              transform="rotate(-90 172 28)"
+            >
+              <animate attributeName="stroke-dashoffset" values="69.1;0;0" keyTimes="0;0.8;1" dur="3s" repeatCount="indefinite" />
+            </circle>
+            <path d="M172 32v-7M168 23a5 5 0 0 1 8 0" stroke="#94a3b8" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+
+            {/* Mortar target telegraph */}
+            <circle cx="104" cy="96" r="9" fill="none" stroke="#f87171" strokeWidth="1.2" strokeDasharray="3 2">
+              <animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite" />
+            </circle>
+
+            {/* Hunter unit */}
+            <g transform="translate(160 62) rotate(180)">
+              <path d="M10 0L-7 8L-4 0L-7 -8Z" fill="#64748b" />
+              <circle r="2.5" fill="#f87171" />
+            </g>
+            <circle cx="160" cy="62" r="2" fill="none" stroke="#e2e8f0" strokeWidth="1.5">
+              <animate attributeName="r" values="2;2;14" keyTimes="0;0.92;1" dur="1.6s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.92;1" dur="1.6s" repeatCount="indefinite" />
+            </circle>
+
+            {/* Shell ricochets off the pylon into the Hunter */}
+            <circle r="2.2" fill="#dbeafe">
+              <animateMotion path="M54 57 L104 24 L158 60" dur="1.6s" repeatCount="indefinite" />
+            </circle>
+
+            {/* Player hover tank */}
+            <g transform="translate(44 64)">
+              <ellipse cx="1.5" cy="3" rx="12" ry="10" fill="#000000" fillOpacity="0.35" />
+              <rect x="-11" y="-9" width="22" height="18" rx="4" fill="#2563eb" stroke="#60a5fa" strokeWidth="1.2" />
+              <rect x="-10" y="-11" width="20" height="2.5" fill="#1e3a8a" />
+              <rect x="-10" y="8.5" width="20" height="2.5" fill="#1e3a8a" />
+              <rect x="2" y="-2" width="14" height="4" fill="#dbeafe" transform="rotate(-33)" />
+              <circle r="5" fill="#93c5fd" />
+            </g>
+
+            {/* Boss core HP bar with a phase tick (drains, then resets) + phase pips */}
+            <rect x="8" y="4.5" width="72" height="5" rx="2.5" fill="#0f172a" stroke="#1e293b" strokeWidth="1" />
+            <rect x="8.5" y="5" width="71" height="4" rx="2" fill="#f87171">
+              <animate attributeName="width" values="71;36;36;12;71" keyTimes="0;0.4;0.55;0.9;1" dur="4s" repeatCount="indefinite" />
+            </rect>
+            <rect x="43.5" y="4.5" width="1" height="5" fill="#111827" />
+            <circle cx="86" cy="7" r="1.6" fill="#94a3b8" />
+            <circle cx="91" cy="7" r="1.6" fill="none" stroke="#475569" strokeWidth="1" />
+          </svg>
+        </div>
+      )}
     </div>
   );
 }

@@ -244,6 +244,17 @@ export const GAMES: GameInfo[] = [
     tags: ['Arcade', 'Single Player', 'Reflex', 'Classic', 'Action'],
     color: 'from-sky-400 via-indigo-500 to-rose-400',
   },
+  {
+    id: 'tankbattle',
+    title: 'Cyber Tank',
+    description:
+      'Top-down hover-tank arena on a cyber grid. Capture uplinks, bank shells off steel and manage cannon heat against nine unit types, from shielded Bulwarks to blinking Phantoms, with a multi-phase boss core every 4th sector.',
+    route: '/games/tankbattle',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Arcade', 'Single Player', 'Action', 'Strategy'],
+    color: 'from-sky-500 to-sky-500',
+  },
 ];
 
 export const MULTIPLAYER_GAMES = [
@@ -268,6 +279,7 @@ export const SCORE_GAMES = [
   'brickbreaker',
   'spaceinvaders',
   'nonogram',
+  'tankbattle',
 ];
 
 export function isScoreBasedGame(gameType: string): boolean {

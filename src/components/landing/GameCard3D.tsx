@@ -15,7 +15,7 @@ interface GameCard3DProps {
 }
 
 // Estimated game durations for fast browsing decisions
-const GAME_DURATIONS: Record<string, string> = {
+export const GAME_DURATIONS: Record<string, string> = {
   '2048': '3–10m',
   'caro': '5–15m',
   'minesweeper': '2–8m',
@@ -34,8 +34,10 @@ const GAME_DURATIONS: Record<string, string> = {
   'blockdrop': '2–10m',
   'eggpop': '3–10m',
   'nonogram': '3–15m',
+  'pikachu': '5–15m',
   'brickbreaker': '3–10m',
   'spaceinvaders': '3–8m',
+  'tankbattle': '5–15m',
 };
 
 /**

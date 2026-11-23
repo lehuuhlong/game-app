@@ -507,12 +507,39 @@ export function SpaceInvadersIcon({ className = '', size = 20 }: IconProps) {
   );
 }
 
+export function TankBattleIcon({ className = '', size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {/* Hover hull */}
+      <rect x="3" y="10" width="14" height="10" rx="2" fill="currentColor" fillOpacity="0.2" />
+      {/* Turret */}
+      <circle cx="10" cy="15" r="2.5" />
+      {/* Barrel aimed up-right */}
+      <path d="M12 13l7.5-7.5" />
+      {/* Hover skirt */}
+      <path d="M4 22h12" />
+    </svg>
+  );
+}
+
 /** * Returns the matching SVG icon for any game ID
  */
 export function getGameSvgIcon(id: string, className = '', size = 20) {
   switch (id) {
     case 'spaceinvaders':
       return <SpaceInvadersIcon className={className} size={size} />;
+    case 'tankbattle':
+      return <TankBattleIcon className={className} size={size} />;
     case 'brickbreaker':
       return <BrickBreakerIcon className={className} size={size} />;
     case 'pikachu':

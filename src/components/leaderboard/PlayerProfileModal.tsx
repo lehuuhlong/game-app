@@ -53,6 +53,7 @@ interface PlayerProfileData {
   bestScoreNonogram?: number;
   bestScoreBrickBreaker?: number;
   bestScoreSpaceInvaders?: number;
+  bestScoreTankBattle?: number;
   nonogramBestEasy?: number;
   nonogramBestMedium?: number;
   nonogramBestHard?: number;
@@ -140,6 +141,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                 bestScoreEggPop: Math.max(matchedUser.bestScoreEggPop ?? 0, currentUser.bestScoreEggPop ?? 0),
                 bestScoreBrickBreaker: Math.max(matchedUser.bestScoreBrickBreaker ?? 0, currentUser.bestScoreBrickBreaker ?? 0),
                 bestScoreSpaceInvaders: Math.max(matchedUser.bestScoreSpaceInvaders ?? 0, (currentUser as unknown as { bestScoreSpaceInvaders?: number }).bestScoreSpaceInvaders ?? 0),
+                bestScoreTankBattle: Math.max(matchedUser.bestScoreTankBattle ?? 0, currentUser.bestScoreTankBattle ?? 0),
                 bestScoreBlockDrop: Math.max(matchedUser.bestScoreBlockDrop ?? 0, currentUser.bestScoreBlockDrop ?? 0),
                 bestScoreLine98: Math.max(matchedUser.bestScoreLine98 ?? 0, currentUser.bestScoreLine98 ?? 0),
                 bestScoreNeonSnake: Math.max(matchedUser.bestScoreNeonSnake ?? 0, currentUser.bestScoreNeonSnake ?? 0),
@@ -688,6 +690,27 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       </div>
                     </div>
 
+                    {/* Cyber Tank */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-accent" aria-hidden="true">
+                          <rect x="4" y="9" width="13" height="10" rx="2" />
+                          <circle cx="10.5" cy="14" r="2.5" />
+                          <path d="M12.5 12.5L20 5" />
+                        </svg>
+                        <div>
+                          <span className="font-bold text-foreground">Cyber Tank</span>
+                          <span className="block text-[10px] text-foreground-muted">Hover-tank sector arena</span>
+                        </div>
+                      </div>
+                      <div className="text-right font-mono tabular-nums">
+                        <div className="text-sm font-black text-accent">
+                          {(profile.bestScoreTankBattle || 0).toLocaleString()}{' '}
+                          <span className="text-[10px] font-bold">PTS</span>
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Pikachu */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
@@ -979,6 +1002,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                                 ? `• Lvl ${m.gameData.level}`
                                 : m.gameType === 'spaceinvaders' && m.gameData?.wave
                                 ? `• Wave ${m.gameData.wave}`
+                                : m.gameType === 'tankbattle' && m.gameData?.level
+                                ? `• Sector ${m.gameData.level}`
                                 : m.gameType === 'pikachu' && m.gameData?.level
                                 ? `• Lvl ${m.gameData.level}`
                                 : m.gameType === 'line98' && m.gameData?.moveCount

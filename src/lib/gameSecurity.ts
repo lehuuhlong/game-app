@@ -296,6 +296,59 @@ export function validateGameScore(
       return { valid: true };
     }
 
+    case 'tankbattle': {
+      // Cyber Tank (progressive: checkpoint saves on sector clear, final save on game over).
+      // `level` = sector reached. Every 4th sector is a boss sector.
+      // - Unit kill = base 100–350 x combo (≤ 3x) x sector multiplier (1 + 0.1/sector, ≤ 2x)
+      //   → at most 2,100 per kill (boss adds / Splitter shards are worth half).
+      // - Boss = one kill worth 5,000–8,000 x sector multiplier → at most 16,000 per boss sector.
+      // - Non-kill points in sector s ≤ min(10,000, 500·s) clear bonus + ~4,100 (time bonus ≤ 900,
+      //   no-damage 500, uplinks ≤ 1,500, blocks/capacitors ≤ ~460, rare Repair overflow); 4,500 is used.
+      // Headless perfect-aim bot runs over sectors 1–24 (232 checkpoints) peak at ~320 pts/s and stay
+      // ≥ 2.3x below every threshold here; spawns are throttled and bosses need 36+ hits.
+      const level = Number(extraData.level ?? 1);
+      const kills = Number(extraData.kills);
+      const safeLevel = Number.isFinite(level) && level >= 1 ? Math.floor(level) : 1;
+      const bossSectors = Math.floor(safeLevel / 4);
+      const clearBonusTotal =
+        safeLevel <= 20 ? 250 * safeLevel * (safeLevel + 1) : 105_000 + (safeLevel - 20) * 10_000;
+      const nonKillAllowance = clearBonusTotal + safeLevel * 4_500 + bossSectors * 16_000;
+      // Σ sector multipliers up to `level` (kill values ramp +10% per sector, capped at 2x from sector 11)
+      const multSum = safeLevel <= 11 ? safeLevel + 0.05 * safeLevel * (safeLevel - 1) : 16.5 + 2 * (safeLevel - 11);
+
+      if (score > 3_000_000) {
+        return { valid: false, reason: 'Cyber Tank score exceeds maximum realistic threshold' };
+      }
+      if (score > 6_000 && durationSeconds < 15) {
+        return { valid: false, reason: 'Duration too short for Cyber Tank score' };
+      }
+      if (score > 30_000 && durationSeconds < 60) {
+        return { valid: false, reason: 'Duration too short for Cyber Tank score' };
+      }
+      if (score > 150_000 && durationSeconds < 180) {
+        return { valid: false, reason: 'Duration too short for Cyber Tank score' };
+      }
+      if (score > 400_000 && durationSeconds < 600) {
+        return { valid: false, reason: 'Duration too short for Cyber Tank score' };
+      }
+      if (durationSeconds > 0 && score / durationSeconds > 1_500) {
+        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Cyber Tank' };
+      }
+      // ≤ 20,000 kill points per sector at 1x (bot peak ≈ 12,000) on top of the non-kill allowance
+      if (score > multSum * 20_000 + nonKillAllowance) {
+        return { valid: false, reason: 'Cyber Tank score is inconsistent with the sector reached' };
+      }
+      if (Number.isFinite(kills) && kills >= 0) {
+        if (score > 4_000 && kills === 0) {
+          return { valid: false, reason: 'Cyber Tank score reported with 0 enemies destroyed' };
+        }
+        if (score > kills * 2_500 + nonKillAllowance) {
+          return { valid: false, reason: 'Cyber Tank score is inconsistent with enemies destroyed' };
+        }
+      }
+      return { valid: true };
+    }
+
     case 'aimtrainer': {
       // Aim Trainer is a fixed 60-second challenge
       if (durationSeconds < 15) {

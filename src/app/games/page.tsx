@@ -41,8 +41,10 @@ const GAME_DURATIONS: Record<string, string> = {
   'blockdrop': '2–10m',
   'eggpop': '3–10m',
   'nonogram': '3–15m',
+  'pikachu': '5–15m',
   'brickbreaker': '3–10m',
   'spaceinvaders': '3–8m',
+  'tankbattle': '5–15m',
 };
 
 function CompactGameRow({ game, index }: { game: GameInfo; index: number }) {

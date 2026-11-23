@@ -33,7 +33,8 @@ type GameTab =
   | "eggpop"
   | "nonogram"
   | "brickbreaker"
-  | "spaceinvaders";
+  | "spaceinvaders"
+  | "tankbattle";
 
 interface EntryLine98 {
   rank: number;
@@ -161,6 +162,7 @@ const ALL_GAMES: GameDefinition[] = [
   { id: "nonogram", label: "Nonogram", category: "singleplayer" },
   { id: "brickbreaker", label: "Brick Breaker", category: "singleplayer" },
   { id: "spaceinvaders", label: "Space Invaders", category: "singleplayer" },
+  { id: "tankbattle", label: "Cyber Tank", category: "singleplayer" },
 ];
 
 const GAME_ICONS: Record<GameTab, React.ReactNode> = {
@@ -325,6 +327,14 @@ const GAME_ICONS: Record<GameTab, React.ReactNode> = {
       <path d="M7 16v3M10 16v2M14 16v2M17 16v3" />
     </svg>
   ),
+  tankbattle: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="4" y="9" width="13" height="10" rx="2" />
+      <circle cx="10.5" cy="14" r="2.5" />
+      <path d="M12.5 12.5L20 5" />
+      <path d="M4 21h13" />
+    </svg>
+  ),
 };
 
 const TAB_INDEX: Record<string, number> = {
@@ -349,6 +359,7 @@ const TAB_INDEX: Record<string, number> = {
   nonogram: 18,
   brickbreaker: 19,
   spaceinvaders: 20,
+  tankbattle: 21,
 };
 
 const MS_INDEX: Record<string, number> = { beginner: 0, intermediate: 1, expert: 2 };
@@ -472,6 +483,7 @@ export default function LeaderboardPage() {
   const [dataNonogram, setDataNonogram] = useState<EntryNonogram[]>([]);
   const [dataBrickBreaker, setDataBrickBreaker] = useState<EntryLine98[]>([]);
   const [dataSpaceInvaders, setDataSpaceInvaders] = useState<EntryLine98[]>([]);
+  const [dataTankBattle, setDataTankBattle] = useState<EntryLine98[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Selected player profile modal
@@ -583,6 +595,7 @@ export default function LeaderboardPage() {
           else if (activeGame === "eggpop") setDataEggPop(json.leaderboard || []);
           else if (activeGame === "brickbreaker") setDataBrickBreaker(json.leaderboard || []);
           else if (activeGame === "spaceinvaders") setDataSpaceInvaders(json.leaderboard || []);
+          else if (activeGame === "tankbattle") setDataTankBattle(json.leaderboard || []);
         }
       } catch (error) {
         console.error("Error fetching leaderboard:", error);
@@ -802,8 +815,17 @@ export default function LeaderboardPage() {
         metricLabel: "Score",
       };
     }
+    if (activeGame === "tankbattle") {
+      if (dataTankBattle.length === 0) return null;
+      return {
+        first: dataTankBattle[0] ? { rank: 1 as const, username: dataTankBattle[0].username, avatarUrl: dataTankBattle[0].avatarUrl, primaryStat: `${dataTankBattle[0].score.toLocaleString()} pts`, secondaryStat: "Grid Commander" } : null,
+        second: dataTankBattle[1] ? { rank: 2 as const, username: dataTankBattle[1].username, avatarUrl: dataTankBattle[1].avatarUrl, primaryStat: `${dataTankBattle[1].score.toLocaleString()} pts`, secondaryStat: "Sector Breaker" } : null,
+        third: dataTankBattle[2] ? { rank: 3 as const, username: dataTankBattle[2].username, avatarUrl: dataTankBattle[2].avatarUrl, primaryStat: `${dataTankBattle[2].score.toLocaleString()} pts`, secondaryStat: "Uplink Raider" } : null,
+        metricLabel: "Score",
+      };
+    }
     return null;
-  }, [activeGame, data2048, dataCaro, dataChess, dataBattleship, dataBilliards, dataWordChain, dataMonopoly, dataAimTrainer, dataMs, dataSudoku, dataNonogram, dataBrickBreaker, dataSpaceInvaders, dataTrex, dataFlappy, dataWordle, dataPikachu, dataLine98, dataNeonSnake, dataBlockDrop, dataEggPop]);
+  }, [activeGame, data2048, dataCaro, dataChess, dataBattleship, dataBilliards, dataWordChain, dataMonopoly, dataAimTrainer, dataMs, dataSudoku, dataNonogram, dataBrickBreaker, dataSpaceInvaders, dataTankBattle, dataTrex, dataFlappy, dataWordle, dataPikachu, dataLine98, dataNeonSnake, dataBlockDrop, dataEggPop]);
 
   const currentGameDef = ALL_GAMES.find((g) => g.id === activeGame) || ALL_GAMES[0];
   const gameRoute = `/games/${activeGame}`;
@@ -1996,6 +2018,38 @@ export default function LeaderboardPage() {
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-cyan-400 text-right font-mono flex items-center justify-end gap-1.5">
                                     <span>🛸</span>
+                                    {e.score.toLocaleString()}
+                                  </span>
+                                </TableRow>
+                              ))
+                          )}
+                        </>
+                      )}
+
+                      {/* ── Cyber Tank ── */}
+                      {activeGame === "tankbattle" && (
+                        <>
+                          <TableHeader cols="grid-cols-[56px_1fr_120px]">
+                            <span>Rank</span>
+                            <span>Player</span>
+                            <span className="text-right">Score</span>
+                          </TableHeader>
+                          {dataTankBattle.filter((e) => matchesSearch(e.username)).length === 0 ? (
+                            <Empty text={playerSearchQuery ? `No players found matching "${playerSearchQuery}"` : "No Cyber Tank scores recorded yet. Capture uplinks, clear sectors, and claim #1!"} />
+                          ) : (
+                            dataTankBattle
+                              .filter((e) => matchesSearch(e.username))
+                              .map((e, i) => (
+                                <TableRow
+                                  key={e.username}
+                                  index={i}
+                                  isLast={i === dataTankBattle.length - 1}
+                                  cols="grid-cols-[56px_1fr_120px]"
+                                  onClick={() => setSelectedPlayer(e.username)}
+                                >
+                                  <RankBadge rank={e.rank} />
+                                  <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
+                                  <span className="text-sm font-bold text-accent text-right font-mono tabular-nums">
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>

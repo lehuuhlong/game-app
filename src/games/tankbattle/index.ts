@@ -1,0 +1,1 @@
+export { GameTankBattle } from './GameTankBattle';
