@@ -3,6 +3,7 @@ import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar, Footer } from "@/components/shared";
 import { AuthProvider } from "@/components/auth";
+import { displayFont } from "@/components/landing/observatory/fonts";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,10 +39,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${inter.variable} ${geistMono.variable} h-full`}
+      className={`dark ${inter.variable} ${geistMono.variable} ${displayFont.variable} h-full`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col antialiased">
+      <body id="top" className="min-h-full flex flex-col antialiased">
         <AuthProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

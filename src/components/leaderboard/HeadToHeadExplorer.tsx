@@ -166,11 +166,11 @@ export function HeadToHeadExplorer({
   return (
     <div className="space-y-6">
       {/* ── Selection Control Card ────────────────────────────── */}
-      <div className="rounded-3xl border border-border bg-surface shadow-sm p-6 sm:p-8 space-y-6">
+      <div className="rounded-[22px] border border-border bg-surface shadow-sm p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
-              Head-to-Head <span className="text-gradient">Rivalry Explorer</span>
+            <h2 className="font-[family-name:var(--font-display)] font-extralight uppercase [font-stretch:118%] text-xl sm:text-2xl text-foreground tracking-[0.06em]">
+              Head-to-Head <span className="text-blue-200">Rivalry Explorer</span>
             </h2>
             <p className="text-xs sm:text-sm text-foreground-secondary mt-0.5">
               Compare direct battle histories, win rates, and rival breakdown between any two players.
@@ -253,7 +253,7 @@ export function HeadToHeadExplorer({
                     }}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                       isSelected
-                        ? "bg-accent text-white shadow-md shadow-accent/25 scale-105"
+                        ? "bg-blue-600 text-white scale-105"
                         : "bg-background border border-border text-foreground-secondary hover:text-foreground hover:border-accent/50"
                     }`}
                   >
@@ -277,19 +277,19 @@ export function HeadToHeadExplorer({
           <p className="text-xs text-foreground-muted">Calculating head-to-head records...</p>
         </div>
       ) : error ? (
-        <div className="p-10 text-center rounded-3xl border border-border bg-surface text-red-400 space-y-2">
+        <div className="p-10 text-center rounded-[22px] border border-border bg-surface text-red-400 space-y-2">
           <p className="font-semibold text-sm">{error}</p>
         </div>
       ) : !p1Input || !p2Input ? (
         <div className="p-16 text-center rounded-3xl border border-dashed border-border bg-surface/50 text-foreground-muted space-y-3">
-          <div className="text-4xl">⚔️</div>
+          <span className="flex w-full justify-center text-foreground-muted"><svg width="44" height="44" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><ellipse cx="16" cy="16" rx="12" ry="6" opacity="0.6" /><circle cx="8" cy="13" r="2.6" /><circle cx="24" cy="19" r="2.6" /></svg></span>
           <h3 className="text-base font-bold text-foreground">Select Two Players to Compare</h3>
           <p className="text-xs max-w-sm mx-auto">
             Type two usernames above or click on one of your rivals to see their complete match history.
           </p>
         </div>
       ) : !h2hData || h2hData.totalMatches === 0 ? (
-        <div className="p-16 text-center rounded-3xl border border-border bg-surface text-foreground-muted space-y-3 shadow-sm">
+        <div className="p-16 text-center rounded-[22px] border border-border bg-surface text-foreground-muted space-y-3 shadow-sm">
           <div className="text-4xl">🆕</div>
           <h3 className="text-lg font-bold text-foreground">No Recorded Battles Yet</h3>
           <p className="text-xs text-foreground-secondary max-w-md mx-auto">
@@ -305,7 +305,7 @@ export function HeadToHeadExplorer({
           className="space-y-6"
         >
           {/* Main Rivalry Scoreboard Card */}
-          <div className="rounded-3xl border border-border bg-surface shadow-sm p-6 sm:p-8 space-y-6">
+          <div className="rounded-[22px] border border-border bg-surface shadow-sm p-6 sm:p-8 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-6 text-center">
               {/* Player 1 Card */}
               <div className="p-5 rounded-2xl bg-background border border-border/80 space-y-2">
@@ -546,7 +546,7 @@ function Avatar({
   }
   return (
     <div
-      className={`flex ${sizeClasses} items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-600 font-black text-white shrink-0`}
+      className={`flex ${sizeClasses} items-center justify-center rounded-full border border-white/25 bg-white/[0.03] font-black text-white shrink-0`}
     >
       {username[0]?.toUpperCase()}
     </div>
@@ -710,8 +710,12 @@ function UserSearchInput({
               }}
               className="text-foreground-muted hover:text-foreground p-0.5 text-xs rounded-md"
               title="Clear input"
+              aria-label="Clear input"
             >
-              ✕
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
           ) : null}
         </div>
@@ -725,7 +729,7 @@ function UserSearchInput({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl border border-border bg-surface shadow-2xl overflow-hidden backdrop-blur-md"
+            className="absolute left-0 right-0 top-full mt-2 z-50 rounded-[22px] border border-border bg-surface shadow-2xl overflow-hidden backdrop-blur-md"
           >
             {loading && visibleSuggestions.length === 0 ? (
               <div className="p-4 text-center text-xs text-foreground-muted flex items-center justify-center gap-2">

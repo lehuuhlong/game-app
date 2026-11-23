@@ -285,7 +285,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
     <div
       ref={backdropRef}
       data-lenis-prevent
-      className="fixed inset-0 z-50 overflow-y-auto overscroll-y-contain bg-black/60 dark:bg-black/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center min-h-[100dvh]"
+      className="observatory-tokens fixed inset-0 z-50 overflow-y-auto overscroll-y-contain bg-black/60 dark:bg-black/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center min-h-[100dvh]"
       onClick={onClose}
     >
       <motion.div
@@ -295,7 +295,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.98 }}
         transition={{ duration: 0.16, ease: 'easeOut' }}
-        className="w-full max-w-2xl rounded-2xl sm:rounded-3xl border border-border bg-surface shadow-2xl p-4 sm:p-7 relative overflow-hidden max-h-[85dvh] sm:max-h-[88dvh] flex flex-col my-auto"
+        className="w-full max-w-2xl rounded-2xl sm:rounded-[22px] border border-border bg-surface shadow-2xl p-4 sm:p-7 relative overflow-hidden max-h-[85dvh] sm:max-h-[88dvh] flex flex-col my-auto"
       >
         {/* Top-right action buttons */}
         <div className="absolute top-4 right-4 sm:top-5 sm:right-5 flex items-center gap-2 z-10">
@@ -352,7 +352,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
           </div>
         ) : !profile ? (
           <div className="py-16 text-center space-y-3">
-            <div className="text-4xl">🕵️‍♂️</div>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" className="text-foreground-muted" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16" y2="16" /></svg>
             <h3 className="text-lg font-bold text-foreground">Player Not Found</h3>
             <p className="text-xs text-foreground-muted">
               Could not retrieve stats for player &quot;{username}&quot;.
@@ -371,7 +371,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     className="h-18 w-18 sm:h-20 sm:w-20 rounded-2xl object-cover ring-4 ring-accent/20 shadow-md"
                   />
                 ) : (
-                  <div className="flex h-18 w-18 sm:h-20 sm:w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-2xl font-black text-white shadow-md">
+                  <div className="flex h-18 w-18 sm:h-20 sm:w-20 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.03] text-2xl font-black text-white shadow-md">
                     {profile.username[0]?.toUpperCase()}
                   </div>
                 )}
@@ -436,7 +436,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       <button
                         onClick={handleSaveName}
                         disabled={savingName}
-                        className="rounded-xl bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent/90 disabled:opacity-50 transition-all shadow-xs cursor-pointer"
+                        className="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-accent/90 disabled:opacity-50 transition-all shadow-xs cursor-pointer"
                       >
                         {savingName ? 'Saving...' : 'Save'}
                       </button>
@@ -456,7 +456,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                   </div>
                 ) : (
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                    <h2 className="text-2xl font-extrabold text-foreground tracking-tight">
+                    <h2 className="font-[family-name:var(--font-display)] font-extralight uppercase [font-stretch:118%] text-2xl text-foreground tracking-[0.06em]">
                       {profile.username}
                     </h2>
                     {isCurrentUser && (
@@ -502,9 +502,10 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       onCompareWithMe(profile.username);
                       onClose();
                     }}
-                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold shadow-md hover:from-sky-600 hover:to-blue-700 transition-all hover:scale-105 cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md hover:from-sky-600 hover:to-blue-700 transition-all hover:scale-105 cursor-pointer"
                   >
-                    <span>⚔️ Compare Rivalry with Me</span>
+                    <svg width="14" height="14" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><ellipse cx="16" cy="16" rx="12" ry="6" opacity="0.6" /><circle cx="8" cy="13" r="2.6" /><circle cx="24" cy="19" r="2.6" /></svg>
+                    <span>Compare rivalry with me</span>
                   </button>
                 )}
               </div>
@@ -529,7 +530,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
               {/* Dino Egg Pop High Score Highlight Card */}
               <div className="p-3 sm:p-3.5 rounded-2xl bg-emerald-500/5 border border-emerald-500/30 text-center">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400 flex items-center justify-center gap-1">
-                  <span>🦕</span> Egg Pop Best
+                  <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('eggpop', '', 14)}</span> Egg Pop Best
                 </span>
                 <p className="text-xl font-black text-emerald-400 mt-0.5">
                   {(profile.bestScoreEggPop ?? 0) > 0 ? (profile.bestScoreEggPop ?? 0).toLocaleString() : '-'}
@@ -539,7 +540,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
               {/* Retro Block Drop / 2048 Arcade Highlight */}
               <div className="p-3 sm:p-3.5 rounded-2xl bg-amber-500/5 border border-amber-500/30 text-center">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-400 flex items-center justify-center gap-1">
-                  <span>🧱</span> Block Drop Best
+                  <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('blockdrop', '', 14)}</span> Block Drop Best
                 </span>
                 <p className="text-xl font-black text-amber-400 mt-0.5">
                   {(profile.bestScoreBlockDrop ?? 0) > 0
@@ -554,7 +555,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
             {/* Per Game Detailed Stats with Category Tabs */}
             <div className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h4 className="text-xs font-bold text-foreground-muted uppercase tracking-wider">
+                <h4 className="font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.28em] text-foreground-muted">
                   Game Records & Performance
                 </h4>
 
@@ -580,7 +581,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                         : 'text-foreground-muted hover:text-foreground'
                     }`}
                   >
-                    <span>🦕</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 7l3 7H9l3-7z" /></svg>
                     <span>Arcade & Solo (9)</span>
                   </button>
                   <button
@@ -592,7 +593,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                         : 'text-foreground-muted hover:text-foreground'
                     }`}
                   >
-                    <span>⚔️</span>
+                    <svg width="14" height="14" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><ellipse cx="16" cy="16" rx="12" ry="6" opacity="0.6" /><circle cx="8" cy="13" r="2.6" /><circle cx="24" cy="19" r="2.6" /></svg>
                     <span>1v1 PvP (6)</span>
                   </button>
                 </div>
@@ -605,7 +606,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Dino Egg Pop (Prominently Styled) */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-emerald-500/30 bg-emerald-500/5 text-xs shadow-xs">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xl">🦕</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('eggpop', '', 18)}</span>
                         <div>
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-foreground">Dino Egg Pop</span>
@@ -627,7 +628,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Retro Block Drop */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-amber-500/30 bg-amber-500/5 text-xs shadow-xs">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xl">🧱</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('blockdrop', '', 18)}</span>
                         <div>
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-foreground">Retro Block Drop</span>
@@ -649,7 +650,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Neon Brick Breaker */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-rose-500/30 bg-rose-500/5 text-xs shadow-xs">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xl">⚡</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('brickbreaker', '', 18)}</span>
                         <div>
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-foreground">Neon Brick Breaker</span>
@@ -671,7 +672,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Cyber Space Invaders */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-sky-500/30 bg-sky-500/5 text-xs shadow-xs">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xl">🛸</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('spaceinvaders', '', 18)}</span>
                         <div>
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-foreground">Cyber Space Invaders</span>
@@ -714,7 +715,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Pikachu */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>⚡</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('pikachu', '', 14)}</span>
                         <span className="font-semibold text-foreground">Pikachu Onet</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -726,7 +727,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Neon Snake */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🐍</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('neonsnake', '', 14)}</span>
                         <span className="font-semibold text-foreground">Neon Snake</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -737,7 +738,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Line 98 */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🔮</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('line98', '', 14)}</span>
                         <span className="font-semibold text-foreground">Line 98 Color Lines</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -748,7 +749,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* 2048 */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🔢</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('2048', '', 14)}</span>
                         <span className="font-semibold text-foreground">2048</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -760,7 +761,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Minesweeper */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>💣</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('minesweeper', '', 14)}</span>
                         <span className="font-semibold text-foreground">Minesweeper</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -772,7 +773,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Sudoku */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🧩</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('sudoku', '', 14)}</span>
                         <span className="font-semibold text-foreground">Sudoku</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -784,7 +785,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Nonogram */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>✨</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('nonogram', '', 14)}</span>
                         <span className="font-semibold text-foreground">Neon Nonogram</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -796,7 +797,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* T-Rex & Flappy Bird */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🦖</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('trex', '', 14)}</span>
                         <span className="font-semibold text-foreground">T-Rex & Flappy</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -808,7 +809,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Aim Trainer & Wordle */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🎯</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('aimtrainer', '', 14)}</span>
                         <span className="font-semibold text-foreground">Aim Trainer & Wordle</span>
                       </div>
                       <div className="text-right font-mono text-[11px]">
@@ -841,7 +842,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Chess */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>♟️</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('chess', '', 14)}</span>
                         <span className="font-semibold text-foreground">Chess</span>
                       </div>
                       <div className="text-right">
@@ -857,7 +858,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Battleship */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>⚓</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('battleship', '', 14)}</span>
                         <span className="font-semibold text-foreground">Battleship</span>
                       </div>
                       <div className="text-right">
@@ -873,7 +874,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Word Chain */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🔗</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('wordchain', '', 14)}</span>
                         <span className="font-semibold text-foreground">Word Chain</span>
                       </div>
                       <div className="text-right">
@@ -889,7 +890,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* Monopoly */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🎲</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('monopoly', '', 14)}</span>
                         <span className="font-semibold text-foreground">Monopoly</span>
                       </div>
                       <div className="text-right">
@@ -905,7 +906,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                     {/* 8 Ball Pool */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
-                        <span>🎱</span>
+                        <span className="inline-flex text-foreground-secondary">{getGameSvgIcon('billiards', '', 14)}</span>
                         <span className="font-semibold text-foreground">8 Ball Pool</span>
                       </div>
                       <div className="text-right">
@@ -925,7 +926,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
             {/* Recent Match Feed */}
             {recentMatches.length > 0 && (
               <div className="space-y-2.5 pt-2">
-                <h4 className="text-xs font-bold text-foreground-muted uppercase tracking-wider">
+                <h4 className="font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.28em] text-foreground-muted">
                   Recent Match Activity ({recentMatches.length})
                 </h4>
                 <div className="space-y-1.5">

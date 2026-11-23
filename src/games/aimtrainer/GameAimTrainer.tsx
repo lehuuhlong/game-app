@@ -25,7 +25,7 @@ export function GameAimTrainer() {
       <div className="w-full flex items-center justify-between shrink-0">
         <div>
           <h1 className="text-3xl font-extrabold text-foreground tracking-tight">
-            Aim <span className="text-gradient">Trainer</span>
+            Aim <span className="text-accent">Trainer</span>
           </h1>
           <p className="text-foreground-secondary text-sm">Improve your mouse precision and speed</p>
         </div>

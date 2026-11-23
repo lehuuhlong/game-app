@@ -395,7 +395,7 @@ const NONOGRAM_LEVELS: { id: NonogramLevel; label: string }[] = [
 
 const WORDLE_LEVELS: { id: WordleLevel; label: string }[] = [
   { id: "overall", label: "Overall" },
-  { id: "1", label: "1st Try ⚡" },
+  { id: "1", label: "1st Try" },
   { id: "2", label: "2nd Try" },
   { id: "3", label: "3rd Try" },
   { id: "4", label: "4th Try" },
@@ -864,20 +864,22 @@ export default function LeaderboardPage() {
       : activeGame;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12 space-y-7">
+    <div className="observatory min-h-screen">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 pb-24 pt-14 sm:px-6 sm:pt-20 lg:px-8">
       {/* ── Page Header ───────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+          <h1 className="font-[family-name:var(--font-display)] font-extralight uppercase [font-stretch:118%] text-[clamp(2.25rem,5vw,4rem)] leading-[1.04] tracking-[0.04em] text-white">
             Leaderboard
           </h1>
-          <p className="text-foreground-secondary text-sm mt-1">
-            Global rankings, top champions podium, head-to-head records, and match history.
+          <p className="mt-5 max-w-[38rem] text-[15px] leading-[1.75] text-foreground-secondary">
+            Global rankings for every game, the top three on the podium, head-to-head records and the latest
+            match history.
           </p>
         </div>
 
         {/* ── Top Level View Switcher with Slide Animation ───── */}
-        <div className="flex items-center p-1 rounded-2xl bg-surface border border-border shrink-0 shadow-sm">
+        <div className="flex items-center p-1 rounded-full border border-border shrink-0">
           {[
             { id: "rankings", label: "Rankings" },
             { id: "h2h", label: "Head-to-Head" },
@@ -888,16 +890,16 @@ export default function LeaderboardPage() {
               <button
                 key={m.id}
                 onClick={() => setMode(m.id as LeaderboardMode)}
-                className={`relative px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                className={`relative px-4 py-2 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                   isModeActive
-                    ? "text-accent dark:text-white"
+                    ? "text-blue-100"
                     : "text-foreground-secondary hover:text-foreground"
                 }`}
               >
                 {isModeActive && (
                   <motion.div
                     layoutId="activeModeIndicator"
-                    className="absolute inset-0 rounded-xl bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
+                    className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
                     transition={{ type: "spring", stiffness: 450, damping: 35 }}
                   />
                 )}
@@ -912,11 +914,11 @@ export default function LeaderboardPage() {
       {mode === "rankings" && (
         <div className="space-y-6">
           {/* Category Filter + Game Selector Pill Bar + Sub-Level Selectors */}
-          <div className="rounded-2xl border border-border bg-surface shadow-sm p-4 sm:p-5 space-y-4">
+          <div className="rounded-[22px] border border-border bg-surface shadow-sm p-4 sm:p-5 space-y-4">
             {/* Category Filter Segmented Control with layoutId Slide */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-foreground-muted uppercase tracking-wider">
+                <span className="font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.28em] text-foreground-muted">
                   Category:
                 </span>
                 <div className="flex items-center gap-1">
@@ -930,16 +932,16 @@ export default function LeaderboardPage() {
                       <button
                         key={cat.id}
                         onClick={() => setCategoryFilter(cat.id as GameCategory)}
-                        className={`relative px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`relative px-3.5 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                           isCatActive
-                            ? "text-accent dark:text-white font-bold"
+                            ? "text-blue-100 "
                             : "text-foreground-secondary hover:text-foreground"
                         }`}
                       >
                         {isCatActive && (
                           <motion.div
                             layoutId="activeCategoryIndicator"
-                            className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
+                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -991,21 +993,21 @@ export default function LeaderboardPage() {
                     <button
                       key={g.id}
                       onClick={() => handleGameChange(g.id)}
-                      className={`relative shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                      className={`relative shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                         isActive
-                          ? "text-accent dark:text-white font-bold"
+                          ? "text-blue-100 "
                           : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover/70"
                       }`}
                     >
                       {isActive && (
                         <motion.div
                           layoutId="activeGameIndicator"
-                          className="absolute inset-0 rounded-xl bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
+                          className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
                           transition={{ type: "spring", stiffness: 450, damping: 35 }}
                         />
                       )}
                       <span className="relative z-10 flex items-center gap-2">
-                        <span className={isActive ? "text-accent dark:text-white" : "text-foreground-muted"}>
+                        <span className={isActive ? "text-blue-100" : "text-foreground-muted"}>
                           {GAME_ICONS[g.id]}
                         </span>
                         <span>{g.label}</span>
@@ -1041,7 +1043,7 @@ export default function LeaderboardPage() {
             {/* ── Difficulty / Sub-Level Segmented Controls (Minesweeper / Sudoku / Wordle) ── */}
             {activeGame === "minesweeper" && (
               <div className="flex items-center gap-2 pt-2 border-t border-border/60">
-                <span className="text-xs font-bold text-foreground-muted uppercase tracking-wider mr-1">
+                <span className="font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.28em] text-foreground-muted mr-1">
                   Difficulty:
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -1051,16 +1053,16 @@ export default function LeaderboardPage() {
                       <button
                         key={lv.id}
                         onClick={() => handleLevelChange(lv.id)}
-                        className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`relative px-3 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                           isLvActive
-                            ? "text-accent dark:text-white font-bold"
+                            ? "text-blue-100 "
                             : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
                         }`}
                       >
                         {isLvActive && (
                           <motion.div
                             layoutId="ms-level-pill"
-                            className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
+                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -1074,7 +1076,7 @@ export default function LeaderboardPage() {
 
             {activeGame === "sudoku" && (
               <div className="flex items-center gap-2 pt-2 border-t border-border/60">
-                <span className="text-xs font-bold text-foreground-muted uppercase tracking-wider mr-1">
+                <span className="font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.28em] text-foreground-muted mr-1">
                   Difficulty:
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -1084,16 +1086,16 @@ export default function LeaderboardPage() {
                       <button
                         key={lv.id}
                         onClick={() => handleSudokuLevelChange(lv.id)}
-                        className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`relative px-3 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                           isLvActive
-                            ? "text-accent dark:text-white font-bold"
+                            ? "text-blue-100 "
                             : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
                         }`}
                       >
                         {isLvActive && (
                           <motion.div
                             layoutId="sudoku-level-pill"
-                            className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
+                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -1107,7 +1109,7 @@ export default function LeaderboardPage() {
 
             {activeGame === "nonogram" && (
               <div className="flex items-center gap-2 pt-2 border-t border-border/60">
-                <span className="text-xs font-bold text-foreground-muted uppercase tracking-wider mr-1">
+                <span className="font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.28em] text-foreground-muted mr-1">
                   Grid Size:
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -1117,16 +1119,16 @@ export default function LeaderboardPage() {
                       <button
                         key={lv.id}
                         onClick={() => handleNonogramLevelChange(lv.id)}
-                        className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        className={`relative px-3 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal transition-colors ${
                           isLvActive
-                            ? "text-accent dark:text-white font-bold"
+                            ? "text-blue-100 "
                             : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
                         }`}
                       >
                         {isLvActive && (
                           <motion.div
                             layoutId="nonogram-level-pill"
-                            className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
+                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -1140,7 +1142,7 @@ export default function LeaderboardPage() {
 
             {activeGame === "wordle" && (
               <div className="flex items-center gap-2 pt-2 border-t border-border/60 overflow-x-auto no-scrollbar">
-                <span className="text-xs font-bold text-foreground-muted uppercase tracking-wider mr-1 whitespace-nowrap">
+                <span className="font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.28em] text-foreground-muted mr-1 whitespace-nowrap">
                   Filter:
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -1150,16 +1152,16 @@ export default function LeaderboardPage() {
                       <button
                         key={lv.id}
                         onClick={() => handleWordleLevelChange(lv.id)}
-                        className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                        className={`relative px-3 py-1.5 rounded-full font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] font-normal whitespace-nowrap transition-colors ${
                           isLvActive
-                            ? "text-accent dark:text-white font-bold"
+                            ? "text-blue-100 "
                             : "text-foreground-secondary hover:text-foreground hover:bg-surface-hover"
                         }`}
                       >
                         {isLvActive && (
                           <motion.div
                             layoutId="wordle-level-pill"
-                            className="absolute inset-0 rounded-lg bg-accent/15 border border-accent/30 dark:bg-accent dark:border-transparent shadow-xs"
+                            className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
                             transition={{ type: "spring", stiffness: 450, damping: 35 }}
                           />
                         )}
@@ -1182,15 +1184,15 @@ export default function LeaderboardPage() {
           />
 
           {/* ── Main Rankings Card ─────────────────────────────────── */}
-          <div className="rounded-2xl border border-border bg-surface shadow-sm overflow-hidden">
+          <div className="rounded-[22px] border border-border bg-surface shadow-sm overflow-hidden">
             {/* Game Header Banner with Launch CTA and Search Filter */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 border-b border-border/60 bg-background-secondary/20">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-slate-200">
                   {GAME_ICONS[activeGame]}
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <h2 className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-light uppercase tracking-[0.14em] text-white [font-stretch:112%]">
                     <span>
                       {currentGameDef.label}
                       {activeLevelLabel} Standings
@@ -1210,10 +1212,10 @@ export default function LeaderboardPage() {
                     value={playerSearchQuery}
                     onChange={(e) => setPlayerSearchQuery(e.target.value)}
                     placeholder="Search player..."
-                    className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-border bg-background text-xs text-foreground placeholder:text-foreground-muted focus:border-accent focus:outline-none"
+                    className="w-full h-10 pl-9 pr-4 rounded-full border border-border bg-black/40 text-xs text-foreground placeholder:text-foreground-muted focus:border-accent focus:outline-none"
                   />
                   <svg
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-foreground-muted"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted"
                     width="13"
                     height="13"
                     viewBox="0 0 24 24"
@@ -1229,7 +1231,7 @@ export default function LeaderboardPage() {
                 {/* Direct Play CTA Link */}
                 <Link
                   href={gameRoute}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-accent text-xs font-bold text-white shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-2 px-5 rounded-full bg-blue-600 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:bg-blue-500 whitespace-nowrap"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="5 3 19 12 5 21 5 3" />
@@ -1355,7 +1357,6 @@ export default function LeaderboardPage() {
                                   <RankBadge rank={e.rank} />
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-foreground text-right font-mono flex items-center justify-end gap-1">
-                                    <span className="text-amber-500">♔</span>
                                     {e.wins}
                                   </span>
                                   <span className="text-sm text-foreground-secondary text-right font-mono">{e.total}</span>
@@ -1698,7 +1699,6 @@ export default function LeaderboardPage() {
                                   <RankBadge rank={e.rank} />
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-foreground text-right font-mono flex items-center justify-end gap-1.5">
-                                    <span className="text-amber-500">🐤</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>
@@ -1774,8 +1774,7 @@ export default function LeaderboardPage() {
                                       <RankBadge rank={e.rank} />
                                       <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                       <span className="text-sm font-bold text-amber-500 text-right font-mono flex items-center justify-end gap-1">
-                                        {wordleLevel === "1" && <span>⚡</span>}
-                                        {e.count}
+                                                                                {e.count}
                                       </span>
                                       <span className="text-sm text-foreground-secondary text-right font-mono">
                                         {e.wins}
@@ -1819,7 +1818,6 @@ export default function LeaderboardPage() {
                                     Level {e.highestLevel || 1}
                                   </span>
                                   <span className="text-sm font-bold text-amber-400 text-right font-mono flex items-center justify-end gap-1.5">
-                                    <span>⚡</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>
@@ -1852,7 +1850,6 @@ export default function LeaderboardPage() {
                                   <RankBadge rank={e.rank} />
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-violet-400 text-right font-mono flex items-center justify-end gap-1.5">
-                                    <span>🔮</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>
@@ -1885,7 +1882,6 @@ export default function LeaderboardPage() {
                                   <RankBadge rank={e.rank} />
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-cyan-400 text-right font-mono flex items-center justify-end gap-1.5">
-                                    <span>⚡</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>
@@ -1918,7 +1914,6 @@ export default function LeaderboardPage() {
                                   <RankBadge rank={e.rank} />
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-amber-400 text-right font-mono flex items-center justify-end gap-1.5">
-                                    <span>🧱</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>
@@ -1951,7 +1946,6 @@ export default function LeaderboardPage() {
                                   <RankBadge rank={e.rank} />
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-teal-400 text-right font-mono flex items-center justify-end gap-1.5">
-                                    <span>🦕</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>
@@ -1984,7 +1978,6 @@ export default function LeaderboardPage() {
                                   <RankBadge rank={e.rank} />
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-rose-400 text-right font-mono flex items-center justify-end gap-1.5">
-                                    <span>🧱</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>
@@ -2017,7 +2010,6 @@ export default function LeaderboardPage() {
                                   <RankBadge rank={e.rank} />
                                   <PlayerCell avatarUrl={e.avatarUrl} username={e.username} isCurrent={user?.username === e.username} />
                                   <span className="text-sm font-bold text-cyan-400 text-right font-mono flex items-center justify-end gap-1.5">
-                                    <span>🛸</span>
                                     {e.score.toLocaleString()}
                                   </span>
                                 </TableRow>
@@ -2094,6 +2086,7 @@ export default function LeaderboardPage() {
         )}
       </AnimatePresence>
     </div>
+    </div>
   );
 }
 
@@ -2111,7 +2104,7 @@ function TableHeader({ cols, children }: { cols: string; children: React.ReactNo
   return (
     <div
       style={{ gridTemplateColumns: template }}
-      className="grid gap-2 px-5 py-3 border-b border-border/60 text-xs font-bold text-foreground-muted uppercase tracking-wider bg-background-secondary/30"
+      className="grid gap-2 px-5 py-3.5 border-b border-border font-[family-name:var(--font-display)] text-[10px] font-normal uppercase tracking-[0.26em] text-foreground-muted"
     >
       {children}
     </div>
@@ -2165,7 +2158,7 @@ function PlayerCell({
           {username}
         </span>
         {isCurrent && (
-          <span className="px-1.5 py-0.5 rounded bg-accent-light text-accent text-xs font-bold uppercase">
+          <span className="px-1.5 py-0.5 rounded border border-blue-400/50 text-blue-200 text-[10px] uppercase tracking-[0.16em]">
             You
           </span>
         )}
@@ -2178,13 +2171,13 @@ function RankBadge({ rank }: { rank: number }) {
   if (rank <= 3) {
     return (
       <div
-        className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br ${
+        className={`flex h-7 w-7 items-center justify-center rounded-full border font-mono text-xs tabular-nums ${
           rank === 1
-            ? "from-amber-400 to-yellow-500"
+            ? "border-amber-300/70 text-amber-200"
             : rank === 2
-            ? "from-slate-300 to-slate-400"
-            : "from-amber-600 to-orange-700"
-        } font-mono text-xs font-bold text-white shadow-sm`}
+            ? "border-slate-300/60 text-slate-200"
+            : "border-orange-400/60 text-orange-200"
+        }`}
       >
         {rank}
       </div>
@@ -2200,12 +2193,12 @@ function Avatar({ avatarUrl, username }: { avatarUrl: string | null; username: s
       <img
         src={avatarUrl}
         alt={username}
-        className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-accent/20"
+        className="h-8 w-8 shrink-0 rounded-full object-cover border border-white/20"
       />
     );
   }
   return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-blue-500 text-xs font-bold text-white">
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/[0.03] text-xs font-bold text-white">
       {username[0]?.toUpperCase()}
     </div>
   );
@@ -2214,7 +2207,7 @@ function Avatar({ avatarUrl, username }: { avatarUrl: string | null; username: s
 function Spinner() {
   return (
     <div className="flex items-center justify-center h-[300px]">
-      <div className="h-6 w-6 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+      <div className="h-6 w-6 rounded-full border border-blue-300 border-t-transparent animate-spin" />
     </div>
   );
 }
