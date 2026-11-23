@@ -224,7 +224,7 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
               <button
                 type="button"
                 onClick={handlePlayAgain}
-                className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-500 transition-colors"
+                className="w-full rounded-xl bg-cta py-3 text-sm font-bold text-cta-foreground hover:bg-cta-hover transition-colors"
               >
                 Play Again
               </button>

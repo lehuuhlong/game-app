@@ -176,7 +176,7 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
               <button
                 type="button"
                 onClick={handleRestart}
-                className="w-full py-3 px-4 rounded-xl bg-blue-600 text-white hover:bg-blue-500 font-bold text-sm transition-colors"
+                className="w-full py-3 px-4 rounded-xl bg-cta text-cta-foreground hover:bg-cta-hover font-bold text-sm transition-colors"
               >
                 Play Again
               </button>
