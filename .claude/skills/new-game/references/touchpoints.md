@@ -157,7 +157,7 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 | File | Edit |
 |---|---|
 | `socket-server/types.ts` **and** `src/types/socket.ts` | `GameType` union, state interfaces, `ClientToServerEvents` / `ServerToClientEvents` (mirror both files) |
-| `socket-server/handlers.ts` | state `Map`; `join_room` auto-start branch; reconnect re-sync branch; game events; `restart_game`; `handleLeaveRoom` disconnect rule; cleanup in `handleRoomExpired` **and** the 60 s stale-room interval |
+| `socket-server/games/<id>.ts` (new) **and** `socket-server/games/index.ts` | a `GameModule`: state `Map`, `start` / `resync` / `onPlayerLeave` / `cleanup` hooks and `registerEvents`; register it in `GAME_MODULES` (no edits to `handlers.ts`) |
 | `src/app/api/matches/route.ts` | `MULTIPLAYER_GAMES`; wins/total increment branch; fields in `sanitizeUser` |
 | `src/models/User.ts` (+ login route, AuthProvider) | `<id>Wins`, `<id>Total`, compound index `{ <id>Wins: -1, <id>Total: -1 }` |
 | `src/components/leaderboard/HeadToHeadExplorer.tsx` | `<option value="<id>"><Title></option>` |

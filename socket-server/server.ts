@@ -2,7 +2,8 @@ import express from "express";
 import { createServer } from "http";
 import { Server as SocketIOServer } from "socket.io";
 import cors from "cors";
-import { registerSocketHandlers, getActiveLobbies } from "./handlers";
+import { registerSocketHandlers } from "./handlers";
+import { getActiveLobbies } from "./core/lobbies";
 
 const app = express();
 const port = parseInt(process.env.PORT || "4000", 10);
