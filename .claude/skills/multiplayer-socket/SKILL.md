@@ -10,10 +10,10 @@ Request: $ARGUMENTS
 
 ## Topology
 
-- `socket-server/` — Express + Socket.io (port `4000`, CORS `CLIENT_ORIGIN`, `GET /health`, `/stats`, `/lobbies`). Dev: `cd socket-server && npm run dev` (tsx watch). Type-check: `cd socket-server && npx tsc --noEmit`. Deployed separately (Railway). All game logic is in one file, `handlers.ts` (~3.2k lines); board data in `src/data/`.
+- `socket-server/` — Express + Socket.io (port `4000`, CORS `CLIENT_ORIGIN`, `GET /health`, `/stats`, `/lobbies`). Dev: `cd socket-server && npm run dev` (tsx watch). Type-check: `cd socket-server && npx tsc --noEmit`. Deployed separately (Railway). Layout: `handlers.ts` = room lifecycle core (`join_room`, `restart_game`, leave/disconnect, expiry, 60 s sweep); `core/` = `rooms` store + start timers (`rooms.ts`), `GameIO`/`GameSocket` types (`types.ts`), `getActiveLobbies` (`lobbies.ts`); `games/<id>.ts` (Monopoly: `games/monopoly/`) = one `GameModule` per game (state `Map`, helpers, events, hooks), registered in `games/index.ts`; contract in `games/types.ts`; board/dictionary data in `src/data/`.
 - Next client connects with `io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:4000', { transports: ['websocket', 'polling'] })`.
 - Types are **duplicated**: `socket-server/types.ts` ⇄ `src/types/socket.ts`. Change both in the same edit.
-- State is in memory (`rooms` + one `Map` per game). A server restart drops every room.
+- State is in memory (`rooms` + one module-private `Map` per game). A server restart drops every room.
 
 ## Room lifecycle (server, `registerSocketHandlers`)
 
@@ -22,28 +22,32 @@ Request: $ARGUMENTS
    - Same `username` (or socket) re-joining = **reconnect**: update `socketId`, then re-emit the current game state (`*_game_started`) to that socket only.
    - Capacity 2 (Monopoly 4). Joining a started room → `"Game has already started in this room."`
    - Waiting rooms expire after 3 min (`room_expired`); empty rooms are swept every 60 s.
-2. Auto-start when the 2nd player joins (Monopoly: host sends `mp_start_game`) → create state → `io.to(roomId).emit('<prefix>_game_started', …)`.
+2. Auto-start when the 2nd player joins (`autoStart: true`; Monopoly: host sends `mp_start_game`) → `module.start(room, io)` creates state → `io.to(roomId).emit('<prefix>_game_started', …)`. Reconnect → `module.resync()`.
 3. Game events validate, mutate state, then broadcast **copies** (`{ ...state }`).
-4. `restart_game` rebuilds state; `leave_room` / `disconnect` → `handleLeaveRoom()` applies the per-game forfeit rule.
+4. `restart_game` rotates players then calls `module.restart ?? module.start`; `leave_room` / `disconnect` → `handleLeaveRoom()` calls `module.onPlayerLeave()` (per-game forfeit rule) while the match is `playing`. Destroying a room calls `cleanup(roomId)` on **every** module.
 5. `io.emit('active_lobbies', getActiveLobbies())` after membership changes; `online_players_count` on connect/disconnect.
 
-## Adding a multiplayer game — server checklist (`socket-server/handlers.ts`)
+## Adding a multiplayer game — server checklist (`socket-server/games/`)
 
-1. `const <id>States = new Map<string, <Pascal>GameState>();` + `createInitial<Pascal>State()`.
-2. `join_room` auto-start branch (`else if (room.gameType === "<id>")`).
-3. `join_room` reconnect branch: re-send state to the reconnecting socket.
-4. Event handlers named `<prefix>_<verb>` (existing prefixes: `wc_`, `bs_`, `mp_`, `chess_`, `billiards_`); every payload carries `roomId`.
-5. `restart_game` branch.
-6. `handleLeaveRoom`: what happens when a player leaves mid-game (usually the other player wins: emit `<prefix>_game_over` with `reason: "disconnect"`).
-7. Delete `<id>States` (and clear its timers) in **both** `handleRoomExpired` and the 60 s stale-room sweep.
-8. Types in both type files: `GameType` union, state interfaces, client→server and server→client event signatures.
-9. If max players ≠ 2, update both `maxPlayers` expressions in `join_room`.
+The core never branches on `gameType`; everything game-specific goes into one module. Copy `games/caro.ts` (2 players, small) or `games/chess.ts` (server-validated moves + clocks).
+
+1. `games/<id>.ts`: module-private `const <id>States = new Map<string, <Pascal>GameState>()` + `createInitial<Pascal>State()` and helpers. Split into `games/<id>/` (like `monopoly/`) once a game outgrows ~800 lines.
+2. Export `<id>Module: GameModule` (`games/types.ts`):
+   - `title` (lobby list), `maxPlayers`, `autoStart` (false = host-triggered start), `continuesWithoutLeaver` (true = match goes on when someone leaves).
+   - `start(room, io)` — create state + emit `<prefix>_game_started` (used by auto-start and `restart_game`; add `restart` only if a rematch differs).
+   - `resync(room, socket, io)` — re-send the running match to the reconnecting socket only.
+   - `onPlayerLeave(room, socket, io)` — runs while `playing`, before the player is removed (usually the other player wins: emit `<prefix>_game_over` with `reason: "disconnect"`).
+   - `cleanup(roomId)` — delete the state and clear **every** timer the game owns.
+   - `registerEvents(socket, io, ctx)` — handlers named `<prefix>_<verb>` (existing prefixes: `wc_`, `bs_`, `mp_`, `chess_`, `billiards_`); every payload carries `roomId`. Use `ctx.broadcastLobbies()` instead of importing the lobby list (avoids an import cycle).
+3. Register it in `GAME_MODULES` in `games/index.ts`.
+4. Types in both type files: `GameType` union, state interfaces, client→server and server→client event signatures.
+5. Room-creation extras that live on `Room` (like Word Chain's `language`) are set in `join_room`.
 
 ## Server-authoritative rules (do this in new code)
 
 - Identify the actor from the **socket**, not the payload: find the player by `socket.id` in `room.players` and check it is their turn. (Caro's `make_move` trusts `move.player` from the client and its win check + turn timer run on the clients — known weaknesses; don't copy them.)
 - Validate bounds, phase and state before mutating; reply `socket.emit('error', { message })` on rejection.
-- Decide winners on the server when possible (Chess uses chess.js server-side). Turn timers belong on the server (`wcTimers` pattern), cleared on every exit path.
+- Decide winners on the server when possible (Chess uses chess.js server-side). Turn timers belong on the server (`wcTimers` in `games/wordchain.ts`), cleared on every exit path (`cleanup` + game over).
 - Hidden information is sent per socket, never broadcast (`broadcastBSGameState` sends each player only their own fleet).
 
 ## Client pattern (see `src/games/caro/GameCaro.tsx`)

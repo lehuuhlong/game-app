@@ -1,6 +1,6 @@
 # Game Portal — Claude Code guide
 
-Browser game portal (21 games): Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 + Framer Motion, MongoDB/Mongoose, and a standalone Express + Socket.io server in `socket-server/`. Games live in `src/games/<id>/`, routes in `src/app/games/<id>/page.tsx`, the registry in `src/config/games.ts`, design tokens in `DESIGN.md` + `src/app/globals.css`.
+Browser game portal (21 games): Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 + Framer Motion, MongoDB/Mongoose, and a standalone Express + Socket.io server in `socket-server/` (room core in `handlers.ts`, one `GameModule` per multiplayer game in `socket-server/games/`). Games live in `src/games/<id>/`, routes in `src/app/games/<id>/page.tsx`, the registry in `src/config/games.ts`, design tokens in `DESIGN.md` + `src/app/globals.css`.
 
 ## Hard rules
 

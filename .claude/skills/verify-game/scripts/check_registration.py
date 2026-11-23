@@ -258,7 +258,15 @@ def main() -> int:
         print("── Multiplayer (socket server + match stats)")
         r.need("socket-server/types.ts", f'"{gid}"', "GameType (socket-server/types.ts)")
         r.need("src/types/socket.ts", f'"{gid}"', "GameType mirror (src/types/socket.ts)")
-        r.need("socket-server/handlers.ts", f'"{gid}"', "room/game handling (socket-server/handlers.ts)")
+        module_file = next(
+            (p for p in (f"socket-server/games/{gid}.ts", f"socket-server/games/{gid}/index.ts") if (root / p).is_file()),
+            None,
+        )
+        r.check(module_file is not None, f"GameModule file ({module_file})",
+                f"GameModule file  →  socket-server/games/{gid}.ts or socket-server/games/{gid}/index.ts")
+        r.check(r.matches("socket-server/games/index.ts", rf'^\s*"?{re.escape(gid)}"?\s*:'),
+                "GameModule registered (socket-server/games/index.ts)",
+                f"GameModule registered  →  socket-server/games/index.ts (expected: {gid}: <module> in GAME_MODULES)")
         r.check(r.in_block(MATCHES_ROUTE, "const MULTIPLAYER_GAMES", f'"{gid}"'), "MULTIPLAYER_GAMES (api/matches)", "MULTIPLAYER_GAMES (api/matches/route.ts)")
         r.need(MATCHES_ROUTE, f'gameType === "{gid}"', "wins/total increment branch (api/matches)")
         r.need("src/components/leaderboard/HeadToHeadExplorer.tsx", f'value="{gid}"', "H2H game <option>")
