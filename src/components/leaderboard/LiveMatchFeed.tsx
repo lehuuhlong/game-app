@@ -274,7 +274,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
       {/* Top Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-foreground-muted uppercase tracking-wider">Filter Activity:</span>
+          <span className="font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.28em] text-foreground-muted">Filter Activity:</span>
           <select
             value={filterGame}
             onChange={(e) => setFilterGame(e.target.value)}
@@ -446,7 +446,7 @@ export function LiveMatchFeed({ onInspectH2H, onOpenPlayer }: LiveMatchFeedProps
                 onClick={() => setCurrentPage(pageNum)}
                 className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
                   currentPage === pageNum
-                    ? 'bg-accent text-white shadow-xs'
+                    ? 'bg-blue-600 text-white shadow-xs'
                     : 'border border-border bg-surface text-foreground-secondary hover:text-foreground hover:bg-surface-hover'
                 }`}
               >
@@ -473,7 +473,7 @@ function Avatar({ avatarUrl, username }: { avatarUrl?: string | null; username: 
     return <img src={avatarUrl} alt={username} className="h-5 w-5 rounded-full object-cover ring-1 ring-accent/20" />;
   }
   return (
-    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[9px] font-bold text-white">
+    <div className="flex h-5 w-5 items-center justify-center rounded-full border border-white/25 text-[9px] text-slate-100">
       {username[0]?.toUpperCase()}
     </div>
   );

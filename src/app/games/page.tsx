@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
-import { GAMES, type GameInfo } from '@/config/games';
-import { GameCard3D } from '@/components/landing/GameCard3D';
-import { getGameSvgIcon } from '@/components/landing/GameIcons';
+import { GAMES } from '@/config/games';
+import { CatalogCard, CatalogRow } from '@/components/landing/observatory/CatalogCard';
+import { BTN_GHOST, DISPLAY, FOCUS, LABEL, PANEL } from '@/components/landing/observatory/ui';
 
 const GENRE_TAGS = [
   'All',
@@ -47,102 +46,6 @@ const GAME_DURATIONS: Record<string, string> = {
   'tankbattle': '5–15m',
 };
 
-function CompactGameRow({ game, index }: { game: GameInfo; index: number }) {
-  const isMultiplayer = game.maxPlayers > 1;
-  const duration = GAME_DURATIONS[game.id] || '5–15m';
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.025, 0.2) }}
-      className="group relative overflow-hidden rounded-2xl border border-border bg-surface/95 dark:bg-surface/90 p-4 sm:p-5 shadow-xs transition-all duration-200 hover:border-sky-500/40 hover:bg-surface-hover hover:shadow-md"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {/* Left: Styled Gradient Icon Badge + Game Details */}
-        <div className="flex items-center gap-4 min-w-0">
-          <div
-            className={`relative flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${game.color} p-3 text-white shadow-md shadow-black/10 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2`}
-          >
-            {getGameSvgIcon(game.id, 'text-white', 30)}
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={game.route}
-                className="font-black text-lg sm:text-xl text-foreground hover:text-accent transition-colors truncate"
-              >
-                {game.title}
-              </Link>
-
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide ${
-                  isMultiplayer
-                    ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-500/30'
-                    : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    isMultiplayer ? 'bg-violet-500 animate-pulse' : 'bg-sky-500'
-                  }`}
-                />
-                <span className="font-mono">{isMultiplayer ? `${game.minPlayers}-${game.maxPlayers}P Online` : 'Solo'}</span>
-              </span>
-
-              <span className="rounded-md bg-background border border-border px-2 py-0.5 font-mono text-xs text-foreground-muted">
-                ⏱ {duration}
-              </span>
-            </div>
-
-            <p className="mt-1 text-xs sm:text-sm text-foreground-secondary line-clamp-1 leading-relaxed">
-              {game.description}
-            </p>
-
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {game.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-md bg-background border border-border px-2 py-0.5 text-xs font-medium text-foreground-secondary"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Quick Action Launchers */}
-        <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-          <Link
-            href={game.route}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-500/20 hover:from-sky-400 hover:to-blue-500 transition-all"
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-            <span>{isMultiplayer ? 'Play Solo' : 'Play Now'}</span>
-          </Link>
-
-          {isMultiplayer && (
-            <Link
-              href={`${game.route}?mode=multiplayer`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/10 px-5 py-2.5 text-xs font-bold text-violet-600 dark:text-violet-300 hover:bg-violet-500/20 transition-all"
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-              </svg>
-              <span>Duel 1v1</span>
-            </Link>
-          )}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
 function GamesCatalogContent() {
   const searchParams = useSearchParams();
   const initialFilter = searchParams.get('filter') || 'All';
@@ -156,6 +59,7 @@ function GamesCatalogContent() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const reduce = useReducedMotion();
 
   // ── Keyboard shortcut `/` to focus search input ─────────────
   useEffect(() => {
@@ -215,310 +119,259 @@ function GamesCatalogContent() {
   const multiplayerCount = useMemo(() => GAMES.filter((g) => g.maxPlayers > 1).length, []);
   const soloCount = useMemo(() => GAMES.filter((g) => g.minPlayers === 1 && g.maxPlayers === 1).length, []);
 
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedTag('All');
+    setPlayerFilter('all');
+    setSortBy('featured');
+  };
+
+  const modes: { id: PlayerFilter; label: string; count: number }[] = [
+    { id: 'all', label: 'All', count: GAMES.length },
+    { id: 'multiplayer', label: 'Duels', count: multiplayerCount },
+    { id: 'solo', label: 'Solo', count: soloCount },
+  ];
+
   return (
-    <div className="min-h-screen relative overflow-hidden py-12 px-4 sm:px-6 lg:px-8 bg-background text-foreground transition-colors duration-200">
-      {/* ── Background Grid & Orbs (Synchronized with Home) ───────── */}
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:48px_48px] opacity-35 dark:opacity-15" />
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="bg-orb bg-orb-1" />
-        <div className="bg-orb bg-orb-2" />
-        <div className="bg-orb bg-orb-3" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-7xl">
-        {/* ── SECTION 1: CLEAN GRAND HEADER ───────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-10"
-        >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
-                The Arcade <span className="text-accent">Catalog</span>
-              </h1>
-              <p className="mt-3 text-base sm:text-lg text-foreground-secondary max-w-2xl leading-relaxed">
-                Explore all {GAMES.length} browser gaming experiences. Play solo against AI, beat daily puzzle records, or duel friends in real-time 1v1 matches.
-              </p>
-            </div>
-
-            {/* Quick Stat Indicators */}
-            <div className="flex items-center gap-2.5 self-start md:self-auto shrink-0">
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface/90 px-3.5 py-2 text-xs font-mono font-bold text-foreground shadow-sm backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <span>{GAMES.length} Playable Games</span>
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3.5 py-2 text-xs font-mono font-bold text-violet-600 dark:text-violet-400 shadow-sm backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-violet-500 animate-pulse" />
-                <span>{multiplayerCount} 1v1 Duels</span>
-              </span>
-            </div>
+    <div className="relative min-h-screen bg-[#03050b] text-slate-100 selection:bg-blue-500/30 selection:text-white">
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-14 sm:px-6 sm:pt-20 lg:px-8">
+        {/* ── Header ─────────────────────────────────────────────── */}
+        <header className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className={`${DISPLAY} text-[clamp(2.25rem,5vw,4rem)] leading-[1.04] tracking-[0.04em] text-white`}>
+              Game catalog
+            </h1>
+            <p className="mt-5 max-w-[38rem] text-[15px] leading-[1.75] text-slate-300">
+              All {GAMES.length} games in one place. Play solo against the clock, beat your best score, or open a
+              room and duel a friend in real time.
+            </p>
           </div>
-        </motion.div>
-
-        {/* ── SECTION 2: PRO ARCADE TOOLBAR ───────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="mb-10 space-y-4 rounded-3xl border border-border bg-surface/90 backdrop-blur-xl p-5 sm:p-6 shadow-sm"
-        >
-          {/* Top Row: Search Input + Player Mode Segmented Control + View Mode & Sort */}
-          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-            {/* Search Input with Keyboard Shortcut */}
-            <div className="relative flex-1 max-w-lg">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-foreground-muted">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
+          <dl className="grid shrink-0 grid-cols-3 gap-6 border-t border-white/[0.09] pt-4 md:border-t-0 md:pt-0">
+            {[
+              ['Games', GAMES.length],
+              ['Duels', multiplayerCount],
+              ['Solo', soloCount],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-[10px] uppercase tracking-[0.24em] text-slate-400">{label}</dt>
+                <dd className="mt-1 font-mono text-2xl font-light tabular-nums text-slate-100">{value}</dd>
               </div>
+            ))}
+          </dl>
+        </header>
 
+        {/* ── Toolbar ────────────────────────────────────────────── */}
+        <div className={`${PANEL} mt-12 p-4 sm:p-5`}>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative w-full lg:max-w-md">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16" y2="16" />
+              </svg>
               <input
                 ref={searchInputRef}
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search games by title, rules, tags... (Press '/' to focus)"
-                className="w-full pl-10 pr-12 py-2.5 rounded-2xl border border-border bg-background text-sm text-foreground placeholder:text-foreground-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all shadow-inner"
+                placeholder="Search by title, rules or tag"
+                aria-label="Search games"
+                className="h-11 w-full rounded-full border border-white/[0.12] bg-black/40 pl-11 pr-12 text-sm text-slate-100 placeholder:text-slate-500 transition-colors focus:border-blue-400/70 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
-
-              <div className="absolute inset-y-0 right-0 pr-3 flex items-center gap-1.5">
+              <div className="absolute right-3 top-1/2 -translate-y-1/2">
                 {searchQuery ? (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="p-1 rounded-md text-foreground-muted hover:text-foreground hover:bg-surface transition-colors"
-                    title="Clear search"
+                    aria-label="Clear search"
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-white ${FOCUS}`}
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <line x1="18" y1="6" x2="6" y2="18" />
                       <line x1="6" y1="6" x2="18" y2="18" />
                     </svg>
                   </button>
                 ) : (
-                  <kbd className="hidden sm:inline-block rounded-md border border-border bg-surface px-1.5 py-0.5 text-xs font-mono text-foreground-muted shadow-xs">
+                  <kbd className="hidden rounded-md border border-white/15 px-1.5 py-0.5 font-mono text-[11px] text-slate-400 sm:inline-block">
                     /
                   </kbd>
                 )}
               </div>
             </div>
 
-            {/* Middle: Player Mode Filter (Segmented Control) */}
-            <div className="flex items-center gap-1 p-1 rounded-2xl bg-background border border-border shadow-inner self-start lg:self-center">
-              <button
-                onClick={() => setPlayerFilter('all')}
-                className={`relative px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  playerFilter === 'all'
-                    ? 'text-white'
-                    : 'text-foreground-secondary hover:text-foreground'
-                }`}
-              >
-                {playerFilter === 'all' && (
-                  <motion.div
-                    layoutId="activePlayerModePill"
-                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 shadow-md shadow-sky-500/20"
-                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                  />
-                )}
-                <span className="relative z-10">All Modes ({GAMES.length})</span>
-              </button>
-
-              <button
-                onClick={() => setPlayerFilter('multiplayer')}
-                className={`relative px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  playerFilter === 'multiplayer'
-                    ? 'text-white'
-                    : 'text-foreground-secondary hover:text-foreground'
-                }`}
-              >
-                {playerFilter === 'multiplayer' && (
-                  <motion.div
-                    layoutId="activePlayerModePill"
-                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 shadow-md shadow-blue-500/20"
-                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                  />
-                )}
-                <span className="relative z-10">⚡ 1v1 Duels ({multiplayerCount})</span>
-              </button>
-
-              <button
-                onClick={() => setPlayerFilter('solo')}
-                className={`relative px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  playerFilter === 'solo'
-                    ? 'text-white'
-                    : 'text-foreground-secondary hover:text-foreground'
-                }`}
-              >
-                {playerFilter === 'solo' && (
-                  <motion.div
-                    layoutId="activePlayerModePill"
-                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 shadow-md shadow-emerald-500/20"
-                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                  />
-                )}
-                <span className="relative z-10">Solo Only ({soloCount})</span>
-              </button>
-            </div>
-
-            {/* Right: Dual View Mode Switcher & Sort Dropdown */}
-            <div className="flex items-center gap-3 self-end lg:self-center">
-              {/* View Mode Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-background border border-border">
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className={`p-1.5 rounded-lg transition-colors ${
-                    viewMode === 'grid'
-                      ? 'bg-surface text-accent shadow-xs'
-                      : 'text-foreground-muted hover:text-foreground'
-                  }`}
-                  title="3D Bento Grid View"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="14" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                  </svg>
-                </button>
-
-                <button
-                  onClick={() => setViewMode('list')}
-                  className={`p-1.5 rounded-lg transition-colors ${
-                    viewMode === 'list'
-                      ? 'bg-surface text-accent shadow-xs'
-                      : 'text-foreground-muted hover:text-foreground'
-                  }`}
-                  title="Compact List View"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="8" y1="6" x2="21" y2="6" />
-                    <line x1="8" y1="12" x2="21" y2="12" />
-                    <line x1="8" y1="18" x2="21" y2="18" />
-                    <line x1="3" y1="6" x2="3.01" y2="6" strokeWidth="3" />
-                    <line x1="3" y1="12" x2="3.01" y2="12" strokeWidth="3" />
-                    <line x1="3" y1="18" x2="3.01" y2="18" strokeWidth="3" />
-                  </svg>
-                </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <div role="radiogroup" aria-label="Player mode" className="flex rounded-full border border-white/[0.12] p-1">
+                {modes.map((m) => {
+                  const active = playerFilter === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setPlayerFilter(m.id)}
+                      className={`relative h-9 rounded-full px-4 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.22em] transition-colors ${FOCUS} ${
+                        active ? 'text-blue-100' : 'text-slate-400 hover:text-slate-100'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="catalog-mode"
+                          transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-full border border-blue-400/60 bg-blue-500/[0.08]"
+                        />
+                      )}
+                      <span className="relative">
+                        {m.label} <span className="font-mono tabular-nums text-slate-500">{m.count}</span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Sort Dropdown */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex rounded-full border border-white/[0.12] p-1" role="group" aria-label="Layout">
+                {(['grid', 'list'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setViewMode(mode)}
+                    aria-pressed={viewMode === mode}
+                    aria-label={mode === 'grid' ? 'Grid view' : 'List view'}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${FOCUS} ${
+                      viewMode === mode ? 'bg-white/[0.08] text-blue-200' : 'text-slate-500 hover:text-slate-200'
+                    }`}
+                  >
+                    {mode === 'grid' ? (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                        <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+                        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+                        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                      </svg>
+                    ) : (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                        <line x1="4" y1="7" x2="20" y2="7" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <line x1="4" y1="17" x2="20" y2="17" />
+                      </svg>
+                    )}
+                  </button>
+                ))}
+              </div>
+
+              <label className="relative">
+                <span className="sr-only">Sort games</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="rounded-xl border border-border bg-background hover:bg-surface-hover hover:border-accent/40 px-3 py-2 text-xs font-bold text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all cursor-pointer shadow-xs"
+                  className={`h-11 cursor-pointer appearance-none rounded-full border border-white/[0.12] bg-[#05070d] pl-5 pr-10 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.2em] text-slate-200 transition-colors hover:border-white/30 ${FOCUS}`}
                 >
-                  <option value="featured">Featured (Default)</option>
-                  <option value="name">Title (A — Z)</option>
-                  <option value="players">Most Players</option>
+                  <option value="featured">Featured</option>
+                  <option value="name">Title A–Z</option>
+                  <option value="players">Most players</option>
                 </select>
-              </div>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </label>
             </div>
           </div>
 
-          {/* Bottom Row: Genre Tag Pills & Filtered Counter */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Genre">
               {GENRE_TAGS.map((tag) => {
                 const isSelected = selectedTag === tag;
                 const count =
                   tag === 'All'
                     ? GAMES.length
                     : GAMES.filter((g) => g.tags.some((t) => t.toLowerCase() === tag.toLowerCase())).length;
-
                 return (
                   <button
                     key={tag}
+                    type="button"
                     onClick={() => setSelectedTag(tag)}
-                    className={`relative px-3.5 py-1 rounded-xl text-xs font-semibold transition-all ${
+                    aria-pressed={isSelected}
+                    className={`h-8 rounded-full border px-3.5 text-[11px] uppercase tracking-[0.16em] transition-colors ${FOCUS} ${
                       isSelected
-                        ? 'bg-accent/15 border border-accent/40 text-accent font-bold shadow-xs'
-                        : 'border border-border bg-background text-foreground-secondary hover:text-foreground hover:bg-surface-hover'
+                        ? 'border-blue-400/60 bg-blue-500/[0.08] text-blue-100'
+                        : 'border-white/[0.1] text-slate-400 hover:border-white/25 hover:text-slate-100'
                     }`}
                   >
-                    <span>{tag}</span>
-                    <span className="ml-1.5 opacity-60 font-mono text-xs">({count})</span>
+                    {tag} <span className="font-mono tabular-nums opacity-70">{count}</span>
                   </button>
                 );
               })}
             </div>
-
-            <div className="text-xs font-mono text-foreground-muted">
-              Showing <span className="font-bold text-accent">{filteredGames.length}</span> of {GAMES.length} games
-            </div>
+            <p className={`${LABEL} tracking-[0.2em]`} aria-live="polite">
+              <span className="font-mono tabular-nums text-slate-200">{filteredGames.length}</span> of{' '}
+              <span className="font-mono tabular-nums">{GAMES.length}</span> games
+            </p>
           </div>
-        </motion.div>
+        </div>
 
-        {/* ── SECTION 3: 3D BENTO GRID OR COMPACT LIST VIEW ────────── */}
+        {/* ── Results ────────────────────────────────────────────── */}
         <AnimatePresence mode="wait">
           {filteredGames.length === 0 ? (
             <motion.div
-              key="empty-state"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="rounded-3xl border border-dashed border-border bg-surface/80 p-12 text-center max-w-md mx-auto my-12 space-y-4 backdrop-blur-xl shadow-sm"
+              key="empty"
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className={`${PANEL} mt-8 px-6 py-14 text-center`}
             >
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-light text-accent border border-accent/20">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-              </div>
-
-              <div>
-                <h3 className="text-xl font-bold text-foreground">No games found</h3>
-                <p className="text-sm text-foreground-secondary mt-1.5">
-                  No games match your current filter or keyword &ldquo;{searchQuery}&rdquo;.
-                </p>
-              </div>
-
-              <button
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedTag('All');
-                  setPlayerFilter('all');
-                  setSortBy('featured');
-                }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-xs font-bold text-white shadow-md shadow-sky-500/25 hover:bg-accent-hover transition-all"
-              >
-                Reset All Filters
+              <p className={`${DISPLAY} text-2xl tracking-[0.12em] text-white`}>No games found</p>
+              <p className="mx-auto mt-3 max-w-sm text-sm text-slate-400">
+                {searchQuery
+                  ? <>Nothing matches &ldquo;{searchQuery}&rdquo; with the current filters.</>
+                  : 'Nothing matches the current filters.'}
+              </p>
+              <button type="button" onClick={resetFilters} className={`${BTN_GHOST} mt-7`}>
+                Reset filters
               </button>
             </motion.div>
           ) : viewMode === 'grid' ? (
-            /* 🔲 3D BENTO GRID VIEW (Using identical high-craft GameCard3D as Home) */
-            <motion.div
-              key="grid-view"
-              initial={{ opacity: 0 }}
+            <motion.ul
+              key="grid"
+              initial={reduce ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+              className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
               {filteredGames.map((game, i) => (
-                <GameCard3D
-                  key={game.id}
-                  game={game}
-                  index={i}
-                  featured={false}
-                  className="col-span-1"
-                />
+                <li key={game.id}>
+                  <CatalogCard game={game} index={i} duration={GAME_DURATIONS[game.id] || '5–15m'} />
+                </li>
               ))}
-            </motion.div>
+            </motion.ul>
           ) : (
-            /* ☰ COMPACT LIST VIEW (High-density rows) */
-            <motion.div
-              key="list-view"
-              initial={{ opacity: 0 }}
+            <motion.ul
+              key="list"
+              initial={reduce ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="space-y-3"
+              className={`${PANEL} mt-8 divide-y divide-white/[0.07] overflow-hidden`}
             >
               {filteredGames.map((game, i) => (
-                <CompactGameRow key={game.id} game={game} index={i} />
+                <CatalogRow key={game.id} game={game} index={i} duration={GAME_DURATIONS[game.id] || '5–15m'} />
               ))}
-            </motion.div>
+            </motion.ul>
           )}
         </AnimatePresence>
       </div>
@@ -530,9 +383,7 @@ export default function GamesPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen p-12 text-center text-foreground-muted">
-          Loading Arcade Catalog...
-        </div>
+        <div className="min-h-screen bg-[#03050b] p-12 text-center text-sm text-slate-400">Loading the catalog…</div>
       }
     >
       <GamesCatalogContent />

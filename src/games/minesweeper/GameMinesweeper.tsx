@@ -230,7 +230,7 @@ export function GameMinesweeper() {
       {/* ── Title ─────────────────────────────────────────────── */}
       <div className="text-center">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-          Mine<span className="text-gradient">sweeper</span>
+          Mine<span className="text-accent">sweeper</span>
         </h1>
         <p className="text-foreground-secondary text-sm mt-1">Left-click to reveal · Right-click to flag · Click number to chord</p>
       </div>

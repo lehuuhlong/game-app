@@ -69,6 +69,40 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* ── Observatory scope ───────────────────────────────────────────
+   Re-points the shared tokens to the landing "observatory" language
+   (near-black ground, hairline white borders) for pages that opt in
+   with the `.observatory` class. Utilities read these through
+   @theme inline, so token-based classes follow automatically. */
+.observatory,
+.observatory-tokens {
+  --background: #03050b;
+  --background-secondary: #05070d;
+  --surface: #05070d;
+  --surface-hover: #0c111c;
+  --foreground: #f1f5f9;
+  --foreground-secondary: #cbd5e1;
+  --foreground-muted: #94a3b8;
+  --accent-light: rgb(59 130 246 / 0.1);
+  --border: rgb(255 255 255 / 0.09);
+  --border-hover: rgb(255 255 255 / 0.24);
+  --glass-bg: rgb(5 7 13 / 0.8);
+  --glass-border: rgb(255 255 255 / 0.09);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+.observatory {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.observatory ::selection {
+  background: rgb(59 130 246 / 0.3);
+  color: #fff;
+}
+
 /* ── Base Styles ───────────────────────────────────────────────── */
 
 * {
@@ -118,20 +152,6 @@ button:disabled {
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--glass-border);
-}
-
-.text-gradient {
-  background: linear-gradient(135deg, #38bdf8, #3b82f6, #60a5fa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.text-gradient-warm {
-  background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 /* Hardware-accelerated background ambient glow */

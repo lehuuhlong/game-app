@@ -126,7 +126,7 @@ useEffect(() => {
         {/* Header */}
         <div className="w-full text-center sm:text-left shrink-0">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-            Word <span className="text-gradient">Chain</span>
+            Word <span className="text-accent">Chain</span>
           </h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
             Connect words. 20 seconds per turn. Don't run out of time!

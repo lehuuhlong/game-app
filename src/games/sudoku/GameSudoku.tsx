@@ -117,7 +117,7 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void })
       {/* Title */}
       <div className="text-center">
         <h1 className="text-4xl sm:text-5xl font-black text-foreground tracking-tight">
-          Sud<span className="text-gradient">oku</span>
+          Sud<span className="text-accent">oku</span>
         </h1>
         <p className="text-foreground-secondary mt-2 text-sm">Fill every row, column and 3×3 box with digits 1–9</p>
       </div>

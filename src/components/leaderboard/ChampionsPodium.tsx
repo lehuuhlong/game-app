@@ -35,8 +35,8 @@ export function ChampionsPodium({
         transition={{ duration: 0.4 }}
         className="relative mx-auto mb-8 w-full max-w-4xl px-4"
       >
-        <div className="relative z-10 flex flex-col items-center justify-center rounded-2xl border border-border bg-surface p-8 backdrop-blur-xl text-center shadow-sm">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500 mb-3 shadow-inner">
+        <div className="relative z-10 flex flex-col items-center justify-center rounded-[22px] border border-border bg-surface p-8 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/40 text-amber-200 mb-3">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
               <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z" />
             </svg>
@@ -58,7 +58,6 @@ export function ChampionsPodium({
       className="relative mx-auto mb-10 w-full max-w-4xl px-4"
     >
       {/* Background soft glow aura */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-96 rounded-full bg-amber-500/10 blur-3xl" />
 
       <div className="relative z-10 grid grid-cols-3 items-end gap-3 sm:gap-6 pt-8 pb-4">
         {/* ── 2nd Place (Silver - Left) ─────────────────────────── */}
@@ -112,7 +111,7 @@ export function ChampionsPodium({
           )}
 
           {/* Podium Pillar */}
-          <div className="mt-4 flex h-24 sm:h-28 w-full flex-col items-center justify-center rounded-t-2xl border-t border-x border-slate-200 dark:border-slate-700/80 bg-gradient-to-b from-slate-100/90 via-slate-50/50 to-surface/80 dark:from-slate-800/80 dark:to-slate-900/90 shadow-lg backdrop-blur-xl">
+          <div className="mt-4 flex h-24 sm:h-28 w-full flex-col items-center justify-center rounded-t-2xl border-t border-x border-white/15 bg-white/[0.02]">
             <span className="font-mono text-base sm:text-xl font-black text-slate-600 dark:text-slate-400">
               #2
             </span>
@@ -174,7 +173,7 @@ export function ChampionsPodium({
           </button>
 
           {/* Podium Pillar */}
-          <div className="mt-4 flex h-32 sm:h-40 w-full flex-col items-center justify-center rounded-t-2xl border-t border-x border-amber-400/60 dark:border-amber-500/40 bg-gradient-to-b from-amber-100/90 via-amber-50/50 to-surface/80 dark:from-amber-500/20 dark:via-slate-800/90 dark:to-slate-900 shadow-2xl backdrop-blur-xl">
+          <div className="mt-4 flex h-32 sm:h-40 w-full flex-col items-center justify-center rounded-t-2xl border-t border-x border-amber-300/50 bg-amber-300/[0.04]">
             <span className="font-mono text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400">
               #1
             </span>
@@ -235,7 +234,7 @@ export function ChampionsPodium({
           )}
 
           {/* Podium Pillar */}
-          <div className="mt-4 flex h-18 sm:h-20 w-full flex-col items-center justify-center rounded-t-2xl border-t border-x border-amber-300/60 dark:border-amber-800/60 bg-gradient-to-b from-amber-100/70 via-amber-50/40 to-surface/80 dark:from-amber-950/40 dark:via-slate-800/80 dark:to-slate-900/90 shadow-lg backdrop-blur-xl">
+          <div className="mt-4 flex h-18 sm:h-20 w-full flex-col items-center justify-center rounded-t-2xl border-t border-x border-orange-400/35 bg-orange-400/[0.03]">
             <span className="font-mono text-base sm:text-xl font-black text-amber-700 dark:text-amber-600">
               #3
             </span>

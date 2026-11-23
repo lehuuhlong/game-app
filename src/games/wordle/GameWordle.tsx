@@ -152,7 +152,7 @@ export function GameWordle() {
       {/* ── Title ─────────────────────────────────────────────── */}
       <div className="text-center">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-          Wor<span className="text-gradient">dle</span>
+          Wor<span className="text-accent">dle</span>
         </h1>
         <p className="text-foreground-secondary text-sm mt-1">
           Guess the 5-letter word in 6 tries

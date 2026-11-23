@@ -362,7 +362,7 @@ export function GameBlockDrop() {
         <div className="w-full relative flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-0">
           <div className="text-center px-4">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-              Retro Block <span className="text-gradient">Drop</span>
+              Retro Block <span className="text-accent">Drop</span>
             </h1>
             <p className="text-foreground-secondary text-xs sm:text-sm mt-1">
               Stack blocks, clear lines, and conquer escalating speeds
