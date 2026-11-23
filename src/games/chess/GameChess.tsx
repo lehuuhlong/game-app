@@ -9,6 +9,10 @@ import { ChessBoard } from "./ChessBoard";
 import { PlayerCard } from "./PlayerCard";
 import { MoveHistory } from "./MoveHistory";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
+import { BotSetupCard } from "@/components/shared/BotSetupCard";
+import { ChessBotGame } from "./ChessBotGame";
+import type { BotLevel } from "@/lib/botMatch";
+import type { ChessColor } from "@/types/socket";
 
 function formatEndReason(
   reason: string | null,
@@ -55,6 +59,7 @@ export function GameChess() {
   const [joinInput, setJoinInput] = useState("");
   const [copied, setCopied] = useState(false);
   const [showResignConfirm, setShowResignConfirm] = useState(false);
+  const [botGame, setBotGame] = useState<{ level: BotLevel; color: ChessColor } | null>(null);
 
   const {
     screen,
@@ -144,17 +149,39 @@ export function GameChess() {
         <div className="w-full text-center sm:text-left">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">Chess</h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
-            Standard rules • Online 2-player multiplayer • 15:00 clock per player
+            {botGame
+              ? "Standard rules • Practice vs bot • Untimed"
+              : "Standard rules • Online 2-player or practice vs bot • 15:00 clock per player online"}
           </p>
         </div>
 
+        {/* ── PRACTICE VS BOT ───────────────────────────────────── */}
+        {botGame && (
+          <ChessBotGame
+            key={`${botGame.level}-${botGame.color}`}
+            level={botGame.level}
+            playerColor={botGame.color}
+            onExit={() => setBotGame(null)}
+          />
+        )}
+
         {/* ── LOBBY ─────────────────────────────────────────────── */}
-        {screen === "lobby" && (
+        {!botGame && screen === "lobby" && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             className="w-full max-w-md mx-auto space-y-4"
           >
+            <BotSetupCard<ChessColor>
+              sides={[
+                { id: "w", label: "White" },
+                { id: "b", label: "Black" },
+              ]}
+              defaultSide="w"
+              signedIn={!!user}
+              onStart={(level, color) => setBotGame({ level, color })}
+            />
+
             <div className="rounded-2xl border border-border bg-surface p-6 space-y-4 shadow-sm">
               <h2 className="text-lg font-bold text-foreground">Create a Room</h2>
               <p className="text-sm text-foreground-secondary">

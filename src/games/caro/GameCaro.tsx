@@ -9,6 +9,9 @@ import { useAuth } from "@/components/auth";
 import { checkWin } from "./winDetection";
 import type { CellValue, Player } from "./types";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
+import { BotSetupCard } from "@/components/shared/BotSetupCard";
+import { CaroBotGame } from "./CaroBotGame";
+import type { BotLevel } from "@/lib/botMatch";
 
 const GRID_SIZE = 25;
 const TURN_SECONDS = 30;
@@ -26,6 +29,7 @@ export function GameCaro() {
   refreshUserRef.current = refreshUser;
 
   const [showLogin, setShowLogin] = useState(false);
+  const [botGame, setBotGame] = useState<{ level: BotLevel; symbol: Player } | null>(null);
   const [screenState, setScreenState] = useState<Screen>("lobby");
   const screenRef = useRef<Screen>("lobby");
   const screen = screenState;
@@ -487,17 +491,39 @@ export function GameCaro() {
         <div className="w-full text-center sm:text-left">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">Caro</h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
-            5 in a row to win — online multiplayer • {TURN_SECONDS}s per turn
+            {botGame
+              ? "5 in a row to win — practice vs bot • untimed"
+              : `5 in a row to win — online multiplayer or practice vs bot • ${TURN_SECONDS}s per turn online`}
           </p>
         </div>
 
+        {/* ── PRACTICE VS BOT ───────────────────────────────────── */}
+        {botGame && (
+          <CaroBotGame
+            key={`${botGame.level}-${botGame.symbol}`}
+            level={botGame.level}
+            playerSymbol={botGame.symbol}
+            onExit={() => setBotGame(null)}
+          />
+        )}
+
         {/* ── LOBBY ─────────────────────────────────────────────── */}
-        {screen === "lobby" && (
+        {!botGame && screen === "lobby" && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             className="w-full max-w-md mx-auto space-y-4"
           >
+            <BotSetupCard<Player>
+              sides={[
+                { id: "X", label: "X (moves first)" },
+                { id: "O", label: "O (moves second)" },
+              ]}
+              defaultSide="X"
+              signedIn={!!user}
+              onStart={(level, symbol) => setBotGame({ level, symbol })}
+            />
+
             <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
               <h2 className="text-lg font-bold text-foreground">Create a Room</h2>
               <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>

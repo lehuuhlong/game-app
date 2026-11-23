@@ -36,6 +36,7 @@ export async function GET(request: Request) {
 
     const matchQuery: Record<string, unknown> = {
       "players.1": { $exists: true }, // multiplayer matches (at least 2 players)
+      "players.isBot": { $ne: true }, // practice games vs the bot are not rivalries
     };
 
     if (targetUser) {

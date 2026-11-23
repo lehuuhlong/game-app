@@ -43,13 +43,20 @@ export async function GET(request: Request) {
         .select("_id")
         .lean();
 
+      // Name matches ignore bot players, so a user whose name equals a bot's
+      // display name ("Hard Bot") doesn't inherit every bot game.
+      const humanNameMatch = {
+        players: {
+          $elemMatch: {
+            username: { $regex: `^${safeUsername}$`, $options: "i" },
+            isBot: { $ne: true },
+          },
+        },
+      };
       if (targetUser) {
-        filter.$or = [
-          { "players.userId": targetUser._id },
-          { "players.username": { $regex: `^${safeUsername}$`, $options: "i" } },
-        ];
+        filter.$or = [{ "players.userId": targetUser._id }, humanNameMatch];
       } else {
-        filter["players.username"] = { $regex: `^${safeUsername}$`, $options: "i" };
+        Object.assign(filter, humanNameMatch);
       }
     }
 
@@ -73,7 +80,9 @@ export async function GET(request: Request) {
     );
     const usernamesToFetch = Array.from(
       new Set(
-        matches.flatMap((m) => m.players.map((p) => p.username)).filter(Boolean)
+        matches
+          .flatMap((m) => m.players.filter((p) => !p.isBot).map((p) => p.username))
+          .filter(Boolean)
       )
     );
 
@@ -108,6 +117,7 @@ export async function GET(request: Request) {
     const enrichedMatches = matches.map((m) => ({
       ...m,
       players: m.players.map((p) => {
+        if (p.isBot) return { ...p, avatarUrl: null };
         const u =
           (p.userId ? userByIdMap.get(p.userId.toString()) : null) ||
           (p.username ? userByNameMap.get(p.username) : null);
@@ -139,6 +149,7 @@ export async function GET(request: Request) {
 
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
+import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
 
 const MULTIPLAYER_GAMES = [
   "caro",
@@ -182,8 +193,35 @@ export async function POST(request: Request) {
       );
     }
 
+    // Practice games against the built-in bot: recorded for match history only,
+    // never counted towards the win/total stats behind the leaderboards.
+    const isBotPlayer = (p: unknown) => (p as { isBot?: unknown } | null)?.isBot === true;
+    const isBotMatch = players.some(isBotPlayer);
+    let botLevel: BotLevel | null = null;
+    if (isBotMatch) {
+      type IncomingPlayer = { username?: unknown; result?: unknown };
+      const human = players.find((p: unknown) => !isBotPlayer(p)) as IncomingPlayer | undefined;
+      const bot = players.find(isBotPlayer) as IncomingPlayer | undefined;
+      const validResults =
+        (human?.result === "draw" && bot?.result === "draw") ||
+        (human?.result === "win" && bot?.result === "loss") ||
+        (human?.result === "loss" && bot?.result === "win");
+      if (
+        !(BOT_GAMES as readonly string[]).includes(gameType) ||
+        players.length !== 2 ||
+        !human ||
+        typeof human.username !== "string" ||
+        !human.username.trim() ||
+        !isBotLevel(gameData?.botLevel) ||
+        !validResults
+      ) {
+        return NextResponse.json({ error: "Invalid bot match" }, { status: 400 });
+      }
+      botLevel = gameData.botLevel;
+    }
+
     // Multiplayer integrity check: At least 2 distinct players, at most 1 winner
-    if (MULTIPLAYER_GAMES.includes(gameType)) {
+    if (MULTIPLAYER_GAMES.includes(gameType) && !isBotMatch) {
       if (players.length < 2) {
         return NextResponse.json(
           { error: "Multiplayer match requires at least 2 distinct players" },
@@ -209,7 +247,9 @@ export async function POST(request: Request) {
     }
 
     // Optional cryptographic session verification (if passed by client)
-    let matchDuration = duration || 0;
+    let matchDuration = isBotMatch
+      ? Math.min(Math.max(0, Math.floor(Number(duration) || 0)), 24 * 60 * 60)
+      : duration || 0;
     if (sessionToken && typeof sessionToken === "string") {
       const sessionVerification = await verifyAndConsumeGameSession(
         sessionToken,
@@ -226,10 +266,11 @@ export async function POST(request: Request) {
     }
 
     // Auto-link user IDs if not provided & load full user models to update stats
-    const validUserIds = players
+    const humanPlayers = players.filter((p: unknown) => !isBotPlayer(p));
+    const validUserIds = humanPlayers
       .map((p: any) => p.userId?.toString())
       .filter((id: any) => id && mongoose.Types.ObjectId.isValid(id));
-    const usernames = players
+    const usernames = humanPlayers
       .map((p: any) => p.username?.toString())
       .filter(Boolean);
 
@@ -257,6 +298,16 @@ export async function POST(request: Request) {
     );
 
     const formattedPlayers = players.map((p: any) => {
+      if (isBotPlayer(p) && botLevel) {
+        // The server owns the bot's identity so it can never pose as a real user.
+        return {
+          userId: null,
+          username: botDisplayName(botLevel),
+          score: p.result === "win" ? 1 : 0,
+          result: p.result,
+          isBot: true,
+        };
+      }
       const u =
         (p.userId && mongoose.Types.ObjectId.isValid(p.userId.toString())
           ? userById.get(p.userId.toString())
@@ -333,15 +384,28 @@ export async function POST(request: Request) {
         };
       }
 
+      const storedGameData =
+        isBotMatch && botLevel
+          ? {
+              roomId: String(gameData.roomId ?? "").slice(0, 64),
+              mode: "bot",
+              botLevel,
+              playerSide: String(gameData.playerSide ?? "").slice(0, 8),
+              moves: Math.max(0, Math.floor(Number(gameData.moves) || 0)),
+              reason: String(gameData.reason ?? "").slice(0, 32),
+            }
+          : gameData || {};
+
       const match = await Match.create({
         gameType,
         players: formattedPlayers,
         duration: matchDuration,
-        gameData: gameData || {},
+        gameData: storedGameData,
       });
 
-      // Update User total and wins for all participants in multiplayer/1v1 games
-      for (const p of formattedPlayers) {
+      // Update User total and wins for all participants in multiplayer/1v1 games.
+      // Bot practice games are history only: they never touch leaderboard stats.
+      for (const p of isBotMatch ? [] : formattedPlayers) {
         const u =
           (p.userId && mongoose.Types.ObjectId.isValid(p.userId.toString())
             ? userById.get(p.userId.toString())

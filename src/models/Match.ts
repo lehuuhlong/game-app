@@ -37,6 +37,8 @@ export interface IMatchPlayer {
   username: string;
   score?: number;
   result: "win" | "loss" | "draw";
+  /** True for the computer opponent in a practice game (never a real user). */
+  isBot?: boolean;
 }
 
 export interface IMatch extends Document {
@@ -92,6 +94,7 @@ const MatchSchema = new Schema<IMatch>(
           enum: ["win", "loss", "draw"],
           required: true,
         },
+        isBot: { type: Boolean, default: false },
       },
     ],
     duration: {

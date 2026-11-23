@@ -57,6 +57,7 @@ export async function GET(request: Request) {
 
     const query: Record<string, unknown> = {
       $and: [user1Filter, user2Filter],
+      "players.isBot": { $ne: true }, // practice games vs the bot are not rivalries
     };
 
     if (gameType && gameType !== "all") {

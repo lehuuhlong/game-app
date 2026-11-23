@@ -1028,6 +1028,14 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                                 )
                                 .map((p: any) => p.username)
                                 .join(', ') || 'Solo'}
+                              {m.players?.some((p: { isBot?: boolean }) => p.isBot) && (
+                                <span
+                                  className="ml-1.5 px-1.5 py-0.5 rounded-md text-[10px] uppercase font-bold border border-border text-foreground-secondary"
+                                  title="Practice game against the bot. Not counted on the leaderboard."
+                                >
+                                  Practice
+                                </span>
+                              )}
                             </span>
                           )}
                         </div>

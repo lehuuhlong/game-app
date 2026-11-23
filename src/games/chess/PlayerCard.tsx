@@ -13,6 +13,8 @@ interface PlayerCardProps {
   capturedPieces: string[];
   timeLeft: number;
   timerActive: boolean;
+  /** Hide the clock (practice games against the bot are untimed). */
+  showClock?: boolean;
 }
 
 function formatChessClock(seconds: number): string {
@@ -31,6 +33,7 @@ export function PlayerCard({
   capturedPieces,
   timeLeft,
   timerActive,
+  showClock = true,
 }: PlayerCardProps) {
   const isWhite = color === "w";
   const initial = username ? username[0].toUpperCase() : "P";
@@ -116,6 +119,7 @@ export function PlayerCard({
       </div>
 
       {/* Right: Chess Clock (MM:SS) */}
+      {showClock && (
       <div className="flex items-center gap-2 shrink-0">
         <div
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-mono text-sm tabular-nums shadow-sm transition-all ${
@@ -129,6 +133,7 @@ export function PlayerCard({
           <span>{formatChessClock(timeLeft)}</span>
         </div>
       </div>
+      )}
     </div>
   );
 }
