@@ -120,7 +120,7 @@ export const CONFIG = {
   bossHpPerLoop: 0.3, // +30% HP per completed 12-sector cycle
   bossCooldownPerLoop: 0.1,
   bossCooldownMin: 0.7,
-  bossMaxAdds: 5, // summons are skipped while this many units are alive
+  bossMaxAdds: 5, // a summon is skipped if it would push alive + warping units past this
 
   // Sector ramp
   speedRampPerSector: 0.04,

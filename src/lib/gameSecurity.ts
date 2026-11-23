@@ -303,7 +303,7 @@ export function validateGameScore(
       //   → at most 2,100 per kill (boss adds / Splitter shards are worth half).
       // - Boss = one kill worth 5,000–8,000 x sector multiplier → at most 16,000 per boss sector.
       // - Non-kill points in sector s ≤ min(10,000, 500·s) clear bonus + ~4,100 (time bonus ≤ 900,
-      //   no-damage 500, uplinks ≤ 1,500, blocks/capacitors ≤ ~460, rare Repair overflow); 4,500 is used.
+      //   no-damage 500, uplinks ≤ 1,500, blocks/capacitors ≤ ~490, rare Repair overflow); 4,500 is used.
       // Headless perfect-aim bot runs over sectors 1–24 (232 checkpoints) peak at ~320 pts/s and stay
       // ≥ 2.3x below every threshold here; spawns are throttled and bosses need 36+ hits.
       const level = Number(extraData.level ?? 1);
@@ -313,7 +313,7 @@ export function validateGameScore(
       const clearBonusTotal =
         safeLevel <= 20 ? 250 * safeLevel * (safeLevel + 1) : 105_000 + (safeLevel - 20) * 10_000;
       const nonKillAllowance = clearBonusTotal + safeLevel * 4_500 + bossSectors * 16_000;
-      // Σ sector multipliers up to `level` (kill values ramp +10% per sector, capped at 2x from sector 11)
+      // Sum of sector multipliers up to `level` (kill values ramp +10% per sector, capped at 2x from sector 11)
       const multSum = safeLevel <= 11 ? safeLevel + 0.05 * safeLevel * (safeLevel - 1) : 16.5 + 2 * (safeLevel - 11);
 
       if (score > 3_000_000) {
@@ -337,6 +337,14 @@ export function validateGameScore(
       // ≤ 20,000 kill points per sector at 1x (bot peak ≈ 12,000) on top of the non-kill allowance
       if (score > multSum * 20_000 + nonKillAllowance) {
         return { valid: false, reason: 'Cyber Tank score is inconsistent with the sector reached' };
+      }
+      // The client always sends `kills`; a scored run without a valid count must not skip the kill checks.
+      if (score > 4_000 && !(Number.isFinite(kills) && kills >= 0)) {
+        return { valid: false, reason: 'Cyber Tank score reported without a valid kill count' };
+      }
+      // Sectors are throttled (~17 s minimum each), so the sector reached cannot outrun elapsed time.
+      if (safeLevel > 2 + durationSeconds / 12) {
+        return { valid: false, reason: 'Cyber Tank sector reached is too high for the elapsed time' };
       }
       if (Number.isFinite(kills) && kills >= 0) {
         if (score > 4_000 && kills === 0) {

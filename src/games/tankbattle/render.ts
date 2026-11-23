@@ -158,7 +158,7 @@ function drawTerrain(ctx: CanvasRenderingContext2D, world: World): void {
 }
 
 function drawPortalsAndNodes(ctx: CanvasRenderingContext2D, world: World): void {
-  const t = world.time;
+  const t = world.reducedMotion ? 0 : world.time;
   ctx.setLineDash([4, 4]);
   for (const p of world.portals) {
     ctx.strokeStyle = SLATE_600;
@@ -337,7 +337,7 @@ function drawStrikesAndWarps(ctx: CanvasRenderingContext2D, world: World): void 
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
-    const a = world.time * 6;
+    const a = world.reducedMotion ? 0 : world.time * 6;
     ctx.arc(w.x, w.y, 10 + k * 14, a, a + Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
@@ -446,7 +446,7 @@ function drawEnemyTelegraph(ctx: CanvasRenderingContext2D, world: World, e: Enem
     const cos = Math.cos(e.angle);
     const sin = Math.sin(e.angle);
     const len = Math.hypot(end.x - e.x, end.y - e.y);
-    const offset = (world.time * 90) % 24;
+    const offset = world.reducedMotion ? 0 : (world.time * 90) % 24;
     ctx.beginPath();
     for (let d = 20 + offset; d < len - 6; d += 24) {
       const cx = e.x + cos * d;
@@ -675,7 +675,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, world: World, e: Enemy): void 
   if (e.ward) {
     ctx.strokeStyle = WARDEN;
     ctx.lineWidth = 1.5;
-    hexPath(ctx, e.x, e.y, e.radius + 6, world.time);
+    hexPath(ctx, e.x, e.y, e.radius + 6, world.reducedMotion ? 0 : world.time);
     ctx.stroke();
     ctx.lineWidth = 1;
   }
@@ -684,7 +684,8 @@ function drawEnemy(ctx: CanvasRenderingContext2D, world: World, e: Enemy): void 
     ctx.strokeStyle = e.kind === 'ram' ? RAM : ACCENT;
     ctx.setLineDash([3, 4]);
     ctx.beginPath();
-    ctx.arc(e.x, e.y, e.radius + 5, world.time * 4, world.time * 4 + Math.PI * 2);
+    const stunSpin = world.reducedMotion ? 0 : world.time * 4;
+    ctx.arc(e.x, e.y, e.radius + 5, stunSpin, stunSpin + Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
   }

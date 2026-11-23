@@ -211,7 +211,8 @@ export function drawBossBody(ctx: CanvasRenderingContext2D, world: World, b: Bos
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
-    ctx.arc(b.x, b.y, b.radius + 10, world.time * 3, world.time * 3 + Math.PI * 2);
+    const shiftSpin = world.reducedMotion ? 0 : world.time * 3;
+    ctx.arc(b.x, b.y, b.radius + 10, shiftSpin, shiftSpin + Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 1;

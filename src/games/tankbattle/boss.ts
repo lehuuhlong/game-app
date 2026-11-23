@@ -115,7 +115,12 @@ function startNextStep(world: World, b: Boss): void {
   const script = BOSS_DEFS[b.kind].scripts[b.phase - 1] ?? BOSS_DEFS[b.kind].scripts[0];
   let step = script[b.scriptIndex % script.length];
   b.scriptIndex += 1;
-  if (step.attack === 'summon' && world.enemies.length + world.warps.length >= CONFIG.bossMaxAdds) step = FALLBACK_FAN;
+  if (
+    step.attack === 'summon' &&
+    world.enemies.length + world.warps.length + (step.kinds?.length ?? 0) > CONFIG.bossMaxAdds
+  ) {
+    step = FALLBACK_FAN; // never push the arena past the add cap
+  }
   if (step.attack === 'blink' && !chooseBlinkAnchor(world, b)) step = FALLBACK_LANCE;
   const p = world.player;
   b.step = step;

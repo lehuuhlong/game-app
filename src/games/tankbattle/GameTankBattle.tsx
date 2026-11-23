@@ -382,7 +382,10 @@ export function GameTankBattle() {
             <MuteButton muted={hud.isMuted} onClick={toggleMute} />
             <button
               type="button"
-              onClick={startGame}
+              onClick={(e) => {
+                e.currentTarget.blur(); // Space must fire, not press Restart again (which ends the run)
+                startGame();
+              }}
               className={BTN_SECONDARY}
               title="Restart (R): a run in progress ends and is recorded"
             >
@@ -945,7 +948,10 @@ function MuteButton({ muted, onClick, square = false }: { muted: boolean; onClic
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(e) => {
+        e.currentTarget.blur(); // keep Space as a fire key, not a re-click of this button
+        onClick();
+      }}
       className={`${BTN_SECONDARY} ${square ? 'h-11 w-11 px-0' : ''}`}
       aria-label={muted ? 'Unmute sound' : 'Mute sound'}
       aria-pressed={muted}

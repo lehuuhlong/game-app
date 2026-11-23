@@ -555,7 +555,7 @@ function checkSectorClear(world: World): void {
   };
   world.cleared = true;
   world.shells = [];
-  world.strikes = world.strikes.filter((m) => m.kind === 'capacitor' && !m.dead);
+  world.strikes = []; // pending fuses would freeze under the summary card (stepWorld halts here)
   world.mines = [];
   world.events.push({ type: 'sectorClear' });
 }
