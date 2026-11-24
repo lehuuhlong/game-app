@@ -6,7 +6,14 @@ export const DISPLAY =
 export const LABEL =
   'font-[family-name:var(--font-display)] text-[11px] font-normal uppercase tracking-[0.3em] [font-stretch:112%]';
 
-export const PANEL = 'frame-gold relative rounded-[22px] border border-white/[0.09] bg-[#05070d]/80';
+// Cool hairline frame for content panels: neutral edges with a faint blue trace at the
+// bottom-right (the gold frame without its warm corner). Drawn as a masked ::before so the
+// gradient sits on the border only. The exclude operator lives in the `mask` shorthand
+// itself, so utility ordering can't reset it.
+const FRAME_COOL =
+  "border-transparent before:pointer-events-none before:absolute before:inset-[-1px] before:rounded-[inherit] before:p-px before:content-[''] before:[background:linear-gradient(115deg,rgb(255_255_255/0.1)_0%,rgb(255_255_255/0.08)_40%,rgb(255_255_255/0.07)_70%,rgb(147_197_253/0.34)_100%)] before:[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]";
+
+export const PANEL = `relative rounded-[22px] border ${FRAME_COOL} bg-[#05070d]/80`;
 
 export const FOCUS =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400';

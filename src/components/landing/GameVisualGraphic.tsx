@@ -90,7 +90,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
               <circle cx="25" cy="18" r="1.5" />
               <circle cx="85" cy="12" r="1" />
               <circle cx="140" cy="22" r="1.5" />
-              <circle cx="160" cy="18" r="6" className="fill-amber-400 dark:fill-slate-100" opacity="0.85" />
+              <circle cx="112" cy="20" r="6" className="fill-amber-400 dark:fill-slate-100" opacity="0.85" />
             </g>
             <g className="fill-emerald-900/15 dark:fill-slate-700/50">
               <animateTransform attributeName="transform" type="translate" values="10 0;-20 0;10 0" dur="4s" repeatCount="indefinite" />
@@ -126,10 +126,11 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
             <rect y="92" width="192" height="2" className="fill-emerald-600 dark:fill-emerald-500" />
             <path d="M0 98h192" className="stroke-emerald-700/40 dark:stroke-slate-600" strokeWidth="1.5" strokeDasharray="8 6" />
             {/* Score HUD */}
-            <text x="140" y="14" className="fill-slate-600 dark:fill-slate-400" fontFamily="monospace" fontSize="7" fontWeight="bold">
+            {/* Right-anchored inside the area that survives a 16:10 slice crop. */}
+            <text x="158" y="14" textAnchor="end" className="fill-slate-600 dark:fill-slate-400" fontFamily="monospace" fontSize="7" fontWeight="bold">
               HI 09999
             </text>
-            <text x="175" y="14" className="fill-emerald-700 dark:fill-emerald-400" fontFamily="monospace" fontSize="7" fontWeight="bold">
+            <text x="180" y="14" textAnchor="end" className="fill-emerald-700 dark:fill-emerald-400" fontFamily="monospace" fontSize="7" fontWeight="bold">
               0248
             </text>
           </svg>
@@ -312,28 +313,27 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
               <rect x="45" y="-35" width="5" height="15" fill="#f59e0b" />
             </g>
             {/* Animated Dice */}
-            <g transform="translate(74, 52) rotate(-10)">
-              <animateTransform attributeName="transform" type="rotate" values="-10 74 52; -5 74 52; -10 74 52" dur="1.5s" repeatCount="indefinite" />
+            {/* Position on the outer group: animateTransform replaces the inner group's transform. */}
+            <g transform="translate(74, 52)">
+              <g transform="rotate(-10)">
+              <animateTransform attributeName="transform" type="rotate" values="-10; -5; -10" dur="1.5s" repeatCount="indefinite" />
               <rect x="-13" y="-13" width="26" height="26" rx="5" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.8" />
               <circle cx="-6" cy="-6" r="2.5" fill="#0f172a" />
               <circle cx="-6" cy="6" r="2.5" fill="#0f172a" />
               <circle cx="6" cy="-6" r="2.5" fill="#0f172a" />
               <circle cx="6" cy="6" r="2.5" fill="#0f172a" />
+              </g>
             </g>
-            <g transform="translate(116, 56) rotate(14)">
-              <animateTransform
-                attributeName="transform"
-                type="rotate"
-                values="14 116 56; 20 116 56; 14 116 56"
-                dur="1.5s"
-                repeatCount="indefinite"
-              />
+            <g transform="translate(116, 56)">
+              <g transform="rotate(14)">
+              <animateTransform attributeName="transform" type="rotate" values="14; 20; 14" dur="1.5s" repeatCount="indefinite" />
               <rect x="-12" y="-12" width="24" height="24" rx="5" fill="#f59e0b" stroke="#fde047" strokeWidth="1.8" />
               <circle cx="-5" cy="-5" r="2" fill="#451a03" />
               <circle cx="5" cy="-5" r="2" fill="#451a03" />
               <circle cx="0" cy="0" r="2.5" fill="#ffffff" />
               <circle cx="-5" cy="5" r="2" fill="#451a03" />
               <circle cx="5" cy="5" r="2" fill="#451a03" />
+            </g>
             </g>
             {/* Cash Dollar Note */}
             <g transform="translate(42, 74) rotate(-20)">
