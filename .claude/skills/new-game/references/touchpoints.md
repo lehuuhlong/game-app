@@ -78,7 +78,7 @@ export function <Pascal>Icon({ className = '', size = 20 }: IconProps) {
       )}
 ```
 
-**`src/components/landing/DailySpotlight.tsx`** — `DAILY_CHALLENGES`:
+**`src/components/landing/observatory/dailyChallenges.ts`** — `DAILY_CHALLENGES`:
 
 ```ts
   '<id>': { goal: 'Reach Stage 3 and score 2,500+ points in one run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
@@ -137,20 +137,9 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 
 **`src/app/api/leaderboard/route.ts`** — copy the `spaceinvaders` block (`.find({ <field>: { $gt: 0 } }).select('username avatarUrl <field>').sort({ <field>: -1 }).limit(10).lean()` → `{ game, leaderboard: [{ rank, username, avatarUrl, score }] }`). Time-trial: copy `nonogram` (`level` param, ascending sort). Multiplayer: copy `billiards` (wins/total/winRate). Note: `neonsnake`/`blockdrop` branches appear twice — the second copies are dead code, don't copy them.
 
-**`src/app/leaderboard/page.tsx`** — 8 edits (copy every `spaceinvaders` occurrence):
-
-1. `type GameTab = … | "<id>";`
-2. `ALL_GAMES`: `{ id: "<id>", label: "<Short Label>", category: "singleplayer" }` (`"multiplayer"` for C)
-3. `GAME_ICONS`: `<id>: (<svg width="14" height="14" …/>)` — `Record<GameTab, …>`, so tsc fails if missing
-4. `TAB_INDEX`: `<id>: <next number>,`
-5. state: `const [data<Pascal>, setData<Pascal>] = useState<EntryLine98[]>([]);` (`EntryLine98` = `{rank, username, avatarUrl, score}`; C uses `EntryMultiplayer`, B `EntryNonogram`)
-6. fetch dispatch: `else if (activeGame === "<id>") setData<Pascal>(json.leaderboard || []);` (B also appends `&level=` to the URL)
-7. podium `useMemo`: `if (activeGame === "<id>") {…}` **and** add `data<Pascal>` to its dependency array
-8. table: `{activeGame === "<id>" && (<>…</>)}` — copy the Cyber Space Invaders block; prefer `text-accent` for the score
+**`src/components/leaderboard/board.ts`** — add `'<id>'` to `BOARD_IDS` (duels with the other duels, solo games with the solo ones; this is the rail order on /leaderboard). Duel boards read wins / win % automatically. A score game needs nothing more (it shows `<score> pts`); add a `case '<id>':` in `toRow` for a time trial (copy `nonogram`, and add its levels to `LEVELS`) or to show an extra detail (copy `aimtrainer`).
 
 **`src/components/leaderboard/PlayerProfileModal.tsx`** — 4 edits: add `<field>?: number;` to the profile interface; in the current-user merge add `<field>: Math.max(matchedUser.<field> ?? 0, currentUser.<field> ?? 0),`; add a stat card (copy "Cyber Space Invaders"); add a recent-match detail to the `isScoreGame` chain (`m.gameType === '<id>' && m.gameData?.level ? \`• Lvl ${m.gameData.level}\` : …`).
-
-**`src/components/leaderboard/LiveMatchFeed.tsx`** — in `renderSinglePlayerOutcome`, add a branch rendering `{score} pts • <detail>` from `p.score ?? gameData.score` (copy `spaceinvaders`).
 
 ## 6. Multiplayer extras — C ★ (details in the `multiplayer-socket` skill)
 
@@ -160,7 +149,6 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 | `socket-server/games/<id>.ts` (new) **and** `socket-server/games/index.ts` | a `GameModule`: state `Map`, `start` / `resync` / `onPlayerLeave` / `cleanup` hooks and `registerEvents`; register it in `GAME_MODULES` (no edits to `handlers.ts`) |
 | `src/app/api/matches/route.ts` | `MULTIPLAYER_GAMES`; wins/total increment branch; fields in `sanitizeUser` |
 | `src/models/User.ts` (+ login route, AuthProvider) | `<id>Wins`, `<id>Total`, compound index `{ <id>Wins: -1, <id>Total: -1 }` |
-| `src/components/leaderboard/HeadToHeadExplorer.tsx` | `<option value="<id>"><Title></option>` |
 | `src/components/landing/ActiveRoomsBar.tsx` | `MULTIPLAYER_GAMES` entry if it should appear in the live-lobby strip |
 
 ## 7. Optional

@@ -31,7 +31,7 @@ SCORE_ROUTE = "src/app/api/users/[id]/score/route.ts"
 MATCHES_ROUTE = "src/app/api/matches/route.ts"
 LIB_SESSION = "src/lib/gameSession.ts"
 HOOK_SESSION = "src/hooks/useGameSession.ts"
-LEADERBOARD_PAGE = "src/app/leaderboard/page.tsx"
+LEADERBOARD_BOARD = "src/components/leaderboard/board.ts"
 
 
 def use_utf8_output() -> None:
@@ -182,7 +182,7 @@ def main() -> int:
     r.need("src/components/landing/GameCard3D.tsx", f"'{gid}':", "GAME_DURATIONS (landing/GameCard3D.tsx)")
     r.need("src/components/landing/GameIcons.tsx", f"case '{gid}':", "getGameSvgIcon case (landing/GameIcons.tsx)")
     r.need("src/components/landing/GameVisualGraphic.tsx", f"id === '{gid}'", "preview graphic block (landing/GameVisualGraphic.tsx)")
-    r.need("src/components/landing/DailySpotlight.tsx", f"'{gid}':", "DAILY_CHALLENGES (landing/DailySpotlight.tsx)")
+    r.need("src/components/landing/observatory/dailyChallenges.ts", f"'{gid}':", "DAILY_CHALLENGES (observatory/dailyChallenges.ts)")
 
     print("── Session & anti-cheat")
     r.check(r.in_block(SESSION_ROUTE, "const VALID_GAMES", f'"{gid}"'), "VALID_GAMES (api/games/session)", "VALID_GAMES (api/games/session/route.ts)")
@@ -240,19 +240,15 @@ def main() -> int:
         r.info("pass the stat field (e.g. bestScoreXyz) to check User.ts / login / AuthProvider / responses")
 
     print("── Leaderboard UI")
-    lb = LEADERBOARD_PAGE
-    r.need(lb, f'| "{gid}"', "GameTab union")
-    r.need(lb, f'id: "{gid}"', "ALL_GAMES entry")
-    r.check(r.matches(lb, rf'^[^\S\n]+"?{key}"?: \('), "GAME_ICONS entry", f"GAME_ICONS entry ({lb})")
-    r.check(r.matches(lb, rf'^[^\S\n]+"?{key}"?: [0-9]+,'), "TAB_INDEX entry", f"TAB_INDEX entry ({lb})")
-    blocks = r.count(lb, f'activeGame === "{gid}"')
-    r.check(blocks >= 3, f"fetch dispatch + podium + table ({lb})", f'need fetch dispatch, podium and table blocks for "{gid}" in {lb} (found {blocks})')
+    r.need(LEADERBOARD_BOARD, f"'{gid}'", "BOARD_IDS entry (leaderboard/board.ts)")
+    if mode == "multiplayer":
+        r.ok("duel boards read wins / win % automatically (leaderboard/board.ts)")
+    elif r.has(LEADERBOARD_BOARD, f"case '{gid}'"):
+        r.ok("toRow formatting branch (leaderboard/board.ts)")
+    else:
+        r.info("no toRow case in leaderboard/board.ts (shown as '<score> pts'; add a case for time or extra detail)")
     if field and mode != "multiplayer":
         r.need("src/components/leaderboard/PlayerProfileModal.tsx", field, "profile stat (leaderboard/PlayerProfileModal.tsx)")
-    if r.has("src/components/leaderboard/LiveMatchFeed.tsx", f"'{gid}'"):
-        r.ok("LiveMatchFeed outcome formatting")
-    else:
-        r.info("no LiveMatchFeed branch (falls back to generic formatting)")
 
     if mode == "multiplayer":
         print("── Multiplayer (socket server + match stats)")
@@ -269,7 +265,6 @@ def main() -> int:
                 f"GameModule registered  →  socket-server/games/index.ts (expected: {gid}: <module> in GAME_MODULES)")
         r.check(r.in_block(MATCHES_ROUTE, "const MULTIPLAYER_GAMES", f'"{gid}"'), "MULTIPLAYER_GAMES (api/matches)", "MULTIPLAYER_GAMES (api/matches/route.ts)")
         r.need(MATCHES_ROUTE, f'gameType === "{gid}"', "wins/total increment branch (api/matches)")
-        r.need("src/components/leaderboard/HeadToHeadExplorer.tsx", f'value="{gid}"', "H2H game <option>")
         if r.has("src/components/landing/ActiveRoomsBar.tsx", f"id: '{gid}'"):
             r.ok("ActiveRoomsBar lobby list")
         else:

@@ -155,7 +155,7 @@ if (!ecoRef.current && statusRef.current === 'PLAYING') {
 // tab hidden → pause the game (engine template does this)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
-// decorative canvases off-screen → stop the loop (Hero3D pattern)
+// decorative canvases off-screen → stop the loop (OrbitCanvas pattern)
 const io = new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting) start(); else stop();
 }, { threshold: 0 });
@@ -175,7 +175,7 @@ const Cell = memo(function Cell({ value, row, col, onPick }: CellProps) {
 
 ## Cleanup checklists
 
-- **Three.js** (`landing/Hero3D.tsx`): cancel rAF, disconnect observers, remove listeners, `geometry.dispose()`, `material.dispose()`, `texture.dispose()`, `renderer.dispose()`, remove `renderer.domElement`.
+- **Three.js** (no scene ships today; apply this if one is added): cancel rAF, disconnect observers, remove listeners, `geometry.dispose()`, `material.dispose()`, `texture.dispose()`, `renderer.dispose()`, remove `renderer.domElement`.
 - **Matter.js** (`billiards/usePhysicsEngine.ts`): cancel rAF, `Events.off(engine)`, `World.clear(engine.world, false)`, `Engine.clear(engine)`.
 - **Web Audio**: one shared context; `osc.onended = () => { osc.disconnect(); gain.disconnect(); }`; never create a context per sound.
 - **Sockets**: `.off()` handlers, `socket.disconnect()` on unmount.

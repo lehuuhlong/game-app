@@ -60,7 +60,8 @@ Typical flow for a new game: `/new-game` (or `game-builder`) → `game-auditor` 
 - `isFastArcade`: session route + `src/app/api/matches/route.ts`
 - `isProgressiveGame`: `src/lib/gameSession.ts` + score route
 - Session TTL: `MAX_SESSION_AGE_MS` (`src/lib/gameSession.ts`) + `GAME_TTL_MS` (`src/hooks/useGameSession.ts`)
-- `MULTIPLAYER_GAMES`: `src/config/games.ts` + matches route (+ `ActiveRoomsBar.tsx`, `HeadToHeadExplorer.tsx` options)
+- `MULTIPLAYER_GAMES`: `src/config/games.ts` + matches route (+ `ActiveRoomsBar.tsx`)
+- Leaderboard games: `BOARD_IDS` in `src/components/leaderboard/board.ts` (rail order, per-game formatting) must list every game `api/leaderboard` ranks
 - `GAME_DURATIONS`: `src/app/games/page.tsx` + `src/components/landing/GameCard3D.tsx`
 - Socket types: `socket-server/types.ts` ⇄ `src/types/socket.ts`
 - User stat fields: `User.ts` → score route response → login `toClientUser` → `AuthUser` → `PlayerProfileModal`

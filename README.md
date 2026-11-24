@@ -173,9 +173,9 @@ game-app/
 │   │   └── page.tsx              # Arcade Hero, Bento Grid, Daily Spotlight, Coming Soon
 │   ├── components/
 │   │   ├── auth/                 # Instant login & player profile modals
-│   │   ├── landing/              # Hero3D, Bento Grid, ComingSoonCard, ActiveRoomsBar
+│   │   ├── landing/              # observatory landing, /games launcher, game art, ActiveRoomsBar
 │   │   ├── leaderboard/          # ChampionsPodium, PlayerProfileModal, Search
-│   │   └── shared/               # Navbar, Footer, GameCard, StatCard
+│   │   └── shared/               # Navbar, Footer, BrandMark
 │   ├── config/                   # Game metadata registry (games.ts)
 │   ├── games/                    # 21 Complete Game Implementations
 │   │   ├── 2048/                 # 2048 sliding tile engine

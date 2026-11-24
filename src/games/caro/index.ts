@@ -1,5 +1,4 @@
 export { GameCaro } from "./GameCaro";
-export { useCaroLogic } from "./useCaroLogic";
 export type {
   CellValue,
   Player,

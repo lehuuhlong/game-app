@@ -5,11 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MULTIPLAYER_GAMES, type GameInfo } from "@/config/games";
-import { GameVisualGraphic } from "../GameVisualGraphic";
-import { ArtFrame } from "./ArtFrame";
-import { HeroArt, hasHeroArt } from "./HeroArt";
+import { CoverArt, STAGE_ART_BOX, StageArt } from "./StageArt";
 import { BTN_GHOST, BTN_PRIMARY, DISPLAY, FOCUS } from "./ui";
-import { usePausedSvg } from "./usePausedSvg";
 
 interface LauncherProps {
   games: GameInfo[];
@@ -27,48 +24,6 @@ function playersText(game: GameInfo) {
   return game.minPlayers === game.maxPlayers
     ? `${game.minPlayers} players`
     : `${game.minPlayers}–${game.maxPlayers} players`;
-}
-
-/**
- * Stage backdrop: the game's stage-resolution illustration when it has one, else its card
- * preview scaled up. Animation holds still under reduced motion.
- */
-function StageArt({ id, focusX }: { id: string; focusX: number }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  usePausedSvg(ref, Boolean(useReducedMotion()));
-  return (
-    <div ref={ref} className="relative h-full w-full">
-      {hasHeroArt(id) ? (
-        <div className="absolute inset-0 opacity-70">
-          <HeroArt id={id} />
-        </div>
-      ) : (
-        <ArtFrame
-          id={id}
-          focusX={focusX}
-          className="h-full w-full opacity-60 saturate-[0.85]"
-        />
-      )}
-    </div>
-  );
-}
-
-/** Rail cover art: only the selected cover animates. */
-function CoverArt({ id, active }: { id: string; active: boolean }) {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const reduce = useReducedMotion();
-  usePausedSvg(ref, reduce || !active);
-  return (
-    <span
-      ref={ref}
-      aria-hidden="true"
-      className={`absolute inset-[3px] overflow-hidden rounded-[11px] transition-opacity duration-300 ${
-        active ? "opacity-100" : "opacity-60 group-hover:opacity-90"
-      }`}
-    >
-      <GameVisualGraphic id={id} />
-    </span>
-  );
 }
 
 // How long each featured game holds the stage before the next one slides in.
@@ -231,7 +186,7 @@ export function Launcher({ games, durations, focus = {} }: LauncherProps) {
           ground toward the copy (left) and the rail (bottom), so no overlay colour sits on the art. */}
       <div
         aria-hidden="true"
-        className="relative aspect-[16/10] w-full [mask-image:linear-gradient(to_top,transparent_0%,#000_34%)] sm:absolute sm:inset-y-0 sm:right-0 sm:aspect-auto sm:w-[86%] sm:[mask-composite:intersect] sm:[mask-image:linear-gradient(to_right,transparent_0%,transparent_14%,#000_55%),linear-gradient(to_top,transparent_0%,#000_42%)] lg:w-[74%]"
+        className={STAGE_ART_BOX}
       >
         <AnimatePresence initial={false}>
           <motion.div

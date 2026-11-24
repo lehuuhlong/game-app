@@ -6,7 +6,7 @@ import { GAMES, MULTIPLAYER_GAMES, type GameInfo } from '@/config/games';
 import { GameVisualGraphic } from '../GameVisualGraphic';
 import { getGameSvgIcon } from '../GameIcons';
 import { GAME_DURATIONS } from '../GameCard3D';
-import { DAILY_CHALLENGES } from '../DailySpotlight';
+import { DAILY_CHALLENGES } from './dailyChallenges';
 import type { ArcadeLive } from './useArcadeLive';
 import { Plate } from './CatalogCard';
 import { BTN_GHOST, BTN_PRIMARY, DISPLAY, FOCUS, LABEL, PANEL, playersLabel } from './ui';

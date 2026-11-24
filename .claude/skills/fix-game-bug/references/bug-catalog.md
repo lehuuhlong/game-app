@@ -125,4 +125,4 @@ Each entry: **symptom → cause → fix**, with the commit or file where it happ
 
 ### 23. Leaks after restarts or navigation
 
-- Checklist: `cancelAnimationFrame` in cleanup; every `addEventListener` has a matching remove; `ResizeObserver.disconnect()`; intervals/timeouts cleared; Three.js geometries/materials/renderer `dispose()` (`Hero3D.tsx`); Matter.js `World.clear` + `Engine.clear` (`billiards/usePhysicsEngine.ts`); `socket.disconnect()` on unmount.
+- Checklist: `cancelAnimationFrame` in cleanup; every `addEventListener` has a matching remove; `ResizeObserver.disconnect()`; intervals/timeouts cleared; Three.js geometries/materials/renderer `dispose()` (if a Three.js scene is added); Matter.js `World.clear` + `Engine.clear` (`billiards/usePhysicsEngine.ts`); `socket.disconnect()` on unmount.
