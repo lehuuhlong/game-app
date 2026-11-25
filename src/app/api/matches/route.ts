@@ -37,11 +37,15 @@ export async function GET(request: Request) {
     if (username) {
       // Find the user by username to match matches by both their userId and username
       const safeUsername = escapeRegex(username.trim());
-      const targetUser = await User.findOne({
-        username: { $regex: `^${safeUsername}$`, $options: "i" },
-      })
-        .select("_id")
-        .lean();
+      // Exact match first (hits the unique username index); the case-insensitive
+      // regex scans the whole index, so it is only the fallback.
+      const targetUser =
+        (await User.findOne({ username: username.trim() }).select("_id").lean()) ??
+        (await User.findOne({
+          username: { $regex: `^${safeUsername}$`, $options: "i" },
+        })
+          .select("_id")
+          .lean());
 
       // Name matches ignore bot players, so a user whose name equals a bot's
       // display name ("Hard Bot") doesn't inherit every bot game.
@@ -62,7 +66,8 @@ export async function GET(request: Request) {
 
     const [matches, total] = await Promise.all([
       Match.find(filter)
-        .select("-__v")
+        // Line 98's action log is stored for audits but never shown; keep it off the wire.
+        .select("-__v -gameData.actionLog")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)

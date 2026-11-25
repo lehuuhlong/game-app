@@ -50,6 +50,11 @@ async function dbConnect(): Promise<typeof mongoose> {
   if (!cached.promise) {
     const opts: mongoose.ConnectOptions = {
       bufferCommands: false,
+      // Cap the pool per process (driver default is 100) and close idle sockets,
+      // so parallel fan-outs and many serverless instances don't pile up connections.
+      maxPoolSize: 10,
+      minPoolSize: 0,
+      maxIdleTimeMS: 30_000,
     };
 
     cached.promise = mongoose.connect(MONGODB_URI, opts).then((m) => {

@@ -14,6 +14,10 @@ import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function GET(request: Request) {
   try {
     await dbConnect();
@@ -48,8 +52,9 @@ export async function GET(request: Request) {
       matchQuery["players.username"] = username;
     }
 
+    // Only what the rivalry tally reads: skips gameData (Line 98 stores its full action log there).
     const matches = await Match.find(matchQuery)
-      .select("-__v")
+      .select("players gameType createdAt")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -122,7 +127,7 @@ export async function GET(request: Request) {
     if (rivalUsernames.length > 0) {
       queryOr.push({
         username: {
-          $in: rivalUsernames.map((name) => new RegExp(`^${name}$`, "i")),
+          $in: rivalUsernames.map((name) => new RegExp(`^${escapeRegex(name)}$`, "i")),
         },
       });
     }
