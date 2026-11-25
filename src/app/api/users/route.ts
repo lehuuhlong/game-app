@@ -28,7 +28,11 @@ export async function GET(request: Request) {
     // Build query filter
     let filter: Record<string, unknown> = {};
     if (usernameParam) {
-      filter = { username: { $regex: `^${escapeRegex(usernameParam.trim())}$`, $options: 'i' } };
+      // Exact match first (unique index hit); fall back to a case-insensitive scan.
+      const exact = await User.exists({ username: usernameParam.trim() });
+      filter = exact
+        ? { username: usernameParam.trim() }
+        : { username: { $regex: `^${escapeRegex(usernameParam.trim())}$`, $options: 'i' } };
     } else if (q) {
       filter = { username: { $regex: escapeRegex(q.trim()), $options: 'i' } };
     }

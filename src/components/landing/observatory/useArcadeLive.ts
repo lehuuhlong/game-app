@@ -80,7 +80,11 @@ export function useArcadeLive(): ArcadeLive {
       setLoading(false);
     });
 
-    const poll = setInterval(fetchLobbies, 10000);
+    // REST fallback only: the live socket already pushes `active_lobbies`, and a hidden tab needs no refresh.
+    const poll = setInterval(() => {
+      if (connectedRef.current || document.hidden) return;
+      fetchLobbies();
+    }, 10000);
 
     return () => {
       cancelled = true;
