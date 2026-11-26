@@ -67,6 +67,7 @@ export function GamePikachu() {
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
   const wasGameOverRef = useRef(false);
+  const saveClearedRef = useRef(false);
   const accumulatedDurationRef = useRef(0);
 
   // Sync accumulated duration whenever a saved game is loaded
@@ -160,16 +161,24 @@ export function GamePikachu() {
     }
   }, [status, user]);
 
-  // Clear save on game over or victory so completed or lost runs cannot be resumed
+  // Clear save on game over or victory so completed or lost runs cannot be resumed.
+  // Runs once per finished run: refreshUser() replaces the user object and triggers a
+  // profile re-sync, so depending on `user` without a guard re-fires this effect forever.
+  const userId = user?.id;
   useEffect(() => {
-    if (status === 'game_over' || status === 'victory') {
-      clearPikachuProgress(user?.id);
-      setSavedProgress(null);
-      if (user) {
-        refreshUser({ pikachuSavedGame: null });
-      }
+    const isFinished = status === 'game_over' || status === 'victory';
+    if (!isFinished) {
+      saveClearedRef.current = false;
+      return;
     }
-  }, [status, user, refreshUser, setSavedProgress]);
+    if (saveClearedRef.current) return;
+    saveClearedRef.current = true;
+    clearPikachuProgress(userId);
+    setSavedProgress(null);
+    if (userId) {
+      refreshUser({ pikachuSavedGame: null });
+    }
+  }, [status, userId, refreshUser, setSavedProgress]);
 
   // Reset saved status when a new level begins
   useEffect(() => {
