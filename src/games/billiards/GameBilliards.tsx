@@ -952,7 +952,7 @@ export function GameBilliards() {
                     <button
                       type="button"
                       onClick={handleRestart}
-                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-green-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-emerald-600/25 transition-all hover:scale-[1.02] hover:from-emerald-300 hover:to-green-500 active:scale-[0.98] cursor-pointer"
+                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-black text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                         <polyline points="1 4 1 10 7 10" />
@@ -972,7 +972,7 @@ export function GameBilliards() {
                   <button
                     type="button"
                     onClick={multiplayer.leaveRoom}
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-green-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-emerald-600/25 transition-all hover:scale-[1.02] hover:from-emerald-300 hover:to-green-500 active:scale-[0.98] cursor-pointer"
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-black text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                   >
                     🚪 Back to Lobby
                   </button>
@@ -986,7 +986,7 @@ export function GameBilliards() {
       {/* ── Bottom Single Unified Status / Turn Banner (in English) ── */}
       <div className="w-full min-h-[44px] flex items-center justify-center">
         {rulesState.ballInHand && !rulesState.gameOver && (multiplayer.room?.players.length ?? 0) >= 2 ? (
-          <div className="w-full max-w-[820px] flex flex-wrap items-center justify-between gap-3 px-4 py-2 rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-slate-900/90 to-amber-500/15 backdrop-blur-md shadow-lg shadow-amber-500/10">
+          <div className="w-full max-w-[820px] flex flex-wrap items-center justify-between gap-3 px-4 py-2 rounded-2xl border border-amber-500/40 bg-slate-900/90 backdrop-blur-md shadow-lg">
             <div className="flex items-center gap-2.5">
               <span className="text-xl select-none animate-bounce" aria-hidden="true">
                 🖐️
@@ -1025,7 +1025,7 @@ export function GameBilliards() {
                 disabled={!isPlacementValid}
                 className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md ${
                   isPlacementValid
-                    ? "bg-gradient-to-r from-emerald-500 to-green-600 text-white hover:from-emerald-400 hover:to-green-500 active:scale-95 shadow-emerald-500/25 cursor-pointer ring-2 ring-emerald-400/30"
+                    ? "bg-cta hover:bg-cta-hover text-cta-foreground active:scale-95 cursor-pointer ring-2 ring-cta/30"
                     : "bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-60"
                 }`}
                 title={isPlacementValid ? "Confirm placement (Space or Enter)" : "Invalid placement position"}

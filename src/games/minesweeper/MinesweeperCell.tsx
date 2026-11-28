@@ -106,7 +106,7 @@ export const MinesweeperCell = memo(function MinesweeperCell({
   } else {
     // Unrevealed
     cellClasses =
-      "bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40 border-emerald-300 dark:border-emerald-700/60 cursor-pointer hover:from-emerald-200 hover:to-teal-200 dark:hover:from-emerald-800/50 dark:hover:to-teal-800/50 active:scale-95";
+      "bg-emerald-100 dark:bg-emerald-900/40 hover:bg-emerald-200 dark:hover:bg-emerald-800/50 border-emerald-300 dark:border-emerald-700/60 cursor-pointer active:scale-95";
   }
 
   // When game is lost and this unrevealed mine wasn't flagged, highlight it

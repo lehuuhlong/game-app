@@ -62,11 +62,6 @@ export const ElectricPathOverlay: React.FC<ElectricPathOverlayProps> = ({
           </feMerge>
         </filter>
 
-        <linearGradient id="lightning-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fef08a" />
-          <stop offset="50%" stopColor="#38bdf8" />
-          <stop offset="100%" stopColor="#f59e0b" />
-        </linearGradient>
       </defs>
 
       {/* Wide Ambient Glow Beam */}
@@ -85,7 +80,7 @@ export const ElectricPathOverlay: React.FC<ElectricPathOverlayProps> = ({
       <motion.path
         d={pathD}
         fill="none"
-        stroke="url(#lightning-grad)"
+        stroke="#7dd3fc"
         strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"

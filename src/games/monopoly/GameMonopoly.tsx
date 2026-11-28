@@ -177,7 +177,7 @@ export function GameMonopoly() {
         {screen !== 'playing' && screen !== 'finished' && (
           <div className="w-full text-center sm:text-left">
             <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              Mono<span className="bg-gradient-to-r from-amber-500 via-red-500 to-amber-400 bg-clip-text text-transparent">poly</span>
+              Mono<span className="text-accent">poly</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 font-medium">
               Real-time multiplayer property trading — 2 to 4 players
@@ -200,7 +200,7 @@ export function GameMonopoly() {
                 <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friends.</p>
                 <button
                   onClick={handleCreateRoom}
-                  className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white hover:from-sky-600 hover:to-blue-700 hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
+                  className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
                 >
                   Create Room
                 </button>
@@ -281,7 +281,7 @@ export function GameMonopoly() {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={startGame}
-                    className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white hover:from-sky-600 hover:to-blue-700 hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
+                    className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
                   >
                     Start Game ({room?.players.length}/4)
                   </motion.button>

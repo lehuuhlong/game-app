@@ -44,7 +44,6 @@ export function generateBoard(config: LevelConfig): Cell[][] {
         name: def.name,
         emoji: def.emoji,
         glowColor: def.glowColor,
-        badgeBg: def.badgeBg,
       };
       const t2: TileItem = {
         id: `tile_${i * 2 + 1}_${def.type}`,
@@ -52,7 +51,6 @@ export function generateBoard(config: LevelConfig): Cell[][] {
         name: def.name,
         emoji: def.emoji,
         glowColor: def.glowColor,
-        badgeBg: def.badgeBg,
       };
       tileList.push(t1, t2);
     }
@@ -112,7 +110,6 @@ function createGuaranteedBoard(config: LevelConfig, availableTiles?: typeof TILE
         name: def.name,
         emoji: def.emoji,
         glowColor: def.glowColor,
-        badgeBg: def.badgeBg,
       },
       {
         id: `tile_${i * 2 + 1}_${def.type}`,
@@ -120,7 +117,6 @@ function createGuaranteedBoard(config: LevelConfig, availableTiles?: typeof TILE
         name: def.name,
         emoji: def.emoji,
         glowColor: def.glowColor,
-        badgeBg: def.badgeBg,
       }
     );
   }

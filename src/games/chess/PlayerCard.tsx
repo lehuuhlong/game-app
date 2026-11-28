@@ -69,8 +69,8 @@ export function PlayerCard({
             <div
               className={`h-11 w-11 rounded-full flex items-center justify-center font-bold text-white shadow-md text-base ${
                 isWhite
-                  ? "bg-gradient-to-br from-amber-400 to-amber-600"
-                  : "bg-gradient-to-br from-slate-700 to-slate-900"
+                  ? "bg-amber-500"
+                  : "bg-slate-800"
               }`}
             >
               {initial}

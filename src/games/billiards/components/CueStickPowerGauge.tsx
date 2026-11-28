@@ -137,12 +137,7 @@ export function CueStickPowerGauge({
             className="w-full rounded-full transition-all duration-75 ease-out"
             style={{
               height: `${Math.max(power > 0 ? 4 : 0, percentage)}%`,
-              background:
-                power > 0.75
-                  ? "linear-gradient(180deg, #ef4444, #f59e0b 50%, #10b981 100%)"
-                  : power > 0.4
-                  ? "linear-gradient(180deg, #f59e0b, #10b981 100%)"
-                  : "linear-gradient(180deg, #10b981, #059669 100%)",
+              background: power > 0.75 ? "#ef4444" : power > 0.4 ? "#f59e0b" : "#10b981",
               boxShadow: isCharged
                 ? `0 0 10px ${power > 0.75 ? "rgba(239, 68, 68, 0.7)" : "rgba(16, 185, 129, 0.7)"}`
                 : "none",

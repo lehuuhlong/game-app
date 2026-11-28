@@ -415,24 +415,18 @@ function drawDescentTimer(
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Animated gradient fill
+  // Flat fill, colour by remaining time
   if (pct > 0 && !isCeilingWarning) {
     const fillW = Math.max(4, barWidth * pct);
     ctx.beginPath();
     ctx.roundRect(barX, barY, fillW, barHeight, 3);
 
     if (pct > 0.45) {
-      const grad = ctx.createLinearGradient(barX, 0, barX + fillW, 0);
-      grad.addColorStop(0, "#10b981");
-      grad.addColorStop(1, "#06b6d4");
-      ctx.fillStyle = grad;
+      ctx.fillStyle = "#10b981";
       ctx.shadowColor = "#06b6d4";
       ctx.shadowBlur = 4;
     } else if (pct > 0.2) {
-      const grad = ctx.createLinearGradient(barX, 0, barX + fillW, 0);
-      grad.addColorStop(0, "#f59e0b");
-      grad.addColorStop(1, "#ea580c");
-      ctx.fillStyle = grad;
+      ctx.fillStyle = "#f59e0b";
       ctx.shadowColor = "#f59e0b";
       ctx.shadowBlur = 6;
     } else {

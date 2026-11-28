@@ -92,8 +92,8 @@ export function Grid({
               : 'border-border'
             }
             ${isOwnBoard
-              ? 'bg-gradient-to-br from-sky-950/80 via-blue-950/60 to-cyan-950/50'
-              : 'bg-gradient-to-br from-slate-900/80 via-gray-900/60 to-zinc-900/50'
+              ? 'bg-sky-950/60'
+              : 'bg-slate-900/70'
             }
           `}
         >
@@ -145,13 +145,6 @@ export function Grid({
                     : `${ROWS[y]}${x + 1}`
                 }
               >
-                {/* Water texture pattern — only on empty cells */}
-                {!isAlreadyShot && !(shouldShowShip && ship) && (
-                  <div className="absolute inset-0 opacity-[0.03]" style={{
-                    backgroundImage: `radial-gradient(circle at ${30 + (x * 7) % 40}% ${20 + (y * 11) % 60}%, rgba(56,189,248,0.4) 0%, transparent 50%)`,
-                  }} />
-                )}
-
                 {/* Ship Layer — own board ships OR revealed sunk enemy ships */}
                 {shouldShowShip && ship && shipPart && colors && (
                   <div
