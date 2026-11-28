@@ -102,8 +102,6 @@ const DIFFICULTY_CONFIG: Record<
 function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void }) {
   const [selected, setSelected] = useState<Difficulty>('easy');
 
-  const cfg = DIFFICULTY_CONFIG[selected];
-
   return (
     <div className="flex flex-col items-center gap-8 max-w-2xl mx-auto py-4">
       {/* Title */}
