@@ -81,6 +81,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
   const heavySpawnedRef = useRef(false);
   const bannerTimerRef = useRef(0);
   const clearTimerRef = useRef(0);
+  const resumeStatusRef = useRef<GameStatus>('PLAYING'); // status to return to when un-pausing
 
   // World
   const cometsRef = useRef<Comet[]>([]);
@@ -230,6 +231,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
         radius,
         wobblePhase: Math.random() * Math.PI * 2,
         wobbleAmp: kind === 'heavy' ? 0 : 10 + Math.random() * 16,
+        spawnGrace: kind === 'fragment' ? CONFIG.fragmentGrace : 0,
         hitFlash: 0,
         doomed: false,
         doomTimer: 0,
@@ -256,6 +258,8 @@ export function useTypeCometEngine(externalHighScore = 0) {
     recentWordsRef.current = [];
     lockedIdRef.current = null;
     swallowRef.current = null;
+    clearTimerRef.current = 0; // a wave-clear countdown must never leak into the next run
+    resumeStatusRef.current = 'PLAYING';
     wrongFlashRef.current = 0;
     shieldFlashRef.current = 0;
     pulseRingRef.current = 0;
@@ -336,10 +340,11 @@ export function useTypeCometEngine(externalHighScore = 0) {
 
   const togglePause = useCallback(() => {
     if (statusRef.current === 'PLAYING' || statusRef.current === 'WAVE_CLEAR') {
-      // WAVE_CLEAR resumes into its countdown; remember it via the clear timer
+      // WAVE_CLEAR resumes into its countdown, PLAYING into the wave
+      resumeStatusRef.current = statusRef.current;
       statusRef.current = 'PAUSED';
     } else if (statusRef.current === 'PAUSED') {
-      statusRef.current = clearTimerRef.current > 0 ? 'WAVE_CLEAR' : 'PLAYING';
+      statusRef.current = resumeStatusRef.current;
       lastTsRef.current = 0; // no giant dt after resuming
     } else {
       return;
@@ -422,7 +427,15 @@ export function useTypeCometEngine(externalHighScore = 0) {
       // Optional trailing letter of the word just finished (final ん typed "n" then "n")
       const swallow = swallowRef.current;
       swallowRef.current = null;
-      if (swallow && performance.now() < swallow.until && swallow.chars.includes(ch)) return;
+      // ... but never at the cost of a real lock-on: only swallow when no live comet starts with it.
+      if (
+        swallow &&
+        performance.now() < swallow.until &&
+        swallow.chars.includes(ch) &&
+        !comets.some((c) => !c.dead && !c.doomed && c.y >= -c.radius && c.target.first.includes(ch))
+      ) {
+        return;
+      }
 
       lockedIdRef.current = null;
       let best: Comet | null = null;
@@ -480,10 +493,20 @@ export function useTypeCometEngine(externalHighScore = 0) {
         const n = waveSpec(waveRef.current).fragments;
         for (let i = 0; i < n; i++) {
           const offset = (i - (n - 1) / 2) * 62;
-          spawnComet('fragment', {
-            x: Math.max(30, Math.min(V_WIDTH - 30, c.x + offset)),
-            y: Math.max(16, c.y - 6 + Math.abs(offset) * 0.2),
-          });
+          let x = Math.max(30, Math.min(V_WIDTH - 30, c.x + offset));
+          let y = Math.max(16, c.y - 6 + Math.abs(offset) * 0.2);
+          // Push the fragment out along the radial direction so it is always typeable in time
+          const dx = x - STATION.x;
+          const dy = y - STATION.y;
+          const d = Math.hypot(dx, dy);
+          if (d < CONFIG.fragmentMinDist) {
+            const ux = d > 1 ? dx / d : 0;
+            x = Math.max(30, Math.min(V_WIDTH - 30, STATION.x + ux * CONFIG.fragmentMinDist));
+            // y on the circle of radius fragmentMinDist, always above the station
+            const rx = x - STATION.x;
+            y = STATION.y - Math.sqrt(Math.max(0, CONFIG.fragmentMinDist ** 2 - rx * rx));
+          }
+          spawnComet('fragment', { x, y });
         }
         floatText('SPLIT', c.x, c.y + c.radius + 18, COLORS.heavy);
       }
@@ -587,9 +610,12 @@ export function useTypeCometEngine(externalHighScore = 0) {
         const ux = dx / d;
         const uy = dy / d;
         c.wobblePhase += dt * 1.6;
+        const graced = c.spawnGrace > 0;
+        if (graced) c.spawnGrace = Math.max(0, c.spawnGrace - dt);
+        const speed = graced ? c.speed * 0.5 : c.speed;
         const wobble = c.wobbleAmp * 1.6 * Math.cos(c.wobblePhase) * Math.min(1, d / 220);
-        c.vx = ux * c.speed - uy * wobble;
-        c.vy = uy * c.speed + ux * wobble;
+        c.vx = ux * speed - uy * wobble;
+        c.vy = uy * speed + ux * wobble;
         c.x += c.vx * dt;
         c.y += c.vy * dt;
         if (!Number.isFinite(c.x) || !Number.isFinite(c.y)) {
@@ -598,7 +624,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
           continue;
         }
 
-        if (d < STATION.shieldRadius + c.radius * 0.6) {
+        if (!graced && d < STATION.shieldRadius + c.radius * 0.6) {
           c.dead = true;
           if (c.id === lockedIdRef.current) lockedIdRef.current = null;
           shieldsRef.current -= 1;

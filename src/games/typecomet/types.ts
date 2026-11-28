@@ -32,6 +32,8 @@ export interface Comet extends Vec2 {
   /** Phase + amplitude of the sideways wobble (fades out near the station). */
   wobblePhase: number;
   wobbleAmp: number;
+  /** Seconds of spawn grace left (fragments): half speed, no shield collision. */
+  spawnGrace: number;
   /** Seconds of white "hit" flash left after a shot lands. */
   hitFlash: number;
   /** Word complete: frozen, waiting for the last shot to land before exploding. */

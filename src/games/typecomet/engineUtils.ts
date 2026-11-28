@@ -29,6 +29,8 @@ export const CONFIG = {
   fragmentRadius: 10,
   heavySpeedFactor: 0.6,
   fragmentSpeedFactor: 1.2,
+  fragmentMinDist: 140, // px from the station centre: a heavy comet finished late never splits point-blank
+  fragmentGrace: 0.6, // s at half speed without shield collision after a fragment spawns
   recentWordMemory: 40,
   keydownDedupeMs: 90, // input-event echo of a keydown we already handled
   swallowMs: 450, // window to ignore the optional "n" after a word ending in ん typed as "n"

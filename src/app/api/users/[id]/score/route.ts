@@ -128,6 +128,7 @@ export async function PATCH(
       game === 'line98' ||
       game === 'blockdrop' ||
       game === 'spaceinvaders' ||
+      game === 'typecomet' || // runs > 45 min renew the token (75 % of the 60 min TTL)
       game === 'brickbreaker';
 
     const elapsedSeconds = isPuzzleOrLongGame

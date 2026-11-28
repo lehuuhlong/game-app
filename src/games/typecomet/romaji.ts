@@ -13,8 +13,9 @@
  * - Digraphs (kana + small ゃゅょ / ぁぃぅぇぉ) are ONE chunk: しゃ sha/sya, ちゃ cha/tya/cya,
  *   じゃ ja/zya/jya, ふぁ fa, てぃ ti/thi, ... Unknown small kana fall back to x/l + vowel.
  * - ん: "n" or "nn". The matcher knows the target word, so "n" before a vowel or y is still
- *   unambiguous (it simply moves on to the next chunk); only before an n-initial chunk
- *   (んな, んに, ...) is "nn" required.
+ *   unambiguous (it simply moves on to the next chunk). Before an n-initial chunk (んな, んね,
+ *   んにゃ, ...) ん is merged into that chunk as one: ざんねん -> za + [nne, nnne] + n, so both the
+ *   Hepburn "zannen" (displayed) and the IME-style "zannnen" work.
  * - っ doubles the first consonant of the next chunk (っか kka, っち cchi/tchi/tti); before a
  *   vowel, at the end, or before ん it is typed standalone as xtu/ltu/xtsu/ltsu.
  * - Long vowels are typed as written in kana: おう -> ou, おお -> oo.
@@ -89,7 +90,8 @@ function lastVowel(alts: string[]): string {
 function nAlternatives(next: string[] | null): string[] {
   if (!next) return ['n', 'nn'];
   const head = next[0]?.[0] ?? '';
-  // Before な/に/ぬ/ね/の a single "n" could not be told apart from the next chunk's own n.
+  // Before another ん a single "n" could not be told apart from the next chunk's own n
+  // (n-initial kana chunks are merged with the ん instead, see kanaToChunks).
   if (head === 'n') return ['nn'];
   return ['n', 'nn'];
 }
@@ -135,6 +137,15 @@ export function kanaToChunks(reading: string): string[][] | null {
   // Merge っ into the following consonant-initial chunk (っか -> kka; っち -> cchi/tchi/tti).
   const chunks: string[][] = [];
   for (let i = 0; i < resolved.length; i++) {
+    // Merge ん into a following n-initial kana chunk: んね -> nne (Hepburn) / nnne.
+    if (raw[i].kind === 'n' && i + 1 < resolved.length && raw[i + 1].kind === 'kana') {
+      const nextAlts = resolved[i + 1];
+      if (nextAlts.length > 0 && nextAlts.every((alt) => alt[0] === 'n')) {
+        chunks.push(dedupe([...nextAlts.map((alt) => 'n' + alt), ...nextAlts.map((alt) => 'nn' + alt)]));
+        i += 1;
+        continue;
+      }
+    }
     if (raw[i].kind === 'sokuon' && i + 1 < resolved.length && raw[i + 1].kind === 'kana') {
       const nextAlts = resolved[i + 1];
       const merged: string[] = [];

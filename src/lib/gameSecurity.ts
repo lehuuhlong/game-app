@@ -313,7 +313,14 @@ export function validateGameScore(
       if (score > 5_000_000) {
         return { valid: false, reason: 'Keystroke Comet score exceeds maximum realistic threshold' };
       }
+      // Early steps: wave 1 spawns at 1.0 s then every 2.2 s and cannot clear before ~16.5 s. An
+      // instant bot typing the longest words of the whole pool (alternative spellings) at x1.5 holds
+      // <= 3,555 after 4 comets (< 9.8 s) and <= 6,856 after 7 (< 16.4 s); with wave-1 word windows
+      // and one extra comet of session-start latency it stays <= ~2.8k / ~5.5k. Sampled 150-200 WPM
+      // C2/N1/HSK6 runs peak at ~2.0k by 8 s and ~3.6k by 14 s.
       if (
+        (score > 4_000 && durationSeconds < 8) ||
+        (score > 8_000 && durationSeconds < 14) ||
         (score > 10_000 && durationSeconds < 15) ||
         (score > 50_000 && durationSeconds < 60) ||
         (score > 150_000 && durationSeconds < 130) ||

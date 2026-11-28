@@ -31,6 +31,7 @@ const INPUT_SENTINEL = '  '; // keeps a deletable character in the hidden input 
 const LANG_KEY = 'typecomet-lang';
 const LEVEL_KEY = 'typecomet-level';
 const SELECTION_EVENT = 'typecomet-selection';
+const KEYBOARD_CLOSE_PX = 150; // visual viewport regrowth that means the phone keyboard was hidden
 
 const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const BTN_PRIMARY = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-semibold text-cta-foreground shadow-sm transition-[background-color,transform,opacity] duration-200 hover:bg-cta-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${FOCUS_RING}`;
@@ -70,6 +71,18 @@ function saveSelection(lang: Language, level: string) {
 
 const poolCache = new Map<string, WordPool>();
 
+/** What a finished run's saves need, captured at game over (before any await). */
+interface SavedRun {
+  runId: number;
+  token: string | null;
+  duration: number;
+}
+
+/** 1.125 -> "1.125", 1.5 -> "1.5", 1 -> "1" (up to 3 decimals, no trailing zeros). */
+function formatMultiplier(m: number): string {
+  return String(Number(m.toFixed(3)));
+}
+
 function isCoarsePointer(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
 }
@@ -104,11 +117,12 @@ export function GameTypeComet() {
   // Save bookkeeping + input diffing live in refs (never read during render)
   const lastRunIdRef = useRef(0);
   const savedRunIdRef = useRef(0);
-  const pendingGuestScoreRef = useRef<Record<string, unknown> | null>(null);
+  const pendingGuestScoreRef = useRef<{ payload: Record<string, unknown>; run: SavedRun } | null>(null);
   const prevInputRef = useRef(INPUT_SENTINEL);
   const composingRef = useRef(false);
   const statusRef = useRef(hud.status);
   const imeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keyboardMinHeightRef = useRef<number | null>(null);
 
   const displayBest = Math.max(dbBest, hud.highScore);
   const playing = hud.status === 'PLAYING' || hud.status === 'WAVE_CLEAR';
@@ -138,6 +152,7 @@ export function GameTypeComet() {
     if (cached) {
       void Promise.resolve(cached).then(apply);
     } else {
+      setWordSource(null); // Enter must not start a run with the previous list while this one loads
       loadWordList(language.id)
         .then((list) => {
           const pool = createPool(language.id, list[level.id] ?? []);
@@ -161,7 +176,23 @@ export function GameTypeComet() {
     const ro = new ResizeObserver(([entry]) => setContainerWidth(Math.floor(entry.contentRect.width)));
     ro.observe(el);
     const vv = window.visualViewport;
-    const onViewport = () => setViewportHeight(Math.round(vv?.height ?? window.innerHeight));
+    const onViewport = () => {
+      const h = Math.round(vv?.height ?? window.innerHeight);
+      setViewportHeight(h);
+      // Android can hide the keyboard (back gesture) without blurring the input. A large height
+      // recovery while typing means it closed: blur, and the blur handler pauses the run.
+      const el = inputRef.current;
+      if (!el || document.activeElement !== el || !isCoarsePointer()) {
+        keyboardMinHeightRef.current = null;
+        return;
+      }
+      const min = Math.min(keyboardMinHeightRef.current ?? h, h);
+      keyboardMinHeightRef.current = min;
+      if (h - min > KEYBOARD_CLOSE_PX && (statusRef.current === 'PLAYING' || statusRef.current === 'WAVE_CLEAR')) {
+        keyboardMinHeightRef.current = null;
+        el.blur();
+      }
+    };
     const raf = requestAnimationFrame(onViewport);
     vv?.addEventListener('resize', onViewport);
     window.addEventListener('resize', onViewport);
@@ -171,7 +202,7 @@ export function GameTypeComet() {
       vv?.removeEventListener('resize', onViewport);
       window.removeEventListener('resize', onViewport);
     };
-  }, []);
+  }, [inputRef]);
 
   // Keep the controls bar + arena in view above the keyboard while typing on a phone
   useEffect(() => {
@@ -196,6 +227,7 @@ export function GameTypeComet() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Process' && statusRef.current === 'PLAYING') flashImeHint();
     };
+    // rules-ok: passive listener (reads e.key only, never preventDefault), so no typing guard needed
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
@@ -217,10 +249,15 @@ export function GameTypeComet() {
   }, [hud.runId, startSession, user?.id, user?.username]);
 
   // ── PATCH /api/users/:id/score — one automatic retry on an expired/consumed token ──
+  /**
+   * `run` carries the token + duration captured when that run ended (a quick Play Again replaces
+   * the session meanwhile). Resolves with the token the score was finally sent with.
+   */
   const submitScore = useCallback(
-    async (userId: string, username: string, payload: Record<string, unknown>) => {
+    async (userId: string, username: string, payload: Record<string, unknown>, run: SavedRun) => {
+      let sessionToken = run.token;
       try {
-        const send = (sessionToken: string | null) =>
+        const send = (token: string | null) =>
           fetch(`/api/users/${userId}/score`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
@@ -228,20 +265,22 @@ export function GameTypeComet() {
               game: GAME_ID, // the API reads `game`, NOT `gameType`
               ...payload,
               isFinal: true,
-              duration: getElapsedDuration(),
-              sessionToken,
+              duration: run.duration,
+              sessionToken: token,
             }),
           });
 
-        let res = await send(await ensureSessionToken(userId, username));
-        if (res.status === 403 || res.status === 409) {
-          // Renew while keeping the original start time, so duration checks still see the whole run
-          res = await send(await startSession(userId, username, true, true));
+        let res = await send(sessionToken);
+        // Renew (keeping the start time) only while this run's session is still the current one;
+        // after a restart, renewing would hand the new run's session to this old score.
+        if ((res.status === 403 || res.status === 409) && run.runId === lastRunIdRef.current) {
+          sessionToken = await startSession(userId, username, true, true);
+          res = await send(sessionToken);
         }
         if (!res.ok) {
           // 400 = anti-cheat rejection (reason in body) — recalibrate gameSecurity.ts, don't hide it
           console.error(`[${GAME_ID}] score rejected (${res.status}):`, await res.json().catch(() => ({})));
-          return;
+          return sessionToken;
         }
         const data = await res.json().catch(() => ({}));
         if (typeof data.bestScoreTypeComet === 'number') {
@@ -250,8 +289,9 @@ export function GameTypeComet() {
       } catch (err) {
         console.error(`[${GAME_ID}] score submission failed:`, err);
       }
+      return sessionToken;
     },
-    [ensureSessionToken, getElapsedDuration, refreshUser, startSession],
+    [refreshUser, startSession],
   );
 
   // ── Run end: save score once per run, then record the match (same session token) ──
@@ -275,21 +315,27 @@ export function GameTypeComet() {
     };
     const userId = user?.id;
     const username = user?.username ?? 'Guest';
+    const runId = hud.runId;
+    const duration = getElapsedDuration();
 
     void (async () => {
+      // This run's token, read before any other await: Play Again forces a new session, and that
+      // session must never be spent on this run's score or match.
+      const token = await ensureSessionToken(userId, username);
+      const run: SavedRun = { runId, token, duration };
+      let sessionToken = token;
       if (userId) {
-        await submitScore(userId, username, payload);
+        sessionToken = await submitScore(userId, username, payload, run);
       } else {
-        pendingGuestScoreRef.current = payload; // saved after the guest logs in
+        pendingGuestScoreRef.current = { payload, run }; // saved after the guest logs in
       }
-      const sessionToken = await ensureSessionToken(userId, username);
       fetch('/api/matches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           gameType: GAME_ID, // Match.ts enum must include this id
           sessionToken,
-          duration: getElapsedDuration(),
+          duration,
           players: [
             { userId, username, score: payload.score, result: payload.wave >= MATCH_WIN_WAVE ? 'win' : 'loss' },
           ],
@@ -328,7 +374,7 @@ export function GameTypeComet() {
     const pending = pendingGuestScoreRef.current;
     if (!user?.id || !pending) return;
     pendingGuestScoreRef.current = null;
-    void submitScore(user.id, user.username, pending);
+    void submitScore(user.id, user.username, pending.payload, pending.run);
   }, [user?.id, user?.username, submitScore]);
 
   // ── Hidden input (phone keyboards): diff the value, forward new Latin letters ──
@@ -347,12 +393,16 @@ export function GameTypeComet() {
   const focusInput = useCallback(() => {
     const el = inputRef.current;
     if (!el) return;
-    resetInput();
+    // Rewriting the value mid-composition would break the phone keyboard's word in progress
+    if (!(composingRef.current && document.activeElement === el)) resetInput();
     el.focus({ preventScroll: true });
   }, [inputRef, resetInput]);
 
   const handleInput = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.currentTarget.value;
+    // Fine pointers get every letter from keydown; input text while composing is IME preedit
+    // (e.g. the "k" of a kana in progress) and must not reach the game.
+    const imePreedit = (composingRef.current || (e.nativeEvent as InputEvent).isComposing === true) && !isCoarsePointer();
     const prev = prevInputRef.current;
     let added = '';
     if (value.startsWith(prev)) {
@@ -366,7 +416,7 @@ export function GameTypeComet() {
     }
     prevInputRef.current = value;
     if (added) {
-      if (/[^\x00-\x7f]/.test(added)) flashImeHint(); // CJK IME text: never typed into the game
+      if (imePreedit || /[^\x00-\x7f]/.test(added)) flashImeHint(); // CJK IME text: never typed into the game
       else typeText(added);
     }
     if (!composingRef.current && (value.length < INPUT_SENTINEL.length || value.length > 32)) resetInput();
@@ -428,7 +478,7 @@ export function GameTypeComet() {
         {/* 2. Controls bar */}
         <div ref={barRef} className="flex w-full max-w-[560px] scroll-mt-2 items-center justify-between gap-2">
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
-            <Chip active>{hud.levelLabel}</Chip>
+            <Chip active>{hud.status === 'IDLE' ? level.label : hud.levelLabel}</Chip>
             <Chip>
               <IconShield />
               <span className="flex items-center gap-1" role="img" aria-label={`${Math.max(0, hud.shields)} of 3 shields`}>
@@ -442,7 +492,7 @@ export function GameTypeComet() {
             </Chip>
             <Chip label="Combo">
               <span className="flex items-baseline gap-1.5 font-mono tabular-nums">
-                <span className={hud.multiplier > 1 ? 'text-accent' : 'text-foreground'}>x{hud.multiplier}</span>
+                <span className={hud.multiplier > 1 ? 'text-accent' : 'text-foreground'}>x{formatMultiplier(hud.multiplier)}</span>
                 <span className="text-foreground-secondary">{hud.combo}</span>
               </span>
             </Chip>
@@ -526,7 +576,10 @@ export function GameTypeComet() {
               onFocus={() => setInputFocused(true)}
               onBlur={() => {
                 setInputFocused(false);
-                if (isCoarsePointer() && statusRef.current === 'PLAYING') togglePause();
+                // Same rule as the visibility handler: the wave-clear countdown pauses too
+                if (isCoarsePointer() && (statusRef.current === 'PLAYING' || statusRef.current === 'WAVE_CLEAR')) {
+                  togglePause();
+                }
               }}
               onCompositionStart={() => {
                 composingRef.current = true;
@@ -559,17 +612,16 @@ export function GameTypeComet() {
                 <motion.div key="idle" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
                     <h2 className="text-lg font-bold tracking-tight text-foreground">Choose your words</h2>
-                    <div role="tablist" aria-label="Word language" className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
+                    <div role="group" aria-label="Word language" className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
                       {LANGUAGES.map((l) => {
                         const active = l.id === language.id;
                         return (
                           <button
                             key={l.id}
                             type="button"
-                            role="tab"
-                            aria-selected={active}
+                            aria-pressed={active}
                             onClick={() => saveSelection(l.id, l.id === language.id ? level.id : l.levels[0].id)}
-                            className={`min-h-9 rounded-lg px-2 text-xs font-semibold transition-colors duration-150 ${FOCUS_RING} ${
+                            className={`min-h-11 rounded-lg px-2 text-xs font-semibold transition-colors duration-150 ${FOCUS_RING} ${
                               active ? 'bg-surface-hover text-foreground shadow-sm' : 'text-foreground-secondary hover:text-foreground'
                             }`}
                           >
@@ -578,18 +630,17 @@ export function GameTypeComet() {
                         );
                       })}
                     </div>
-                    <div role="radiogroup" aria-label={`${language.name} level`} className="mt-3 flex flex-wrap justify-center gap-1.5">
+                    <div role="group" aria-label={`${language.name} level`} className="mt-3 flex flex-wrap justify-center gap-1.5">
                       {language.levels.map((lv) => {
                         const active = lv.id === level.id;
                         return (
                           <button
                             key={lv.id}
                             type="button"
-                            role="radio"
-                            aria-checked={active}
+                            aria-pressed={active}
                             aria-label={lv.label}
                             onClick={() => saveSelection(language.id, lv.id)}
-                            className={`min-h-9 min-w-11 rounded-full border px-3 font-mono text-xs font-bold tabular-nums transition-colors duration-150 ${FOCUS_RING} ${
+                            className={`min-h-11 min-w-11 rounded-full border px-3 font-mono text-xs font-bold tabular-nums transition-colors duration-150 ${FOCUS_RING} ${
                               active
                                 ? 'border-accent/50 bg-accent/10 text-accent'
                                 : 'border-border bg-background text-foreground-secondary hover:border-border-hover hover:text-foreground'
@@ -603,7 +654,7 @@ export function GameTypeComet() {
                     <p className="mt-3 text-xs leading-relaxed text-foreground-secondary">
                       {language.typingHint}{' '}
                       <span className="whitespace-nowrap text-foreground-secondary">
-                        Score <span className="font-mono tabular-nums text-foreground-secondary">x{level.multiplier.toFixed(2).replace(/0$/, '')}</span>
+                        Score <span className="font-mono tabular-nums text-foreground-secondary">x{formatMultiplier(level.multiplier)}</span>
                       </span>
                     </p>
                     <button type="button" onClick={handlePlay} disabled={!sourceReady} className={`${BTN_PRIMARY} mt-4 w-full`}>
