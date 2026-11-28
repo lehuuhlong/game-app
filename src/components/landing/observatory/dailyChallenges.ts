@@ -23,4 +23,5 @@ export const DAILY_CHALLENGES: Record<string, { goal: string; reward: string; di
   'brickbreaker': { goal: 'Shatter 30+ bricks and reach Stage 2 in a single run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
   'spaceinvaders': { goal: 'Score 3,500+ points and repel the alien invasion fleet', reward: '+250 Arcade XP', difficulty: 'Fleet Ace' },
   'tankbattle': { goal: 'Clear Sector 3 and score 15,000+ points in one run', reward: '+250 Arcade XP', difficulty: 'Tactical' },
+  'mazemuncher': { goal: 'Clear Stage 3 and score 12,000+ points in one run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
 };

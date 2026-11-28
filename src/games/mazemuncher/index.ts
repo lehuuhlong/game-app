@@ -1,0 +1,1 @@
+export { GameMazeMuncher } from './GameMazeMuncher';

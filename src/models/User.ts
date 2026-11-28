@@ -60,6 +60,7 @@ export interface IUser extends Document {
   bestScoreBrickBreaker: number; // Neon Brick Breaker: best score
   bestScoreSpaceInvaders: number; // Cyber Space Invaders: best score
   bestScoreTankBattle: number; // Cyber Tank: best score
+  bestScoreMazeMuncher: number; // Neon Maze Muncher: best score
   nonogramBestEasy: number; // Neon Nonogram Easy: best time in seconds (0 = never won)
   nonogramBestMedium: number; // Neon Nonogram Medium: best time in seconds
   nonogramBestHard: number; // Neon Nonogram Hard: best time in seconds
@@ -133,6 +134,7 @@ const UserSchema = new Schema<IUser>(
     bestScoreBrickBreaker: { type: Number, default: 0 },
     bestScoreSpaceInvaders: { type: Number, default: 0 },
     bestScoreTankBattle: { type: Number, default: 0 },
+    bestScoreMazeMuncher: { type: Number, default: 0 },
     nonogramBestEasy: { type: Number, default: 0 },
     nonogramBestMedium: { type: Number, default: 0 },
     nonogramBestHard: { type: Number, default: 0 },
@@ -150,6 +152,7 @@ UserSchema.index({ bestScoreNonogram: -1 });
 UserSchema.index({ bestScoreBrickBreaker: -1 });
 UserSchema.index({ bestScoreSpaceInvaders: -1 });
 UserSchema.index({ bestScoreTankBattle: -1 });
+UserSchema.index({ bestScoreMazeMuncher: -1 });
 UserSchema.index({ pikachuBestScore: -1 });
 UserSchema.index({ caroWins: -1, caroTotal: -1 });
 UserSchema.index({ chessWins: -1, chessTotal: -1 });

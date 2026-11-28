@@ -255,6 +255,17 @@ export const GAMES: GameInfo[] = [
     tags: ['Arcade', 'Single Player', 'Action', 'Strategy'],
     color: 'from-sky-500 to-sky-500',
   },
+  {
+    id: 'mazemuncher',
+    title: 'Neon Maze Muncher',
+    description:
+      'High-speed neon labyrinth chase. Devour glowing energy pellets, turn the tables on rogue sentinel drones with power surges, and survive procedurally generated cyber mazes.',
+    route: '/games/mazemuncher',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Arcade', 'Single Player', 'Action', 'Reflex'],
+    color: 'from-sky-500 to-sky-500',
+  },
 ];
 
 export const MULTIPLAYER_GAMES = [
@@ -280,6 +291,7 @@ export const SCORE_GAMES = [
   'spaceinvaders',
   'nonogram',
   'tankbattle',
+  'mazemuncher',
 ];
 
 export function isScoreBasedGame(gameType: string): boolean {

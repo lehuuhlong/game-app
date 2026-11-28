@@ -357,6 +357,77 @@ export function validateGameScore(
       return { valid: true };
     }
 
+    case 'mazemuncher': {
+      // Neon Maze Muncher (progressive: checkpoint saves on stage clear, final save on game over).
+      // Mirrors src/games/mazemuncher/config.ts. `level` = stage reached.
+      // - Pellet 10, power core 50 (4 per stage), sentinel chain 200/400/800/1600 (≤ 4 eats per core),
+      //   bonus shard ≤ 2 per stage worth 100…5,000 by stage, stage clear 500 × stage (cap 5,000).
+      // - Generated mazes hold 214–237 pellets (260 used as the bound). The muncher moves at most
+      //   8.4 tiles/s and every pellet tile must be visited, so a stage takes ≥ ~27 s (incl. Ready).
+      // - Theoretical per-stage maximum: 2,800 + 12,000 + 2 × shard + clear ≤ 29,800 → ≤ ~1,100 pts/s
+      //   even with a perfect chain on every core; realistic play is 100–300 pts/s.
+      const MM_BONUS = [100, 300, 500, 700, 1_000, 2_000, 3_000, 5_000];
+      const mmBonus = (s: number) => MM_BONUS[Math.min(MM_BONUS.length - 1, Math.max(0, s - 1))];
+      const mmClear = (s: number) => Math.min(5_000, 500 * s);
+      const level = Number(extraData.level ?? 1);
+      const safeLevel = Number.isFinite(level) && level >= 1 ? Math.min(10_000, Math.floor(level)) : 1;
+      let stageCap = 0;
+      let clearTotal = 0;
+      for (let s = 1; s <= safeLevel; s++) {
+        stageCap += 2_800 + 12_000 + 2 * mmBonus(s) + mmClear(s);
+        clearTotal += mmClear(s);
+      }
+
+      if (score > 3_000_000) {
+        return { valid: false, reason: 'Neon Maze Muncher score exceeds maximum realistic threshold' };
+      }
+      if (score > 8_000 && durationSeconds < 10) {
+        return { valid: false, reason: 'Duration too short for Neon Maze Muncher score' };
+      }
+      if (score > 40_000 && durationSeconds < 60) {
+        return { valid: false, reason: 'Duration too short for Neon Maze Muncher score' };
+      }
+      if (score > 150_000 && durationSeconds < 200) {
+        return { valid: false, reason: 'Duration too short for Neon Maze Muncher score' };
+      }
+      if (score > 2_000 && durationSeconds > 0 && score / durationSeconds > 1_500) {
+        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Neon Maze Muncher' };
+      }
+      if (score > stageCap * 1.15) {
+        return { valid: false, reason: 'Neon Maze Muncher score is inconsistent with the stage reached' };
+      }
+      // Stages need ≥ ~27 s each, so the stage reached cannot outrun elapsed time.
+      if (safeLevel > 2 + durationSeconds / 20) {
+        return { valid: false, reason: 'Neon Maze Muncher stage reached is too high for the elapsed time' };
+      }
+
+      const pellets = Number(extraData.pellets);
+      const cores = Number(extraData.cores);
+      const sentinels = Number(extraData.sentinels);
+      const bonuses = Number(extraData.bonuses);
+      const countsValid = [pellets, cores, sentinels, bonuses].every((n) => Number.isFinite(n) && n >= 0);
+      // The client always sends the run counters; a scored run without them must not skip these checks.
+      if (score > 3_000 && !countsValid) {
+        return { valid: false, reason: 'Neon Maze Muncher score reported without valid run statistics' };
+      }
+      if (countsValid) {
+        if (pellets > safeLevel * 260 || cores > safeLevel * 4 || bonuses > safeLevel * 2) {
+          return { valid: false, reason: 'Neon Maze Muncher pickups are inconsistent with the stage reached' };
+        }
+        // At most 8.4 tiles/s → at most one pellet per tile travelled
+        if (pellets > 30 + durationSeconds * 10) {
+          return { valid: false, reason: 'Neon Maze Muncher pellet count is too high for the elapsed time' };
+        }
+        // Exact upper bound of the score formula from the reported counters
+        const maxFromCounts =
+          pellets * 10 + cores * 50 + Math.min(sentinels, cores * 4) * 1_600 + bonuses * mmBonus(safeLevel) + clearTotal;
+        if (score > maxFromCounts) {
+          return { valid: false, reason: 'Neon Maze Muncher score is inconsistent with the reported run statistics' };
+        }
+      }
+      return { valid: true };
+    }
+
     case 'aimtrainer': {
       // Aim Trainer is a fixed 60-second challenge
       if (durationSeconds < 15) {
