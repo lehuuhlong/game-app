@@ -1924,6 +1924,96 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
           </svg>
         </div>
       )}
+      {/* ── 23. NEON MAZE MUNCHER ─────────────────────────────── */}
+      {id === 'mazemuncher' && (
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
+          <svg
+            viewBox="0 0 192 112"
+            className="absolute inset-0 h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Neon Maze Muncher"
+          >
+            <defs>
+              <path
+                id="mazemuncher-walls"
+                d="M6 32V8H186V32M186 56V104H6V56M6 32H30M6 56H30M162 32H186M162 56H186M42 32H54M138 32H150M78 8V32M114 8V32M90 56H78V80H114V56H102M30 80H54V68M162 80H138V68M78 104V92M114 104V92"
+              />
+            </defs>
+            {/* Double-line wall tubes */}
+            <use href="#mazemuncher-walls" fill="none" stroke="#2c4a85" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <use href="#mazemuncher-walls" fill="none" stroke="#070e1f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1="90" y1="56" x2="102" y2="56" stroke="#64748b" strokeWidth="1.2" />
+
+            {/* Pellets on the chase row vanish as the muncher passes */}
+            {[36, 48, 60, 72, 84, 96, 108, 120, 132, 144, 156, 168].map((x) => {
+              const t = Math.round(((x - 24) / 146) * 1000) / 1000;
+              return (
+                <rect key={x} x={x - 1.25} y="42.75" width="2.5" height="2.5" fill="#cbd5e1" fillOpacity="0.85">
+                  <animate
+                    attributeName="opacity"
+                    values="1;1;0;0"
+                    keyTimes={`0;${t};${Math.min(0.999, t + 0.01)};1`}
+                    dur="4s"
+                    repeatCount="indefinite"
+                  />
+                </rect>
+              );
+            })}
+            {[42, 54, 66, 90, 102, 126, 138, 150, 162].map((x) => (
+              <rect key={x} x={x - 1.25} y="90.75" width="2.5" height="2.5" fill="#cbd5e1" fillOpacity="0.6" />
+            ))}
+            {[18, 66, 126, 174].map((x) => (
+              <rect key={x} x={x - 1.25} y="18.75" width="2.5" height="2.5" fill="#cbd5e1" fillOpacity="0.6" />
+            ))}
+
+            {/* Power core */}
+            <circle cx="18" cy="92" r="3.2" fill="#60a5fa" />
+            <circle cx="18" cy="92" r="5.5" fill="none" stroke="#93c5fd" strokeWidth="1">
+              <animate attributeName="r" values="5;6.5;5" dur="1.6s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.6;0.25;0.6" dur="1.6s" repeatCount="indefinite" />
+            </circle>
+
+            {/* Sentinel in the pen */}
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="96 66;96 70;96 66" dur="1.4s" repeatCount="indefinite" />
+              <path d="M0 -5.5L5.5 0L0 5.5L-5.5 0Z" fill="#fbbf24" stroke="#fbbf24" strokeWidth="1.4" strokeLinejoin="round" />
+              <path d="M0 -2.8L3 0L0 2.8L-3 0Z" fill="#0b1222" />
+              <circle cx="0" cy="-1" r="1" fill="#f8fafc" />
+            </g>
+
+            {/* Sentinel patrolling the lower corridor */}
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="150 92;42 92;150 92" dur="6s" repeatCount="indefinite" />
+              <path d="M0 -5.5L5.5 0L0 5.5L-5.5 0Z" fill="#34d399" stroke="#34d399" strokeWidth="1.4" strokeLinejoin="round" />
+              <path d="M0 -2.8L3 0L0 2.8L-3 0Z" fill="#0b1222" />
+              <circle cx="-1.2" cy="0" r="1" fill="#f8fafc" />
+            </g>
+
+            {/* Hunter sentinel tailing the muncher */}
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="-14 44;132 44" dur="4s" repeatCount="indefinite" />
+              <path d="M0 -6L6 0L0 6L-6 0Z" fill="#f87171" stroke="#f87171" strokeWidth="1.4" strokeLinejoin="round" />
+              <path d="M0 -3L3.3 0L0 3L-3.3 0Z" fill="#0b1222" />
+              <circle cx="1.2" cy="0" r="1.1" fill="#f8fafc" />
+            </g>
+
+            {/* Muncher drone: hex body + clamping mandibles */}
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="24 44;170 44" dur="4s" repeatCount="indefinite" />
+              <rect x="3.5" y="-4.2" width="5" height="2" rx="1" fill="#93c5fd">
+                <animate attributeName="y" values="-4.2;-2.2;-4.2" dur="0.3s" repeatCount="indefinite" />
+              </rect>
+              <rect x="3.5" y="2.2" width="5" height="2" rx="1" fill="#93c5fd">
+                <animate attributeName="y" values="2.2;0.2;2.2" dur="0.3s" repeatCount="indefinite" />
+              </rect>
+              <path d="M5.2 -3L5.2 3L0 6L-5.2 3L-5.2 -3L0 -6Z" fill="#60a5fa" stroke="#60a5fa" strokeWidth="1.6" strokeLinejoin="round" />
+              <circle cx="1.2" cy="0" r="2" fill="#0b1222" />
+              <circle cx="1.8" cy="-0.6" r="0.7" fill="#f8fafc" />
+            </g>
+          </svg>
+        </div>
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   FeaturedGames,
   Roadmap,
   ClosingCall,
+  type UpcomingGame,
 } from '@/components/landing/observatory/Sections';
 
 // Top 6 Hot & Trending games showcased on Home Page (2 wide featured + 4 standard = balanced 2-row Bento grid)
@@ -46,25 +47,11 @@ const COMPLETED_GAME_IDS = [
   'nonogram',
   'spaceinvaders',
   'tankbattle',
+  'mazemuncher',
 ];
 
-// Upcoming teaser game profiles
-const COMING_SOON_GAMES = [
-  {
-    id: 'mazemuncher',
-    title: 'Neon Maze Muncher',
-    category: 'Retro Arcade Labyrinth',
-    description:
-      'High-speed neon labyrinth chase. Devour glowing energy pellets, turn the tables on rogue cyber ghosts with power surges, and survive procedurally generated cyber mazes.',
-    features: [
-      'Smart AI ghost chasing algorithms',
-      'Power pellets & chaser eating frenzy',
-      'Dynamic neon corridor mazes',
-      'Chiptune audio & combo multipliers',
-    ],
-    status: 'Alpha Testing',
-  },
-];
+// Upcoming teaser game profiles (the Roadmap section hides itself while this is empty)
+const COMING_SOON_GAMES: UpcomingGame[] = [];
 
 export default function HomePage() {
   const live = useArcadeLive();

@@ -54,6 +54,7 @@ interface PlayerProfileData {
   bestScoreBrickBreaker?: number;
   bestScoreSpaceInvaders?: number;
   bestScoreTankBattle?: number;
+  bestScoreMazeMuncher?: number;
   nonogramBestEasy?: number;
   nonogramBestMedium?: number;
   nonogramBestHard?: number;
@@ -142,6 +143,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                 bestScoreBrickBreaker: Math.max(matchedUser.bestScoreBrickBreaker ?? 0, currentUser.bestScoreBrickBreaker ?? 0),
                 bestScoreSpaceInvaders: Math.max(matchedUser.bestScoreSpaceInvaders ?? 0, (currentUser as unknown as { bestScoreSpaceInvaders?: number }).bestScoreSpaceInvaders ?? 0),
                 bestScoreTankBattle: Math.max(matchedUser.bestScoreTankBattle ?? 0, currentUser.bestScoreTankBattle ?? 0),
+                bestScoreMazeMuncher: Math.max(matchedUser.bestScoreMazeMuncher ?? 0, currentUser.bestScoreMazeMuncher ?? 0),
                 bestScoreBlockDrop: Math.max(matchedUser.bestScoreBlockDrop ?? 0, currentUser.bestScoreBlockDrop ?? 0),
                 bestScoreLine98: Math.max(matchedUser.bestScoreLine98 ?? 0, currentUser.bestScoreLine98 ?? 0),
                 bestScoreNeonSnake: Math.max(matchedUser.bestScoreNeonSnake ?? 0, currentUser.bestScoreNeonSnake ?? 0),
@@ -712,6 +714,23 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       </div>
                     </div>
 
+                    {/* Neon Maze Muncher */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="inline-flex text-accent">{getGameSvgIcon('mazemuncher', '', 20)}</span>
+                        <div>
+                          <span className="font-bold text-foreground">Neon Maze Muncher</span>
+                          <span className="block text-[10px] text-foreground-muted">Procedural maze chase</span>
+                        </div>
+                      </div>
+                      <div className="text-right font-mono tabular-nums">
+                        <div className="text-sm font-black text-accent">
+                          {(profile.bestScoreMazeMuncher || 0).toLocaleString()}{' '}
+                          <span className="text-[10px] font-bold">PTS</span>
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Pikachu */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
@@ -1005,6 +1024,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                                 ? `• Wave ${m.gameData.wave}`
                                 : m.gameType === 'tankbattle' && m.gameData?.level
                                 ? `• Sector ${m.gameData.level}`
+                                : m.gameType === 'mazemuncher' && m.gameData?.level
+                                ? `• Stage ${m.gameData.level}`
                                 : m.gameType === 'pikachu' && m.gameData?.level
                                 ? `• Lvl ${m.gameData.level}`
                                 : m.gameType === 'line98' && m.gameData?.moveCount

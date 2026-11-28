@@ -36,6 +36,7 @@ const VALID_GAMES = [
   'brickbreaker',
   'spaceinvaders',
   'tankbattle',
+  'mazemuncher',
 ];
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
@@ -114,7 +115,11 @@ export async function PATCH(
         : sessionVerification.elapsedSeconds || 0;
 
     const isProgressiveGame =
-      game === 'pikachu' || game === '2048' || game === 'brickbreaker' || game === 'tankbattle';
+      game === 'pikachu' ||
+      game === '2048' ||
+      game === 'brickbreaker' ||
+      game === 'tankbattle' ||
+      game === 'mazemuncher';
     const isPuzzleOrLongGame =
       isProgressiveGame ||
       game === 'minesweeper' ||
@@ -345,6 +350,11 @@ export async function PATCH(
       if (typeof score === 'number' && score > (user.bestScoreTankBattle || 0)) {
         user.bestScoreTankBattle = score;
       }
+    } else if (game === 'mazemuncher') {
+      const { score } = body;
+      if (typeof score === 'number' && score > (user.bestScoreMazeMuncher || 0)) {
+        user.bestScoreMazeMuncher = score;
+      }
     }
 
     await user.save();
@@ -391,6 +401,7 @@ export async function PATCH(
       bestScoreBrickBreaker: user.bestScoreBrickBreaker,
       bestScoreSpaceInvaders: user.bestScoreSpaceInvaders,
       bestScoreTankBattle: user.bestScoreTankBattle,
+      bestScoreMazeMuncher: user.bestScoreMazeMuncher,
       nonogramBestEasy: user.nonogramBestEasy,
       nonogramBestMedium: user.nonogramBestMedium,
       nonogramBestHard: user.nonogramBestHard,

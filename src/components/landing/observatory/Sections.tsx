@@ -266,7 +266,7 @@ export function FeaturedGames({ ids, total }: { ids: string[]; total: number }) 
 
 /* ── Roadmap ──────────────────────────────────────────────────────── */
 
-interface UpcomingGame {
+export interface UpcomingGame {
   id: string;
   title: string;
   category: string;
@@ -294,6 +294,7 @@ function MazeSchematic() {
 }
 
 export function Roadmap({ games }: { games: UpcomingGame[] }) {
+  if (games.length === 0) return null; // nothing in development: no orphan heading
   return (
     <Shell className="pt-24 sm:pt-32">
       <h2 className={H2}>In development</h2>

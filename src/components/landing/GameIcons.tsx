@@ -532,6 +532,30 @@ export function TankBattleIcon({ className = '', size = 20 }: IconProps) {
   );
 }
 
+export function MazeMuncherIcon({ className = '', size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {/* Maze corners */}
+      <path d="M3 9V3h7M14 3h7v6M3 15v6h7M21 15v6h-7" />
+      {/* Hex muncher drone */}
+      <polygon points="8.5 8.5 11.5 10.25 11.5 13.75 8.5 15.5 5.5 13.75 5.5 10.25" fill="currentColor" fillOpacity="0.2" />
+      {/* Pellets ahead */}
+      <circle cx="15" cy="12" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="18.5" cy="12" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 /** * Returns the matching SVG icon for any game ID
  */
 export function getGameSvgIcon(id: string, className = '', size = 20) {
@@ -540,6 +564,8 @@ export function getGameSvgIcon(id: string, className = '', size = 20) {
       return <SpaceInvadersIcon className={className} size={size} />;
     case 'tankbattle':
       return <TankBattleIcon className={className} size={size} />;
+    case 'mazemuncher':
+      return <MazeMuncherIcon className={className} size={size} />;
     case 'brickbreaker':
       return <BrickBreakerIcon className={className} size={size} />;
     case 'pikachu':

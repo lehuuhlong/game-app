@@ -83,6 +83,7 @@ const BOARD_IDS = [
   'brickbreaker',
   'spaceinvaders',
   'tankbattle',
+  'mazemuncher',
 ];
 
 export const BOARD_GAMES: BoardGame[] = BOARD_IDS.flatMap((id) => {

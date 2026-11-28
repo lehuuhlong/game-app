@@ -576,6 +576,24 @@ export async function GET(request: Request) {
       });
     }
 
+    if (game === "mazemuncher") {
+      const leaderboard = await User.find({ bestScoreMazeMuncher: { $gt: 0 } })
+        .select("username avatarUrl bestScoreMazeMuncher")
+        .sort({ bestScoreMazeMuncher: -1 })
+        .limit(10)
+        .lean();
+
+      return NextResponse.json({
+        game: "mazemuncher",
+        leaderboard: leaderboard.map((u, i) => ({
+          rank: i + 1,
+          username: u.username,
+          avatarUrl: u.avatarUrl || null,
+          score: u.bestScoreMazeMuncher,
+        })),
+      });
+    }
+
     return NextResponse.json({ error: "Missing or invalid ?game= parameter" }, { status: 400 });
   } catch (error) {
     console.error("GET /api/leaderboard error:", error);
