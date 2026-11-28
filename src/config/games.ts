@@ -234,6 +234,17 @@ export const GAMES: GameInfo[] = [
     color: 'from-sky-500 to-sky-500',
   },
   {
+    id: 'typecomet',
+    title: 'Keystroke Comet',
+    description:
+      'Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets in English, Japanese (romaji) or Chinese (pinyin).',
+    route: '/games/typecomet',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Word', 'Single Player', 'Arcade', 'Reflex'],
+    color: 'from-sky-500 to-sky-500',
+  },
+  {
     id: 'brickbreaker',
     title: 'Neon Brick Breaker',
     description:
@@ -278,6 +289,7 @@ export const SCORE_GAMES = [
   'eggpop',
   'brickbreaker',
   'spaceinvaders',
+  'typecomet',
   'nonogram',
   'tankbattle',
 ];

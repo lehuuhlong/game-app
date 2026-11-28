@@ -45,6 +45,7 @@ const COMPLETED_GAME_IDS = [
   'eggpop',
   'nonogram',
   'spaceinvaders',
+  'typecomet',
   'tankbattle',
 ];
 

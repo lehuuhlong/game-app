@@ -31,6 +31,7 @@ const VALID_GAMES = [
   "nonogram",
   "brickbreaker",
   "spaceinvaders",
+  "typecomet",
   "tankbattle",
 ];
 
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
       gameType === "eggpop" ||
       gameType === "brickbreaker" ||
       gameType === "spaceinvaders" ||
+      gameType === "typecomet" ||
       gameType === "tankbattle";
     const limit = isFastArcade ? 120 : 60;
     const rateCheck = checkRateLimit(`session_start:${clientIp}`, limit, 60_000);

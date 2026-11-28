@@ -35,6 +35,7 @@ const VALID_GAMES = [
   'nonogram',
   'brickbreaker',
   'spaceinvaders',
+  'typecomet',
   'tankbattle',
 ];
 
@@ -340,6 +341,11 @@ export async function PATCH(
       if (typeof score === 'number' && score > (user.bestScoreSpaceInvaders || 0)) {
         user.bestScoreSpaceInvaders = score;
       }
+    } else if (game === 'typecomet') {
+      const { score } = body;
+      if (typeof score === 'number' && score > (user.bestScoreTypeComet || 0)) {
+        user.bestScoreTypeComet = score;
+      }
     } else if (game === 'tankbattle') {
       const { score } = body;
       if (typeof score === 'number' && score > (user.bestScoreTankBattle || 0)) {
@@ -390,6 +396,7 @@ export async function PATCH(
       bestScoreNonogram: user.bestScoreNonogram,
       bestScoreBrickBreaker: user.bestScoreBrickBreaker,
       bestScoreSpaceInvaders: user.bestScoreSpaceInvaders,
+      bestScoreTypeComet: user.bestScoreTypeComet,
       bestScoreTankBattle: user.bestScoreTankBattle,
       nonogramBestEasy: user.nonogramBestEasy,
       nonogramBestMedium: user.nonogramBestMedium,

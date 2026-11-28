@@ -30,6 +30,7 @@ export type AllGameType =
   | "nonogram"
   | "brickbreaker"
   | "spaceinvaders"
+  | "typecomet"
   | "tankbattle";
 
 export interface IMatchPlayer {
@@ -77,6 +78,7 @@ const MatchSchema = new Schema<IMatch>(
         "nonogram",
         "brickbreaker",
         "spaceinvaders",
+        "typecomet",
         "tankbattle",
       ],
     },

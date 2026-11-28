@@ -60,6 +60,7 @@ export interface AuthUser {
   bestScoreNonogram?: number;
   bestScoreBrickBreaker?: number;
   bestScoreSpaceInvaders?: number;
+  bestScoreTypeComet?: number;
   bestScoreTankBattle?: number;
   nonogramBestEasy?: number;
   nonogramBestMedium?: number;
