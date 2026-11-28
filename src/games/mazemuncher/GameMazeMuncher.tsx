@@ -32,7 +32,9 @@ const SWIPE_THRESHOLD_PX = 18;
 
 const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const BTN_PRIMARY = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-semibold text-cta-foreground shadow-sm transition-[background-color,transform] duration-200 hover:bg-cta-hover active:scale-[0.97] ${FOCUS_RING}`;
-const BTN_SECONDARY = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-foreground-secondary transition-[background-color,border-color,color,transform] duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 ${FOCUS_RING}`;
+const BTN_BASE = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface text-sm font-medium text-foreground-secondary transition-[background-color,border-color,color,transform] duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 ${FOCUS_RING}`;
+const BTN_SECONDARY = `${BTN_BASE} px-4`;
+const BTN_ICON = `${BTN_BASE} w-11 shrink-0`;
 const OVERLAY = 'absolute inset-0 z-10 flex overflow-y-auto bg-background/75 p-3 backdrop-blur-[3px] sm:p-4';
 const OVERLAY_CARD =
   'm-auto w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-5 text-center shadow-2xl';
@@ -360,7 +362,7 @@ export function GameMazeMuncher() {
               <button
                 type="button"
                 onClick={toggleMute}
-                className={`${BTN_SECONDARY} w-11 px-0`}
+                className={BTN_ICON}
                 aria-label={hud.isMuted ? 'Unmute sound' : 'Mute sound'}
                 aria-pressed={hud.isMuted}
                 title={hud.isMuted ? 'Unmute (M)' : 'Mute (M)'}
@@ -371,7 +373,7 @@ export function GameMazeMuncher() {
                 type="button"
                 onClick={togglePause}
                 disabled={!canPause}
-                className={`${BTN_SECONDARY} w-11 px-0`}
+                className={BTN_ICON}
                 aria-label={hud.status === 'PAUSED' ? 'Resume game' : 'Pause game'}
                 title={hud.status === 'PAUSED' ? 'Resume (P)' : 'Pause (P)'}
               >
@@ -420,7 +422,7 @@ export function GameMazeMuncher() {
                       <IconPlay />
                       <span>Play Now</span>
                     </button>
-                    <p className="mt-2.5 hidden text-[11px] text-foreground-muted sm:block">
+                    <p className="mt-2.5 hidden text-[11px] text-foreground-secondary sm:block">
                       or press <Kbd>Space</Kbd>
                     </p>
                   </motion.div>
@@ -462,7 +464,7 @@ export function GameMazeMuncher() {
                       <MiniStat label="Score" value={hud.score.toLocaleString()} />
                       <MiniStat label="Lives" value={String(hud.lives)} />
                     </div>
-                    <p className="mt-3 text-[11px] text-foreground-muted">Next maze: faster sentinels, shorter power.</p>
+                    <p className="mt-3 text-[11px] text-foreground-secondary">Next maze: faster sentinels, shorter power.</p>
                     <button type="button" onClick={nextStage} className={`${BTN_PRIMARY} mt-4 w-full`}>
                       <span>Next Stage</span>
                       <IconArrow dir={3} />
@@ -519,7 +521,7 @@ export function GameMazeMuncher() {
           </div>
 
           {/* 4a. Keyboard hints (desktop) */}
-          <div className="mt-3 hidden items-center gap-2 text-xs text-foreground-muted sm:flex">
+          <div className="mt-3 hidden items-center gap-2 text-xs text-foreground-secondary sm:flex">
             <Kbd>Arrows</Kbd>
             <span>or</span>
             <Kbd>WASD</Kbd>
@@ -554,7 +556,7 @@ export function GameMazeMuncher() {
             </PadButton>
             <span />
           </div>
-          <p className="mt-3 text-center text-xs text-foreground-muted sm:hidden">Swipe on the maze or use the pad</p>
+          <p className="mt-3 text-center text-xs text-foreground-secondary sm:hidden">Swipe on the maze or use the pad</p>
         </div>
       </div>
     </>
@@ -566,7 +568,7 @@ export function GameMazeMuncher() {
 function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="flex min-w-[76px] flex-col items-center rounded-xl border border-border bg-surface px-3 py-2 shadow-sm sm:min-w-[84px] sm:px-4">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">{label}</span>
       <span className={`font-mono text-lg font-bold tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}>{value}</span>
     </div>
   );
@@ -575,7 +577,7 @@ function StatCard({ label, value, accent = false }: { label: string; value: stri
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-background-secondary/60 px-2 py-2">
-      <span className="block text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>
+      <span className="block text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">{label}</span>
       <span className="font-mono text-sm font-bold tabular-nums text-foreground">{value}</span>
     </div>
   );
@@ -585,7 +587,7 @@ function Lives({ count }: { count: number }) {
   const shown = Math.max(0, Math.min(CONFIG.maxLives, count));
   return (
     <div className="flex min-h-11 items-center gap-2" aria-label={`Lives: ${shown}`} role="img">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">Lives</span>
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">Lives</span>
       <span className="flex items-center gap-1">
         {Array.from({ length: CONFIG.maxLives }, (_, i) => (
           <svg
@@ -667,7 +669,7 @@ function PadButton({
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-foreground-secondary">
+    <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-foreground-secondary">
       {children}
     </kbd>
   );

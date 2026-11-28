@@ -429,8 +429,9 @@ export function GameTypeComet() {
         <div ref={barRef} className="flex w-full max-w-[560px] scroll-mt-2 items-center justify-between gap-2">
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
             <Chip active>{hud.levelLabel}</Chip>
-            <Chip label="Shields">
-              <span className="flex items-center gap-1" aria-label={`${Math.max(0, hud.shields)} of 3 shields`}>
+            <Chip>
+              <IconShield />
+              <span className="flex items-center gap-1" role="img" aria-label={`${Math.max(0, hud.shields)} of 3 shields`}>
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
@@ -440,8 +441,9 @@ export function GameTypeComet() {
               </span>
             </Chip>
             <Chip label="Combo">
-              <span className={`font-mono tabular-nums ${hud.multiplier > 1 ? 'text-accent' : 'text-foreground'}`}>
-                x{hud.multiplier} · {hud.combo}
+              <span className="flex items-baseline gap-1.5 font-mono tabular-nums">
+                <span className={hud.multiplier > 1 ? 'text-accent' : 'text-foreground'}>x{hud.multiplier}</span>
+                <span className="text-foreground-secondary">{hud.combo}</span>
               </span>
             </Chip>
           </div>
@@ -494,10 +496,11 @@ export function GameTypeComet() {
               {...keepFocus}
               onClick={handlePlay}
               disabled={hud.status === 'IDLE' || !sourceReady}
-              className={`${BTN_SECONDARY} hidden sm:inline-flex`}
+              className={`${BTN_SECONDARY} hidden w-12 sm:inline-flex`}
+              aria-label="Restart"
+              title="Restart"
             >
               <IconRestart />
-              <span>Restart</span>
             </button>
           </div>
         </div>
@@ -567,7 +570,7 @@ export function GameTypeComet() {
                             aria-selected={active}
                             onClick={() => saveSelection(l.id, l.id === language.id ? level.id : l.levels[0].id)}
                             className={`min-h-9 rounded-lg px-2 text-xs font-semibold transition-colors duration-150 ${FOCUS_RING} ${
-                              active ? 'bg-surface-hover text-foreground shadow-sm' : 'text-foreground-muted hover:text-foreground-secondary'
+                              active ? 'bg-surface-hover text-foreground shadow-sm' : 'text-foreground-secondary hover:text-foreground'
                             }`}
                           >
                             {l.name}
@@ -599,7 +602,7 @@ export function GameTypeComet() {
                     </div>
                     <p className="mt-3 text-xs leading-relaxed text-foreground-secondary">
                       {language.typingHint}{' '}
-                      <span className="whitespace-nowrap text-foreground-muted">
+                      <span className="whitespace-nowrap text-foreground-secondary">
                         Score <span className="font-mono tabular-nums text-foreground-secondary">x{level.multiplier.toFixed(2).replace(/0$/, '')}</span>
                       </span>
                     </p>
@@ -607,7 +610,7 @@ export function GameTypeComet() {
                       {sourceReady ? <IconPlay /> : <Spinner />}
                       <span>{sourceReady ? 'Play Now' : loadError ? 'Words failed to load' : 'Loading words'}</span>
                     </button>
-                    <p className="mt-2 hidden text-[11px] text-foreground-muted sm:block">
+                    <p className="mt-2 hidden text-[11px] text-foreground-secondary sm:block">
                       or press <Kbd>Enter</Kbd>
                     </p>
                   </motion.div>
@@ -676,7 +679,7 @@ export function GameTypeComet() {
               </p>
             ) : (
               <>
-                <div className="hidden flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-foreground-muted sm:flex">
+                <div className="hidden flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-foreground-secondary sm:flex">
                   <span className="flex items-center gap-1.5">
                     <Kbd>A–Z</Kbd> type
                   </span>
@@ -690,7 +693,7 @@ export function GameTypeComet() {
                     <Kbd>Enter</Kbd> pulse
                   </span>
                 </div>
-                <p className="text-center text-xs text-foreground-muted sm:hidden">
+                <p className="text-center text-xs text-foreground-secondary sm:hidden">
                   Tap the arena to type · Backspace releases the lock
                 </p>
               </>
@@ -707,7 +710,7 @@ export function GameTypeComet() {
 function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="flex min-w-[76px] flex-col items-center rounded-xl border border-border bg-surface px-3 py-2 shadow-sm sm:min-w-[84px] sm:px-4">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">{label}</span>
       <span className={`font-mono text-lg font-bold tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}>{value}</span>
     </div>
   );
@@ -716,20 +719,28 @@ function StatCard({ label, value, accent = false }: { label: string; value: stri
 function Chip({ children, label, active = false }: { children: ReactNode; label?: string; active?: boolean }) {
   return (
     <span
-      className={`inline-flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold ${
+      className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-xs font-semibold ${
         active ? 'border-accent/40 text-accent' : 'border-border bg-surface text-foreground-secondary'
       }`}
     >
-      {label && <span className="text-[10px] uppercase tracking-wider text-foreground-muted">{label}</span>}
+      {label && <span className="text-[11px] uppercase tracking-wider text-foreground-secondary">{label}</span>}
       {children}
     </span>
+  );
+}
+
+function IconShield() {
+  return (
+    <svg {...ICON_PROPS} width={14} height={14} className="text-foreground-muted">
+      <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+    </svg>
   );
 }
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-background-secondary/60 px-1 py-2">
-      <span className="block text-[9px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>
+      <span className="block text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">{label}</span>
       <span className="font-mono text-sm font-bold tabular-nums text-foreground">{value}</span>
     </div>
   );
@@ -737,7 +748,7 @@ function MiniStat({ label, value }: { label: string; value: string }) {
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-foreground-secondary">
+    <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-foreground-secondary">
       {children}
     </kbd>
   );
