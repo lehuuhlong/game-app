@@ -2014,6 +2014,96 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
           </svg>
         </div>
       )}
+
+      {/* ── 24. KEYSTROKE COMET ───────────────────────────────── */}
+      {id === 'typecomet' && (
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
+          <svg
+            viewBox="0 0 192 112"
+            className="absolute inset-0 h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Keystroke Comet"
+          >
+            {/* Star field */}
+            <g fill="#94a3b8">
+              <circle cx="14" cy="12" r="0.7" opacity="0.5" />
+              <circle cx="44" cy="30" r="0.6" opacity="0.35" />
+              <circle cx="78" cy="9" r="0.8" opacity="0.55" />
+              <circle cx="120" cy="22" r="0.6" opacity="0.4" />
+              <circle cx="166" cy="10" r="0.7" opacity="0.5" />
+              <circle cx="182" cy="46" r="0.6" opacity="0.35" />
+              <circle cx="22" cy="66" r="0.6" opacity="0.3" />
+              <circle cx="150" cy="70" r="0.7" opacity="0.4" />
+            </g>
+
+            {/* Orbit ring + station shields */}
+            <ellipse cx="96" cy="101" rx="44" ry="7" fill="none" stroke="#1e293b" strokeWidth="1" />
+            <g fill="none" strokeWidth="2" strokeLinecap="round">
+              <path d="M81.1 95.4A15 15 0 0 1 87.2 84.9" stroke="#60a5fa" strokeOpacity="0.85" />
+              <path d="M89.9 83.3A15 15 0 0 1 102.1 83.3" stroke="#60a5fa" strokeOpacity="0.85" />
+              <path d="M104.8 84.9A15 15 0 0 1 110.9 95.4" stroke="#334155" />
+            </g>
+            <polygon points="96,89 103,93 103,101 96,105 89,101 89,93" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.2" />
+            <circle cx="96" cy="97" r="2.6" fill="#60a5fa" />
+
+            {/* Locked comet: drifting toward the station, word half typed */}
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0 -4;6 6;0 -4" dur="5s" repeatCount="indefinite" />
+              <line x1="96" y1="97" x2="52" y2="48" stroke="#60a5fa" strokeOpacity="0.35" strokeWidth="0.8" strokeDasharray="2 3" />
+              <circle cx="46" cy="41" r="6" fill="#60a5fa" fillOpacity="0.12" />
+              <circle cx="52" cy="48" r="7" fill="#334155" stroke="#60a5fa" strokeWidth="1.2" />
+              <circle cx="49.5" cy="46" r="1.6" fill="#1e293b" />
+              <circle cx="54.5" cy="50.5" r="1.3" fill="#1e293b" />
+              <circle cx="52" cy="48" r="10.5" fill="none" stroke="#60a5fa" strokeWidth="0.8" strokeDasharray="2 2">
+                <animateTransform attributeName="transform" type="rotate" from="0 52 48" to="360 52 48" dur="6s" repeatCount="indefinite" />
+              </circle>
+              <rect x="30" y="25" width="44" height="13" rx="3.5" fill="#0f1a33" stroke="#60a5fa" strokeWidth="0.9" />
+              <text x="52" y="34.6" textAnchor="middle" fontSize="9" fontWeight="700" className="font-mono">
+                <tspan fill="#60a5fa">orb</tspan>
+                <tspan fill="#e2e8f0">ital</tspan>
+              </text>
+            </g>
+
+            {/* Shots from the station */}
+            <g fill="#60a5fa">
+              <circle r="1.4">
+                <animateMotion path="M96 95 L54 50" dur="0.9s" repeatCount="indefinite" />
+              </circle>
+              <circle r="1.4">
+                <animateMotion path="M96 95 L54 50" dur="0.9s" begin="0.45s" repeatCount="indefinite" />
+              </circle>
+            </g>
+
+            {/* Second comet with a native-script word over its romaji */}
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="0 -10;-8 8;0 -10" dur="7s" repeatCount="indefinite" />
+              <circle cx="146" cy="38" r="5.5" fill="#334155" stroke="#64748b" strokeWidth="1" />
+              <circle cx="144.5" cy="36.5" r="1.2" fill="#1e293b" />
+              <text x="146" y="20" textAnchor="middle" fontSize="10" fontWeight="700" fill="#e2e8f0" className="font-sans">彗星</text>
+              <rect x="128" y="22.5" width="36" height="10" rx="3" fill="#111827" stroke="#1e293b" strokeWidth="0.8" />
+              <text x="146" y="30" textAnchor="middle" fontSize="7" fontWeight="700" fill="#e2e8f0" className="font-mono">suisei</text>
+            </g>
+
+            {/* Burst where a finished word was shot down */}
+            <g fill="none" stroke="#60a5fa">
+              <circle cx="132" cy="74" r="2" strokeWidth="1.2">
+                <animate attributeName="r" values="1;12;12" keyTimes="0;0.35;1" dur="2.4s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.35;1" dur="2.4s" repeatCount="indefinite" />
+              </circle>
+            </g>
+            <text x="132" y="66" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#60a5fa" className="font-mono">
+              +105
+              <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.45;1" dur="2.4s" repeatCount="indefinite" />
+              <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 -8" keyTimes="0;0.45;1" dur="2.4s" repeatCount="indefinite" />
+            </text>
+
+            {/* Mini HUD */}
+            <text x="8" y="12" fontSize="6.5" fontWeight="700" fill="#94a3b8" className="font-mono">WAVE 5</text>
+            <text x="184" y="12" textAnchor="end" fontSize="6.5" fontWeight="700" fill="#60a5fa" className="font-mono">x3</text>
+          </svg>
+        </div>
+      )}
     </div>
   );
 }

@@ -53,6 +53,7 @@ interface PlayerProfileData {
   bestScoreNonogram?: number;
   bestScoreBrickBreaker?: number;
   bestScoreSpaceInvaders?: number;
+  bestScoreTypeComet?: number;
   bestScoreTankBattle?: number;
   bestScoreMazeMuncher?: number;
   nonogramBestEasy?: number;
@@ -144,6 +145,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                 bestScoreSpaceInvaders: Math.max(matchedUser.bestScoreSpaceInvaders ?? 0, (currentUser as unknown as { bestScoreSpaceInvaders?: number }).bestScoreSpaceInvaders ?? 0),
                 bestScoreTankBattle: Math.max(matchedUser.bestScoreTankBattle ?? 0, currentUser.bestScoreTankBattle ?? 0),
                 bestScoreMazeMuncher: Math.max(matchedUser.bestScoreMazeMuncher ?? 0, currentUser.bestScoreMazeMuncher ?? 0),
+                bestScoreTypeComet: Math.max(matchedUser.bestScoreTypeComet ?? 0, currentUser.bestScoreTypeComet ?? 0),
                 bestScoreBlockDrop: Math.max(matchedUser.bestScoreBlockDrop ?? 0, currentUser.bestScoreBlockDrop ?? 0),
                 bestScoreLine98: Math.max(matchedUser.bestScoreLine98 ?? 0, currentUser.bestScoreLine98 ?? 0),
                 bestScoreNeonSnake: Math.max(matchedUser.bestScoreNeonSnake ?? 0, currentUser.bestScoreNeonSnake ?? 0),
@@ -693,6 +695,23 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       </div>
                     </div>
 
+                    {/* Keystroke Comet */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="inline-flex text-accent">{getGameSvgIcon('typecomet', '', 18)}</span>
+                        <div>
+                          <span className="font-bold text-foreground">Keystroke Comet</span>
+                          <span className="block text-[10px] text-foreground-muted">Typing defense in orbit</span>
+                        </div>
+                      </div>
+                      <div className="text-right font-mono tabular-nums">
+                        <div className="text-sm font-black text-accent">
+                          {(profile.bestScoreTypeComet || 0).toLocaleString()}{' '}
+                          <span className="text-[10px] font-bold">PTS</span>
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Cyber Tank */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2.5">
@@ -1022,6 +1041,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                                 ? `• Lvl ${m.gameData.level}`
                                 : m.gameType === 'spaceinvaders' && m.gameData?.wave
                                 ? `• Wave ${m.gameData.wave}`
+                                : m.gameType === 'typecomet' && m.gameData?.wave
+                                ? `• Wave ${m.gameData.wave}${m.gameData.levelLabel ? ` · ${m.gameData.levelLabel}` : ''}`
                                 : m.gameType === 'tankbattle' && m.gameData?.level
                                 ? `• Sector ${m.gameData.level}`
                                 : m.gameType === 'mazemuncher' && m.gameData?.level

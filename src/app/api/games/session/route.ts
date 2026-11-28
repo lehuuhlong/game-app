@@ -31,6 +31,7 @@ const VALID_GAMES = [
   "nonogram",
   "brickbreaker",
   "spaceinvaders",
+  "typecomet",
   "tankbattle",
   "mazemuncher",
 ];
@@ -56,6 +57,7 @@ export async function POST(request: Request) {
       gameType === "eggpop" ||
       gameType === "brickbreaker" ||
       gameType === "spaceinvaders" ||
+      gameType === "typecomet" ||
       gameType === "tankbattle" ||
       gameType === "mazemuncher";
     const limit = isFastArcade ? 120 : 60;

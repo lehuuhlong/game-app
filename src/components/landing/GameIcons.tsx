@@ -507,6 +507,31 @@ export function SpaceInvadersIcon({ className = '', size = 20 }: IconProps) {
   );
 }
 
+export function TypeCometIcon({ className = '', size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {/* Comet head */}
+      <circle cx="15.5" cy="8.5" r="4.5" fill="currentColor" fillOpacity="0.2" />
+      {/* Tail streaks */}
+      <path d="M12.3 11.7L4 20" />
+      <path d="M11 8.5L6.5 13" />
+      <path d="M15.5 13L11 17.5" />
+      {/* Typing caret */}
+      <path d="M15 21h6" />
+    </svg>
+  );
+}
+
 export function TankBattleIcon({ className = '', size = 20 }: IconProps) {
   return (
     <svg
@@ -566,6 +591,8 @@ export function getGameSvgIcon(id: string, className = '', size = 20) {
       return <TankBattleIcon className={className} size={size} />;
     case 'mazemuncher':
       return <MazeMuncherIcon className={className} size={size} />;
+    case 'typecomet':
+      return <TypeCometIcon className={className} size={size} />;
     case 'brickbreaker':
       return <BrickBreakerIcon className={className} size={size} />;
     case 'pikachu':

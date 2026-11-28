@@ -179,6 +179,7 @@ export async function POST(request: Request) {
       gameType === "eggpop" ||
       gameType === "brickbreaker" ||
       gameType === "spaceinvaders" ||
+      gameType === "typecomet" ||
       gameType === "tankbattle" ||
       gameType === "mazemuncher";
     const limit = isFastArcade ? 60 : 25;

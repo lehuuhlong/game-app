@@ -296,6 +296,54 @@ export function validateGameScore(
       return { valid: true };
     }
 
+    case 'typecomet': {
+      // Keystroke Comet (single final save). Every point comes from a correct keystroke or a wave clear,
+      // scaled by the word-level multiplier (1.0–1.5, any language):
+      // - keystroke: 10 x combo (<= 4) + word bonus 15 per keystroke (heavy comet 30) -> <= 70 x 1.5 = 105
+      // - wave clear: <= 150 x wave x 1.5 = 225 x wave
+      // Comets spawn on a fixed schedule (<= 30 + heavy + 3 fragments per wave, >= 0.62 s apart), so even
+      // an infinitely fast bot averages <= ~1,310 pts/s through wave 40; a perfect 150 WPM typist averages
+      // ~810 pts/s by wave 20 (C2 words, x1.5) and reaches 10k / 50k / 150k after ~35 s / 126 s / 280 s.
+      const wave = Number(extraData.wave ?? extraData.level ?? 1);
+      const letters = Number(extraData.letters ?? 0);
+      const safeWave = Number.isFinite(wave) && wave >= 1 ? Math.floor(wave) : 1;
+      const safeLetters = Number.isFinite(letters) && letters > 0 ? Math.floor(letters) : 0;
+      const waveBonusCap = 250 * ((safeWave * (safeWave + 1)) / 2);
+
+      if (score > 5_000_000) {
+        return { valid: false, reason: 'Keystroke Comet score exceeds maximum realistic threshold' };
+      }
+      if (
+        (score > 10_000 && durationSeconds < 15) ||
+        (score > 50_000 && durationSeconds < 60) ||
+        (score > 150_000 && durationSeconds < 130) ||
+        (score > 400_000 && durationSeconds < 230) ||
+        (score > 1_000_000 && durationSeconds < 420)
+      ) {
+        return { valid: false, reason: 'Duration too short for Keystroke Comet score' };
+      }
+      if (durationSeconds > 0 && score > 2_000 && score / durationSeconds > 2_000) {
+        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Keystroke Comet' };
+      }
+      // Wave reached: <= 34 comets per wave x 20 keystrokes (longest word incl. alternative spellings) x 105
+      let waveCap = 0;
+      for (let w = 1; w <= Math.min(safeWave, 500); w++) {
+        const comets = Math.min(30, 6 + 2 * w) + (w % 5 === 0 ? 1 + (w >= 15 ? 3 : 2) : 0);
+        waveCap += comets * 20 * 105;
+      }
+      if (score > waveCap + waveBonusCap) {
+        return { valid: false, reason: 'Keystroke Comet score is inconsistent with the wave reached' };
+      }
+      if (score > safeLetters * 110 + waveBonusCap + 100) {
+        return { valid: false, reason: 'Keystroke Comet score is inconsistent with the letters typed' };
+      }
+      // 20 correct keys/s as a whole-run average (incl. wave breaks) is ~240 WPM sustained: not human
+      if (safeLetters > 300 && durationSeconds > 0 && safeLetters / durationSeconds > 20) {
+        return { valid: false, reason: 'Keystroke Comet typing speed exceeds human limits' };
+      }
+      return { valid: true };
+    }
+
     case 'tankbattle': {
       // Cyber Tank (progressive: checkpoint saves on sector clear, final save on game over).
       // `level` = sector reached. Every 4th sector is a boss sector.
