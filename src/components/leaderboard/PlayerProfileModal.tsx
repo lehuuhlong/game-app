@@ -56,6 +56,7 @@ interface PlayerProfileData {
   bestScoreTypeComet?: number;
   bestScoreTankBattle?: number;
   bestScoreMazeMuncher?: number;
+  bestScoreLatticeBurst?: number;
   nonogramBestEasy?: number;
   nonogramBestMedium?: number;
   nonogramBestHard?: number;
@@ -145,6 +146,7 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                 bestScoreSpaceInvaders: Math.max(matchedUser.bestScoreSpaceInvaders ?? 0, (currentUser as unknown as { bestScoreSpaceInvaders?: number }).bestScoreSpaceInvaders ?? 0),
                 bestScoreTankBattle: Math.max(matchedUser.bestScoreTankBattle ?? 0, currentUser.bestScoreTankBattle ?? 0),
                 bestScoreMazeMuncher: Math.max(matchedUser.bestScoreMazeMuncher ?? 0, currentUser.bestScoreMazeMuncher ?? 0),
+                bestScoreLatticeBurst: Math.max(matchedUser.bestScoreLatticeBurst ?? 0, currentUser.bestScoreLatticeBurst ?? 0),
                 bestScoreTypeComet: Math.max(matchedUser.bestScoreTypeComet ?? 0, currentUser.bestScoreTypeComet ?? 0),
                 bestScoreBlockDrop: Math.max(matchedUser.bestScoreBlockDrop ?? 0, currentUser.bestScoreBlockDrop ?? 0),
                 bestScoreLine98: Math.max(matchedUser.bestScoreLine98 ?? 0, currentUser.bestScoreLine98 ?? 0),
@@ -750,6 +752,23 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                       </div>
                     </div>
 
+                    {/* Lattice Burst */}
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="inline-flex text-accent">{getGameSvgIcon('latticeburst', '', 20)}</span>
+                        <div>
+                          <span className="font-bold text-foreground">Lattice Burst</span>
+                          <span className="block text-[10px] text-foreground-muted">Grid block puzzle</span>
+                        </div>
+                      </div>
+                      <div className="text-right font-mono tabular-nums">
+                        <div className="text-sm font-black text-accent">
+                          {(profile.bestScoreLatticeBurst || 0).toLocaleString()}{' '}
+                          <span className="text-[10px] font-bold">PTS</span>
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Pikachu */}
                     <div className="flex items-center justify-between p-3 rounded-xl bg-background-secondary border border-border/60 text-xs">
                       <div className="flex items-center gap-2">
@@ -1047,6 +1066,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                                 ? `• Sector ${m.gameData.level}`
                                 : m.gameType === 'mazemuncher' && m.gameData?.level
                                 ? `• Stage ${m.gameData.level}`
+                                : m.gameType === 'latticeburst' && m.gameData?.lines
+                                ? `• ${m.gameData.lines} lines`
                                 : m.gameType === 'pikachu' && m.gameData?.level
                                 ? `• Lvl ${m.gameData.level}`
                                 : m.gameType === 'line98' && m.gameData?.moveCount

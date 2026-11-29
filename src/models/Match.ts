@@ -32,7 +32,8 @@ export type AllGameType =
   | "spaceinvaders"
   | "typecomet"
   | "tankbattle"
-  | "mazemuncher";
+  | "mazemuncher"
+  | "latticeburst";
 
 export interface IMatchPlayer {
   userId?: mongoose.Types.ObjectId | null;
@@ -82,6 +83,7 @@ const MatchSchema = new Schema<IMatch>(
         "typecomet",
         "tankbattle",
         "mazemuncher",
+        "latticeburst",
       ],
     },
     players: [
