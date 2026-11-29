@@ -309,7 +309,7 @@ export function GameEggPop() {
 
           <div className="flex items-center gap-2">
             <span className="text-xl">🦕</span>
-            <h1 className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-xl font-extrabold text-transparent sm:text-2xl">
+            <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
               Dino Egg Pop
             </h1>
           </div>
@@ -354,7 +354,7 @@ export function GameEggPop() {
           {/* Left Side: Stats Panel */}
           <div className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 lg:w-44 lg:grid-cols-1">
             {/* Level Badge */}
-            <div className="rounded-xl border border-white/10 bg-gradient-to-b from-white/10 to-white/5 p-3 text-center shadow-lg backdrop-blur">
+            <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center shadow-lg backdrop-blur">
               <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
                 <span>🦖</span> Level {state.stats.level}
               </div>
@@ -364,7 +364,7 @@ export function GameEggPop() {
             </div>
 
             {/* Current Score */}
-            <div className="rounded-xl border border-white/10 bg-gradient-to-b from-white/10 to-white/5 p-3 text-center shadow-lg backdrop-blur">
+            <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center shadow-lg backdrop-blur">
               <div className="text-[10px] font-bold uppercase tracking-widest text-cyan-400">
                 Score
               </div>
@@ -428,7 +428,7 @@ export function GameEggPop() {
                       ? "bg-red-500"
                       : state.stats.descentTimeLeft <= 6.5
                       ? "bg-amber-400"
-                      : "bg-gradient-to-r from-emerald-400 to-cyan-400"
+                      : "bg-emerald-400"
                   }`}
                   style={{
                     width: `${Math.min(
@@ -495,7 +495,7 @@ export function GameEggPop() {
             {state.phase === "ready" && (
               <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/75 p-6 backdrop-blur-md">
                 <div className="mb-2 text-5xl">🦕</div>
-                <h2 className="mb-2 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-3xl font-black text-transparent">
+                <h2 className="mb-2 text-3xl font-black text-foreground">
                   Dino Egg Pop
                 </h2>
                 <p className="mb-6 max-w-xs text-center text-xs text-gray-300">
@@ -503,7 +503,7 @@ export function GameEggPop() {
                 </p>
                 <button
                   onClick={startGame}
-                  className="cursor-pointer rounded-xl bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-600 px-8 py-3 text-base font-bold text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
+                  className="cursor-pointer rounded-xl bg-cta hover:bg-cta-hover px-8 py-3 text-base font-bold text-cta-foreground shadow-lg transition-transform hover:scale-105 active:scale-95"
                 >
                   Play Now
                 </button>
@@ -603,7 +603,7 @@ export function GameEggPop() {
                 <div className="flex items-center gap-2.5">
                   <button
                     onClick={startGame}
-                    className="cursor-pointer rounded-xl bg-gradient-to-r from-teal-500 via-cyan-500 to-blue-600 px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-cyan-500/25 transition-transform hover:scale-105 active:scale-95"
+                    className="cursor-pointer rounded-xl bg-cta hover:bg-cta-hover px-6 py-2.5 text-xs font-black uppercase tracking-wider text-cta-foreground shadow-lg transition-transform hover:scale-105 active:scale-95"
                   >
                     Play Again
                   </button>

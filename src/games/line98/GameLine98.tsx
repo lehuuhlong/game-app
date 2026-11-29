@@ -137,7 +137,7 @@ function ScoreBoard({
 }) {
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      <div className="flex flex-col items-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white px-3 sm:px-4 py-2 min-w-[74px] sm:min-w-[84px] shadow-lg shadow-violet-500/25">
+      <div className="flex flex-col items-center rounded-xl bg-cta text-cta-foreground px-3 sm:px-4 py-2 min-w-[74px] sm:min-w-[84px] shadow-lg">
         <span className="text-[10px] font-bold tracking-widest uppercase opacity-80">
           SCORE
         </span>
@@ -286,7 +286,7 @@ function GameOverOverlay({
         <button
           type="button"
           onClick={onRestart}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-500/25 transition-all hover:scale-[1.02] hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98]"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-bold text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
           <svg
             width="16"
@@ -602,10 +602,7 @@ export function GameLine98() {
           {/* Board grid */}
           <div
             className="relative w-full rounded-2xl overflow-hidden border border-border/80 shadow-2xl p-1.5 sm:p-2.5"
-            style={{
-              background:
-                "linear-gradient(145deg, #090d16 0%, #111827 50%, #090d16 100%)",
-            }}
+            style={{ background: "#0c1220" }}
           >
             {/* Subtle grid pattern overlay */}
             <div

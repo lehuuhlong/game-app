@@ -18,7 +18,6 @@ export interface GameInfo {
   minPlayers: number;
   maxPlayers: number;
   tags: string[];
-  color: string; // Tailwind gradient class for the card
 }
 
 export const GAMES: GameInfo[] = [
@@ -31,7 +30,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Strategy', 'Board Game', 'Physics'],
-    color: 'from-emerald-600 via-green-700 to-teal-800',
   },
   {
     id: 'flappybird',
@@ -41,7 +39,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Reflex', 'Endless'],
-    color: 'from-sky-400 via-cyan-500 to-emerald-500',
   },
   {
     id: '2048',
@@ -51,7 +48,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Strategy'],
-    color: 'from-amber-500 to-orange-600',
   },
   {
     id: 'caro',
@@ -61,7 +57,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Strategy', 'Multiplayer', 'Board Game'],
-    color: 'from-violet-500 to-purple-600',
   },
   {
     id: 'minesweeper',
@@ -71,7 +66,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Logic'],
-    color: 'from-emerald-500 to-teal-600',
   },
   {
     id: 'wordle',
@@ -81,7 +75,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Word', 'Single Player', 'Puzzle'],
-    color: 'from-rose-500 to-pink-600',
   },
   {
     id: 'sudoku',
@@ -91,7 +84,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Number', 'Single Player', 'Logic'],
-    color: 'from-sky-500 to-blue-600',
   },
   {
     id: 'trex',
@@ -101,7 +93,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Endless'],
-    color: 'from-stone-500 to-zinc-700',
   },
   {
     id: 'wordchain',
@@ -112,7 +103,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Word', 'Multiplayer', 'Fast Paced'],
-    color: 'from-emerald-400 to-teal-500',
   },
   {
     id: 'aimtrainer',
@@ -122,7 +112,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Action', 'Single Player', 'Reflex'],
-    color: 'from-red-500 to-rose-600',
   },
   {
     id: 'battleship',
@@ -132,7 +121,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Strategy', 'Multiplayer', 'War'],
-    color: 'from-blue-600 to-indigo-800',
   },
   {
     id: 'monopoly',
@@ -143,7 +131,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 2,
     maxPlayers: 4,
     tags: ['Strategy', 'Multiplayer', 'Board Game'],
-    color: 'from-amber-500 via-red-500 to-emerald-600',
   },
   {
     id: 'chess',
@@ -154,7 +141,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Strategy', 'Multiplayer', 'Board Game', 'Classic'],
-    color: 'from-amber-600 via-stone-700 to-slate-900',
   },
   {
     id: 'pikachu',
@@ -165,7 +151,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Classic', 'Reflex'],
-    color: 'from-amber-400 via-yellow-500 to-orange-600',
   },
   {
     id: 'line98',
@@ -176,7 +161,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Strategy', 'Classic'],
-    color: 'from-violet-500 via-indigo-600 to-blue-700',
   },
   {
     id: 'neonsnake',
@@ -187,7 +171,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Reflex', 'Cyberpunk'],
-    color: 'from-cyan-500 via-blue-600 to-fuchsia-600',
   },
   {
     id: 'blockdrop',
@@ -198,7 +181,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Retro', 'Arcade', 'Single Player'],
-    color: 'from-amber-500 via-purple-600 to-cyan-500',
   },
   {
     id: 'eggpop',
@@ -209,7 +191,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Puzzle', 'Classic', 'Reflex'],
-    color: 'from-emerald-500 via-teal-600 to-cyan-700',
   },
   {
     id: 'nonogram',
@@ -220,7 +201,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Logic', 'Strategy'],
-    color: 'from-sky-400 via-blue-600 to-indigo-700',
   },
   {
     id: 'spaceinvaders',
@@ -231,7 +211,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Action', 'Reflex', 'Classic'],
-    color: 'from-sky-500 to-sky-500',
   },
   {
     id: 'brickbreaker',
@@ -242,7 +221,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Reflex', 'Classic', 'Action'],
-    color: 'from-sky-400 via-indigo-500 to-rose-400',
   },
   {
     id: 'tankbattle',
@@ -253,7 +231,6 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Action', 'Strategy'],
-    color: 'from-sky-500 to-sky-500',
   },
 ];
 

@@ -581,7 +581,7 @@ export function GamePikachu() {
                 exit={{ scale: 0.95, opacity: 0 }}
                 className="w-full max-w-md p-5 sm:p-7 rounded-2xl bg-surface/95 border border-accent/40 shadow-2xl text-center text-foreground backdrop-blur-xl"
               >
-                <div className="w-13 h-13 sm:w-14 sm:h-14 mx-auto mb-3.5 rounded-full bg-gradient-to-tr from-amber-500/20 to-accent/20 border border-accent/40 flex items-center justify-center text-2xl shadow-inner">
+                <div className="w-13 h-13 sm:w-14 sm:h-14 mx-auto mb-3.5 rounded-full bg-accent/10 border border-accent/40 flex items-center justify-center text-2xl shadow-inner">
                   ⚡
                 </div>
                 <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight uppercase mb-1">
@@ -632,7 +632,7 @@ export function GamePikachu() {
                   <button
                     type="button"
                     onClick={handleResumeSavedGame}
-                    className="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-gradient-to-r from-accent to-blue-600 text-white shadow-md shadow-accent/20 hover:opacity-95 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-cta hover:bg-cta-hover text-cta-foreground shadow-md hover:opacity-95 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
                   >
                     <span>▶️ Continue Game (Level {savedProgress.nextLevelIdx + 1})</span>
                   </button>

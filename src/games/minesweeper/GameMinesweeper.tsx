@@ -273,7 +273,7 @@ export function GameMinesweeper() {
           {/* Smiley restart button */}
           <button
             onClick={handleRestart}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40 border border-emerald-300 dark:border-emerald-700/60 text-xl transition-transform hover:scale-110 active:scale-95 shadow-sm"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/40 border border-emerald-300 dark:border-emerald-700/60 text-xl transition-transform hover:scale-110 active:scale-95 shadow-sm"
             aria-label="Restart game"
           >
             {statusEmoji}
@@ -337,7 +337,7 @@ export function GameMinesweeper() {
                   </div>
                   <button
                     onClick={handleRestart}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-6 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-6 text-sm font-semibold text-cta-foreground shadow-lg transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5"
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                       <polyline points="23 4 23 10 17 10" />
@@ -387,7 +387,7 @@ export function GameMinesweeper() {
                 </button>
                 <button
                   onClick={confirmSwitch}
-                  className="flex-1 h-10 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 transition-all hover:shadow-xl"
+                  className="flex-1 h-10 rounded-xl bg-cta hover:bg-cta-hover text-sm font-semibold text-cta-foreground shadow-lg transition-all hover:shadow-xl"
                 >
                   Switch
                 </button>

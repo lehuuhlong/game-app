@@ -71,11 +71,10 @@ export function ChessBoard({
       };
     }
 
-    // 2. In check highlight (red radial glow on king)
+    // 2. In check highlight (flat red tint on king)
     if (inCheckKingSquare) {
       styles[inCheckKingSquare] = {
-        background:
-          "radial-gradient(ellipse at center, rgba(239, 68, 68, 0.85) 0%, rgba(220, 38, 38, 0.35) 60%, transparent 80%)",
+        backgroundColor: "rgba(239, 68, 68, 0.6)",
       };
     }
 

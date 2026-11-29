@@ -286,7 +286,7 @@ export function GameFlappyBird() {
                   <button
                     type="button"
                     onClick={startGame}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-3 text-sm font-black text-amber-950 shadow-lg shadow-orange-500/25 transition-all hover:scale-[1.02] hover:from-amber-300 hover:to-orange-400 active:scale-[0.98]"
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-black text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
@@ -329,7 +329,7 @@ export function GameFlappyBird() {
                   <button
                     type="button"
                     onClick={startGame}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-5 py-3 text-sm font-black text-amber-950 shadow-lg shadow-orange-500/25 transition-all hover:scale-[1.02] hover:from-amber-300 hover:to-orange-400 active:scale-[0.98]"
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-black text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <svg
                       width="16"

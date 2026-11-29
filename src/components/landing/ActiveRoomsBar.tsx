@@ -22,10 +22,10 @@ export interface OpenLobby {
 }
 
 const MULTIPLAYER_GAMES = [
-  { id: 'chess', title: 'Chess', route: '/games/chess', icon: 'chess', color: 'from-amber-600 to-amber-900' },
-  { id: 'caro', title: 'Caro', route: '/games/caro', icon: 'caro', color: 'from-sky-500 to-blue-700' },
-  { id: 'battleship', title: 'Battleship', route: '/games/battleship', icon: 'battleship', color: 'from-emerald-500 to-teal-700' },
-  { id: 'monopoly', title: 'Monopoly', route: '/games/monopoly', icon: 'monopoly', color: 'from-blue-700 to-slate-900' },
+  { id: 'chess', title: 'Chess', route: '/games/chess', icon: 'chess' },
+  { id: 'caro', title: 'Caro', route: '/games/caro', icon: 'caro' },
+  { id: 'battleship', title: 'Battleship', route: '/games/battleship', icon: 'battleship' },
+  { id: 'monopoly', title: 'Monopoly', route: '/games/monopoly', icon: 'monopoly' },
 ];
 
 export function ActiveRoomsBar() {
@@ -236,7 +236,7 @@ export function ActiveRoomsBar() {
                   <div className="mt-4 pt-3 border-t border-border/80">
                     <Link
                       href={`${lobby.route}?room=${lobby.roomCode}`}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-2.5 text-xs font-bold text-white transition-all hover:from-sky-400 hover:to-blue-500 hover:shadow-md hover:shadow-sky-500/20"
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-cta py-2.5 text-xs font-bold text-cta-foreground transition-all hover:bg-cta-hover hover:shadow-md"
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                         <polygon points="5 3 19 12 5 21 5 3" />

@@ -74,7 +74,7 @@ export function PottedBallsTray({
           <div
             className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs transition-transform ${
               currentPlayer === 1 && !gameOver
-                ? "bg-gradient-to-tr from-blue-600 to-sky-400 text-white shadow-md shadow-blue-500/30 scale-105"
+                ? "bg-blue-500 text-white shadow-md scale-105"
                 : "bg-slate-800 text-slate-300 border border-slate-700"
             }`}
           >
@@ -232,7 +232,7 @@ export function PottedBallsTray({
           <div
             className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs transition-transform ${
               currentPlayer === 2 && !gameOver
-                ? "bg-gradient-to-tr from-rose-600 to-pink-400 text-white shadow-md shadow-rose-500/30 scale-105"
+                ? "bg-rose-500 text-white shadow-md scale-105"
                 : "bg-slate-800 text-slate-300 border border-slate-700"
             }`}
           >

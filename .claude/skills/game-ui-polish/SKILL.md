@@ -25,7 +25,7 @@ Source of truth: `DESIGN.md` (tokens & rules) and `src/app/globals.css` (`@theme
 
 ### Known drift (legacy — don't copy, fix only when asked or when touching that element)
 
-gradient fills in some older `GameVisualGraphic` previews; `bg-gradient-to-br ${game.color}` in the catalog (new games use identical stops like `from-sky-500 to-sky-500`); emoji controls (🔊 📖 ❤️) and multi-colored score text in leaderboard rows; `bg-accent text-white` buttons in game overlays.
+emoji controls (🔊 📖 ❤️) and multi-colored score text in leaderboard rows; `bg-accent text-white` buttons in game overlays.
 
 ## Recipes
 

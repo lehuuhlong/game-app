@@ -9,14 +9,14 @@ interface GameVisualGraphicProps {
 
 /**
  * Bespoke dynamic SVG & CSS visual graphics for every game in the portal.
- * Seamlessly adapts between crisp, vibrant Light Mode and sleek, glowing Dark Mode.
+ * Each preview sits on a flat neutral ground; gradients are kept only for material shading (balls, eggs, cue wood).
  */
 export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps) {
   return (
     <div className={`relative flex h-full w-full items-center justify-center overflow-hidden select-none ${className}`}>
       {/* ── 1. FLAPPY BIRD ───────────────────────────────────────── */}
       {id === 'flappybird' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-sky-300 via-sky-200 to-emerald-200 dark:from-sky-500 dark:via-sky-600 dark:to-emerald-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -24,14 +24,6 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
             role="img"
             aria-label="Flappy Bird"
           >
-            <defs>
-              <linearGradient id="flappy-pipe" x1="0" x2="1">
-                <stop offset="0" stopColor="#15803d" />
-                <stop offset="0.28" stopColor="#4ade80" />
-                <stop offset="0.72" stopColor="#22c55e" />
-                <stop offset="1" stopColor="#166534" />
-              </linearGradient>
-            </defs>
             {/* Clouds */}
             <g fill="white" opacity=".75">
               <ellipse cx="28" cy="23" rx="22" ry="7" />
@@ -40,7 +32,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
               <ellipse cx="160" cy="20" rx="24" ry="8" />
             </g>
             {/* Pipes */}
-            <g stroke="#14532d" strokeWidth="2.2" fill="url(#flappy-pipe)">
+            <g stroke="#14532d" strokeWidth="2.2" fill="#22c55e">
               <animateTransform attributeName="transform" type="translate" values="5 0;-5 0;5 0" dur="2.4s" repeatCount="indefinite" />
               <rect x="126" y="-4" width="30" height="40" />
               <rect x="122" y="32" width="38" height="12" rx="2" />
@@ -77,7 +69,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 2. T-REX RUNNER ──────────────────────────────────────── */}
       {id === 'trex' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-emerald-100/80 via-teal-50 to-emerald-200/80 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -139,7 +131,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 3. 2048 ─────────────────────────────────────────────── */}
       {id === '2048' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-amber-100/90 via-orange-50 to-amber-200/80 dark:from-slate-950 dark:via-amber-950/40 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="2048">
             <rect
               x="24"
@@ -231,7 +223,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 4. CHESS ────────────────────────────────────────────── */}
       {id === 'chess' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-amber-100/90 via-stone-50 to-amber-200/70 dark:from-slate-950 dark:via-slate-900 dark:to-amber-950/50">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Chess">
             <g transform="translate(96, 68) scale(1, 0.52) rotate(45)">
               <rect
@@ -299,7 +291,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 5. MONOPOLY ─────────────────────────────────────────── */}
       {id === 'monopoly' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-emerald-100/90 via-teal-50 to-amber-100/80 dark:from-slate-950 dark:via-emerald-950/40 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Monopoly">
             <g transform="translate(96, 62) scale(1, 0.5) rotate(45)">
               <rect x="-50" y="-50" width="100" height="100" rx="5" fill="#ecfdf5" stroke="#047857" strokeWidth="3.5" />
@@ -348,7 +340,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 6. CARO (GOMOKU) ─────────────────────────────────────── */}
       {id === 'caro' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-violet-100/90 via-indigo-50 to-purple-200/80 dark:from-slate-950 dark:via-violet-950/40 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Caro">
             <rect
               x="24"
@@ -389,7 +381,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 7. BATTLESHIP ────────────────────────────────────────── */}
       {id === 'battleship' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-sky-100/90 via-blue-50 to-cyan-200/80 dark:from-slate-950 dark:via-sky-950/60 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -441,7 +433,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 8. WORDLE ───────────────────────────────────────────── */}
       {id === 'wordle' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-emerald-100/90 via-teal-50 to-green-200/80 dark:from-slate-950 dark:via-emerald-950/40 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Wordle">
             <g transform="translate(32, 16)">
               {/* Row 1 */}
@@ -515,7 +507,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 9. MINESWEEPER ──────────────────────────────────────── */}
       {id === 'minesweeper' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-slate-100 via-teal-50 to-emerald-100/70 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950/40">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -640,7 +632,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 10. SUDOKU ──────────────────────────────────────────── */}
       {id === 'sudoku' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-sky-100/90 via-blue-50 to-indigo-100/80 dark:from-slate-950 dark:via-sky-950/40 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sudoku">
             <g transform="translate(50, 10)">
               <rect
@@ -698,7 +690,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 11. AIM TRAINER ─────────────────────────────────────── */}
       {id === 'aimtrainer' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-rose-100/90 via-red-50 to-orange-100/80 dark:from-slate-950 dark:via-rose-950/40 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -753,7 +745,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 12. WORD CHAIN ──────────────────────────────────────── */}
       {id === 'wordchain' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-teal-100/90 via-emerald-50 to-cyan-100/80 dark:from-slate-950 dark:via-teal-950/40 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -832,14 +824,9 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 13. Pikachu ───────────────────────────────────── */}
       {id === 'pikachu' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-amber-100/90 via-yellow-50 to-orange-100/80 dark:from-slate-950 dark:via-amber-950/30 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Pikachu">
             <defs>
-              <linearGradient id="pika-lightning" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#fef08a" />
-                <stop offset="50%" stopColor="#38bdf8" />
-                <stop offset="100%" stopColor="#f59e0b" />
-              </linearGradient>
               <filter id="pika-glow">
                 <feGaussianBlur stdDeviation="3" result="blur" />
                 <feMerge>
@@ -903,7 +890,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
             />
             <path
               d="M 70 72 L 96 72 L 96 40 L 122 40"
-              stroke="url(#pika-lightning)"
+              stroke="#38bdf8"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -954,7 +941,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 14. 8 BALL POOL (BILLIARDS) ─────────────────────────── */}
       {id === 'billiards' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-emerald-900 via-teal-950 to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -963,11 +950,6 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
             aria-label="8 Ball Pool"
           >
             <defs>
-              <radialGradient id="felt-glow" cx="50%" cy="50%" r="60%">
-                <stop offset="0%" stopColor="#059669" stopOpacity="0.85" />
-                <stop offset="70%" stopColor="#047857" stopOpacity="0.9" />
-                <stop offset="100%" stopColor="#064e3b" stopOpacity="0.95" />
-              </radialGradient>
               <radialGradient id="ball-gloss" cx="35%" cy="30%" r="65%">
                 <stop offset="0%" stopColor="#ffffff" stopOpacity="0.75" />
                 <stop offset="40%" stopColor="#ffffff" stopOpacity="0.1" />
@@ -982,7 +964,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
             {/* Table Frame & Rails */}
             <rect x="8" y="10" width="176" height="92" rx="10" fill="#451a03" stroke="#78350f" strokeWidth="2.5" />
-            <rect x="18" y="20" width="156" height="72" rx="4" fill="url(#felt-glow)" />
+            <rect x="18" y="20" width="156" height="72" rx="4" fill="#047857" />
 
             {/* Pockets */}
             <circle cx="21" cy="23" r="5" fill="#0f172a" />
@@ -1066,7 +1048,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 15. LINE 98 (COLOR LINES) ─────────────────────────────── */}
       {id === 'line98' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-indigo-100/90 via-purple-50 to-violet-200/80 dark:from-slate-950 dark:via-indigo-950/60 dark:to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Line 98">
             <defs>
               <radialGradient id="l98-ball-gloss" cx="35%" cy="28%" r="65%">
@@ -1300,7 +1282,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
 
       {/* ── 17. RETRO BLOCK DROP ───────────────────────────────────── */}
       {id === 'blockdrop' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-amber-100/90 via-purple-50/80 to-cyan-200/80 dark:from-slate-950 dark:via-purple-950/20 dark:to-slate-900">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -1373,10 +1355,6 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
         <div className="relative flex h-full w-full items-center justify-center p-3 select-none">
           <svg viewBox="0 0 192 112" className="w-full h-full max-h-28 drop-shadow-md" fill="none">
             <defs>
-              <linearGradient id="ep-grid" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#022c22" />
-                <stop offset="100%" stopColor="#0f172a" />
-              </linearGradient>
               <radialGradient id="ep-shell" cx="35%" cy="35%" r="65%">
                 <stop offset="0%" stopColor="#ffffff" />
                 <stop offset="50%" stopColor="#f7f5ee" />
@@ -1511,7 +1489,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
             </defs>
 
             {/* Background container */}
-            <rect x="22" y="6" width="148" height="100" rx="8" fill="url(#ep-grid)" stroke="#0d9488" strokeWidth="1" strokeOpacity="0.4" />
+            <rect x="22" y="6" width="148" height="100" rx="8" fill="#0f172a" stroke="#0d9488" strokeWidth="1" strokeOpacity="0.4" />
 
             {/* Row 0 eggs */}
             <g transform="translate(42, 18)"><use href="#ep-egg-red" /></g>
@@ -1555,7 +1533,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
       )}
       {/* -- 19. NEON NONOGRAM ----------------------------------- */}
       {id === 'nonogram' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -1564,10 +1542,6 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
             aria-label="Neon Nonogram"
           >
             <defs>
-              <linearGradient id="nono-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#38bdf8" />
-                <stop offset="100%" stopColor="#818cf8" />
-              </linearGradient>
               <filter id="nono-glow" x="-20%" y="-20%" width="140%" height="140%">
                 <feGaussianBlur stdDeviation="3" result="blur" />
                 <feComposite in="SourceGraphic" in2="blur" operator="over" />
@@ -1590,7 +1564,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
               <text x="110" y="11">1</text>
             </g>
             {/* Glowing Neon Heart Pixels */}
-            <g fill="url(#nono-grad)" filter="url(#nono-glow)">
+            <g fill="#38bdf8" filter="url(#nono-glow)">
               <rect x="68" y="24" width="14" height="14" rx="2" />
               <rect x="104" y="24" width="14" height="14" rx="2" />
               <rect x="68" y="40" width="14" height="14" rx="2" />
@@ -1613,7 +1587,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
       )}
       {/* ── 20. NEON BRICK BREAKER ────────────────────────────── */}
       {id === 'brickbreaker' && (
-        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-[#060b18] via-[#091226] to-[#070d1e]">
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg
             viewBox="0 0 192 112"
             className="absolute inset-0 h-full w-full"
@@ -1622,11 +1596,6 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
             aria-label="Neon Brick Breaker"
           >
             <defs>
-              <linearGradient id="bb-paddle-grad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
-                <stop offset="50%" stopColor="#ffffff" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.85" />
-              </linearGradient>
               <filter id="bb-glow" x="-20%" y="-20%" width="140%" height="140%">
                 <feGaussianBlur stdDeviation="2.5" result="blur" />
                 <feComposite in="SourceGraphic" in2="blur" operator="over" />
@@ -1706,7 +1675,7 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
                 dur="4s"
                 repeatCount="indefinite"
               />
-              <rect x="66" y="92" width="60" height="7" rx="3.5" fill="url(#bb-paddle-grad)" stroke="rgba(186,230,253,0.9)" strokeWidth="0.7" />
+              <rect x="66" y="92" width="60" height="7" rx="3.5" fill="#bae6fd" stroke="rgba(186,230,253,0.9)" strokeWidth="0.7" />
               <rect x="94" y="93.5" width="4" height="4" rx="1" fill="rgba(15,23,42,0.3)" />
             </g>
 

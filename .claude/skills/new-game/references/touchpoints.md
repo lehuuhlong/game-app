@@ -32,7 +32,6 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
   minPlayers: 1,
   maxPlayers: 1,
   tags: ['Arcade', 'Single Player', 'Action', 'Reflex'], // include ≥1 catalog filter tag: Board Game, Puzzle, Strategy, Single Player, Action, Reflex
-  color: 'from-sky-500 to-sky-500', // rendered as `bg-gradient-to-br ${color}` — identical stops = solid, single accent
 },
 ```
 

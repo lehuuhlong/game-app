@@ -460,7 +460,7 @@ export function GameBlockDrop() {
                       animate={{ opacity: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.35, ease: 'easeOut' }}
-                      className="absolute inset-0 rounded-xl bg-gradient-to-b from-cyan-400/20 via-white/30 to-blue-500/20 z-20 pointer-events-none"
+                      className="absolute inset-0 rounded-xl bg-white/20 z-20 pointer-events-none"
                     />
                     <motion.div
                       key={`popup-${lastClearEffect.timestamp}`}
@@ -656,7 +656,7 @@ export function GameBlockDrop() {
                   <div className="flex items-center gap-2.5">
                     <button
                       onClick={handleRestart}
-                      className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/25 transition-transform active:scale-95 cursor-pointer"
+                      className="px-6 py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground font-black text-xs uppercase tracking-wider shadow-lg transition-transform active:scale-95 cursor-pointer"
                     >
                       Play Again
                     </button>

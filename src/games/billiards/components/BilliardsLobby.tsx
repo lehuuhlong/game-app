@@ -81,7 +81,7 @@ export function BilliardsLobby({
             <button
               type="button"
               onClick={onCreateRoom}
-              className="w-full rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 py-3 text-sm font-bold text-white hover:from-emerald-400 hover:to-green-500 transition-all shadow-lg shadow-emerald-600/25 hover:-translate-y-0.5 cursor-pointer"
+              className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground transition-all shadow-lg hover:-translate-y-0.5 cursor-pointer"
             >
               Create Room
             </button>
