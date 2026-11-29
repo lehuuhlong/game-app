@@ -61,7 +61,7 @@ export function GameOverlay({
               <div className="flex gap-3 mt-2">
                 <button
                   onClick={onContinue}
-                  className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold text-sm shadow-lg shadow-amber-500/25 hover:shadow-xl hover:shadow-amber-500/30 transition-all hover:-translate-y-0.5"
+                  className="px-5 py-2.5 rounded-lg bg-cta hover:bg-cta-hover text-cta-foreground font-semibold text-sm shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5"
                 >
                   Keep Going →
                 </button>
@@ -87,7 +87,7 @@ export function GameOverlay({
               </p>
               <button
                 onClick={onRestart}
-                className="mt-2 px-6 py-2.5 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 hover:shadow-xl hover:shadow-sky-500/30 transition-all hover:-translate-y-0.5"
+                className="mt-2 px-6 py-2.5 rounded-lg bg-cta hover:bg-cta-hover text-cta-foreground font-semibold text-sm shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5"
               >
                 Try Again
               </button>

@@ -211,7 +211,7 @@ export function GameWordle() {
               </div>
               <button
                 onClick={handleRestart}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 px-6 text-sm font-semibold text-white shadow-lg shadow-rose-500/25 transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-6 text-sm font-semibold text-cta-foreground shadow-lg transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5"
               >
                 <svg
                   width="16"

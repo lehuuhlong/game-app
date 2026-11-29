@@ -114,11 +114,6 @@ export function GameCard3D({
         }}
         className="relative h-full overflow-hidden rounded-2xl border border-border bg-surface/95 dark:bg-surface/90 p-6 shadow-sm transition-[border-color,box-shadow,transform] duration-200 hover:border-sky-500/50 hover:shadow-xl hover:shadow-sky-500/10"
       >
-        {/* Background Accent Tint */}
-        <div
-          className={`pointer-events-none absolute top-0 right-0 h-40 w-40 rounded-full bg-gradient-to-br ${game.color} opacity-10 blur-2xl transition-opacity duration-300 group-hover:opacity-20`}
-        />
-
         {featured ? (
           /* ════ FEATURED 2-COLUMN HORIZONTAL BENTO CARD ═══════════════ */
           <div className="relative z-10 flex h-full flex-col sm:flex-row items-center justify-between gap-6">
@@ -177,7 +172,7 @@ export function GameCard3D({
                 <div className="flex items-center gap-2 pt-1">
                   <Link
                     href={game.route}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-500/20 transition-all hover:from-sky-400 hover:to-blue-500"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-cta px-4 py-2.5 text-xs font-bold text-cta-foreground shadow-sm transition-all hover:bg-cta-hover"
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
@@ -270,7 +265,7 @@ export function GameCard3D({
               <div className="flex items-center gap-1.5 pt-1">
                 <Link
                   href={game.route}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition-all hover:from-sky-400 hover:to-blue-500"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-cta px-3 py-2 text-xs font-bold text-cta-foreground shadow-sm transition-all hover:bg-cta-hover"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="5 3 19 12 5 21 5 3" />

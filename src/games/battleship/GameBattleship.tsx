@@ -201,7 +201,7 @@ export function GameBattleship() {
               <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>
               <button
                 onClick={handleCreateRoom}
-                className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white hover:from-sky-600 hover:to-blue-700 hover:-translate-y-0.5 transition-all shadow-lg"
+                className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg"
               >
                 🚢 Create Room
               </button>
@@ -353,8 +353,8 @@ export function GameBattleship() {
                 >
                   <div className={`w-full flex flex-col md:flex-row items-center justify-between p-6 rounded-2xl border shadow-xl relative mt-2 mb-6 ${
                     winner.id === playerId
-                      ? 'bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-green-500/30'
-                      : 'bg-gradient-to-r from-red-500/10 to-rose-500/10 border-red-500/30'
+                      ? 'bg-green-500/10 border-green-500/30'
+                      : 'bg-red-500/10 border-red-500/30'
                   }`}>
                     <div className="flex items-center gap-6 relative z-10">
                       <div className="text-5xl">{winner.id === playerId ? '🏆' : '💥'}</div>
@@ -382,7 +382,7 @@ export function GameBattleship() {
                         disabled={!room || room.players.length < 2}
                         className={`px-8 py-3 font-bold rounded-xl shadow-lg transition-all flex-1 md:flex-none ${
                           room && room.players.length >= 2
-                            ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sky-500/20 hover:-translate-y-0.5'
+                            ? 'bg-cta hover:bg-cta-hover text-cta-foreground hover:-translate-y-0.5'
                             : 'bg-surface-hover text-foreground-muted cursor-not-allowed'
                         }`}
                       >
@@ -573,7 +573,7 @@ export function GameBattleship() {
                       disabled={!allShipsPlaced || myState?.ready}
                       className={`w-full py-3.5 font-bold rounded-xl shadow-lg transition-all mt-2 ${
                         allShipsPlaced && !myState?.ready
-                          ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-green-500/20 hover:-translate-y-0.5 ring-2 ring-green-500/30 ring-offset-2 ring-offset-background'
+                          ? 'bg-cta hover:bg-cta-hover text-cta-foreground hover:-translate-y-0.5 ring-2 ring-cta/30 ring-offset-2 ring-offset-background'
                           : 'bg-surface-hover text-foreground-muted border border-border'
                       }`}
                     >

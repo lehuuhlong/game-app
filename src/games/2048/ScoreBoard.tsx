@@ -31,7 +31,7 @@ function ScoreBox({
     <div
       className={`flex flex-col items-center rounded-lg px-4 py-2 min-w-[80px] ${
         isMain
-          ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/25"
+          ? "bg-cta text-cta-foreground shadow-lg"
           : "bg-[#bbada0] dark:bg-[#4a4458] text-white"
       }`}
     >

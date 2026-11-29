@@ -42,11 +42,6 @@
   --glass-border: rgba(30, 41, 59, 0.5);
   --glass-blur: 16px;
 
-  /* Gradients */
-  --gradient-hero: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
-  --gradient-card-1: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-  --gradient-card-2: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
-
   /* Misc */
   --radius: 16px;
   --radius-sm: 10px;
@@ -194,98 +189,13 @@ button:disabled {
   border: 1px solid var(--glass-border);
 }
 
-/* Hardware-accelerated background ambient glow */
-.bg-orb {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0.18;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-  animation: float 14s ease-in-out infinite;
-}
-
-.bg-orb-1 {
-  width: 520px;
-  height: 520px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.4) 0%, rgba(59, 130, 246, 0.15) 45%, transparent 70%);
-  top: -10%;
-  left: -5%;
-  animation-delay: 0s;
-}
-
-.bg-orb-2 {
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.35) 0%, rgba(234, 88, 12, 0.12) 45%, transparent 70%);
-  top: 40%;
-  right: -10%;
-  animation-delay: -5s;
-}
-
-.bg-orb-3 {
-  width: 380px;
-  height: 380px;
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.35) 0%, rgba(59, 130, 246, 0.12) 45%, transparent 70%);
-  bottom: -10%;
-  left: 30%;
-  animation-delay: -9s;
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(18px, -18px, 0) scale(1.03);
-  }
-  66% {
-    transform: translate3d(-14px, 14px, 0) scale(0.97);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .bg-orb {
-    animation: none !important;
-    transform: none !important;
-    will-change: auto !important;
-  }
-  
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Card shimmer hover effect */
-.card-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-shimmer::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.08),
-    transparent
-  );
-  transition: left 0.6s ease;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.card-shimmer:hover::before {
-  left: 100%;
 }
 
 /* Pulse ring animation for "LIVE" indicators */

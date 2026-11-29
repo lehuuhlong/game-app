@@ -189,7 +189,7 @@ export function GameChess() {
               </p>
               <button
                 onClick={handleCreateRoom}
-                className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white hover:from-sky-600 hover:to-blue-700 hover:-translate-y-0.5 transition-all shadow-lg shadow-accent/25"
+                className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg"
               >
                 Create Room
               </button>
@@ -455,7 +455,7 @@ export function GameChess() {
                   <div className="space-y-2 pt-1">
                     <button
                       onClick={rematch}
-                      className="w-full py-3 px-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] text-xs flex items-center justify-center gap-2"
+                      className="w-full py-3 px-4 bg-cta hover:bg-cta-hover text-cta-foreground font-bold rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] text-xs flex items-center justify-center gap-2"
                     >
                       <span>🔄</span>
                       <span>Rematch (Switch Colors)</span>

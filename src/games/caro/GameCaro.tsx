@@ -527,7 +527,7 @@ export function GameCaro() {
             <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
               <h2 className="text-lg font-bold text-foreground">Create a Room</h2>
               <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>
-              <button onClick={handleCreateRoom} className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white hover:from-sky-600 hover:to-blue-700 hover:-translate-y-0.5 transition-all shadow-lg">
+              <button onClick={handleCreateRoom} className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg">
                 Create Room
               </button>
             </div>
@@ -664,7 +664,7 @@ export function GameCaro() {
                       className={`w-full rounded-xl py-3 text-sm font-bold transition-all shadow-md ${
                         players.length < 2
                           ? "bg-surface-hover text-foreground-muted cursor-not-allowed border border-border"
-                          : "bg-gradient-to-r from-sky-500 to-blue-600 text-white hover:from-sky-600 hover:to-blue-700 hover:scale-[1.02] active:scale-[0.98]"
+                          : "bg-cta hover:bg-cta-hover text-cta-foreground hover:scale-[1.02] active:scale-[0.98]"
                       }`}
                     >
                       {players.length < 2 ? "Waiting for opponent..." : "🔄 Rematch"}

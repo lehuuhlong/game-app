@@ -72,8 +72,6 @@ const DIFFICULTY_CONFIG: Record<
   Difficulty,
   {
     label: string;
-    color: string;
-    gradient: string;
     textColor: string;
     description: string;
     time: string;
@@ -81,24 +79,18 @@ const DIFFICULTY_CONFIG: Record<
 > = {
   easy: {
     label: 'Easy',
-    color: 'emerald',
-    gradient: 'from-emerald-500 to-green-600',
     textColor: 'text-emerald-400',
     description: '35 cells filled. Perfect for beginners.',
     time: '~10 min',
   },
   medium: {
     label: 'Medium',
-    color: 'amber',
-    gradient: 'from-amber-500 to-orange-500',
     textColor: 'text-amber-400',
     description: '45 cells filled. A satisfying challenge.',
     time: '~20 min',
   },
   hard: {
     label: 'Hard',
-    color: 'rose',
-    gradient: 'from-rose-500 to-red-600',
     textColor: 'text-rose-400',
     description: '55 cells filled. For experienced players.',
     time: '~40 min',
@@ -109,8 +101,6 @@ const DIFFICULTY_CONFIG: Record<
 
 function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void }) {
   const [selected, setSelected] = useState<Difficulty>('easy');
-
-  const cfg = DIFFICULTY_CONFIG[selected];
 
   return (
     <div className="flex flex-col items-center gap-8 max-w-2xl mx-auto py-4">
@@ -135,7 +125,7 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void })
                 onClick={() => setSelected(diff)}
                 className={`relative flex flex-col items-center gap-2 rounded-2xl border p-4 transition-all duration-200 focus:outline-none ${
                   isActive
-                    ? `border-transparent bg-gradient-to-br ${c.gradient} text-white shadow-lg shadow-${c.color}-500/30 scale-[1.03]`
+                    ? 'border-accent bg-accent/10 text-foreground shadow-sm scale-[1.03]'
                     : 'border-border bg-surface text-foreground-secondary hover:bg-surface-hover hover:border-foreground-muted'
                 }`}
               >
@@ -151,7 +141,7 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void })
       {/* Start button */}
       <button
         onClick={() => onStart(selected)}
-        className={`w-full max-w-xs h-12 rounded-2xl bg-gradient-to-r ${cfg.gradient} text-white font-bold text-lg shadow-lg hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0 transition-all focus:outline-none focus:ring-2 focus:ring-white/30`}
+        className={`w-full max-w-xs h-12 rounded-2xl bg-cta text-cta-foreground font-bold text-lg shadow-lg hover:bg-cta-hover hover:-translate-y-0.5 active:translate-y-0 transition-all focus:outline-none focus:ring-2 focus:ring-white/30`}
       >
         Start Game
       </button>
@@ -398,7 +388,7 @@ export function GameSudoku() {
         </button>
 
         {/* Difficulty badge */}
-        <span className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-gradient-to-r ${cfg.gradient} text-white`}>
+        <span className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-border bg-surface ${cfg.textColor}`}>
           {cfg.label}
         </span>
 
@@ -497,7 +487,7 @@ export function GameSudoku() {
                 </button>
                 <button
                   onClick={() => startNewGame()}
-                  className={`rounded-xl bg-gradient-to-r ${cfg.gradient} px-6 py-2.5 text-sm font-bold text-white shadow-lg hover:brightness-110 hover:-translate-y-0.5 transition-all focus:outline-none`}
+                  className={`rounded-xl bg-cta px-6 py-2.5 text-sm font-bold text-cta-foreground shadow-lg hover:bg-cta-hover hover:-translate-y-0.5 transition-all focus:outline-none`}
                 >
                   Play Again
                 </button>
@@ -534,7 +524,7 @@ export function GameSudoku() {
                 </button>
                 <button
                   onClick={() => startNewGame()}
-                  className={`rounded-xl bg-gradient-to-r ${cfg.gradient} px-6 py-2.5 text-sm font-bold text-white shadow-lg hover:brightness-110 hover:-translate-y-0.5 transition-all focus:outline-none`}
+                  className={`rounded-xl bg-cta px-6 py-2.5 text-sm font-bold text-cta-foreground shadow-lg hover:bg-cta-hover hover:-translate-y-0.5 transition-all focus:outline-none`}
                 >
                   Try Again
                 </button>

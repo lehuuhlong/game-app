@@ -169,7 +169,7 @@ useEffect(() => {
               <button 
                 onClick={() => user && createRoom(user.username)} 
                 disabled={!user}
-                className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-bold text-white hover:from-sky-600 hover:to-blue-700 hover:-translate-y-0.5 transition-all shadow-lg"
+                className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg"
               >
                 Create Room
               </button>
@@ -364,7 +364,7 @@ useEffect(() => {
                           className={`rounded-xl px-6 py-2.5 text-sm font-bold transition-all ${
                             players.length < 2 
                               ? "bg-surface-hover text-foreground-muted cursor-not-allowed" 
-                              : "bg-gradient-to-r from-emerald-500 to-green-600 text-white hover:from-emerald-600 hover:to-green-700"
+                              : "bg-cta hover:bg-cta-hover text-cta-foreground"
                           }`}
                         >
                           {players.length < 2 ? "Waiting for opponent..." : "Rematch"}

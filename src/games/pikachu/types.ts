@@ -14,7 +14,6 @@ export interface TileItem {
   name: string;
   emoji: string;
   glowColor: string;
-  badgeBg: string;
 }
 
 export interface Cell {

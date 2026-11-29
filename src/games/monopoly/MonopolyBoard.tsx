@@ -459,7 +459,7 @@ function BoardCell({
   // ── 4 Main Corner Tiles (START, Lost Island, World Cup, World Tour) ──
   if (isCorner) {
     return (
-      <div className={`relative w-full h-full border border-slate-300 dark:border-slate-700/60 bg-gradient-to-br from-amber-50 via-amber-100/50 to-amber-200/40 dark:from-slate-800/95 dark:to-slate-900/95 select-none overflow-hidden font-black flex flex-col justify-between p-1 ${cellHighlightClasses}`}>
+      <div className={`relative w-full h-full border border-slate-300 dark:border-slate-700/60 bg-amber-50 dark:bg-slate-800/95 select-none overflow-hidden font-black flex flex-col justify-between p-1 ${cellHighlightClasses}`}>
         {/* Centered Icon on top & Text below icon (Centered vertically and horizontally) */}
         <div className="flex-1 flex flex-col items-center justify-center text-center px-0.5 min-h-0">
           <span className="text-xl sm:text-2xl md:text-3xl leading-none mb-1 drop-shadow-xs">
@@ -487,8 +487,8 @@ function BoardCell({
   if (space.type === 'chance' || space.type === 'tax') {
     const isTax = space.type === 'tax';
     const bgClasses = isTax
-      ? 'border-rose-200 dark:border-rose-800/50 bg-gradient-to-br from-rose-50 to-rose-100/70 dark:from-rose-950/50 dark:to-slate-900/90'
-      : 'border-purple-200 dark:border-purple-800/50 bg-gradient-to-br from-purple-50 to-purple-100/70 dark:from-purple-950/50 dark:to-slate-900/90';
+      ? 'border-rose-200 dark:border-rose-800/50 bg-rose-50 dark:bg-rose-950/60'
+      : 'border-purple-200 dark:border-purple-800/50 bg-purple-50 dark:bg-purple-950/60';
 
     // 90-degree sideways rotation for Chance & Tax on left and right columns
     if (isRotatedSide) {
@@ -592,7 +592,7 @@ function BoardCell({
           {/* World Cup Host Badge */}
           {isWorldCupHost && (
             <div
-              className="absolute bottom-0.5 left-0.5 z-20 flex items-center gap-0.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-black text-[7px] sm:text-[8px] px-1 py-0.2 rounded-full border border-yellow-100 shadow-md animate-bounce"
+              className="absolute bottom-0.5 left-0.5 z-20 flex items-center gap-0.5 bg-amber-400 text-slate-950 font-black text-[7px] sm:text-[8px] px-1 py-0.2 rounded-full border border-yellow-100 shadow-md animate-bounce"
               title="World Cup Host City: 2× Rent Active!"
             >
               <span>🏆</span>
@@ -603,7 +603,7 @@ function BoardCell({
           {/* Asset Shield Badge */}
           {isShielded && (
             <div
-              className="absolute top-0.5 right-0.5 z-20 flex items-center justify-center bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-[7px] sm:text-[8px] p-0.5 rounded-full border border-emerald-100 shadow-md shadow-emerald-500/40"
+              className="absolute top-0.5 right-0.5 z-20 flex items-center justify-center bg-emerald-500 text-slate-950 font-black text-[7px] sm:text-[8px] p-0.5 rounded-full border border-emerald-100 shadow-md"
               title="Protected by Asset Shield 🛡️"
             >
               <span>🛡️</span>
@@ -613,7 +613,7 @@ function BoardCell({
           {/* Blackout Badge */}
           {isBlackout && (
             <div
-              className="absolute bottom-0.5 right-0.5 z-20 flex items-center gap-0.5 bg-gradient-to-r from-amber-600 to-rose-600 text-white font-black text-[6.5px] sm:text-[7.5px] px-1 py-0.2 rounded-full border border-amber-300 shadow-md animate-pulse"
+              className="absolute bottom-0.5 right-0.5 z-20 flex items-center gap-0.5 bg-rose-600 text-white font-black text-[6.5px] sm:text-[7.5px] px-1 py-0.2 rounded-full border border-amber-300 shadow-md animate-pulse"
               title={`Blackout: Rent is $0! (${blackoutRemainingLaps ?? 3} laps past START left)`}
             >
               <span>⚡</span>
@@ -707,7 +707,7 @@ function BoardCell({
         {/* World Cup Host Badge */}
         {isWorldCupHost && (
           <div
-            className="absolute top-0.5 left-0.5 z-20 flex items-center gap-0.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-black text-[7px] sm:text-[8px] px-1 py-0.2 rounded-full border border-yellow-100 shadow-md animate-bounce"
+            className="absolute top-0.5 left-0.5 z-20 flex items-center gap-0.5 bg-amber-400 text-slate-950 font-black text-[7px] sm:text-[8px] px-1 py-0.2 rounded-full border border-yellow-100 shadow-md animate-bounce"
             title="World Cup Host City: 2× Rent Active!"
           >
             <span>🏆</span>
@@ -717,7 +717,7 @@ function BoardCell({
         {/* Asset Shield Badge */}
         {isShielded && (
           <div
-            className="absolute top-0.5 right-0.5 z-20 flex items-center justify-center bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-[7px] sm:text-[8px] p-0.5 rounded-full border border-emerald-100 shadow-md shadow-emerald-500/40"
+            className="absolute top-0.5 right-0.5 z-20 flex items-center justify-center bg-emerald-500 text-slate-950 font-black text-[7px] sm:text-[8px] p-0.5 rounded-full border border-emerald-100 shadow-md"
             title="Protected by Asset Shield 🛡️"
           >
             <span>🛡️</span>
@@ -727,7 +727,7 @@ function BoardCell({
         {/* Blackout Badge */}
         {isBlackout && (
           <div
-            className="absolute bottom-0.5 right-0.5 z-20 flex items-center gap-0.5 bg-gradient-to-r from-amber-600 to-rose-600 text-white font-black text-[6.5px] sm:text-[7.5px] px-1 py-0.2 rounded-full border border-amber-300 shadow-md animate-pulse"
+            className="absolute bottom-0.5 right-0.5 z-20 flex items-center gap-0.5 bg-rose-600 text-white font-black text-[6.5px] sm:text-[7.5px] px-1 py-0.2 rounded-full border border-amber-300 shadow-md animate-pulse"
             title={`Blackout: Rent is $0! (${blackoutRemainingLaps ?? 3} laps past START left)`}
           >
             <span>⚡</span>
@@ -831,7 +831,7 @@ function MonopolySetCelebrationModal({
         exit={{ scale: 0.8, opacity: 0, y: -20 }}
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
         onClick={onDismiss}
-        className="relative w-full max-w-sm sm:max-w-md bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-5 shadow-2xl shadow-amber-500/30 text-center overflow-hidden cursor-pointer"
+        className="relative w-full max-w-sm sm:max-w-md bg-slate-900 border-2 border-amber-400 rounded-3xl p-5 shadow-2xl text-center overflow-hidden cursor-pointer"
       >
         {/* Glow halo in background */}
         <div className={`absolute -top-12 left-1/2 -translate-x-1/2 w-52 h-52 rounded-full ${colorStyle.bg} opacity-30 blur-3xl pointer-events-none`} />
@@ -844,7 +844,7 @@ function MonopolySetCelebrationModal({
         </div>
 
         {/* Header */}
-        <h3 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 drop-shadow-sm">
+        <h3 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-amber-300 drop-shadow-sm">
           MONOPOLY COMPLETED!
         </h3>
 
@@ -876,7 +876,7 @@ function MonopolySetCelebrationModal({
         </div>
 
         {/* 1.5x Penalty Multiplier Callout */}
-        <div className="p-2.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-black shadow-md">
+        <div className="p-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-black shadow-md">
           ⚡ 1.5× RENT PENALTY ACTIVATED ON THIS SET! ⚡
         </div>
 
@@ -909,7 +909,7 @@ function BankruptcyModal({
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.8, opacity: 0, y: -30 }}
         transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-        className="relative w-full max-w-sm sm:max-w-md bg-gradient-to-b from-slate-900 via-rose-950/90 to-slate-950 border-2 border-rose-500 rounded-3xl p-6 shadow-2xl shadow-rose-950/60 text-center overflow-hidden"
+        className="relative w-full max-w-sm sm:max-w-md bg-slate-900 border-2 border-rose-500 rounded-3xl p-6 shadow-2xl text-center overflow-hidden"
       >
         {/* Glow halo in background */}
         <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-rose-600 opacity-30 blur-3xl pointer-events-none" />
@@ -922,7 +922,7 @@ function BankruptcyModal({
         </div>
 
         {/* Header */}
-        <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-red-300 to-amber-400 drop-shadow-md">
+        <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-rose-400 drop-shadow-md">
           BANKRUPT!
         </h3>
 
@@ -1291,7 +1291,7 @@ function BuildHouseModal({
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.97 }}
                       onClick={() => onBuild(level)}
-                      className="w-full py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black rounded-xl text-[11px] shadow cursor-pointer transition-all"
+                      className="w-full py-1.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-[11px] shadow cursor-pointer transition-all"
                     >
                       {isFirstPurchase ? `BUY LV.${level}` : `BUILD LV.${level}`}
                     </motion.button>
@@ -1927,11 +1927,11 @@ export function MonopolyBoard({
             {/* ── Center Field (Yellow/Emerald Center Box) ─────── */}
             <div
               style={{ gridRow: '2 / 9', gridColumn: '2 / 9' }}
-              className="flex flex-col items-center justify-between p-3 sm:p-4 bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-800 dark:from-emerald-950 dark:via-teal-950 dark:to-slate-950 relative overflow-hidden border-2 border-amber-400/60 dark:border-amber-500/30 rounded-lg shadow-inner"
+              className="flex flex-col items-center justify-between p-3 sm:p-4 bg-emerald-700 dark:bg-emerald-950 relative overflow-hidden border-2 border-amber-400/60 dark:border-amber-500/30 rounded-lg shadow-inner"
             >
               {/* Title */}
               <div className="text-center z-10">
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-black tracking-[0.15em] bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 dark:from-amber-300 dark:via-yellow-200 dark:to-amber-400 bg-clip-text text-transparent drop-shadow-md">
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-black tracking-[0.15em] text-amber-200 dark:text-amber-300 drop-shadow-md">
                   MONOPOLY
                 </h2>
               </div>
@@ -1946,7 +1946,7 @@ export function MonopolyBoard({
                     initial={{ scale: 0.5, y: 15, opacity: 0 }}
                     animate={{ scale: 1.05, y: 0, opacity: 1 }}
                     exit={{ scale: 0.8, y: -15, opacity: 0 }}
-                    className="z-30 px-4 py-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-slate-950 font-black rounded-full text-xs sm:text-sm shadow-2xl border-2 border-emerald-200 animate-bounce flex items-center gap-1.5 pointer-events-none"
+                    className="z-30 px-4 py-1.5 bg-emerald-500 text-slate-950 font-black rounded-full text-xs sm:text-sm shadow-2xl border-2 border-emerald-200 animate-bounce flex items-center gap-1.5 pointer-events-none"
                   >
                     <span>🚩</span>
                     <span>{startBonusPlayer} passed START: +$250 Salary!</span>
@@ -1962,7 +1962,7 @@ export function MonopolyBoard({
                     initial={{ scale: 0.5, y: 15, opacity: 0 }}
                     animate={{ scale: 1.05, y: 0, opacity: 1 }}
                     exit={{ scale: 0.8, y: -15, opacity: 0 }}
-                    className="z-30 px-5 py-2.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 text-white font-black rounded-2xl text-xs sm:text-sm shadow-2xl border-2 border-purple-300 animate-bounce flex items-center gap-2.5 pointer-events-none text-center max-w-[320px]"
+                    className="z-30 px-5 py-2.5 bg-purple-600 text-white font-black rounded-2xl text-xs sm:text-sm shadow-2xl border-2 border-purple-300 animate-bounce flex items-center gap-2.5 pointer-events-none text-center max-w-[320px]"
                   >
                     <span className="text-xl sm:text-2xl flex-shrink-0">{chanceToast.icon}</span>
                     <div className="flex flex-col text-left leading-tight">
@@ -1981,7 +1981,7 @@ export function MonopolyBoard({
                   transition={{ type: 'spring', stiffness: 350, damping: 20 }}
                   className="flex flex-col items-center gap-2.5 z-20"
                 >
-                  <div className="px-6 py-3 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black rounded-2xl text-base sm:text-lg shadow-2xl border-2 border-amber-200 animate-bounce text-center">
+                  <div className="px-6 py-3 bg-amber-400 text-slate-950 font-black rounded-2xl text-base sm:text-lg shadow-2xl border-2 border-amber-200 animate-bounce text-center">
                     🏆 {players.find((p) => p.playerId === winner)?.username || gameState?.players?.find((p) => p.playerId === winner)?.username || room?.players?.find((p) => p.id === winner)?.username || 'WINNER'} WINS!
                     {endReason === 'disconnect' && (
                       <div className="text-xs font-bold mt-1 text-slate-900">🏃 Opponent left the match</div>
@@ -1992,7 +1992,7 @@ export function MonopolyBoard({
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={onRematch}
-                      className="px-6 py-2.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500 text-slate-950 font-black rounded-xl text-xs sm:text-sm shadow-2xl border-2 border-emerald-200 cursor-pointer flex items-center gap-1.5 transition-transform"
+                      className="px-6 py-2.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs sm:text-sm shadow-2xl border-2 border-white/20 cursor-pointer flex items-center gap-1.5 transition-transform"
                     >
                       <span>🔄</span>
                       <span>PLAY AGAIN (REMATCH)</span>
@@ -2094,7 +2094,7 @@ export function MonopolyBoard({
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={onRollDice}
-                    className="px-8 py-3.5 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black rounded-2xl text-base sm:text-lg shadow-2xl hover:shadow-amber-400/50 cursor-pointer transition-all tracking-wider z-20 border-2 border-yellow-200 ring-4 ring-amber-400/20"
+                    className="px-8 py-3.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-2xl text-base sm:text-lg shadow-2xl cursor-pointer transition-all tracking-wider z-20 border-2 border-white/20 ring-4 ring-cta/20"
                   >
                     🎲 ROLL DICE
                   </motion.button>
@@ -2120,7 +2120,7 @@ export function MonopolyBoard({
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={onBuyProperty}
-                        className="flex-1 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black rounded-xl text-xs shadow-md cursor-pointer"
+                        className="flex-1 py-2 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs shadow-md cursor-pointer"
                       >
                         🏠 BUY
                       </motion.button>
@@ -2162,7 +2162,7 @@ export function MonopolyBoard({
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={onPayDebt}
-                      className="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black rounded-xl text-xs shadow-lg cursor-pointer"
+                      className="w-full py-2.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs shadow-lg cursor-pointer"
                     >
                       💵 PAY DEBT (${gameState.pendingDebt.amount.toLocaleString()})
                     </motion.button>
@@ -2239,7 +2239,7 @@ export function MonopolyBoard({
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onRematch}
-                className="px-3 py-1 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black rounded-xl text-xs shadow-md cursor-pointer"
+                className="px-3 py-1 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs shadow-md cursor-pointer"
               >
                 REMATCH
               </motion.button>

@@ -55,7 +55,7 @@ export const MONOPOLY_BOARD: MonopolyBoardSpace[] = [
 ];
 
 /**
- * Vibrant Business Tour & Monopoly 3D Color Palettes with rich multi-stop gradients.
+ * Business Tour colour groups: flat tile washes (no gradients), one hue per group.
  */
 export const COLOR_GROUP_STYLES: Record<string, {
   bg: string;
@@ -64,85 +64,75 @@ export const COLOR_GROUP_STYLES: Record<string, {
   text: string;
   border: string;
   glow: string;
-  barGradient: string;
 }> = {
   brown: {
     bg: "bg-amber-800",
-    barGradient: "from-amber-600 via-amber-700 to-amber-900",
-    softBg: "bg-gradient-to-br from-amber-100/95 via-amber-200/60 to-orange-100/90",
-    darkSoftBg: "dark:from-amber-950/85 dark:via-amber-900/50 dark:to-stone-950/90",
+    softBg: "bg-amber-100/95",
+    darkSoftBg: "dark:bg-amber-950/85",
     text: "text-amber-950 dark:text-amber-100 font-black",
     border: "border-amber-400 dark:border-amber-700/70",
     glow: "shadow-amber-900/30",
   },
   light_blue: {
     bg: "bg-sky-500",
-    barGradient: "from-sky-400 via-sky-500 to-cyan-600",
-    softBg: "bg-gradient-to-br from-sky-100/95 via-cyan-100/65 to-blue-100/90",
-    darkSoftBg: "dark:from-sky-950/85 dark:via-cyan-950/50 dark:to-slate-950/90",
+    softBg: "bg-sky-100/95",
+    darkSoftBg: "dark:bg-sky-950/85",
     text: "text-sky-950 dark:text-sky-100 font-black",
     border: "border-sky-400 dark:border-sky-700/70",
     glow: "shadow-sky-500/30",
   },
   pink: {
     bg: "bg-pink-500",
-    barGradient: "from-pink-400 via-pink-500 to-rose-600",
-    softBg: "bg-gradient-to-br from-pink-100/95 via-rose-100/65 to-fuchsia-100/90",
-    darkSoftBg: "dark:from-pink-950/85 dark:via-rose-950/50 dark:to-slate-950/90",
+    softBg: "bg-pink-100/95",
+    darkSoftBg: "dark:bg-pink-950/85",
     text: "text-pink-950 dark:text-pink-100 font-black",
     border: "border-pink-400 dark:border-pink-700/70",
     glow: "shadow-pink-500/30",
   },
   orange: {
     bg: "bg-orange-500",
-    barGradient: "from-amber-400 via-orange-500 to-orange-600",
-    softBg: "bg-gradient-to-br from-orange-100/95 via-amber-100/65 to-yellow-100/90",
-    darkSoftBg: "dark:from-orange-950/85 dark:via-amber-950/50 dark:to-slate-950/90",
+    softBg: "bg-orange-100/95",
+    darkSoftBg: "dark:bg-orange-950/85",
     text: "text-orange-950 dark:text-orange-100 font-black",
     border: "border-orange-400 dark:border-orange-700/70",
     glow: "shadow-orange-500/30",
   },
   red: {
     bg: "bg-rose-600",
-    barGradient: "from-rose-500 via-red-600 to-rose-700",
-    softBg: "bg-gradient-to-br from-rose-100/95 via-red-100/65 to-orange-100/90",
-    darkSoftBg: "dark:from-rose-950/85 dark:via-red-950/50 dark:to-slate-950/90",
+    softBg: "bg-rose-100/95",
+    darkSoftBg: "dark:bg-rose-950/85",
     text: "text-rose-950 dark:text-rose-100 font-black",
     border: "border-rose-400 dark:border-rose-700/70",
     glow: "shadow-rose-500/30",
   },
   yellow: {
     bg: "bg-amber-400",
-    barGradient: "from-yellow-300 via-amber-400 to-yellow-500",
-    softBg: "bg-gradient-to-br from-yellow-100/95 via-amber-100/65 to-orange-100/90",
-    darkSoftBg: "dark:from-yellow-950/85 dark:via-amber-950/50 dark:to-slate-950/90",
+    softBg: "bg-yellow-100/95",
+    darkSoftBg: "dark:bg-yellow-950/85",
     text: "text-yellow-950 dark:text-yellow-100 font-black",
     border: "border-yellow-400 dark:border-yellow-700/70",
     glow: "shadow-yellow-400/30",
   },
   green: {
     bg: "bg-emerald-600",
-    barGradient: "from-emerald-400 via-emerald-500 to-teal-600",
-    softBg: "bg-gradient-to-br from-emerald-100/95 via-teal-100/65 to-green-100/90",
-    darkSoftBg: "dark:from-emerald-950/85 dark:via-teal-950/50 dark:to-slate-950/90",
+    softBg: "bg-emerald-100/95",
+    darkSoftBg: "dark:bg-emerald-950/85",
     text: "text-emerald-950 dark:text-emerald-100 font-black",
     border: "border-emerald-400 dark:border-emerald-700/70",
     glow: "shadow-emerald-500/30",
   },
   dark_blue: {
     bg: "bg-indigo-600",
-    barGradient: "from-blue-500 via-indigo-600 to-indigo-800",
-    softBg: "bg-gradient-to-br from-indigo-100/95 via-blue-100/65 to-violet-100/90",
-    darkSoftBg: "dark:from-indigo-950/85 dark:via-blue-950/50 dark:to-slate-950/90",
+    softBg: "bg-indigo-100/95",
+    darkSoftBg: "dark:bg-indigo-950/85",
     text: "text-indigo-950 dark:text-indigo-100 font-black",
     border: "border-indigo-400 dark:border-indigo-700/70",
     glow: "shadow-indigo-600/30",
   },
   beach: {
     bg: "bg-cyan-600",
-    barGradient: "from-amber-300 via-cyan-400 to-teal-500",
-    softBg: "bg-gradient-to-br from-amber-100/95 via-cyan-100/80 to-sky-200/90",
-    darkSoftBg: "dark:from-amber-950/60 dark:via-cyan-950/50 dark:to-sky-950/70",
+    softBg: "bg-amber-100/95",
+    darkSoftBg: "dark:bg-amber-950/60",
     text: "text-teal-950 dark:text-cyan-100 font-black",
     border: "border-cyan-400 dark:border-cyan-700/70",
     glow: "shadow-cyan-600/30",

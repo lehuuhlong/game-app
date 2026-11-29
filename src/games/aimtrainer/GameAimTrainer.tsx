@@ -64,7 +64,7 @@ export function GameAimTrainer() {
             >
               <button
                 onClick={startGame}
-                className="px-8 py-4 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-xl shadow-lg hover:shadow-sky-500/25 hover:scale-105 active:scale-95 transition-all focus:outline-none"
+                className="px-8 py-4 rounded-full bg-cta hover:bg-cta-hover text-cta-foreground font-bold text-xl shadow-lg hover:scale-105 active:scale-95 transition-all focus:outline-none"
               >
                 Start Training
               </button>
@@ -102,7 +102,7 @@ export function GameAimTrainer() {
                   </button>
                   <button
                     onClick={startGame}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg hover:shadow-sky-500/25 font-semibold transition-all hover:-translate-y-0.5 active:translate-y-0"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground shadow-lg font-semibold transition-all hover:-translate-y-0.5 active:translate-y-0"
                   >
                     Play Again
                   </button>

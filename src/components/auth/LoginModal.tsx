@@ -105,7 +105,7 @@ export function LoginModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
-          <div className="h-1.5 w-full bg-gradient-to-r from-sky-500 via-blue-500 to-cyan-500" />
+          <div className="h-1 w-full bg-accent" />
           {onClose && (
             <button
               onClick={onClose}
@@ -120,8 +120,8 @@ export function LoginModal({
           )}
           <div className="p-8">
             {/* Icon */}
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 shadow-lg">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-background-secondary text-accent">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
               </svg>
@@ -161,7 +161,7 @@ export function LoginModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-3 text-sm font-bold text-white shadow-lg hover:from-sky-600 hover:to-blue-700 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60 disabled:pointer-events-none"
+                className="w-full rounded-xl bg-cta px-4 py-3 text-sm font-bold text-cta-foreground shadow-sm hover:bg-cta-hover hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60 disabled:pointer-events-none"
               >
                 {isSubmitting ? (
                   <span className="flex items-center justify-center gap-2">
