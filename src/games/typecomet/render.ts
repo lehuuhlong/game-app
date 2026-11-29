@@ -54,7 +54,6 @@ export const LABEL = {
   romanSize: 16, // romanized line / slots under a native word
   latinSize: 18, // English words
   nativeSize: 23,
-  furiganaSize: 12,
   charW: 9.7, // mono advance at romanSize
   slotGap: 3,
   groupGap: 5,
@@ -175,14 +174,13 @@ function cjk(lang: Language, size: number): string {
   return `700 ${size}px ${CJK_STACK[lang === 'ja' ? 'ja' : 'zh']}`;
 }
 
-/** Native word (optionally with furigana above it), centred on the comet at `baseline`. */
+/** Native word, centred on the comet at `baseline`. */
 function drawNative(
   ctx: CanvasRenderingContext2D,
   c: Comet,
   lang: Language,
   baseline: number,
   color: string,
-  furigana: string | null,
   ts: number,
 ): void {
   const native = c.target.native ?? '';
@@ -198,14 +196,6 @@ function drawNative(
   ctx.strokeText(native, nx, baseline);
   ctx.fillStyle = color;
   ctx.fillText(native, nx, baseline);
-  if (furigana) {
-    ctx.font = cjk(lang, LABEL.furiganaSize * ts);
-    const fy = baseline - LABEL.nativeSize * ts - 2 * ts;
-    ctx.lineWidth = 3;
-    ctx.strokeText(furigana, nx, fy);
-    ctx.fillStyle = COLORS.textMuted;
-    ctx.fillText(furigana, nx, fy);
-  }
 }
 
 function drawPill(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, locked: boolean, alert: boolean) {
@@ -241,7 +231,7 @@ function drawLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, lock
   const x = Math.max(4, Math.min(V_WIDTH - w - 4, c.x - w / 2));
   const y = Math.max(4 + nativeH, c.y - c.radius - h - 6);
 
-  if (native) drawNative(ctx, c, s.lang, y - 6, nativeColor(c, locked), null, ts);
+  if (native) drawNative(ctx, c, s.lang, y - 6, nativeColor(c, locked), ts);
   drawPill(ctx, x, y, w, h, locked, locked && c.missFlash > 0);
 
   ctx.font = mono(romanSize);
@@ -275,12 +265,11 @@ function drawSlotLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, 
   const padX = LABEL.padX * ts;
   const w = run - LABEL.slotGap * ts + 2 * padX;
   const h = 25 * ts;
-  const furigana = grouped ? c.target.reading : null;
-  const nativeH = 28 * ts + (furigana ? 14 * ts : 0);
+  const nativeH = 28 * ts;
   const x = Math.max(4, Math.min(V_WIDTH - w - 4, c.x - w / 2));
   const y = Math.max(4 + nativeH, c.y - c.radius - h - 6);
 
-  drawNative(ctx, c, s.lang, y - 6, nativeColor(c, locked), furigana, ts);
+  drawNative(ctx, c, s.lang, y - 6, nativeColor(c, locked), ts);
   drawPill(ctx, x, y, w, h, locked, false);
 
   ctx.textAlign = 'center';

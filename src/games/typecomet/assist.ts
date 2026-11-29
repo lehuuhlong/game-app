@@ -2,8 +2,7 @@
  * Assist levels for Keystroke Comet: how much of the answer a comet shows.
  *
  * - Learn: native word + the full romanization (the classic prompt).
- * - Hint: native word + one blank slot per keystroke, grouped by syllable; Japanese words with
- *   kanji also show their kana reading (furigana-style).
+ * - Hint: native word + one blank slot per keystroke, grouped by syllable.
  * - Master: native word + ungrouped blank slots only.
  *
  * Letters appear in their slots as the shots land. English always plays Learn: the word itself is
@@ -50,10 +49,6 @@ export function hidesAnswer(lang: Language, assist: AssistId): boolean {
 export function assistDescription(lang: Language, id: AssistId): string {
   const roman = lang === 'ja' ? 'romaji' : 'pinyin';
   if (id === 'learn') return `The ${roman} is shown under each word.`;
-  if (id === 'hint') {
-    return lang === 'ja'
-      ? 'Kana reading and syllable blanks. A late comet reveals its first syllable for half points.'
-      : 'Syllable blanks only. A late comet reveals its first syllable for half points.';
-  }
+  if (id === 'hint') return 'Syllable blanks. A late comet reveals its first syllable for half points.';
   return `Blanks only: recall the ${roman} yourself.`;
 }

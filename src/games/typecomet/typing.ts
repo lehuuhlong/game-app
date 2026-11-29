@@ -16,8 +16,6 @@ import type { Language, WordEntry } from './words';
 export interface TypingTarget {
   /** Native script shown large above the romanized line (ja/zh), null for English. */
   native: string | null;
-  /** Kana reading for Japanese words written with kanji (furigana in Hint mode), else null. */
-  reading: string | null;
   chunks: string[][];
   /** Canonical romanization (first spelling of every chunk). */
   canonical: string;
@@ -46,22 +44,18 @@ export function resetTypingState(s: TypingState): void {
   s.keys = 0;
 }
 
-function makeTarget(native: string | null, chunks: string[][], reading: string | null = null): TypingTarget | null {
+function makeTarget(native: string | null, chunks: string[][]): TypingTarget | null {
   const clean = chunks
     .map((alts) => alts.filter((a) => /^[a-z]+$/.test(a)))
     .filter((alts) => alts.length > 0);
   if (clean.length === 0 || clean.length !== chunks.length) return null;
   return {
     native,
-    reading,
     chunks: clean,
     canonical: clean.map((a) => a[0]).join(''),
     first: Array.from(new Set(clean[0].map((a) => a[0]))),
   };
 }
-
-/** CJK ideographs (incl. the repeat mark 々): a Japanese word with any of these gets furigana. */
-const KANJI = /[\u3005\u4e00-\u9fff]/;
 
 /** Toneless pinyin syllable with ü folded to "v" (NFD splits ü into u + U+0308). */
 function tonelessSyllable(syllable: string): string {
@@ -76,8 +70,7 @@ function tonelessSyllable(syllable: string): string {
 export function buildTarget(lang: Language, entry: WordEntry): TypingTarget | null {
   if (lang === 'ja') {
     const chunks = kanaToChunks(entry.reading ?? entry.text);
-    const furigana = entry.reading && KANJI.test(entry.text) ? entry.reading : null;
-    return chunks ? makeTarget(entry.text, chunks, furigana) : null;
+    return chunks ? makeTarget(entry.text, chunks) : null;
   }
   if (lang === 'zh') {
     const syllables = (entry.reading ?? '').split(/\s+/).map(tonelessSyllable).filter(Boolean);
