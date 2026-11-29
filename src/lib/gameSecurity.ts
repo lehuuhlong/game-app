@@ -298,50 +298,51 @@ export function validateGameScore(
 
     case 'typecomet': {
       // Keystroke Comet (single final save). Every point comes from a correct keystroke or a wave clear,
-      // scaled by the word-level multiplier (1.0–1.5, any language):
-      // - keystroke: 10 x combo (<= 4) + word bonus 15 per keystroke (heavy comet 30) -> <= 70 x 1.5 = 105
-      // - wave clear: <= 150 x wave x 1.5 = 225 x wave
+      // scaled by the run multiplier = word level (1.0–1.5) x assist (Learn 1.0 / Hint 1.15 / Master 1.3;
+      // English always plays Learn), so <= 1.95:
+      // - keystroke: 10 x combo (<= 4) + word bonus 15 per keystroke (heavy comet 30) -> <= 70 x 1.95 = 136.5
+      // - wave clear: <= 150 x wave x 1.95 = 292.5 x wave
       // Comets spawn on a fixed schedule (<= 30 + heavy + 3 fragments per wave, >= 0.62 s apart), so even
-      // an infinitely fast bot averages <= ~1,310 pts/s through wave 40; a perfect 150 WPM typist averages
-      // ~810 pts/s by wave 20 (C2 words, x1.5) and reaches 10k / 50k / 150k after ~35 s / 126 s / 280 s.
+      // an infinitely fast bot typing the longest spellings at x1.95 peaks at ~1,680 pts/s (sampled to 900 s);
+      // sampled 120-300 WPM top-level runs at x1.95 reach ~28k by 60 s, ~67k by 120 s, ~470k by 420 s.
       const wave = Number(extraData.wave ?? extraData.level ?? 1);
       const letters = Number(extraData.letters ?? 0);
       const safeWave = Number.isFinite(wave) && wave >= 1 ? Math.floor(wave) : 1;
       const safeLetters = Number.isFinite(letters) && letters > 0 ? Math.floor(letters) : 0;
-      const waveBonusCap = 250 * ((safeWave * (safeWave + 1)) / 2);
+      const waveBonusCap = 325 * ((safeWave * (safeWave + 1)) / 2);
 
-      if (score > 5_000_000) {
+      if (score > 6_500_000) {
         return { valid: false, reason: 'Keystroke Comet score exceeds maximum realistic threshold' };
       }
       // Early steps: wave 1 spawns at 1.0 s then every 2.2 s and cannot clear before ~16.5 s. An
-      // instant bot typing the longest words of the whole pool (alternative spellings) at x1.5 holds
-      // <= 3,555 after 4 comets (< 9.8 s) and <= 6,856 after 7 (< 16.4 s); with wave-1 word windows
-      // and one extra comet of session-start latency it stays <= ~2.8k / ~5.5k. Sampled 150-200 WPM
-      // C2/N1/HSK6 runs peak at ~2.0k by 8 s and ~3.6k by 14 s.
+      // instant bot typing the longest words of the whole pool (alternative spellings) at x1.95 holds
+      // <= ~4.6k after 4 comets (< 9.8 s) and <= ~8.9k after 7 (< 16.4 s). Sampled 150-300 WPM
+      // top-level runs at x1.95 peak at ~2.9k by 8 s and ~4.7k by 14 s.
       if (
-        (score > 4_000 && durationSeconds < 8) ||
-        (score > 8_000 && durationSeconds < 14) ||
-        (score > 10_000 && durationSeconds < 15) ||
-        (score > 50_000 && durationSeconds < 60) ||
-        (score > 150_000 && durationSeconds < 130) ||
-        (score > 400_000 && durationSeconds < 230) ||
-        (score > 1_000_000 && durationSeconds < 420)
+        (score > 5_200 && durationSeconds < 8) ||
+        (score > 10_400 && durationSeconds < 14) ||
+        (score > 13_000 && durationSeconds < 15) ||
+        (score > 65_000 && durationSeconds < 60) ||
+        (score > 195_000 && durationSeconds < 130) ||
+        (score > 520_000 && durationSeconds < 230) ||
+        (score > 1_300_000 && durationSeconds < 420)
       ) {
         return { valid: false, reason: 'Duration too short for Keystroke Comet score' };
       }
-      if (durationSeconds > 0 && score > 2_000 && score / durationSeconds > 2_000) {
+      if (durationSeconds > 0 && score > 2_600 && score / durationSeconds > 2_600) {
         return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Keystroke Comet' };
       }
-      // Wave reached: <= 34 comets per wave x 20 keystrokes (longest word incl. alternative spellings) x 105
+      // Wave reached: <= 34 comets per wave x 20 keystrokes (longest word incl. alternative spellings) x 137
       let waveCap = 0;
       for (let w = 1; w <= Math.min(safeWave, 500); w++) {
         const comets = Math.min(30, 6 + 2 * w) + (w % 5 === 0 ? 1 + (w >= 15 ? 3 : 2) : 0);
-        waveCap += comets * 20 * 105;
+        waveCap += comets * 20 * 137;
       }
       if (score > waveCap + waveBonusCap) {
         return { valid: false, reason: 'Keystroke Comet score is inconsistent with the wave reached' };
       }
-      if (score > safeLetters * 110 + waveBonusCap + 100) {
+      // <= 136.5 per correct keystroke (+ per-add rounding) at x1.95
+      if (score > safeLetters * 143 + waveBonusCap + 100) {
         return { valid: false, reason: 'Keystroke Comet score is inconsistent with the letters typed' };
       }
       // 20 correct keys/s as a whole-run average (incl. wave breaks) is ~240 WPM sustained: not human

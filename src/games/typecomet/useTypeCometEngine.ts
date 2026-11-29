@@ -12,26 +12,32 @@
  * - Entities are flagged `dead` and compacted once per frame — never splice while iterating.
  * - Never return `someRef.current` from this hook or read refs during render (react-hooks/refs).
  *
- * Sibling modules: words/ (per-language lists, dynamic import), typing.ts (matcher + word pool),
- * romaji.ts (kana chunks), waves.ts (ramp + scoring), render.ts (drawing),
+ * Sibling modules: words/ (per-language lists, dynamic import), typing.ts (matcher + word pool +
+ * slots), romaji.ts (kana chunks), waves.ts (ramp + scoring), render.ts (drawing), assist.ts
+ * (Learn / Hint / Master), targeting.ts (lock-on, Tab cycling, hit-test, spawn spacing),
  * engineUtils.ts (config, helpers, effect steps).
  *
- * Input scheme: a–z type · Backspace releases the lock · Esc pauses/resumes · Enter fires the
- * pulse (Enter/Space start or restart outside a run). Letters are never shortcuts.
- * Mobile: the component's transparent <input> (inputRef) forwards `input` events to typeText().
+ * Input scheme: a–z type · Tab / Shift+Tab cycle the lock (progress per comet is kept) ·
+ * Backspace erases the last letter of the locked comet (or releases an empty lock) · Esc
+ * pauses/resumes · Enter fires the pulse (Enter/Space start or restart outside a run).
+ * Letters are never shortcuts. Mobile: the component's transparent <input> (inputRef) forwards
+ * `input` events to typeText(); a tap on a comet calls selectAt().
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Comet, CometKind, FloatingText, GameStatus, HudState, Particle, Shot, Star } from './types';
 import * as Sfx from './sounds';
 import { COLORS, renderFrame, STATION, V_HEIGHT, V_WIDTH } from './render';
-import { completionExtensions, feedKey, newTypingState, pickTarget, resetTypingState, targetKey } from './typing';
+import { hidesAnswer } from './assist';
+import { completionExtensions, feedKey, lastKeyInFirstChunk, pickTarget, targetKey, unfeedKey } from './typing';
 import { comboMultiplier, computeAccuracy, computeWpm, SCORING, waveClearBonus, waveSpec } from './waves';
 import {
   CONFIG,
   distToStation,
   initialHud,
   isTypingTarget,
+  addBurst,
+  makeComet,
   makeStars,
   panOf,
   prefersReducedMotion,
@@ -40,7 +46,20 @@ import {
   stepParticles,
   stepStars,
   stepTexts,
+  textScaleFor,
 } from './engineUtils';
+import {
+  autoLockTarget,
+  chooseSpawnX,
+  cometAt,
+  cycleTarget,
+  estimateLabelWidth,
+  fragmentPoints,
+  hitShot,
+  isTargetable,
+  missShot,
+  revealSlot,
+} from './targeting';
 import type { WordSource } from './engineUtils';
 
 export { V_HEIGHT, V_WIDTH } from './render';
@@ -98,6 +117,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
   const pulseRingRef = useRef(0);
   const shakeRef = useRef(0);
   const timeRef = useRef(0);
+  const textScaleRef = useRef(1); // canvas text factor for the current arena width
   const lastTsRef = useRef(0);
   const hudTimerRef = useRef(0);
   const lastKeydownRef = useRef<{ ch: string; at: number } | null>(null);
@@ -111,6 +131,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
   const [hud, setHud] = useState<HudState>(() => initialHud(externalHighScore));
 
   const syncHud = useCallback(() => {
+    const src = sourceRef.current ?? pendingSourceRef.current;
     setHud({
       runId: runIdRef.current,
       status: statusRef.current,
@@ -128,10 +149,12 @@ export function useTypeCometEngine(externalHighScore = 0) {
       wordsDestroyed: wordsRef.current,
       wpm: computeWpm(correctRef.current, activeTimeRef.current),
       accuracy: computeAccuracy(correctRef.current, wrongRef.current),
-      lang: (sourceRef.current ?? pendingSourceRef.current)?.lang ?? 'en',
-      levelId: (sourceRef.current ?? pendingSourceRef.current)?.levelId ?? 'a1',
-      levelLabel: (sourceRef.current ?? pendingSourceRef.current)?.levelLabel ?? 'CEFR A1',
-      levelMultiplier: (sourceRef.current ?? pendingSourceRef.current)?.multiplier ?? 1,
+      lang: src?.lang ?? 'en',
+      levelId: src?.levelId ?? 'a1',
+      levelLabel: src?.levelLabel ?? 'CEFR A1',
+      levelMultiplier: src?.multiplier ?? 1,
+      assist: src?.assist ?? 'learn',
+      assistLabel: src?.assistLabel ?? 'Learn',
       lastWaveBonus: lastBonusRef.current,
       lastWaveAccuracy: lastAccRef.current,
       isMuted: Sfx.isMuted(),
@@ -157,23 +180,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
   }, []);
 
   const spawnBurst = useCallback((x: number, y: number, color: string, count = 10, force = 1) => {
-    const wanted = prefersReducedMotion() ? Math.ceil(count / 2) : count;
-    const room = Math.max(0, CONFIG.maxParticles - particlesRef.current.length);
-    for (let i = 0; i < Math.min(wanted, room); i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = (50 + Math.random() * 150) * force;
-      const life = 0.3 + Math.random() * 0.35;
-      particlesRef.current.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life,
-        maxLife: life,
-        size: 1.5 + Math.random() * 2.5,
-        color,
-      });
-    }
+    addBurst(particlesRef.current, x, y, color, count, force);
   }, []);
 
   const floatText = useCallback((text: string, x: number, y: number, color: string = COLORS.accent) => {
@@ -182,6 +189,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
   }, []);
 
   /** First letters in use by live comets: a new word must not share one (unambiguous lock-on). */
+  // Doomed comets are excluded: they can no longer be locked.
   const blockedFirstLetters = useCallback(() => {
     const set = new Set<string>();
     for (const c of cometsRef.current) if (!c.dead && !c.doomed) for (const f of c.target.first) set.add(f);
@@ -202,53 +210,36 @@ export function useTypeCometEngine(externalHighScore = 0) {
       const target = pickTarget(pool, kind, waveRef.current, blockedFirstLetters(), new Set(recentWordsRef.current));
       rememberWord(targetKey(target));
 
-      const radius =
-        kind === 'heavy' ? CONFIG.heavyRadius : kind === 'fragment' ? CONFIG.fragmentRadius : CONFIG.cometRadius;
-      let x = at?.x ?? 0;
+      const labelW = estimateLabelWidth(target, textScaleRef.current);
+      const radius = kind === 'heavy' ? CONFIG.heavyRadius : CONFIG.cometRadius;
+      // Keep new spawns clear of the labels still near the top of the field
+      const x = at?.x ?? chooseSpawnX(cometsRef.current, labelW);
       const y = at?.y ?? -radius - 4;
-      if (!at) {
-        // Keep new spawns away from comets still near the top so labels don't overlap
-        for (let attempt = 0; attempt < 8; attempt++) {
-          x = 44 + Math.random() * (V_WIDTH - 88);
-          const crowded = cometsRef.current.some((c) => !c.dead && c.y < 90 && Math.abs(c.x - x) < 96);
-          if (!crowded) break;
-        }
-      }
       const factor =
         kind === 'heavy' ? CONFIG.heavySpeedFactor : kind === 'fragment' ? CONFIG.fragmentSpeedFactor : 1;
       const speed = spec.speed * factor * (0.85 + Math.random() * 0.3);
-      cometsRef.current.push({
-        id: nextIdRef.current++,
-        kind,
-        target,
-        state: newTypingState(),
-        paid: 0,
-        speed,
-        x,
-        y,
-        vx: 0,
-        vy: speed,
-        radius,
-        wobblePhase: Math.random() * Math.PI * 2,
-        wobbleAmp: kind === 'heavy' ? 0 : 10 + Math.random() * 16,
-        spawnGrace: kind === 'fragment' ? CONFIG.fragmentGrace : 0,
-        hitFlash: 0,
-        doomed: false,
-        doomTimer: 0,
-        dead: false,
-      });
+      cometsRef.current.push(makeComet(nextIdRef.current++, kind, target, x, y, speed, labelW));
     },
     [blockedFirstLetters, rememberWord],
   );
 
+  /** Drops the lock; the comet keeps its typed letters (paid keystrokes never pay twice). */
   const releaseLock = useCallback(() => {
-    const id = lockedIdRef.current;
-    if (id === null) return;
-    const c = cometsRef.current.find((k) => k.id === id);
-    if (c && !c.doomed) resetTypingState(c.state); // progress resets; paid keystrokes never pay twice
+    if (lockedIdRef.current === null) return;
     lockedIdRef.current = null;
     syncHud();
   }, [syncHud]);
+
+  const lockOn = useCallback(
+    (c: Comet) => {
+      if (lockedIdRef.current === c.id) return;
+      lockedIdRef.current = c.id;
+      swallowRef.current = null;
+      Sfx.playLockSound(panOf(c.x));
+      syncHud();
+    },
+    [syncHud],
+  );
 
   const resetWorld = useCallback(() => {
     cometsRef.current = [];
@@ -357,23 +348,30 @@ export function useTypeCometEngine(externalHighScore = 0) {
     syncHud();
   }, [syncHud]);
 
-  const registerWrong = useCallback(() => {
+  /** Wrong key: combo breaks, the cursor slot flashes red and a shot veers off and fizzles. */
+  const registerWrong = useCallback((target: Comet | null) => {
     comboRef.current = 0;
     wrongRef.current += 1;
     waveWrongRef.current += 1;
     wrongFlashRef.current = 0.22;
+    if (target) target.missFlash = 0.25;
+    shotsRef.current.push(missShot(target ?? cometsRef.current.find(isTargetable) ?? null));
     Sfx.playWrongSound();
   }, []);
 
   const completeWord = useCallback(
     (c: Comet) => {
       c.doomed = true;
-      c.doomTimer = distToStation(c) / CONFIG.shotSpeed + 0.03; // explode when the last shot lands
+      // Explode when the last shot lands; ja/zh first show "native · romanization" for a moment
+      const flight = distToStation(c) / CONFIG.shotSpeed + 0.03;
+      c.doomTimer = sourceRef.current?.lang === 'en' ? flight : Math.max(flight, CONFIG.revealSeconds);
       lockedIdRef.current = null;
       wordsRef.current += 1;
-      // Bonus per keystroke actually typed for this word (alternative spellings can be shorter)
+      // Bonus per keystroke actually typed for this word (alternative spellings can be shorter);
+      // letters inside a rescue hint count half
+      const keys = Math.max(0, c.state.keys - c.hintedPaid * (1 - SCORING.hintedLetterFactor));
       const bonus = addScore(
-        SCORING.wordBonusPerLetter * c.state.keys * (c.kind === 'heavy' ? SCORING.heavyWordBonusMultiplier : 1),
+        SCORING.wordBonusPerLetter * keys * (c.kind === 'heavy' ? SCORING.heavyWordBonusMultiplier : 1),
       );
       floatText(`+${bonus}`, c.x, c.y - c.radius - 14);
       const extend = completionExtensions(c.target, c.state);
@@ -387,21 +385,17 @@ export function useTypeCometEngine(externalHighScore = 0) {
     (c: Comet, complete: boolean) => {
       if (c.state.keys > c.paid) {
         c.paid = c.state.keys;
+        const hinted = c.hint && lastKeyInFirstChunk(c.state);
+        if (hinted) c.hintedPaid += 1;
         comboRef.current += 1;
         if (comboRef.current > bestComboRef.current) bestComboRef.current = comboRef.current;
         correctRef.current += 1;
         waveCorrectRef.current += 1;
-        addScore(SCORING.pointsPerLetter * comboMultiplier(comboRef.current));
+        addScore(
+          SCORING.pointsPerLetter * comboMultiplier(comboRef.current) * (hinted ? SCORING.hintedLetterFactor : 1),
+        );
       }
-      shotsRef.current.push({
-        x: STATION.x,
-        y: STATION.y,
-        tx: c.x,
-        ty: c.y,
-        targetId: c.id,
-        speed: CONFIG.shotSpeed,
-        dead: false,
-      });
+      shotsRef.current.push(hitShot(c));
       Sfx.playKeySound(comboMultiplier(comboRef.current), panOf(c.x));
       if (complete) completeWord(c);
     },
@@ -419,7 +413,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
 
       if (target) {
         const result = feedKey(target.target, target.state, ch);
-        if (result === 'wrong') registerWrong();
+        if (result === 'wrong') registerWrong(target);
         else hitLetter(target, result === 'complete');
         return;
       }
@@ -428,41 +422,55 @@ export function useTypeCometEngine(externalHighScore = 0) {
       const swallow = swallowRef.current;
       swallowRef.current = null;
       // ... but never at the cost of a real lock-on: only swallow when no live comet starts with it.
-      if (
-        swallow &&
-        performance.now() < swallow.until &&
-        swallow.chars.includes(ch) &&
-        !comets.some((c) => !c.dead && !c.doomed && c.y >= -c.radius && c.target.first.includes(ch))
-      ) {
+      if (swallow && performance.now() < swallow.until && swallow.chars.includes(ch) && !autoLockTarget(comets, ch)) {
         return;
       }
 
       lockedIdRef.current = null;
-      let best: Comet | null = null;
-      let bestD = Infinity;
-      for (const c of comets) {
-        if (c.dead || c.doomed || c.y < -c.radius || !c.target.first.includes(ch)) continue;
-        const d = distToStation(c);
-        if (d < bestD) {
-          bestD = d;
-          best = c;
-        }
-      }
-      if (!best) {
-        registerWrong();
+      const best = autoLockTarget(comets, ch);
+      const result = best ? feedKey(best.target, best.state, ch) : 'wrong';
+      if (!best || result === 'wrong') {
+        registerWrong(null);
         return;
       }
-      resetTypingState(best.state);
-      const result = feedKey(best.target, best.state, ch);
-      if (result === 'wrong') {
-        registerWrong();
-        return;
-      }
-      lockedIdRef.current = best.id;
-      Sfx.playLockSound(panOf(best.x));
+      lockOn(best);
       hitLetter(best, result === 'complete');
     },
-    [hitLetter, registerWrong],
+    [hitLetter, lockOn, registerWrong],
+  );
+
+  /** Backspace: erase the locked comet's last letter; with nothing typed, release the lock. */
+  const eraseLetter = useCallback(() => {
+    if (statusRef.current !== 'PLAYING') return;
+    const id = lockedIdRef.current;
+    const c = id !== null ? cometsRef.current.find((k) => k.id === id && !k.dead && !k.doomed) : undefined;
+    if (!c || c.state.keys === 0) {
+      releaseLock();
+      return;
+    }
+    unfeedKey(c.target, c.state); // `paid` stays: retyped letters never pay again
+    c.landed = Math.min(c.landed, c.state.keys);
+    Sfx.playEraseSound(panOf(c.x));
+  }, [releaseLock]);
+
+  /** Tab / Shift+Tab / the mobile "Next target" button. */
+  const nextTarget = useCallback(
+    (dir: 1 | -1 = 1) => {
+      if (statusRef.current !== 'PLAYING') return;
+      const next = cycleTarget(cometsRef.current, lockedIdRef.current, dir);
+      if (next) lockOn(next);
+    },
+    [lockOn],
+  );
+
+  /** Tap / click on the arena; fx, fy are 0..1 fractions of its width and height. */
+  const selectAt = useCallback(
+    (fx: number, fy: number) => {
+      if (statusRef.current !== 'PLAYING' || !Number.isFinite(fx) || !Number.isFinite(fy)) return;
+      const c = cometAt(cometsRef.current, fx * V_WIDTH, fy * V_HEIGHT, textScaleRef.current);
+      if (c) lockOn(c);
+    },
+    [lockOn],
   );
 
   /** Text from the mobile <input>; skips the echo of a keydown we already handled. */
@@ -490,24 +498,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
       spawnBurst(c.x, c.y, COLORS.textMuted, heavy ? 10 : 5, 0.7);
       Sfx.playDestroySound(heavy, panOf(c.x));
       if (heavy && withFragments) {
-        const n = waveSpec(waveRef.current).fragments;
-        for (let i = 0; i < n; i++) {
-          const offset = (i - (n - 1) / 2) * 62;
-          let x = Math.max(30, Math.min(V_WIDTH - 30, c.x + offset));
-          let y = Math.max(16, c.y - 6 + Math.abs(offset) * 0.2);
-          // Push the fragment out along the radial direction so it is always typeable in time
-          const dx = x - STATION.x;
-          const dy = y - STATION.y;
-          const d = Math.hypot(dx, dy);
-          if (d < CONFIG.fragmentMinDist) {
-            const ux = d > 1 ? dx / d : 0;
-            x = Math.max(30, Math.min(V_WIDTH - 30, STATION.x + ux * CONFIG.fragmentMinDist));
-            // y on the circle of radius fragmentMinDist, always above the station
-            const rx = x - STATION.x;
-            y = STATION.y - Math.sqrt(Math.max(0, CONFIG.fragmentMinDist ** 2 - rx * rx));
-          }
-          spawnComet('fragment', { x, y });
-        }
+        for (const p of fragmentPoints(c.x, c.y, waveSpec(waveRef.current).fragments)) spawnComet('fragment', p);
         floatText('SPLIT', c.x, c.y + c.radius + 18, COLORS.heavy);
       }
     },
@@ -560,6 +551,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
     // at every arena size; logical coordinates stay V_WIDTH x V_HEIGHT.
     const fitBacking = () => {
       const cssWidth = canvas.getBoundingClientRect().width || V_WIDTH;
+      textScaleRef.current = textScaleFor(cssWidth);
       const scale = Math.min(4, (cssWidth / V_WIDTH) * Math.min(2, window.devicePixelRatio || 1));
       const w = Math.round(V_WIDTH * scale);
       const h = Math.round(V_HEIGHT * scale);
@@ -575,6 +567,8 @@ export function useTypeCometEngine(externalHighScore = 0) {
 
     const updateWorld = (dt: number) => {
       const spec = waveSpec(waveRef.current);
+      const src = sourceRef.current;
+      const hintsOn = !!src && hidesAnswer(src.lang, src.assist);
       activeTimeRef.current += dt;
       bannerTimerRef.current = Math.max(0, bannerTimerRef.current - dt);
 
@@ -599,6 +593,9 @@ export function useTypeCometEngine(externalHighScore = 0) {
       for (const c of cometsRef.current) {
         if (c.dead) continue;
         c.hitFlash = Math.max(0, c.hitFlash - dt);
+        c.sparkTimer = Math.max(0, c.sparkTimer - dt);
+        c.missFlash = Math.max(0, c.missFlash - dt);
+        c.age += dt;
         if (c.doomed) {
           c.doomTimer -= dt;
           if (c.doomTimer <= 0) explodeComet(c, true);
@@ -618,6 +615,10 @@ export function useTypeCometEngine(externalHighScore = 0) {
         c.vy = uy * speed + ux * wobble;
         c.x += c.vx * dt;
         c.y += c.vy * dt;
+        // Rescue hint: an untouched comet past mid-field shows its first syllable (half points)
+        if (hintsOn && !c.hint && c.paid === 0 && c.state.keys === 0 && c.age > CONFIG.hintMinAge && c.y > V_HEIGHT / 2) {
+          c.hint = true;
+        }
         if (!Number.isFinite(c.x) || !Number.isFinite(c.y)) {
           c.dead = true; // NaN guard: never let a corrupt entity poison the frame
           if (c.id === lockedIdRef.current) lockedIdRef.current = null;
@@ -641,9 +642,9 @@ export function useTypeCometEngine(externalHighScore = 0) {
         }
       }
 
-      // Shots fly to their target's current position
+      // Shots fly to their target's current position; a miss flies to its veer point and fizzles
       for (const s of shotsRef.current) {
-        const target = cometsRef.current.find((c) => c.id === s.targetId && !c.dead);
+        const target = s.miss ? undefined : cometsRef.current.find((c) => c.id === s.targetId && !c.dead);
         if (target) {
           s.tx = target.x;
           s.ty = target.y;
@@ -654,9 +655,12 @@ export function useTypeCometEngine(externalHighScore = 0) {
         const step = s.speed * dt;
         if (d <= step || !Number.isFinite(d)) {
           s.dead = true;
-          if (target) {
+          if (s.miss) {
+            spawnBurst(s.tx, s.ty, COLORS.textMuted, 4, 0.35);
+          } else if (target) {
             target.hitFlash = 0.08;
             spawnBurst(s.tx, s.ty, COLORS.accent, 3, 0.5);
+            revealSlot(target, s.keyIndex);
           }
         } else {
           s.x += (dx / d) * step;
@@ -689,9 +693,13 @@ export function useTypeCometEngine(externalHighScore = 0) {
 
     const render = () => {
       const spec = waveSpec(waveRef.current);
+      const src = sourceRef.current;
       renderFrame(ctx, {
         status: statusRef.current,
-        lang: sourceRef.current?.lang ?? 'en',
+        lang: src?.lang ?? 'en',
+        assist: src?.assist ?? 'learn',
+        hidden: !!src && hidesAnswer(src.lang, src.assist),
+        textScale: textScaleRef.current,
         comets: cometsRef.current,
         shots: shotsRef.current,
         particles: particlesRef.current,
@@ -787,9 +795,15 @@ export function useTypeCometEngine(externalHighScore = 0) {
         else if (key === 'Enter' && status === 'PLAYING') firePulse();
         return;
       }
+      if (key === 'Tab') {
+        if (status !== 'PLAYING') return; // outside a run Tab keeps moving focus
+        e.preventDefault(); // focus must not leave the game
+        nextTarget(e.shiftKey ? -1 : 1);
+        return;
+      }
       if (key === 'Backspace') {
         if (status === 'PLAYING' || ownInput) e.preventDefault();
-        if (status === 'PLAYING') releaseLock();
+        if (status === 'PLAYING') eraseLetter();
         return;
       }
       if (key.length === 1 && /[a-z]/i.test(key)) {
@@ -810,7 +824,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [firePulse, releaseLock, startGame, togglePause, typeLetter]);
+  }, [eraseLetter, firePulse, nextTarget, startGame, togglePause, typeLetter]);
 
   return {
     canvasRef,
@@ -821,7 +835,9 @@ export function useTypeCometEngine(externalHighScore = 0) {
     startGame,
     togglePause,
     toggleMute,
-    releaseLock,
+    eraseLetter,
+    nextTarget,
+    selectAt,
     firePulse,
     typeText,
   };

@@ -4,12 +4,13 @@
  * amber only to mark the heavy comet.
  */
 
+import type { AssistId } from './assist';
 import type { Comet, FloatingText, GameStatus, Particle, Shot, Star } from './types';
-import { displayParts } from './typing';
+import { displayParts, slotParts } from './typing';
 import type { Language } from './words';
 
-export const V_WIDTH = 480;
-export const V_HEIGHT = 450;
+export const V_WIDTH = 640;
+export const V_HEIGHT = 480;
 export const STATION = { x: V_WIDTH / 2, y: V_HEIGHT - 46, radius: 20, shieldRadius: 31 } as const;
 
 export const COLORS = {
@@ -45,9 +46,29 @@ const CJK_STACK: Record<Exclude<Language, 'en'>, string> = {
   zh: '"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif',
 };
 
+/**
+ * Label metrics in logical px at textScale 1 (the engine also uses them to space out spawns).
+ * On narrow screens the engine raises textScale so labels keep a readable CSS size.
+ */
+export const LABEL = {
+  romanSize: 16, // romanized line / slots under a native word
+  latinSize: 18, // English words
+  nativeSize: 23,
+  furiganaSize: 12,
+  charW: 9.7, // mono advance at romanSize
+  slotGap: 3,
+  groupGap: 5,
+  padX: 9,
+} as const;
+
 export interface RenderState {
   status: GameStatus;
   lang: Language;
+  assist: AssistId;
+  /** Hidden-answer slots instead of the romanized line (Hint / Master on ja/zh). */
+  hidden: boolean;
+  /** Text size factor (>= 1 on narrow arenas). */
+  textScale: number;
   comets: readonly Comet[];
   shots: readonly Shot[];
   particles: readonly Particle[];
@@ -135,65 +156,231 @@ function drawComet(ctx: CanvasRenderingContext2D, c: Comet, locked: boolean) {
   }
 
   if (locked) {
+    // Reticle: four corner brackets
+    const r = c.radius + 7;
+    const len = Math.max(5, r * 0.45);
     ctx.strokeStyle = COLORS.accent;
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(c.x, c.y, c.radius + 6, 0, Math.PI * 2);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      ctx.moveTo(c.x + sx * r, c.y + sy * (r - len));
+      ctx.lineTo(c.x + sx * r, c.y + sy * r);
+      ctx.lineTo(c.x + sx * (r - len), c.y + sy * r);
+    }
     ctx.stroke();
-    ctx.setLineDash([]);
   }
 }
 
-/**
- * Word label above a comet: an optional native-script line (ja/zh) over a pill with the Latin
- * line to type; the typed part is drawn in the accent.
- */
-function drawLabel(ctx: CanvasRenderingContext2D, c: Comet, lang: Language, locked: boolean, wrongFlash: number) {
-  if (c.doomed) return;
-  const { typed, rest } = displayParts(c.target, c.state);
-  const native = lang === 'en' ? null : c.target.native;
-  const romanSize = native ? 16 : 18;
-  ctx.font = mono(romanSize);
-  const typedW = ctx.measureText(typed).width;
-  const restW = ctx.measureText(rest).width;
-  const w = typedW + restW + 18;
-  const h = native ? 25 : 27;
-  const nativeH = native ? 28 : 0;
-  const x = Math.max(4, Math.min(V_WIDTH - w - 4, c.x - w / 2));
-  const y = Math.max(4 + nativeH, c.y - c.radius - h - 6);
+function cjk(lang: Language, size: number): string {
+  return `700 ${size}px ${CJK_STACK[lang === 'ja' ? 'ja' : 'zh']}`;
+}
 
-  if (native) {
-    ctx.font = `700 23px ${CJK_STACK[lang === 'ja' ? 'ja' : 'zh']}`;
-    const nw = ctx.measureText(native).width;
-    const nx = Math.max(6 + nw / 2, Math.min(V_WIDTH - 6 - nw / 2, c.x));
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    // A dark outline keeps glyphs legible over stars, tails and other labels
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = COLORS.background;
-    ctx.strokeText(native, nx, y - 6);
-    ctx.fillStyle = locked ? COLORS.accent : c.kind === 'heavy' ? '#fde68a' : COLORS.text;
-    ctx.fillText(native, nx, y - 6);
-    ctx.font = mono(romanSize);
+/** Native word (optionally with furigana above it), centred on the comet at `baseline`. */
+function drawNative(
+  ctx: CanvasRenderingContext2D,
+  c: Comet,
+  lang: Language,
+  baseline: number,
+  color: string,
+  furigana: string | null,
+  ts: number,
+): void {
+  const native = c.target.native ?? '';
+  ctx.font = cjk(lang, LABEL.nativeSize * ts);
+  const nw = ctx.measureText(native).width;
+  const nx = Math.max(6 + nw / 2, Math.min(V_WIDTH - 6 - nw / 2, c.x));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  // A dark outline keeps glyphs legible over stars, tails and other labels
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = COLORS.background;
+  ctx.strokeText(native, nx, baseline);
+  ctx.fillStyle = color;
+  ctx.fillText(native, nx, baseline);
+  if (furigana) {
+    ctx.font = cjk(lang, LABEL.furiganaSize * ts);
+    const fy = baseline - LABEL.nativeSize * ts - 2 * ts;
+    ctx.lineWidth = 3;
+    ctx.strokeText(furigana, nx, fy);
+    ctx.fillStyle = COLORS.textMuted;
+    ctx.fillText(furigana, nx, fy);
   }
+}
 
+function drawPill(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, locked: boolean, alert: boolean) {
   ctx.globalAlpha = 0.92;
   ctx.fillStyle = locked ? '#0f1a33' : COLORS.surface;
   roundRect(ctx, x, y, w, h, 6);
   ctx.fill();
   ctx.globalAlpha = 1;
   ctx.lineWidth = locked ? 1.5 : 1;
-  ctx.strokeStyle = locked && wrongFlash > 0 ? COLORS.danger : locked ? COLORS.accent : COLORS.border;
+  ctx.strokeStyle = alert ? COLORS.danger : locked ? COLORS.accent : COLORS.border;
   ctx.stroke();
+}
 
+function nativeColor(c: Comet, locked: boolean): string {
+  return locked ? COLORS.accent : c.kind === 'heavy' ? '#fde68a' : COLORS.text;
+}
+
+/**
+ * Learn mode / English: an optional native-script line (ja/zh) over a pill with the Latin line to
+ * type; the typed part is drawn in the accent.
+ */
+function drawLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, locked: boolean) {
+  const ts = s.textScale;
+  const { typed, rest } = displayParts(c.target, c.state);
+  const native = s.lang === 'en' ? null : c.target.native;
+  const romanSize = (native ? LABEL.romanSize : LABEL.latinSize) * ts;
+  ctx.font = mono(romanSize);
+  const typedW = ctx.measureText(typed).width;
+  const restW = ctx.measureText(rest).width;
+  const w = typedW + restW + 2 * LABEL.padX * ts;
+  const h = (native ? 25 : 27) * ts;
+  const nativeH = native ? 28 * ts : 0;
+  const x = Math.max(4, Math.min(V_WIDTH - w - 4, c.x - w / 2));
+  const y = Math.max(4 + nativeH, c.y - c.radius - h - 6);
+
+  if (native) drawNative(ctx, c, s.lang, y - 6, nativeColor(c, locked), null, ts);
+  drawPill(ctx, x, y, w, h, locked, locked && c.missFlash > 0);
+
+  ctx.font = mono(romanSize);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = COLORS.accent;
-  ctx.fillText(typed, x + 9, y + h / 2 + 1);
+  ctx.fillText(typed, x + LABEL.padX * ts, y + h / 2 + 1);
   ctx.fillStyle = c.kind === 'heavy' && !locked ? '#fde68a' : COLORS.text;
-  ctx.fillText(rest, x + 9 + typedW, y + h / 2 + 1);
+  ctx.fillText(rest, x + LABEL.padX * ts + typedW, y + h / 2 + 1);
+}
+
+/**
+ * Hint / Master: native word over a row of blank slots. A typed letter shows as a pending dot
+ * until its shot lands, then appears with a small spark. The cursor slot flashes red on a miss.
+ * The rescue hint shows the first syllable's letters in grey.
+ */
+function drawSlotLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, locked: boolean) {
+  const ts = s.textScale;
+  const { letters, typed, groups } = slotParts(c.target, c.state);
+  const grouped = s.assist === 'hint';
+  ctx.font = mono(LABEL.romanSize * ts);
+  const charW = ctx.measureText('m').width;
+  const pitch = charW + LABEL.slotGap * ts;
+  const offsets: number[] = [];
+  let run = 0;
+  for (let i = 0; i < letters.length; i++) {
+    if (i > 0 && grouped && groups[i] !== groups[i - 1]) run += LABEL.groupGap * ts;
+    offsets.push(run);
+    run += pitch;
+  }
+  const padX = LABEL.padX * ts;
+  const w = run - LABEL.slotGap * ts + 2 * padX;
+  const h = 25 * ts;
+  const furigana = grouped ? c.target.reading : null;
+  const nativeH = 28 * ts + (furigana ? 14 * ts : 0);
+  const x = Math.max(4, Math.min(V_WIDTH - w - 4, c.x - w / 2));
+  const y = Math.max(4 + nativeH, c.y - c.radius - h - 6);
+
+  drawNative(ctx, c, s.lang, y - 6, nativeColor(c, locked), furigana, ts);
+  drawPill(ctx, x, y, w, h, locked, false);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const midY = y + h / 2;
+  const lineY = y + h - 5 * ts;
+  const landed = Math.min(c.landed, typed);
+  for (let i = 0; i < letters.length; i++) {
+    const cx = x + padX + offsets[i] + charW / 2;
+    const isCursor = locked && i === typed;
+    let line: string = COLORS.rockEdge;
+    let lineAlpha = 0.7;
+    if (i < landed) {
+      ctx.fillStyle = COLORS.accent;
+      ctx.fillText(letters[i], cx, midY - 1 * ts);
+      line = COLORS.accent;
+      lineAlpha = 0.45;
+    } else if (i < typed) {
+      ctx.fillStyle = COLORS.accent;
+      ctx.beginPath();
+      ctx.arc(cx, midY, 1.8 * ts, 0, Math.PI * 2);
+      ctx.fill();
+      line = COLORS.accent;
+    } else if (c.hint && groups[i] === 0) {
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = COLORS.textMuted;
+      ctx.fillText(letters[i], cx, midY - 1 * ts);
+      ctx.globalAlpha = 1;
+    }
+    if (isCursor) {
+      line = c.missFlash > 0 ? COLORS.danger : COLORS.accent;
+      lineAlpha = 1;
+    }
+    ctx.globalAlpha = lineAlpha;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = isCursor ? 2 * ts : 1.25 * ts;
+    ctx.beginPath();
+    ctx.moveTo(cx - charW / 2, lineY);
+    ctx.lineTo(cx + charW / 2, lineY);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Spark on the slot that was just revealed
+  if (c.sparkTimer > 0 && c.sparkIndex >= 0 && c.sparkIndex < letters.length) {
+    const k = c.sparkTimer / 0.25; // 1 -> 0
+    const cx = x + padX + offsets[c.sparkIndex] + charW / 2;
+    const r0 = (4 + (1 - k) * 5) * ts;
+    ctx.globalAlpha = k;
+    ctx.strokeStyle = COLORS.accent;
+    ctx.lineWidth = 1.25 * ts;
+    ctx.beginPath();
+    for (let a = 0; a < 4; a++) {
+      const ang = Math.PI / 4 + (a * Math.PI) / 2;
+      ctx.moveTo(cx + Math.cos(ang) * r0, midY + Math.sin(ang) * r0);
+      ctx.lineTo(cx + Math.cos(ang) * (r0 + 3 * ts), midY + Math.sin(ang) * (r0 + 3 * ts));
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+/** Word finished (ja/zh): "native · romanization" so the player learns the reading. */
+function drawRevealLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState) {
+  const ts = s.textScale;
+  const native = c.target.native ?? '';
+  const roman = c.target.canonical;
+  const sep = '  ·  ';
+  ctx.font = cjk(s.lang, 18 * ts);
+  const nw = ctx.measureText(native).width;
+  ctx.font = mono(LABEL.romanSize * ts);
+  const sw = ctx.measureText(sep).width;
+  const rw = ctx.measureText(roman).width;
+  const padX = LABEL.padX * ts;
+  const w = nw + sw + rw + 2 * padX;
+  const h = 27 * ts;
+  const x = Math.max(4, Math.min(V_WIDTH - w - 4, c.x - w / 2));
+  const y = Math.max(4, c.y - c.radius - h - 6);
+  ctx.globalAlpha = Math.max(0, Math.min(1, c.doomTimer / 0.12));
+  drawPill(ctx, x, y, w, h, true, false);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = cjk(s.lang, 18 * ts);
+  ctx.fillStyle = COLORS.text;
+  ctx.fillText(native, x + padX, y + h / 2 + 1);
+  ctx.font = mono(LABEL.romanSize * ts);
+  ctx.fillStyle = COLORS.textMuted;
+  ctx.fillText(sep, x + padX + nw, y + h / 2 + 1);
+  ctx.fillStyle = COLORS.accent;
+  ctx.fillText(roman, x + padX + nw + sw, y + h / 2 + 1);
+  ctx.globalAlpha = 1;
+}
+
+function drawAnyLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, locked: boolean) {
+  if (c.doomed) {
+    if (s.lang !== 'en' && c.target.native) drawRevealLabel(ctx, c, s);
+    return;
+  }
+  if (s.hidden) drawSlotLabel(ctx, c, s, locked);
+  else drawLabel(ctx, c, s, locked);
 }
 
 function drawStation(ctx: CanvasRenderingContext2D, s: RenderState, aimAngle: number) {
@@ -251,27 +438,29 @@ function drawStation(ctx: CanvasRenderingContext2D, s: RenderState, aimAngle: nu
 }
 
 function drawHud(ctx: CanvasRenderingContext2D, s: RenderState) {
-  ctx.font = mono(12);
+  const ts = s.textScale;
+  ctx.font = mono(12 * ts);
   ctx.textBaseline = 'top';
+  const line2 = 10 + 16 * ts;
 
   ctx.textAlign = 'left';
   ctx.fillStyle = COLORS.textMuted;
   ctx.fillText(`WAVE ${s.wave}`, 10, 10);
   ctx.fillStyle = COLORS.text;
-  ctx.fillText(s.score.toLocaleString('en-US'), 10, 26);
+  ctx.fillText(s.score.toLocaleString('en-US'), 10, line2);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = s.multiplier > 1 ? COLORS.accent : COLORS.textMuted;
   ctx.fillText(`x${s.multiplier}`, V_WIDTH - 10, 10);
   ctx.fillStyle = COLORS.textMuted;
-  ctx.fillText(`COMBO ${s.combo}`, V_WIDTH - 10, 26);
+  ctx.fillText(`COMBO ${s.combo}`, V_WIDTH - 10, line2);
 
   // Pulse charges (bottom-right): small diamonds
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = COLORS.textMuted;
   const by = V_HEIGHT - 16;
-  ctx.fillText('PULSE', V_WIDTH - 10 - 3 * 14, by);
+  ctx.fillText('PULSE', V_WIDTH - 12 - 3 * 14, by);
   for (let i = 0; i < 3; i++) {
     const cx = V_WIDTH - 16 - i * 14;
     ctx.fillStyle = i < s.pulses ? COLORS.accent : COLORS.rock;
@@ -285,16 +474,23 @@ function drawHud(ctx: CanvasRenderingContext2D, s: RenderState) {
   }
 }
 
-function drawBanner(ctx: CanvasRenderingContext2D, title: string, subtitle: string, alpha: number, subColor: string) {
+function drawBanner(
+  ctx: CanvasRenderingContext2D,
+  title: string,
+  subtitle: string,
+  alpha: number,
+  subColor: string,
+  ts: number,
+) {
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = COLORS.text;
-  ctx.font = mono(30, 800);
+  ctx.font = mono(30 * ts, 800);
   ctx.fillText(title, V_WIDTH / 2, V_HEIGHT * 0.36);
-  ctx.font = mono(13, 600);
+  ctx.font = mono(13 * ts, 600);
   ctx.fillStyle = subColor;
-  ctx.fillText(subtitle, V_WIDTH / 2, V_HEIGHT * 0.36 + 30);
+  ctx.fillText(subtitle, V_WIDTH / 2, V_HEIGHT * 0.36 + 30 * ts);
   ctx.globalAlpha = 1;
 }
 
@@ -322,8 +518,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, s: RenderState) {
 
   for (const c of s.comets) if (!c.dead) drawComet(ctx, c, c.id === s.lockedId);
 
-  // Shots
-  ctx.strokeStyle = COLORS.accent;
+  // Shots (a miss veers off in red and fizzles)
   ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
   for (const sh of s.shots) {
@@ -331,11 +526,14 @@ export function renderFrame(ctx: CanvasRenderingContext2D, s: RenderState) {
     const dx = sh.tx - sh.x;
     const dy = sh.ty - sh.y;
     const d = Math.hypot(dx, dy) || 1;
+    ctx.strokeStyle = sh.miss ? COLORS.danger : COLORS.accent;
+    ctx.globalAlpha = sh.miss ? 0.75 : 1;
     ctx.beginPath();
     ctx.moveTo(sh.x, sh.y);
     ctx.lineTo(sh.x - (dx / d) * 10, sh.y - (dy / d) * 10);
     ctx.stroke();
   }
+  ctx.globalAlpha = 1;
   ctx.lineCap = 'butt';
 
   const aim = locked
@@ -344,8 +542,8 @@ export function renderFrame(ctx: CanvasRenderingContext2D, s: RenderState) {
   drawStation(ctx, s, aim);
 
   // Labels last so they stay readable above tails, shots and the station
-  for (const c of s.comets) if (!c.dead && c.id !== s.lockedId) drawLabel(ctx, c, s.lang, false, 0);
-  if (locked) drawLabel(ctx, locked, s.lang, true, s.wrongFlash);
+  for (const c of s.comets) if (!c.dead && c.id !== s.lockedId) drawAnyLabel(ctx, c, s, false);
+  if (locked) drawAnyLabel(ctx, locked, s, true);
 
   if (s.pulseRing > 0) {
     ctx.strokeStyle = COLORS.accent;
@@ -364,7 +562,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, s: RenderState) {
   }
   ctx.globalAlpha = 1;
 
-  ctx.font = mono(14);
+  ctx.font = mono(14 * s.textScale);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const t of s.texts) {
@@ -383,6 +581,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, s: RenderState) {
       s.heavyWave ? 'Heavy comet incoming' : 'Type to lock on',
       s.bannerTimer / 0.4,
       s.heavyWave ? COLORS.heavy : COLORS.textMuted,
+      s.textScale,
     );
   }
   if (s.status === 'WAVE_CLEAR') {
@@ -392,6 +591,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, s: RenderState) {
       `+${s.clearBonus.toLocaleString('en-US')}  ·  ${s.clearAccuracy.toFixed(1)}% accuracy`,
       1,
       COLORS.accent,
+      s.textScale,
     );
   }
 

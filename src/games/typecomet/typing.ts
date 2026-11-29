@@ -16,6 +16,8 @@ import type { Language, WordEntry } from './words';
 export interface TypingTarget {
   /** Native script shown large above the romanized line (ja/zh), null for English. */
   native: string | null;
+  /** Kana reading for Japanese words written with kanji (furigana in Hint mode), else null. */
+  reading: string | null;
   chunks: string[][];
   /** Canonical romanization (first spelling of every chunk). */
   canonical: string;
@@ -44,18 +46,22 @@ export function resetTypingState(s: TypingState): void {
   s.keys = 0;
 }
 
-function makeTarget(native: string | null, chunks: string[][]): TypingTarget | null {
+function makeTarget(native: string | null, chunks: string[][], reading: string | null = null): TypingTarget | null {
   const clean = chunks
     .map((alts) => alts.filter((a) => /^[a-z]+$/.test(a)))
     .filter((alts) => alts.length > 0);
   if (clean.length === 0 || clean.length !== chunks.length) return null;
   return {
     native,
+    reading,
     chunks: clean,
     canonical: clean.map((a) => a[0]).join(''),
     first: Array.from(new Set(clean[0].map((a) => a[0]))),
   };
 }
+
+/** CJK ideographs (incl. the repeat mark 々): a Japanese word with any of these gets furigana. */
+const KANJI = /[\u3005\u4e00-\u9fff]/;
 
 /** Toneless pinyin syllable with ü folded to "v" (NFD splits ü into u + U+0308). */
 function tonelessSyllable(syllable: string): string {
@@ -70,7 +76,8 @@ function tonelessSyllable(syllable: string): string {
 export function buildTarget(lang: Language, entry: WordEntry): TypingTarget | null {
   if (lang === 'ja') {
     const chunks = kanaToChunks(entry.reading ?? entry.text);
-    return chunks ? makeTarget(entry.text, chunks) : null;
+    const furigana = entry.reading && KANJI.test(entry.text) ? entry.reading : null;
+    return chunks ? makeTarget(entry.text, chunks, furigana) : null;
   }
   if (lang === 'zh') {
     const syllables = (entry.reading ?? '').split(/\s+/).map(tonelessSyllable).filter(Boolean);
@@ -120,6 +127,30 @@ export function feedKey(t: TypingTarget, s: TypingState, ch: string): FeedResult
   return 'wrong';
 }
 
+/** Letters typed so far in this attempt (always equals `s.keys`). */
+export function typedLength(s: TypingState): number {
+  let n = s.buf.length;
+  for (const d of s.done) n += d.length;
+  return n;
+}
+
+/** True when the last accepted key belongs to the word's first chunk (rescue-hint scoring). */
+export function lastKeyInFirstChunk(s: TypingState): boolean {
+  return s.ci === 0 || (s.done.length > 0 && typedLength(s) <= s.done[0].length);
+}
+
+/**
+ * Backspace: removes the last accepted keystroke by replaying the others. The matcher is
+ * deterministic, so the replay always lands on the exact earlier state.
+ */
+export function unfeedKey(t: TypingTarget, s: TypingState): boolean {
+  const typed = s.done.join('') + s.buf;
+  if (typed.length === 0) return false;
+  resetTypingState(s);
+  for (const ch of typed.slice(0, -1)) feedKey(t, s, ch);
+  return true;
+}
+
 /**
  * Letters that would merely have extended the final chunk of a completed word (final ん typed as
  * "n" then "n"). The engine silently swallows one of these right after completion.
@@ -144,6 +175,26 @@ export function displayParts(t: TypingTarget, s: TypingState): { typed: string; 
     .map((a) => a[0])
     .join('');
   return { typed, rest: current.slice(s.buf.length) + tail };
+}
+
+/**
+ * Slot view for the hidden-answer modes: every letter (typed ones first, then the canonical
+ * remainder) with the chunk it belongs to. The count follows the spelling the player uses
+ * (typing "si" for し drops one slot), so it stays stable for the canonical spelling.
+ */
+export function slotParts(t: TypingTarget, s: TypingState): { letters: string; typed: number; groups: number[] } {
+  const groups: number[] = [];
+  s.done.forEach((d, i) => {
+    for (let k = 0; k < d.length; k++) groups.push(i);
+  });
+  const { typed, rest } = displayParts(t, s);
+  if (s.ci < t.chunks.length) {
+    const alts = t.chunks[s.ci];
+    const current = alts.find((a) => a.startsWith(s.buf)) ?? alts[0];
+    for (let k = 0; k < current.length; k++) groups.push(s.ci);
+    for (let i = s.ci + 1; i < t.chunks.length; i++) for (let k = 0; k < t.chunks[i][0].length; k++) groups.push(i);
+  }
+  return { letters: typed + rest, typed: typed.length, groups };
 }
 
 // ── Word pool ────────────────────────────────────────────────────────────────

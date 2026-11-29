@@ -3,9 +3,11 @@
  * per-frame effect steps. Pure (no React), so the engine hook stays small.
  */
 
-import type { FloatingText, HudState, Particle, Star } from './types';
+import type { AssistId } from './assist';
+import type { Comet, CometKind, FloatingText, HudState, Particle, Star } from './types';
 import { STATION, V_HEIGHT, V_WIDTH } from './render';
-import type { WordPool } from './typing';
+import { newTypingState } from './typing';
+import type { TypingTarget, WordPool } from './typing';
 import type { Language } from './words';
 
 // Every balance number lives here or in waves.ts (see .claude/skills/balance-gameplay/SKILL.md).
@@ -31,6 +33,14 @@ export const CONFIG = {
   fragmentSpeedFactor: 1.2,
   fragmentMinDist: 140, // px from the station centre: a heavy comet finished late never splits point-blank
   fragmentGrace: 0.6, // s at half speed without shield collision after a fragment spawns
+  fragmentSpread: 80, // px between sibling fragments
+  revealSeconds: 0.5, // ja/zh: a finished word shows "native · romanization" this long before exploding
+  hintMinAge: 1.2, // s alive before the rescue hint may appear (fragments spawning low get time first)
+  missShotRange: 170, // px a wrong-key shot travels before it fizzles
+  spawnClearBand: 150, // px from the top: labels in this band are kept apart from new spawns
+  labelSpacing: 12, // px between label edges at spawn
+  textScaleRef: 0.72, // canvas text keeps >= ~0.72 of its logical size in CSS px on narrow arenas
+  maxTextScale: 1.45,
   recentWordMemory: 40,
   keydownDedupeMs: 90, // input-event echo of a keydown we already handled
   swallowMs: 450, // window to ignore the optional "n" after a word ending in ん typed as "n"
@@ -82,13 +92,62 @@ export function makeStars(): Star[] {
   }));
 }
 
-/** The word list + level a run uses (chosen on the start screen). */
+/** The word list + level + assist a run uses (chosen on the start screen). */
 export interface WordSource {
   pool: WordPool;
   lang: Language;
   levelId: string;
   levelLabel: string;
+  assist: AssistId;
+  assistLabel: string;
+  /** Score multiplier: word level x assist. */
   multiplier: number;
+}
+
+/** Canvas text factor for a given CSS width of the arena (1 on desktop, up to ~1.45 on phones). */
+export function textScaleFor(cssWidth: number): number {
+  if (!(cssWidth > 0)) return 1;
+  return Math.max(1, Math.min(CONFIG.maxTextScale, (CONFIG.textScaleRef * V_WIDTH) / cssWidth));
+}
+
+/** A fresh comet entity (all bookkeeping zeroed). */
+export function makeComet(
+  id: number,
+  kind: CometKind,
+  target: TypingTarget,
+  x: number,
+  y: number,
+  speed: number,
+  labelW: number,
+): Comet {
+  return {
+    id,
+    kind,
+    target,
+    state: newTypingState(),
+    paid: 0,
+    hintedPaid: 0,
+    landed: 0,
+    sparkIndex: -1,
+    sparkTimer: 0,
+    missFlash: 0,
+    hint: false,
+    age: 0,
+    labelW,
+    speed,
+    x,
+    y,
+    vx: 0,
+    vy: speed,
+    radius: kind === 'heavy' ? CONFIG.heavyRadius : kind === 'fragment' ? CONFIG.fragmentRadius : CONFIG.cometRadius,
+    wobblePhase: Math.random() * Math.PI * 2,
+    wobbleAmp: kind === 'heavy' ? 0 : 10 + Math.random() * 16,
+    spawnGrace: kind === 'fragment' ? CONFIG.fragmentGrace : 0,
+    hitFlash: 0,
+    doomed: false,
+    doomTimer: 0,
+    dead: false,
+  };
 }
 
 /** Background stars drift down slowly and wrap. */
@@ -99,6 +158,27 @@ export function stepStars(stars: Star[], dt: number): void {
       s.y = -2;
       s.x = Math.random() * V_WIDTH;
     }
+  }
+}
+
+/** Adds an explosion burst (halved under reduced motion, capped at CONFIG.maxParticles). */
+export function addBurst(particles: Particle[], x: number, y: number, color: string, count = 10, force = 1): void {
+  const wanted = prefersReducedMotion() ? Math.ceil(count / 2) : count;
+  const room = Math.max(0, CONFIG.maxParticles - particles.length);
+  for (let i = 0; i < Math.min(wanted, room); i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = (50 + Math.random() * 150) * force;
+    const life = 0.3 + Math.random() * 0.35;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life,
+      maxLife: life,
+      size: 1.5 + Math.random() * 2.5,
+      color,
+    });
   }
 }
 
@@ -146,6 +226,8 @@ export function initialHud(highScore: number): HudState {
     levelId: 'a1',
     levelLabel: 'CEFR A1',
     levelMultiplier: 1,
+    assist: 'learn',
+    assistLabel: 'Learn',
     lastWaveBonus: 0,
     lastWaveAccuracy: 100,
     isMuted: false, // real value is hydrated on the first animation frame (avoids SSR mismatch)

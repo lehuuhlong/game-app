@@ -4,15 +4,15 @@
  * Keystroke Comet — main component.
  * Layout follows the portal standard (Flappy Bird / Brick Breaker):
  *   1. Header: title + subtitle | Score · Wave · Best cards
- *   2. Controls bar: run chips (desktop) | pulse, release, pause, mute, restart
+ *   2. Controls bar: run chips (desktop) | pulse, next target (mobile), pause, mute, restart
  *   3. Arena: fixed-resolution canvas CSS-scaled to the container, with AnimatePresence overlays,
- *      and a transparent <input> on top so a tap opens the phone keyboard
+ *      and a transparent <input> on top so a tap opens the phone keyboard (and selects a comet)
  *   4. Keyboard hint (desktop) / touch hint (mobile)
  * Persistence: useGameSession → PATCH /api/users/:id/score → POST /api/matches (see score-leaderboard skill).
  */
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { ChangeEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
+import type { ChangeEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
@@ -22,16 +22,21 @@ import { createPool } from './typing';
 import type { WordPool } from './typing';
 import { getLanguage, getLevel, LANGUAGES, loadWordList } from './words';
 import type { Language } from './words';
+import { ASSIST_LEVELS, assistDescription, DEFAULT_ASSIST, effectiveAssist } from './assist';
+import type { AssistId } from './assist';
 
 const GAME_ID = 'typecomet';
-const ARENA_MAX_WIDTH = 560; // CSS px (the canvas backing store follows the CSS size x DPR)
+const ARENA_MAX_WIDTH = 780; // CSS px (the canvas backing store follows the CSS size x DPR)
 const ARENA_ASPECT = V_HEIGHT / V_WIDTH;
 const MATCH_WIN_WAVE = 6; // reaching wave 6 = survived the first heavy comet wave
 const INPUT_SENTINEL = '  '; // keeps a deletable character in the hidden input (Android Backspace)
 const LANG_KEY = 'typecomet-lang';
 const LEVEL_KEY = 'typecomet-level';
+const ASSIST_KEY = 'typecomet-assist';
 const SELECTION_EVENT = 'typecomet-selection';
 const KEYBOARD_CLOSE_PX = 150; // visual viewport regrowth that means the phone keyboard was hidden
+const MENU_MIN_HEIGHT = 440; // CSS px: start / game-over cards fit even when the 4:3 arena is short (phones)
+const HINT_ROW_PX = 44; // keyboard hint row under the arena (incl. margin)
 
 const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const BTN_PRIMARY = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-semibold text-cta-foreground shadow-sm transition-[background-color,transform,opacity] duration-200 hover:bg-cta-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${FOCUS_RING}`;
@@ -44,9 +49,11 @@ const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 function readSelection(): string {
   try {
-    return `${localStorage.getItem(LANG_KEY) ?? 'en'}|${localStorage.getItem(LEVEL_KEY) ?? ''}`;
+    return `${localStorage.getItem(LANG_KEY) ?? 'en'}|${localStorage.getItem(LEVEL_KEY) ?? ''}|${
+      localStorage.getItem(ASSIST_KEY) ?? DEFAULT_ASSIST
+    }`;
   } catch {
-    return 'en|';
+    return `en||${DEFAULT_ASSIST}`;
   }
 }
 
@@ -59,10 +66,11 @@ function subscribeSelection(onChange: () => void) {
   };
 }
 
-function saveSelection(lang: Language, level: string) {
+function saveSelection(lang: Language, level: string, assist?: AssistId) {
   try {
     localStorage.setItem(LANG_KEY, lang);
     localStorage.setItem(LEVEL_KEY, level);
+    if (assist) localStorage.setItem(ASSIST_KEY, assist);
   } catch {
     /* storage unavailable */
   }
@@ -83,6 +91,11 @@ function formatMultiplier(m: number): string {
   return String(Number(m.toFixed(3)));
 }
 
+/** "JLPT N3 · Master" (English has no assist modes: just the level). */
+function runLabel(lang: Language, levelLabel: string, assistLabel: string): string {
+  return lang === 'en' ? levelLabel : `${levelLabel} · ${assistLabel}`;
+}
+
 function isCoarsePointer(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
 }
@@ -93,14 +106,29 @@ export function GameTypeComet() {
   const dbBest = user?.bestScoreTypeComet ?? 0;
   const reduceMotion = useReducedMotion();
 
-  const { canvasRef, inputRef, hud, setWordSource, backToMenu, startGame, togglePause, toggleMute, releaseLock, firePulse, typeText } =
-    useTypeCometEngine(dbBest);
+  const {
+    canvasRef,
+    inputRef,
+    hud,
+    setWordSource,
+    backToMenu,
+    startGame,
+    togglePause,
+    toggleMute,
+    eraseLetter,
+    nextTarget,
+    selectAt,
+    firePulse,
+    typeText,
+  } = useTypeCometEngine(dbBest);
 
-  // Language + level (stored per browser; server snapshot = English A1)
-  const selection = useSyncExternalStore(subscribeSelection, readSelection, () => 'en|');
-  const [rawLang, rawLevel] = selection.split('|');
+  // Language + level + assist (stored per browser; server snapshot = English A1)
+  const selection = useSyncExternalStore(subscribeSelection, readSelection, () => `en||${DEFAULT_ASSIST}`);
+  const [rawLang, rawLevel, rawAssist] = selection.split('|');
   const language = getLanguage(rawLang);
   const level = getLevel(language, rawLevel);
+  const assist = effectiveAssist(language.id, rawAssist);
+  const runMultiplier = Math.round(level.multiplier * assist.multiplier * 1000) / 1000;
   const selectionKey = `${language.id}:${level.id}`;
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -109,6 +137,7 @@ export function GameTypeComet() {
   const containerRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(ARENA_MAX_WIDTH);
+  const [arenaTop, setArenaTop] = useState(0); // page offset of the arena (fits it in the first screen)
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
   const [inputFocused, setInputFocused] = useState(false);
   const [imeHint, setImeHint] = useState(false);
@@ -129,10 +158,13 @@ export function GameTypeComet() {
   const keyboardOpen = inputFocused && playing;
 
   // Arena fits the container width and, while the phone keyboard is open, the visible height
-  const reservedHeight = keyboardOpen ? 64 : 112;
+  // Keyboard open: the controls bar is scrolled to the top. Otherwise: everything above the arena + hints.
+  const reservedHeight = keyboardOpen ? 64 : Math.max(112, arenaTop + HINT_ROW_PX);
   const heightCap = viewportHeight ? Math.max(200, viewportHeight - reservedHeight) / ARENA_ASPECT : Infinity;
   const arenaWidth = Math.max(220, Math.floor(Math.min(ARENA_MAX_WIDTH, containerWidth, heightCap)));
   const arenaHeight = Math.round(arenaWidth * ARENA_ASPECT);
+  const menuOpen = hud.status === 'IDLE' || hud.status === 'GAME_OVER';
+  const boxHeight = menuOpen ? Math.max(arenaHeight, MENU_MIN_HEIGHT) : arenaHeight;
 
   useEffect(() => {
     statusRef.current = hud.status;
@@ -145,7 +177,15 @@ export function GameTypeComet() {
     const cached = poolCache.get(key);
     const apply = (pool: WordPool) => {
       if (cancelled) return;
-      setWordSource({ pool, lang: language.id, levelId: level.id, levelLabel: level.label, multiplier: level.multiplier });
+      setWordSource({
+        pool,
+        lang: language.id,
+        levelId: level.id,
+        levelLabel: level.label,
+        assist: assist.id,
+        assistLabel: assist.name,
+        multiplier: runMultiplier,
+      });
       setLoadedKey(key);
       setLoadError(false);
     };
@@ -167,18 +207,23 @@ export function GameTypeComet() {
     return () => {
       cancelled = true;
     };
-  }, [selectionKey, language.id, level.id, level.label, level.multiplier, setWordSource]);
+  }, [selectionKey, language.id, level.id, level.label, assist.id, assist.name, runMultiplier, setWordSource]);
 
   // ── Responsive arena: container width + visual viewport height (phone keyboard) ──
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setContainerWidth(Math.floor(entry.contentRect.width)));
+    const measureTop = () => setArenaTop(Math.round(el.getBoundingClientRect().top + window.scrollY));
+    const ro = new ResizeObserver(([entry]) => {
+      setContainerWidth(Math.floor(entry.contentRect.width));
+      measureTop();
+    });
     ro.observe(el);
     const vv = window.visualViewport;
     const onViewport = () => {
       const h = Math.round(vv?.height ?? window.innerHeight);
       setViewportHeight(h);
+      measureTop();
       // Android can hide the keyboard (back gesture) without blurring the input. A large height
       // recovery while typing means it closed: blur, and the blur handler pauses the run.
       const el = inputRef.current;
@@ -339,7 +384,7 @@ export function GameTypeComet() {
           players: [
             { userId, username, score: payload.score, result: payload.wave >= MATCH_WIN_WAVE ? 'win' : 'loss' },
           ],
-          gameData: { ...payload, levelLabel: hud.levelLabel },
+          gameData: { ...payload, levelLabel: hud.levelLabel, assist: hud.assist, assistLabel: hud.assistLabel },
         }),
       }).catch((err) => console.error(`[${GAME_ID}] match record failed:`, err));
     })();
@@ -356,6 +401,8 @@ export function GameTypeComet() {
     hud.lang,
     hud.levelId,
     hud.levelLabel,
+    hud.assist,
+    hud.assistLabel,
     user?.id,
     user?.username,
     submitScore,
@@ -408,7 +455,7 @@ export function GameTypeComet() {
     if (value.startsWith(prev)) {
       added = value.slice(prev.length);
     } else if (prev.startsWith(value)) {
-      releaseLock(); // Backspace on a virtual keyboard
+      eraseLetter(); // Backspace on a virtual keyboard
     } else {
       let i = 0;
       while (i < prev.length && i < value.length && prev[i] === value[i]) i++;
@@ -433,6 +480,18 @@ export function GameTypeComet() {
   const handlePulse = () => {
     firePulse();
     if (inputFocused) focusInput();
+  };
+  const handleNextTarget = () => {
+    nextTarget(1);
+    if (inputFocused) focusInput();
+  };
+  // A tap/click on the arena selects the comet under it; the input still takes focus (keyboard)
+  const handleArenaPointer = (e: ReactPointerEvent<HTMLInputElement>) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    if (rect.width > 0 && rect.height > 0) {
+      selectAt((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+    }
   };
 
   // In-run buttons must not steal focus from the hidden input (that would close the phone keyboard)
@@ -476,9 +535,15 @@ export function GameTypeComet() {
         </div>
 
         {/* 2. Controls bar */}
-        <div ref={barRef} className="flex w-full max-w-[560px] scroll-mt-2 items-center justify-between gap-2">
+        <div
+          ref={barRef}
+          className="flex w-full scroll-mt-2 items-center justify-between gap-2"
+          style={{ maxWidth: arenaWidth }}
+        >
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
-            <Chip active>{hud.status === 'IDLE' ? level.label : hud.levelLabel}</Chip>
+            <Chip active>
+              {hud.status === 'IDLE' ? runLabel(language.id, level.label, assist.name) : runLabel(hud.lang, hud.levelLabel, hud.assistLabel)}
+            </Chip>
             <Chip>
               <IconShield />
               <span className="flex items-center gap-1" role="img" aria-label={`${Math.max(0, hud.shields)} of 3 shields`}>
@@ -513,12 +578,13 @@ export function GameTypeComet() {
             <button
               type="button"
               {...keepFocus}
-              onClick={releaseLock}
-              disabled={!hud.locked}
+              onClick={handleNextTarget}
+              disabled={hud.status !== 'PLAYING'}
               className={`${BTN_SECONDARY} sm:hidden`}
-              aria-label="Release lock"
+              aria-label="Next target"
+              title="Next target (Tab)"
             >
-              <IconRelease />
+              <IconNextTarget />
             </button>
             <button
               type="button"
@@ -558,8 +624,8 @@ export function GameTypeComet() {
         {/* 3. Arena */}
         <div ref={containerRef} className="flex w-full flex-col items-center">
           <div
-            className="relative overflow-hidden rounded-2xl border border-border bg-background shadow-xl"
-            style={{ width: arenaWidth, height: arenaHeight }}
+            className="relative flex items-center overflow-hidden rounded-2xl border border-border bg-background shadow-xl"
+            style={{ width: arenaWidth, height: boxHeight }}
           >
             <canvas
               ref={canvasRef}
@@ -573,6 +639,7 @@ export function GameTypeComet() {
               type="text"
               defaultValue={INPUT_SENTINEL}
               onChange={handleInput}
+              onPointerDown={handleArenaPointer}
               onFocus={() => setInputFocused(true)}
               onBlur={() => {
                 setInputFocused(false);
@@ -602,7 +669,7 @@ export function GameTypeComet() {
             {hud.status === 'PLAYING' && !inputFocused && (
               <div className="pointer-events-none absolute inset-x-0 bottom-10 z-[6] flex justify-center sm:hidden">
                 <span className="rounded-full border border-border bg-surface/90 px-3 py-1 text-xs font-medium text-foreground-secondary">
-                  Tap here to type
+                  Tap a comet to target it and type
                 </span>
               </div>
             )}
@@ -651,10 +718,33 @@ export function GameTypeComet() {
                         );
                       })}
                     </div>
+                    {language.id !== 'en' && (
+                      <div role="group" aria-label="Assist level" className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
+                        {ASSIST_LEVELS.map((a) => {
+                          const active = a.id === assist.id;
+                          return (
+                            <button
+                              key={a.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => saveSelection(language.id, level.id, a.id)}
+                              className={`flex min-h-11 flex-col items-center justify-center rounded-lg px-2 text-xs font-semibold leading-tight transition-colors duration-150 ${FOCUS_RING} ${
+                                active ? 'bg-surface-hover text-foreground shadow-sm' : 'text-foreground-secondary hover:text-foreground'
+                              }`}
+                            >
+                              <span>{a.name}</span>
+                              <span className={`font-mono text-[11px] font-medium tabular-nums ${active ? 'text-accent' : 'text-foreground-secondary'}`}>
+                                x{formatMultiplier(a.multiplier)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                     <p className="mt-3 text-xs leading-relaxed text-foreground-secondary">
-                      {language.typingHint}{' '}
+                      {language.id === 'en' ? language.typingHint : `${assistDescription(language.id, assist.id)} ${language.typingHint}`}{' '}
                       <span className="whitespace-nowrap text-foreground-secondary">
-                        Score <span className="font-mono tabular-nums text-foreground-secondary">x{formatMultiplier(level.multiplier)}</span>
+                        Score <span className="font-mono tabular-nums text-foreground">x{formatMultiplier(runMultiplier)}</span>
                       </span>
                     </p>
                     <button type="button" onClick={handlePlay} disabled={!sourceReady} className={`${BTN_PRIMARY} mt-4 w-full`}>
@@ -673,7 +763,7 @@ export function GameTypeComet() {
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
                     <h2 className="text-lg font-bold tracking-tight text-foreground">Paused</h2>
                     <p className="mt-1 text-xs text-foreground-secondary">
-                      Wave <span className="font-mono tabular-nums">{hud.wave}</span> · {hud.levelLabel}
+                      Wave <span className="font-mono tabular-nums">{hud.wave}</span> · {runLabel(hud.lang, hud.levelLabel, hud.assistLabel)}
                     </p>
                     <div className="mt-4 flex flex-col gap-2">
                       <button type="button" onClick={handleResume} className={`${BTN_PRIMARY} w-full`}>
@@ -699,7 +789,7 @@ export function GameTypeComet() {
                     <p className="mt-1 text-xs text-foreground-secondary">
                       Best <span className="font-mono font-bold tabular-nums text-accent">{displayBest.toLocaleString('en-US')}</span>
                       <span className="mx-1.5 text-border-hover">·</span>
-                      {hud.levelLabel}
+                      {runLabel(hud.lang, hud.levelLabel, hud.assistLabel)}
                     </p>
                     <div className="mt-3 grid grid-cols-4 gap-1.5">
                       <MiniStat label="Wave" value={String(hud.wave)} />
@@ -723,10 +813,10 @@ export function GameTypeComet() {
           </div>
 
           {/* 4. Hints */}
-          <div className="mt-3 flex min-h-5 w-full max-w-[560px] items-center justify-center">
+          <div className="mt-3 flex min-h-5 w-full items-center justify-center" style={{ maxWidth: arenaWidth }}>
             {imeHint ? (
               <p role="status" className="text-xs font-medium text-accent">
-                Use a Latin keyboard layout — type the romanized line, not the native script.
+                Use a Latin keyboard layout — type the romanization, not the native script.
               </p>
             ) : (
               <>
@@ -735,7 +825,10 @@ export function GameTypeComet() {
                     <Kbd>A–Z</Kbd> type
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Kbd>Backspace</Kbd> release lock
+                    <Kbd>Tab</Kbd> next target
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Kbd>Backspace</Kbd> erase
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Kbd>Esc</Kbd> pause
@@ -745,7 +838,7 @@ export function GameTypeComet() {
                   </span>
                 </div>
                 <p className="text-center text-xs text-foreground-secondary sm:hidden">
-                  Tap the arena to type · Backspace releases the lock
+                  Tap a comet to target it · Backspace erases
                 </p>
               </>
             )}
@@ -847,12 +940,12 @@ function IconPulse() {
   );
 }
 
-function IconRelease() {
+function IconNextTarget() {
   return (
     <svg {...ICON_PROPS}>
-      <path d="M20 7H9l-5 5 5 5h11z" />
-      <line x1="16" y1="10" x2="12" y2="14" />
-      <line x1="12" y1="10" x2="16" y2="14" />
+      <circle cx="10" cy="12" r="6" />
+      <circle cx="10" cy="12" r="1.5" />
+      <polyline points="18 8 22 12 18 16" />
     </svg>
   );
 }

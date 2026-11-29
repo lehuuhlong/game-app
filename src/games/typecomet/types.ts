@@ -3,6 +3,7 @@
  * Keep everything serializable; per-frame state lives in refs inside the engine hook.
  */
 
+import type { AssistId } from './assist';
 import type { TypingState, TypingTarget } from './typing';
 import type { Language } from './words';
 
@@ -20,10 +21,25 @@ export interface Comet extends Vec2 {
   kind: CometKind;
   /** What to type (chunks of accepted Latin spellings) and what to show (native script for ja/zh). */
   target: TypingTarget;
-  /** Matcher progress. Reset when the lock is released. */
+  /** Matcher progress. Kept while the lock moves to another comet; Backspace rewinds it. */
   state: TypingState;
-  /** Highest keystroke count already scored on this comet, so release + retype never pays twice. */
+  /** Highest keystroke count already scored on this comet, so erase + retype never pays twice. */
   paid: number;
+  /** Paid keystrokes that were inside the rescue hint (they score half). */
+  hintedPaid: number;
+  /** Slots revealed so far: a typed letter appears only once its shot lands. */
+  landed: number;
+  /** Slot index of the last reveal + seconds left on its spark. */
+  sparkIndex: number;
+  sparkTimer: number;
+  /** Seconds left on the red flash of the current slot after a wrong key. */
+  missFlash: number;
+  /** Rescue hint shown (first syllable in grey): the comet crossed mid-field untouched. */
+  hint: boolean;
+  /** Seconds since spawn. */
+  age: number;
+  /** Estimated label width (logical px) used to keep new spawns from overlapping it. */
+  labelW: number;
   /** Homing speed toward the station, px per second. */
   speed: number;
   vx: number; // px per second (current, used for the tail)
@@ -36,7 +52,7 @@ export interface Comet extends Vec2 {
   spawnGrace: number;
   /** Seconds of white "hit" flash left after a shot lands. */
   hitFlash: number;
-  /** Word complete: frozen, waiting for the last shot to land before exploding. */
+  /** Word complete: frozen, showing "native · romanization" until it explodes. */
   doomed: boolean;
   doomTimer: number;
   /** Mark-for-removal flag. Arrays are compacted once per frame; never splice mid-iteration. */
@@ -44,10 +60,14 @@ export interface Comet extends Vec2 {
 }
 
 export interface Shot extends Vec2 {
-  targetId: number;
+  targetId: number; // -1 for a miss
   tx: number;
   ty: number;
   speed: number;
+  /** Typed length this shot reveals when it lands (1-based slot count). */
+  keyIndex: number;
+  /** Wrong key: veers off toward (tx, ty) and fizzles there. */
+  miss: boolean;
   dead: boolean;
 }
 
@@ -96,7 +116,10 @@ export interface HudState {
   lang: Language;
   levelId: string;
   levelLabel: string;
+  /** Run score multiplier: word level x assist. */
   levelMultiplier: number;
+  assist: AssistId;
+  assistLabel: string;
   /** Last wave-clear bonus (shown on the WAVE_CLEAR banner). */
   lastWaveBonus: number;
   lastWaveAccuracy: number;

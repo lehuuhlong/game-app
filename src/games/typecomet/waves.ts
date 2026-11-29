@@ -3,10 +3,14 @@
  * If any number here changes, recalibrate `case 'typecomet'` in src/lib/gameSecurity.ts.
  */
 
-/** All points are additionally scaled by the run's level multiplier (1.0 – 1.5, words/index.ts). */
+/**
+ * All points are additionally scaled by the run multiplier: word level (1.0 – 1.5, words/index.ts)
+ * x assist (1.0 – 1.3, assist.ts), so 1.95 at most.
+ */
 export const SCORING = {
   pointsPerLetter: 10, // x combo multiplier
   wordBonusPerLetter: 15, // flat, not multiplied
+  hintedLetterFactor: 0.5, // letters inside a rescue hint pay half (letter points + word bonus share)
   heavyWordBonusMultiplier: 2, // heavy comets pay double word bonus
   waveBonusPerWave: 100, // x accuracy (0..1)
   flawlessBonusPerWave: 50, // extra when the wave had no wrong keys
@@ -35,7 +39,11 @@ export interface WaveSpec {
   count: number;
   /** Seconds between spawns. */
   spawnInterval: number;
-  /** Base comet speed in px/s (each comet gets +-15 %). Word length is handled by typing.pickTarget. */
+  /**
+   * Base comet speed in px/s (each comet gets +-15 %). Tuned for the 640 x 480 field: ~10 % faster
+   * than on the old 480 x 450 one, because the average path to the station is ~10 % longer, so travel
+   * times (and difficulty) stay the same. Word length is handled by typing.pickTarget.
+   */
   speed: number;
   /** Max comets alive at once. */
   maxAlive: number;
@@ -51,7 +59,7 @@ export function waveSpec(wave: number): WaveSpec {
     wave: w,
     count: Math.min(30, 6 + 2 * w),
     spawnInterval: Math.max(0.62, 2.2 - 0.13 * (w - 1)),
-    speed: Math.min(70, 28 + 3.5 * (w - 1)),
+    speed: Math.min(77, 31 + 3.85 * (w - 1)),
     maxAlive: Math.min(10, 4 + Math.ceil(w / 2)),
     heavy,
     fragments: heavy ? (w >= 15 ? 3 : 2) : 0,

@@ -169,6 +169,12 @@ export function playLockSound(pan = 0): void {
   tone({ type: 'sine', from: 660, to: 990, duration: 0.07, volume: 0.1, pan });
 }
 
+/** Backspace on the locked comet: a short falling tick. */
+export function playEraseSound(pan = 0): void {
+  if (throttled('erase', 40)) return;
+  tone({ type: 'triangle', from: 620, to: 420, duration: 0.05, volume: 0.06, pan });
+}
+
 export function playDestroySound(long = false, pan = 0): void {
   if (throttled('destroy', 45)) return;
   noiseBurst(long ? 0.4 : 0.22, long ? 0.2 : 0.14, long ? 2200 : 1600);
