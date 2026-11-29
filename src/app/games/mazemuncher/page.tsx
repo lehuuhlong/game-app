@@ -3,7 +3,7 @@ import { GameMazeMuncher } from '@/games/mazemuncher';
 
 const TITLE = 'Neon Maze Muncher — Game Portal';
 const DESCRIPTION =
-  'High-speed maze chase in a new procedurally generated labyrinth every stage. Eat every pellet, grab a power core to turn the tables on four sentinel drones, and chain them for up to 1,600 points.';
+  'Maze runner with a new procedurally generated labyrinth every stage. Chain data bits into ×3 streaks, dodge four sentinels that patrol until an alert surge, and overcharge to take them down for up to 1,000 points each.';
 
 export const metadata: Metadata = {
   title: TITLE,

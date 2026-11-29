@@ -1935,17 +1935,42 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
             aria-label="Neon Maze Muncher"
           >
             <defs>
-              <path
-                id="mazemuncher-walls"
-                d="M6 32V8H186V32M186 56V104H6V56M6 32H30M6 56H30M162 32H186M162 56H186M42 32H54M138 32H150M78 8V32M114 8V32M90 56H78V80H114V56H102M30 80H54V68M162 80H138V68M78 104V92M114 104V92"
-              />
+              {/* Flat wall blocks: slate fill, faint accent-tinted edge */}
+              <g id="mazemuncher-blocks">
+                <rect x="-4" y="-4" width="200" height="12" rx="3" />
+                <rect x="-4" y="104" width="200" height="12" rx="3" />
+                <rect x="-4" y="-4" width="12" height="120" rx="3" />
+                <rect x="184" y="-4" width="12" height="120" rx="3" />
+                <rect x="20" y="20" width="32" height="18" rx="3" />
+                <rect x="64" y="20" width="28" height="18" rx="3" />
+                <rect x="104" y="20" width="24" height="18" rx="3" />
+                <rect x="140" y="20" width="32" height="18" rx="3" />
+                <rect x="20" y="50" width="24" height="18" rx="3" />
+                <rect x="56" y="50" width="32" height="18" rx="3" />
+                <rect x="100" y="50" width="36" height="18" rx="3" />
+                <rect x="148" y="50" width="24" height="18" rx="3" />
+                <rect x="20" y="80" width="40" height="12" rx="3" />
+                <rect x="72" y="80" width="48" height="12" rx="3" />
+                <rect x="132" y="80" width="40" height="12" rx="3" />
+              </g>
+              <g id="mazemuncher-node">
+                <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="#0d1320" stroke="#334155" strokeWidth="0.8" />
+                <path d="M-2.5 -1.2V-2.5H-1.2M2.5 -1.2V-2.5H1.2M2.5 1.2V2.5H1.2M-2.5 1.2V2.5H-1.2" fill="none" stroke="#334155" strokeWidth="0.8" strokeLinecap="round" />
+              </g>
             </defs>
-            {/* Double-line wall tubes */}
-            <use href="#mazemuncher-walls" fill="none" stroke="#2c4a85" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <use href="#mazemuncher-walls" fill="none" stroke="#070e1f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1="90" y1="56" x2="102" y2="56" stroke="#64748b" strokeWidth="1.2" />
+            <use href="#mazemuncher-blocks" fill="#161e2c" stroke="#2a3a56" strokeWidth="1" />
 
-            {/* Pellets on the chase row vanish as the muncher passes */}
+            {/* Charging nodes (one forming a sentinel) */}
+            <use href="#mazemuncher-node" x="14" y="98" />
+            <use href="#mazemuncher-node" x="178" y="14" />
+            <g transform="translate(14 98)">
+              <path d="M0 -7A7 7 0 1 1 -6.06 3.5" fill="none" stroke="#e2e8f0" strokeOpacity="0.7" strokeWidth="1" strokeLinecap="round">
+                <animateTransform attributeName="transform" type="rotate" values="0;360" dur="3s" repeatCount="indefinite" />
+              </path>
+              <rect x="-3.5" y="-3.5" width="7" height="7" rx="1.2" fill="none" stroke="#e2e8f0" strokeOpacity="0.45" strokeWidth="0.9" />
+            </g>
+
+            {/* Data bits: the chase row empties as the drone passes */}
             {[36, 48, 60, 72, 84, 96, 108, 120, 132, 144, 156, 168].map((x) => {
               const t = Math.round(((x - 24) / 146) * 1000) / 1000;
               return (
@@ -1960,47 +1985,52 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
                 </rect>
               );
             })}
-            {[42, 54, 66, 90, 102, 126, 138, 150, 162].map((x) => (
-              <rect key={x} x={x - 1.25} y="90.75" width="2.5" height="2.5" fill="#cbd5e1" fillOpacity="0.6" />
+            {[30, 42, 54, 66, 126, 138, 150, 162].map((x) => (
+              <rect key={x} x={x - 1.25} y="72.75" width="2.5" height="2.5" fill="#cbd5e1" fillOpacity="0.55" />
             ))}
-            {[18, 66, 126, 174].map((x) => (
-              <rect key={x} x={x - 1.25} y="18.75" width="2.5" height="2.5" fill="#cbd5e1" fillOpacity="0.6" />
+            {[30, 42, 98, 110, 122, 158].map((x) => (
+              <rect key={x} x={x - 1.25} y="12.75" width="2.5" height="2.5" fill="#cbd5e1" fillOpacity="0.55" />
             ))}
 
-            {/* Power core */}
-            <circle cx="18" cy="92" r="3.2" fill="#60a5fa" />
-            <circle cx="18" cy="92" r="5.5" fill="none" stroke="#93c5fd" strokeWidth="1">
-              <animate attributeName="r" values="5;6.5;5" dur="1.6s" repeatCount="indefinite" />
-              <animate attributeName="opacity" values="0.6;0.25;0.6" dur="1.6s" repeatCount="indefinite" />
-            </circle>
+            {/* Overcharge core */}
+            <circle cx="98" cy="98" r="3" fill="#60a5fa" />
+            <circle cx="98" cy="98" r="5.2" fill="none" stroke="#60a5fa" strokeOpacity="0.45" strokeWidth="0.9" />
 
-            {/* Sentinel in the pen */}
+            {/* Weaver (octagon) patrolling the top corridor, static field fading behind it */}
             <g>
-              <animateTransform attributeName="transform" type="translate" values="96 66;96 70;96 66" dur="1.4s" repeatCount="indefinite" />
-              <path d="M0 -5.5L5.5 0L0 5.5L-5.5 0Z" fill="#fbbf24" stroke="#fbbf24" strokeWidth="1.4" strokeLinejoin="round" />
-              <path d="M0 -2.8L3 0L0 2.8L-3 0Z" fill="#0b1222" />
-              <circle cx="0" cy="-1" r="1" fill="#f8fafc" />
+              <animateTransform attributeName="transform" type="translate" values="150 14;70 14;150 14" dur="7s" repeatCount="indefinite" />
+              <path d="M8 -2L13 2L18 -2L23 2" fill="none" stroke="#cbd5e1" strokeOpacity="0.35" strokeWidth="0.8" />
+              <polygon points="2.3,-5.5 5.5,-2.3 5.5,2.3 2.3,5.5 -2.3,5.5 -5.5,2.3 -5.5,-2.3 -2.3,-5.5" fill="#94a3b8" />
+              <rect x="-2.6" y="-1.5" width="5.2" height="3" rx="1.5" fill="#0b1222" />
             </g>
 
-            {/* Sentinel patrolling the lower corridor */}
-            <g>
-              <animateTransform attributeName="transform" type="translate" values="150 92;42 92;150 92" dur="6s" repeatCount="indefinite" />
-              <path d="M0 -5.5L5.5 0L0 5.5L-5.5 0Z" fill="#34d399" stroke="#34d399" strokeWidth="1.4" strokeLinejoin="round" />
-              <path d="M0 -2.8L3 0L0 2.8L-3 0Z" fill="#0b1222" />
-              <circle cx="-1.2" cy="0" r="1" fill="#f8fafc" />
+            {/* Warden (square) holding its post on the lower row */}
+            <g transform="translate(150 74)">
+              <rect x="-5" y="-5" width="10" height="10" rx="1.8" fill="#94a3b8" />
+              <rect x="-2.6" y="-1.5" width="5.2" height="3" rx="1.5" fill="#0b1222" />
             </g>
 
-            {/* Hunter sentinel tailing the muncher */}
+            {/* Pincer (triangle) cutting along the bottom corridor */}
+            <g>
+              <animateTransform attributeName="transform" type="translate" values="60 98;140 98;60 98" dur="5s" repeatCount="indefinite" />
+              <polygon points="6,0 -4.5,-5.5 -4.5,5.5" fill="#94a3b8" strokeLinejoin="round" />
+              <rect x="-3" y="-1.5" width="4.6" height="3" rx="1.5" fill="#0b1222" />
+            </g>
+
+            {/* Hunter (diamond, alert) tailing the drone */}
             <g>
               <animateTransform attributeName="transform" type="translate" values="-14 44;132 44" dur="4s" repeatCount="indefinite" />
-              <path d="M0 -6L6 0L0 6L-6 0Z" fill="#f87171" stroke="#f87171" strokeWidth="1.4" strokeLinejoin="round" />
-              <path d="M0 -3L3.3 0L0 3L-3.3 0Z" fill="#0b1222" />
-              <circle cx="1.2" cy="0" r="1.1" fill="#f8fafc" />
+              <polygon points="0,-6 6,0 0,6 -6,0" fill="#e2e8f0" />
+              <rect x="-2.8" y="-1.6" width="5.6" height="3.2" rx="1.6" fill="#0b1222" />
+              <circle cx="1.2" cy="0" r="1" fill="#f8fafc" />
             </g>
 
-            {/* Muncher drone: hex body + clamping mandibles */}
+            {/* Drone: hex body + clamping mandibles, streak multiplier riding above it */}
             <g>
               <animateTransform attributeName="transform" type="translate" values="24 44;170 44" dur="4s" repeatCount="indefinite" />
+              <text x="0" y="-9" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="6.5" fontWeight="700" fill="#93c5fd">
+                ×2
+              </text>
               <rect x="3.5" y="-4.2" width="5" height="2" rx="1" fill="#93c5fd">
                 <animate attributeName="y" values="-4.2;-2.2;-4.2" dur="0.3s" repeatCount="indefinite" />
               </rect>

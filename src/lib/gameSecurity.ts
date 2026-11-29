@@ -415,67 +415,69 @@ export function validateGameScore(
     case 'mazemuncher': {
       // Neon Maze Muncher (progressive: checkpoint saves on stage clear, final save on game over).
       // Mirrors src/games/mazemuncher/config.ts. `level` = stage reached.
-      // - Pellet 10, power core 50 (4 per stage), sentinel chain 200/400/800/1600 (≤ 4 eats per core),
-      //   bonus shard ≤ 2 per stage worth 100…5,000 by stage, stage clear 500 × stage (cap 5,000).
-      // - Generated mazes hold 214–237 pellets (260 used as the bound). The muncher moves at most
-      //   8.4 tiles/s and every pellet tile must be visited, so a stage takes ≥ ~27 s (incl. Ready).
-      // - Theoretical per-stage maximum: 2,800 + 12,000 + 2 × shard + clear ≤ 29,800 → ≤ ~1,100 pts/s
-      //   even with a perfect chain on every core; realistic play is 100–300 pts/s.
-      const MM_BONUS = [100, 300, 500, 700, 1_000, 2_000, 3_000, 5_000];
-      const mmBonus = (s: number) => MM_BONUS[Math.min(MM_BONUS.length - 1, Math.max(0, s - 1))];
-      const mmClear = (s: number) => Math.min(5_000, 500 * s);
+      // - Data bit 5 × streak multiplier (≤ ×3 → ≤ 15), overcharge core 25 (4 per stage), takedowns
+      //   150/300/600/1,000 per core (≤ 4 per core → ≤ 2,050), bonus shard ≤ 2 per stage worth
+      //   min(3,000, 250 × stage), stage clear min(4,000, 400 × stage).
+      // - Generated mazes hold 222–248 pickups over 5,000 seeds (the lattice fallback 304), so 310 is
+      //   the bound. The drone moves ≤ 8.4 tiles/s and every pickup is on its own tile, so a stage
+      //   takes ≥ 222 / 8.4 + 1.8 s countdown ≈ 28 s.
+      // - Per-stage maximum ≈ 15 × 248 + 100 + 8,200 + 6,000 + 4,000 ≈ 22,000 → ≤ ~800 pts/s even
+      //   with a perfect ×3 streak and a full chain on every core. A greedy bot peaks at ~210 pts/s.
+      const MM_BITS_PER_STAGE = 310;
+      const mmShard = (s: number) => Math.min(3_000, 250 * s);
+      const mmClear = (s: number) => Math.min(4_000, 400 * s);
+      const mmChain = [0, 150, 450, 1_050];
       const level = Number(extraData.level ?? 1);
       const safeLevel = Number.isFinite(level) && level >= 1 ? Math.min(10_000, Math.floor(level)) : 1;
       let stageCap = 0;
       let clearTotal = 0;
       for (let s = 1; s <= safeLevel; s++) {
-        stageCap += 2_800 + 12_000 + 2 * mmBonus(s) + mmClear(s);
+        stageCap += MM_BITS_PER_STAGE * 15 + 4 * 25 + 4 * 2_050 + 2 * mmShard(s) + mmClear(s);
         clearTotal += mmClear(s);
       }
 
-      if (score > 3_000_000) {
+      if (score > 2_000_000) {
         return { valid: false, reason: 'Neon Maze Muncher score exceeds maximum realistic threshold' };
       }
-      if (score > 8_000 && durationSeconds < 10) {
+      // Stage 1 can yield at most ~12,900 incl. its clear bonus, so more needs a second stage (≥ 28 s).
+      if (score > 13_500 && durationSeconds < 26) {
         return { valid: false, reason: 'Duration too short for Neon Maze Muncher score' };
       }
-      if (score > 40_000 && durationSeconds < 60) {
-        return { valid: false, reason: 'Duration too short for Neon Maze Muncher score' };
-      }
-      if (score > 150_000 && durationSeconds < 200) {
-        return { valid: false, reason: 'Duration too short for Neon Maze Muncher score' };
-      }
-      if (score > 2_000 && durationSeconds > 0 && score / durationSeconds > 1_500) {
+      if (score > 2_000 && durationSeconds > 0 && score / durationSeconds > 900) {
         return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Neon Maze Muncher' };
       }
-      if (score > stageCap * 1.15) {
+      if (score > stageCap * 1.05) {
         return { valid: false, reason: 'Neon Maze Muncher score is inconsistent with the stage reached' };
       }
-      // Stages need ≥ ~27 s each, so the stage reached cannot outrun elapsed time.
-      if (safeLevel > 2 + durationSeconds / 20) {
+      // Every cleared stage needs ≥ ~28 s, so the stage reached cannot outrun elapsed time.
+      if (safeLevel > 2 + durationSeconds / 26) {
         return { valid: false, reason: 'Neon Maze Muncher stage reached is too high for the elapsed time' };
       }
 
-      const pellets = Number(extraData.pellets);
+      const bits = Number(extraData.bits);
       const cores = Number(extraData.cores);
-      const sentinels = Number(extraData.sentinels);
-      const bonuses = Number(extraData.bonuses);
-      const countsValid = [pellets, cores, sentinels, bonuses].every((n) => Number.isFinite(n) && n >= 0);
+      const takedowns = Number(extraData.takedowns);
+      const shards = Number(extraData.shards);
+      const countsValid = [bits, cores, takedowns, shards].every((n) => Number.isInteger(n) && n >= 0);
       // The client always sends the run counters; a scored run without them must not skip these checks.
-      if (score > 3_000 && !countsValid) {
+      if (score > 1_000 && !countsValid) {
         return { valid: false, reason: 'Neon Maze Muncher score reported without valid run statistics' };
       }
       if (countsValid) {
-        if (pellets > safeLevel * 260 || cores > safeLevel * 4 || bonuses > safeLevel * 2) {
+        if (bits > safeLevel * MM_BITS_PER_STAGE || cores > safeLevel * 4 || shards > safeLevel * 2) {
           return { valid: false, reason: 'Neon Maze Muncher pickups are inconsistent with the stage reached' };
         }
-        // At most 8.4 tiles/s → at most one pellet per tile travelled
-        if (pellets > 30 + durationSeconds * 10) {
-          return { valid: false, reason: 'Neon Maze Muncher pellet count is too high for the elapsed time' };
+        if (takedowns > cores * 4) {
+          return { valid: false, reason: 'Neon Maze Muncher takedowns are inconsistent with the cores collected' };
         }
-        // Exact upper bound of the score formula from the reported counters
-        const maxFromCounts =
-          pellets * 10 + cores * 50 + Math.min(sentinels, cores * 4) * 1_600 + bonuses * mmBonus(safeLevel) + clearTotal;
+        // At most 8.4 tiles/s → at most one bit per tile travelled
+        if (bits > 30 + durationSeconds * 9) {
+          return { valid: false, reason: 'Neon Maze Muncher bit count is too high for the elapsed time' };
+        }
+        // Exact upper bound of the score formula from the reported counters (chains are convex,
+        // so full four-takedown chains are the best case)
+        const chainMax = Math.floor(takedowns / 4) * 2_050 + mmChain[takedowns % 4];
+        const maxFromCounts = bits * 15 + cores * 25 + chainMax + shards * mmShard(safeLevel) + clearTotal;
         if (score > maxFromCounts) {
           return { valid: false, reason: 'Neon Maze Muncher score is inconsistent with the reported run statistics' };
         }

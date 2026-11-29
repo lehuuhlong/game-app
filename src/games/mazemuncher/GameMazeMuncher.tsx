@@ -3,22 +3,24 @@
 /**
  * Neon Maze Muncher — main component.
  * Layout follows the portal standard (Flappy Bird / Brick Breaker / Cyber Tank):
- *   1. Header: title + subtitle | Score · Stage · Best cards
+ *   1. Header: title + subtitle | Score · Stage · Best cards (streak and alert badges ride on them)
  *   2. Status bar: lives | mute · pause · restart
  *   3. Arena: fixed-resolution canvas CSS-scaled to the container, with AnimatePresence overlays
+ *      and the 3-2-1 countdown chip
  *   4. Keyboard hints (sm+) or the touch D-pad (sm:hidden); swipes on the arena steer too
  * Persistence (progressive, like Brick Breaker): a checkpoint save (isFinal: false) on every stage
- * clear, the final save (isFinal: true) + one match record on game over — all on the run's token.
+ * clear, the final save (isFinal: true) + one match record on game over or on a mid-run restart —
+ * all on the run's token.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { CONFIG } from './config';
-import type { Dir } from './types';
+import type { Dir, RunSnapshot } from './types';
 import { useMazeMuncherEngine, V_HEIGHT, V_WIDTH } from './useMazeMuncherEngine';
 
 const GAME_ID = 'mazemuncher';
@@ -27,6 +29,11 @@ const ARENA_MIN_WIDTH = 240;
 const ARENA_ASPECT = V_HEIGHT / V_WIDTH;
 /** Sticky nav + header + status bar + hint row + margins; desktop caps the arena to the viewport. */
 const DESKTOP_CHROME_PX = 290;
+/**
+ * Phones: once the run starts the page scrolls the status bar under the 64 px nav, so the viewport
+ * must hold nav + status bar (56) + arena + D-pad (16 + 3 × 56 + 2 × 8) + hint row (28) + slack.
+ */
+const MOBILE_CHROME_PX = 364;
 const MATCH_WIN_STAGES = 2; // clearing two stages counts as a "win" in match history
 const SWIPE_THRESHOLD_PX = 18;
 
@@ -43,10 +50,10 @@ const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 interface RunStats {
   score: number;
   level: number;
-  pellets: number;
-  sentinels: number;
+  bits: number;
+  takedowns: number;
   cores: number;
-  bonuses: number;
+  shards: number;
   stagesCleared: number;
 }
 
@@ -56,59 +63,12 @@ export function GameMazeMuncher() {
   const dbBest = user?.bestScoreMazeMuncher ?? 0;
   const [showLogin, setShowLogin] = useState(false);
 
-  const { canvasRef, hud, startGame, nextStage, togglePause, toggleMute, primaryAction, steer } =
-    useMazeMuncherEngine(dbBest, !showLogin); // hotkeys off while the login modal is open
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [arenaWidth, setArenaWidth] = useState(ARENA_MAX_WIDTH);
-  const reduceMotion = useReducedMotion();
-
   // Save bookkeeping lives in refs (never read during render)
   const lastRunIdRef = useRef(0);
-  const lastSavedKeyRef = useRef('');
+  const savedKeysRef = useRef(new Set<string>());
   const matchSavedRunIdRef = useRef(0);
   const pendingGuestScoreRef = useRef<{ stats: RunStats; duration: number } | null>(null);
-  const swipeRef = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
-
-  const displayBest = Math.max(dbBest, hud.highScore);
-  const isNewBest = hud.score > 0 && hud.score > hud.runStartBest && hud.score >= dbBest;
-  const arenaHeight = Math.round(arenaWidth * ARENA_ASPECT);
-  const canPause = hud.status === 'PLAYING' || hud.status === 'PAUSED';
-
-  // ── Responsive arena: fit the container width; on sm+ also fit the viewport height ──
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const desktop = window.matchMedia('(min-width: 640px)');
-    const fit = () => {
-      let width = Math.min(ARENA_MAX_WIDTH, Math.floor(el.clientWidth));
-      if (desktop.matches) {
-        width = Math.min(width, Math.floor((window.innerHeight - DESKTOP_CHROME_PX) / ARENA_ASPECT));
-      }
-      setArenaWidth(Math.max(ARENA_MIN_WIDTH, width));
-    };
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    window.addEventListener('resize', fit);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', fit);
-    };
-  }, []);
-
-  // ── Session lifecycle: pre-warm on mount, force a fresh token for every new run ──
-  useEffect(() => {
-    startSession(user?.id, user?.username);
-  }, [startSession, user?.id, user?.username]);
-
-  useEffect(() => {
-    if (hud.runId > 0 && hud.runId !== lastRunIdRef.current) {
-      lastRunIdRef.current = hud.runId;
-      lastSavedKeyRef.current = '';
-      pendingGuestScoreRef.current = null;
-      startSession(user?.id, user?.username, true);
-    }
-  }, [hud.runId, startSession, user?.id, user?.username]);
+  const swipeRef = useRef<{ id: number; x: number; y: number } | null>(null);
 
   // ── PATCH /api/users/:id/score — one automatic retry on an expired/consumed token ──
   // `duration` and `token` are captured by the caller before any await, so a run that starts while
@@ -134,10 +94,10 @@ export function GameMazeMuncher() {
               game: GAME_ID, // the API reads `game`, NOT `gameType`
               score: stats.score,
               level: stats.level,
-              pellets: stats.pellets,
-              sentinels: stats.sentinels,
+              bits: stats.bits,
+              takedowns: stats.takedowns,
               cores: stats.cores,
-              bonuses: stats.bonuses,
+              shards: stats.shards,
               stagesCleared: stats.stagesCleared,
               isFinal, // progressive: false for stage checkpoints, true for the final save
               duration,
@@ -168,88 +128,175 @@ export function GameMazeMuncher() {
     [refreshUser, startSession],
   );
 
+  /**
+   * Checkpoint (isFinal: false) or final save (+ one match record) for a run, exactly once per key.
+   * Everything that depends on the current session is captured synchronously, before any await.
+   */
+  const persistRun = useCallback(
+    (stats: RunStats, runId: number, isFinal: boolean, fromGameOver: boolean) => {
+      const key = isFinal ? `${runId}:FINAL` : `${runId}:STAGE:${stats.level}`;
+      if (savedKeysRef.current.has(key)) return;
+      savedKeysRef.current.add(key);
+
+      const userId = user?.id;
+      const username = user?.username ?? 'Guest';
+      const duration = getElapsedDuration();
+      const tokenPromise = ensureSessionToken(userId, username);
+
+      void (async () => {
+        let sessionToken: string | null;
+        if (userId) {
+          sessionToken = await submitScore(userId, username, stats, isFinal, duration, tokenPromise);
+        } else {
+          sessionToken = await tokenPromise;
+          if (isFinal && fromGameOver && stats.score > 0) {
+            pendingGuestScoreRef.current = { stats, duration }; // saved after the guest logs in
+          }
+        }
+        if (!isFinal || stats.score <= 0 || matchSavedRunIdRef.current === runId) return;
+        matchSavedRunIdRef.current = runId;
+        const res = await fetch('/api/matches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gameType: GAME_ID, // Match.ts enum must include this id
+            sessionToken,
+            duration,
+            players: [
+              {
+                userId,
+                username,
+                score: stats.score,
+                result: stats.stagesCleared >= MATCH_WIN_STAGES ? 'win' : 'loss',
+              },
+            ],
+            gameData: {
+              score: stats.score,
+              level: stats.level,
+              bits: stats.bits,
+              takedowns: stats.takedowns,
+              stagesCleared: stats.stagesCleared,
+            },
+          }),
+        }).catch((err) => {
+          console.error(`[${GAME_ID}] match record failed:`, err);
+          return null;
+        });
+        if (res && !res.ok) {
+          console.error(`[${GAME_ID}] match record rejected (${res.status}):`, await res.json().catch(() => ({})));
+        }
+      })();
+    },
+    [user?.id, user?.username, submitScore, ensureSessionToken, getElapsedDuration],
+  );
+
+  // Restart mid-run (R / Restart): the engine hands over the run before it resets anything
+  const onRunAbandoned = useCallback(
+    (run: RunSnapshot) => {
+      persistRun(
+        {
+          score: run.score,
+          level: run.level,
+          bits: run.bits,
+          takedowns: run.takedowns,
+          cores: run.cores,
+          shards: run.shards,
+          stagesCleared: run.stagesCleared,
+        },
+        run.runId,
+        true,
+        false,
+      );
+    },
+    [persistRun],
+  );
+
+  const { canvasRef, hud, startGame, nextStage, togglePause, toggleMute, steer } =
+    useMazeMuncherEngine(dbBest, !showLogin, { onRunAbandoned }); // hotkeys off while the login modal is open
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [arenaWidth, setArenaWidth] = useState(ARENA_MAX_WIDTH);
+  const reduceMotion = useReducedMotion();
+
+  const displayBest = Math.max(dbBest, hud.highScore);
+  const isNewBest = hud.score > 0 && hud.score > hud.runStartBest && hud.score >= dbBest;
+  const arenaHeight = Math.round(arenaWidth * ARENA_ASPECT);
+  const canPause = hud.status === 'PLAYING' || hud.status === 'PAUSED';
+  const announcement =
+    hud.status === 'STAGE_CLEAR'
+      ? `Stage ${hud.level} cleared. Score ${hud.score.toLocaleString()}.`
+      : hud.status === 'GAME_OVER'
+        ? `Game over. Score ${hud.score.toLocaleString()}, stage ${hud.level}.`
+        : '';
+
+  // ── Responsive arena: fit the container width and the viewport height (minus the chrome) ──
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const desktop = window.matchMedia('(min-width: 640px)');
+    const fit = () => {
+      const chrome = desktop.matches ? DESKTOP_CHROME_PX : MOBILE_CHROME_PX;
+      let width = Math.min(ARENA_MAX_WIDTH, Math.floor(el.clientWidth));
+      width = Math.min(width, Math.floor((window.innerHeight - chrome) / ARENA_ASPECT));
+      setArenaWidth(Math.max(ARENA_MIN_WIDTH, width));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
+
+  // ── Session lifecycle: pre-warm on mount, force a fresh token for every new run ──
+  useEffect(() => {
+    startSession(user?.id, user?.username);
+  }, [startSession, user?.id, user?.username]);
+
+  useEffect(() => {
+    if (hud.runId > 0 && hud.runId !== lastRunIdRef.current) {
+      lastRunIdRef.current = hud.runId;
+      pendingGuestScoreRef.current = null;
+      startSession(user?.id, user?.username, true);
+      // Phones: bring the status bar, arena and D-pad into view together for the run
+      const el = containerRef.current;
+      if (el && !window.matchMedia('(min-width: 640px)').matches) {
+        el.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
+  }, [hud.runId, startSession, user?.id, user?.username, reduceMotion]);
+
   // ── Stage clear → checkpoint save; game over → final save + match record (same token) ──
   useEffect(() => {
     if (hud.status !== 'STAGE_CLEAR' && hud.status !== 'GAME_OVER') return;
     const isGameOver = hud.status === 'GAME_OVER';
-    const key = isGameOver ? `${hud.runId}:GAME_OVER` : `${hud.runId}:STAGE:${hud.level}`;
-    if (lastSavedKeyRef.current === key) return; // effect may re-run; save exactly once per key
-    lastSavedKeyRef.current = key;
-
-    // Capture before any await — the next run may start meanwhile
-    const stats: RunStats = {
-      score: hud.score,
-      level: hud.level,
-      pellets: hud.pelletsEaten,
-      sentinels: hud.sentinelsEaten,
-      cores: hud.coresEaten,
-      bonuses: hud.bonusesEaten,
-      stagesCleared: hud.stagesCleared,
-    };
-    const runId = hud.runId;
-    const userId = user?.id;
-    const username = user?.username ?? 'Guest';
-    const duration = getElapsedDuration();
-    const tokenPromise = ensureSessionToken(userId, username);
-
-    void (async () => {
-      let sessionToken: string | null;
-      if (userId) {
-        sessionToken = await submitScore(userId, username, stats, isGameOver, duration, tokenPromise);
-      } else {
-        sessionToken = await tokenPromise;
-        if (isGameOver && stats.score > 0) {
-          pendingGuestScoreRef.current = { stats, duration }; // saved after the guest logs in
-        }
-      }
-      if (!isGameOver || stats.score <= 0 || matchSavedRunIdRef.current === runId) return;
-      matchSavedRunIdRef.current = runId;
-      const res = await fetch('/api/matches', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          gameType: GAME_ID, // Match.ts enum must include this id
-          sessionToken,
-          duration,
-          players: [
-            {
-              userId,
-              username,
-              score: stats.score,
-              result: stats.stagesCleared >= MATCH_WIN_STAGES ? 'win' : 'loss',
-            },
-          ],
-          gameData: {
-            score: stats.score,
-            level: stats.level,
-            pellets: stats.pellets,
-            sentinels: stats.sentinels,
-            stagesCleared: stats.stagesCleared,
-          },
-        }),
-      }).catch((err) => {
-        console.error(`[${GAME_ID}] match record failed:`, err);
-        return null;
-      });
-      if (res && !res.ok) {
-        console.error(`[${GAME_ID}] match record rejected (${res.status}):`, await res.json().catch(() => ({})));
-      }
-    })();
+    persistRun(
+      {
+        score: hud.score,
+        level: hud.level,
+        bits: hud.bitsEaten,
+        takedowns: hud.takedowns,
+        cores: hud.coresEaten,
+        shards: hud.shardsEaten,
+        stagesCleared: hud.stagesCleared,
+      },
+      hud.runId,
+      isGameOver,
+      isGameOver,
+    );
   }, [
     hud.status,
     hud.runId,
     hud.score,
     hud.level,
-    hud.pelletsEaten,
-    hud.sentinelsEaten,
+    hud.bitsEaten,
+    hud.takedowns,
     hud.coresEaten,
-    hud.bonusesEaten,
+    hud.shardsEaten,
     hud.stagesCleared,
-    user?.id,
-    user?.username,
-    submitScore,
-    ensureSessionToken,
-    getElapsedDuration,
+    persistRun,
   ]);
 
   // ── Guests: offer login after game over; save the pending score once they log in ──
@@ -273,7 +320,8 @@ export function GameMazeMuncher() {
     );
   }, [user?.id, user?.username, submitScore, ensureSessionToken]);
 
-  // ── Arena pointer: swipe to steer (continuous — each 18 px of travel is a new swipe), tap to act ──
+  // ── Arena pointer: swipe to steer (continuous — each 18 px of travel is a new swipe) ──
+  // Overlays cover the canvas whenever the game is not running, so taps need no handling here.
   const handlePointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     try {
@@ -281,7 +329,7 @@ export function GameMazeMuncher() {
     } catch {
       /* unsupported */
     }
-    swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
   const handlePointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const sw = swipeRef.current;
@@ -291,21 +339,19 @@ export function GameMazeMuncher() {
     if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD_PX) return;
     const dir: Dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 3) : dy < 0 ? 0 : 2;
     steer(dir);
-    swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: true };
+    swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
-  const handlePointerUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    const sw = swipeRef.current;
-    if (!sw || sw.id !== e.pointerId) return;
-    swipeRef.current = null;
-    if (!sw.moved && hud.status !== 'PLAYING' && hud.status !== 'PAUSED') primaryAction();
-  };
-  const handlePointerCancel = () => {
+  const handlePointerEnd = () => {
     swipeRef.current = null;
   };
 
   const padPress = (dir: Dir) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     e.preventDefault(); // no focus steal / ghost click on touch
     steer(dir);
+  };
+  // Keyboard / assistive activation (a pointer press already steered: its click has detail ≥ 1)
+  const padClick = (dir: Dir) => (e: ReactMouseEvent<HTMLButtonElement>) => {
+    if (e.detail === 0) steer(dir);
   };
 
   const overlayMotion = reduceMotion
@@ -336,6 +382,10 @@ export function GameMazeMuncher() {
         />
       )}
 
+      <p className="sr-only" aria-live="polite" role="status">
+        {announcement}
+      </p>
+
       <div className="flex w-full select-none flex-col items-center gap-5 sm:gap-6">
         {/* 1. Header */}
         <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row sm:items-end">
@@ -344,17 +394,28 @@ export function GameMazeMuncher() {
               Neon Maze Muncher
             </h1>
             <p className="mt-1 text-pretty text-sm text-foreground-secondary">
-              Clear every pellet. Flip the sentinels with a power core.
+              Keep a streak through every bit. Overcharge to take the sentinels down.
             </p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <StatCard label="Score" value={hud.score.toLocaleString()} />
-            <StatCard label="Stage" value={String(hud.level)} />
+            <StatCard
+              label="Score"
+              value={hud.score.toLocaleString()}
+              badge={hud.multiplier > 1 ? `×${hud.multiplier}` : undefined}
+              badgeLabel={`Streak multiplier ×${hud.multiplier}`}
+            />
+            <StatCard
+              label="Stage"
+              value={String(hud.level)}
+              badge={hud.surge ? 'Alert' : undefined}
+              badgeLabel="Alert surge"
+              badgeNeutral
+            />
             <StatCard label="Best" value={displayBest.toLocaleString()} accent />
           </div>
         </div>
 
-        <div ref={containerRef} className="flex w-full flex-col items-center">
+        <div ref={containerRef} className="flex w-full scroll-mt-[72px] flex-col items-center">
           {/* 2. Status bar: lives + actions, aligned to the arena edges */}
           <div className="mb-3 flex items-center justify-between gap-3" style={{ width: arenaWidth }}>
             <Lives count={hud.lives} />
@@ -387,22 +448,52 @@ export function GameMazeMuncher() {
             </div>
           </div>
 
-          {/* 3. Arena */}
+          {/* 3. Arena (the border lifts during an alert surge) */}
           <div
-            className="relative overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
+            className={`relative overflow-hidden rounded-2xl border bg-background shadow-2xl transition-colors duration-300 ${
+              hud.surge ? 'border-foreground-secondary/60' : 'border-border'
+            }`}
             style={{ width: arenaWidth, height: arenaHeight }}
           >
             <canvas
               ref={canvasRef}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerCancel}
+              onPointerUp={handlePointerEnd}
+              onPointerCancel={handlePointerEnd}
               className="block touch-none select-none"
               style={{ width: arenaWidth, height: arenaHeight }}
               aria-label="Neon Maze Muncher arena"
               role="img"
             />
+
+            {/* 3-2-1 countdown chip */}
+            <AnimatePresence>
+              {hud.status === 'PLAYING' && hud.countdown > 0 && (
+                <motion.div
+                  key="countdown"
+                  initial={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT }}
+                  className="pointer-events-none absolute left-1/2 top-3 z-[5] flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-surface/95 py-1 pl-3 pr-1 shadow-md"
+                  aria-hidden="true"
+                >
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">
+                    Stage {hud.level}
+                  </span>
+                  <motion.span
+                    key={hud.countdown}
+                    initial={reduceMotion ? false : { scale: 0.7, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    className="flex h-6 min-w-6 items-center justify-center rounded-full bg-surface-hover px-1.5 font-mono text-sm font-bold tabular-nums text-foreground"
+                  >
+                    {hud.countdown}
+                  </motion.span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <AnimatePresence>
               {hud.status === 'IDLE' && (
@@ -410,13 +501,14 @@ export function GameMazeMuncher() {
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
                     <h2 className="text-xl font-bold tracking-tight text-foreground">Clear the maze</h2>
                     <p className="mt-1.5 text-pretty text-xs leading-relaxed text-foreground-secondary">
-                      Every stage is a new maze. Eat all pellets while four sentinels hunt you down.
+                      Every stage is a new maze. Collect every data bit while four sentinels patrol from their
+                      charging nodes. Keep moving to build a streak.
                     </p>
                     <ul className="mt-4 space-y-2 text-left text-xs text-foreground-secondary">
-                      <LegendRow icon={<LegendPellet />} label="Pellet" value="10" />
-                      <LegendRow icon={<LegendCore />} label="Power core" value="50" />
-                      <LegendRow icon={<LegendSentinel />} label="Sentinel chain" value="200–1,600" />
-                      <LegendRow icon={<LegendShard />} label="Bonus shard" value="100–5,000" />
+                      <LegendRow icon={<LegendBit />} label="Data bit × streak" value="5–15" />
+                      <LegendRow icon={<LegendCore />} label="Overcharge core" value="25" />
+                      <LegendRow icon={<LegendSentinel />} label="Takedown chain" value="150–1,000" />
+                      <LegendRow icon={<LegendShard />} label="Bonus shard" value="250–3,000" />
                     </ul>
                     <button type="button" onClick={startGame} className={`${BTN_PRIMARY} mt-5 w-full`}>
                       <IconPlay />
@@ -464,7 +556,9 @@ export function GameMazeMuncher() {
                       <MiniStat label="Score" value={hud.score.toLocaleString()} />
                       <MiniStat label="Lives" value={String(hud.lives)} />
                     </div>
-                    <p className="mt-3 text-[11px] text-foreground-secondary">Next maze: faster sentinels, shorter power.</p>
+                    <p className="mt-3 text-[11px] text-foreground-secondary">
+                      Next maze: faster sentinels, longer alerts, shorter overcharge.
+                    </p>
                     <button type="button" onClick={nextStage} className={`${BTN_PRIMARY} mt-4 w-full`}>
                       <span>Next Stage</span>
                       <IconArrow dir={3} />
@@ -506,9 +600,9 @@ export function GameMazeMuncher() {
                     </p>
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       <MiniStat label="Stage" value={String(hud.level)} />
-                      <MiniStat label="Pellets" value={hud.pelletsEaten.toLocaleString()} />
-                      <MiniStat label="Sentinels" value={String(hud.sentinelsEaten)} />
-                      <MiniStat label="Shards" value={String(hud.bonusesEaten)} />
+                      <MiniStat label="Bits" value={hud.bitsEaten.toLocaleString()} />
+                      <MiniStat label="Takedowns" value={String(hud.takedowns)} />
+                      <MiniStat label="Shards" value={String(hud.shardsEaten)} />
                     </div>
                     <button type="button" onClick={startGame} className={`${BTN_PRIMARY} mt-4 w-full`}>
                       <IconRestart />
@@ -521,14 +615,22 @@ export function GameMazeMuncher() {
           </div>
 
           {/* 4a. Keyboard hints (desktop) */}
-          <div className="mt-3 hidden items-center gap-2 text-xs text-foreground-secondary sm:flex">
+          <div className="mt-3 hidden flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-xs text-foreground-secondary sm:flex">
             <Kbd>Arrows</Kbd>
             <span>or</span>
             <Kbd>WASD</Kbd>
             <span>steer</span>
             <Divider />
+            <Kbd>Space</Kbd>
+            <span>/</span>
+            <Kbd>Enter</Kbd>
+            <span>start</span>
+            <Divider />
             <Kbd>P</Kbd>
             <span>pause</span>
+            <Divider />
+            <Kbd>R</Kbd>
+            <span>restart</span>
             <Divider />
             <Kbd>M</Kbd>
             <span>mute</span>
@@ -537,21 +639,21 @@ export function GameMazeMuncher() {
           {/* 4b. Touch D-pad (≥ 56 px targets, same path as the keyboard) */}
           <div className="mt-4 grid grid-cols-3 grid-rows-3 gap-2 sm:hidden" aria-label="Direction pad" role="group">
             <span />
-            <PadButton label="Up" onPointerDown={padPress(0)}>
+            <PadButton label="Up" onPointerDown={padPress(0)} onClick={padClick(0)}>
               <IconArrow dir={0} />
             </PadButton>
             <span />
-            <PadButton label="Left" onPointerDown={padPress(1)}>
+            <PadButton label="Left" onPointerDown={padPress(1)} onClick={padClick(1)}>
               <IconArrow dir={1} />
             </PadButton>
             <span className="flex items-center justify-center" aria-hidden="true">
               <span className="h-1.5 w-1.5 rounded-full bg-border-hover" />
             </span>
-            <PadButton label="Right" onPointerDown={padPress(3)}>
+            <PadButton label="Right" onPointerDown={padPress(3)} onClick={padClick(3)}>
               <IconArrow dir={3} />
             </PadButton>
             <span />
-            <PadButton label="Down" onPointerDown={padPress(2)}>
+            <PadButton label="Down" onPointerDown={padPress(2)} onClick={padClick(2)}>
               <IconArrow dir={2} />
             </PadButton>
             <span />
@@ -565,11 +667,35 @@ export function GameMazeMuncher() {
 
 // ── Small presentational pieces ───────────────────────────────────────────────
 
-function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
+function StatCard({
+  label,
+  value,
+  accent = false,
+  badge,
+  badgeLabel,
+  badgeNeutral = false,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+  badge?: string;
+  badgeLabel?: string;
+  badgeNeutral?: boolean;
+}) {
   return (
-    <div className="flex min-w-[76px] flex-col items-center rounded-xl border border-border bg-surface px-3 py-2 shadow-sm sm:min-w-[84px] sm:px-4">
+    <div className="relative flex min-w-[76px] flex-col items-center rounded-xl border border-border bg-surface px-3 py-2 shadow-sm sm:min-w-[84px] sm:px-4">
       <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">{label}</span>
       <span className={`font-mono text-lg font-bold tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}>{value}</span>
+      {badge && (
+        <span
+          className={`absolute -top-2 right-1.5 rounded-full border bg-surface px-1.5 font-mono text-[11px] font-semibold leading-4 tabular-nums ${
+            badgeNeutral ? 'border-border-hover text-foreground' : 'border-accent/40 text-accent'
+          }`}
+          aria-label={badgeLabel}
+        >
+          {badge}
+        </span>
+      )}
     </div>
   );
 }
@@ -616,8 +742,8 @@ function LegendRow({ icon, label, value }: { icon: ReactNode; label: string; val
   );
 }
 
-function LegendPellet() {
-  return <span className="h-1 w-1 rounded-[1px] bg-slate-300" aria-hidden="true" />;
+function LegendBit() {
+  return <span className="h-1 w-1 rounded-[1px] bg-foreground-secondary" aria-hidden="true" />;
 }
 
 function LegendCore() {
@@ -629,11 +755,12 @@ function LegendCore() {
   );
 }
 
+/** Hollow sentinel silhouette with its ring timer: the state in which it can be taken down. */
 function LegendSentinel() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <polygon points="8 1.5 14.5 8 8 14.5 1.5 8" fill="#f87171" stroke="#f87171" strokeLinejoin="round" strokeWidth="1.5" />
-      <polygon points="8 5 11 8 8 11 5 8" fill="#0b1222" />
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" className="text-foreground-secondary">
+      <polygon points="9 3.5 14.5 9 9 14.5 3.5 9" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M9 1A8 8 0 1 1 1.6 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -641,7 +768,8 @@ function LegendSentinel() {
 function LegendShard() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <polygon points="7 1 12.5 5 10.5 13 3.5 13 1.5 5" fill="#fcd34d" strokeLinejoin="round" />
+      <polygon points="7 1 12 6 7 13 2 6" fill="#e2e8f0" stroke="#60a5fa" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M2 6H12M7 1V13" stroke="#64748b" strokeWidth="0.8" />
     </svg>
   );
 }
@@ -650,16 +778,19 @@ function PadButton({
   label,
   children,
   onPointerDown,
+  onClick,
 }: {
   label: string;
   children: ReactNode;
   onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => void;
+  onClick: (e: ReactMouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
       onPointerDown={onPointerDown}
+      onClick={onClick}
       className={`${BTN_SECONDARY} h-14 w-14 touch-none px-0 active:bg-surface-hover active:text-foreground`}
     >
       {children}

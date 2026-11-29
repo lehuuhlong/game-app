@@ -18,41 +18,70 @@ export const CONFIG = {
   subStep: 1 / 90,
   hudSyncInterval: 0.12, // s between throttled HUD syncs while playing
   restartCooldownMs: 750, // ignore restart input right after game over (protects the score save)
-  maxParticles: 140,
+  maxParticles: 160,
 
-  readySeconds: 1.6, // frozen countdown at the start of a stage and after a lost life
+  countdownSteps: 3, // 3-2-1 chip at the start of a stage and after a lost life
+  countdownStepSeconds: 0.6,
   dyingSeconds: 1.3,
   stageClearAutoSeconds: 4, // STAGE_CLEAR auto-advances after this long
-  stageClearFlashSeconds: 1.2,
+  clearWaveSeconds: 1.4, // calm accent wave from the hero across the walls
 
-  // Collision radius between the muncher and a sentinel, in tiles
+  /** A queued turn that still has not fitted is dropped after this long or this many tiles. */
+  queueMaxSeconds: 0.3,
+  queueMaxTiles: 2,
+
+  // Collision radius between the drone and a sentinel, in tiles
   hitRadius: 0.62,
+  takedownFreezeSeconds: 0.25,
 
-  // Speeds in tiles per second
-  eatenSpeed: 14,
-  penSpeed: 3.2,
-  frightenedFactor: 0.55,
-  tunnelFactor: 0.5,
-  /** The hunter speeds up when fewer than this share of pellets remain. */
-  hunterOverdriveShare: 0.2,
-  hunterOverdriveFactor: 1.06,
+  // Sentinel activation: staggered charging on the nodes; never while the player is on top of one
+  chargeDelays: [0.8, 2.4, 4.0, 5.6] as readonly number[],
+  chargeSafeTiles: 3,
+  reformDownSeconds: 2.2, // dissolved …
+  reformChargeSeconds: 0.8, // … then charging on a far node: ~3 s in total
+  /** Re-form only on nodes at least this many BFS tiles from the player (else the farthest one). */
+  reformMinDistance: 10,
+
+  // Speed factors on top of sentinelSpeed()
+  patrolFactor: 0.86,
+  vulnerableFactor: 0.55,
+  /** Hunter locks on during a patrol when it gets this close (BFS tiles) and lets go past `huntRelease`. */
+  huntNotice: 4,
+  huntRelease: 8,
+  /** Warden switches from guarding to intercepting when the player is this close (BFS) to its post. */
+  wardenIntercept: 6,
+  wardenRefreshSeconds: 1,
+  /** Pincer looks at most this many tiles ahead for the player's next junction. */
+  pincerLookahead: 12,
+
+  // Weaver static fields: only slow the player, never block a corridor
+  fieldSeconds: 3,
+  fieldSlowFactor: 0.6,
+  fieldDropPatrol: 2.6,
+  fieldDropSurge: 1.5,
+
+  // Alert surges (no fixed schedule): at these shares of the stage's pickups, or after lingering near a node
+  surgeShares: [0.25, 0.5, 0.75] as readonly number[],
+  lingerTiles: 2, // Chebyshev distance to a node that counts as lingering
+  lingerSeconds: 2,
+  lingerCooldown: 6,
 
   // Scoring
-  pelletPoints: 10,
-  corePoints: 50,
-  chainPoints: [200, 400, 800, 1600] as readonly number[],
-  bonusPellets: [70, 170] as readonly number[], // bonus shard appears after this many pellets in a stage
-  bonusLifetime: 9, // s
-  bonusValues: [100, 300, 500, 700, 1000, 2000, 3000, 5000] as readonly number[], // by stage, last value repeats
-  clearBonusPerStage: 500,
-  clearBonusMax: 5000,
+  bitPoints: 5,
+  streakGap: 0.45, // s — a longer gap drops the multiplier one tier
+  streakTiers: [15, 40] as readonly number[], // bits in a streak for ×2 / ×3
+  corePoints: 25,
+  takedownPoints: [150, 300, 600, 1000] as readonly number[],
+  shardShares: [0.35, 0.7] as readonly number[],
+  shardLifetime: 9, // s
+  shardPerStage: 250,
+  shardMax: 3000,
+  /** A shard spawns at least this share of the farthest reachable distance away from the player. */
+  shardFarShare: 0.6,
+  clearBonusPerStage: 400,
+  clearBonusMax: 4000,
 
-  firstExtraLife: 10_000,
-  extraLifeEvery: 40_000,
-
-  flankSwapSeconds: 6,
-  /** Drifter retreats to its corner when it is closer than this (BFS tiles) to the muncher. */
-  drifterShyDistance: 8,
+  extraLifeEvery: 25_000,
 } as const;
 
 export function playerSpeed(stage: number): number {
@@ -60,38 +89,32 @@ export function playerSpeed(stage: number): number {
 }
 
 export function sentinelSpeed(stage: number): number {
-  return Math.min(8.2, 6.3 + 0.3 * (stage - 1));
+  return Math.min(8, 6.2 + 0.25 * (stage - 1));
 }
 
-/** Vulnerable time after a power core; shrinks with the stage but never disappears. */
-export function frightenedSeconds(stage: number): number {
-  return Math.max(1.5, 7 - 0.6 * (stage - 1));
+/** Overcharge length after a core; shrinks with the stage but never disappears. */
+export function overchargeSeconds(stage: number): number {
+  return Math.max(2.5, 7.5 - 0.5 * (stage - 1));
 }
 
-/** Last 2 s (or 40 % if shorter) of the vulnerable window: sentinels flash. */
-export function flashSeconds(stage: number): number {
-  return Math.min(2, frightenedSeconds(stage) * 0.4);
+/** Length of one alert surge. */
+export function surgeSeconds(stage: number): number {
+  return Math.min(13, 6 + 0.8 * (stage - 1));
 }
 
-/** Seconds each pen sentinel waits before leaving (index = sentinel order). */
-export function releaseDelay(index: number, stage: number): number {
-  const base = [0, 2.5, 5.5, 8.5][index] ?? 8.5;
-  return base * Math.max(0.35, 1 - 0.08 * (stage - 1));
+/** Seconds before sentinel `index` finishes charging at the start of a stage / life. */
+export function chargeDelay(index: number, stage: number): number {
+  const base = CONFIG.chargeDelays[index] ?? CONFIG.chargeDelays[CONFIG.chargeDelays.length - 1];
+  return base * Math.max(0.5, 1 - 0.06 * (stage - 1));
 }
 
-/**
- * Scatter / chase schedule: alternating windows, then permanent chase.
- * Returns [scatter, chase, scatter, chase, …] durations in seconds.
- */
-export function modeSchedule(stage: number): number[] {
-  const scatter = Math.max(3, 7 - 0.5 * (stage - 1));
-  const lateScatter = Math.max(2, scatter - 2);
-  return [scatter, 20, scatter, 20, lateScatter, 20, lateScatter];
+export function streakMultiplier(streak: number): number {
+  const [x2, x3] = CONFIG.streakTiers;
+  return streak >= x3 ? 3 : streak >= x2 ? 2 : 1;
 }
 
-export function bonusValue(stage: number): number {
-  const v = CONFIG.bonusValues;
-  return v[Math.min(v.length - 1, Math.max(0, stage - 1))];
+export function shardValue(stage: number): number {
+  return Math.min(CONFIG.shardMax, CONFIG.shardPerStage * stage);
 }
 
 export function clearBonus(stage: number): number {
@@ -100,5 +123,5 @@ export function clearBonus(stage: number): number {
 
 /** Score that awards the n-th extra life (n = 0, 1, 2 …). */
 export function extraLifeThreshold(n: number): number {
-  return CONFIG.firstExtraLife + n * CONFIG.extraLifeEvery;
+  return (n + 1) * CONFIG.extraLifeEvery;
 }

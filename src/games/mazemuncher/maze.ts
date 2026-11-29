@@ -7,18 +7,19 @@
  *
  * Generation (pure function of the seed, so every stage of a run is reproducible):
  *   1. Randomised depth-first spanning tree over the LEFT half of the cells (straight-ahead bias
- *      for longer corridors), skipping the central pen block.
- *   2. Force the ring corridor around the pen and mirror the left half onto the right half
- *      (x ↔ cols - 1 - x). Centre-column slots connect the halves and are self-mirrored.
+ *      for longer corridors), then mirror it onto the right half (x ↔ cols - 1 - x).
+ *   2. Link the halves through a few centre-column slots (the spawn row is always linked).
  *   3. Remove every dead end (open one more slot per dead-end cell, preferring slots that keep
- *      pillars attached), then braid a few extra loops.
- *   4. Stamp the pen (walls, 3×3 interior, two gate tiles) and the wrap tunnel.
- *   5. Validate: every floor tile reachable from the muncher spawn, no dead ends. Otherwise retry
- *      with a derived seed (in practice the first attempt always passes).
+ *      pillars attached), then braid a few extra loops. Open the wrap passage.
+ *   4. Place one charging node per quadrant far from the spawn, one overcharge core per quadrant at
+ *      mid distance, and a four-point patrol loop per quadrant — all chosen with the seeded RNG.
+ *   5. Validate: every floor tile reachable from the spawn, no dead ends, nodes/cores distinct and
+ *      reachable, nodes far enough away. Otherwise retry with a derived seed; if every attempt
+ *      fails, fall back to an open lattice that is valid by construction.
  */
 
 import { COLS, ROWS } from './config';
-import { DIRS, DX, DY, TILE, type Dir, type Maze } from './types';
+import { DIRS, DX, DY, TILE, type Dir, type Maze, type Point } from './types';
 
 // ── Seeded RNG ──────────────────────────────────────────────────────────────────
 
@@ -41,31 +42,35 @@ export function stageSeed(runSeed: number, stage: number): number {
 
 // ── Fixed geometry ──────────────────────────────────────────────────────────────
 
-const MID = (COLS - 1) / 2; // 10 — centre column
-const PEN_BLOCK = { x0: MID - 2, x1: MID + 2, y0: 8, y1: 14 }; // walls + interior + gate
-const PEN_INTERIOR = { x0: MID - 1, x1: MID + 1, y0: 10, y1: 12 };
-const RING = { x0: MID - 3, x1: MID + 3, y0: 7, y1: 15 }; // corridor around the pen (odd-aligned)
+const MID = (COLS - 1) / 2; // 10 — centre column (slots only)
+const MID_ROW = (ROWS - 1) / 2; // 11 — spawn row
+const SPAWN: Point = { x: MID, y: MID_ROW };
 const TUNNEL_ROWS = [5, 11, 17];
+/** Nodes must be at least this many BFS tiles from the spawn. */
+const NODE_MIN_DISTANCE = 10;
+const CORE_DISTANCE = 7;
 
 function idx(x: number, y: number): number {
   return y * COLS + x;
 }
 
-function inPenBlock(x: number, y: number): boolean {
-  return x >= PEN_BLOCK.x0 && x <= PEN_BLOCK.x1 && y >= PEN_BLOCK.y0 && y <= PEN_BLOCK.y1;
-}
-
 function isCell(x: number, y: number): boolean {
-  return x % 2 === 1 && y % 2 === 1 && x > 0 && x < COLS - 1 && y > 0 && y < ROWS - 1 && !inPenBlock(x, y);
+  return x % 2 === 1 && y % 2 === 1 && x > 0 && x < COLS - 1 && y > 0 && y < ROWS - 1;
 }
 
 function mirrorX(x: number): number {
   return COLS - 1 - x;
 }
 
+/** 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right (the centre column / row belong to none). */
+export function quadrantOf(x: number, y: number): number {
+  if (x === MID || y === MID_ROW) return -1;
+  return (y > MID_ROW ? 2 : 0) + (x > MID ? 1 : 0);
+}
+
 // ── Grid queries ────────────────────────────────────────────────────────────────
 
-/** Wraps x on the tunnel row; anything else outside the grid reads as wall. */
+/** Wraps x on the passage row; anything else outside the grid reads as wall. */
 export function wrapX(maze: Maze, x: number, y: number): number | null {
   if (y < 0 || y >= maze.rows) return null;
   if (x >= 0 && x < maze.cols) return x;
@@ -73,63 +78,100 @@ export function wrapX(maze: Maze, x: number, y: number): number | null {
   return ((x % maze.cols) + maze.cols) % maze.cols;
 }
 
-export function tileAt(maze: Maze, x: number, y: number): number {
+export function isOpen(maze: Maze, x: number, y: number): boolean {
   const wx = wrapX(maze, x, y);
-  if (wx === null) return TILE.Wall;
-  return maze.tiles[y * maze.cols + wx];
+  if (wx === null) return false;
+  return maze.tiles[y * maze.cols + wx] === TILE.Floor;
 }
 
-/** Floor is open to everyone; pen + gate only to sentinels that are leaving or returning. */
-export function isOpen(maze: Maze, x: number, y: number, allowPen: boolean): boolean {
-  const t = tileAt(maze, x, y);
-  if (t === TILE.Floor) return true;
-  return allowPen && (t === TILE.Pen || t === TILE.Gate);
-}
-
-export function isTunnel(maze: Maze, x: number, y: number): boolean {
-  return y === maze.tunnelRow && (x <= 2 || x >= maze.cols - 3);
+/** Number of open neighbours (wrap-aware); ≥ 3 means a junction. */
+export function exits(maze: Maze, x: number, y: number): number {
+  let n = 0;
+  for (const d of DIRS) if (isOpen(maze, x + DX[d], y + DY[d])) n++;
+  return n;
 }
 
 /**
- * BFS distance field (in tiles) from (tx, ty) over open tiles, honouring the wrap tunnel.
- * Unreachable tiles stay -1. ~480 tiles, so this is cheap enough to run per decision.
+ * BFS distance field (in tiles) from (tx, ty) over open tiles, honouring the wrap passage.
+ * Unreachable tiles stay -1. Writes into `out` (and uses `queue`) when given, so hot paths reuse buffers.
  */
-export function distanceField(maze: Maze, tx: number, ty: number, allowPen: boolean): Int16Array {
+export function distanceField(
+  maze: Maze,
+  tx: number,
+  ty: number,
+  out?: Int16Array,
+  queue?: Int16Array,
+): Int16Array {
   const { cols, rows } = maze;
-  const dist = new Int16Array(cols * rows).fill(-1);
-  if (!isOpen(maze, tx, ty, allowPen)) return dist;
-  const queue = new Int16Array(cols * rows);
+  const dist = out ?? new Int16Array(cols * rows);
+  dist.fill(-1);
+  if (!isOpen(maze, tx, ty)) return dist;
+  const q = queue ?? new Int16Array(cols * rows);
   let head = 0;
   let tail = 0;
-  dist[idx(tx, ty)] = 0;
-  queue[tail++] = idx(tx, ty);
+  dist[ty * cols + tx] = 0;
+  q[tail++] = ty * cols + tx;
   while (head < tail) {
-    const cur = queue[head++];
+    const cur = q[head++];
     const cx = cur % cols;
     const cy = (cur - cx) / cols;
     for (const d of DIRS) {
       const ny = cy + DY[d];
       const nx = wrapX(maze, cx + DX[d], ny);
-      if (nx === null || !isOpen(maze, nx, ny, allowPen)) continue;
-      const ni = idx(nx, ny);
+      if (nx === null || maze.tiles[ny * cols + nx] !== TILE.Floor) continue;
+      const ni = ny * cols + nx;
       if (dist[ni] !== -1) continue;
       dist[ni] = dist[cur] + 1;
-      queue[tail++] = ni;
+      q[tail++] = ni;
     }
   }
   return dist;
 }
 
+/**
+ * Distance fields keyed by target tile. The maze never changes during a stage, so a field stays
+ * valid for the whole stage; buffers are pooled and recycled when the cache grows past `limit`.
+ */
+export class FieldCache {
+  private fields = new Map<number, Int16Array>();
+  private pool: Int16Array[] = [];
+  private queue: Int16Array;
+  constructor(
+    private maze: Maze,
+    private limit = 96,
+  ) {
+    this.queue = new Int16Array(maze.cols * maze.rows);
+  }
+  reset(maze: Maze) {
+    this.maze = maze;
+    this.recycle();
+  }
+  private recycle() {
+    for (const f of this.fields.values()) this.pool.push(f);
+    this.fields.clear();
+  }
+  get(x: number, y: number): Int16Array {
+    const key = y * this.maze.cols + x;
+    let f = this.fields.get(key);
+    if (!f) {
+      if (this.fields.size >= this.limit) this.recycle();
+      f = distanceField(this.maze, x, y, this.pool.pop(), this.queue);
+      this.fields.set(key, f);
+    }
+    return f;
+  }
+}
+
 /** Closest open (floor) tile to an arbitrary, possibly out-of-bounds target. */
-export function nearestFloor(maze: Maze, x: number, y: number): { x: number; y: number } {
+export function nearestFloor(maze: Maze, x: number, y: number): Point {
   const cx = Math.max(0, Math.min(maze.cols - 1, Math.round(x)));
   const cy = Math.max(0, Math.min(maze.rows - 1, Math.round(y)));
-  if (maze.tiles[idx(cx, cy)] === TILE.Floor) return { x: cx, y: cy };
+  if (maze.tiles[cy * maze.cols + cx] === TILE.Floor) return { x: cx, y: cy };
   let best = { x: cx, y: cy };
   let bestD = Infinity;
   for (let ty = 0; ty < maze.rows; ty++) {
-    for (let tx = 0; tx < maze.cols; tx++) {
-      if (maze.tiles[idx(tx, ty)] !== TILE.Floor) continue;
+    for (let tx = 1; tx < maze.cols - 1; tx++) {
+      if (maze.tiles[ty * maze.cols + tx] !== TILE.Floor) continue;
       const d = (tx - x) * (tx - x) + (ty - y) * (ty - y);
       if (d < bestD) {
         bestD = d;
@@ -221,27 +263,21 @@ function carveAttempt(rng: () => number): Uint8Array {
     stack.push({ x: nx, y: ny, dir: d });
   }
 
-  // 2. Ring around the pen (forced corridor), then mirror the left half
-  for (let x = RING.x0; x <= MID; x++) {
-    tiles[idx(x, RING.y0)] = TILE.Floor;
-    tiles[idx(x, RING.y1)] = TILE.Floor;
-  }
-  for (let y = RING.y0; y <= RING.y1; y++) tiles[idx(RING.x0, y)] = TILE.Floor;
+  // Mirror the left half onto the right half
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < MID; x++) tiles[idx(mirrorX(x), y)] = tiles[idx(x, y)];
   }
-  // A couple of extra centre-column links outside the ring keep the halves well connected
+
+  // 2. Centre-column links: the spawn row always, plus a few random rows
+  tiles[idx(MID, MID_ROW)] = TILE.Floor;
   for (let y = 1; y < ROWS - 1; y += 2) {
-    if (y >= RING.y0 && y <= RING.y1) continue;
-    if (rng() < 0.3) tiles[idx(MID, y)] = TILE.Floor;
+    if (y !== MID_ROW && rng() < 0.3) tiles[idx(MID, y)] = TILE.Floor;
   }
 
-  // 3. Dead-end removal (left half + centre column; every opening is mirrored)
-  const cellsForBraid: [number, number][] = [];
+  // 3. Dead-end removal (left half; every opening is mirrored, centre slots are self-mirrored)
+  const leftCellList: [number, number][] = [];
   for (let y = 1; y < ROWS - 1; y += 2) {
-    for (let x = 1; x <= MID - 1; x += 2) {
-      if (isCell(x, y) || (x === RING.x0 && y >= RING.y0 && y <= RING.y1)) cellsForBraid.push([x, y]);
-    }
+    for (let x = 1; x <= MID - 1; x += 2) leftCellList.push([x, y]);
   }
   const slotCandidates = (x: number, y: number) =>
     DIRS.flatMap((d) => {
@@ -251,13 +287,12 @@ function carveAttempt(rng: () => number): Uint8Array {
       const cy = y + DY[d] * 2;
       if (sx <= 0 || sx >= COLS - 1 || sy <= 0 || sy >= ROWS - 1) return [];
       if (tiles[idx(sx, sy)] !== TILE.Wall) return [];
-      if (inPenBlock(sx, sy) || inPenBlock(cx, cy)) return [];
       if (cx > MID + 1) return []; // only reach the centre column, never past it
       return [{ sx, sy, cx, cy }];
     });
 
-  for (const [x, y] of cellsForBraid) {
-    if (tiles[idx(x, y)] === TILE.Wall || openNeighbourCount(tiles, x, y) > 1) continue;
+  for (const [x, y] of leftCellList) {
+    if (openNeighbourCount(tiles, x, y) > 1) continue;
     const options = slotCandidates(x, y);
     if (options.length === 0) continue;
     const tidy = options.filter((o) => keepsPillarsAttached(tiles, o.sx, o.sy));
@@ -269,7 +304,7 @@ function carveAttempt(rng: () => number): Uint8Array {
   }
 
   // Braid a few extra loops for more escape routes
-  for (const [x, y] of cellsForBraid) {
+  for (const [x, y] of leftCellList) {
     if (rng() > 0.12) continue;
     const tidy = slotCandidates(x, y).filter((o) => keepsPillarsAttached(tiles, o.sx, o.sy));
     if (tidy.length === 0) continue;
@@ -277,91 +312,167 @@ function carveAttempt(rng: () => number): Uint8Array {
     setSym(tiles, pick.sx, pick.sy, TILE.Floor);
   }
 
-  // 4. Pen: walls, interior, gate (column MID, rows 8–9)
-  for (let y = PEN_BLOCK.y0; y <= PEN_BLOCK.y1; y++) {
-    for (let x = PEN_BLOCK.x0; x <= PEN_BLOCK.x1; x++) tiles[idx(x, y)] = TILE.Wall;
-  }
-  for (let y = PEN_INTERIOR.y0; y <= PEN_INTERIOR.y1; y++) {
-    for (let x = PEN_INTERIOR.x0; x <= PEN_INTERIOR.x1; x++) tiles[idx(x, y)] = TILE.Pen;
-  }
-  tiles[idx(MID, PEN_BLOCK.y0)] = TILE.Gate;
-  tiles[idx(MID, PEN_BLOCK.y0 + 1)] = TILE.Gate;
-
   return tiles;
 }
 
-function validate(maze: Maze): boolean {
+/** Fully open lattice (every slot open): connected and dead-end free by construction. */
+function latticeTiles(): Uint8Array {
+  const tiles = new Uint8Array(COLS * ROWS).fill(TILE.Wall);
+  for (let y = 1; y < ROWS - 1; y++) {
+    for (let x = 1; x < COLS - 1; x++) {
+      if (x % 2 === 0 && y % 2 === 0) continue; // pillar
+      tiles[idx(x, y)] = TILE.Floor;
+    }
+  }
+  return tiles;
+}
+
+/** Inset rectangle per quadrant used to build the patrol loops (clockwise). */
+function patrolCorners(q: number): Point[] {
+  const left = q % 2 === 0;
+  const top = q < 2;
+  const x0 = left ? 2 : MID + 2;
+  const x1 = left ? MID - 2 : COLS - 3;
+  const y0 = top ? 2 : MID_ROW + 2;
+  const y1 = top ? MID_ROW - 2 : ROWS - 3;
+  return [
+    { x: x0, y: y0 },
+    { x: x1, y: y0 },
+    { x: x1, y: y1 },
+    { x: x0, y: y1 },
+  ];
+}
+
+function pickRandom<T>(list: T[], rng: () => number): T | undefined {
+  return list.length > 0 ? list[Math.floor(rng() * list.length)] : undefined;
+}
+
+/** Places nodes, cores and patrol loops on a carved grid. Returns null when a quadrant has no room. */
+function furnish(tiles: Uint8Array, tunnelRow: number, rng: () => number): Maze | null {
+  const maze: Maze = {
+    cols: COLS,
+    rows: ROWS,
+    tiles,
+    tunnelRow,
+    playerSpawn: { ...SPAWN },
+    nodes: [],
+    cores: [],
+    patrols: [],
+  };
+  const dist = distanceField(maze, SPAWN.x, SPAWN.y);
+  for (let q = 0; q < 4; q++) {
+    const cells: { x: number; y: number; d: number }[] = [];
+    for (let y = 1; y < ROWS - 1; y += 2) {
+      for (let x = 1; x < COLS - 1; x += 2) {
+        if (quadrantOf(x, y) !== q || y === tunnelRow) continue;
+        const d = dist[idx(x, y)];
+        if (d > 0) cells.push({ x, y, d });
+      }
+    }
+    if (cells.length === 0) return null;
+    const far = cells.filter((c) => c.d >= NODE_MIN_DISTANCE);
+    const node = pickRandom(far, rng);
+    if (!node) return null;
+    let near = cells.filter((c) => Math.abs(c.d - CORE_DISTANCE) <= 2 && Math.abs(c.x - node.x) + Math.abs(c.y - node.y) >= 4);
+    if (near.length === 0) near = cells.filter((c) => c.x !== node.x || c.y !== node.y);
+    const core = pickRandom(near, rng);
+    if (!core) return null;
+    maze.nodes.push({ x: node.x, y: node.y });
+    maze.cores.push({ x: core.x, y: core.y });
+    maze.patrols.push(patrolCorners(q).map((p) => nearestFloor(maze, p.x, p.y)));
+  }
+  return maze;
+}
+
+export function validateMaze(maze: Maze): boolean {
   const { tiles, cols, rows } = maze;
-  const dist = distanceField(maze, maze.playerSpawn.x, maze.playerSpawn.y, false);
+  if (tiles[idx(maze.playerSpawn.x, maze.playerSpawn.y)] !== TILE.Floor) return false;
+  const dist = distanceField(maze, maze.playerSpawn.x, maze.playerSpawn.y);
   for (let i = 0; i < tiles.length; i++) {
     if (tiles[i] === TILE.Floor && dist[i] === -1) return false;
   }
-  for (let y = 1; y < rows - 1; y++) {
-    for (let x = 1; x < cols - 1; x++) {
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
       if (tiles[idx(x, y)] !== TILE.Floor) continue;
-      let open = 0;
-      for (const d of DIRS) if (isOpen(maze, x + DX[d], y + DY[d], false)) open++;
-      if (open <= 1) return false;
+      if (exits(maze, x, y) <= 1) return false;
     }
   }
-  // Pen must be reachable from the exit for sentinels
-  const penDist = distanceField(maze, maze.penExit.x, maze.penExit.y, true);
-  return penDist[idx(maze.penCenter.x, maze.penCenter.y)] > 0;
+  if (maze.nodes.length !== 4 || maze.cores.length !== 4 || maze.patrols.length !== 4) return false;
+  const seen = new Set<number>();
+  for (const p of [...maze.nodes, ...maze.cores]) {
+    const i = idx(p.x, p.y);
+    if (seen.has(i) || dist[i] <= 0) return false;
+    seen.add(i);
+  }
+  if (maze.nodes.some((n) => dist[idx(n.x, n.y)] < NODE_MIN_DISTANCE)) return false;
+  return maze.patrols.every((loop) => loop.every((p) => dist[idx(p.x, p.y)] >= 0));
 }
 
-/** Builds the maze for one stage. Pure: same seed → same maze. */
+/** Builds the maze for one stage. Pure: same seed → same maze. Always returns a valid maze. */
 export function generateMaze(seed: number): Maze {
-  let fallback: Maze | null = null;
   for (let attempt = 0; attempt < 24; attempt++) {
     const rng = createRng(seed + attempt * 101);
     const tiles = carveAttempt(rng);
     const tunnelRow = TUNNEL_ROWS[Math.floor(rng() * TUNNEL_ROWS.length)];
     tiles[idx(0, tunnelRow)] = TILE.Floor;
     tiles[idx(COLS - 1, tunnelRow)] = TILE.Floor;
-
-    // Power cores: one per quadrant, on outer cells (mirrored left/right)
-    const topY = rng() < 0.5 ? 1 : 3;
-    const bottomY = rng() < 0.5 ? ROWS - 2 : ROWS - 4;
-    const maze: Maze = {
-      cols: COLS,
-      rows: ROWS,
-      tiles,
-      tunnelRow,
-      playerSpawn: { x: MID, y: RING.y1 },
-      penExit: { x: MID, y: RING.y0 },
-      penCenter: { x: MID, y: (PEN_INTERIOR.y0 + PEN_INTERIOR.y1) / 2 },
-      powerCores: [
-        { x: 1, y: topY },
-        { x: COLS - 2, y: topY },
-        { x: 1, y: bottomY },
-        { x: COLS - 2, y: bottomY },
-      ],
-    };
-    if (validate(maze)) return maze;
-    fallback ??= maze;
+    const maze = furnish(tiles, tunnelRow, rng);
+    if (maze && validateMaze(maze)) return maze;
   }
-  return fallback as Maze;
+  return fallbackMaze(seed);
+}
+
+/** Known-valid fallback: the open lattice with the wrap passage on the spawn row. */
+export function fallbackMaze(seed: number): Maze {
+  const tiles = latticeTiles();
+  tiles[idx(0, MID_ROW)] = TILE.Floor;
+  tiles[idx(COLS - 1, MID_ROW)] = TILE.Floor;
+  const maze = furnish(tiles, MID_ROW, createRng(seed ^ 0x2545f491));
+  if (maze) return maze;
+  // The lattice always has room, but keep a fully static layout as the last word
+  const fixed: Maze = {
+    cols: COLS,
+    rows: ROWS,
+    tiles,
+    tunnelRow: MID_ROW,
+    playerSpawn: { ...SPAWN },
+    nodes: [
+      { x: 1, y: 1 },
+      { x: COLS - 2, y: 1 },
+      { x: 1, y: ROWS - 2 },
+      { x: COLS - 2, y: ROWS - 2 },
+    ],
+    cores: [
+      { x: 5, y: 5 },
+      { x: COLS - 6, y: 5 },
+      { x: 5, y: ROWS - 6 },
+      { x: COLS - 6, y: ROWS - 6 },
+    ],
+    patrols: [],
+  };
+  fixed.patrols = [0, 1, 2, 3].map((q) => patrolCorners(q).map((p) => nearestFloor(fixed, p.x, p.y)));
+  return fixed;
 }
 
 /**
- * Pellet layer for a fresh stage: 1 = pellet, 2 = power core, 0 = empty.
- * No pellets on the spawn tile, the tile above the gate or the tunnel mouths.
+ * Pickup layer for a fresh stage: 1 = data bit, 2 = overcharge core, 0 = empty.
+ * No bits on the spawn tile, the charging nodes or the wrap mouths.
  */
-export function buildPellets(maze: Maze): { pellets: Uint8Array; count: number } {
-  const pellets = new Uint8Array(maze.cols * maze.rows);
+export function buildPickups(maze: Maze): { pickups: Uint8Array; count: number } {
+  const pickups = new Uint8Array(maze.cols * maze.rows);
   let count = 0;
+  const nodeSet = new Set(maze.nodes.map((n) => idx(n.x, n.y)));
   for (let y = 0; y < maze.rows; y++) {
-    for (let x = 0; x < maze.cols; x++) {
-      if (maze.tiles[idx(x, y)] !== TILE.Floor) continue;
-      if (x === 0 || x === maze.cols - 1) continue;
+    for (let x = 1; x < maze.cols - 1; x++) {
+      const i = idx(x, y);
+      if (maze.tiles[i] !== TILE.Floor || nodeSet.has(i)) continue;
       if (x === maze.playerSpawn.x && y === maze.playerSpawn.y) continue;
-      if (x === maze.penExit.x && y === maze.penExit.y) continue;
-      pellets[idx(x, y)] = 1;
+      pickups[i] = 1;
       count++;
     }
   }
-  for (const c of maze.powerCores) {
-    if (pellets[idx(c.x, c.y)] === 1) pellets[idx(c.x, c.y)] = 2;
+  for (const c of maze.cores) {
+    if (pickups[idx(c.x, c.y)] === 1) pickups[idx(c.x, c.y)] = 2;
   }
-  return { pellets, count };
+  return { pickups, count };
 }

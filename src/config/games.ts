@@ -270,7 +270,7 @@ export const GAMES: GameInfo[] = [
     id: 'mazemuncher',
     title: 'Neon Maze Muncher',
     description:
-      'High-speed neon labyrinth chase. Devour glowing energy pellets, turn the tables on rogue sentinel drones with power surges, and survive procedurally generated cyber mazes.',
+      'Steer a drone through a new procedural maze every stage. Chain data bits into streaks, slip past four shape-coded sentinels on patrol, and overcharge to take them down before they re-form.',
     route: '/games/mazemuncher',
     minPlayers: 1,
     maxPlayers: 1,

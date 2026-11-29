@@ -4,54 +4,25 @@
  * Game engine hook for Neon Maze Muncher.
  *
  * Conventions (see .claude/skills/new-game/SKILL.md):
- * - Per-frame state lives in refs. React state is only the HUD snapshot, synced on
- *   discrete events + throttled every CONFIG.hudSyncInterval while playing.
+ * - Per-frame state lives in refs (the World object from world.ts). React state is only the HUD
+ *   snapshot, synced on discrete events + throttled every CONFIG.hudSyncInterval while playing.
  * - ONE requestAnimationFrame loop, scheduled first thing every frame and wrapped in
  *   try/catch, so a single exception can never freeze the game.
- * - dt in seconds, clamped; movement integrated in small sub-steps (tiles per second).
+ * - dt in seconds, clamped; the world integrates movement in small sub-steps.
  * - Never return `someRef.current` from this hook or read refs during render (react-hooks/refs).
  *
- * Sibling modules: config.ts (balance), maze.ts (procedural maze + BFS), walker.ts (grid
- * movement), ai.ts (sentinel personalities), render.ts (canvas drawing), sounds.ts (Web Audio).
+ * Sibling modules: config.ts (balance), maze.ts (procedural maze + BFS), walker.ts (grid movement),
+ * ai.ts (sentinel personalities), world.ts (simulation + events), render.ts / sprites.ts (canvas),
+ * sounds.ts (Web Audio).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { chooseDirection, FieldCache, SENTINEL_ORDER } from './ai';
-import {
-  bonusValue,
-  clearBonus,
-  CONFIG,
-  extraLifeThreshold,
-  flashSeconds,
-  frightenedSeconds,
-  modeSchedule,
-  playerSpeed,
-  releaseDelay,
-  sentinelSpeed,
-  TILE_SIZE,
-  V_HEIGHT,
-  V_WIDTH,
-} from './config';
-import { buildPellets, createRng, generateMaze, isTunnel, stageSeed, tileAt } from './maze';
-import { buildWallLayer, COLORS, renderFrame, SENTINEL_COLORS } from './render';
+import { clearBonus, CONFIG, extraLifeThreshold, streakMultiplier, TILE_SIZE, V_HEIGHT, V_WIDTH } from './config';
+import { FieldCache, generateMaze, stageSeed } from './maze';
+import { buildWallLayer, COLORS, renderFrame } from './render';
 import * as Sfx from './sounds';
-import {
-  DX,
-  DY,
-  opposite,
-  TILE,
-  type BonusItem,
-  type Dir,
-  type FloatingText,
-  type GameStatus,
-  type HudState,
-  type Maze,
-  type Particle,
-  type PlayPhase,
-  type Sentinel,
-  type Walker,
-} from './types';
-import { advanceWalker, canMove, reverseWalker, walkerPos } from './walker';
+import type { Dir, FloatingText, GameStatus, HudState, Particle, PlayPhase, RunSnapshot, World } from './types';
+import { createWorld, resetActors, steerWorld, stepWorld } from './world';
 
 export { V_HEIGHT, V_WIDTH };
 
@@ -86,54 +57,33 @@ function saveLocalHighScore(score: number): void {
   }
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
+/** Space / Enter on a focused control belong to that control (its click), not to the game. */
+function isControlTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('button, a, [role="button"]') !== null;
+}
+
 const toPx = (t: number) => t * TILE_SIZE + TILE_SIZE / 2;
 
-function freshPlayer(maze: Maze): Walker {
-  return { tx: maze.playerSpawn.x, ty: maze.playerSpawn.y, dir: 1, progress: 0, moving: false };
+const COUNTDOWN_SECONDS = CONFIG.countdownSteps * CONFIG.countdownStepSeconds;
+
+interface EngineOptions {
+  /** Called synchronously when a scored run is abandoned (restart mid-run), before anything resets. */
+  onRunAbandoned?: (run: RunSnapshot) => void;
 }
 
-function freshSentinels(maze: Maze, stage: number): Sentinel[] {
-  const { penExit, penCenter } = maze;
-  const starts = [
-    { x: penExit.x, y: penExit.y, dir: 1 as Dir },
-    { x: penCenter.x, y: penCenter.y, dir: 0 as Dir },
-    { x: penCenter.x - 1, y: penCenter.y, dir: 2 as Dir },
-    { x: penCenter.x + 1, y: penCenter.y, dir: 0 as Dir },
-  ];
-  return SENTINEL_ORDER.map((kind, i) => ({
-    kind,
-    tx: starts[i].x,
-    ty: starts[i].y,
-    dir: starts[i].dir,
-    progress: 0,
-    moving: i > 0, // pen sentinels bob; the hunter starts on the first decision
-    state: i === 0 ? 'ACTIVE' : 'PEN',
-    releaseIn: releaseDelay(i, stage),
-    frightened: false,
-    side: i % 2 === 0 ? 1 : -1,
-  }));
-}
-
-export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = true) {
+export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = true, options: EngineOptions = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // ── Hot-path refs ────────────────────────────────────────────────────────────
   const statusRef = useRef<GameStatus>('IDLE');
-  const phaseRef = useRef<PlayPhase>('READY');
+  const phaseRef = useRef<PlayPhase>('COUNTDOWN');
   const phaseTimerRef = useRef(0);
+  const countdownRef = useRef(0);
   const runIdRef = useRef(0);
   const runSeedRef = useRef(1);
   const stageRef = useRef(1);
@@ -145,29 +95,13 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
   const gameOverAtRef = useRef(0);
   const hydratedRef = useRef(false);
   const hotkeysRef = useRef(hotkeysEnabled);
+  const abandonRef = useRef(options.onRunAbandoned);
+  const reducedRef = useRef(false);
 
-  const mazeRef = useRef<Maze | null>(null);
-  const pelletsRef = useRef<Uint8Array>(new Uint8Array(0));
-  const pelletsLeftRef = useRef(0);
-  const pelletsTotalRef = useRef(0);
-  const stagePelletsRef = useRef(0);
-  const playerRef = useRef<Walker>({ tx: 0, ty: 0, dir: 1, progress: 0, moving: false });
-  const queuedDirRef = useRef<Dir | null>(null);
-  const sentinelsRef = useRef<Sentinel[]>([]);
-  const fieldsRef = useRef<FieldCache | null>(null);
-  const aiRandomRef = useRef<() => number>(Math.random);
-
-  const modeIndexRef = useRef(0);
-  const modeTimerRef = useRef(0);
-  const frightTimerRef = useRef(0);
-  const chainRef = useRef(0);
-  const freezeRef = useRef(0);
-  const flankTimerRef = useRef(0);
-  const bonusRef = useRef<BonusItem | null>(null);
-  const bonusSpawnedRef = useRef(0);
+  const worldRef = useRef<World | null>(null);
+  const fieldCacheRef = useRef<FieldCache | null>(null);
   const clearTimerRef = useRef(0);
-
-  const statsRef = useRef({ pellets: 0, sentinels: 0, cores: 0, bonuses: 0, stagesCleared: 0, lastClearBonus: 0 });
+  const statsRef = useRef({ bits: 0, takedowns: 0, cores: 0, shards: 0, stagesCleared: 0, lastClearBonus: 0 });
 
   const particlesRef = useRef<Particle[]>([]);
   const textsRef = useRef<FloatingText[]>([]);
@@ -177,7 +111,7 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
   const hudTimerRef = useRef(0);
   const dprRef = useRef(1);
   const wallLayerRef = useRef<HTMLCanvasElement | null>(null);
-  const flashLayerRef = useRef<HTMLCanvasElement | null>(null);
+  const litLayerRef = useRef<HTMLCanvasElement | null>(null);
 
   // ── React state: HUD snapshot only ──────────────────────────────────────────
   const [hud, setHud] = useState<HudState>(() => ({
@@ -189,16 +123,21 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     level: 1,
     lives: CONFIG.startLives,
     isMuted: false, // real value is hydrated on the first animation frame (avoids SSR mismatch)
-    pelletsEaten: 0,
-    sentinelsEaten: 0,
+    countdown: 0,
+    multiplier: 1,
+    surge: false,
+    bitsEaten: 0,
+    takedowns: 0,
     coresEaten: 0,
-    bonusesEaten: 0,
+    shardsEaten: 0,
     stagesCleared: 0,
     lastClearBonus: 0,
   }));
 
   const syncHud = useCallback(() => {
     const st = statsRef.current;
+    const w = worldRef.current;
+    const playing = statusRef.current === 'PLAYING' || statusRef.current === 'PAUSED';
     setHud({
       runId: runIdRef.current,
       status: statusRef.current,
@@ -208,10 +147,13 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
       level: stageRef.current,
       lives: livesRef.current,
       isMuted: Sfx.isMuted(),
-      pelletsEaten: st.pellets,
-      sentinelsEaten: st.sentinels,
+      countdown: playing && phaseRef.current === 'COUNTDOWN' ? countdownRef.current : 0,
+      multiplier: playing && w ? streakMultiplier(w.streak) : 1,
+      surge: playing && !!w && w.surge > 0,
+      bitsEaten: st.bits,
+      takedowns: st.takedowns,
       coresEaten: st.cores,
-      bonusesEaten: st.bonuses,
+      shardsEaten: st.shards,
       stagesCleared: st.stagesCleared,
       lastClearBonus: st.lastClearBonus,
     });
@@ -220,6 +162,22 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
   useEffect(() => {
     hotkeysRef.current = hotkeysEnabled;
   }, [hotkeysEnabled]);
+
+  useEffect(() => {
+    abandonRef.current = options.onRunAbandoned;
+  }, [options.onRunAbandoned]);
+
+  // prefers-reduced-motion: read once, then follow changes (never queried per frame)
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedRef.current = mq.matches;
+    const onChange = (e: MediaQueryListEvent) => {
+      reducedRef.current = e.matches;
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   // The DB best (from the logged-in profile) can arrive after mount or after a guest logs in.
   useEffect(() => {
@@ -231,7 +189,7 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
 
   // ── Helpers (stable: they only touch refs) ──────────────────────────────────
   const spawnBurst = useCallback((x: number, y: number, color: string, count = 10, speed = 140) => {
-    const wanted = prefersReducedMotion() ? Math.ceil(count / 2) : count;
+    const wanted = reducedRef.current ? Math.ceil(count / 2) : count;
     const room = Math.max(0, CONFIG.maxParticles - particlesRef.current.length);
     for (let i = 0; i < Math.min(wanted, room); i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -250,8 +208,8 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     }
   }, []);
 
-  const floatText = useCallback((text: string, x: number, y: number) => {
-    textsRef.current.push({ text, x, y, life: 0.9, maxLife: 0.9 });
+  const floatText = useCallback((text: string, x: number, y: number, accent = false) => {
+    textsRef.current.push({ text, x, y, life: 0.9, maxLife: 0.9, accent });
   }, []);
 
   const addScore = useCallback(
@@ -262,8 +220,8 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
         extraLivesRef.current += 1;
         if (livesRef.current < CONFIG.maxLives) {
           livesRef.current += 1;
-          const p = walkerPos(playerRef.current);
-          floatText('Extra life', toPx(p.x), toPx(p.y) - 16);
+          const p = worldRef.current?.player;
+          if (p) floatText('Extra life', toPx(p.tx), toPx(p.ty) - 16, true);
           Sfx.playExtraLifeSound();
         }
       }
@@ -271,52 +229,46 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     [floatText],
   );
 
-  /** Puts the muncher and sentinels back on their spawns (new stage or after a lost life). */
-  const resetActors = useCallback(() => {
-    const maze = mazeRef.current;
-    if (!maze) return;
-    playerRef.current = freshPlayer(maze);
-    queuedDirRef.current = null;
-    sentinelsRef.current = freshSentinels(maze, stageRef.current);
-    modeIndexRef.current = 0;
-    modeTimerRef.current = modeSchedule(stageRef.current)[0];
-    frightTimerRef.current = 0;
-    chainRef.current = 0;
-    freezeRef.current = 0;
-    flankTimerRef.current = CONFIG.flankSwapSeconds;
-    phaseRef.current = 'READY';
-    phaseTimerRef.current = CONFIG.readySeconds;
+  const beginCountdown = useCallback(() => {
+    phaseRef.current = 'COUNTDOWN';
+    phaseTimerRef.current = COUNTDOWN_SECONDS;
+    countdownRef.current = CONFIG.countdownSteps;
+    Sfx.playCountdownSound(false);
   }, []);
 
-  const buildStage = useCallback(
-    (stage: number) => {
-      const maze = generateMaze(stageSeed(runSeedRef.current, stage));
-      mazeRef.current = maze;
-      const { pellets, count } = buildPellets(maze);
-      pelletsRef.current = pellets;
-      pelletsLeftRef.current = count;
-      pelletsTotalRef.current = count;
-      stagePelletsRef.current = 0;
-      bonusRef.current = null;
-      bonusSpawnedRef.current = 0;
-      clearTimerRef.current = 0;
-      if (fieldsRef.current) fieldsRef.current.reset(maze);
-      else fieldsRef.current = new FieldCache(maze);
-      aiRandomRef.current = createRng(stageSeed(runSeedRef.current, stage) ^ 0x5bd1e995);
-      wallLayerRef.current = null; // rebuilt lazily at the canvas DPR
-      flashLayerRef.current = null;
-      resetActors();
-    },
-    [resetActors],
+  const buildStage = useCallback((stage: number) => {
+    const seed = stageSeed(runSeedRef.current, stage);
+    const maze = generateMaze(seed);
+    const world = createWorld(maze, stage, seed ^ 0x5bd1e995, fieldCacheRef.current);
+    fieldCacheRef.current = world.fieldCache;
+    worldRef.current = world;
+    clearTimerRef.current = 0;
+    wallLayerRef.current = null; // rebuilt lazily at the canvas DPR
+    litLayerRef.current = null;
+  }, []);
+
+  const snapshot = useCallback(
+    (): RunSnapshot => ({
+      runId: runIdRef.current,
+      score: scoreRef.current,
+      level: stageRef.current,
+      bits: statsRef.current.bits,
+      takedowns: statsRef.current.takedowns,
+      cores: statsRef.current.cores,
+      shards: statsRef.current.shards,
+      stagesCleared: statsRef.current.stagesCleared,
+    }),
+    [],
   );
 
   // ── Public actions ──────────────────────────────────────────────────────────
   const startGame = useCallback(() => {
-    if (
-      statusRef.current === 'GAME_OVER' &&
-      Date.now() - gameOverAtRef.current < CONFIG.restartCooldownMs
-    ) {
-      return;
+    const status = statusRef.current;
+    if (status === 'GAME_OVER' && Date.now() - gameOverAtRef.current < CONFIG.restartCooldownMs) return;
+    // Restarting mid-run: hand the run over for its final save before anything resets
+    if ((status === 'PLAYING' || status === 'PAUSED' || status === 'STAGE_CLEAR') && scoreRef.current > 0) {
+      saveLocalHighScore(highScoreRef.current);
+      abandonRef.current?.(snapshot());
     }
     Sfx.unlockAudio();
     runIdRef.current += 1;
@@ -326,7 +278,7 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     scoreRef.current = 0;
     livesRef.current = CONFIG.startLives;
     extraLivesRef.current = 0;
-    statsRef.current = { pellets: 0, sentinels: 0, cores: 0, bonuses: 0, stagesCleared: 0, lastClearBonus: 0 };
+    statsRef.current = { bits: 0, takedowns: 0, cores: 0, shards: 0, stagesCleared: 0, lastClearBonus: 0 };
     particlesRef.current = [];
     textsRef.current = [];
     shakeRef.current = 0;
@@ -334,8 +286,9 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     buildStage(1);
     statusRef.current = 'PLAYING';
     Sfx.playStartSound();
+    beginCountdown();
     syncHud();
-  }, [buildStage, syncHud]);
+  }, [beginCountdown, buildStage, snapshot, syncHud]);
 
   const nextStage = useCallback(() => {
     if (statusRef.current !== 'STAGE_CLEAR') return;
@@ -345,8 +298,9 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     statusRef.current = 'PLAYING';
     lastTsRef.current = 0;
     Sfx.playStartSound();
+    beginCountdown();
     syncHud();
-  }, [buildStage, syncHud]);
+  }, [beginCountdown, buildStage, syncHud]);
 
   const endGame = useCallback(() => {
     statusRef.current = 'GAME_OVER';
@@ -373,17 +327,18 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     syncHud();
   }, [syncHud]);
 
-  /** Tap / Space / Enter: start, restart, or continue to the next stage. */
+  /** Space / Enter: start, restart, or continue to the next stage. */
   const primaryAction = useCallback(() => {
     const status = statusRef.current;
     if (status === 'IDLE' || status === 'GAME_OVER') startGame();
     else if (status === 'STAGE_CLEAR') nextStage();
   }, [nextStage, startGame]);
 
-  /** Queue a turn (keyboard, swipe, D-pad). It is held until the corridor allows it. */
+  /** Queue a turn (keyboard, swipe, D-pad). Held until the corridor allows it or it expires. */
   const steer = useCallback((dir: Dir) => {
-    if (statusRef.current !== 'PLAYING') return;
-    queuedDirRef.current = dir;
+    const w = worldRef.current;
+    if (statusRef.current !== 'PLAYING' || !w) return;
+    steerWorld(w, dir);
   }, []);
 
   // ── Main loop ───────────────────────────────────────────────────────────────
@@ -393,226 +348,109 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     if (!canvas || !ctx) return;
     let rafId = 0;
 
-    // Crisp on high-DPI screens: back the logical canvas with up to 2x device pixels.
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    dprRef.current = dpr;
-    canvas.width = Math.round(V_WIDTH * dpr);
-    canvas.height = Math.round(V_HEIGHT * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    wallLayerRef.current = null;
-    flashLayerRef.current = null;
+    // Crisp on high-DPI screens: back the logical canvas with up to 2x device pixels (re-read on resize).
+    const setupCanvas = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (dpr === dprRef.current && canvas.width === Math.round(V_WIDTH * dpr)) return;
+      dprRef.current = dpr;
+      canvas.width = Math.round(V_WIDTH * dpr);
+      canvas.height = Math.round(V_HEIGHT * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      wallLayerRef.current = null;
+      litLayerRef.current = null;
+    };
+    dprRef.current = 0;
+    setupCanvas();
+    window.addEventListener('resize', setupCanvas);
 
-    const eatAt = (maze: Maze, x: number, y: number) => {
-      const i = y * maze.cols + x;
-      const v = pelletsRef.current[i];
-      if (v === 0) return;
-      pelletsRef.current[i] = 0;
-      pelletsLeftRef.current -= 1;
-      stagePelletsRef.current += 1;
+    const handleEvents = (w: World) => {
       const stats = statsRef.current;
-      if (v === 1) {
-        stats.pellets += 1;
-        addScore(CONFIG.pelletPoints);
-        Sfx.playPelletSound((x / maze.cols) * 2 - 1);
-      } else {
-        stats.cores += 1;
-        addScore(CONFIG.corePoints);
-        frightTimerRef.current = frightenedSeconds(stageRef.current);
-        chainRef.current = 0;
-        for (const s of sentinelsRef.current) {
-          if (s.state === 'EATEN') continue;
-          s.frightened = true;
-          if (s.state === 'ACTIVE') reverseWalker(s, maze);
-        }
-        spawnBurst(toPx(x), toPx(y), COLORS.accent, 10, 110);
-        Sfx.playPowerCoreSound();
-      }
-      const due = CONFIG.bonusPellets[bonusSpawnedRef.current];
-      if (due !== undefined && stagePelletsRef.current >= due) {
-        bonusSpawnedRef.current += 1;
-        bonusRef.current = {
-          x: maze.playerSpawn.x,
-          y: maze.playerSpawn.y,
-          value: bonusValue(stageRef.current),
-          life: CONFIG.bonusLifetime,
-        };
-      }
-      if (pelletsLeftRef.current <= 0) {
-        const bonus = clearBonus(stageRef.current);
-        addScore(bonus);
-        stats.stagesCleared += 1;
-        stats.lastClearBonus = bonus;
-        statusRef.current = 'STAGE_CLEAR';
-        clearTimerRef.current = 0;
-        bonusRef.current = null;
-        Sfx.playStageClearSound();
-        syncHud();
-      }
-    };
-
-    const movePlayer = (maze: Maze, h: number) => {
-      const p = playerRef.current;
-      const q = queuedDirRef.current;
-      if (q !== null) {
-        if (p.moving && p.progress > 0 && q === opposite(p.dir)) {
-          reverseWalker(p, maze);
-          queuedDirRef.current = null;
-        } else if ((!p.moving || p.progress === 0) && canMove(maze, p.tx, p.ty, q, false)) {
-          p.dir = q;
-          p.moving = true;
-          queuedDirRef.current = null;
-        }
-      }
-      advanceWalker(p, playerSpeed(stageRef.current) * h, maze, () => false, (w) => {
-        eatAt(maze, w.tx, w.ty);
-        const turn = queuedDirRef.current;
-        if (turn !== null && canMove(maze, w.tx, w.ty, turn, false)) {
-          w.dir = turn;
-          queuedDirRef.current = null;
-        }
-      });
-    };
-
-    const moveSentinels = (maze: Maze, h: number) => {
-      const fields = fieldsRef.current;
-      if (!fields) return;
-      const scatter = frightTimerRef.current <= 0 && modeIndexRef.current % 2 === 0 && modeIndexRef.current < modeSchedule(stageRef.current).length;
-      const aiCtx = { maze, fields, player: playerRef.current, scatter, random: aiRandomRef.current };
-      const base = sentinelSpeed(stageRef.current);
-      const overdrive = pelletsLeftRef.current < pelletsTotalRef.current * CONFIG.hunterOverdriveShare;
-
-      for (const s of sentinelsRef.current) {
-        let speed: number;
-        if (s.state === 'EATEN') speed = CONFIG.eatenSpeed;
-        else if (s.state === 'PEN') speed = CONFIG.penSpeed;
-        else if (s.state === 'EXIT') speed = CONFIG.penSpeed * 1.25;
-        else {
-          speed = base;
-          if (s.frightened) speed *= CONFIG.frightenedFactor;
-          if (isTunnel(maze, s.tx, s.ty)) speed *= CONFIG.tunnelFactor;
-          if (s.kind === 'hunter' && overdrive && !s.frightened) speed *= CONFIG.hunterOverdriveFactor;
-        }
-
-        if (s.state === 'PEN') {
-          s.moving = true;
-          advanceWalker(s, speed * h, maze, () => true, (w) => {
-            if (tileAt(maze, w.tx + DX[w.dir], w.ty + DY[w.dir]) !== TILE.Pen) w.dir = opposite(w.dir);
-          });
-          continue;
-        }
-
-        if (!s.moving && s.progress === 0) {
-          const d = chooseDirection(s, aiCtx);
-          if (d === null) continue;
-          s.dir = d;
-          s.moving = true;
-        }
-        advanceWalker(s, speed * h, maze, () => s.state !== 'ACTIVE', () => {
-          if (s.state === 'EXIT' && s.tx === maze.penExit.x && s.ty === maze.penExit.y) {
-            s.state = 'ACTIVE';
-          } else if (s.state === 'EATEN' && s.tx === maze.penCenter.x && s.ty === maze.penCenter.y) {
-            s.state = 'EXIT';
-            s.dir = opposite(s.dir); // turn around inside the pen to head for the gate
-          }
-          const d = chooseDirection(s, aiCtx);
-          if (d === null) s.moving = false;
-          else s.dir = d;
-        });
-      }
-    };
-
-    const loseLife = () => {
-      phaseRef.current = 'DYING';
-      phaseTimerRef.current = CONFIG.dyingSeconds;
-      livesRef.current -= 1;
-      bonusRef.current = null;
-      const p = walkerPos(playerRef.current);
-      spawnBurst(toPx(p.x), toPx(p.y), COLORS.accent, 16, 160);
-      shakeRef.current = prefersReducedMotion() ? 0 : 6;
-      Sfx.playDeathSound();
-      syncHud();
-    };
-
-    const checkCollisions = (maze: Maze): boolean => {
-      const pp = walkerPos(playerRef.current);
-      for (const s of sentinelsRef.current) {
-        if (s.state !== 'ACTIVE') continue;
-        const sp = walkerPos(s);
-        let dx = Math.abs(pp.x - sp.x);
-        if (dx > maze.cols / 2) dx = maze.cols - dx;
-        const dy = pp.y - sp.y;
-        if (dx * dx + dy * dy > CONFIG.hitRadius * CONFIG.hitRadius) continue;
-        if (s.frightened) {
-          const chain = Math.min(chainRef.current, CONFIG.chainPoints.length - 1);
-          const points = CONFIG.chainPoints[chain];
-          chainRef.current += 1;
-          statsRef.current.sentinels += 1;
-          addScore(points);
-          s.state = 'EATEN';
-          s.frightened = false;
-          freezeRef.current = 0.32;
-          floatText(String(points), toPx(sp.x), toPx(sp.y) - 4);
-          spawnBurst(toPx(sp.x), toPx(sp.y), SENTINEL_COLORS[s.kind], 12, 130);
-          Sfx.playSentinelEatenSound(chain, (sp.x / maze.cols) * 2 - 1);
-        } else {
-          loseLife();
-          return true;
-        }
-      }
-      const b = bonusRef.current;
-      if (b && Math.abs(pp.x - b.x) < 0.5 && Math.abs(pp.y - b.y) < 0.5) {
-        statsRef.current.bonuses += 1;
-        addScore(b.value);
-        floatText(`+${b.value}`, toPx(b.x), toPx(b.y) - 4);
-        spawnBurst(toPx(b.x), toPx(b.y), COLORS.bonus, 10, 100);
-        Sfx.playBonusSound();
-        bonusRef.current = null;
-      }
-      return false;
-    };
-
-    const updateTimers = (maze: Maze, dt: number) => {
-      if (frightTimerRef.current > 0) {
-        frightTimerRef.current -= dt;
-        if (frightTimerRef.current <= 0) {
-          frightTimerRef.current = 0;
-          for (const s of sentinelsRef.current) s.frightened = false;
-        }
-      } else {
-        const schedule = modeSchedule(stageRef.current);
-        if (modeIndexRef.current < schedule.length) {
-          modeTimerRef.current -= dt;
-          if (modeTimerRef.current <= 0) {
-            modeIndexRef.current += 1;
-            modeTimerRef.current = schedule[modeIndexRef.current] ?? Infinity;
-            for (const s of sentinelsRef.current) if (s.state === 'ACTIVE') reverseWalker(s, maze);
+      for (const e of w.events) {
+        switch (e.type) {
+          case 'bit':
+            stats.bits += 1;
+            addScore(e.points);
+            Sfx.playBitSound(e.points / CONFIG.bitPoints, (e.x / w.maze.cols) * 2 - 1);
+            break;
+          case 'streak':
+            floatText(`×${e.mult} streak`, toPx(e.x), toPx(e.y) - 12, true);
+            Sfx.playStreakSound(e.mult);
+            syncHud();
+            break;
+          case 'streakLost':
+            Sfx.playStreakLostSound();
+            syncHud();
+            break;
+          case 'core':
+            stats.cores += 1;
+            addScore(e.points);
+            spawnBurst(toPx(e.x), toPx(e.y), COLORS.accent, 10, 110);
+            Sfx.playCoreSound();
+            break;
+          case 'takedown':
+            stats.takedowns += 1;
+            addScore(e.points);
+            floatText(e.points.toLocaleString(), toPx(e.x), toPx(e.y) - 4);
+            spawnBurst(toPx(e.x), toPx(e.y), COLORS.sentinel, 16, 120);
+            Sfx.playTakedownSound(e.chain, (e.x / w.maze.cols) * 2 - 1);
+            break;
+          case 'reform':
+            spawnBurst(toPx(e.x), toPx(e.y), COLORS.sentinelCalm, 6, 50);
+            Sfx.playReformSound();
+            break;
+          case 'shardSpawn':
+            Sfx.playShardSpawnSound();
+            break;
+          case 'shard':
+            stats.shards += 1;
+            addScore(e.points);
+            floatText(`+${e.points.toLocaleString()}`, toPx(e.x), toPx(e.y) - 4, true);
+            spawnBurst(toPx(e.x), toPx(e.y), COLORS.accentSoft, 10, 100);
+            Sfx.playShardSound();
+            break;
+          case 'surge':
+            Sfx.playSurgeSound();
+            syncHud();
+            break;
+          case 'surgeEnd':
+            Sfx.playSurgeEndSound();
+            syncHud();
+            break;
+          case 'hit':
+            phaseRef.current = 'DYING';
+            phaseTimerRef.current = CONFIG.dyingSeconds;
+            livesRef.current -= 1;
+            spawnBurst(toPx(e.x), toPx(e.y), COLORS.danger, 16, 160);
+            shakeRef.current = reducedRef.current ? 0 : 6;
+            Sfx.playHitSound();
+            syncHud();
+            break;
+          case 'clear': {
+            const bonus = clearBonus(stageRef.current);
+            addScore(bonus);
+            stats.stagesCleared += 1;
+            stats.lastClearBonus = bonus;
+            statusRef.current = 'STAGE_CLEAR';
+            clearTimerRef.current = 0;
+            Sfx.playStageClearSound();
+            syncHud();
+            break;
           }
         }
       }
-      for (const s of sentinelsRef.current) {
-        if (s.state !== 'PEN') continue;
-        s.releaseIn -= dt;
-        if (s.releaseIn <= 0) s.state = 'EXIT';
-      }
-      flankTimerRef.current -= dt;
-      if (flankTimerRef.current <= 0) {
-        flankTimerRef.current = CONFIG.flankSwapSeconds;
-        for (const s of sentinelsRef.current) s.side = -s.side;
-      }
-      const b = bonusRef.current;
-      if (b) {
-        b.life -= dt;
-        if (b.life <= 0) bonusRef.current = null;
-      }
+      w.events.length = 0;
     };
 
-    const updateWorld = (dt: number) => {
-      const maze = mazeRef.current;
-      if (!maze) return;
-
-      if (phaseRef.current === 'READY') {
+    const updatePlaying = (w: World, dt: number) => {
+      if (phaseRef.current === 'COUNTDOWN') {
         phaseTimerRef.current -= dt;
-        if (phaseTimerRef.current <= 0) phaseRef.current = 'RUN';
+        const step = Math.max(0, Math.ceil(phaseTimerRef.current / CONFIG.countdownStepSeconds));
+        if (step !== countdownRef.current) {
+          countdownRef.current = step;
+          if (step > 0) Sfx.playCountdownSound(step === 1);
+          if (step === 0) phaseRef.current = 'RUN';
+          syncHud();
+        }
         return;
       }
       if (phaseRef.current === 'DYING') {
@@ -620,27 +458,15 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
         if (phaseTimerRef.current <= 0) {
           if (livesRef.current <= 0) endGame();
           else {
-            resetActors();
+            resetActors(w);
+            beginCountdown();
             syncHud();
           }
         }
         return;
       }
-      if (freezeRef.current > 0) {
-        freezeRef.current -= dt;
-        return;
-      }
-
-      updateTimers(maze, dt);
-      const steps = Math.max(1, Math.ceil(dt / CONFIG.subStep));
-      const h = dt / steps;
-      for (let i = 0; i < steps; i++) {
-        fieldsRef.current?.clear();
-        movePlayer(maze, h);
-        if (statusRef.current !== 'PLAYING') return; // stage cleared
-        moveSentinels(maze, h);
-        if (checkCollisions(maze) || freezeRef.current > 0) return;
-      }
+      stepWorld(w, dt);
+      handleEvents(w);
     };
 
     // Effects keep animating on overlays (except pause)
@@ -662,46 +488,36 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     };
 
     const ensureWorld = () => {
-      if (mazeRef.current) return;
+      if (worldRef.current) return;
       // IDLE backdrop: a real stage-1 maze for this visit
       runSeedRef.current = (Math.random() * 0xffffffff) >>> 0;
       buildStage(1);
     };
 
-    const render = (maze: Maze) => {
+    const render = (w: World) => {
       if (!wallLayerRef.current) {
-        wallLayerRef.current = buildWallLayer(maze, dprRef.current);
-        flashLayerRef.current = buildWallLayer(maze, dprRef.current, true);
+        wallLayerRef.current = buildWallLayer(w.maze, dprRef.current);
+        litLayerRef.current = buildWallLayer(w.maze, dprRef.current, true);
       }
       const status = statusRef.current;
-      const reduced = prefersReducedMotion();
       const time = timeRef.current;
-      const player = playerRef.current;
       const phase = phaseRef.current;
       const playing = status === 'PLAYING' || status === 'PAUSED';
       const dyingProgress = playing && phase === 'DYING' ? 1 - phaseTimerRef.current / CONFIG.dyingSeconds : -1;
-      const fright = frightTimerRef.current;
       const clearT = clearTimerRef.current;
       renderFrame(ctx, {
-        maze,
+        world: w,
         wallLayer: wallLayerRef.current,
-        flashLayer: flashLayerRef.current,
-        pellets: pelletsRef.current,
-        player,
-        sentinels: sentinelsRef.current,
-        bonus: bonusRef.current,
+        litLayer: litLayerRef.current,
         particles: particlesRef.current,
         texts: textsRef.current,
         time,
-        munch: player.moving && status === 'PLAYING' ? (Math.sin(time * 20) + 1) / 2 : 0.35,
+        munch: w.player.moving && status === 'PLAYING' ? (Math.sin(time * 20) + 1) / 2 : 0.35,
         dying: status === 'GAME_OVER' ? 1 : dyingProgress,
-        hideSentinels: (dyingProgress >= 0.2) || status === 'STAGE_CLEAR' || status === 'GAME_OVER',
-        frightFlash: fright > 0 && fright < flashSeconds(stageRef.current) && Math.floor(time * 8) % 2 === 0,
-        wallFlash:
-          !reduced && status === 'STAGE_CLEAR' && clearT < CONFIG.stageClearFlashSeconds && Math.floor(clearT * 6) % 2 === 1,
-        shake: reduced ? 0 : shakeRef.current,
-        ready: status === 'PLAYING' && phase === 'READY' ? { stage: stageRef.current } : null,
-        reducedMotion: reduced,
+        hideSentinels: dyingProgress >= 0.2 || status === 'STAGE_CLEAR' || status === 'GAME_OVER',
+        shake: reducedRef.current ? 0 : shakeRef.current,
+        clearWave: status === 'STAGE_CLEAR' && clearT < CONFIG.clearWaveSeconds ? clearT / CONFIG.clearWaveSeconds : -1,
+        reducedMotion: reducedRef.current,
       });
     };
 
@@ -720,9 +536,10 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
         lastTsRef.current = ts;
         const status = statusRef.current;
         if (status !== 'PAUSED') timeRef.current += dt;
+        const w = worldRef.current;
 
-        if (status === 'PLAYING') {
-          updateWorld(dt);
+        if (status === 'PLAYING' && w) {
+          updatePlaying(w, dt);
           hudTimerRef.current += dt;
           if (hudTimerRef.current >= CONFIG.hudSyncInterval) {
             hudTimerRef.current = 0;
@@ -733,21 +550,27 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
           if (clearTimerRef.current >= CONFIG.stageClearAutoSeconds) nextStage();
         }
         if (statusRef.current !== 'PAUSED') updateFx(dt);
-        const maze = mazeRef.current;
-        if (maze) render(maze);
+        const current = worldRef.current;
+        if (current) render(current);
       } catch (err) {
         console.error('[mazemuncher] frame error:', err);
       }
     };
 
     rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
-  }, [addScore, buildStage, endGame, floatText, nextStage, resetActors, spawnBurst, syncHud]);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', setupCanvas);
+    };
+  }, [addScore, beginCountdown, buildStage, endGame, floatText, nextStage, spawnBurst, syncHud]);
 
   // ── Keyboard, focus loss & tab visibility ───────────────────────────────────
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!hotkeysRef.current || isTypingTarget(e.target)) return; // never hijack the LoginModal
+      const isActivation = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';
+      // A focused button handles its own Space / Enter (its click); never fire the hotkey as well
+      if (isActivation && isControlTarget(e.target)) return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
         e.preventDefault(); // stop page scroll
       }
@@ -757,13 +580,17 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
         return;
       }
       if (e.repeat) return; // held keys must not restart / toggle repeatedly
-      if (e.code === 'Space' || e.code === 'Enter') primaryAction();
-      else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+      if (isActivation) {
+        e.preventDefault();
+        primaryAction();
+      } else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
       else if (e.code === 'KeyM') toggleMute();
       else if (e.code === 'KeyR' && statusRef.current !== 'IDLE') startGame();
     };
     const onBlur = () => {
-      queuedDirRef.current = null;
+      const w = worldRef.current;
+      if (w) w.queued = null;
+      if (statusRef.current === 'PLAYING') togglePause();
     };
     const onVisibility = () => {
       if (document.hidden && statusRef.current === 'PLAYING') togglePause();
