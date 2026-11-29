@@ -1,328 +1,266 @@
 <div align="center">
 
-# 🎮 GamePortal
-### The Next-Generation Browser Arcade & Real-Time Multiplayer Arena
+# Game Portal
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2_(Turbopack)-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Three.js](https://img.shields.io/badge/Three.js-WebGL-black?style=for-the-badge&logo=three.js&logoColor=white)](https://threejs.org/)
-[![Matter.js](https://img.shields.io/badge/Matter.js-2D_Physics-4B5563?style=for-the-badge)](https://brm.io/matter-js/)
-[![Socket.io](https://img.shields.io/badge/Socket.io-v4-010101?style=for-the-badge&logo=socket.io&logoColor=white)](https://socket.io/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Web Audio](https://img.shields.io/badge/Web_Audio_API-Synthesizer-f59e0b?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
-[![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+**A browser game portal with 24 original takes on classic genres: solo arcade and puzzle games, plus real-time online rooms.**
 
-<p align="center">
-  <b>A unified, zero-install web gaming platform built with modern web technologies.</b><br/>
-  Featuring <b>21 logic puzzles, rigid-body physics simulations, retro arcade classics, and real-time multiplayer duels</b> with zero-latency WebSocket synchronization, cryptographic anti-cheat validation, global leaderboards, and high-performance 60 FPS gameplay.
-</p>
+No installs and no passwords. Play as a guest, pick a username to keep your scores, and climb the global leaderboards.
 
-[✨ Live Demo](#-quick-start-local-development) • [🕹️ Games Library (21 Games)](#-games-library) • [🏗️ Architecture](#-system-architecture) • [🛡️ Anti-Cheat & Security](#-anti-cheat--security-architecture) • [🚀 Quick Start](#-quick-start-local-development)
+[Live site](https://game-portal-client.vercel.app) · [Games](#games) · [Architecture](#architecture) · [Getting started](#getting-started) · [Deployment](#deployment)
 
----
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19-20232a?logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0f172a?logo=tailwindcss&logoColor=38bdf8)
+![Socket.io](https://img.shields.io/badge/Socket.io-4-010101?logo=socket.io&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-47a248?logo=mongodb&logoColor=white)
 
 </div>
 
-## 🌟 Highlights & Key Features
+---
 
-- 🎯 **21 Fully Playable Games**: From competitive 1v1 online multiplayer duels (Chess, Caro, Monopoly, Battleship) to physics simulations (8 Ball Pool) and beloved arcade/logic classics (Pikachu Onet, Line 98, Space Invaders, Brick Breaker, Block Drop, Dino Egg Pop, Nonogram, 2048, Minesweeper, Sudoku, Wordle, Flappy Bird, Snake).
-- ⚡ **Zero-Latency Real-Time Engine**: Built on Socket.io with room matchmaking, reconnection tolerance, game clock synchronization, and spectator-ready lobbies.
-- 🎨 **State-of-the-Art Neon Arcade Aesthetic**: Crafted with modern glassmorphism, dynamic micro-interactions (Framer Motion), interactive 3D WebGL hero canvas (Three.js), and a cohesive dark neon arcade palette.
-- 🚀 **60 FPS Hardware-Accelerated Performance**: HTML5 Canvas 2D and Three.js WebGL loops equipped with `IntersectionObserver` viewport auto-pausing (0% CPU/GPU overhead when off-screen).
-- 🔊 **Pure Web Audio Synthesis (Zero MP3/WAV Dependencies)**: 100% procedural sound design generated via code oscillators and filters, cutting asset downloads to 0 KB and bypassing browser autoplay policy restrictions.
-- 🛡️ **Cryptographic Anti-Cheat & Fair Play Engine**: Session-bound cryptographic tokens (`useGameSession`), rate-of-score velocity anomaly rejection, and strict server-side validation to prevent tampering.
-- 🏆 **Global Leaderboards & Head-to-Head Tracking**: MongoDB Atlas persistence with B-tree indexed queries, personal bests, Elo-styled win rates, and direct rival match histories.
-- 🔐 **Frictionless Authentication**: Zero-friction guest play and persistent login with custom avatar uploads and cloud-synced player profiles.
+## Overview
+
+Game Portal is a Next.js 16 application paired with a standalone Socket.io server.
+
+- **Solo games** run entirely in the browser: canvas or DOM, a single `requestAnimationFrame` loop, and procedurally synthesized Web Audio.
+- **Scores** are submitted against a signed, server-issued game session and checked by per-game plausibility rules before they reach the leaderboard.
+- **Online games** are authoritative on the socket server: rooms, turn validation, clocks and reconnects. Finished matches are recorded once to MongoDB.
+
+### Highlights
+
+- **24 games**: 6 online multiplayer games and 18 solo games, 15 of which rank on score leaderboards.
+- **Fair play by design**:
+  - HMAC-signed game sessions
+  - per-game anti-cheat rules calibrated from each game's own scoring formula (max points per second, minimum stage times, counter consistency)
+  - rate limiting on the session, score and match endpoints
+- **Leaderboards and profiles**: per-game rankings, a champions podium, player profiles, recent matches, head-to-head records and rivals.
+- **Zero asset weight for sound and card art**:
+  - every sound effect is synthesized with the Web Audio API, with no audio files
+  - every game card preview is an inline animated SVG, with no thumbnails
+- **One design system**: "Restrained Dark Sanctuary" — neutral dark surfaces, a single blue accent, tabular numerals for every counter, reduced-motion support. See [`DESIGN.md`](DESIGN.md).
+- **Mobile-ready**: touch controls (swipe, on-screen pads, tap targeting) and layouts verified at 375 px.
 
 ---
 
-## 🕹️ Games Library
+## Games
 
-The portal hosts **21 complete games** organized across three core categories:
+### Online multiplayer
 
-### ⚔️ Real-Time Multiplayer Duels (Socket.io Engine)
+Room codes, a live lobby list and reconnect handling, all served by the socket server.
 
-| Game | Mode | Category | Engine & Key Features |
-| :--- | :---: | :---: | :--- |
-| **[Chess](src/games/chess)** | ⚔️ 1v1 Online / AI | Strategy | Standard FIDE chess rules, 15-minute game clocks, move validation via `chess.js`, and FEN state synchronization. |
-| **[Caro (Gomoku)](src/games/caro)** | ⚔️ 1v1 Online | Board Game | 25×25 tactical grid, real-time move validation, 30s turn countdown, and $O(1)$ winning cell detection with `React.memo` optimization. |
-| **[Monopoly](src/games/monopoly)** | ⚔️ 2–4P Online | Board Game | 32-space interactive board with 3D dice physics, property acquisitions, house/hotel upgrades, World Tour flights, and bankruptcy resolution. |
-| **[Battleship](src/games/battleship)** | ⚔️ 1v1 Online | Tactical Combat | 10×10 naval grid, strategic fleet deployment (Carrier, Battleship, Cruiser, Submarine, Destroyer), fog-of-war, and radar animations. |
-| **[Word Chain](src/games/wordchain)** | ⚔️ 1v1 Online | Word Game | Fast-paced bilingual (Vietnamese & English) vocabulary chain game with real-time dictionary validation and combo multipliers. |
+| Game | Players | Notes |
+| --- | --- | --- |
+| [Chess](src/games/chess) | 1v1 | Standard rules via `chess.js`, 15-minute clocks; practice bot with three difficulty levels |
+| [Caro](src/games/caro) | 1v1 | Five in a row on a large grid; local play and a three-level bot |
+| [Battleship](src/games/battleship) | 1v1 | Fleet placement, fog of war, turn-based shots |
+| [Word Chain](src/games/wordchain) | 1v1 | Each word starts with the previous word's last letter; English and Vietnamese |
+| [Monopoly](src/games/monopoly) | 2–4 | Property trading, houses and hotels, rent and bankruptcy |
+| [8 Ball Pool](src/games/billiards) | 1v1 | Matter.js physics; local or online |
 
-### 🎱 Physics, Reflex & Action Arcade
+### Arcade (score-based)
 
-| Game | Mode | Category | Engine & Key Features |
-| :--- | :---: | :---: | :--- |
-| **[8 Ball Pool](src/games/billiards)** | 🎱 2-Player Local | Physics Simulation | Realistic 2D rigid body physics powered by **Matter.js**. Features cue stick rotation, power charging, elastic ball collisions, rail bounce restitution, and pocket detection. |
-| **[Cyber Space Invaders](src/games/spaceinvaders)** | 🚀 Solo Arcade | Retro Shoot 'Em Up | High-octane space shooter with parametric Bézier dive-bombs, progressive alien attack waves, EMP laser power-ups, particle bursts, and Dreadnought boss encounters. |
-| **[Neon Brick Breaker](src/games/brickbreaker)** | 🧱 Solo Arcade | Breakout Arcade | High-octane voxel block breaker with laser-charged spheres, multi-ball drops, blaster cannons, sound synthesis, and shattering indestructible brick bosses. |
-| **[Snake](src/games/neonsnake)** | 🐍 Solo Arcade | Classic Casual | Fluid smooth-segmented arcade serpent with golden apple combo chains, progressive speed surges, glowing food spawns, and crisp collision physics. |
-| **[Flappy Bird](src/games/flappybird)** | 🐤 Solo Arcade | Endless Flight | Responsive HTML5 Canvas flight game with tap/spacebar controls, progressive pipe velocity, shrinking gaps, collision detection, and high score tracking. |
-| **[T-Rex Runner](src/games/trex)** | 🏃 Solo Arcade | Endless Runner | High-performance HTML5 Canvas infinite runner with jump/duck gravity physics, cactus & pterodactyl obstacles, and dynamic day/night transitions. |
-| **[Aim Trainer](src/games/aimtrainer)** | ⚡ Solo Arcade | Reflex Action | 60-second reaction time and precision target trial with click accuracy percentage, target hit streaks, and real-time score counters. |
+| Game | Notes |
+| --- | --- |
+| [Cyber Tank](src/games/tankbattle) | Hover-tank arena: uplinks, ricochets, cannon heat, nine unit types, a boss core every fourth sector |
+| [Neon Maze Muncher](src/games/mazemuncher) | A new procedural maze every stage; streak scoring and four shape-coded sentinels with patrol/alert AI |
+| [Keystroke Comet](src/games/typecomet) | Typing defense in English (CEFR A1–C2), Japanese (JLPT N5–N1, romaji) or Chinese (HSK 1–6, pinyin); Learn / Hint / Master assist levels |
+| [Cyber Space Invaders](src/games/spaceinvaders) | Wave shooter with dive attacks, power-ups and multi-phase bosses |
+| [Neon Brick Breaker](src/games/brickbreaker) | Multi-ball, lasers and boss bricks |
+| [Neon Snake](src/games/neonsnake) | Speed-ramping snake on a neon grid |
+| [Flappy Bird](src/games/flappybird) | Endless pipes with shrinking gaps |
+| [T-Rex Runner](src/games/trex) | Endless runner with jump and duck |
+| [Aim Trainer](src/games/aimtrainer) | 60-second precision and reaction drill |
+| [Dino Egg Pop](src/games/eggpop) | Bubble shooter with wall bounces and cluster drops |
 
-### 🧩 Logic, Strategy & Classic Puzzles
+### Puzzle
 
-| Game | Mode | Category | Engine & Key Features |
-| :--- | :---: | :---: | :--- |
-| **[Retro Block Drop](src/games/blockdrop)** | 🧱 Solo Puzzle | Falling Blocks | Classic falling-block puzzle with shiny 3D gems, SRS rotation, hard drop ghost projections, line-clear combo multipliers, and escalating gravity speeds. |
-| **[Pikachu (Onet Connect)](src/games/pikachu)** | ⚡ Solo Puzzle | Classic Tile Match | Legendary 3-line animal tile connection classic. Links identical pairs with unobstructed pathlines ($\le 2$ turns), combo lightning storms, shuffle lifelines, and a ticking timer. |
-| **[Line 98 (Color Lines)](src/games/line98)** | 🔴 Solo Puzzle | Strategic Logic | Classic Color Lines on a 9×9 grid. Align 5+ balls of the same color, score intersecting combo clears, forecast upcoming balls, and plan multi-turn pathfinding. |
-| **[Dino Egg Pop](src/games/eggpop)** | 🦕 Solo Puzzle | Bubble Shooter | Prehistoric bubble shooter with wall bounce trajectory angles, match-3 egg popping, cascading cluster drops, and ceiling drop pacing. |
-| **[Neon Nonogram](src/games/nonogram)** | 🎨 Solo Puzzle | Japanese Picross | Picture logic deduction puzzle. Use row and column numeric clues to fill neon cells, reveal hidden pixel art, and beat the clock without exhausting lifelines. |
-| **[2048](src/games/2048)** | 🧠 Solo Puzzle | Sliding Grid | Smooth tile sliding physics, keyboard/swipe controls, score multipliers, and undo move mechanics. |
-| **[Minesweeper](src/games/minesweeper)** | 💣 Solo Puzzle | Classic Logic | Beginner (9×9), Intermediate (16×16), and Expert (30×16) boards with chording (auto-clear), flag placement, and sub-millisecond timers. |
-| **[Sudoku](src/games/sudoku)** | 🔢 Solo Puzzle | Number Logic | 9×9 grid with Easy, Medium, and Hard difficulty presets. Features pencil/notes mode, auto-highlighting, and an error-tracking heart system. |
-| **[Wordle](src/games/wordle)** | 🔤 Solo Puzzle | Word Challenge | 5-letter daily mystery word challenge with color-coded feedback (Green/Yellow/Gray), physical keyboard support, and streak tracking. |
+| Game | Mode | Notes |
+| --- | --- | --- |
+| [Retro Block Drop](src/games/blockdrop) | Score | Falling blocks with rotation, ghost piece and line-clear combos |
+| [2048](src/games/2048) | Score | Sliding tiles with keyboard and swipe |
+| [Pikachu](src/games/pikachu) | Score | Tile-connect: link pairs with at most two turns, against the clock |
+| [Line 98](src/games/line98) | Score | Align five or more balls on a 9×9 board |
+| [Neon Nonogram](src/games/nonogram) | Score + time | Picture logic puzzles with row and column clues |
+| [Minesweeper](src/games/minesweeper) | Time trial | Three board sizes, chording and flags |
+| [Sudoku](src/games/sudoku) | Time trial | Three difficulties, pencil notes and highlighting |
+| [Wordle](src/games/wordle) | Win rate | Five-letter word in six guesses, with guess distribution |
+
+All games are original implementations of their genres: their own names, art, levels and rules.
 
 ---
 
-## 🏗️ System Architecture
+## Architecture
 
 ```mermaid
-flowchart TD
-    subgraph Client["🖥️ Frontend Client (Next.js 16 + React 19)"]
-        UI["Landing & Arcade Bento Grid UI"]
-        GameCanvas["HTML5 2D Canvas & WebGL Three.js"]
-        MatterPhysics["Matter.js 2D Rigid Body Physics"]
-        WebAudio["Pure Web Audio Synthesizer"]
-        SessionHook["useGameSession (Cryptographic Token)"]
+flowchart LR
+    subgraph Browser["Browser (Next.js 16 · React 19)"]
+        Games["Game engines<br/>canvas / DOM · rAF loop · Web Audio"]
+        Session["useGameSession<br/>signed session token"]
+        SocketClient["socket.io-client"]
     end
 
-    subgraph RealTime["⚡ Real-Time Multiplayer Engine (Node.js)"]
-        WS["Socket.io Server (Rooms, Matching, Clocks)"]
-        RoomState["In-Memory Game States (Chess, Monopoly, Caro)"]
+    subgraph Web["Next.js route handlers (Vercel)"]
+        SessionAPI["POST /api/games/session"]
+        ScoreAPI["PATCH /api/users/:id/score"]
+        MatchAPI["POST /api/matches"]
+        BoardAPI["GET /api/leaderboard"]
+        Security["gameSecurity.ts<br/>per-game validation · rate limits"]
     end
 
-    subgraph BackendAPI["🛡️ REST & Security Layer (Next.js App Router)"]
-        REST["Next.js Route Handlers (/api/*)"]
-        SecurityEngine["Anti-Cheat Security Engine (gameSecurity.ts)"]
-        RateLimiter["IP & Session Rate Limiter"]
+    subgraph Realtime["Socket server (Railway)"]
+        Rooms["Room core<br/>handlers.ts · core/"]
+        Modules["Game modules<br/>games/*.ts"]
     end
 
-    subgraph Storage["🍃 Persistence Layer"]
-        DB[(MongoDB Atlas Database)]
-        UserColl[("Users & Player Profiles")]
-        MatchColl[("Match Records & Elo")]
-        ScoreColl[("Leaderboards & High Scores")]
-    end
+    DB[("MongoDB<br/>User · Match · GameSession")]
 
-    Client -->|"1. HTTP Requests / Auth"| REST
-    Client <-->|"2. WebSocket Duplex Events"| WS
-    Client -->|"3. Submit Score + Token"| REST
-    WS <--> RoomState
-    WS -.->|"4. Persist Match Outcome"| REST
-    REST --> SecurityEngine
-    SecurityEngine --> RateLimiter
-    REST --> DB
-    DB --- UserColl
-    DB --- MatchColl
-    DB --- ScoreColl
+    Games --> Session --> SessionAPI
+    Games -->|"score + token"| ScoreAPI --> Security
+    Games -->|"match result"| MatchAPI --> Security
+    SocketClient <-->|"WebSocket"| Rooms --- Modules
+    SessionAPI --> DB
+    Security --> DB
+    BoardAPI --> DB
 ```
 
----
+### Score integrity
 
-## 🛡️ Anti-Cheat & Security Architecture
+1. **Session**: when a run starts, the client asks `POST /api/games/session` for a token. The token is HMAC-SHA256 signed with `GAME_SESSION_SECRET` and bound to the game and start time.
+2. **Submission**: the score (`PATCH /api/users/:id/score`) and the match record (`POST /api/matches`) carry that token. The server verifies the signature and the session age before anything else.
+3. **Validation**: `src/lib/gameSecurity.ts` applies the game's own rules. These cover an absolute ceiling, points-per-second limits, minimum durations for score milestones, and consistency between the score and the counters the client reports (stages, pickups, keystrokes and so on).
+4. **Throttling**: the session, score and match endpoints are rate-limited per IP, and duplicate match submissions are rejected.
 
-GamePortal implements a robust, multi-layer anti-cheat architecture designed to preserve the integrity of global leaderboards and tournament rankings:
+### Multiplayer
 
-1. **Cryptographic Session Tokens (`useGameSession`)**:
-   - Each gameplay session initiates with a unique, time-stamped cryptographic session token.
-   - Scores cannot be submitted without an active, verified session token matching the specific game ID.
-2. **Rate-of-Score Velocity Validation (`src/lib/gameSecurity.ts`)**:
-   - Every game enforces mathematically calibrated velocity thresholds:
-     - `minDurationSeconds`: Reject scores submitted unrealistically fast.
-     - `maxScorePossible`: Absolute upper bound sanity ceiling.
-     - `maxRateOfScore`: Maximum allowable points per second ($PTS / sec$).
-   - Scores violating physical human capability are rejected with auditable security logs.
-3. **Double-Submission & Replay Guard**:
-   - Session tokens are invalidated immediately upon first score submission to prevent replay attacks.
-4. **Rate Limiting & IP Throttling**:
-   - All score endpoints are protected with strict sliding-window rate limiters.
+The socket server (`socket-server/`) is an Express + Socket.io service.
+
+- `handlers.ts` and `core/` own rooms, lobbies, timers and reconnects.
+- Each online game is one module in `socket-server/games/`, which validates moves server-side.
+- The Next.js app only renders state and records the final result.
 
 ---
 
-## ⚡ Audio & Graphics Engineering
+## Tech stack
 
-- **Pure Web Audio API Synthesizer (0 KB Audio Footprint)**:
-  - All game sound effects (jumps, laser blasts, paddle bounces, explosions, combos, fanfare) are synthesized mathematically in real-time via `OscillatorNode`, `GainNode`, and `BiquadFilterNode`.
-  - Zero external MP3/WAV files to load, zero network latency, and zero audio asset 404s.
-  - Browser autoplay policy compliant with lazy `AudioContext` initialization on first user interaction.
-- **Viewport Visibility Auto-Pausing**:
-  - Three.js WebGL hero rendering loops and Canvas animation frames dynamically suspend when scrolled out of view via `IntersectionObserver` and `document.visibilitychange`.
-  - Reduces idle GPU/CPU consumption to **0%**.
-- **Matter.js 2D Rigid Body Physics**:
-  - 8 Ball Pool utilizes Matter.js for authentic linear momentum, friction damping, cushion elasticity, and pocket suction gravity.
+| Area | Tools |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript 5 |
+| Styling and motion | Tailwind CSS 4, Framer Motion, Lenis |
+| Game runtime | HTML5 Canvas 2D, Matter.js (billiards), `chess.js`, `react-chessboard`, Web Audio API |
+| Real-time | Socket.io 4 (Express server + `socket.io-client`) |
+| Data | MongoDB with Mongoose 9 |
+| Hosting | Vercel (web app, Web Analytics), Railway (socket server) |
 
 ---
 
-## 📁 Repository Structure
+## Getting started
+
+### Prerequisites
+
+- Node.js 20.9 or newer
+- A MongoDB database (local or [Atlas](https://www.mongodb.com/atlas))
+
+### 1. Install
+
+```bash
+git clone https://github.com/lehuuhlong/game-app.git
+cd game-app
+npm install
+npm --prefix socket-server install
+```
+
+### 2. Configure
+
+Create `.env.local` in the project root:
+
+```env
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/game-portal
+NEXT_PUBLIC_SOCKET_URL=http://localhost:4000
+GAME_SESSION_SECRET=<a long random string>
+```
+
+The socket server reads `PORT` (default `4000`) and `CLIENT_ORIGIN` (the web app origin, e.g. `http://localhost:3000`).
+
+### 3. Run
+
+```bash
+# Web app on http://localhost:3000
+npm run dev
+
+# Socket server on http://localhost:4000 (only needed for online games)
+npm --prefix socket-server run dev
+```
+
+### Quality checks
+
+| Check | Command |
+| --- | --- |
+| Types | `npx tsc --noEmit` (if it fails in `.next/types/validator.ts`, run `npx next typegen`) |
+| Lint | `npx eslint <changed files or one folder>` (`npm run lint` is not supported on Next 16) |
+| Production build | `npm run build` (needs `MONGODB_URI`) |
+| Socket server types | `cd socket-server && npx tsc --noEmit` |
+| Game wiring audit | `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>` |
+
+---
+
+## Project structure
 
 ```text
 game-app/
 ├── src/
-│   ├── app/                      # Next.js 16 App Router
-│   │   ├── api/                  # REST API (Auth, Leaderboard, Score, Games Session)
-│   │   ├── games/                # 21 Individual Game routes (/games/chess, /games/billiards, ...)
-│   │   ├── leaderboard/          # Global ranking leaderboard page
-│   │   ├── globals.css           # Global Tailwind CSS v4 & dark neon tokens
-│   │   ├── layout.tsx            # Root layout with persistent dark arcade theme
-│   │   └── page.tsx              # Arcade Hero, Bento Grid, Daily Spotlight, Coming Soon
-│   ├── components/
-│   │   ├── auth/                 # Instant login & player profile modals
-│   │   ├── landing/              # observatory landing, /games launcher, game art, ActiveRoomsBar
-│   │   ├── leaderboard/          # ChampionsPodium, PlayerProfileModal, Search
-│   │   └── shared/               # Navbar, Footer, BrandMark
-│   ├── config/                   # Game metadata registry (games.ts)
-│   ├── games/                    # 21 Complete Game Implementations
-│   │   ├── 2048/                 # 2048 sliding tile engine
-│   │   ├── aimtrainer/           # Precision reflex clicking trial
-│   │   ├── battleship/           # Naval strategy grid combat
-│   │   ├── billiards/            # 8-Ball Pool Matter.js physics engine
-│   │   ├── blockdrop/            # Falling-block 3D gem engine
-│   │   ├── brickbreaker/         # Voxel arcade breakout engine
-│   │   ├── caro/                 # 25x25 Gomoku memoized grid
-│   │   ├── chess/                # FIDE Chess clock & move synchronizer
-│   │   ├── eggpop/               # Dino egg prehistoric bubble shooter
-│   │   ├── flappybird/           # Canvas endless flight engine
-│   │   ├── line98/               # Color Lines 9x9 alignment engine
-│   │   ├── minesweeper/          # Chording minefield engine
-│   │   ├── monopoly/             # Monopoly board, travel, and trading logic
-│   │   ├── neonsnake/            # Smooth-segmented arcade serpent engine
-│   │   ├── nonogram/             # Japanese picture logic deduction engine
-│   │   ├── pikachu/              # Onet Connect 3-line pathfinding engine
-│   │   ├── spaceinvaders/        # Galaga-style arcade space shooter
-│   │   ├── sudoku/               # 9x9 grid generator with pencil notes
-│   │   ├── trex/                 # Canvas 60 FPS dino runner
-│   │   ├── wordchain/            # Vietnamese/English dictionary word chain
-│   │   └── wordle/               # 5-letter word puzzle solver
-│   ├── hooks/                    # useGameSession cryptographic lifecycle hook
-│   ├── lib/                      # MongoDB connection, gameSecurity.ts, rateLimit.ts
-│   ├── models/                   # Mongoose models (User, Match, GameSession)
-│   └── types/                    # Shared TypeScript interfaces & socket events
-├── socket-server/                # Standalone Node.js Socket.io server
-│   ├── handlers.ts               # Real-time game logic handlers (Monopoly, Chess, Caro, Battleship)
-│   ├── server.ts                 # Express & Socket.io server entry point
-│   └── types.ts                  # Socket event signatures
-└── public/                       # Static game assets (e.g. creature sprites), icons, and badges
+│   ├── app/                # App Router: pages, /games/<id> routes, /api route handlers
+│   ├── games/<id>/         # One folder per game: engine hook, component, sounds, render helpers
+│   ├── components/         # Landing, leaderboard, auth and shared UI
+│   ├── config/games.ts     # Game registry (titles, tags, categories)
+│   ├── hooks/              # useGameSession and shared hooks
+│   ├── lib/                # MongoDB connection, sessions, anti-cheat rules, rate limiting
+│   ├── models/             # Mongoose models: User, Match, GameSession
+│   └── types/              # Shared types, including socket events
+├── socket-server/          # Express + Socket.io server: core/, games/, handlers.ts
+├── .claude/                # Claude Code skills and agents for building and auditing games
+├── DESIGN.md               # Design system
+└── PRODUCT.md              # Product context
 ```
 
----
+### Adding a game
 
-## 🚀 Quick Start (Local Development)
+New games follow a documented workflow that registers a game across every layer: route, registry, card preview, icon, session TTL, anti-cheat rule, database field, leaderboard and profile.
 
-### Prerequisites
-- **Node.js**: v20.x or higher
-- **npm** / **pnpm** / **yarn**
-- **MongoDB**: Local MongoDB instance or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/lehuuhlong/game-app.git
-cd game-app
-```
-
-### 2. Install Dependencies
-```bash
-# Install frontend client dependencies
-npm install
-
-# Install real-time socket server dependencies
-cd socket-server
-npm install
-cd ..
-```
-
-### 3. Environment Configuration
-Create a `.env.local` file in the project root:
-```env
-# MongoDB Atlas Connection URI
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/game-portal?retryWrites=true&w=majority
-
-# Real-time WebSocket Server URL
-NEXT_PUBLIC_SOCKET_URL=http://localhost:4000
-```
-
-### 4. Run Development Servers
-Start both the Next.js frontend client and the Socket.io server simultaneously:
-
-```bash
-# Terminal 1: Next.js Frontend (Runs on http://localhost:3000)
-npm run dev
-
-# Terminal 2: Socket.io Real-Time Server (Runs on http://localhost:4000)
-cd socket-server
-npm run dev
-```
-
-Open `http://localhost:3000` in your browser.
+- Workflow: `.claude/skills/new-game/SKILL.md`, including a scaffold script and the full touchpoint list.
+- Wiring check: `check_registration.py`.
+- Contributor rules (English-only UI, no audio or thumbnail files, design tokens, sync points between duplicated lists): [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
 
 ---
 
-## 🗺️ Coming Next to the Portal (Roadmap)
+## Deployment
 
-We are actively engineering next-gen arcade experiences scheduled for upcoming releases:
+| Service | Host | Root | Build → start | Environment |
+| --- | --- | --- | --- | --- |
+| Web app | Vercel | repository root | `next build` | `MONGODB_URI`, `NEXT_PUBLIC_SOCKET_URL`, `GAME_SESSION_SECRET` |
+| Socket server | Railway | `socket-server/` | `npm run build` → `npm start` | `CLIENT_ORIGIN`, `PORT` (injected) |
 
-- 👾 **Neon Maze Muncher (Cyber Pac-Man)**: High-speed neon labyrinth chase with smart A* ghost chasing algorithms, power pellets, chaser eating frenzies, and procedurally generated cyber mazes.
-- 🛡️ **Cyber Tank 1990 (Battle City Neo)**: Iconic 8-bit tank combat reborn in neon. Features destructible voxel brick barricades, eagle core defense, tactical airdrop power-ups, and 1v1 duel & co-op survival modes.
+Notes:
 
----
+- `NEXT_PUBLIC_SOCKET_URL` is inlined at build time. Changing it requires a redeploy.
+- Always set `GAME_SESSION_SECRET` in production. Without it, session tokens fall back to a key that is visible in the source.
+- The socket server accepts a single `CLIENT_ORIGIN`, so preview deployments cannot join online rooms.
+- When a change touches the socket protocol, deploy the socket server first.
 
-## 🌐 Production Deployment
-
-GamePortal is designed for decoupled, zero-downtime deployment:
-
-### 1. Deploy the Socket Server (e.g. Railway / Render / Fly.io)
-1. Deploy the `/socket-server` directory as a Node.js WebSocket service.
-2. Set Environment Variables:
-   - `PORT` = `4000`
-   - `CLIENT_ORIGIN` = `https://your-frontend-domain.vercel.app`
-3. Obtain your live Socket server public URL (e.g., `https://game-socket.up.railway.app`).
-
-### 2. Deploy the Frontend (e.g. Vercel)
-1. Import the root repository into [Vercel](https://vercel.com).
-2. Configure Environment Variables in Project Settings:
-   - `MONGODB_URI` = Production MongoDB connection string.
-   - `NEXT_PUBLIC_SOCKET_URL` = Live Socket server URL from Step 1.
-3. Deploy!
+The full release checklist, preflight and smoke-test scripts live in `.claude/skills/deploy/`.
 
 ---
 
-## 🛠️ Tech Stack & Key Libraries
+## Contributing
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend Framework** | [Next.js 16.2](https://nextjs.org/) (App Router, Turbopack, Server Actions), [React 19](https://react.dev/) |
-| **Language & Typings** | [TypeScript 5.x](https://www.typescriptlang.org/) |
-| **Styling & Design System** | [Tailwind CSS v4](https://tailwindcss.com/), CSS Custom Variables, Neon Glassmorphism |
-| **2D Physics Engine** | [Matter.js](https://brm.io/matter-js/) (Used in 8 Ball Pool / Billiards) |
-| **3D & Motion** | [Three.js](https://threejs.org/) (WebGL), [Framer Motion](https://www.framer.com/motion/), [Lenis](https://github.com/darkroomengineering/lenis) |
-| **Audio Engine** | Pure Web Audio API Synthesizer (Zero external audio files) |
-| **Real-Time WebSockets** | [Socket.io 4.x](https://socket.io/), [Socket.io Client](https://socket.io/docs/v4/client-api/) |
-| **Database & ODM** | [MongoDB Atlas](https://www.mongodb.com/), [Mongoose](https://mongoosejs.com/) |
-| **Security & Anti-Cheat** | Custom Cryptographic Session Tokens (`useGameSession`), Velocity Checks (`gameSecurity.ts`) |
-| **Chess Engine** | [chess.js](https://github.com/jhlywa/chess.js) |
+1. Create a branch from `main` (`feat/<topic>`, `fix/<topic>`, `style/<topic>`).
+2. Follow [`.claude/CLAUDE.md`](.claude/CLAUDE.md) and [`DESIGN.md`](DESIGN.md).
+3. Run the quality checks above, then open a pull request with a summary and verification notes.
 
----
+## License
 
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/NewArcadeGame`)
-3. Commit your Changes (`git commit -m 'feat: add new arcade game'`)
-4. Push to the Branch (`git push origin feature/NewArcadeGame`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
+This repository does not include an open-source license. All rights reserved by the author.
 
 <div align="center">
-  <sub>Built with precision and passion by <a href="https://github.com/lehuuhlong">Le Huu Hoang Long</a>.</sub>
+<sub>Built by <a href="https://github.com/lehuuhlong">Le Huu Hoang Long</a>.</sub>
 </div>
