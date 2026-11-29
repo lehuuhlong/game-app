@@ -612,7 +612,7 @@ export function GameTypeComet() {
               {...keepFocus}
               onClick={handlePlay}
               disabled={hud.status === 'IDLE' || !sourceReady}
-              className={`${BTN_SECONDARY} hidden w-12 sm:inline-flex`}
+              className={`${BTN_SECONDARY} w-12 max-sm:hidden`}
               aria-label="Restart"
               title="Restart"
             >
