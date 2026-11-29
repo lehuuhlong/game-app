@@ -1,6 +1,6 @@
 ---
 name: new-game
-description: Build a brand-new Game Portal game end to end — engine hook, canvas/DOM component, Web Audio sounds, route page, landing card/icon/animated preview, session + anti-cheat + MongoDB + leaderboard wiring, and Socket.io for multiplayer. Use whenever the user asks to add, create, scaffold or "graduate" a game (e.g. "tạo game mới", "thêm game", "làm game Cyber Tank", "add a maze chase game", the coming-soon games mazemuncher / tankbattle).
+description: Build a brand-new Game Portal game end to end — engine hook, canvas/DOM component, Web Audio sounds, route page, landing card/icon/animated preview, session + anti-cheat + MongoDB + leaderboard wiring, and Socket.io for multiplayer. Use whenever the user asks to add, create, scaffold or "graduate" a game (e.g. "tạo game mới", "thêm game", "làm game thủ thành", "add a tower defense game", or graduating an entry from `COMING_SOON_GAMES`).
 argument-hint: <game-id> [concept / genre]
 ---
 
@@ -19,13 +19,13 @@ A score game touches **~22 existing files plus 6 new ones**. Missing one fails s
 
 ## 1. Pin down the spec (ask only what you can't infer)
 
-- `game-id`: lowercase letters/digits, no separators (`tankbattle`). `PascalName` (`TankBattle`). Title. If it is in `COMING_SOON_GAMES` (`src/app/page.tsx`), reuse that id/title/description.
+- `game-id`: lowercase letters/digits, no separators (`towerdefense`). `PascalName` (`TowerDefense`). Title. If it is in `COMING_SOON_GAMES` (`src/app/page.tsx`), reuse that id/title/description.
 - **Persistence category** — decides the wiring:
 
 | Category | Examples to copy | Metric | User field(s) |
 |---|---|---|---|
-| **A. Score** (higher wins) | `spaceinvaders`, `brickbreaker`, `neonsnake` | best score | `bestScore<Pascal>` (index `-1`) |
-| **A+ Progressive score** (checkpoint saves in one run) | `brickbreaker` (stage clears), `2048`, `pikachu` | best score | same + `isProgressiveGame` lists |
+| **A. Score** (higher wins) | `typecomet`, `neonsnake`, `spaceinvaders` | best score | `bestScore<Pascal>` (index `-1`) |
+| **A+ Progressive score** (checkpoint saves in one run) | `tankbattle`, `mazemuncher` (level clears), `brickbreaker`, `2048`, `pikachu` | best score | same + `isProgressiveGame` lists |
 | **B. Time-trial per difficulty** (lower wins) | `nonogram` (score + times), `minesweeper`, `sudoku` | fastest time per level | `<prefix>BestEasy/Medium/Hard` (0 = never won, index `1`) |
 | **C. Multiplayer** (wins / total) | `caro`, `chess`, `battleship`, `billiards` | wins, win rate | `<id>Wins`, `<id>Total` |
 
@@ -33,13 +33,13 @@ Default to **A**. For **C**, also load the `multiplayer-socket` skill.
 
 ## 2. Write a short design brief (in your reply, not a file)
 
-Core loop · controls (keyboard **and** touch) · status machine (`IDLE → PLAYING ⇄ PAUSED → GAME_OVER`, plus e.g. `STAGE_CLEAR`) · scoring formula with **max realistic points/second** and **minimum seconds to reach a big score** (feeds anti-cheat) · difficulty ramp · power-ups · sound list · typical session length (feeds session TTL) · HUD fields · palette (one accent).
+Core loop · **what makes it ours** (the twist that separates it from the best-known game of the genre) · controls (keyboard **and** touch) · status machine (`IDLE → PLAYING ⇄ PAUSED → GAME_OVER`, plus e.g. `STAGE_CLEAR`) · scoring formula with **max realistic points/second** and **minimum seconds to reach a big score** (feeds anti-cheat) · difficulty ramp · power-ups · sound list · typical session length (feeds session TTL) · HUD fields · palette (one accent).
 
 ## 3. Scaffold from the templates
 
 ```bash
 python3 .claude/skills/new-game/scripts/scaffold.py <game-id> <PascalName> "<Title>" <statField>
-# e.g. python3 .claude/skills/new-game/scripts/scaffold.py tankbattle TankBattle "Cyber Tank 1990" bestScoreTankBattle
+# e.g. python3 .claude/skills/new-game/scripts/scaffold.py towerdefense TowerDefense "Neon Bastion" bestScoreTowerDefense
 ```
 
 Creates `src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}` and `src/app/games/<id>/page.tsx` (never overwrites; rejects titles with quotes, backslashes, braces or angle brackets, and turns `'` into `’`). The generated files pass the repo's ESLint (React Compiler rules) as-is, and `tsc` as soon as `<statField>` is added to `AuthUser` in the registration step (until then tsc reports it missing — expected). Keep their structure:
@@ -52,7 +52,7 @@ Creates `src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx
 - **Persistence**: `useGameSession('<id>')` → fresh token per run → `PATCH /api/users/:id/score` with `game: '<id>'` → `POST /api/matches`; guest gets `LoginModal` and the pending score is saved after login.
 - localStorage keys: `<id>-high-score`, `<id>-sound-muted`.
 
-Then replace the placeholder "dodge" gameplay with the real game. Keep the hook under ~800 lines: put level data, collision math, AI and drawing helpers in sibling modules (`levels.ts`, `physics.ts`, `render.ts`). The 5.3k-line Space Invaders hook needs an 8 GB heap and ~7 min just to lint — don't repeat that.
+Then replace the placeholder "dodge" gameplay with the real game. Enemies, pathfinding, telegraphed attacks and bosses: start from **[ai-patterns.md](references/ai-patterns.md)**. Keep the hook under ~800 lines: put level data, collision math, AI and drawing helpers in sibling modules (`levels.ts`, `physics.ts`, `render.ts`). The 5.3k-line Space Invaders hook needs an 8 GB heap and ~7 min just to lint — don't repeat that. Copy the module split of the newest games instead: `tankbattle/` (`config` · `levels` · `simulation` · `physics` · `combat` · `ai` · `boss` · `hazards` · `render*`), `mazemuncher/` (`config` · `maze` · `walker` · `ai` · `render`) and `typecomet/` (`waves` · `typing` · `words/<lang>` · `render`) — each keeps its engine hook at ~800 lines with every tunable in one `CONFIG`.
 
 DOM/grid games (puzzles like 2048, sudoku, nonogram) skip the canvas: keep logic in a `use<Name>Logic.ts` reducer-style hook, render cells with `React.memo`, and reuse the same session/score lifecycle from the component template.
 
@@ -67,7 +67,7 @@ Add `case '<id>':` to `validateGameScore` in `src/lib/gameSecurity.ts`, derived 
 ## 6. Verify (`verify-game` skill)
 
 ```bash
-python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>   # must print "All required touchpoints present."
+python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField> --strict   # exit 0: all touchpoints + no ⚠ code-rule warnings
 npx tsc --noEmit
 npx eslint src/games/<id> src/app/games/<id> <other changed files>        # never `npm run lint`
 ```

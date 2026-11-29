@@ -30,7 +30,9 @@ export type AllGameType =
   | "nonogram"
   | "brickbreaker"
   | "spaceinvaders"
-  | "tankbattle";
+  | "typecomet"
+  | "tankbattle"
+  | "mazemuncher";
 
 export interface IMatchPlayer {
   userId?: mongoose.Types.ObjectId | null;
@@ -77,7 +79,9 @@ const MatchSchema = new Schema<IMatch>(
         "nonogram",
         "brickbreaker",
         "spaceinvaders",
+        "typecomet",
         "tankbattle",
+        "mazemuncher",
       ],
     },
     players: [

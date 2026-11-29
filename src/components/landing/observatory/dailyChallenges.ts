@@ -22,5 +22,7 @@ export const DAILY_CHALLENGES: Record<string, { goal: string; reward: string; di
   'nonogram': { goal: 'Solve any 10x10 or 15x15 pixel art grid without making 3 mistakes', reward: '+250 Arcade XP', difficulty: 'Master Logic' },
   'brickbreaker': { goal: 'Shatter 30+ bricks and reach Stage 2 in a single run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
   'spaceinvaders': { goal: 'Score 3,500+ points and repel the alien invasion fleet', reward: '+250 Arcade XP', difficulty: 'Fleet Ace' },
+  'typecomet': { goal: 'Clear Wave 5 and type at 40+ WPM in one run', reward: '+250 Arcade XP', difficulty: 'Typist' },
   'tankbattle': { goal: 'Clear Sector 3 and score 15,000+ points in one run', reward: '+250 Arcade XP', difficulty: 'Tactical' },
+  'mazemuncher': { goal: 'Clear Stage 3 and hit a ×3 bit streak in one run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
 };

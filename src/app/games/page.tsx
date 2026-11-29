@@ -32,7 +32,9 @@ const GAME_DURATIONS: Record<string, string> = {
   'pikachu': '5–15m',
   'brickbreaker': '3–10m',
   'spaceinvaders': '3–8m',
+  'typecomet': '3–10m',
   'tankbattle': '5–15m',
+  'mazemuncher': '4–12m',
 };
 
 // Featured rail, calm art first: the stage opens on Chess.

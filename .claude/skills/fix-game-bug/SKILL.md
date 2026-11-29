@@ -12,7 +12,7 @@ Report: $ARGUMENTS
 
 1. **Pin the symptom**: what happens vs what should, where (game, screen, device), when (always / after X / random), how to reproduce. If the user gave no repro, derive the most likely one from the code and state the assumption.
 2. **Find the layer** with the table below, then read the code path end to end — not just grep hits. For very large files (`spaceinvaders/useSpaceInvadersEngine.ts` 5.3k lines, `socket-server/games/monopoly/events.ts` 1k lines) grep for the status machine / event name first, then read the relevant sections fully.
-3. **Match against [bug-catalog.md](references/bug-catalog.md)** — most bugs here are one of ~20 recurring classes with known fixes.
+3. **Match against [bug-catalog.md](references/bug-catalog.md)** — most bugs here are one of ~24 recurring classes with known fixes.
 4. **Prove the cause** before editing: trace the exact sequence of state changes; reproduce in the dev server when possible; temporary logs use a `[<id>]` prefix and are removed afterwards.
 5. **Fix the root cause minimally** in the file's existing style. Add a guard where the class can recur (`Number.isFinite`, mark-dead instead of splice, watchdog, cooldown). No drive-by refactors, no new test files.
 6. **Check siblings**: the same bug often exists in other games (e.g. keyboard handlers that hijack the login input). List them in the report; fix them only if asked.
@@ -35,6 +35,7 @@ Report: $ARGUMENTS
 | `tsc` error in `.next/types/validator.ts` | stale generated types | catalog 21 |
 | Blurry canvas / touch offset | canvas scaling | DPR + pointer mapping (catalog 22) |
 | Memory climbs after restarts / route changes | cleanup | catalog 23 |
+| Typing game doubles/loses letters, IME, phone keyboard | input handling | catalog 24 |
 
 ## Useful commands
 

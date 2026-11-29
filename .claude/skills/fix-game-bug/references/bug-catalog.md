@@ -50,7 +50,7 @@ Each entry: **symptom → cause → fix**, with the commit or file where it happ
 ### 8. Global key handlers hijack text inputs
 
 - **Symptom**: while typing in a text field on a game page (the game-over "Save your score" `LoginModal`, the Navbar login modal, the profile username field) spaces/arrows don't type, and letters fire game shortcuts (e.g. in Brick Breaker R restarts the run, M toggles mute; in Flappy Bird Space/W flap).
-- **Cause**: `window.addEventListener('keydown', …)` handlers call `preventDefault()` and act on keys without checking `e.target`. Handlers without a typing-target guard today: brickbreaker, flappybird, trex, 2048, eggpop, blockdrop, neonsnake, spaceinvaders, billiards, battleship, sudoku (impact varies per game); wordchain, nonogram and wordle already guard.
+- **Cause**: `window.addEventListener('keydown', …)` handlers call `preventDefault()` and act on keys without checking `e.target`. Handlers without a typing-target guard (as of 2026-11): 2048, battleship, billiards, blockdrop, brickbreaker, eggpop, flappybird, neonsnake, spaceinvaders, sudoku, trex (impact varies per game); mazemuncher, tankbattle, typecomet, wordle and nonogram already guard. Re-check with `grep -rLE "isTypingTarget|tagName" $(grep -rlE "addEventListener\\(['\"]keydown" src/games)`.
 - **Fix**: first line of the handler: `if (isTypingTarget(e.target)) return;` (input/textarea/select/contentEditable — helper in the engine template).
 
 ## Saving scores & stats
@@ -116,7 +116,7 @@ Each entry: **symptom → cause → fix**, with the commit or file where it happ
 ### 21. `tsc` fails in `.next/types/validator.ts`
 
 - **Symptom**: `Cannot find module '../../src/app/games/<x>/page.js'`.
-- **Cause**: stale generated route types for a route folder that is now empty or deleted (e.g. leftover `src/app/games/tankbattle/`).
+- **Cause**: stale generated route types for a route folder that is now empty or deleted (the registration script lists empty directories).
 - **Fix**: delete the empty folder, or regenerate (`npx next typegen`) / `rm -rf .next/types`. Not a source bug.
 
 ### 22. Blurry canvas or touch lands in the wrong place
@@ -126,3 +126,9 @@ Each entry: **symptom → cause → fix**, with the commit or file where it happ
 ### 23. Leaks after restarts or navigation
 
 - Checklist: `cancelAnimationFrame` in cleanup; every `addEventListener` has a matching remove; `ResizeObserver.disconnect()`; intervals/timeouts cleared; Three.js geometries/materials/renderer `dispose()` (if a Three.js scene is added); Matter.js `World.clear` + `Engine.clear` (`billiards/usePhysicsEngine.ts`); `socket.disconnect()` on unmount.
+
+### 24. Typing games: doubled or lost letters, IME, mobile keyboard
+
+- **Symptom**: each letter counts twice on Android, Japanese/Chinese input commits garbage, the phone keyboard never opens, browser shortcuts (Ctrl+R) get eaten.
+- **Cause**: the game listens to both `keydown` and the mobile `<input>`'s `input` event and handles the same key twice; `keydown` fires with `isComposing`/`keyCode 229` during IME composition; a canvas cannot focus a soft keyboard.
+- **Fix** (`typecomet/useTypeCometEngine.ts`): skip `keydown` while `e.isComposing || e.keyCode === 229`; let a transparent `<input>` over the arena forward `input` text, and de-dupe it against the last `keydown` within `CONFIG.keydownDedupeMs`; exempt only the game's own input from `isTypingTarget`; ignore keys with Ctrl/Meta/Alt.

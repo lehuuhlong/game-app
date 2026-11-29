@@ -558,6 +558,24 @@ export async function GET(request: Request) {
       });
     }
 
+    if (game === "typecomet") {
+      const leaderboard = await User.find({ bestScoreTypeComet: { $gt: 0 } })
+        .select("username avatarUrl bestScoreTypeComet")
+        .sort({ bestScoreTypeComet: -1 })
+        .limit(10)
+        .lean();
+
+      return NextResponse.json({
+        game: "typecomet",
+        leaderboard: leaderboard.map((u, i) => ({
+          rank: i + 1,
+          username: u.username,
+          avatarUrl: u.avatarUrl || null,
+          score: u.bestScoreTypeComet,
+        })),
+      });
+    }
+
     if (game === "tankbattle") {
       const leaderboard = await User.find({ bestScoreTankBattle: { $gt: 0 } })
         .select("username avatarUrl bestScoreTankBattle")
@@ -572,6 +590,24 @@ export async function GET(request: Request) {
           username: u.username,
           avatarUrl: u.avatarUrl || null,
           score: u.bestScoreTankBattle,
+        })),
+      });
+    }
+
+    if (game === "mazemuncher") {
+      const leaderboard = await User.find({ bestScoreMazeMuncher: { $gt: 0 } })
+        .select("username avatarUrl bestScoreMazeMuncher")
+        .sort({ bestScoreMazeMuncher: -1 })
+        .limit(10)
+        .lean();
+
+      return NextResponse.json({
+        game: "mazemuncher",
+        leaderboard: leaderboard.map((u, i) => ({
+          rank: i + 1,
+          username: u.username,
+          avatarUrl: u.avatarUrl || null,
+          score: u.bestScoreMazeMuncher,
         })),
       });
     }

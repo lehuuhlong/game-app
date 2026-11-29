@@ -1,10 +1,10 @@
 # Game Portal — Claude Code guide
 
-Browser game portal (21 games): Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 + Framer Motion, MongoDB/Mongoose, and a standalone Express + Socket.io server in `socket-server/` (room core in `handlers.ts`, one `GameModule` per multiplayer game in `socket-server/games/`). Games live in `src/games/<id>/`, routes in `src/app/games/<id>/page.tsx`, the registry in `src/config/games.ts`, design tokens in `DESIGN.md` + `src/app/globals.css`.
+Browser game portal (24 games): Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 + Framer Motion, MongoDB/Mongoose, and a standalone Express + Socket.io server in `socket-server/` (room core in `handlers.ts`, one `GameModule` per multiplayer game in `socket-server/games/`). Games live in `src/games/<id>/`, routes in `src/app/games/<id>/page.tsx`, the registry in `src/config/games.ts`, design tokens in `DESIGN.md` + `src/app/globals.css`.
 
 ## Hard rules
 
-1. **English only** for everything shipped: UI copy, metadata, tags, code, comments, logs, anti-cheat reasons (exception: Word Chain's Vietnamese language mode). Talk to the user in their language (usually Vietnamese).
+1. **English only** for everything shipped: UI copy, metadata, tags, code, comments, logs, anti-cheat reasons (exceptions: Word Chain's Vietnamese language mode; Keystroke Comet's Japanese/Chinese word lists in `src/games/typecomet/words/`). Talk to the user in their language (usually Vietnamese).
 2. **No test files** (`*.test.ts(x)`) unless the user explicitly asks; verify with tsc, targeted ESLint, build and the browser.
 3. **Design**: DESIGN.md "Restrained Dark Sanctuary" — neutral dark surfaces + one blue accent, no gradients or neon glows in new UI, SVG icons instead of emoji controls, `font-mono tabular-nums` for numbers, primary CTA `bg-cta` + `text-cta-foreground` (soft steel blue `#5070b8` with white text, hover `bg-cta-hover`; tokens in `globals.css`) instead of a raw `bg-blue-600`.
 4. **Assets**: sounds are synthesized with the Web Audio API (no audio files); card previews are SVG in `GameVisualGraphic.tsx` (no thumbnail files).
@@ -21,7 +21,8 @@ Browser game portal (21 games): Next.js 16 App Router + React 19 + TypeScript + 
 | Lint | `npx eslint <changed files or one folder>` — **not** `npm run lint` (broken on Next 16) and **not** `npx eslint src` (out of memory). Many files have pre-existing errors: add none. |
 | Build | `npm run build` (not while the dev server runs; needs `MONGODB_URI` in `.env.local`) |
 | Socket types | `cd socket-server && npx tsc --noEmit` |
-| Wiring audit | `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>` |
+| Wiring + code-rule audit | `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>` (`--strict` for new games) |
+| Release preflight | `python3 .claude/skills/deploy/scripts/preflight.py` |
 
 Skills use the Agent Skills layout: `SKILL.md`, plus `scripts/` (Python 3.9+, standard library only — on Windows run with `py -3` instead of `python3`; never bash), `references/` (docs loaded on demand) and `assets/` (templates). Keep new skills and files in the same layout.
 
@@ -29,7 +30,7 @@ Skills use the Agent Skills layout: `SKILL.md`, plus `scripts/` (Python 3.9+, st
 
 | Skill | Use for |
 |---|---|
-| `/new-game` | create a game end to end (scaffold script, templates, 22-file touchpoint list) |
+| `/new-game` | create a game end to end (scaffold script, templates, 22-file touchpoint list, enemy AI patterns) |
 | `/fix-game-bug` | debugging workflow + catalog of this repo's recurring bug classes |
 | `/optimize-game` | measure-first performance work + recipes |
 | `/balance-gameplay` | difficulty/scoring tuning that keeps anti-cheat and goals consistent |
@@ -38,6 +39,7 @@ Skills use the Agent Skills layout: `SKILL.md`, plus `scripts/` (Python 3.9+, st
 | `/game-ui-polish` | design rules, Tailwind recipes, preview graphic + icon authoring, copy |
 | `/game-audio` | Web Audio `sounds.ts` pattern + effect recipes |
 | `/verify-game` | the verification gate to run before calling work done |
+| `/deploy` | Vercel + Railway release: env vars, deploy order, preflight + smoke scripts, logs, rollback |
 
 ## Agents — delegate for an isolated or parallel pass
 
@@ -52,7 +54,7 @@ Skills in the main conversation are the default (cheaper, keep context). Delegat
 | `multiplayer-engineer` | socket server + client multiplayer work |
 | `ui-polisher` | UI/UX consistency, accessibility, mobile, juice |
 
-Typical flow for a new game: `/new-game` (or `game-builder`) → `game-auditor` review → fix findings → `/verify-game`.
+Typical flow for a new game: `/new-game` (or `game-builder`) → `game-auditor` review → fix findings → `/verify-game` → PR → `/deploy`.
 
 ## Sync points (same data in several files)
 

@@ -7,9 +7,10 @@ Usage:
 Examples:
     python3 .claude/skills/verify-game/scripts/check_registration.py spaceinvaders bestScoreSpaceInvaders
     python3 .claude/skills/verify-game/scripts/check_registration.py caro    # multiplayer: checks caroWins
+    python3 .claude/skills/verify-game/scripts/check_registration.py typecomet bestScoreTypeComet --strict
 
-Output: ✔ present · ✘ required touchpoint missing · • optional / informational.
-Exit code = number of ✘ (0 = fully wired).
+Output: ✔ present · ✘ required touchpoint missing · ⚠ code-rule warning · • optional / informational.
+Exit code = number of ✘ (0 = fully wired); with --strict, ⚠ warnings count too (use it for new games).
 
 Standard library only. Python 3.9+ on macOS, Linux and Windows (Windows: `py -3 ...`).
 """
@@ -60,6 +61,7 @@ class Report:
     def __init__(self, root: Path) -> None:
         self.root = root
         self.missing = 0
+        self.warnings = 0
         self._files: dict[str, str] = {}
         self._color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
         if self._color and os.name == "nt":
@@ -75,6 +77,10 @@ class Report:
     def bad(self, label: str) -> None:
         print(f"  {self.paint('✘', 31)} {label}")
         self.missing += 1
+
+    def warn(self, label: str) -> None:
+        print(f"  {self.paint('⚠', 35)} {label}")
+        self.warnings += 1
 
     def info(self, label: str) -> None:
         print(f"  {self.paint('•', 33)} {label}")
@@ -127,6 +133,90 @@ class Report:
         )
 
 
+# ── Code rules (static scan of the game's own folder + route) ─────────────────
+
+RAW_CTA = re.compile(r"(?<![\w-])(?:hover:)?bg-blue-(?:600|700)(?![\w/])")
+GRADIENT = re.compile(r"bg-gradient-to-|<linearGradient|<radialGradient|createLinearGradient|createRadialGradient")
+KEYDOWN = re.compile(r"addEventListener\(\s*['\"]keydown['\"]")
+TYPING_GUARD = re.compile(r"isTypingTarget|isContentEditable|tagName|instanceof HTML(?:Input|TextArea)Element")
+# Vietnamese-only letters (ă â đ ê ô ơ ư + the U+1EA0–U+1EF9 tone block); "×", "é" and pinyin tones pass.
+VIETNAMESE = re.compile(r"[ăâđêôơưĂÂĐÊÔƠƯ\u1EA0-\u1EF9]")
+EMOJI = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+AUDIO_EXT = (".mp3", ".wav", ".ogg", ".m4a", ".aac", ".flac")
+COMMENT_LINE = re.compile(r"^\s*(//|\*|/\*)")
+# `// rules-ok: <reason>` on a line (or the line above) silences the code-rule scan for that line.
+PRAGMA = "rules-ok"
+
+
+def source_files(root: Path, gid: str) -> list[Path]:
+    files = [p for p in (root / "src" / "games" / gid).rglob("*") if p.suffix in (".ts", ".tsx")]
+    route = root / "src" / "app" / "games" / gid / "page.tsx"
+    if route.is_file():
+        files.append(route)
+    return sorted(files)
+
+
+def hits(path: Path, pattern: re.Pattern[str], skip_comments: bool = False, limit: int = 3) -> list[int]:
+    found: list[int] = []
+    lines = path.read_text(encoding="utf-8", errors="replace").split("\n")
+    for n, line in enumerate(lines, 1):
+        if skip_comments and COMMENT_LINE.match(line):
+            continue
+        if PRAGMA in line or (n > 1 and PRAGMA in lines[n - 2]):
+            continue
+        if pattern.search(line):
+            found.append(n)
+            if len(found) >= limit:
+                break
+    return found
+
+
+def check_code_rules(r: Report, root: Path, gid: str) -> None:
+    """Design, input and copy rules from CLAUDE.md that a grep can catch. Legacy games will show warnings."""
+    print("── Code rules (⚠ = fix in new code; legacy drift is fixed only when touched)")
+    files = source_files(root, gid)
+    if not files:
+        r.info("no source files to scan")
+        return
+    clean = True
+
+    def rel(p: Path) -> str:
+        return p.relative_to(root).as_posix()
+
+    for f in files:
+        if lines := hits(f, RAW_CTA):
+            clean = False
+            r.warn(f"raw bg-blue-600/700 (use bg-cta / hover:bg-cta-hover / text-cta-foreground): {rel(f)}:{','.join(map(str, lines))}")
+        if lines := hits(f, GRADIENT, skip_comments=True):
+            clean = False
+            r.warn(f"gradient in UI or canvas (DESIGN.md: none in new UI): {rel(f)}:{','.join(map(str, lines))}")
+        text = f.read_text(encoding="utf-8", errors="replace")
+        keydown = hits(f, KEYDOWN)
+        if keydown and not TYPING_GUARD.search(text):
+            clean = False
+            r.warn(f"keydown listener without a typing-target guard (can hijack the LoginModal input): {rel(f)}:{keydown[0]}")
+        language_data = gid == "wordchain" or "/words/" in rel(f)  # Word Chain's Vietnamese mode, word lists
+        if not language_data and (lines := hits(f, VIETNAMESE, skip_comments=True)):
+            clean = False
+            r.warn(f"Vietnamese text (shipped copy must be English): {rel(f)}:{','.join(map(str, lines))}")
+        if f.suffix == ".tsx" and (lines := hits(f, EMOJI, skip_comments=True)):
+            clean = False
+            r.warn(f"emoji in JSX (use SVG icons for controls and badges): {rel(f)}:{','.join(map(str, lines))}")
+
+    game_dir = root / "src" / "games" / gid
+    tests = [rel(p) for p in game_dir.rglob("*") if re.search(r"\.test\.tsx?$", p.name)]
+    if tests:
+        clean = False
+        r.warn(f"test files (policy: none unless requested): {', '.join(tests)}")
+    audio = [rel(p) for d in (game_dir, root / "public" / "games" / gid) if d.is_dir()
+             for p in d.rglob("*") if p.suffix.lower() in AUDIO_EXT]
+    if audio:
+        clean = False
+        r.warn(f"audio files (synthesize with Web Audio instead): {', '.join(audio)}")
+    if clean:
+        r.ok(f"no raw CTA colours, gradients, unguarded keydown, Vietnamese text, emoji, test or audio files ({len(files)} files)")
+
+
 def main() -> int:
     use_utf8_output()
     parser = argparse.ArgumentParser(
@@ -141,6 +231,8 @@ def main() -> int:
         default="",
         help="User stat field, e.g. bestScoreSpaceInvaders (multiplayer default: <id>Wins)",
     )
+    parser.add_argument("--strict", action="store_true", help="count ⚠ code-rule warnings in the exit code (new games)")
+    parser.add_argument("--no-rules", action="store_true", help="skip the code-rule scan")
     args = parser.parse_args()
     gid = args.game_id
     field = args.stat_field
@@ -163,9 +255,6 @@ def main() -> int:
     print("── Game folder & route")
     r.check((root / "src" / "games" / gid / "index.ts").is_file(), f"src/games/{gid}/index.ts", f"src/games/{gid}/index.ts missing")
     r.check((root / "src" / "app" / "games" / gid / "page.tsx").is_file(), f"src/app/games/{gid}/page.tsx", f"src/app/games/{gid}/page.tsx missing")
-    game_dir = root / "src" / "games" / gid
-    if game_dir.is_dir() and any(re.search(r"\.test\.tsx?$", p.name) for p in game_dir.rglob("*")):
-        r.info(f"test files present in src/games/{gid} (policy: none unless requested)")
 
     print("── Registry & discovery")
     r.need(GAMES_TS, f"id: '{gid}'", "GAMES entry (config/games.ts)")
@@ -270,6 +359,9 @@ def main() -> int:
         else:
             r.info("not in ActiveRoomsBar MULTIPLAYER_GAMES (live lobby strip)")
 
+    if not args.no_rules:
+        check_code_rules(r, root, gid)
+
     print("── Workspace hygiene")
     empty_dirs = sorted(
         Path(path).relative_to(root).as_posix()
@@ -286,7 +378,11 @@ def main() -> int:
         print(r.paint("All required touchpoints present.", 32))
     else:
         print(r.paint(f"{r.missing} required touchpoint(s) missing.", 31))
-    return min(r.missing, 255)
+    if r.warnings:
+        note = "counted in the exit code (--strict)" if args.strict else "not counted; pass --strict for new games"
+        print(r.paint(f"{r.warnings} code-rule warning(s) — {note}.", 35))
+    failures = r.missing + (r.warnings if args.strict else 0)
+    return min(failures, 255)
 
 
 if __name__ == "__main__":

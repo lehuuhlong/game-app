@@ -35,7 +35,9 @@ const VALID_GAMES = [
   'nonogram',
   'brickbreaker',
   'spaceinvaders',
+  'typecomet',
   'tankbattle',
+  'mazemuncher',
 ];
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
@@ -114,7 +116,11 @@ export async function PATCH(
         : sessionVerification.elapsedSeconds || 0;
 
     const isProgressiveGame =
-      game === 'pikachu' || game === '2048' || game === 'brickbreaker' || game === 'tankbattle';
+      game === 'pikachu' ||
+      game === '2048' ||
+      game === 'brickbreaker' ||
+      game === 'tankbattle' ||
+      game === 'mazemuncher';
     const isPuzzleOrLongGame =
       isProgressiveGame ||
       game === 'minesweeper' ||
@@ -122,6 +128,7 @@ export async function PATCH(
       game === 'line98' ||
       game === 'blockdrop' ||
       game === 'spaceinvaders' ||
+      game === 'typecomet' || // runs > 45 min renew the token (75 % of the 60 min TTL)
       game === 'brickbreaker';
 
     const elapsedSeconds = isPuzzleOrLongGame
@@ -340,10 +347,20 @@ export async function PATCH(
       if (typeof score === 'number' && score > (user.bestScoreSpaceInvaders || 0)) {
         user.bestScoreSpaceInvaders = score;
       }
+    } else if (game === 'typecomet') {
+      const { score } = body;
+      if (typeof score === 'number' && score > (user.bestScoreTypeComet || 0)) {
+        user.bestScoreTypeComet = score;
+      }
     } else if (game === 'tankbattle') {
       const { score } = body;
       if (typeof score === 'number' && score > (user.bestScoreTankBattle || 0)) {
         user.bestScoreTankBattle = score;
+      }
+    } else if (game === 'mazemuncher') {
+      const { score } = body;
+      if (typeof score === 'number' && score > (user.bestScoreMazeMuncher || 0)) {
+        user.bestScoreMazeMuncher = score;
       }
     }
 
@@ -390,7 +407,9 @@ export async function PATCH(
       bestScoreNonogram: user.bestScoreNonogram,
       bestScoreBrickBreaker: user.bestScoreBrickBreaker,
       bestScoreSpaceInvaders: user.bestScoreSpaceInvaders,
+      bestScoreTypeComet: user.bestScoreTypeComet,
       bestScoreTankBattle: user.bestScoreTankBattle,
+      bestScoreMazeMuncher: user.bestScoreMazeMuncher,
       nonogramBestEasy: user.nonogramBestEasy,
       nonogramBestMedium: user.nonogramBestMedium,
       nonogramBestHard: user.nonogramBestHard,

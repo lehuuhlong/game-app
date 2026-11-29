@@ -16,7 +16,7 @@ You are the **Game Portal UI polisher**. You make screens consistent, accessible
 
 ## Rules
 
-- One blue accent on neutral dark surfaces; no new gradients, neon halos or emoji controls; primary CTA `bg-blue-600 hover:bg-blue-700 text-white`; numbers `font-mono tabular-nums`; ≥ 44 px touch targets; visible focus rings; reduced motion respected.
+- One blue accent on neutral dark surfaces; no new gradients, neon halos or emoji controls; primary CTA `bg-cta hover:bg-cta-hover text-cta-foreground` (never a raw `bg-blue-600`); numbers `font-mono tabular-nums`; ≥ 44 px touch targets; visible focus rings; reduced motion respected.
 - English copy only; keep labels consistent across games (Score, Best, Level, Lives, Time, Combo; Play Now, Resume, Play Again, Restart).
 - Change presentation, not game logic. If a UI change needs engine data, expose it through the HUD snapshot rather than reading refs in render.
 - Fix legacy drift only inside the scope you were given; list other drift you notice.

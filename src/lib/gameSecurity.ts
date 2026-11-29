@@ -296,6 +296,62 @@ export function validateGameScore(
       return { valid: true };
     }
 
+    case 'typecomet': {
+      // Keystroke Comet (single final save). Every point comes from a correct keystroke or a wave clear,
+      // scaled by the run multiplier = word level (1.0–1.5) x assist (Learn 1.0 / Hint 1.15 / Master 1.3;
+      // English always plays Learn), so <= 1.95:
+      // - keystroke: 10 x combo (<= 4) + word bonus 15 per keystroke (heavy comet 30) -> <= 70 x 1.95 = 136.5
+      // - wave clear: <= 150 x wave x 1.95 = 292.5 x wave
+      // Comets spawn on a fixed schedule (<= 30 + heavy + 3 fragments per wave, >= 0.62 s apart), so even
+      // an infinitely fast bot typing the longest spellings at x1.95 peaks at ~1,680 pts/s (sampled to 900 s);
+      // sampled 120-300 WPM top-level runs at x1.95 reach ~28k by 60 s, ~67k by 120 s, ~470k by 420 s.
+      const wave = Number(extraData.wave ?? extraData.level ?? 1);
+      const letters = Number(extraData.letters ?? 0);
+      const safeWave = Number.isFinite(wave) && wave >= 1 ? Math.floor(wave) : 1;
+      const safeLetters = Number.isFinite(letters) && letters > 0 ? Math.floor(letters) : 0;
+      const waveBonusCap = 325 * ((safeWave * (safeWave + 1)) / 2);
+
+      if (score > 6_500_000) {
+        return { valid: false, reason: 'Keystroke Comet score exceeds maximum realistic threshold' };
+      }
+      // Early steps: wave 1 spawns at 1.0 s then every 2.2 s and cannot clear before ~16.5 s. An
+      // instant bot typing the longest words of the whole pool (alternative spellings) at x1.95 holds
+      // <= ~4.6k after 4 comets (< 9.8 s) and <= ~8.9k after 7 (< 16.4 s). Sampled 150-300 WPM
+      // top-level runs at x1.95 peak at ~2.9k by 8 s and ~4.7k by 14 s.
+      if (
+        (score > 5_200 && durationSeconds < 8) ||
+        (score > 10_400 && durationSeconds < 14) ||
+        (score > 13_000 && durationSeconds < 15) ||
+        (score > 65_000 && durationSeconds < 60) ||
+        (score > 195_000 && durationSeconds < 130) ||
+        (score > 520_000 && durationSeconds < 230) ||
+        (score > 1_300_000 && durationSeconds < 420)
+      ) {
+        return { valid: false, reason: 'Duration too short for Keystroke Comet score' };
+      }
+      if (durationSeconds > 0 && score > 2_600 && score / durationSeconds > 2_600) {
+        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Keystroke Comet' };
+      }
+      // Wave reached: <= 34 comets per wave x 20 keystrokes (longest word incl. alternative spellings) x 137
+      let waveCap = 0;
+      for (let w = 1; w <= Math.min(safeWave, 500); w++) {
+        const comets = Math.min(30, 6 + 2 * w) + (w % 5 === 0 ? 1 + (w >= 15 ? 3 : 2) : 0);
+        waveCap += comets * 20 * 137;
+      }
+      if (score > waveCap + waveBonusCap) {
+        return { valid: false, reason: 'Keystroke Comet score is inconsistent with the wave reached' };
+      }
+      // <= 136.5 per correct keystroke (+ per-add rounding) at x1.95
+      if (score > safeLetters * 143 + waveBonusCap + 100) {
+        return { valid: false, reason: 'Keystroke Comet score is inconsistent with the letters typed' };
+      }
+      // 20 correct keys/s as a whole-run average (incl. wave breaks) is ~240 WPM sustained: not human
+      if (safeLetters > 300 && durationSeconds > 0 && safeLetters / durationSeconds > 20) {
+        return { valid: false, reason: 'Keystroke Comet typing speed exceeds human limits' };
+      }
+      return { valid: true };
+    }
+
     case 'tankbattle': {
       // Cyber Tank (progressive: checkpoint saves on sector clear, final save on game over).
       // `level` = sector reached. Every 4th sector is a boss sector.
@@ -352,6 +408,79 @@ export function validateGameScore(
         }
         if (score > kills * 2_500 + nonKillAllowance) {
           return { valid: false, reason: 'Cyber Tank score is inconsistent with enemies destroyed' };
+        }
+      }
+      return { valid: true };
+    }
+
+    case 'mazemuncher': {
+      // Neon Maze Muncher (progressive: checkpoint saves on stage clear, final save on game over).
+      // Mirrors src/games/mazemuncher/config.ts. `level` = stage reached.
+      // - Data bit 5 × streak multiplier (≤ ×3 → ≤ 15), overcharge core 25 (4 per stage), takedowns
+      //   150/300/600/1,000 per core (≤ 4 per core → ≤ 2,050), bonus shard ≤ 2 per stage worth
+      //   min(3,000, 250 × stage), stage clear min(4,000, 400 × stage).
+      // - Generated mazes hold 222–248 pickups over 5,000 seeds (the lattice fallback 304), so 310 is
+      //   the bound. The drone moves ≤ 8.4 tiles/s and every pickup is on its own tile, so a stage
+      //   takes ≥ 222 / 8.4 + 1.8 s countdown ≈ 28 s.
+      // - Per-stage maximum ≈ 15 × 248 + 100 + 8,200 + 6,000 + 4,000 ≈ 22,000 → ≤ ~800 pts/s even
+      //   with a perfect ×3 streak and a full chain on every core. A greedy bot peaks at ~210 pts/s.
+      const MM_BITS_PER_STAGE = 310;
+      const mmShard = (s: number) => Math.min(3_000, 250 * s);
+      const mmClear = (s: number) => Math.min(4_000, 400 * s);
+      const mmChain = [0, 150, 450, 1_050];
+      const level = Number(extraData.level ?? 1);
+      const safeLevel = Number.isFinite(level) && level >= 1 ? Math.min(10_000, Math.floor(level)) : 1;
+      let stageCap = 0;
+      let clearTotal = 0;
+      for (let s = 1; s <= safeLevel; s++) {
+        stageCap += MM_BITS_PER_STAGE * 15 + 4 * 25 + 4 * 2_050 + 2 * mmShard(s) + mmClear(s);
+        clearTotal += mmClear(s);
+      }
+
+      if (score > 2_000_000) {
+        return { valid: false, reason: 'Neon Maze Muncher score exceeds maximum realistic threshold' };
+      }
+      // Stage 1 can yield at most ~12,900 incl. its clear bonus, so more needs a second stage (≥ 28 s).
+      if (score > 13_500 && durationSeconds < 26) {
+        return { valid: false, reason: 'Duration too short for Neon Maze Muncher score' };
+      }
+      if (score > 2_000 && durationSeconds > 0 && score / durationSeconds > 900) {
+        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Neon Maze Muncher' };
+      }
+      if (score > stageCap * 1.05) {
+        return { valid: false, reason: 'Neon Maze Muncher score is inconsistent with the stage reached' };
+      }
+      // Every cleared stage needs ≥ ~28 s, so the stage reached cannot outrun elapsed time.
+      if (safeLevel > 2 + durationSeconds / 26) {
+        return { valid: false, reason: 'Neon Maze Muncher stage reached is too high for the elapsed time' };
+      }
+
+      const bits = Number(extraData.bits);
+      const cores = Number(extraData.cores);
+      const takedowns = Number(extraData.takedowns);
+      const shards = Number(extraData.shards);
+      const countsValid = [bits, cores, takedowns, shards].every((n) => Number.isInteger(n) && n >= 0);
+      // The client always sends the run counters; a scored run without them must not skip these checks.
+      if (score > 1_000 && !countsValid) {
+        return { valid: false, reason: 'Neon Maze Muncher score reported without valid run statistics' };
+      }
+      if (countsValid) {
+        if (bits > safeLevel * MM_BITS_PER_STAGE || cores > safeLevel * 4 || shards > safeLevel * 2) {
+          return { valid: false, reason: 'Neon Maze Muncher pickups are inconsistent with the stage reached' };
+        }
+        if (takedowns > cores * 4) {
+          return { valid: false, reason: 'Neon Maze Muncher takedowns are inconsistent with the cores collected' };
+        }
+        // At most 8.4 tiles/s → at most one bit per tile travelled
+        if (bits > 30 + durationSeconds * 9) {
+          return { valid: false, reason: 'Neon Maze Muncher bit count is too high for the elapsed time' };
+        }
+        // Exact upper bound of the score formula from the reported counters (chains are convex,
+        // so full four-takedown chains are the best case)
+        const chainMax = Math.floor(takedowns / 4) * 2_050 + mmChain[takedowns % 4];
+        const maxFromCounts = bits * 15 + cores * 25 + chainMax + shards * mmShard(safeLevel) + clearTotal;
+        if (score > maxFromCounts) {
+          return { valid: false, reason: 'Neon Maze Muncher score is inconsistent with the reported run statistics' };
         }
       }
       return { valid: true };

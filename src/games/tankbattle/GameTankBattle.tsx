@@ -49,7 +49,7 @@ const CONSOLE_CHROME_PX = 232;
 const MATCH_WIN_BOSSES = 1; // destroying the first boss (sector 4) counts as a "win" in match history
 
 const BTN_PRIMARY =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:bg-cta-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const BTN_SECONDARY =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-foreground-secondary transition-all duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 // The overlay scrolls (m-auto centring) if a card is ever taller than a small arena.
@@ -936,7 +936,7 @@ function Joystick({ label, onChange }: { label: string; onChange: (x: number, y:
         <div
           ref={knobRef}
           data-active="false"
-          className="pointer-events-none absolute left-1/2 top-1/2 -ml-6 -mt-6 h-12 w-12 rounded-full border border-accent/40 bg-surface-hover shadow-md transition-colors duration-150 data-[active=true]:border-accent data-[active=true]:bg-blue-600/30"
+          className="pointer-events-none absolute left-1/2 top-1/2 -ml-6 -mt-6 h-12 w-12 rounded-full border border-accent/40 bg-surface-hover shadow-md transition-colors duration-150 data-[active=true]:border-accent data-[active=true]:bg-accent/30"
         />
       </div>
       <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>

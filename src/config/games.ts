@@ -213,6 +213,16 @@ export const GAMES: GameInfo[] = [
     tags: ['Arcade', 'Single Player', 'Action', 'Reflex', 'Classic'],
   },
   {
+    id: 'typecomet',
+    title: 'Keystroke Comet',
+    description:
+      'Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets in English, Japanese (romaji) or Chinese (pinyin).',
+    route: '/games/typecomet',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Word', 'Single Player', 'Arcade', 'Reflex'],
+  },
+  {
     id: 'brickbreaker',
     title: 'Neon Brick Breaker',
     description:
@@ -231,6 +241,16 @@ export const GAMES: GameInfo[] = [
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Action', 'Strategy'],
+  },
+  {
+    id: 'mazemuncher',
+    title: 'Neon Maze Muncher',
+    description:
+      'Steer a drone through a new procedural maze every stage. Chain data bits into streaks, slip past four shape-coded sentinels on patrol, and overcharge to take them down before they re-form.',
+    route: '/games/mazemuncher',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Arcade', 'Single Player', 'Action', 'Reflex'],
   },
 ];
 
@@ -255,8 +275,10 @@ export const SCORE_GAMES = [
   'eggpop',
   'brickbreaker',
   'spaceinvaders',
+  'typecomet',
   'nonogram',
   'tankbattle',
+  'mazemuncher',
 ];
 
 export function isScoreBasedGame(gameType: string): boolean {
