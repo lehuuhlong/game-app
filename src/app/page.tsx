@@ -49,6 +49,7 @@ const COMPLETED_GAME_IDS = [
   'typecomet',
   'tankbattle',
   'mazemuncher',
+  'latticeburst',
 ];
 
 // Upcoming teaser game profiles (the Roadmap section hides itself while this is empty)

@@ -2103,6 +2103,79 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
           </svg>
         </div>
       )}
+      {/* ── 25. LATTICE BURST ─────────────────────────────────── */}
+      {id === 'latticeburst' && (
+        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
+          <svg
+            viewBox="0 0 192 112"
+            className="absolute inset-0 h-full w-full"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Lattice Burst"
+          >
+            {/* 8×8 lattice frame */}
+            <rect x="16" y="8" width="96" height="96" rx="5" fill="#0c1425" stroke="#1e293b" strokeWidth="1" />
+            {Array.from({ length: 64 }, (_, i) => {
+              const r = Math.floor(i / 8);
+              const c = i % 8;
+              return <rect key={i} x={20 + c * 11.25} y={12 + r * 11.25} width="9.5" height="9.5" rx="2" fill="#1e293b" fillOpacity="0.6" />;
+            })}
+
+            {/* Settled blocks (muted palette, flat) */}
+            {[
+              [2, 1, '#4f8a8b'], [3, 1, '#4f8a8b'], [3, 2, '#4f8a8b'],
+              [1, 5, '#b59a62'], [1, 6, '#b59a62'], [2, 6, '#b59a62'],
+              [4, 0, '#6b7fa3'], [4, 1, '#6b7fa3'], [6, 2, '#9a6b86'], [7, 2, '#9a6b86'], [7, 3, '#9a6b86'],
+              [6, 6, '#5070b8'], [6, 7, '#5070b8'], [7, 6, '#5070b8'], [7, 7, '#5070b8'],
+            ].map(([r, c, fill]) => (
+              <rect key={`${r}-${c}`} x={20 + Number(c) * 11.25} y={12 + Number(r) * 11.25} width="9.5" height="9.5" rx="2" fill={String(fill)} />
+            ))}
+
+            {/* Row 5: six blocks waiting for the last two; they burst once the piece lands */}
+            <g>
+              <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.55;0.7;0.95;1" dur="4s" repeatCount="indefinite" />
+              {[0, 1, 2, 3, 4, 7].map((c) => (
+                <rect key={c} x={20 + c * 11.25} y={12 + 5 * 11.25} width="9.5" height="9.5" rx="2" fill={c < 3 ? '#7a9a5f' : '#6b7fa3'} />
+              ))}
+            </g>
+            <rect x="18.5" y={10.5 + 5 * 11.25} width="91" height="12.5" rx="3" fill="none" stroke="#60a5fa" strokeWidth="1.2" opacity="0">
+              <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.45;0.52;0.7;1" dur="4s" repeatCount="indefinite" />
+            </rect>
+
+            {/* Tray */}
+            <rect x="124" y="14" width="56" height="84" rx="6" fill="#0c1425" stroke="#1e293b" strokeWidth="1" />
+            {/* Hook piece (static) */}
+            <g fill="#9a6b86">
+              <rect x="138" y="70" width="8" height="8" rx="1.8" />
+              <rect x="138" y="79" width="8" height="8" rx="1.8" />
+              <rect x="147" y="79" width="8" height="8" rx="1.8" />
+              <rect x="156" y="79" width="8" height="8" rx="1.8" />
+            </g>
+
+            {/* Duo piece lifted from the tray into the gap */}
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="141 30;141 30;76.25 68.25;76.25 68.25"
+                keyTimes="0;0.15;0.45;1"
+                dur="4s"
+                repeatCount="indefinite"
+              />
+              <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.55;0.7;1" dur="4s" repeatCount="indefinite" />
+              <rect x="0" y="0" width="9.5" height="9.5" rx="2" fill="#5070b8" />
+              <rect x="11.25" y="0" width="9.5" height="9.5" rx="2" fill="#5070b8" />
+            </g>
+
+            {/* Score pop */}
+            <text x="64" y="64" textAnchor="middle" fontSize="7" fontWeight="700" fill="#60a5fa" className="font-mono" opacity="0">
+              +28
+              <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.5;0.58;0.85;1" dur="4s" repeatCount="indefinite" />
+              <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -8;0 -8" keyTimes="0;0.5;0.85;1" dur="4s" repeatCount="indefinite" />
+            </text>
+          </svg>
+        </div>
+      )}
     </div>
   );
 }

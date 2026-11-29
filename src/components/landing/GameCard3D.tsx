@@ -40,6 +40,7 @@ export const GAME_DURATIONS: Record<string, string> = {
   'typecomet': '3–10m',
   'tankbattle': '5–15m',
   'mazemuncher': '4–12m',
+  'latticeburst': '5–20m',
 };
 
 /**

@@ -252,6 +252,16 @@ export const GAMES: GameInfo[] = [
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Action', 'Reflex'],
   },
+  {
+    id: 'latticeburst',
+    title: 'Lattice Burst',
+    description:
+      'Drag three pieces at a time onto an 8×8 lattice and burst full rows and columns. Chain clears for a streak multiplier, bank twist charges to rotate a piece, and pick up a saved run any time.',
+    route: '/games/latticeburst',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Puzzle', 'Single Player', 'Strategy', 'Endless'],
+  },
 ];
 
 export const MULTIPLAYER_GAMES = [
@@ -279,6 +289,7 @@ export const SCORE_GAMES = [
   'nonogram',
   'tankbattle',
   'mazemuncher',
+  'latticeburst',
 ];
 
 export function isScoreBasedGame(gameType: string): boolean {

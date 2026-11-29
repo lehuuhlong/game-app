@@ -24,5 +24,6 @@ export const DAILY_CHALLENGES: Record<string, { goal: string; reward: string; di
   'spaceinvaders': { goal: 'Score 3,500+ points and repel the alien invasion fleet', reward: '+250 Arcade XP', difficulty: 'Fleet Ace' },
   'typecomet': { goal: 'Clear Wave 5 and type at 40+ WPM in one run', reward: '+250 Arcade XP', difficulty: 'Typist' },
   'tankbattle': { goal: 'Clear Sector 3 and score 15,000+ points in one run', reward: '+250 Arcade XP', difficulty: 'Tactical' },
+  'latticeburst': { goal: 'Score 3,000+ and heat up to ×3 in one run', reward: '+200 Arcade XP', difficulty: 'Strategy' },
   'mazemuncher': { goal: 'Clear Stage 3 and hit a ×3 bit streak in one run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
 };

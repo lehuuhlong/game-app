@@ -486,6 +486,47 @@ export function validateGameScore(
       return { valid: true };
     }
 
+    case 'latticeburst': {
+      // Lattice Burst (progressive: checkpoint every 5,000 pts, final save on game over).
+      // Mirrors src/games/latticeburst/config.ts:
+      // - 1 pt per placed cell (≤ 9 per piece); clearing L lines at once pays 20 × L(L+1)/2 × heat
+      //   multiplier (1 + 0.5 × heat, heat ≤ 8 → ≤ ×5); a board wipe adds 500. One placement completes at most 6 lines
+      //   (3 rows + 3 cols for the 3×3 piece, 1 + 5 for the 1×5 line).
+      // - Clear points are convex in L, so the best case per line is a 6-line clear at ×5:
+      //   420 × 5 / 6 = 350 per line. Wipes need ≥ 2 placements each (a line takes 8 cells, a
+      //   piece has ≤ 5 in a row) → ≤ 250 per move averaged. Hence score ≤ 259·moves + 350·lines.
+      // - Duration is total active play time across save/resume (client) and never below the
+      //   server-measured session time. Turn-based: a fast human places ≲ 1 piece/s and averages
+      //   far below 100 pts per piece; 400 pts/s and 2.5 pieces/s are generous ceilings.
+      const moves = Number(extraData.moves);
+      const lines = Number(extraData.lines);
+      const countsValid = [moves, lines].every((n) => Number.isInteger(n) && n >= 0);
+      if (score > 300 && !countsValid) {
+        return { valid: false, reason: 'Lattice Burst score reported without valid run statistics' };
+      }
+      if (score > 50_000_000) {
+        return { valid: false, reason: 'Lattice Burst score exceeds maximum realistic threshold' };
+      }
+      if (score > 1_500 && durationSeconds < 10) {
+        return { valid: false, reason: 'Duration too short for Lattice Burst score' };
+      }
+      if (score > 2_000 && durationSeconds > 0 && score / durationSeconds > 400) {
+        return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Lattice Burst' };
+      }
+      if (countsValid) {
+        if (lines > moves * 6) {
+          return { valid: false, reason: 'Lattice Burst lines cleared are inconsistent with pieces placed' };
+        }
+        if (score > 259 * moves + 350 * lines) {
+          return { valid: false, reason: 'Lattice Burst score is inconsistent with the reported run statistics' };
+        }
+        if (moves > 20 && durationSeconds > 0 && moves / durationSeconds > 2.5) {
+          return { valid: false, reason: 'Lattice Burst placement rate is too fast for a human player' };
+        }
+      }
+      return { valid: true };
+    }
+
     case 'aimtrainer': {
       // Aim Trainer is a fixed 60-second challenge
       if (durationSeconds < 15) {

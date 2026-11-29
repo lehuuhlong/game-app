@@ -159,6 +159,7 @@ export async function verifyAndConsumeGameSession(
     typecomet: 60 * 60 * 1000, // 60 minutes max (runs are 3–15 min; long pauses expire)
     tankbattle: 60 * 60 * 1000, // 60 minutes max (renewed at 75 % with preserveStartTime)
     mazemuncher: 60 * 60 * 1000, // 60 minutes max (renewed at 75 % with preserveStartTime)
+    latticeburst: 24 * 60 * 60 * 1000, // 24 hours max (turn-based; runs are saved and resumed with a fresh token)
   };
   const maxAllowedAge = MAX_SESSION_AGE_MS[gameType] || 120 * 60 * 1000;
   if (sessionAgeMs > maxAllowedAge) {
@@ -175,7 +176,8 @@ export async function verifyAndConsumeGameSession(
     gameType === "2048" ||
     gameType === "brickbreaker" ||
     gameType === "tankbattle" ||
-    gameType === "mazemuncher";
+    gameType === "mazemuncher" ||
+    gameType === "latticeburst";
   const isFinal = options?.isFinal ?? (!isProgressiveGame);
 
   // 3. Prevent Replay Attack via MongoDB consumed session registry

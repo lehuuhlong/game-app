@@ -581,6 +581,33 @@ export function MazeMuncherIcon({ className = '', size = 20 }: IconProps) {
   );
 }
 
+export function LatticeBurstIcon({ className = '', size = 20 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {/* Lattice frame */}
+      <rect x="3" y="3" width="18" height="18" rx="2.5" />
+      {/* Filled row about to burst */}
+      <rect x="6" y="13" width="12" height="4" rx="1" fill="currentColor" fillOpacity="0.2" />
+      {/* Hook piece dropping in */}
+      <g fill="currentColor" stroke="none">
+        <rect x="6" y="6" width="3.5" height="3.5" rx="0.8" />
+        <rect x="10.25" y="6" width="3.5" height="3.5" rx="0.8" />
+        <rect x="10.25" y="10.25" width="3.5" height="1.5" rx="0.6" fillOpacity="0.5" />
+      </g>
+    </svg>
+  );
+}
+
 /** * Returns the matching SVG icon for any game ID
  */
 export function getGameSvgIcon(id: string, className = '', size = 20) {
@@ -591,6 +618,8 @@ export function getGameSvgIcon(id: string, className = '', size = 20) {
       return <TankBattleIcon className={className} size={size} />;
     case 'mazemuncher':
       return <MazeMuncherIcon className={className} size={size} />;
+    case 'latticeburst':
+      return <LatticeBurstIcon className={className} size={size} />;
     case 'typecomet':
       return <TypeCometIcon className={className} size={size} />;
     case 'brickbreaker':

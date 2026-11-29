@@ -78,6 +78,7 @@ function toClientUser(user: InstanceType<typeof User>) {
     bestScoreTypeComet: user.bestScoreTypeComet ?? 0,
     bestScoreTankBattle: user.bestScoreTankBattle ?? 0,
     bestScoreMazeMuncher: user.bestScoreMazeMuncher ?? 0,
+    bestScoreLatticeBurst: user.bestScoreLatticeBurst ?? 0,
     nonogramBestEasy: user.nonogramBestEasy ?? 0,
     nonogramBestMedium: user.nonogramBestMedium ?? 0,
     nonogramBestHard: user.nonogramBestHard ?? 0,

@@ -109,6 +109,7 @@ export function useGameSession(gameType: string) {
           typecomet: 60 * 60 * 1000,
           tankbattle: 60 * 60 * 1000,
           mazemuncher: 60 * 60 * 1000,
+          latticeburst: 24 * 60 * 60 * 1000,
         };
         const maxTtl = GAME_TTL_MS[gameType] || 2 * 60 * 60 * 1000;
         const PROACTIVE_RENEW_MS = maxTtl * 0.75;

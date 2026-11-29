@@ -34,6 +34,7 @@ const VALID_GAMES = [
   "typecomet",
   "tankbattle",
   "mazemuncher",
+  "latticeburst",
 ];
 
 export async function POST(request: Request) {

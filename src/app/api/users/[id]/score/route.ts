@@ -38,6 +38,7 @@ const VALID_GAMES = [
   'typecomet',
   'tankbattle',
   'mazemuncher',
+  'latticeburst',
 ];
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
@@ -120,7 +121,8 @@ export async function PATCH(
       game === '2048' ||
       game === 'brickbreaker' ||
       game === 'tankbattle' ||
-      game === 'mazemuncher';
+      game === 'mazemuncher' ||
+      game === 'latticeburst';
     const isPuzzleOrLongGame =
       isProgressiveGame ||
       game === 'minesweeper' ||
@@ -362,6 +364,11 @@ export async function PATCH(
       if (typeof score === 'number' && score > (user.bestScoreMazeMuncher || 0)) {
         user.bestScoreMazeMuncher = score;
       }
+    } else if (game === 'latticeburst') {
+      const { score } = body;
+      if (typeof score === 'number' && score > (user.bestScoreLatticeBurst || 0)) {
+        user.bestScoreLatticeBurst = score;
+      }
     }
 
     await user.save();
@@ -410,6 +417,7 @@ export async function PATCH(
       bestScoreTypeComet: user.bestScoreTypeComet,
       bestScoreTankBattle: user.bestScoreTankBattle,
       bestScoreMazeMuncher: user.bestScoreMazeMuncher,
+      bestScoreLatticeBurst: user.bestScoreLatticeBurst,
       nonogramBestEasy: user.nonogramBestEasy,
       nonogramBestMedium: user.nonogramBestMedium,
       nonogramBestHard: user.nonogramBestHard,
