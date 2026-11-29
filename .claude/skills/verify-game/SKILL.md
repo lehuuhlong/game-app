@@ -16,7 +16,7 @@ Run what applies, in order, and report each step's actual result. Never claim a 
 python3 .claude/skills/verify-game/scripts/check_registration.py <game-id> <statField>
 ```
 
-✘ lines are required fixes; • lines are informational. Exit code = number of ✘. Existing examples it already passes for: `spaceinvaders bestScoreSpaceInvaders`, `brickbreaker bestScoreBrickBreaker`, `caro`.
+✘ lines are required fixes; ⚠ lines are code-rule warnings from a static scan of `src/games/<id>/` + its route (raw `bg-blue-600`, gradients, keydown without a typing guard, Vietnamese text, emoji in JSX, test or audio files); • lines are informational. Exit code = number of ✘; add `--strict` to count ⚠ too — **required for new games**, while legacy games still show drift you fix only when you touch it. A deliberate exception gets `// rules-ok: <reason>` on that line or the line above. Existing examples it already passes for: `spaceinvaders bestScoreSpaceInvaders`, `brickbreaker bestScoreBrickBreaker`, `caro`.
 
 ## 2. Types (~5 s)
 
@@ -24,7 +24,7 @@ python3 .claude/skills/verify-game/scripts/check_registration.py <game-id> <stat
 npx tsc --noEmit
 ```
 
-- `.next/types/validator.ts … Cannot find module '../../src/app/games/<x>/page.js'` = stale generated route types (an empty or deleted route folder such as the leftover `src/app/games/tankbattle/`). Not your bug: remove the empty folder or regenerate (`npx next typegen`), then re-run.
+- `.next/types/validator.ts … Cannot find module '../../src/app/games/<x>/page.js'` = stale generated route types (an empty or deleted route folder; the registration script lists empty directories under “Workspace hygiene”). Not your bug: remove the empty folder or regenerate (`npx next typegen`), then re-run.
 - `.claude/` is not part of the TS program; templates there are `.tmpl` on purpose.
 
 ## 3. Lint — only the files you touched

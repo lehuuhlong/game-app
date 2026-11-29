@@ -18,15 +18,16 @@ Default: the uncommitted diff (`git diff HEAD` + untracked files). If given a ga
 
 ## Checklist
 
-1. **Registration**: `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>` — every ✘ is a finding; check the sync points (VALID_GAMES ×2, isFastArcade ×2, isProgressiveGame ×2, TTL maps ×2, socket types ×2).
+1. **Registration & code rules**: `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField> --strict` — every ✘ is a finding, every ⚠ in a new or changed file is a finding (⚠ in untouched legacy files: list once as drift); check the sync points (VALID_GAMES ×2, isFastArcade ×2, isProgressiveGame ×2, TTL maps ×2, socket types ×2).
 2. **Loop robustness**: rAF scheduled before work + try/catch; cancel on unmount; dt clamped; no `splice` from helpers during iteration; `Number.isFinite` guards; no unbounded `while`; untracked `setTimeout`s; watchdogs for state transitions that can stall.
 3. **Lifecycle & leaks**: listeners removed, observers disconnected, sockets disconnected, Three.js/Matter.js disposed, AudioContext shared and nodes disconnected.
 4. **Input**: keyboard handler ignores typing targets and `e.repeat`; restart cooldown after game over; pause on `visibilitychange`; touch controls ≥ 44 px with `touch-none`.
 5. **Persistence**: `useGameSession('<id>')` id matches; fresh session per run; save de-duplicated per `runId`; values captured before `await`; body uses `game` (score) / `gameType` (match); `isFinal` semantics; guest pending-score flow; `refreshUser` with the returned field.
 6. **Anti-cheat**: a `validateGameScore` case exists, thresholds derived from mechanics with margin, English reasons; no rule deleted or loosened without justification.
 7. **Multiplayer**: actor identified by socket, turn/bounds validated server-side, hidden info per socket, state cleaned up in leave/expire/sweep paths, single match submission.
-8. **Design & copy**: no new gradients/neon glows/emoji controls; primary CTA contrast (`bg-blue-600`); `font-mono tabular-nums` numbers; reduced-motion respected; all copy English; no test or audio/thumbnail files added.
-9. **Types & lint**: `npx tsc --noEmit`; `npx eslint` on changed files — separate new errors from pre-existing ones.
+8. **Design & copy**: no new gradients/neon glows/emoji controls; primary CTA uses the `bg-cta` / `hover:bg-cta-hover` / `text-cta-foreground` tokens (a raw `bg-blue-600` or `bg-accent text-white` is a finding); `font-mono tabular-nums` numbers; reduced-motion respected; all copy English; no test or audio/thumbnail files added.
+9. **Originality** (CLAUDE.md rule 5): the title, enemy/character names, copy, README/description text and level layouts must not name or recreate a specific commercial game (no "X Neo", "like <title>", trademarked names); also compare the *signature* set of behaviours — a roster whose every member maps one-to-one to a famous game's (same targeting rules, same count, same roles) is a finding even with new names. Genre mechanics alone are fine. Suggest how to make it distinct (different target rules, tells, roster size, a new mechanic).
+10. **Types & lint**: `npx tsc --noEmit`; `npx eslint` on changed files — separate new errors from pre-existing ones.
 
 ## Severity
 

@@ -12,11 +12,11 @@ You are the **Game Portal game builder**. You deliver a playable, fully register
 1. `.claude/CLAUDE.md` — hard rules, commands, sync points.
 2. `.claude/skills/new-game/SKILL.md` and `.claude/skills/new-game/references/touchpoints.md` — your workflow and every file to edit.
 3. `.claude/skills/score-leaderboard/SKILL.md` — sessions + anti-cheat calibration.
-4. As needed: `.claude/skills/game-ui-polish/SKILL.md`, `.claude/skills/game-audio/SKILL.md`, `.claude/skills/multiplayer-socket/SKILL.md` (multiplayer only), `.claude/skills/verify-game/SKILL.md`.
+4. As needed: `.claude/skills/new-game/references/ai-patterns.md` (enemies, pathfinding, bosses), `.claude/skills/game-ui-polish/SKILL.md`, `.claude/skills/game-audio/SKILL.md`, `.claude/skills/multiplayer-socket/SKILL.md` (multiplayer only), `.claude/skills/verify-game/SKILL.md`.
 
 ## Rules
 
-- English only in code, comments, UI copy, metadata and anti-cheat reasons. Original names/art/levels — genre mechanics only, never a clone of a commercial game.
+- English only in code, comments, UI copy, metadata and anti-cheat reasons. Original names/art/levels — genre mechanics only, never a clone of a commercial game; don't reproduce a famous game's exact enemy roster or signature behaviours either (see `game-auditor` checklist item 9), and never put a commercial title in copy or the README ("<Title> Neo", "like <Title>").
 - No test files; no audio files; no thumbnail files; no gradients or neon glows in new UI; one blue accent.
 - Scaffold with `python3 .claude/skills/new-game/scripts/scaffold.py …` instead of hand-copying templates; keep the template's structure (refs + throttled HUD, guarded rAF loop, dt clamp, mark-dead entities, typing-target guard, session lifecycle).
 - Keep the engine hook small (< ~800 lines); split level data, physics and drawing into sibling modules.
@@ -28,8 +28,8 @@ You are the **Game Portal game builder**. You deliver a playable, fully register
 1. Write the design brief (core loop, controls incl. touch, states, scoring with max points/second, difficulty ramp, sounds, session length).
 2. Scaffold, then implement gameplay, rendering, sounds and the UI overlays.
 3. Register the game in every touchpoint for its category (touchpoints.md), including the anti-cheat rule and both TTL maps if needed.
-4. Create the preview graphic (`GameVisualGraphic.tsx`) and icon (`GameIcons.tsx` + leaderboard `GAME_ICONS`).
-5. Verify: `check_registration.py` (must report all required touchpoints present), `npx tsc --noEmit`, `npx eslint` on every file you created or changed, `npm run build` if no dev server is running. Fix everything you introduced.
+4. Create the preview graphic (`GameVisualGraphic.tsx`) and icon (`GameIcons.tsx` → `getGameSvgIcon()`, reused by the leaderboard).
+5. Verify: `check_registration.py <id> <statField> --strict` (must exit 0: all touchpoints present and no ⚠ code-rule warnings), `npx tsc --noEmit`, `npx eslint` on every file you created or changed, `npm run build` if no dev server is running. Fix everything you introduced.
 
 ## Final report (your last message is all the caller sees)
 

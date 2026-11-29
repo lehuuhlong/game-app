@@ -14,7 +14,7 @@ Source of truth: `DESIGN.md` (tokens & rules) and `src/app/globals.css` (`@theme
 
 1. **One accent.** Neutral dark surfaces + blue accent only. Tokens: `bg-background` `#050a18`, `bg-background-secondary` `#0c1425`, `bg-surface` `#111827`, `bg-surface-hover` `#1e293b`, `border-border` / `border-border-hover`, `text-foreground` / `-secondary` / `-muted`, `text-accent` `#60a5fa`.
 2. **No gradients, no neon halos** in new UI chrome (`bg-gradient-*`, `linearGradient`/`radialGradient` in UI, big colored `blur-3xl` glows, colored `shadow-*`). Semantic color is allowed sparingly *inside* the playfield (danger red for hazards, gold for rewards).
-3. **Primary CTA = `bg-blue-600 hover:bg-blue-700 text-white`** (5.2:1 contrast). `bg-accent text-white` (used in older overlays) is only 2.5:1 — don't copy it.
+3. **Primary CTA = `bg-cta hover:bg-cta-hover text-cta-foreground`** (soft steel blue `#5070b8`, white text 4.8:1; tokens in `globals.css`). Never a raw `bg-blue-600` (retired — legacy buttons move to `bg-cta` when touched) or `bg-accent text-white` (only 2.5:1).
 4. **SVG icons, not emojis,** for controls, badges and navigation (`stroke="currentColor"`, 24×24 viewBox).
 5. **Numbers**: `font-mono tabular-nums` for scores, timers, counters.
 6. **Interaction**: 150–250 ms transitions, `hover:-translate-y-0.5`/`-1` on cards, `active:scale-95` on buttons, visible `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`, touch targets ≥ 44 px (`min-h-11`).
@@ -25,7 +25,7 @@ Source of truth: `DESIGN.md` (tokens & rules) and `src/app/globals.css` (`@theme
 
 ### Known drift (legacy — don't copy, fix only when asked or when touching that element)
 
-gradient fills in some older `GameVisualGraphic` previews; `bg-gradient-to-br ${game.color}` in the catalog (new games use identical stops like `from-sky-500 to-sky-500`); emoji controls (🔊 📖 ❤️) and multi-colored score text in leaderboard rows; `bg-accent text-white` buttons in game overlays.
+gradient fills in some older `GameVisualGraphic` previews; `bg-gradient-to-br ${game.color}` in the catalog (new games use identical stops like `from-sky-500 to-sky-500`); emoji controls (🔊 📖 ❤️) and multi-colored score text in leaderboard rows; `bg-accent text-white` buttons in game overlays; gradient CTAs `bg-gradient-to-r from-sky-500 to-blue-600` (LoginModal, GameCard3D, ActiveRoomsBar, caro, chess, battleship, monopoly, wordchain, 2048, aimtrainer, eggpop, blockdrop, pikachu). `check_registration.py <id>` lists the drift per game under “Code rules”.
 
 ## Recipes
 
@@ -50,7 +50,7 @@ gradient fills in some older `GameVisualGraphic` previews; `bg-gradient-to-br ${
 **Buttons**
 
 ```ts
-const BTN_PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-blue-700 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const BTN_PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:bg-cta-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const BTN_SECONDARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-foreground-secondary transition-all duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 ```
 
@@ -112,7 +112,7 @@ Drag steering: `setPointerCapture` on pointer down, map `clientX` through `getBo
 
 ## Icon (`src/components/landing/GameIcons.tsx`)
 
-24×24, `fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"`, 3–8 primitives, readable at 15 px; fills only via `currentColor` + `fillOpacity`. Register it in `getGameSvgIcon()`. The leaderboard page keeps its own 14 px copies in `GAME_ICONS`.
+24×24, `fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"`, 3–8 primitives, readable at 15 px; fills only via `currentColor` + `fillOpacity`. Register it in `getGameSvgIcon()` — the leaderboard and profile modal reuse it at 14 px, so there is no second copy to maintain.
 
 ## Check before finishing
 

@@ -23,7 +23,7 @@ refreshUser({ <field> }) → AuthProvider state + localStorage 'game-portal-user
 
 - Token = `sessionId.startMs.userSegment.hmac` (userSegment = userId or `guest`). Issuing is pure CPU; the `GameSession` doc is created only when the token is **consumed**.
 - One token supports one `score` claim **and** one `match` claim (separate flags `scoreSubmitted` / `matchSubmitted`) → submit score first, then the match, with the same token.
-- **Progressive games** (`isProgressiveGame`: pikachu, 2048, brickbreaker) may submit many scores per token while `isFinal: false`; the `isFinal: true` submission closes it. The list exists in **two** places: `lib/gameSession.ts` and the score route.
+- **Progressive games** (`isProgressiveGame`: pikachu, 2048, brickbreaker, tankbattle, mazemuncher) may submit many scores per token while `isFinal: false`; the `isFinal: true` submission closes it. The list exists in **two** places: `lib/gameSession.ts` and the score route.
 - **Expiry**: `MAX_SESSION_AGE_MS` (server) and `GAME_TTL_MS` (client, renews at 75 %) must match; default 2 h. Renew mid-run with `startSession(id, name, true, true)` (`preserveStartTime`) so duration checks still see the full run.
 - Client lifecycle (see the `new-game` component template or `GameBrickBreaker.tsx`): `startSession()` on mount → `startSession(…, true)` when `runId` changes → `ensureSessionToken()` right before submitting → retry once with a renewed token on 403/409.
 - A `guest` token can be claimed by any userId — that is how a guest's pending score is saved after they log in from `LoginModal`.

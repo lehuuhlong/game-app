@@ -1,6 +1,6 @@
 # Game Portal — registration touchpoints
 
-Every place a game must be registered. Placeholders: `<id>` = `tankbattle`, `<Pascal>` = `TankBattle`, `<Title>` = `Cyber Tank 1990`, `<field>` = `bestScoreTankBattle`.
+Every place a game must be registered. Placeholders: `<id>` = `towerdefense`, `<Pascal>` = `TowerDefense`, `<Title>` = `Neon Bastion`, `<field>` = `bestScoreTowerDefense`. The block numbers in `GameVisualGraphic.tsx` follow the last one (24 = Keystroke Comet today).
 Fastest way to see real examples: `grep -rn "spaceinvaders" src` (score), `grep -rn "nonogram" src` (time-trial), `grep -rn "billiards" src socket-server/*.ts` (multiplayer).
 When done: `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <field>`.
 
@@ -67,7 +67,7 @@ export function <Pascal>Icon({ className = '', size = 20 }: IconProps) {
 **`src/components/landing/GameVisualGraphic.tsx`** — add a numbered block after the last one (before the closing `</div>`). Rules: viewBox `0 0 192 112`, dark `bg-[#050a18]`, SMIL `<animateTransform>` loops, one accent + neutrals, and **prefix every `<defs>` id with the game id** (several previews render on one page, ids are global):
 
 ```tsx
-      {/* ── 22. <TITLE IN CAPS> ─────────────────────────────── */}
+      {/* ── 25. <TITLE IN CAPS> ─────────────────────────────── */}
       {id === '<id>' && (
         <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
           <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full"
