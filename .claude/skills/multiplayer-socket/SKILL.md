@@ -45,10 +45,12 @@ The core never branches on `gameType`; everything game-specific goes into one mo
 
 ## Server-authoritative rules (do this in new code)
 
-- Identify the actor from the **socket**, not the payload: find the player by `socket.id` in `room.players` and check it is their turn. (Caro's `make_move` trusts `move.player` from the client and its win check + turn timer run on the clients — known weaknesses; don't copy them.)
+- Identify the actor from the **socket**, not the payload: find the player by `socket.id` in `room.players` and check it is their turn (Caro's `make_move` checks the socket's seat).
+- A client's timeout claim (`timeout_turn`, `chess_timeout`, `wc_timeout`) is honoured only once the turn really ran out on the server clock.
 - Validate bounds, phase and state before mutating; reply `socket.emit('error', { message })` on rejection.
 - Decide winners on the server when possible (Chess uses chess.js server-side). Turn timers belong on the server (`wcTimers` in `games/wordchain.ts`), cleared on every exit path (`cleanup` + game over).
-- Hidden information is sent per socket, never broadcast (`broadcastBSGameState` sends each player only their own fleet).
+- Hidden information is sent per socket, never broadcast (`broadcastBSGameState` sends each player only their own fleet); client-supplied setups are validated (`validateFleet` in `games/battleship.ts`).
+- **Sign every result** (`socket-server/core/matchSignature.ts`): call `beginSignedMatch(room)` in `start` (and any custom start path, e.g. `mp_start_game`), and put `result: issueMatchResult(room, winnerUsername | null, reason, scores?)` on every `<prefix>_game_over` (wins, draws, timeouts, forfeits). It signs at most once per round. Billiards physics runs on the clients, so it signs the final `billiards_settled` report of the last shooter (`billiards_match_result`).
 
 ## Client pattern (see `src/games/caro/GameCaro.tsx`)
 
@@ -61,10 +63,11 @@ The core never branches on `gameType`; everything game-specific goes into one mo
 
 ## Recording the match (exactly once)
 
-- Winner (or the host on a draw) POSTs `/api/matches` with both players and `gameData: { roomId, moves, winner, reason }`.
+- Post only the **server-signed result** from the game-over event: `players: signedMatchPlayers(result)`, `gameData: { roomId: result.roomId, …, signed: signedMatchData(result) }` (`src/lib/signedMatch.ts`). `POST /api/matches` rejects unsigned (400) or tampered (403) results for every `MULTIPLAYER_GAMES` id that is not a bot match; `MATCH_RESULT_SECRET` must match on Vercel and Railway.
+- The winner (or the first signed player on a draw, `isSignedRecorder`) POSTs.
 - The loser arms a 6 s fallback timer that submits only if no `match_saved` arrived (winner closed the tab).
 - After a successful POST: `socket.emit('match_saved', { roomId, users })` (server relays to the room) and `refreshUser(updatedMe)`.
-- Server-side de-dupe: in-flight map keyed by `gameType:roomId:moves` + "same room & moves within 30 s" check. Keep `roomId` and `moves` in `gameData`.
+- Server-side de-dupe: a signed result counts once, ever (`gameData.signed.signature`, indexed in `Match.ts`).
 - `src/app/api/matches/route.ts`: add the id to `MULTIPLAYER_GAMES`, a wins/total increment branch, and the fields in `sanitizeUser`. Identical usernames are rejected in production only.
 
 ## Testing locally

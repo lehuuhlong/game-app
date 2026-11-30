@@ -13,6 +13,7 @@ import type {
   BilliardsBallInHandData,
   BilliardsConfirmBallInHandData,
   BilliardsPhysicsSyncData,
+  SignedMatchResult,
 } from "@/types/socket";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -33,6 +34,8 @@ interface UseBilliardsMultiplayerOptions {
   onGameStarted?: () => void;
   onGameRestarted?: () => void;
   onGameOver?: (data: { winner: 1 | 2; reason: string }) => void;
+  /** The server-signed result (final shot or forfeit): the only thing /api/matches records. */
+  onMatchResult?: (result: SignedMatchResult) => void;
   onMatchSaved?: (data: { users: any[] }) => void;
 }
 
@@ -141,8 +144,13 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
       optionsRef.current.onGameStarted?.();
     });
 
-    socket.on("billiards_game_over", ({ winner, reason }) => {
+    socket.on("billiards_game_over", ({ winner, reason, result }) => {
       optionsRef.current.onGameOver?.({ winner, reason });
+      if (result) optionsRef.current.onMatchResult?.(result);
+    });
+
+    socket.on("billiards_match_result", ({ result }) => {
+      optionsRef.current.onMatchResult?.(result);
     });
 
     socket.on("billiards_remote_aim", (data) => {

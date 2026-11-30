@@ -1,9 +1,14 @@
 // Battleship — server-authoritative room logic.
 
-import type { BattleshipGameState, ShipType, Room } from "../types";
+import type { BattleshipGameState, ShipPlacement, ShipType, Room } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms } from "../core/rooms";
 import type { GameModule } from "./types";
+import { beginSignedMatch, issueMatchResult } from "../core/matchSignature";
+
+/** Mirrors src/games/battleship/types.ts (GRID_SIZE, SHIPS_CONFIG). */
+const GRID_SIZE = 10;
+const FLEET: Record<ShipType, number> = { carrier: 5, battleship: 4, cruiser: 3, submarine: 3, destroyer: 2 };
 
 const bsStates = new Map<string, BattleshipGameState>();
 
@@ -40,6 +45,35 @@ function broadcastBSGameState(roomId: string, io: GameIO) {
   });
 }
 
+/**
+ * A fleet the server accepts: exactly one of each ship, real lengths, inside the grid, no overlaps.
+ * Returns clean copies (hits reset) or null. Without this a tampered client could hide its ships.
+ */
+function validateFleet(raw: unknown): ShipPlacement[] | null {
+  if (!Array.isArray(raw) || raw.length !== Object.keys(FLEET).length) return null;
+  const occupied = new Set<string>();
+  const seen = new Set<ShipType>();
+  const fleet: ShipPlacement[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") return null;
+    const { type, x, y, vertical } = item as Record<string, unknown>;
+    if (typeof type !== "string" || !(type in FLEET) || seen.has(type as ShipType)) return null;
+    if (!Number.isInteger(x) || !Number.isInteger(y) || typeof vertical !== "boolean") return null;
+    const length = FLEET[type as ShipType];
+    const sx = x as number;
+    const sy = y as number;
+    if (sx < 0 || sy < 0 || (vertical ? sy + length : sx + length) > GRID_SIZE || sx >= GRID_SIZE || sy >= GRID_SIZE) return null;
+    for (let i = 0; i < length; i++) {
+      const key = vertical ? `${sx},${sy + i}` : `${sx + i},${sy}`;
+      if (occupied.has(key)) return null;
+      occupied.add(key);
+    }
+    seen.add(type as ShipType);
+    fleet.push({ type: type as ShipType, x: sx, y: sy, vertical, length, hits: 0 });
+  }
+  return fleet;
+}
+
 // ── Leave / disconnect: the remaining player wins ─────────────────
 
 function handleBattleshipLeave(room: Room, socket: GameSocket, io: GameIO) {
@@ -52,6 +86,7 @@ function handleBattleshipLeave(room: Room, socket: GameSocket, io: GameIO) {
     room.status = "finished";
     state.phase = "finished";
     state.winner = stayingPlayer.id;
+    const result = issueMatchResult(room, stayingPlayer.username, "disconnect");
 
     room.players.forEach((p) => {
       const other = room.players.find((x) => x.id !== p.id);
@@ -60,6 +95,7 @@ function handleBattleshipLeave(room: Room, socket: GameSocket, io: GameIO) {
         winnerName: stayingPlayer.username,
         reason: "disconnect",
         enemyShips: other ? state.players[other.id].ships : undefined,
+        result,
       });
     });
   }
@@ -79,8 +115,12 @@ function registerBattleshipEvents(socket: GameSocket, io: GameIO) {
     const pState = state.players[player.id];
     if (pState.ready) return;
 
-    // Basic validation could be added here
-    pState.ships = ships;
+    const fleet = validateFleet(ships);
+    if (!fleet) {
+      socket.emit("error", { message: "Invalid fleet placement." });
+      return;
+    }
+    pState.ships = fleet;
     pState.ready = true;
 
     const allReady = Object.values(state.players).every((ps) => ps.ready);
@@ -111,6 +151,8 @@ function registerBattleshipEvents(socket: GameSocket, io: GameIO) {
 
     const pState = state.players[player.id];
     const eState = state.players[enemy.id];
+
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= GRID_SIZE || y >= GRID_SIZE) return;
 
     // Check if already fired here
     if (pState.shots.find((s) => s.x === x && s.y === y)) return;
@@ -158,6 +200,7 @@ function registerBattleshipEvents(socket: GameSocket, io: GameIO) {
         firedBy: player.id,
       });
 
+      const signed = issueMatchResult(room, player.username, "win");
       room.players.forEach((p) => {
         const other = room.players.find((x) => x.id !== p.id);
         io.to(p.socketId).emit("bs_game_over", {
@@ -165,6 +208,7 @@ function registerBattleshipEvents(socket: GameSocket, io: GameIO) {
           winnerName: player.username,
           reason: "win",
           enemyShips: other ? state.players[other.id].ships : undefined,
+          result: signed,
         });
       });
     } else {
@@ -193,6 +237,7 @@ export const battleshipModule: GameModule = {
     const p1Id = room.players[0].id;
     const p2Id = room.players[1].id;
     bsStates.set(room.id, createInitialBSState(p1Id, p2Id));
+    beginSignedMatch(room);
     broadcastBSGameState(room.id, io);
   },
   resync(room, _socket, io) {

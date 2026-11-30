@@ -12,6 +12,7 @@ import type {
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms } from "../core/rooms";
 import type { GameModule } from "./types";
+import { beginSignedMatch, issueMatchResult } from "../core/matchSignature";
 
 const WC_TURN_DURATION = 20; // seconds
 
@@ -205,6 +206,7 @@ function handleWCTimeout(roomId: string, io: GameIO) {
     loserName: loser.username,
     reason: "timeout",
     gameState: { ...state },
+    result: issueMatchResult(room, winner.username, "timeout"),
   });
 
   console.log(`⏱ Word Chain timeout in room ${roomId}: ${loser.username} loses`);
@@ -235,6 +237,7 @@ function handleWordChainLeave(room: Room, socket: GameSocket, io: GameIO) {
       loserName: leavingPlayer.username,
       reason: "disconnect",
       gameState: { ...state },
+      result: issueMatchResult(room, stayingPlayer.username, "disconnect"),
     });
   }
 }
@@ -347,8 +350,15 @@ function registerWordChainEvents(socket: GameSocket, io: GameIO) {
     console.log(`📝 Word Chain [${roomId}]: "${trimmed}" by ${player.username} → next: ${otherPlayer.username}`);
   });
 
-  socket.on("wc_timeout", ({ roomId }) => {
-    handleWCTimeout(roomId, io);
+  // A client's early timeout notice: honoured only once the turn really ran out on the server clock
+  // (the server timer settles it anyway; the clock starts with the first word, like on the client)
+  socket.on("wc_timeout", (data) => {
+    const roomId = data?.roomId;
+    const room = typeof roomId === "string" ? rooms.get(roomId) : undefined;
+    const state = room ? wcStates.get(room.id) : undefined;
+    if (!room || !state || !room.players.some((p) => p.socketId === socket.id)) return;
+    if (state.chain.length === 0 || Date.now() - state.turnStartedAt < (WC_TURN_DURATION - 1) * 1000) return;
+    handleWCTimeout(room.id, io);
   });
 }
 
@@ -361,6 +371,7 @@ export const wordChainModule: GameModule = {
     const firstPlayer = room.players[0];
     const gameState = createInitialWCState(lang, firstPlayer.id);
     wcStates.set(room.id, gameState);
+    beginSignedMatch(room);
     io.to(room.id).emit("wc_game_started", { room, gameState });
     // Timer starts after the first word is submitted
   },

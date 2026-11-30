@@ -15,6 +15,8 @@ import { useBilliardsMultiplayer } from "./useBilliardsMultiplayer";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
+import type { SignedMatchResult } from "@/types/socket";
+import { isSignedRecorder, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 
 const { Body } = Matter;
 
@@ -40,6 +42,8 @@ export function GameBilliards() {
   const matchSavedRef = useRef(false);
   const matchSubmittedToApiRef = useRef(false);
   const fallbackSubmitTimerRef = useRef<NodeJS.Timeout | null>(null);
+  /** The server-signed result of the current rack (set by billiards_match_result / a forfeit). */
+  const [signedResult, setSignedResult] = useState<SignedMatchResult | null>(null);
 
   // Physics engine
   const {
@@ -102,6 +106,7 @@ export function GameBilliards() {
       setIsAiming(false);
       matchSavedRef.current = false;
       matchSubmittedToApiRef.current = false;
+      setSignedResult(null);
       if (fallbackSubmitTimerRef.current) {
         clearTimeout(fallbackSubmitTimerRef.current);
         fallbackSubmitTimerRef.current = null;
@@ -252,6 +257,9 @@ export function GameBilliards() {
         winner,
         winReason: displayReason,
       });
+    },
+    onMatchResult: (result) => {
+      setSignedResult(result);
     },
     onMatchSaved: ({ users }) => {
       matchSavedRef.current = true;
@@ -606,54 +614,30 @@ export function GameBilliards() {
   }, []);
 
   // ── Record match when game ends ──────────────────────────────────────────
+  // Only the server-signed result is recorded (the API rejects anything else)
   useEffect(() => {
-    if (rulesState.gameOver && rulesState.winner && !matchSavedRef.current) {
-      const isWinner = multiplayer.myPlayerNum === rulesState.winner;
+    const signed = signedResult;
+    if (signed && !matchSavedRef.current) {
+      const isWinner = isSignedRecorder(signed, user?.username || "Guest");
 
       const submitMatch = () => {
         if (matchSubmittedToApiRef.current) return;
         matchSubmittedToApiRef.current = true;
         matchSavedRef.current = true;
 
-        const p1Original = multiplayer.originalPlayers?.[0];
-        const p2Original = multiplayer.originalPlayers?.[1];
-        const p1Room = multiplayer.room?.players?.[0];
-        const p2Room = multiplayer.room?.players?.[1];
-
-        const p1 = p1Original || p1Room;
-        const p2 = p2Original || p2Room;
-
-        const p1Name = p1?.username || "Player 1";
-        const p2Name = p2?.username || "Player 2";
-        const p1UserId = (p1 as any)?.userId || (p1Name === user?.username ? (user?.id || (user as any)?._id) : undefined);
-        const p2UserId = (p2 as any)?.userId || (p2Name === user?.username ? (user?.id || (user as any)?._id) : undefined);
-
-        const p1Won = rulesState.winner === 1;
-
         fetch("/api/matches", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             gameType: "billiards",
-            players: [
-              {
-                userId: p1UserId,
-                username: p1Name,
-                result: p1Won ? "win" : "loss",
-                score: rulesState.player1.pottedBalls.length,
-              },
-              {
-                userId: p2UserId,
-                username: p2Name,
-                result: !p1Won ? "win" : "loss",
-                score: rulesState.player2.pottedBalls.length,
-              },
-            ],
-            duration: 0,
+            players: signedMatchPlayers(signed),
+            duration: signed.duration,
             gameData: {
+              roomId: signed.roomId,
               reason: rulesState.winReason,
               winner: rulesState.winner,
               mode: "online",
+              signed: signedMatchData(signed),
             },
           }),
         })
@@ -694,7 +678,7 @@ export function GameBilliards() {
         }, 1800);
       }
     }
-  }, [rulesState.gameOver, rulesState.winner, rulesState.winReason, rulesState.player1.pottedBalls.length, rulesState.player2.pottedBalls.length, multiplayer, user]);
+  }, [signedResult, rulesState.winReason, rulesState.winner, multiplayer, user]);
 
   const handleRestart = useCallback(() => {
     if (!multiplayer.room || multiplayer.room.players.length < 2) {

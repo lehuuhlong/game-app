@@ -124,6 +124,8 @@ MatchSchema.index({ "players.username": 1, gameType: 1, createdAt: -1 });
 MatchSchema.index({ "players.userId": 1, createdAt: -1 });
 // Signed Keystroke Comet duel results: the replay check looks a signature up (sparse: other matches have none)
 MatchSchema.index({ "gameData.signature": 1 }, { sparse: true });
+// Signed online multiplayer results (Caro, Chess, Battleship, Word Chain, Monopoly, Billiards)
+MatchSchema.index({ "gameData.signed.signature": 1 }, { sparse: true });
 
 // Always rebuild during dev to pick up schema changes
 if (process.env.NODE_ENV === "development" && mongoose.models.Match) {

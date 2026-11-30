@@ -24,6 +24,8 @@ import type {
   WordChainScreen,
   WordChainPlayer,
 } from "./types";
+import type { SignedMatchResult } from "@/types/socket";
+import { signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 
 const TURN_DURATION = 20; // seconds — matches server
 
@@ -255,26 +257,23 @@ export function useWordChain(userId?: string) {
               matchSubmittedToApiRef.current = true;
               matchSavedRef.current = true;
 
-              const winPlayer = playersRef.current.find((p) => p.username === data.winnerName);
-              const losePlayer = playersRef.current.find((p) => p.username === data.loserName);
-              const winUserId = (winPlayer as any)?.userId || (data.winnerName === usernameRef.current ? userIdRef.current : undefined);
-              const loseUserId = (losePlayer as any)?.userId || (data.loserName === usernameRef.current ? userIdRef.current : undefined);
+              // Only the server-signed result is recorded (the API rejects anything else)
+              const signed: SignedMatchResult | undefined = data.result;
+              if (!signed) return;
 
               fetch("/api/matches", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   gameType: "wordchain",
-                  players: [
-                    { username: data.winnerName, result: "win", score: 1, userId: winUserId },
-                    { username: data.loserName, result: "loss", score: 0, userId: loseUserId },
-                  ],
-                  duration: 0,
+                  players: signedMatchPlayers(signed),
+                  duration: signed.duration,
                   gameData: {
-                    roomId: roomIdRef.current,
+                    roomId: signed.roomId,
                     wordsCount: data.gameState?.chain?.length || 0,
                     reason: data.reason,
                     language: data.gameState?.language || "en",
+                    signed: signedMatchData(signed),
                   },
                 }),
               })

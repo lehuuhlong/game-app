@@ -9,6 +9,7 @@ import {
   clearRoomStartTimer,
 } from "./core/rooms";
 import { getActiveLobbies } from "./core/lobbies";
+import { forgetSignedMatch } from "./core/matchSignature";
 import { ALL_GAME_MODULES, getGameModule, getMaxPlayers } from "./games";
 import type { GameEventContext } from "./games/types";
 
@@ -16,6 +17,7 @@ import type { GameEventContext } from "./games/types";
 function destroyRoom(roomId: string) {
   rooms.delete(roomId);
   for (const mod of ALL_GAME_MODULES) mod.cleanup(roomId);
+  forgetSignedMatch(roomId);
   clearRoomStartTimer(roomId);
 }
 
@@ -201,6 +203,10 @@ export function registerSocketHandlers(io: GameIO): void {
         socket.emit("error", { message: "Waiting for opponent to join..." });
         return;
       }
+
+      // Rematch only from a room member after the match ended: a restart mid-match would let a
+      // player about to lose wipe the game before its result is signed
+      if (!room.players.some((p) => p.socketId === socket.id) || room.status !== "finished") return;
 
       // Prevent double restart
       const now = Date.now();

@@ -5,7 +5,8 @@ import type { Room } from "../../types";
 import type { GameIO, GameSocket } from "../../core/types";
 import type { GameModule } from "../types";
 import { mpStates, createInitialMonopolyState, MONOPOLY_MAX_PLAYERS } from "./state";
-import { mpLog, getNextActivePlayer, checkMonopolyWinner } from "./rules";
+import { mpLog, getNextActivePlayer, checkMonopolyWinner, monopolyScores } from "./rules";
+import { beginSignedMatch, issueMatchResult } from "../../core/matchSignature";
 import { registerMonopolyEvents } from "./events";
 
 // ── Leave / disconnect: release the leaver's properties and keep playing ────
@@ -58,6 +59,7 @@ function handleMonopolyLeave(room: Room, socket: GameSocket, io: GameIO) {
           winnerName: winner?.username || "Unknown",
           reason: "disconnect",
           gameState: { ...state },
+          result: winner ? issueMatchResult(room, winner.username, "disconnect", monopolyScores(state)) : undefined,
         });
       } else {
         io.to(roomId).emit("mp_game_update", { gameState: { ...state } });
@@ -78,6 +80,7 @@ export const monopolyModule: GameModule = {
       room.players.map((p) => ({ id: p.id, username: p.username }))
     );
     mpStates.set(room.id, gameState);
+    beginSignedMatch(room);
     io.to(room.id).emit("mp_game_started", { room, gameState });
   },
   resync(room, socket) {

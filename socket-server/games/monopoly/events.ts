@@ -13,6 +13,7 @@ import {
   isWorldTourTargetValid,
 } from "./rules";
 import { resolveSpace } from "./resolveSpace";
+import { beginSignedMatch } from "../../core/matchSignature";
 
 export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: GameEventContext) {
   // ── Monopoly: manual start (host triggers when 2-4 players are in) ─
@@ -37,6 +38,7 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
       room.players.map((p) => ({ id: p.id, username: p.username }))
     );
     mpStates.set(roomId, gameState);
+    beginSignedMatch(room);
     io.to(roomId).emit("mp_game_started", { room, gameState });
     ctx.broadcastLobbies();
     console.log(`🎩 Monopoly started in room ${roomId} with ${room.players.length} players`);

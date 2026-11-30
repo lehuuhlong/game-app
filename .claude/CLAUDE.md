@@ -66,5 +66,5 @@ Typical flow for a new game: `/new-game` (or `game-builder`) → `game-auditor` 
 - Leaderboard games: `BOARD_IDS` in `src/components/leaderboard/board.ts` (rail order, per-game formatting) must list every game `api/leaderboard` ranks
 - `GAME_DURATIONS`: `src/app/games/page.tsx` + `src/components/landing/GameCard3D.tsx`
 - Socket types: `socket-server/types.ts` ⇄ `src/types/socket.ts`
-- Duel result signature (payload string + `MATCH_RESULT_SECRET`): `socket-server/core/matchSignature.ts` ⇄ `src/lib/duelSignature.ts`
+- Match result signature (payload string + `MATCH_RESULT_SECRET`, every online multiplayer game + Keystroke Comet duels): `socket-server/core/matchSignature.ts` ⇄ `src/lib/duelSignature.ts`
 - User stat fields: `User.ts` → score route response → login `toClientUser` → `AuthUser` → `PlayerProfileModal`

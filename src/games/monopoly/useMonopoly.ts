@@ -9,6 +9,7 @@ import type {
   MonopolyTokenColor,
   Room,
 } from '@/types/socket';
+import { signedMatchData, signedMatchPlayers } from '@/lib/signedMatch';
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:4000';
 
@@ -146,7 +147,7 @@ export function useMonopoly(username: string, userId?: string) {
       setBuyOffer(null);
     });
 
-    socket.on('mp_game_over', ({ winnerId, winnerName, gameState, reason }) => {
+    socket.on('mp_game_over', ({ winnerId, winnerName, gameState, reason, result: signed }) => {
       setGameState(gameState);
       setWinner({ id: winnerId, name: winnerName });
       setEndReason(reason || 'win');
@@ -160,26 +161,17 @@ export function useMonopoly(username: string, userId?: string) {
             matchSubmittedToApiRef.current = true;
             matchSavedRef.current = true;
 
-            const roomPlayers = roomRef.current?.players || [];
-            const playersPayload = gameState.players.map((p: any) => {
-              const matchedRoomPlayer = roomPlayers.find((rp: any) => rp.username === p.username || rp.id === p.playerId);
-              const pUserId = matchedRoomPlayer?.userId || (p.username === username ? userId : undefined);
-              return {
-                userId: pUserId,
-                username: p.username,
-                result: p.playerId === winnerId ? "win" : "loss",
-                score: p.balance || 0,
-              };
-            });
+            // Only the server-signed result is recorded (the API rejects anything else)
+            if (!signed) return;
 
             fetch("/api/matches", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 gameType: "monopoly",
-                players: playersPayload,
-                duration: 0,
-                gameData: { roomId: roomIdRef.current, winnerName },
+                players: signedMatchPlayers(signed),
+                duration: signed.duration,
+                gameData: { roomId: signed.roomId, winnerName, signed: signedMatchData(signed) },
               }),
             })
               .then((r) => r.json())

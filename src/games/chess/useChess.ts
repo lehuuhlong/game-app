@@ -12,6 +12,7 @@ import type {
   Player,
 } from "@/types/socket";
 import type { Screen, CapturedPieces } from "./types";
+import { signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 import {
   playMoveSound,
   playCaptureSound,
@@ -273,7 +274,7 @@ export function useChess(username: string) {
         }
       });
 
-      socket.on("chess_game_over", ({ winner: w, reason, gameState: gs }) => {
+      socket.on("chess_game_over", ({ winner: w, reason, gameState: gs, result: signed }) => {
         stopTimer();
         setGameState(gs);
         gameStateRef.current = gs;
@@ -296,46 +297,28 @@ export function useChess(username: string) {
 
         if (fallbackSubmitTimerRef.current) clearTimeout(fallbackSubmitTimerRef.current);
 
-        const whiteP = gs.whitePlayer?.username;
-        const blackP = gs.blackPlayer?.username;
-        const whiteUserId = (gs.whitePlayer as any)?.userId;
-        const blackUserId = (gs.blackPlayer as any)?.userId;
-
         const isDraw = w === "draw";
-        const whiteWon = w === "w";
-        const blackWon = w === "b";
         const isMeWinner = (w === myC) || (isDraw && myC === "w");
 
+        // Only the server-signed result is recorded (the API rejects anything else)
         const submitMatch = () => {
           if (matchSubmittedToApiRef.current) return;
           matchSubmittedToApiRef.current = true;
-          if (!whiteP || !blackP) return;
+          if (!signed) return;
 
           fetch("/api/matches", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               gameType: "chess",
-              players: [
-                {
-                  userId: whiteUserId || undefined,
-                  username: whiteP,
-                  result: isDraw ? "draw" : whiteWon ? "win" : "loss",
-                  score: whiteWon ? 1 : 0,
-                },
-                {
-                  userId: blackUserId || undefined,
-                  username: blackP,
-                  result: isDraw ? "draw" : blackWon ? "win" : "loss",
-                  score: blackWon ? 1 : 0,
-                },
-              ],
-              duration: 0,
+              players: signedMatchPlayers(signed),
+              duration: signed.duration,
               gameData: {
-                roomId: roomIdRef.current,
+                roomId: signed.roomId,
                 movesCount: gs.moveHistory?.length || 0,
                 endReason: reason,
                 winner: w,
+                signed: signedMatchData(signed),
               },
             }),
           })

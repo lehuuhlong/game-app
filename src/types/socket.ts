@@ -82,6 +82,26 @@ export interface TypeCometGameOver {
   signature: string;
 }
 
+/**
+ * A finished online match as decided and signed by the socket server
+ * (socket-server/core/matchSignature.ts). Clients post it unchanged to /api/matches,
+ * which only counts a multiplayer match whose signature verifies.
+ */
+export interface SignedMatchResult {
+  gameType: string;
+  roomId: string;
+  /** Match number in this room (increments on every rematch). */
+  round: number;
+  /** Winner's username, or null on a draw. */
+  winner: string | null;
+  reason: string;
+  issuedAt: number;
+  players: { username: string; userId?: string; score: number }[];
+  /** Seconds from the match start to the result (not signed). */
+  duration: number;
+  signature: string;
+}
+
 /** Rematch ready-check: usernames that asked for another round. */
 export interface TypeCometRematchStatus {
   votes: string[];
@@ -462,7 +482,7 @@ export interface ServerToClientEvents {
   // Caro
   game_started: (data: { room: Room; gameState: CaroGameState }) => void;
   move_made: (data: { move: CaroMove; gameState: CaroGameState }) => void;
-  game_over: (data: { winner: string | null; gameState?: CaroGameState; reason?: string }) => void;
+  game_over: (data: { winner: string | null; gameState?: CaroGameState; reason?: string; result?: SignedMatchResult }) => void;
 
   // Word Chain
   wc_game_started: (data: { room: Room; gameState: WordChainGameState }) => void;
@@ -476,6 +496,7 @@ export interface ServerToClientEvents {
     loserName: string;
     reason: "timeout" | "invalid" | "disconnect" | "forfeit";
     gameState: WordChainGameState;
+    result?: SignedMatchResult;
   }) => void;
 
   // Battleship
@@ -495,7 +516,7 @@ export interface ServerToClientEvents {
     nextTurnPlayerId: string;
     firedBy: string;
   }) => void;
-  bs_game_over: (data: { winnerId: string; winnerName: string; enemyShips?: ShipPlacement[]; reason?: string }) => void;
+  bs_game_over: (data: { winnerId: string; winnerName: string; enemyShips?: ShipPlacement[]; reason?: string; result?: SignedMatchResult }) => void;
 
   // Monopoly
   mp_game_started: (data: { room: Room; gameState: MonopolyGameState }) => void;
@@ -504,12 +525,12 @@ export interface ServerToClientEvents {
   mp_monopoly_completed: (data: { playerId: string; username: string; tokenColor: MonopolyTokenColor; colorGroup: string; propertyNames: string[] }) => void;
   mp_offer_buy: (data: { spaceIndex: number; spaceName: string; price: number }) => void;
   mp_offer_upgrade: (data: { spaceIndex: number; spaceName: string; currentLevel: number; upgradeCost: number; maxLevel: number; costs: number[] }) => void;
-  mp_game_over: (data: { winnerId: string; winnerName: string; gameState: MonopolyGameState; reason?: string }) => void;
+  mp_game_over: (data: { winnerId: string; winnerName: string; gameState: MonopolyGameState; reason?: string; result?: SignedMatchResult }) => void;
 
   // Chess
   chess_game_started: (data: { room: Room; gameState: ChessGameState; whitePlayerId: string; blackPlayerId: string }) => void;
   chess_game_update: (data: { gameState: ChessGameState; lastMove?: ChessMoveRecord }) => void;
-  chess_game_over: (data: { winner: ChessColor | "draw" | null; reason: string; gameState: ChessGameState }) => void;
+  chess_game_over: (data: { winner: ChessColor | "draw" | null; reason: string; gameState: ChessGameState; result?: SignedMatchResult }) => void;
 
   // Billiards
   billiards_game_started: (data: { room: Room; player1Id: string; player2Id: string }) => void;
@@ -519,7 +540,9 @@ export interface ServerToClientEvents {
   billiards_remote_ball_in_hand_move: (data: BilliardsBallInHandData) => void;
   billiards_remote_ball_in_hand_confirm: (data: BilliardsConfirmBallInHandData) => void;
   billiards_game_restarted: () => void;
-  billiards_game_over: (data: { winner: 1 | 2; reason: string }) => void;
+  billiards_game_over: (data: { winner: 1 | 2; reason: string; result?: SignedMatchResult }) => void;
+  /** The server signed the winner reported by the final shot (billiards physics runs on the clients). */
+  billiards_match_result: (data: { result: SignedMatchResult }) => void;
   billiards_remote_sync_physics: (data: BilliardsPhysicsSyncData) => void;
 
   // Keystroke Comet duel

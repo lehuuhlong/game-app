@@ -13,8 +13,11 @@ import type {
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms } from "../core/rooms";
 import type { GameModule } from "./types";
+import { beginSignedMatch, issueMatchResult } from "../core/matchSignature";
 
 const chessStates = new Map<string, ChessGameState>();
+/** Server-side flag timers: a clock runs out even if the player on move never reports it. */
+const chessClockTimers = new Map<string, NodeJS.Timeout>();
 
 // ── Chess helpers ─────────────────────────────────────────────────
 
@@ -80,38 +83,11 @@ export function handleChessMove(
     Math.floor((now - (gameState.lastMoveTimestamp || now)) / 1000)
   );
 
-  if (gameState.currentTurn === "w") {
-    gameState.whiteTime = Math.max(0, gameState.whiteTime - elapsed);
-    if (gameState.whiteTime <= 0) {
-      room.status = "finished";
-      gameState.winner = "b";
-      gameState.endReason = "timeout";
-      io.to(move.roomId).emit("chess_game_update", {
-        gameState: { ...gameState },
-      });
-      io.to(move.roomId).emit("chess_game_over", {
-        winner: "b",
-        reason: "timeout",
-        gameState: { ...gameState },
-      });
-      return;
-    }
-  } else {
-    gameState.blackTime = Math.max(0, gameState.blackTime - elapsed);
-    if (gameState.blackTime <= 0) {
-      room.status = "finished";
-      gameState.winner = "w";
-      gameState.endReason = "timeout";
-      io.to(move.roomId).emit("chess_game_update", {
-        gameState: { ...gameState },
-      });
-      io.to(move.roomId).emit("chess_game_over", {
-        winner: "w",
-        reason: "timeout",
-        gameState: { ...gameState },
-      });
-      return;
-    }
+  const remaining =
+    (gameState.currentTurn === "w" ? gameState.whiteTime : gameState.blackTime) - elapsed;
+  if (remaining <= 0) {
+    finishChessOnTime(room, gameState, gameState.currentTurn, io);
+    return;
   }
 
   try {
@@ -145,6 +121,8 @@ export function handleChessMove(
       fen: newFen,
     };
 
+    if (gameState.currentTurn === "w") gameState.whiteTime = remaining;
+    else gameState.blackTime = remaining;
     gameState.fen = newFen;
     gameState.currentTurn = chess.turn() as ChessColor;
     gameState.lastMoveTimestamp = now;
@@ -158,6 +136,7 @@ export function handleChessMove(
 
     if (isCheckmate) {
       room.status = "finished";
+      clearChessClock(room.id);
       gameState.winner = result.color as ChessColor;
       gameState.endReason = "checkmate";
       io.to(move.roomId).emit("chess_game_update", {
@@ -168,10 +147,12 @@ export function handleChessMove(
         winner: gameState.winner,
         reason: "checkmate",
         gameState: { ...gameState },
+        result: issueMatchResult(room, chessWinnerName(gameState, gameState.winner), "checkmate"),
       });
       console.log(`♟️ Checkmate in room ${move.roomId}! Winner: ${gameState.winner}`);
     } else if (isDraw) {
       room.status = "finished";
+      clearChessClock(room.id);
       gameState.winner = "draw";
       gameState.endReason = isStalemate
         ? "stalemate"
@@ -188,9 +169,11 @@ export function handleChessMove(
         winner: "draw",
         reason: gameState.endReason,
         gameState: { ...gameState },
+        result: issueMatchResult(room, null, gameState.endReason),
       });
       console.log(`♟️ Draw in room ${move.roomId} (${gameState.endReason})`);
     } else {
+      armChessClock(room, gameState, io);
       io.to(move.roomId).emit("chess_game_update", {
         gameState: { ...gameState },
         lastMove: moveRecord,
@@ -199,6 +182,55 @@ export function handleChessMove(
   } catch (err: any) {
     socket.emit("error", { message: err?.message || "Invalid move." });
   }
+}
+
+function clearChessClock(roomId: string) {
+  const t = chessClockTimers.get(roomId);
+  if (t) clearTimeout(t);
+  chessClockTimers.delete(roomId);
+}
+
+/** End the match on time: losingColor's clock ran out. */
+function finishChessOnTime(room: Room, gameState: ChessGameState, losingColor: ChessColor, io: GameIO) {
+  clearChessClock(room.id);
+  const winnerColor: ChessColor = losingColor === "w" ? "b" : "w";
+  room.status = "finished";
+  if (losingColor === "w") gameState.whiteTime = 0;
+  else gameState.blackTime = 0;
+  gameState.winner = winnerColor;
+  gameState.endReason = "timeout";
+  io.to(room.id).emit("chess_game_update", { gameState: { ...gameState } });
+  io.to(room.id).emit("chess_game_over", {
+    winner: winnerColor,
+    reason: "timeout",
+    gameState: { ...gameState },
+    result: issueMatchResult(room, chessWinnerName(gameState, winnerColor), "timeout"),
+  });
+  console.log(`⏱️ Chess timeout in room ${room.id}: ${losingColor} ran out of time, ${winnerColor} wins`);
+}
+
+/** (Re)arm the flag timer for the player on move (1 s after their clock would hit zero). */
+function armChessClock(room: Room, gameState: ChessGameState, io: GameIO) {
+  clearChessClock(room.id);
+  const turn = gameState.currentTurn;
+  const left = turn === "w" ? gameState.whiteTime : gameState.blackTime;
+  const elapsedMs = Date.now() - (gameState.lastMoveTimestamp || Date.now());
+  const delay = Math.max(0, left * 1000 - elapsedMs) + 1000;
+  chessClockTimers.set(
+    room.id,
+    setTimeout(() => {
+      chessClockTimers.delete(room.id);
+      // Same match, still running, same player on move
+      if (chessStates.get(room.id) !== gameState || room.status !== "playing" || gameState.currentTurn !== turn) return;
+      finishChessOnTime(room, gameState, turn, io);
+    }, delay),
+  );
+}
+
+/** Username behind a result color (null on a draw). */
+function chessWinnerName(state: ChessGameState, winner: ChessColor | "draw"): string | null {
+  if (winner === "draw") return null;
+  return winner === "w" ? state.whitePlayer.username : state.blackPlayer.username;
 }
 
 // ── Leave / disconnect: the remaining player wins ─────────────────
@@ -211,6 +243,7 @@ function handleChessLeave(room: Room, socket: GameSocket, io: GameIO) {
 
   if (state && leavingPlayer && stayingPlayer) {
     room.status = "finished";
+    clearChessClock(room.id);
     const winnerColor: ChessColor =
       stayingPlayer.id === state.whitePlayer.id ? "w" : "b";
     state.winner = winnerColor;
@@ -221,6 +254,7 @@ function handleChessLeave(room: Room, socket: GameSocket, io: GameIO) {
       winner: winnerColor,
       reason: "disconnect",
       gameState: { ...state },
+      result: issueMatchResult(room, chessWinnerName(state, winnerColor), "disconnect"),
     });
   }
 }
@@ -247,6 +281,8 @@ function registerChessEvents(socket: GameSocket, io: GameIO) {
     const winnerColor: ChessColor = resigningColor === "w" ? "b" : "w";
 
     room.status = "finished";
+
+    clearChessClock(room.id);
     gameState.winner = winnerColor;
     gameState.endReason = "resignation";
 
@@ -255,6 +291,7 @@ function registerChessEvents(socket: GameSocket, io: GameIO) {
       winner: winnerColor,
       reason: "resignation",
       gameState: { ...gameState },
+      result: issueMatchResult(room, chessWinnerName(gameState, winnerColor), "resignation"),
     });
     console.log(`🏳️ Resignation in room ${roomId}: ${resigningColor} resigned, ${winnerColor} wins`);
   });
@@ -266,18 +303,14 @@ function registerChessEvents(socket: GameSocket, io: GameIO) {
     const gameState = chessStates.get(roomId);
     if (!gameState) return;
 
-    const winnerColor: ChessColor = losingColor === "w" ? "b" : "w";
-    room.status = "finished";
-    gameState.winner = winnerColor;
-    gameState.endReason = "timeout";
+    // Only a real timeout counts: the claimed loser must be on move with their clock run out
+    // (server clock, 2 s of network slack)
+    const isPlayer = room.players.some((p) => p.socketId === socket.id);
+    const elapsed = (Date.now() - (gameState.lastMoveTimestamp || Date.now())) / 1000;
+    const remaining = (losingColor === "w" ? gameState.whiteTime : gameState.blackTime) - elapsed;
+    if (!isPlayer || losingColor !== gameState.currentTurn || remaining > 2) return;
 
-    io.to(roomId).emit("chess_game_update", { gameState: { ...gameState } });
-    io.to(roomId).emit("chess_game_over", {
-      winner: winnerColor,
-      reason: "timeout",
-      gameState: { ...gameState },
-    });
-    console.log(`⏱️ Chess timeout in room ${roomId}: ${losingColor} timed out, ${winnerColor} wins`);
+    finishChessOnTime(room, gameState, losingColor, io);
   });
 }
 
@@ -290,6 +323,8 @@ export const chessModule: GameModule = {
     const p2 = room.players[1];
     const gameState = createInitialChessState(p1, p2);
     chessStates.set(room.id, gameState);
+    beginSignedMatch(room);
+    armChessClock(room, gameState, io);
     io.to(room.id).emit("chess_game_started", {
       room,
       gameState,
@@ -311,6 +346,7 @@ export const chessModule: GameModule = {
   onPlayerLeave: handleChessLeave,
   cleanup(roomId) {
     chessStates.delete(roomId);
+    clearChessClock(roomId);
   },
   registerEvents: registerChessEvents,
 };

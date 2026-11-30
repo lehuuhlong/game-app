@@ -10,6 +10,7 @@ import {
   Room
 } from '@/types/socket';
 import { SHIPS_CONFIG, GRID_SIZE, Shot, reconstructSunkShips } from './types';
+import { signedMatchData, signedMatchPlayers } from '@/lib/signedMatch';
 
 export { SHIPS_CONFIG };
 
@@ -220,20 +221,18 @@ export function useBattleship(username: string, userId?: string) {
               matchSubmittedToApiRef.current = true;
               matchSavedRef.current = true;
 
-              const winUserId = winPlayer.userId || (winPlayer.username === username ? userId : undefined);
-              const oppUserId = opp.userId || (opp.username === username ? userId : undefined);
+              // Only the server-signed result is recorded (the API rejects anything else)
+              const signed = data.result;
+              if (!signed) return;
 
               fetch("/api/matches", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   gameType: "battleship",
-                  players: [
-                    { username: winPlayer.username, result: "win", score: 1, userId: winUserId },
-                    { username: opp.username, result: "loss", score: 0, userId: oppUserId },
-                  ],
-                  duration: 0,
-                  gameData: { roomId: roomIdRef.current, winnerName: data.winnerName },
+                  players: signedMatchPlayers(signed),
+                  duration: signed.duration,
+                  gameData: { roomId: signed.roomId, winnerName: data.winnerName, signed: signedMatchData(signed) },
                 }),
               })
                 .then((r) => r.json())

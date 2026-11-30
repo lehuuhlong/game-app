@@ -12,6 +12,8 @@ import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
 import { BotSetupCard } from "@/components/shared/BotSetupCard";
 import { CaroBotGame } from "./CaroBotGame";
 import type { BotLevel } from "@/lib/botMatch";
+import type { SignedMatchResult } from "@/types/socket";
+import { isSignedRecorder, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 
 const GRID_SIZE = 25;
 const TURN_SECONDS = 30;
@@ -115,7 +117,15 @@ export function GameCaro() {
 
   const matchSavedRef = useRef(false);
 
-  const handleGameOver = useCallback((winnerSymbol: string | null, reason: "win" | "timeout" | "disconnect" = "win") => {
+  /**
+   * Shows the result. The record is posted only from the server's game_over, which carries the
+   * signed result (`signed`); the local win check on move_made just updates the screen early.
+   */
+  const handleGameOver = useCallback((
+    winnerSymbol: string | null,
+    reason: "win" | "timeout" | "disconnect" = "win",
+    signed?: SignedMatchResult,
+  ) => {
     stopTimer();
     setScreen("finished");
 
@@ -142,20 +152,12 @@ export function GameCaro() {
       }
     }
 
-    if (matchSavedRef.current) return;
+    if (!signed || matchSavedRef.current) return;
     matchSavedRef.current = true;
     if (fallbackSubmitTimerRef.current) clearTimeout(fallbackSubmitTimerRef.current);
 
     // Record match to MongoDB for Match History, Head-to-Head stats & User totals
-    const currentPlayers =
-      allPlayersRef.current.length >= 2 ? allPlayersRef.current : playersRef.current;
-    if (currentPlayers.length >= 2) {
-      const p1 = currentPlayers[0];
-      const p2 = currentPlayers[1];
-      const p1Won = !isDraw && winnerSymbol === "X";
-      const p2Won = !isDraw && winnerSymbol === "O";
-      const isWinner = isMe;
-      const isHostDraw = isDraw && mySymbolRef.current === "X";
+    {
       const currentUser = userRef.current;
 
       const submitMatch = () => {
@@ -167,26 +169,14 @@ export function GameCaro() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             gameType: "caro",
-            players: [
-              {
-                userId: p1.userId || (p1.username === currentUser?.username ? currentUser?.id : undefined),
-                username: p1.username,
-                result: isDraw ? "draw" : p1Won ? "win" : "loss",
-                score: p1Won ? 1 : 0,
-              },
-              {
-                userId: p2.userId || (p2.username === currentUser?.username ? currentUser?.id : undefined),
-                username: p2.username,
-                result: isDraw ? "draw" : p2Won ? "win" : "loss",
-                score: p2Won ? 1 : 0,
-              },
-            ],
-            duration: 0,
+            players: signedMatchPlayers(signed),
+            duration: signed.duration,
             gameData: {
-              roomId: roomIdRef.current,
+              roomId: signed.roomId,
               moves: moveCountRef.current,
               winner: isDraw ? "draw" : winnerSymbol,
               reason,
+              signed: signedMatchData(signed),
             },
           }),
         })
@@ -213,7 +203,7 @@ export function GameCaro() {
           .catch((err) => console.error("Failed to post caro match:", err));
       };
 
-      if (isWinner || isHostDraw) {
+      if (isSignedRecorder(signed, currentUser?.username)) {
         submitMatch();
       } else {
         // Fallback for loser: if winner closes tab or drops socket, ensure match is submitted
@@ -367,8 +357,8 @@ export function GameCaro() {
       startTimer();
     });
 
-    socket.on("game_over", ({ winner, reason }: any) => {
-      handleGameOver(winner, reason || "timeout");
+    socket.on("game_over", ({ winner, reason, result }: any) => {
+      handleGameOver(winner, reason || "timeout", result);
     });
 
     socket.on("error", ({ message }: any) => {

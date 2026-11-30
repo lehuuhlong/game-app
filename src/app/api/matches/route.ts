@@ -11,7 +11,7 @@ import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
-import { verifyDuelResult } from "@/lib/duelSignature";
+import { verifyDuelResult, verifyMatchResult } from "@/lib/duelSignature";
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -266,6 +266,45 @@ export async function POST(request: Request) {
       }
     }
 
+    // Online multiplayer matches are decided by the socket server, which signs the result
+    // (socket-server/core/matchSignature.ts). Only a verified result is recorded, so nobody can
+    // POST a made-up win. Bot practice games are history only and stay unsigned.
+    const isSignedMultiplayer = MULTIPLAYER_GAMES.includes(gameType) && !isBotMatch;
+    if (isSignedMultiplayer) {
+      const signed = gameData?.signed;
+      if (!signed || typeof signed !== "object" || sessionToken) {
+        return NextResponse.json({ error: "Match result is not signed" }, { status: 400 });
+      }
+      const winnerName = typeof signed.winner === "string" ? signed.winner : null;
+      // Every player's result must follow from the signed winner (null = draw)
+      const consistent = players.every(
+        (p: { username?: unknown; result?: unknown }) =>
+          p?.result === (winnerName === null ? "draw" : p?.username === winnerName ? "win" : "loss")
+      );
+      if (!consistent) {
+        return NextResponse.json({ error: "Invalid match result" }, { status: 400 });
+      }
+      const verified = verifyMatchResult(
+        {
+          gameType,
+          roomId: String(gameData.roomId ?? ""),
+          round: Number(signed.round),
+          winner: winnerName,
+          reason: String(signed.reason ?? ""),
+          issuedAt: Number(signed.issuedAt),
+          players: players.map((p: { username?: unknown; userId?: unknown; score?: unknown }) => ({
+            username: String(p?.username ?? ""),
+            userId: p?.userId ? String(p.userId) : undefined,
+            score: Number(p?.score),
+          })),
+        },
+        signed.signature,
+      );
+      if (!verified) {
+        return NextResponse.json({ error: "Match result could not be verified" }, { status: 403 });
+      }
+    }
+
     // Multiplayer integrity check: At least 2 distinct players, at most 1 winner
     if ((MULTIPLAYER_GAMES.includes(gameType) || isTypeCometDuel) && !isBotMatch) {
       if (players.length < 2) {
@@ -401,7 +440,9 @@ export async function POST(request: Request) {
       .sort()
       .join(":");
 
-    const lockKey = gameData && gameData.roomId
+    const lockKey = isSignedMultiplayer
+      ? `${gameType}:${gameData.signed.signature}`
+      : gameData && gameData.roomId
       ? `${gameType}:${gameData.roomId}:${gameData.moves ?? gameData.movesCount ?? ""}`
       : `${gameType}:${sortedUsernames}:${gameData?.moves ?? gameData?.movesCount ?? ""}`;
 
@@ -423,6 +464,8 @@ export async function POST(request: Request) {
       if (isTypeCometDuel) {
         // A signed result counts once, ever (no 30 s window: replays are refused for good)
         duplicateQuery = { gameType, "gameData.signature": gameData.signature };
+      } else if (isSignedMultiplayer) {
+        duplicateQuery = { gameType, "gameData.signed.signature": gameData.signed.signature };
       } else if (gameData && gameData.roomId) {
         duplicateQuery["gameData.roomId"] = gameData.roomId;
         if (gameData.moves !== undefined) {

@@ -3,6 +3,12 @@
 import type { MonopolyGameState, MonopolyPlayerState, Room } from "../../types";
 import { MONOPOLY_BOARD } from "../../src/data/monopoly-board";
 import type { GameIO } from "../../core/types";
+import { issueMatchResult } from "../../core/matchSignature";
+
+/** Final balances by username: the signed per-player score of a Monopoly match. */
+export function monopolyScores(state: MonopolyGameState): Record<string, number> {
+  return Object.fromEntries(state.players.map((p) => [p.username, p.balance || 0]));
+}
 
 /**
  * Get the next active player after the given player.
@@ -262,6 +268,7 @@ export function advanceMonopolyTurn(
         winnerName: winner.username,
         reason: "win",
         gameState: { ...state },
+        result: issueMatchResult(room, winner.username, "win", monopolyScores(state)),
       });
       return;
     }
@@ -282,6 +289,7 @@ export function advanceMonopolyTurn(
         winnerName: winner?.username || "Unknown",
         reason: "win",
         gameState: { ...state },
+        result: winner ? issueMatchResult(room, winner.username, "win", monopolyScores(state)) : undefined,
       });
     }
     return;
