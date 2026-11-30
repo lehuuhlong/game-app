@@ -60,8 +60,13 @@ export function autoLockTarget(comets: readonly Comet[], ch: string): Comet | nu
 export function estimateLabelWidth(t: TypingTarget, textScale: number): number {
   const keys = t.canonical.length;
   const roman = (keys * (LABEL.charW + LABEL.slotGap) + t.chunks.length * LABEL.groupGap + 2 * LABEL.padX) * textScale;
-  const native = t.native ? Array.from(t.native).length * LABEL.nativeSize * textScale + 8 : 0;
-  return Math.max(roman, native);
+  // CJK glyphs are ~1 em wide; a Vietnamese meaning (Latin) ~0.55 em at the smaller meaning size
+  const cjk = t.native ? /[\u3040-\u9fff]/.test(t.native) : false;
+  const native = t.native
+    ? Array.from(t.native).length * (cjk ? LABEL.nativeSize : LABEL.meaningSize * 0.55) * textScale + 8
+    : 0;
+  const ipa = t.ipa ? (t.ipa.length + 2) * LABEL.ipaSize * 0.55 * textScale + 8 : 0;
+  return Math.max(roman, native, ipa);
 }
 
 /** Tap / click: the comet whose body or label column contains the point (logical px). */
@@ -71,7 +76,7 @@ export function cometAt(comets: readonly Comet[], x: number, y: number, textScal
   for (const c of comets) {
     if (!isTargetable(c)) continue;
     const halfW = Math.max(c.radius + 16, c.labelW / 2);
-    const top = c.y - c.radius - 72 * textScale; // label (incl. native line) sits above the comet
+    const top = c.y - c.radius - (c.target.ipa ? 90 : 72) * textScale; // label (prompt + IPA lines) sits above the comet
     const bottom = c.y + c.radius + 14;
     if (Math.abs(x - c.x) > halfW || y < top || y > bottom) continue;
     const d = Math.hypot(x - c.x, y - c.y);

@@ -460,9 +460,9 @@ export function useTypeCometEngine(externalHighScore = 0) {
   const completeWord = useCallback(
     (c: Comet) => {
       c.doomed = true;
-      // Explode when the last shot lands; ja/zh first show "native · romanization" for a moment
+      // Explode when the last shot lands; with a prompt it first shows "prompt · answer" for a moment
       const flight = distToStation(c) / CONFIG.shotSpeed + 0.03;
-      c.doomTimer = sourceRef.current?.lang === 'en' ? flight : Math.max(flight, CONFIG.revealSeconds);
+      c.doomTimer = c.target.native ? Math.max(flight, CONFIG.revealSeconds) : flight;
       lockedIdRef.current = null;
       wordsRef.current += 1;
       // Bonus per keystroke actually typed for this word (alternative spellings can be shorter);

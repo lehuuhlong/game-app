@@ -298,8 +298,8 @@ export function validateGameScore(
 
     case 'typecomet': {
       // Keystroke Comet (single final save). Every point comes from a correct keystroke or a wave clear,
-      // scaled by the run multiplier = word level (1.0–1.5) x assist (Learn 1.0 / Hint 1.15 / Master 1.3;
-      // English always plays Learn), so <= 1.95:
+      // scaled by the run multiplier = word level (1.0–1.5) x assist (Learn 1.0 / Hint 1.15 / Master 1.3,
+      // every language incl. English with its Vietnamese prompts), so <= 1.95:
       // - keystroke: 10 x combo (<= 4) + word bonus 15 per keystroke (heavy comet 30) -> <= 70 x 1.95 = 136.5
       // - wave clear: <= 150 x wave x 1.95 = 292.5 x wave
       // Comets spawn on a fixed schedule (<= 30 + heavy + 3 fragments per wave, >= 0.62 s apart), so even

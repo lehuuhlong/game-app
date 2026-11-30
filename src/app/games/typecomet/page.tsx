@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { GameTypeComet } from '@/games/typecomet';
 
 const TITLE = 'Keystroke Comet — Game Portal';
-const DESCRIPTION = 'Typing-defense arcade game: lock onto falling comets by their first letter and type each word to protect your orbital station. Play in English, Japanese romaji or Chinese pinyin at your proficiency level.';
+const DESCRIPTION = 'Typing-defense arcade game: lock onto falling comets by their first letter and type each word to protect your orbital station. Type English words from their Vietnamese meaning and IPA, or Japanese romaji and Chinese pinyin, at your level.';
 
 export const metadata: Metadata = {
   title: TITLE,

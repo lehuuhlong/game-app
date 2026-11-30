@@ -4,6 +4,7 @@
  * amber only to mark the heavy comet.
  */
 
+import { showsIpa } from './assist';
 import type { AssistId } from './assist';
 import type { Comet, FloatingText, GameStatus, Particle, Shot, Star } from './types';
 import { displayParts, slotParts } from './typing';
@@ -40,8 +41,10 @@ function mono(size: number, weight = 700): string {
   return `${weight} ${size}px ${monoFamily ?? MONO_FALLBACK}`;
 }
 
-// System CJK faces only (no font files). Separate stacks so each language gets its own glyph forms.
-const CJK_STACK: Record<Exclude<Language, 'en'>, string> = {
+// System faces only (no font files). Separate stacks so each language gets its own glyph forms;
+// English prompts are Vietnamese text, so they need Latin faces with full Vietnamese diacritics.
+const PROMPT_STACK: Record<Language, string> = {
+  en: 'Inter, "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif',
   ja: '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif',
   zh: '"PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif',
 };
@@ -50,10 +53,16 @@ const CJK_STACK: Record<Exclude<Language, 'en'>, string> = {
  * Label metrics in logical px at textScale 1 (the engine also uses them to space out spawns).
  * On narrow screens the engine raises textScale so labels keep a readable CSS size.
  */
+/** IPA needs a face with the IPA Extensions block; these system faces all have it. */
+const IPA_STACK = '"Segoe UI", "Noto Sans", "Lucida Sans Unicode", "Lucida Grande", "DejaVu Sans", Arial, sans-serif';
+
 export const LABEL = {
   romanSize: 16, // romanized line / slots under a native word
   latinSize: 18, // English words
   nativeSize: 23,
+  meaningSize: 19, // Vietnamese meaning over an English word (longer than CJK words)
+  ipaSize: 13,
+  ipaH: 17, // vertical room for the IPA line
   charW: 9.7, // mono advance at romanSize
   slotGap: 3,
   groupGap: 5,
@@ -170,8 +179,35 @@ function drawComet(ctx: CanvasRenderingContext2D, c: Comet, locked: boolean) {
   }
 }
 
-function cjk(lang: Language, size: number): string {
-  return `700 ${size}px ${CJK_STACK[lang === 'ja' ? 'ja' : 'zh']}`;
+function promptFont(lang: Language, size: number): string {
+  return `700 ${size}px ${PROMPT_STACK[lang]}`;
+}
+
+const promptSize = (lang: Language) => (lang === 'en' ? LABEL.meaningSize : LABEL.nativeSize);
+
+/** IPA line ("/ˈkæt/"), centred on the comet at `baseline`. */
+function drawIpa(ctx: CanvasRenderingContext2D, c: Comet, baseline: number, ts: number): void {
+  const text = `/${c.target.ipa ?? ''}/`;
+  ctx.font = `500 ${LABEL.ipaSize * ts}px ${IPA_STACK}`;
+  const w = ctx.measureText(text).width;
+  const x = Math.max(6 + w / 2, Math.min(V_WIDTH - 6 - w / 2, c.x));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = COLORS.background;
+  ctx.strokeText(text, x, baseline);
+  ctx.fillStyle = COLORS.textMuted;
+  ctx.fillText(text, x, baseline);
+}
+
+/** Room above the pill for the prompt line and (English) the IPA line. */
+function promptStack(c: Comet, s: RenderState, ts: number) {
+  const native = c.target.native;
+  const ipa = c.target.ipa && showsIpa(s.lang, s.assist) ? c.target.ipa : null;
+  const ipaH = ipa ? LABEL.ipaH * ts : 0;
+  const nativeH = native ? 28 * ts : 0;
+  return { native, ipa, ipaH, height: nativeH + ipaH };
 }
 
 /** Native word, centred on the comet at `baseline`. */
@@ -184,7 +220,7 @@ function drawNative(
   ts: number,
 ): void {
   const native = c.target.native ?? '';
-  ctx.font = cjk(lang, LABEL.nativeSize * ts);
+  ctx.font = promptFont(lang, promptSize(lang) * ts);
   const nw = ctx.measureText(native).width;
   const nx = Math.max(6 + nw / 2, Math.min(V_WIDTH - 6 - nw / 2, c.x));
   ctx.textAlign = 'center';
@@ -220,18 +256,19 @@ function nativeColor(c: Comet, locked: boolean): string {
 function drawLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, locked: boolean) {
   const ts = s.textScale;
   const { typed, rest } = displayParts(c.target, c.state);
-  const native = s.lang === 'en' ? null : c.target.native;
+  const stack = promptStack(c, s, ts);
+  const native = stack.native;
   const romanSize = (native ? LABEL.romanSize : LABEL.latinSize) * ts;
   ctx.font = mono(romanSize);
   const typedW = ctx.measureText(typed).width;
   const restW = ctx.measureText(rest).width;
   const w = typedW + restW + 2 * LABEL.padX * ts;
   const h = (native ? 25 : 27) * ts;
-  const nativeH = native ? 28 * ts : 0;
   const x = Math.max(4, Math.min(V_WIDTH - w - 4, c.x - w / 2));
-  const y = Math.max(4 + nativeH, c.y - c.radius - h - 6);
+  const y = Math.max(4 + stack.height, c.y - c.radius - h - 6);
 
-  if (native) drawNative(ctx, c, s.lang, y - 6, nativeColor(c, locked), ts);
+  if (stack.ipa) drawIpa(ctx, c, y - 5 * ts, ts);
+  if (native) drawNative(ctx, c, s.lang, y - 6 - stack.ipaH, nativeColor(c, locked), ts);
   drawPill(ctx, x, y, w, h, locked, locked && c.missFlash > 0);
 
   ctx.font = mono(romanSize);
@@ -251,7 +288,7 @@ function drawLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, lock
 function drawSlotLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, locked: boolean) {
   const ts = s.textScale;
   const { letters, typed, groups } = slotParts(c.target, c.state);
-  const grouped = s.assist === 'hint';
+  const grouped = s.assist === 'hint' && s.lang !== 'en'; // English: one letter per chunk, nothing to group
   ctx.font = mono(LABEL.romanSize * ts);
   const charW = ctx.measureText('m').width;
   const pitch = charW + LABEL.slotGap * ts;
@@ -265,11 +302,12 @@ function drawSlotLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, 
   const padX = LABEL.padX * ts;
   const w = run - LABEL.slotGap * ts + 2 * padX;
   const h = 25 * ts;
-  const nativeH = 28 * ts;
+  const stack = promptStack(c, s, ts);
   const x = Math.max(4, Math.min(V_WIDTH - w - 4, c.x - w / 2));
-  const y = Math.max(4 + nativeH, c.y - c.radius - h - 6);
+  const y = Math.max(4 + stack.height, c.y - c.radius - h - 6);
 
-  drawNative(ctx, c, s.lang, y - 6, nativeColor(c, locked), ts);
+  if (stack.ipa) drawIpa(ctx, c, y - 5 * ts, ts);
+  if (stack.native) drawNative(ctx, c, s.lang, y - 6 - stack.ipaH, nativeColor(c, locked), ts);
   drawPill(ctx, x, y, w, h, locked, false);
 
   ctx.textAlign = 'center';
@@ -332,13 +370,13 @@ function drawSlotLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, 
   }
 }
 
-/** Word finished (ja/zh): "native · romanization" so the player learns the reading. */
+/** Word finished: "prompt · answer" (native · romanization, or meaning · English word). */
 function drawRevealLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState) {
   const ts = s.textScale;
   const native = c.target.native ?? '';
   const roman = c.target.canonical;
   const sep = '  ·  ';
-  ctx.font = cjk(s.lang, 18 * ts);
+  ctx.font = promptFont(s.lang, 18 * ts);
   const nw = ctx.measureText(native).width;
   ctx.font = mono(LABEL.romanSize * ts);
   const sw = ctx.measureText(sep).width;
@@ -352,7 +390,7 @@ function drawRevealLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState
   drawPill(ctx, x, y, w, h, true, false);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.font = cjk(s.lang, 18 * ts);
+  ctx.font = promptFont(s.lang, 18 * ts);
   ctx.fillStyle = COLORS.text;
   ctx.fillText(native, x + padX, y + h / 2 + 1);
   ctx.font = mono(LABEL.romanSize * ts);
@@ -365,7 +403,7 @@ function drawRevealLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState
 
 function drawAnyLabel(ctx: CanvasRenderingContext2D, c: Comet, s: RenderState, locked: boolean) {
   if (c.doomed) {
-    if (s.lang !== 'en' && c.target.native) drawRevealLabel(ctx, c, s);
+    if (c.target.native) drawRevealLabel(ctx, c, s);
     return;
   }
   if (s.hidden) drawSlotLabel(ctx, c, s, locked);
