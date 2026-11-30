@@ -69,6 +69,18 @@ export function registerSocketHandlers(io: GameIO): void {
     io.emit("online_players_count", io.engine.clientsCount);
     socket.emit("active_lobbies" as any, getActiveLobbies());
 
+    // Every event except get_active_lobbies carries an object payload. Handlers destructure it, and a
+    // throw inside a socket.io listener is uncaught (it would take the whole server down), so drop
+    // malformed packets here, before any game handler sees them.
+    socket.use(([event, payload], next) => {
+      if (event === "get_active_lobbies") return next();
+      if (!payload || typeof payload !== "object") {
+        console.log(`⚠️ Dropped "${event}" from ${socket.id}: missing or invalid payload`);
+        return;
+      }
+      next();
+    });
+
     socket.on("get_active_lobbies" as any, () => {
       socket.emit("active_lobbies" as any, getActiveLobbies());
     });

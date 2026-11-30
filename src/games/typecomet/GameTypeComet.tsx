@@ -754,6 +754,12 @@ export function GameTypeComet() {
   const duelTimeLeft = duelMatch && serverNow > 0 ? Math.max(0, (duelMatch.endsAt - serverNow) / 1000) : 180;
   const showDuelStrip = mode === 'duel' && duelMatch !== null && (duel.screen === 'match' || duel.screen === 'finished');
   const rival = duel.opponent;
+  const rivalAnnouncement = !showDuelStrip
+    ? ''
+    : [
+        `Rival ${rival?.username ?? ''}: ${rival?.defeated ? 'station lost' : `${rival?.shields ?? 3} of 3 shields`}.`,
+        duel.screen === 'match' && duelTimeLeft <= 10 ? '10 seconds left.' : duel.screen === 'match' && duelTimeLeft <= 30 ? '30 seconds left.' : '',
+      ].join(' ');
 
   return (
     <>
@@ -880,10 +886,12 @@ export function GameTypeComet() {
           <div
             className="-mt-2 flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2 text-xs sm:-mt-3"
             style={{ maxWidth: arenaWidth }}
-            role="status"
-            aria-label={`Rival ${rival?.username ?? ''}: ${rival?.score ?? 0} points, ${rival?.shields ?? 3} shields. ${formatClock(duelTimeLeft)} left.`}
           >
-            <div className="flex min-w-0 items-center gap-2">
+            {/* Screen readers hear only meaningful changes (shields, 30 s / 10 s left), never the ticking clock */}
+            <span className="sr-only" aria-live="polite" aria-atomic="true">
+              {rivalAnnouncement}
+            </span>
+            <div className="flex min-w-0 items-center gap-2" aria-hidden>
               <span className="text-foreground-secondary">vs</span>
               <span className="truncate font-semibold text-foreground">{rival?.username ?? 'Rival'}</span>
               <span className="flex items-center gap-1" aria-hidden>
@@ -1041,6 +1049,7 @@ export function GameTypeComet() {
                       onJoinCode={setJoinCode}
                       countdown={countdown}
                       result={duel.result}
+                      rematchVotes={duel.rematchVotes}
                       onCreate={handleCreateRoom}
                       onJoin={handleJoinRoom}
                       onLeave={handleLeaveDuel}

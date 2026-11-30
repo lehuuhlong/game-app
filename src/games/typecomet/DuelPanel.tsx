@@ -39,6 +39,8 @@ interface DuelPanelProps {
   onJoinCode(code: string): void;
   countdown: number;
   result: TypeCometGameOver | null;
+  /** Usernames that asked for a rematch (it starts when both did). */
+  rematchVotes: string[];
   onCreate(): void;
   onJoin(): void;
   onLeave(): void;
@@ -197,6 +199,7 @@ function ResultCard({
   me,
   result,
   players,
+  rematchVotes,
   onLeave,
   onRematch,
   opponentName,
@@ -214,6 +217,8 @@ function ResultCard({
   const mine = result.players.find((p) => p.username === me);
   const theirs = result.players.find((p) => p.username !== me);
   const rivalHere = opponentName !== null && players.length >= 2;
+  const iVoted = me !== null && rematchVotes.includes(me);
+  const rivalVoted = opponentName !== null && rematchVotes.includes(opponentName);
 
   return (
     <>
@@ -227,12 +232,20 @@ function ResultCard({
         <button type="button" onClick={onLeave} className={BTN_SECONDARY}>
           Leave
         </button>
-        <button type="button" onClick={onRematch} disabled={!rivalHere} className={BTN_PRIMARY} title={rivalHere ? undefined : 'Your rival left the room'}>
+        <button type="button" onClick={onRematch} disabled={!rivalHere || iVoted} className={BTN_PRIMARY} aria-pressed={iVoted}>
           <IconRematch />
-          <span>Rematch</span>
+          <span>{iVoted ? 'Ready' : rivalVoted ? 'Accept' : 'Rematch'}</span>
         </button>
       </div>
-      {!rivalHere && <p className="mt-2 text-[11px] text-foreground-secondary">Your rival left the room.</p>}
+      <p className="mt-2 min-h-4 text-[11px] text-foreground-secondary" role="status">
+        {!rivalHere
+          ? 'Your rival left the room.'
+          : iVoted
+            ? `Waiting for ${opponentName} to accept…`
+            : rivalVoted
+              ? `${opponentName} wants a rematch.`
+              : ''}
+      </p>
     </>
   );
 }

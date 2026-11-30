@@ -17,7 +17,8 @@ import type {
   TypeCometWords,
 } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
-import { rooms } from "../core/rooms";
+import { rooms, clearRoomStartTimer } from "../core/rooms";
+import { signDuelResult } from "../core/matchSignature";
 import type { GameEventContext, GameModule } from "./types";
 
 const COUNTDOWN_MS = 3_500;
@@ -26,9 +27,29 @@ const MATCH_MS = 3 * 60 * 1000;
 const END_GRACE_MS = 1_500;
 const MAX_SHIELDS = 3;
 const MAX_WAVE = 99;
-/** Generous ceiling on points per second of match time (solo anti-cheat allows far less in practice). */
-const MAX_POINTS_PER_SECOND = 900;
-const MAX_POINTS_SLACK = 3_000;
+/**
+ * Score ceiling by match time (s → points), interpolated. Duels play at most x1.5 (top word level,
+ * Learn assist). Sampled 150–300 WPM top-level solo runs at x1.95 reach ~2.9k by 8 s, ~28k by 60 s
+ * and ~67k by 120 s (src/lib/gameSecurity.ts); scaled to x1.5 that is ~2.2k / 21.5k / 51.5k. The
+ * caps sit ~1.6x above that, plus the attack comets a duel adds.
+ */
+const SCORE_CAP: Array<[number, number]> = [
+  [0, 1_500],
+  [8, 4_000],
+  [14, 8_000],
+  [60, 35_000],
+  [120, 80_000],
+  [190, 140_000],
+];
+
+function scoreCap(elapsedSeconds: number): number {
+  for (let i = 1; i < SCORE_CAP.length; i++) {
+    const [t0, c0] = SCORE_CAP[i - 1];
+    const [t1, c1] = SCORE_CAP[i];
+    if (elapsedSeconds <= t1) return c0 + ((c1 - c0) * Math.max(0, elapsedSeconds - t0)) / (t1 - t0);
+  }
+  return SCORE_CAP[SCORE_CAP.length - 1][1];
+}
 const ATTACK_MIN_GAP_MS = 1_500;
 const MAX_ATTACKS_PER_MATCH = 60;
 
@@ -58,6 +79,8 @@ interface DuelState {
 const tcStates = new Map<string, DuelState>();
 const tcTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const tcRounds = new Map<string, number>();
+/** Rematch ready-check: usernames that asked for another round, per room. */
+const tcRematchVotes = new Map<string, Set<string>>();
 let broadcastLobbies: (() => void) | null = null;
 
 // ── Helpers ───────────────────────────────────────────────────────
@@ -117,12 +140,19 @@ function finish(room: Room, io: GameIO, winner: string | null, reason: TypeComet
   clearTcTimer(room.id);
   room.status = "finished";
   const end = Math.min(Date.now(), state.endsAt);
+  const players = [...state.players.values()].map(publicProgress);
+  const issuedAt = Date.now();
+  const signature = signDuelResult({ roomId: room.id, round: state.round, winner, reason, issuedAt, players });
+  tcRematchVotes.delete(room.id);
   io.to(room.id).emit("tc_game_over", {
+    roomId: room.id,
     round: state.round,
     winner,
     reason,
-    players: [...state.players.values()].map(publicProgress),
+    players,
     duration: Math.max(0, Math.round((end - state.startAt) / 1000)),
+    issuedAt,
+    signature,
   });
   broadcastLobbies?.();
   console.log(`☄️ Keystroke Comet duel [${room.id}] over: ${winner ?? "draw"} (${reason})`);
@@ -161,7 +191,7 @@ function registerTypeCometEvents(socket: GameSocket, io: GameIO, ctx: GameEventC
     const valid =
       ints &&
       score >= record.score &&
-      score <= elapsed * MAX_POINTS_PER_SECOND + MAX_POINTS_SLACK &&
+      score <= scoreCap(elapsed) &&
       shields >= 0 &&
       shields <= record.shields &&
       wave >= record.wave &&
@@ -195,6 +225,29 @@ function registerTypeCometEvents(socket: GameSocket, io: GameIO, ctx: GameEventC
     if (other) io.to(other.socketId).emit("tc_incoming", { from: record.username, count: 1 });
   });
 
+  // Rematch needs both players: each vote is shown to the room, the second one starts the round
+  socket.on("tc_rematch", (data) => {
+    if (!data || typeof data !== "object" || typeof data.roomId !== "string") return;
+    const room = rooms.get(data.roomId);
+    const state = tcStates.get(data.roomId);
+    if (!room || room.gameType !== "typecomet" || (state && state.status === "playing")) return;
+    const player = room.players.find((p) => p.socketId === socket.id);
+    if (!player || room.players.length < 2) return;
+    const votes = tcRematchVotes.get(room.id) ?? new Set<string>();
+    votes.add(player.username);
+    tcRematchVotes.set(room.id, votes);
+    const everyone = room.players.every((p) => votes.has(p.username));
+    if (!everyone) {
+      io.to(room.id).emit("tc_rematch_status", { votes: [...votes] });
+      return;
+    }
+    tcRematchVotes.delete(room.id);
+    room.status = "playing";
+    clearRoomStartTimer(room.id);
+    typeCometModule.start(room, io);
+    broadcastLobbies?.();
+  });
+
   socket.on("tc_defeated", (data) => {
     if (!data || typeof data !== "object") return;
     const a = actor(socket, data.roomId);
@@ -217,10 +270,10 @@ export const typeCometModule: GameModule = {
   configureRoom(room, { words }) {
     room.words = sanitizeWords(words);
   },
-  restart(room, io) {
-    // A rematch only replaces a finished round: a losing client can't wipe a live one
-    if (tcStates.get(room.id)?.status === "playing") return;
-    typeCometModule.start(room, io);
+  restart(room) {
+    // Duels rematch through the tc_rematch ready-check only. The core already flagged the room as
+    // playing: put the real status back so a stray restart_game changes nothing.
+    room.status = tcStates.get(room.id)?.status === "playing" ? "playing" : "finished";
   },
   start(room, io) {
     clearTcTimer(room.id);
@@ -263,6 +316,7 @@ export const typeCometModule: GameModule = {
     if (state && state.status === "playing") socket.emit("tc_game_started", matchInfo(room.id, state));
   },
   onPlayerLeave(room, socket, io) {
+    tcRematchVotes.delete(room.id);
     const state = tcStates.get(room.id);
     if (!state || state.status !== "playing") return;
     const leaver = room.players.find((p) => p.socketId === socket.id);
@@ -275,6 +329,7 @@ export const typeCometModule: GameModule = {
   cleanup(roomId) {
     tcStates.delete(roomId);
     tcRounds.delete(roomId);
+    tcRematchVotes.delete(roomId);
     clearTcTimer(roomId);
   },
   registerEvents: registerTypeCometEvents,

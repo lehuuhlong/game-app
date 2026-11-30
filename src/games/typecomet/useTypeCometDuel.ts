@@ -66,6 +66,8 @@ export function useTypeCometDuel(
   const [result, setResult] = useState<TypeCometGameOver | null>(null);
   /** The socket dropped mid-match: the server already forfeited us and no result will arrive. */
   const [connectionLost, setConnectionLost] = useState(false);
+  /** Rematch ready-check: who asked for another round. */
+  const [rematchVotes, setRematchVotes] = useState<string[]>([]);
 
   const socketRef = useRef<Socket | null>(null);
   const screenRef = useRef<DuelScreen>('lobby');
@@ -135,6 +137,8 @@ export function useTypeCometDuel(
             winner: res.winner,
             lang: info.words.lang,
             wordLevel: info.words.level,
+            issuedAt: res.issuedAt, // the server's signed result: the API only counts a verified duel
+            signature: res.signature,
           },
         }),
       })
@@ -191,6 +195,7 @@ export function useTypeCometDuel(
     setMatch(null);
     setOpponent(null);
     setResult(null);
+    setRematchVotes([]);
     setScreen('lobby');
   }, [clearFallback, flushUnsaved, setScreen]);
 
@@ -211,6 +216,7 @@ export function useTypeCometDuel(
     socket.on('player_joined', ({ room }: { room: Room }) => applyRoom(room));
     socket.on('player_left', ({ room }: { room: Room }) => {
       applyRoom(room);
+      setRematchVotes([]);
       if (screenRef.current === 'waiting') setError('');
     });
     socket.on('tc_game_started', (info: TypeCometMatchInfo) => {
@@ -224,6 +230,7 @@ export function useTypeCometDuel(
       setMatch(info);
       setClockOffset(offset);
       setResult(null);
+      setRematchVotes([]);
       setError('');
       setOpponent(info.players.find((p) => p.username !== meRef.current?.username) ?? null);
       setPlayers(info.players.map((p) => p.username));
@@ -233,6 +240,7 @@ export function useTypeCometDuel(
     socket.on('tc_progress', (p: TypeCometProgress) => {
       if (p.username !== meRef.current?.username) setOpponent(p);
     });
+    socket.on('tc_rematch_status', ({ votes }: { votes: string[] }) => setRematchVotes(Array.isArray(votes) ? votes : []));
     socket.on('tc_incoming', ({ count }: { count: number }) => callbacksRef.current.onIncoming(count));
     socket.on('tc_game_over', (res: TypeCometGameOver) => {
       setResult(res);
@@ -358,8 +366,9 @@ export function useTypeCometDuel(
     setError('');
   }, [resetRoom]);
 
+  /** Ask for another round; it starts once both players asked (server ready-check). */
   const rematch = useCallback(() => {
-    if (roomIdRef.current) socketRef.current?.emit('restart_game', { roomId: roomIdRef.current });
+    if (roomIdRef.current) socketRef.current?.emit('tc_rematch', { roomId: roomIdRef.current });
   }, []);
 
   /**
@@ -426,6 +435,7 @@ export function useTypeCometDuel(
     opponent,
     result,
     connectionLost,
+    rematchVotes,
     createRoom,
     joinRoom,
     leaveRoom,

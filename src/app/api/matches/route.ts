@@ -11,6 +11,7 @@ import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
+import { verifyDuelResult } from "@/lib/duelSignature";
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -244,6 +245,25 @@ export async function POST(request: Request) {
       if (players.length !== 2 || sessionToken || !(decided || drawn)) {
         return NextResponse.json({ error: "Invalid duel match" }, { status: 400 });
       }
+      // The socket server decided this duel and signed the result: only a verified result counts
+      const signed = verifyDuelResult(
+        {
+          roomId: String(gameData.roomId ?? ""),
+          round: Number(gameData.moves),
+          winner: typeof winnerName === "string" ? winnerName : null,
+          reason: String(gameData.reason ?? ""),
+          issuedAt: Number(gameData.issuedAt),
+          players: players.map((p: { username?: unknown; userId?: unknown; score?: unknown }) => ({
+            username: String(p?.username ?? ""),
+            userId: p?.userId ? String(p.userId) : undefined,
+            score: Number(p?.score),
+          })),
+        },
+        gameData.signature,
+      );
+      if (!signed) {
+        return NextResponse.json({ error: "Duel result could not be verified" }, { status: 403 });
+      }
     }
 
     // Multiplayer integrity check: At least 2 distinct players, at most 1 winner
@@ -400,7 +420,10 @@ export async function POST(request: Request) {
         createdAt: { $gte: thirtySecondsAgo },
       };
 
-      if (gameData && gameData.roomId) {
+      if (isTypeCometDuel) {
+        // A signed result counts once, ever (no 30 s window: replays are refused for good)
+        duplicateQuery = { gameType, "gameData.signature": gameData.signature };
+      } else if (gameData && gameData.roomId) {
         duplicateQuery["gameData.roomId"] = gameData.roomId;
         if (gameData.moves !== undefined) {
           duplicateQuery["gameData.moves"] = gameData.moves;

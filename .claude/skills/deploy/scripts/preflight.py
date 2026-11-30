@@ -149,6 +149,7 @@ def main() -> int:
             else:
                 r.bad(f".env.local lacks {name}")
     r.info("production values live in Vercel / Railway — confirm GAME_SESSION_SECRET and CLIENT_ORIGIN there")
+    r.info("Keystroke Comet duels: MATCH_RESULT_SECRET must be set to the SAME value on Vercel and Railway")
 
     # 2. socket types
     print("── Socket types")

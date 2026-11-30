@@ -46,6 +46,7 @@ export interface TypeCometMatchInfo {
 }
 
 export interface TypeCometGameOver {
+  roomId: string;
   round: number;
   /** Winner's username, or null on a draw. */
   winner: string | null;
@@ -53,6 +54,14 @@ export interface TypeCometGameOver {
   players: TypeCometProgress[];
   /** Seconds from the start signal to the end. */
   duration: number;
+  /** Server time of the result + HMAC over it (POST /api/matches verifies it before counting the duel). */
+  issuedAt: number;
+  signature: string;
+}
+
+/** Rematch ready-check: usernames that asked for another round. */
+export interface TypeCometRematchStatus {
+  votes: string[];
 }
 
 export interface Player {
@@ -429,6 +438,7 @@ export interface ClientToServerEvents {
   tc_progress: (data: { roomId: string; score: number; shields: number; wave: number }) => void;
   tc_attack: (data: { roomId: string }) => void;
   tc_defeated: (data: { roomId: string; reason?: "hidden" }) => void;
+  tc_rematch: (data: { roomId: string }) => void;
 }
 
 export interface ServerToClientEvents {
@@ -509,6 +519,7 @@ export interface ServerToClientEvents {
   tc_progress: (data: TypeCometProgress) => void;
   tc_incoming: (data: { from: string; count: number }) => void;
   tc_game_over: (data: TypeCometGameOver) => void;
+  tc_rematch_status: (data: TypeCometRematchStatus) => void;
 }
 
 export interface InterServerEvents {
