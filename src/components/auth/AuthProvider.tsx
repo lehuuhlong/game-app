@@ -61,6 +61,8 @@ export interface AuthUser {
   bestScoreBrickBreaker?: number;
   bestScoreSpaceInvaders?: number;
   bestScoreTypeComet?: number;
+  typecometWins?: number; // Keystroke Comet duel
+  typecometTotal?: number;
   bestScoreTankBattle?: number;
   bestScoreMazeMuncher?: number;
   bestScoreLatticeBurst?: number;

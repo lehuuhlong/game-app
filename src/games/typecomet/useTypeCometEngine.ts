@@ -31,6 +31,7 @@ import { COLORS, renderFrame, STATION, V_HEIGHT, V_WIDTH } from './render';
 import { hidesAnswer } from './assist';
 import { completionExtensions, feedKey, lastKeyInFirstChunk, pickTarget, targetKey, unfeedKey } from './typing';
 import { comboMultiplier, computeAccuracy, computeWpm, SCORING, waveClearBonus, waveSpec } from './waves';
+import { rand, seedRandom } from './rng';
 import {
   CONFIG,
   distToStation,
@@ -65,6 +66,22 @@ import type { WordSource } from './engineUtils';
 export { V_HEIGHT, V_WIDTH } from './render';
 export { CONFIG } from './engineUtils';
 export type { WordSource } from './engineUtils';
+
+/** Callbacks from the engine to the duel socket layer. */
+export interface DuelHooks {
+  /** A combo milestone or a destroyed heavy comet: send one attack. False = over the rate limit. */
+  onAttack(): boolean;
+  /** This player's station was destroyed. */
+  onDefeated(): void;
+}
+
+export interface DuelStart {
+  seed: number;
+  source: WordSource;
+  hooks: DuelHooks;
+  /** Rejoining a running duel: continue from the server's record of this player. */
+  initial?: { score: number; shields: number; wave: number };
+}
 
 export function useTypeCometEngine(externalHighScore = 0) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -127,6 +144,12 @@ export function useTypeCometEngine(externalHighScore = 0) {
   const pendingSourceRef = useRef<WordSource | null>(null);
   const sourceRef = useRef<WordSource | null>(null);
 
+  // Duel (online 1v1): `modeRef` follows the start screen, `duelRef` is set for a duel run only
+  const modeRef = useRef<'solo' | 'duel'>('solo');
+  const duelRef = useRef<DuelHooks | null>(null);
+  const incomingRef = useRef(0);
+  const incomingTimerRef = useRef(0);
+
   // ── React state: HUD snapshot only ──────────────────────────────────────────
   const [hud, setHud] = useState<HudState>(() => initialHud(externalHighScore));
 
@@ -157,6 +180,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
       assistLabel: src?.assistLabel ?? 'Learn',
       lastWaveBonus: lastBonusRef.current,
       lastWaveAccuracy: lastAccRef.current,
+      duel: duelRef.current !== null,
       isMuted: Sfx.isMuted(),
     });
   }, []);
@@ -175,7 +199,8 @@ export function useTypeCometEngine(externalHighScore = 0) {
     if (!Number.isFinite(points) || points <= 0) return 0;
     const gained = Math.round(points * (sourceRef.current?.multiplier ?? 1));
     scoreRef.current += gained;
-    if (scoreRef.current > highScoreRef.current) highScoreRef.current = scoreRef.current;
+    // Duel scores never count as the solo best
+    if (!duelRef.current && scoreRef.current > highScoreRef.current) highScoreRef.current = scoreRef.current;
     return gained;
   }, []);
 
@@ -203,7 +228,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
   }, []);
 
   const spawnComet = useCallback(
-    (kind: CometKind, at?: { x: number; y: number }) => {
+    (kind: CometKind, at?: { x: number; y: number }, attack = false) => {
       const pool = sourceRef.current?.pool;
       if (!pool || pool.items.length === 0) return;
       const spec = waveSpec(waveRef.current);
@@ -217,8 +242,10 @@ export function useTypeCometEngine(externalHighScore = 0) {
       const y = at?.y ?? -radius - 4;
       const factor =
         kind === 'heavy' ? CONFIG.heavySpeedFactor : kind === 'fragment' ? CONFIG.fragmentSpeedFactor : 1;
-      const speed = spec.speed * factor * (0.85 + Math.random() * 0.3);
-      cometsRef.current.push(makeComet(nextIdRef.current++, kind, target, x, y, speed, labelW));
+      const speed = spec.speed * factor * (0.85 + rand() * 0.3);
+      const comet = makeComet(nextIdRef.current++, kind, target, x, y, speed, labelW);
+      comet.attack = attack;
+      cometsRef.current.push(comet);
     },
     [blockedFirstLetters, rememberWord],
   );
@@ -282,7 +309,35 @@ export function useTypeCometEngine(externalHighScore = 0) {
     [syncHud],
   );
 
+  /** Resets every run counter and starts with `source` (shared by solo runs and duels). */
+  const beginRun = useCallback(
+    (source: WordSource, initial?: DuelStart['initial']) => {
+      sourceRef.current = source;
+      Sfx.unlockAudio();
+      runIdRef.current += 1;
+      scoreRef.current = initial?.score ?? 0;
+      shieldsRef.current = initial?.shields ?? CONFIG.startShields;
+      pulsesRef.current = CONFIG.startPulses;
+      comboRef.current = 0;
+      bestComboRef.current = 0;
+      correctRef.current = 0;
+      wrongRef.current = 0;
+      wordsRef.current = 0;
+      activeTimeRef.current = 0;
+      lastBonusRef.current = 0;
+      lastAccRef.current = 100;
+      lastTsRef.current = 0;
+      incomingRef.current = 0;
+      incomingTimerRef.current = 0;
+      resetWorld();
+      Sfx.playStartSound();
+      beginWave(initial?.wave ?? 1);
+    },
+    [beginWave, resetWorld],
+  );
+
   const startGame = useCallback(() => {
+    if (modeRef.current === 'duel') return; // duels are started by the server
     if (
       statusRef.current === 'GAME_OVER' &&
       Date.now() - gameOverAtRef.current < CONFIG.restartCooldownMs
@@ -291,31 +346,34 @@ export function useTypeCometEngine(externalHighScore = 0) {
     }
     const source = pendingSourceRef.current;
     if (!source || source.pool.items.length === 0) return; // word list still loading
-    sourceRef.current = source;
-    Sfx.unlockAudio();
-    runIdRef.current += 1;
-    scoreRef.current = 0;
-    shieldsRef.current = CONFIG.startShields;
-    pulsesRef.current = CONFIG.startPulses;
-    comboRef.current = 0;
-    bestComboRef.current = 0;
-    correctRef.current = 0;
-    wrongRef.current = 0;
-    wordsRef.current = 0;
-    activeTimeRef.current = 0;
-    lastBonusRef.current = 0;
-    lastAccRef.current = 100;
-    lastTsRef.current = 0;
-    resetWorld();
-    Sfx.playStartSound();
-    beginWave(1);
-  }, [beginWave, resetWorld]);
+    duelRef.current = null;
+    seedRandom(null);
+    beginRun(source);
+  }, [beginRun]);
+
+  /** Start screen mode: in duel mode Enter never starts a solo run. */
+  const setMode = useCallback((mode: 'solo' | 'duel') => {
+    modeRef.current = mode;
+  }, []);
+
+  /** The server's start signal for a duel (both players share `seed`). */
+  const startDuel = useCallback(
+    (opts: DuelStart) => {
+      if (opts.source.pool.items.length === 0) return;
+      duelRef.current = opts.hooks;
+      seedRandom(opts.seed);
+      beginRun(opts.source, opts.initial);
+    },
+    [beginRun],
+  );
 
   /** Game over -> start screen (to pick another language or level). */
   const backToMenu = useCallback(() => {
     if (statusRef.current !== 'GAME_OVER') return;
     statusRef.current = 'IDLE';
     sourceRef.current = null;
+    duelRef.current = null;
+    seedRandom(null);
     resetWorld();
     syncHud();
   }, [resetWorld, syncHud]);
@@ -324,12 +382,32 @@ export function useTypeCometEngine(externalHighScore = 0) {
     statusRef.current = 'GAME_OVER';
     gameOverAtRef.current = Date.now();
     lockedIdRef.current = null;
-    saveLocalHighScore(highScoreRef.current);
+    if (duelRef.current) duelRef.current.onDefeated();
+    else saveLocalHighScore(highScoreRef.current);
     Sfx.playGameOverSound();
     syncHud();
   }, [syncHud]);
 
+  /** The server ended the duel (clock, opponent's station lost, or they left): freeze the field. */
+  const stopDuel = useCallback(
+    (won: boolean | null) => {
+      if (!duelRef.current) return;
+      const s = statusRef.current;
+      if (s === 'PLAYING' || s === 'WAVE_CLEAR' || s === 'PAUSED') {
+        statusRef.current = 'GAME_OVER';
+        gameOverAtRef.current = Date.now();
+        lockedIdRef.current = null;
+        incomingRef.current = 0;
+        if (won) Sfx.playWaveClearSound();
+        else Sfx.playGameOverSound();
+      }
+      syncHud();
+    },
+    [syncHud],
+  );
+
   const togglePause = useCallback(() => {
+    if (duelRef.current) return; // a duel runs on the server clock: no pausing
     if (statusRef.current === 'PLAYING' || statusRef.current === 'WAVE_CLEAR') {
       // WAVE_CLEAR resumes into its countdown, PLAYING into the wave
       resumeStatusRef.current = statusRef.current;
@@ -347,6 +425,26 @@ export function useTypeCometEngine(externalHighScore = 0) {
     Sfx.setMuted(!Sfx.isMuted());
     syncHud();
   }, [syncHud]);
+
+  /** Duel: one heavy comet to the opponent (combo milestone or a destroyed heavy comet). */
+  const sendAttack = useCallback(
+    (x: number, y: number) => {
+      if (!duelRef.current) return;
+      if (duelRef.current.onAttack()) floatText('ATTACK SENT', x, y, COLORS.accent);
+    },
+    [floatText],
+  );
+
+  /** Duel: the opponent's attack arrives as heavy comets that drop in one at a time. */
+  const receiveAttack = useCallback(
+    (count: number) => {
+      if (!duelRef.current || (statusRef.current !== 'PLAYING' && statusRef.current !== 'WAVE_CLEAR')) return;
+      const n = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+      incomingRef.current = Math.min(CONFIG.maxIncoming, incomingRef.current + n);
+      floatText('INCOMING', V_WIDTH / 2, 64, COLORS.danger);
+    },
+    [floatText],
+  );
 
   /** Wrong key: combo breaks, the cursor slot flashes red and a shot veers off and fizzles. */
   const registerWrong = useCallback((target: Comet | null) => {
@@ -374,10 +472,11 @@ export function useTypeCometEngine(externalHighScore = 0) {
         SCORING.wordBonusPerLetter * keys * (c.kind === 'heavy' ? SCORING.heavyWordBonusMultiplier : 1),
       );
       floatText(`+${bonus}`, c.x, c.y - c.radius - 14);
+      if (c.kind === 'heavy' && !c.attack) sendAttack(c.x, c.y - c.radius - 34);
       const extend = completionExtensions(c.target, c.state);
       swallowRef.current = extend.length > 0 ? { chars: extend, until: performance.now() + CONFIG.swallowMs } : null;
     },
-    [addScore, floatText],
+    [addScore, floatText, sendAttack],
   );
 
   /** A key the matcher accepted for comet `c` (`complete` = the word is finished). */
@@ -389,6 +488,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
         if (hinted) c.hintedPaid += 1;
         comboRef.current += 1;
         if (comboRef.current > bestComboRef.current) bestComboRef.current = comboRef.current;
+        if (comboRef.current % CONFIG.attackEveryCombo === 0) sendAttack(c.x, c.y - c.radius - 34);
         correctRef.current += 1;
         waveCorrectRef.current += 1;
         addScore(
@@ -399,7 +499,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
       Sfx.playKeySound(comboMultiplier(comboRef.current), panOf(c.x));
       if (complete) completeWord(c);
     },
-    [addScore, completeWord],
+    [addScore, completeWord, sendAttack],
   );
 
   /** One keystroke (lowercase a–z) while playing. */
@@ -497,7 +597,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
       spawnBurst(c.x, c.y, COLORS.accent, heavy ? 22 : 12, heavy ? 1.3 : 1);
       spawnBurst(c.x, c.y, COLORS.textMuted, heavy ? 10 : 5, 0.7);
       Sfx.playDestroySound(heavy, panOf(c.x));
-      if (heavy && withFragments) {
+      if (heavy && withFragments && !c.attack) {
         for (const p of fragmentPoints(c.x, c.y, waveSpec(waveRef.current).fragments)) spawnComet('fragment', p);
         floatText('SPLIT', c.x, c.y + c.radius + 18, COLORS.heavy);
       }
@@ -586,6 +686,16 @@ export function useTypeCometEngine(externalHighScore = 0) {
             spawnComet('normal');
             spawnTimerRef.current = spec.spawnInterval;
           }
+        }
+      }
+
+      // Duel: incoming attack comets drop in one at a time, on top of the wave
+      if (incomingRef.current > 0) {
+        incomingTimerRef.current -= dt;
+        if (incomingTimerRef.current <= 0) {
+          incomingRef.current -= 1;
+          incomingTimerRef.current = CONFIG.incomingGap;
+          spawnComet('heavy', undefined, true);
         }
       }
 
@@ -840,5 +950,9 @@ export function useTypeCometEngine(externalHighScore = 0) {
     selectAt,
     firePulse,
     typeText,
+    setMode,
+    startDuel,
+    stopDuel,
+    receiveAttack,
   };
 }

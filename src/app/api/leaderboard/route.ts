@@ -558,6 +558,28 @@ export async function GET(request: Request) {
       });
     }
 
+    if (game === "typecomet" && searchParams.get("level") === "duel") {
+      // Keystroke Comet online duels: ranked like the other 1v1 boards (wins, then games played)
+      const leaderboard = await User.find({ typecometTotal: { $gt: 0 } })
+        .select("username avatarUrl typecometWins typecometTotal")
+        .sort({ typecometWins: -1, typecometTotal: -1 })
+        .limit(10)
+        .lean();
+
+      return NextResponse.json({
+        game: "typecomet",
+        level: "duel",
+        leaderboard: leaderboard.map((u, i) => ({
+          rank: i + 1,
+          username: u.username,
+          avatarUrl: u.avatarUrl || null,
+          wins: u.typecometWins,
+          total: u.typecometTotal,
+          winRate: u.typecometTotal > 0 ? Math.round((u.typecometWins / u.typecometTotal) * 100) : 0,
+        })),
+      });
+    }
+
     if (game === "typecomet") {
       const leaderboard = await User.find({ bestScoreTypeComet: { $gt: 0 } })
         .select("username avatarUrl bestScoreTypeComet")

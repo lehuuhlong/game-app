@@ -55,6 +55,8 @@ export interface Comet extends Vec2 {
   /** Word complete: frozen, showing "native · romanization" until it explodes. */
   doomed: boolean;
   doomTimer: number;
+  /** Duel: sent by the opponent (heavy, never splits, sends nothing back when destroyed). */
+  attack: boolean;
   /** Mark-for-removal flag. Arrays are compacted once per frame; never splice mid-iteration. */
   dead: boolean;
 }
@@ -123,5 +125,7 @@ export interface HudState {
   /** Last wave-clear bonus (shown on the WAVE_CLEAR banner). */
   lastWaveBonus: number;
   lastWaveAccuracy: number;
+  /** The current / last run is an online duel (no pause, no solo score). */
+  duel: boolean;
   isMuted: boolean;
 }

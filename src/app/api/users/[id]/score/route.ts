@@ -418,6 +418,8 @@ export async function PATCH(
       bestScoreTankBattle: user.bestScoreTankBattle,
       bestScoreMazeMuncher: user.bestScoreMazeMuncher,
       bestScoreLatticeBurst: user.bestScoreLatticeBurst,
+      typecometWins: user.typecometWins,
+      typecometTotal: user.typecometTotal,
       nonogramBestEasy: user.nonogramBestEasy,
       nonogramBestMedium: user.nonogramBestMedium,
       nonogramBestHard: user.nonogramBestHard,

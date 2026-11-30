@@ -21,6 +21,7 @@ interface Match {
   gameType: string;
   players: MatchPlayer[];
   createdAt: string;
+  gameData?: { mode?: string };
 }
 
 /** Consecutive solo runs by one player in one game read as a single entry. */
@@ -150,7 +151,9 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
     const now = new Date();
     const visible = matches.filter((m) => {
       if (!m.players?.length) return false;
-      const duel = MULTIPLAYER_GAMES.includes(m.gameType) && m.players.length >= 2;
+      const duel =
+        (MULTIPLAYER_GAMES.includes(m.gameType) || (m.gameType === 'typecomet' && m.gameData?.mode === 'duel')) &&
+        m.players.length >= 2;
       return filter === 'all' || (filter === 'duels' ? duel : !duel);
     });
     const entries: Entry[] = [];

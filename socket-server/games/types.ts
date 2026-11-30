@@ -1,4 +1,4 @@
-import type { Room } from "../types";
+import type { Room, TypeCometWords } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
 
 /** Services from the core that game events may need (passed in to avoid import cycles). */
@@ -20,6 +20,8 @@ export interface GameModule {
   autoStart: boolean;
   /** true: a player leaving mid-match does not finish the room for the others (Monopoly). */
   continuesWithoutLeaver?: boolean;
+  /** Optional: read room-creation options from the host's join_room payload (e.g. a word list). */
+  configureRoom?(room: Room, options: { words?: TypeCometWords }): void;
   /** Create fresh state for the room and announce the start. Used by auto-start and restart_game. */
   start(room: Room, io: GameIO): void;
   /** restart_game override; defaults to start(). */

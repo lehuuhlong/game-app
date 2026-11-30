@@ -48,6 +48,11 @@ const LEVELS: Record<string, BoardLevel[]> = {
     { id: 'medium', label: '10×10' },
     { id: 'hard', label: '15×15' },
   ],
+  // Keystroke Comet: solo best score, or online 1v1 duel wins
+  typecomet: [
+    { id: 'solo', label: 'Solo' },
+    { id: 'duel', label: 'Duel' },
+  ],
   wordle: [
     { id: 'overall', label: 'Overall' },
     { id: '1', label: 'In 1' },
@@ -93,6 +98,11 @@ export const BOARD_GAMES: BoardGame[] = BOARD_IDS.flatMap((id) => {
   if (!game) return [];
   return [{ id, title: game.title, route: game.route, duel: MULTIPLAYER_GAMES.includes(id), levels: LEVELS[id] }];
 });
+
+/** A board ranked by 1v1 wins: duel games, plus the Duel tab of a solo game (Keystroke Comet). */
+export function isDuelBoard(game: BoardGame, level: string | undefined) {
+  return game.duel || (game.id === 'typecomet' && level === 'duel');
+}
 
 export function defaultLevel(game: BoardGame) {
   return game.levels?.[0]?.id;
@@ -161,6 +171,17 @@ export function toRow(game: BoardGame, level: string | undefined, raw: RawRow): 
     }
     case 'aimtrainer':
       return { ...base, primary: pts(n(raw.score)), detail: `${n(raw.accuracy)}% accuracy`, value: n(raw.score), metric: 'points' };
+    case 'typecomet': {
+      if (level !== 'duel') return { ...base, primary: pts(n(raw.score)), value: n(raw.score), metric: 'points' };
+      const wins = n(raw.wins);
+      return {
+        ...base,
+        primary: plural(wins, 'win'),
+        detail: `${n(raw.winRate)}% · ${n(raw.total)} played`,
+        value: wins,
+        metric: 'wins',
+      };
+    }
     case 'pikachu':
       return {
         ...base,

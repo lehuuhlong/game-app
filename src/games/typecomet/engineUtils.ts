@@ -6,6 +6,7 @@
 import type { AssistId } from './assist';
 import type { Comet, CometKind, FloatingText, HudState, Particle, Star } from './types';
 import { STATION, V_HEIGHT, V_WIDTH } from './render';
+import { rand } from './rng';
 import { newTypingState } from './typing';
 import type { TypingTarget, WordPool } from './typing';
 import type { Language } from './words';
@@ -44,6 +45,10 @@ export const CONFIG = {
   recentWordMemory: 40,
   keydownDedupeMs: 90, // input-event echo of a keydown we already handled
   swallowMs: 450, // window to ignore the optional "n" after a word ending in ん typed as "n"
+  // Duel
+  attackEveryCombo: 20, // every 20 correct keys in a row sends one heavy comet to the opponent
+  maxIncoming: 4, // queued incoming attack comets (extra attacks beyond this are dropped)
+  incomingGap: 0.9, // s between incoming attack spawns
 } as const;
 
 const HIGH_SCORE_KEY = 'typecomet-high-score';
@@ -140,12 +145,13 @@ export function makeComet(
     vx: 0,
     vy: speed,
     radius: kind === 'heavy' ? CONFIG.heavyRadius : kind === 'fragment' ? CONFIG.fragmentRadius : CONFIG.cometRadius,
-    wobblePhase: Math.random() * Math.PI * 2,
-    wobbleAmp: kind === 'heavy' ? 0 : 10 + Math.random() * 16,
+    wobblePhase: rand() * Math.PI * 2,
+    wobbleAmp: kind === 'heavy' ? 0 : 10 + rand() * 16,
     spawnGrace: kind === 'fragment' ? CONFIG.fragmentGrace : 0,
     hitFlash: 0,
     doomed: false,
     doomTimer: 0,
+    attack: false,
     dead: false,
   };
 }
@@ -230,6 +236,7 @@ export function initialHud(highScore: number): HudState {
     assistLabel: 'Learn',
     lastWaveBonus: 0,
     lastWaveAccuracy: 100,
+    duel: false,
     isMuted: false, // real value is hydrated on the first animation frame (avoids SSR mismatch)
   };
 }

@@ -6,6 +6,7 @@
 import type { Comet, Shot } from './types';
 import { CONFIG, distToStation } from './engineUtils';
 import { LABEL, STATION, V_WIDTH } from './render';
+import { rand } from './rng';
 import { feedKey } from './typing';
 import type { TypingTarget } from './typing';
 
@@ -91,7 +92,7 @@ export function chooseSpawnX(comets: readonly Comet[], labelW: number): number {
   let bestX = V_WIDTH / 2;
   let bestGap = -Infinity;
   for (let attempt = 0; attempt < 12; attempt++) {
-    const x = margin + Math.random() * (V_WIDTH - 2 * margin);
+    const x = margin + rand() * (V_WIDTH - 2 * margin);
     let gap = Infinity;
     for (const c of comets) {
       if (c.dead || c.y > CONFIG.spawnClearBand) continue;
