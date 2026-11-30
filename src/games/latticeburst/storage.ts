@@ -95,7 +95,6 @@ function validRun(run: unknown): run is RunState {
     isInt(r.moves, 0, 1e7) &&
     isInt(r.lines, 0, 1e7) &&
     isInt(r.heat, 0, CONFIG.maxHeat) &&
-    isInt(r.twists, 0, CONFIG.maxTwists) &&
     isInt(r.bestHeat, 0, CONFIG.maxHeat) &&
     isInt(r.playSeconds, 0, 1e8) &&
     isInt(r.nextUid, 1, Number.MAX_SAFE_INTEGER)
@@ -126,7 +125,10 @@ export function loadSavedRun(): RunState | null {
     const parsed = JSON.parse(raw) as SavedRun;
     if (parsed?.v !== SAVE_VERSION || !validRun(parsed.run)) throw new Error('invalid save');
     if (checksum(JSON.stringify(parsed.run)) !== parsed.sum) throw new Error('checksum mismatch');
-    return parsed.run;
+    // Saves from before twists were removed still carry a `twists` field: drop it
+    const run = { ...parsed.run } as RunState & { twists?: unknown };
+    delete run.twists;
+    return run;
   } catch {
     clearSavedRun();
     return null;

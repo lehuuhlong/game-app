@@ -21,11 +21,6 @@ export const CONFIG = {
   maxHeat: 8,
   /** Bonus when a clear leaves the board empty. */
   wipeBonus: 500,
-  /** Twist charges at the start of a run, granted per multi-line clear, and the cap. */
-  startTwists: 1,
-  maxTwists: 3,
-  /** Lines needed in one placement to earn a twist charge. */
-  twistLines: 2,
   /** Rerolls when a fresh tray has no piece that fits (keeps runs fair without being trivial). */
   fairRerolls: 6,
   /** Checkpoint save to the leaderboard every N points (progressive game). */
@@ -35,10 +30,11 @@ export const CONFIG = {
 } as const;
 
 /**
- * Flat, muted block palette (index 1..n). Desaturated so the board stays calm next to the
- * single blue accent of the portal UI. No gradients.
+ * Block palette (index 1..n): six saturated jewel tones, distinct in hue so pieces read at a glance.
+ * Each block is drawn as a bevelled tile from solid shades of its colour (see Block.tsx) — no gradients.
+ * Keep the length at 6: saved runs validate colour indices against it.
  */
-export const PALETTE = ['#5070b8', '#4f8a8b', '#b59a62', '#9a6b86', '#6b7fa3', '#7a9a5f'] as const;
+export const PALETTE = ['#4f7fe0', '#e0604f', '#e8a83a', '#3db37e', '#9466d6', '#2fb3c9'] as const;
 
 interface ShapeDef {
   id: string;

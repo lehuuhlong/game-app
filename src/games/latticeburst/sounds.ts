@@ -187,10 +187,6 @@ export function playWipeSound(): void {
   );
 }
 
-export function playTwistSound(): void {
-  tone({ type: 'sine', from: 500, to: 900, duration: 0.1, volume: 0.1 });
-}
-
 export function playInvalidSound(): void {
   if (throttled('invalid', 120)) return;
   tone({ type: 'square', from: 140, to: 110, duration: 0.09, volume: 0.06 });

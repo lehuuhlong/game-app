@@ -256,7 +256,7 @@ export const GAMES: GameInfo[] = [
     id: 'latticeburst',
     title: 'Lattice Burst',
     description:
-      'Drag three pieces at a time onto an 8×8 lattice and burst full rows and columns. Chain clears for a streak multiplier, bank twist charges to rotate a piece, and pick up a saved run any time.',
+      'Drag three pieces at a time onto an 8×8 lattice and burst full rows and columns. Chain clears for a streak multiplier and pick up a saved run any time.',
     route: '/games/latticeburst',
     minPlayers: 1,
     maxPlayers: 1,

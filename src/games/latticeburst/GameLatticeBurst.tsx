@@ -4,7 +4,7 @@
  * Lattice Burst — main component.
  * Layout follows the portal standard: header + stat cards · controls bar · board + tray · overlays.
  * Input: drag a tray piece onto the board (mouse/touch), or tap/click a piece then a cell, or the
- * keyboard (1–3 select, arrows move, Enter/Space place, R twist).
+ * keyboard (1–3 select, arrows move, Enter/Space place).
  * Persistence: the run autosaves locally (resume next visit); scores go through
  * useGameSession → PATCH /api/users/:id/score (checkpoints + final) → POST /api/matches.
  */
@@ -18,7 +18,7 @@ import { useGameSession } from '@/hooks/useGameSession';
 import { BORDER, Board, GAP, boardMetrics } from './Board';
 import type { Ghost } from './Board';
 import { CONFIG, GRID } from './config';
-import { canPlace, canTwist, isPlayable, multiplierFor, previewClears } from './logic';
+import { canPlace, isPlayable, multiplierFor, previewClears } from './logic';
 import { PieceView } from './PieceView';
 import { useLatticeBurstLogic } from './useLatticeBurstLogic';
 
@@ -62,7 +62,7 @@ export function GameLatticeBurst() {
   const dbBest = user?.bestScoreLatticeBurst ?? 0;
 
   const game = useLatticeBurstLogic();
-  const { status, run, runId, fx, place, twist, startNew, resume, pick, toggleMute, getPlaySeconds } = game;
+  const { status, run, runId, fx, place, startNew, resume, pick, toggleMute, getPlaySeconds } = game;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -433,7 +433,7 @@ export function GameLatticeBurst() {
         return;
       }
       if (inputLocked) return;
-      // Enter/Space on a focused button activates that button (tray, twist, mute, new game)
+      // Enter/Space on a focused button activates that button (tray, mute, new game)
       if ((key === 'enter' || key === ' ') && t && (t.tagName === 'BUTTON' || t.tagName === 'A')) return;
 
       if (key === '1' || key === '2' || key === '3') {
@@ -475,10 +475,6 @@ export function GameLatticeBurst() {
         if (a) place(activeSelected, a.row, a.col);
         return;
       }
-      if (key === 'r' && activeSelected !== null && !e.repeat) {
-        twist(activeSelected);
-        return;
-      }
       if (key === 'escape') {
         setSelected(null);
         setCursor(null);
@@ -486,7 +482,7 @@ export function GameLatticeBurst() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [inputLocked, confirmRestart, run.tray, activeSelected, cursor, anchorFor, firstAvailable, place, twist, pick, toggleMute]);
+  }, [inputLocked, confirmRestart, run.tray, activeSelected, cursor, anchorFor, firstAvailable, place, pick, toggleMute]);
 
   // ── Ghost preview ──
   const ghost: Ghost | null = useMemo(() => {
@@ -561,10 +557,7 @@ export function GameLatticeBurst() {
             <span>aim</span>
             <Kbd>Enter</Kbd>
             <span>place</span>
-            <Kbd>R</Kbd>
-            <span>twist</span>
           </div>
-          <TwistMeter count={run.twists} />
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
@@ -613,9 +606,9 @@ export function GameLatticeBurst() {
                     +{fx.gained.toLocaleString()}
                     {clearFx.multiplier > 1 && <span className="ml-2 text-sm text-accent">×{clearFx.multiplier}</span>}
                   </span>
-                  {(clearFx.wiped || clearFx.twistEarned) && (
+                  {clearFx.wiped && (
                     <span className="mt-1 text-xs font-semibold uppercase tracking-wider text-foreground-secondary">
-                      {clearFx.wiped ? 'Board cleared' : 'Twist charge +1'}
+                      Board cleared
                     </span>
                   )}
                 </motion.div>
@@ -653,8 +646,8 @@ export function GameLatticeBurst() {
                       <>
                         <h2 className="text-xl font-bold tracking-tight text-foreground">Ready?</h2>
                         <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
-                          Drag the three pieces onto the grid. Full rows and columns burst. Clear two or more lines
-                          at once to earn a twist charge and rotate a piece. Your run saves itself.
+                          Drag the three pieces onto the grid. Full rows and columns burst. Clear several lines at
+                          once to heat up the multiplier. Your run saves itself.
                         </p>
                         <button type="button" onClick={beginNewGame} className={`${BTN_PRIMARY} mt-4 w-full`}>
                           <IconPlay />
@@ -733,42 +726,30 @@ export function GameLatticeBurst() {
           <div className="mt-4 grid grid-cols-3 gap-2" style={{ width: boardSize }}>
             {run.tray.map((piece, slot) => {
               const isSel = activeSelected === slot;
-              const playable = piece ? isPlayable(run.board, piece, run.twists) : false;
-              const twistable = !!piece && run.twists > 0 && canTwist(piece);
+              const playable = piece ? isPlayable(run.board, piece) : false;
               return (
-                <div key={slot} className="flex flex-col items-center gap-1.5">
-                  <button
-                    type="button"
-                    onPointerDown={handleTrayPointerDown(slot)}
-                    onClick={(e) => {
-                      // Keyboard activation (pointer presses are handled by the drag logic)
-                      if (e.detail === 0 && piece) setSelected((s) => (s === slot ? null : slot));
-                    }}
-                    disabled={!piece || inputLocked}
-                    aria-label={
-                      piece
-                        ? `Piece ${slot + 1}, ${piece.cells.length} blocks${isSel ? ', selected' : ''}${playable ? '' : ', fits nowhere'}`
-                        : `Slot ${slot + 1} empty`
-                    }
-                    aria-pressed={isSel}
-                    className={`flex w-full touch-none items-center justify-center rounded-xl border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                      isSel ? 'border-accent bg-accent-light' : 'border-border bg-surface hover:border-border-hover'
-                    } ${piece ? 'cursor-grab active:cursor-grabbing' : ''}`}
-                    style={{ height: trayCell * 5 + 16 }}
-                  >
-                    {piece && !(dragMoved && dragSlot === slot) && <PieceView piece={piece} cell={trayCell} dimmed={!playable} />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => twist(slot)}
-                    disabled={!twistable || inputLocked}
-                    className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-[11px] font-medium text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-30"
-                    aria-label={`Twist piece ${slot + 1}`}
-                  >
-                    <IconRotate />
-                    Twist
-                  </button>
-                </div>
+                <button
+                  key={slot}
+                  type="button"
+                  onPointerDown={handleTrayPointerDown(slot)}
+                  onClick={(e) => {
+                    // Keyboard activation (pointer presses are handled by the drag logic)
+                    if (e.detail === 0 && piece) setSelected((s) => (s === slot ? null : slot));
+                  }}
+                  disabled={!piece || inputLocked}
+                  aria-label={
+                    piece
+                      ? `Piece ${slot + 1}, ${piece.cells.length} blocks${isSel ? ', selected' : ''}${playable ? '' : ', fits nowhere'}`
+                      : `Slot ${slot + 1} empty`
+                  }
+                  aria-pressed={isSel}
+                  className={`flex w-full touch-none items-center justify-center rounded-xl border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    isSel ? 'border-accent bg-accent-light' : 'border-border bg-surface hover:border-border-hover'
+                  } ${piece ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                  style={{ height: trayCell * 5 + 16 }}
+                >
+                  {piece && !(dragMoved && dragSlot === slot) && <PieceView piece={piece} cell={trayCell} dimmed={!playable} />}
+                </button>
               );
             })}
           </div>
@@ -789,7 +770,7 @@ export function GameLatticeBurst() {
           className="pointer-events-none fixed left-0 top-0 z-50 will-change-transform"
           style={{ opacity: dragMoved ? 1 : 0 }}
         >
-          <PieceView piece={draggedPiece} cell={step} gap={GAP} />
+          <PieceView piece={draggedPiece} cell={step} gap={GAP} lifted />
         </div>
       )}
     </>
@@ -797,21 +778,6 @@ export function GameLatticeBurst() {
 }
 
 // ── Small presentational pieces ───────────────────────────────────────────────
-
-function TwistMeter({ count }: { count: number }) {
-  return (
-    <div className="flex items-center gap-1.5 text-xs text-foreground-muted" role="img" aria-label={`${count} of ${CONFIG.maxTwists} twist charges`}>
-      <IconRotate />
-      <span>Twist</span>
-      {Array.from({ length: CONFIG.maxTwists }, (_, i) => (
-        <span
-          key={i}
-          className={`h-2.5 w-2.5 rounded-full border ${i < count ? 'border-accent bg-accent' : 'border-border-hover bg-transparent'}`}
-        />
-      ))}
-    </div>
-  );
-}
 
 function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
@@ -872,15 +838,6 @@ function IconCheck() {
   return (
     <svg {...ICON_PROPS}>
       <polyline points="20 6 9 17 4 12" />
-    </svg>
-  );
-}
-
-function IconRotate() {
-  return (
-    <svg {...ICON_PROPS} width={13} height={13}>
-      <path d="M21 12a9 9 0 1 1-3-6.7" />
-      <polyline points="21 3 21 9 15 9" />
     </svg>
   );
 }

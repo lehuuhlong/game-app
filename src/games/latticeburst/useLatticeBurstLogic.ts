@@ -12,7 +12,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { blankRun, hasAnyMove, newRun, placePiece, twistPiece } from './logic';
+import { blankRun, hasAnyMove, newRun, placePiece } from './logic';
 import * as sfx from './sounds';
 import {
   SAVE_KEY,
@@ -49,7 +49,7 @@ function summarise(saved: RunState | null): SavedSummary | null {
     moves: saved.moves,
     lines: saved.lines,
     playSeconds: saved.playSeconds,
-    dead: !hasAnyMove(saved.board, saved.tray, saved.twists),
+    dead: !hasAnyMove(saved.board, saved.tray),
   };
 }
 
@@ -181,7 +181,7 @@ export function useLatticeBurstLogic() {
     commitRun(saved);
     setFx(null);
     setRunId((n) => n + 1);
-    if (!hasAnyMove(saved.board, saved.tray, saved.twists)) {
+    if (!hasAnyMove(saved.board, saved.tray)) {
       finishRun(saved);
       return;
     }
@@ -226,23 +226,6 @@ export function useLatticeBurstLogic() {
     [commitRun, finishRun, persist],
   );
 
-  /** Rotate a tray piece for one charge. Refused (returns false) when it would leave no legal move. */
-  const twist = useCallback(
-    (slot: number): boolean => {
-      if (statusRef.current !== 'PLAYING') return false;
-      const next = twistPiece(runRef.current, slot);
-      if (!next) {
-        sfx.playInvalidSound();
-        return false;
-      }
-      commitRun(next);
-      persist(next);
-      sfx.playTwistSound();
-      return true;
-    },
-    [commitRun, persist],
-  );
-
   const toggleMute = useCallback(() => {
     const next = !sfx.isMuted();
     sfx.setMuted(next);
@@ -266,7 +249,6 @@ export function useLatticeBurstLogic() {
     startNew,
     resume,
     place,
-    twist,
     pick,
     toggleMute,
     getPlaySeconds,
