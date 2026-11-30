@@ -182,7 +182,8 @@ export async function POST(request: Request) {
       gameType === "typecomet" ||
       gameType === "tankbattle" ||
       gameType === "mazemuncher";
-    const limit = isFastArcade ? 60 : 25;
+    // Keystroke Comet duels count towards win stats: they get the 1v1 limit, not the arcade one
+    const limit = isFastArcade && gameData?.mode !== "duel" ? 60 : 25;
     const rateCheck = checkRateLimit(`match_post:${clientIp}`, limit, 60_000);
     if (!rateCheck.success) {
       return NextResponse.json(
@@ -227,8 +228,26 @@ export async function POST(request: Request) {
       botLevel = gameData.botLevel;
     }
 
+    // Keystroke Comet is a solo score game with an online duel mode: only duel records count
+    // towards typecometWins / typecometTotal (solo runs post a single player).
+    const isTypeCometDuel = gameType === "typecomet" && gameData?.mode === "duel";
+    if (isTypeCometDuel) {
+      // Results must agree with each other and with the reported winner: one win + one loss, or two draws
+      const results = players.map((p: { result?: unknown }) => p?.result);
+      const winnerName = gameData?.winner;
+      const decided =
+        results.includes("win") &&
+        results.includes("loss") &&
+        typeof winnerName === "string" &&
+        players.some((p: { username?: unknown; result?: unknown }) => p?.username === winnerName && p?.result === "win");
+      const drawn = results.every((r: unknown) => r === "draw") && winnerName === null;
+      if (players.length !== 2 || sessionToken || !(decided || drawn)) {
+        return NextResponse.json({ error: "Invalid duel match" }, { status: 400 });
+      }
+    }
+
     // Multiplayer integrity check: At least 2 distinct players, at most 1 winner
-    if (MULTIPLAYER_GAMES.includes(gameType) && !isBotMatch) {
+    if ((MULTIPLAYER_GAMES.includes(gameType) || isTypeCometDuel) && !isBotMatch) {
       if (players.length < 2) {
         return NextResponse.json(
           { error: "Multiplayer match requires at least 2 distinct players" },
@@ -328,6 +347,15 @@ export async function POST(request: Request) {
       };
     });
 
+    // Duel stats need two real, different accounts (not two names on one account)
+    if (isTypeCometDuel) {
+      const ids = formattedPlayers.map((p: { userId?: unknown }) => (p.userId ? String(p.userId) : ""));
+      const known = ids.every((id: string) => id && userById.has(id));
+      if (!known || ids[0] === ids[1]) {
+        return NextResponse.json({ error: "Duel matches need two different registered players" }, { status: 400 });
+      }
+    }
+
     const sanitizeUser = (u: any) => ({
       id: u._id.toString(),
       username: u.username,
@@ -344,6 +372,8 @@ export async function POST(request: Request) {
       monopolyTotal: u.monopolyTotal ?? 0,
       billiardsWins: u.billiardsWins ?? 0,
       billiardsTotal: u.billiardsTotal ?? 0,
+      typecometWins: u.typecometWins ?? 0,
+      typecometTotal: u.typecometTotal ?? 0,
     });
 
     const sortedUsernames = usernames
@@ -438,6 +468,9 @@ export async function POST(request: Request) {
           } else if (gameType === "billiards") {
             u.billiardsTotal = (u.billiardsTotal || 0) + 1;
             if (isWin) u.billiardsWins = (u.billiardsWins || 0) + 1;
+          } else if (isTypeCometDuel) {
+            u.typecometTotal = (u.typecometTotal || 0) + 1;
+            if (isWin) u.typecometWins = (u.typecometWins || 0) + 1;
           }
           await u.save();
         }

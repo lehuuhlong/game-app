@@ -13,6 +13,7 @@ import {
   climbLine,
   defaultLevel,
   initialOf,
+  isDuelBoard,
   leadLine,
   toRow,
   type BoardGame,
@@ -155,6 +156,8 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
   const requestedLevel = params.get('level');
   const level = game.levels?.some((l) => l.id === requestedLevel) ? (requestedLevel as string) : defaultLevel(game);
   const key = keyOf(game, level);
+  // Copy and calls to action follow the selected board (Keystroke Comet's Duel tab reads like a duel game)
+  const shownGame = isDuelBoard(game, level) && !game.duel ? { ...game, duel: true } : game;
 
   const [boards, setBoards] = useState<Boards>({});
   const [champions, setChampions] = useState<Record<string, Champion> | null>(null);
@@ -256,12 +259,12 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
 
   // Hold the label until the board resolves, so it never flips mid-load.
   const ctaLabel = !loaded
-    ? game.duel
+    ? shownGame.duel
       ? 'Challenge'
       : 'Play'
     : !champion
       ? 'Be the first'
-      : game.duel
+      : shownGame.duel
         ? 'Challenge'
         : 'Beat the record';
   const announcement = !loaded
@@ -270,7 +273,7 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
       ? `${game.title}: held by ${champion.username}, ${champion.primary}.`
       : `${game.title}: vacant.`;
 
-  const standings = rows.length > 1 ? <Standings game={game} rows={rows} me={me} onOpenPlayer={onOpenPlayer} /> : null;
+  const standings = rows.length > 1 ? <Standings game={shownGame} rows={rows} me={me} onOpenPlayer={onOpenPlayer} /> : null;
 
   return (
     <section aria-label={`${game.title} standings`} className="relative isolate overflow-hidden">
@@ -378,7 +381,7 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
                           <>
                             No challengers yet.{' '}
                             <Link href={game.route} className={`rounded underline decoration-white/25 underline-offset-4 hover:text-white ${FOCUS}`}>
-                              {inviteText(game, 2)}
+                              {inviteText(shownGame, 2)}
                             </Link>
                           </>
                         )}

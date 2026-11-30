@@ -54,6 +54,8 @@ interface PlayerProfileData {
   bestScoreBrickBreaker?: number;
   bestScoreSpaceInvaders?: number;
   bestScoreTypeComet?: number;
+  typecometWins?: number;
+  typecometTotal?: number;
   bestScoreTankBattle?: number;
   bestScoreMazeMuncher?: number;
   bestScoreLatticeBurst?: number;
@@ -148,6 +150,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                 bestScoreMazeMuncher: Math.max(matchedUser.bestScoreMazeMuncher ?? 0, currentUser.bestScoreMazeMuncher ?? 0),
                 bestScoreLatticeBurst: Math.max(matchedUser.bestScoreLatticeBurst ?? 0, currentUser.bestScoreLatticeBurst ?? 0),
                 bestScoreTypeComet: Math.max(matchedUser.bestScoreTypeComet ?? 0, currentUser.bestScoreTypeComet ?? 0),
+                typecometWins: Math.max(matchedUser.typecometWins ?? 0, currentUser.typecometWins ?? 0),
+                typecometTotal: Math.max(matchedUser.typecometTotal ?? 0, currentUser.typecometTotal ?? 0),
                 bestScoreBlockDrop: Math.max(matchedUser.bestScoreBlockDrop ?? 0, currentUser.bestScoreBlockDrop ?? 0),
                 bestScoreLine98: Math.max(matchedUser.bestScoreLine98 ?? 0, currentUser.bestScoreLine98 ?? 0),
                 bestScoreNeonSnake: Math.max(matchedUser.bestScoreNeonSnake ?? 0, currentUser.bestScoreNeonSnake ?? 0),
@@ -272,7 +276,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
     (profile?.battleshipWins || 0) +
     (profile?.wordchainWins || 0) +
     (profile?.monopolyWins || 0) +
-    (profile?.billiardsWins || 0);
+    (profile?.billiardsWins || 0) +
+    (profile?.typecometWins || 0);
 
   const totalMultiplayerGames =
     (profile?.caroTotal || 0) +
@@ -280,7 +285,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
     (profile?.battleshipTotal || 0) +
     (profile?.wordchainTotal || 0) +
     (profile?.monopolyTotal || 0) +
-    (profile?.billiardsTotal || 0);
+    (profile?.billiardsTotal || 0) +
+    (profile?.typecometTotal || 0);
 
   const overallWinRate =
     totalMultiplayerGames > 0
@@ -711,6 +717,11 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                           {(profile.bestScoreTypeComet || 0).toLocaleString()}{' '}
                           <span className="text-[10px] font-bold">PTS</span>
                         </div>
+                        {(profile.typecometTotal || 0) > 0 && (
+                          <div className="text-[10px] tabular-nums text-foreground-muted">
+                            Duel {profile.typecometWins || 0}W / {profile.typecometTotal || 0}G
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -1060,6 +1071,8 @@ export function PlayerProfileModal({ username, onClose, onCompareWithMe }: Playe
                                 ? `• Lvl ${m.gameData.level}`
                                 : m.gameType === 'spaceinvaders' && m.gameData?.wave
                                 ? `• Wave ${m.gameData.wave}`
+                                : m.gameType === 'typecomet' && m.gameData?.mode === 'duel'
+                                ? '• Duel'
                                 : m.gameType === 'typecomet' && m.gameData?.wave
                                 ? `• Wave ${m.gameData.wave}${m.gameData.levelLabel ? ` · ${m.gameData.levelLabel}` : ''}`
                                 : m.gameType === 'tankbattle' && m.gameData?.level

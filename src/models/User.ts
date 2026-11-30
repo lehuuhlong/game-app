@@ -60,6 +60,8 @@ export interface IUser extends Document {
   bestScoreBrickBreaker: number; // Neon Brick Breaker: best score
   bestScoreSpaceInvaders: number; // Cyber Space Invaders: best score
   bestScoreTypeComet: number; // Keystroke Comet: best score
+  typecometWins: number; // Keystroke Comet duel: total wins
+  typecometTotal: number; // Keystroke Comet duel: total duels played
   bestScoreTankBattle: number; // Cyber Tank: best score
   bestScoreMazeMuncher: number; // Neon Maze Muncher: best score
   bestScoreLatticeBurst: number; // Lattice Burst: best score
@@ -136,6 +138,8 @@ const UserSchema = new Schema<IUser>(
     bestScoreBrickBreaker: { type: Number, default: 0 },
     bestScoreSpaceInvaders: { type: Number, default: 0 },
     bestScoreTypeComet: { type: Number, default: 0 },
+    typecometWins: { type: Number, default: 0 },
+    typecometTotal: { type: Number, default: 0 },
     bestScoreTankBattle: { type: Number, default: 0 },
     bestScoreMazeMuncher: { type: Number, default: 0 },
     bestScoreLatticeBurst: { type: Number, default: 0 },
@@ -165,6 +169,7 @@ UserSchema.index({ chessWins: -1, chessTotal: -1 });
 UserSchema.index({ battleshipWins: -1, battleshipTotal: -1 });
 UserSchema.index({ monopolyWins: -1, monopolyTotal: -1 });
 UserSchema.index({ billiardsWins: -1, billiardsTotal: -1 });
+UserSchema.index({ typecometWins: -1, typecometTotal: -1 });
 UserSchema.index({ wordchainWins: -1, wordchainTotal: -1 });
 UserSchema.index({ bestScoreTrex: -1 });
 UserSchema.index({ bestScoreFlappy: -1 });

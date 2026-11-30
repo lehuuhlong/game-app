@@ -11,19 +11,27 @@
  * Persistence: useGameSession → PATCH /api/users/:id/score → POST /api/matches (see score-leaderboard skill).
  */
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { useTypeCometEngine, V_HEIGHT, V_WIDTH } from './useTypeCometEngine';
+import type { DuelHooks, WordSource } from './useTypeCometEngine';
+import { normalizeRoomCode, useTypeCometDuel } from './useTypeCometDuel';
+import type { DuelCallbacks } from './useTypeCometDuel';
+import { DuelPanel } from './DuelPanel';
+import { unlockAudio } from './sounds';
+import type { DuelView } from './DuelPanel';
 import { createPool } from './typing';
 import type { WordPool } from './typing';
-import { getLanguage, getLevel, LANGUAGES, loadWordList } from './words';
+import { getLanguage, getLevel, loadWordList } from './words';
 import type { Language } from './words';
 import { ASSIST_LEVELS, assistDescription, DEFAULT_ASSIST, effectiveAssist } from './assist';
 import type { AssistId } from './assist';
+import { BTN_PRIMARY, BTN_SECONDARY, EASE_OUT, FOCUS_RING, OVERLAY, OVERLAY_CARD } from './ui';
+import { ModeTabs, WordPicker } from './WordPicker';
 
 const GAME_ID = 'typecomet';
 const ARENA_MAX_WIDTH = 780; // CSS px (the canvas backing store follows the CSS size x DPR)
@@ -37,13 +45,9 @@ const SELECTION_EVENT = 'typecomet-selection';
 const KEYBOARD_CLOSE_PX = 150; // visual viewport regrowth that means the phone keyboard was hidden
 const MENU_MIN_HEIGHT = 440; // CSS px: start / game-over cards fit even when the 4:3 arena is short (phones)
 const HINT_ROW_PX = 44; // keyboard hint row under the arena (incl. margin)
+const HIDDEN_FORFEIT_MS = 5_000; // duel: a tab hidden this long forfeits the match
+const RESULT_WATCHDOG_MS = 5_000; // duel: no result this long after the clock = connection lost
 
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-const BTN_PRIMARY = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-semibold text-cta-foreground shadow-sm transition-[background-color,transform,opacity] duration-200 hover:bg-cta-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${FOCUS_RING}`;
-const BTN_SECONDARY = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-foreground-secondary transition-[background-color,border-color,color,transform,opacity] duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-surface disabled:hover:text-foreground-secondary disabled:active:scale-100 ${FOCUS_RING}`;
-const OVERLAY = 'absolute inset-0 z-10 flex items-center justify-center overflow-y-auto bg-background/80 p-3 backdrop-blur-[3px] sm:p-4';
-const OVERLAY_CARD = 'w-full max-w-[340px] rounded-2xl border border-border bg-surface/95 p-4 text-center shadow-xl sm:p-5';
-const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 // ── Start-screen selection, persisted in localStorage (SSR-safe via useSyncExternalStore) ──
 
@@ -78,6 +82,23 @@ function saveSelection(lang: Language, level: string, assist?: AssistId) {
 }
 
 const poolCache = new Map<string, WordPool>();
+
+/** Word pool for a language + level (cached; each language's list module loads lazily). */
+async function loadPool(lang: Language, levelId: string): Promise<WordPool> {
+  const key = `${lang}:${levelId}`;
+  const cached = poolCache.get(key);
+  if (cached) return cached;
+  const list = await loadWordList(lang);
+  const pool = createPool(lang, list[levelId] ?? []);
+  poolCache.set(key, pool);
+  return pool;
+}
+
+/** 95 -> "1:35" */
+function formatClock(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
 
 /** What a finished run's saves need, captured at game over (before any await). */
 interface SavedRun {
@@ -120,6 +141,10 @@ export function GameTypeComet() {
     selectAt,
     firePulse,
     typeText,
+    setMode,
+    startDuel,
+    stopDuel,
+    receiveAttack,
   } = useTypeCometEngine(dbBest);
 
   // Language + level + assist (stored per browser; server snapshot = English A1)
@@ -142,6 +167,22 @@ export function GameTypeComet() {
   const [inputFocused, setInputFocused] = useState(false);
   const [imeHint, setImeHint] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
+  const [loginReason, setLoginReason] = useState<'score' | 'duel'>('score');
+
+  // ── Duel (online 1v1) ──
+  const [mode, setModeState] = useState<'solo' | 'duel'>('solo');
+  const [joinCode, setJoinCode] = useState('');
+  const [serverNow, setServerNow] = useState(0);
+  /** hud.runId before the current duel round started (older runs never report into this round). */
+  const [roundBaseRunId, setRoundBaseRunId] = useState(-1);
+  const duelStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Bumped by every duel start / end / leave: a stale word-list load or start timer must not fire. */
+  const duelGenRef = useRef(0);
+  const [duelLoadFailed, setDuelLoadFailed] = useState(false);
+  const duelApiRef = useRef<{ sendAttack(): boolean; sendDefeated(reason?: 'hidden'): void } | null>(null);
+  const meNameRef = useRef<string | null>(null);
+  const runIdRef = useRef(0);
+  const focusInputRef = useRef<(() => void) | null>(null);
 
   // Save bookkeeping + input diffing live in refs (never read during render)
   const lastRunIdRef = useRef(0);
@@ -168,7 +209,150 @@ export function GameTypeComet() {
 
   useEffect(() => {
     statusRef.current = hud.status;
-  }, [hud.status]);
+    runIdRef.current = hud.runId;
+    meNameRef.current = user?.username ?? null;
+  }, [hud.status, hud.runId, user?.username]);
+
+  // ── Duel wiring: engine ⇄ socket layer ──
+  const duelHooks = useMemo<DuelHooks>(
+    () => ({
+      onAttack: () => duelApiRef.current?.sendAttack() ?? false,
+      onDefeated: () => duelApiRef.current?.sendDefeated(),
+    }),
+    [],
+  );
+
+  const duelCallbacks = useMemo<DuelCallbacks>(
+    () => ({
+      onStart(info, offset) {
+        if (duelStartTimerRef.current) clearTimeout(duelStartTimerRef.current);
+        duelStartTimerRef.current = null;
+        const gen = ++duelGenRef.current;
+        setDuelLoadFailed(false);
+        setRoundBaseRunId(runIdRef.current);
+        const lang = getLanguage(info.words.lang);
+        const lv = getLevel(lang, info.words.level);
+        const mine = info.players.find((p) => p.username === meNameRef.current);
+        // Rejoining a running round continues from the server's record of this player
+        const initial =
+          mine && (mine.score > 0 || mine.wave > 1 || mine.shields < 3)
+            ? { score: mine.score, shields: mine.shields, wave: mine.wave }
+            : undefined;
+        loadPool(lang.id, lv.id)
+          .then((pool) => {
+            if (gen !== duelGenRef.current) return; // the round ended or we left while loading
+            const source: WordSource = {
+              pool,
+              lang: lang.id,
+              levelId: lv.id,
+              levelLabel: lv.label,
+              assist: 'learn', // duels always show the romanization: same prompt, same multiplier
+              assistLabel: 'Learn',
+              multiplier: lv.multiplier,
+            };
+            const begin = () => {
+              duelStartTimerRef.current = null;
+              if (gen !== duelGenRef.current) return;
+              startDuel({ seed: info.seed, source, hooks: duelHooks, initial });
+              focusInputRef.current?.();
+            };
+            const wait = info.startAt - (Date.now() + offset);
+            if (wait > 0) duelStartTimerRef.current = setTimeout(begin, wait);
+            else begin();
+          })
+          .catch((err) => {
+            console.error(`[${GAME_ID}] duel word list failed to load:`, err);
+            if (gen === duelGenRef.current) setDuelLoadFailed(true);
+          });
+      },
+      onIncoming(count) {
+        receiveAttack(count);
+      },
+      onGameOver(res) {
+        duelGenRef.current += 1;
+        if (duelStartTimerRef.current) clearTimeout(duelStartTimerRef.current);
+        duelStartTimerRef.current = null;
+        stopDuel(res.winner === null ? null : res.winner === meNameRef.current);
+      },
+      onConnectionLost() {
+        duelGenRef.current += 1;
+        if (duelStartTimerRef.current) clearTimeout(duelStartTimerRef.current);
+        duelStartTimerRef.current = null;
+        stopDuel(false);
+      },
+    }),
+    [duelHooks, receiveAttack, startDuel, stopDuel],
+  );
+
+  const duel = useTypeCometDuel(user ? { id: user.id, username: user.username } : null, duelCallbacks, refreshUser);
+  const { reportProgress, sendAttack, sendDefeated, clockOffset } = duel;
+
+  useEffect(() => {
+    duelApiRef.current = { sendAttack, sendDefeated };
+  }, [sendAttack, sendDefeated]);
+
+  useEffect(() => {
+    setMode(mode);
+  }, [mode, setMode]);
+
+  useEffect(() => {
+    return () => {
+      duelGenRef.current += 1;
+      if (duelStartTimerRef.current) clearTimeout(duelStartTimerRef.current);
+    };
+  }, []);
+
+  // A duel can't be paused, and a hidden tab freezes the field: hiding it for 5 s forfeits,
+  // so nobody can sit on a lead until the clock runs out.
+  useEffect(() => {
+    if (!hud.duel || (hud.status !== 'PLAYING' && hud.status !== 'WAVE_CLEAR')) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onVisibility = () => {
+      if (timer) clearTimeout(timer);
+      timer = document.hidden ? setTimeout(() => sendDefeated('hidden'), HIDDEN_FORFEIT_MS) : null;
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      if (timer) clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [hud.duel, hud.status, sendDefeated]);
+
+  // Invite links: /games/typecomet?room=CODE opens the duel lobby with the code filled in
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      const code = normalizeRoomCode(new URLSearchParams(window.location.search).get('room') ?? '');
+      if (code.length === 6) {
+        setModeState('duel');
+        setJoinCode(code);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Server clock for the countdown and the match timer
+  useEffect(() => {
+    if (duel.screen !== 'match') return;
+    const tick = () => setServerNow(Date.now() + clockOffset);
+    const raf = requestAnimationFrame(tick);
+    const id = setInterval(tick, 250);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearInterval(id);
+    };
+  }, [duel.screen, clockOffset]);
+
+  // Watchdog: the clock ran out long ago and no result came (dropped connection): stop the field
+  const resultOverdue = duel.screen === 'match' && duel.match !== null && serverNow > duel.match.endsAt + RESULT_WATCHDOG_MS;
+  useEffect(() => {
+    if (resultOverdue) stopDuel(null);
+  }, [resultOverdue, stopDuel]);
+
+  // Live standing to the server (throttled in the hook); only this round's run reports
+  useEffect(() => {
+    if (!hud.duel || duel.screen !== 'match' || hud.runId <= roundBaseRunId || hud.status === 'IDLE') return;
+    reportProgress(hud.score, Math.max(0, hud.shields), hud.wave);
+  }, [hud.duel, hud.runId, hud.status, hud.score, hud.shields, hud.wave, duel.screen, roundBaseRunId, reportProgress]);
 
   // ── Word list: load the chosen language lazily, build the level pool, hand it to the engine ──
   useEffect(() => {
@@ -193,12 +377,8 @@ export function GameTypeComet() {
       void Promise.resolve(cached).then(apply);
     } else {
       setWordSource(null); // Enter must not start a run with the previous list while this one loads
-      loadWordList(language.id)
-        .then((list) => {
-          const pool = createPool(language.id, list[level.id] ?? []);
-          poolCache.set(key, pool);
-          apply(pool);
-        })
+      loadPool(language.id, level.id)
+        .then(apply)
         .catch((err) => {
           console.error(`[${GAME_ID}] word list failed to load:`, err);
           if (!cancelled) setLoadError(true);
@@ -341,7 +521,7 @@ export function GameTypeComet() {
 
   // ── Run end: save score once per run, then record the match (same session token) ──
   useEffect(() => {
-    if (hud.status !== 'GAME_OVER' || hud.score <= 0) return;
+    if (hud.duel || hud.status !== 'GAME_OVER' || hud.score <= 0) return; // duels record a match instead
     if (savedRunIdRef.current === hud.runId) return; // effect may re-run; save exactly once
     savedRunIdRef.current = hud.runId;
 
@@ -403,6 +583,7 @@ export function GameTypeComet() {
     hud.levelLabel,
     hud.assist,
     hud.assistLabel,
+    hud.duel,
     user?.id,
     user?.username,
     submitScore,
@@ -412,10 +593,13 @@ export function GameTypeComet() {
 
   // ── Guests: offer login after game over; save the pending score once they log in ──
   useEffect(() => {
-    if (hud.status !== 'GAME_OVER' || user || hud.score <= 0) return;
-    const timer = setTimeout(() => setShowLogin(true), 650);
+    if (hud.duel || hud.status !== 'GAME_OVER' || user || hud.score <= 0) return;
+    const timer = setTimeout(() => {
+      setLoginReason('score');
+      setShowLogin(true);
+    }, 650);
     return () => clearTimeout(timer);
-  }, [hud.status, hud.score, user]);
+  }, [hud.duel, hud.status, hud.score, user]);
 
   useEffect(() => {
     const pending = pendingGuestScoreRef.current;
@@ -469,9 +653,47 @@ export function GameTypeComet() {
     if (!composingRef.current && (value.length < INPUT_SENTINEL.length || value.length > 32)) resetInput();
   };
 
+  useEffect(() => {
+    focusInputRef.current = focusInput;
+  }, [focusInput]);
+
   const handlePlay = () => {
     startGame();
     focusInput();
+  };
+
+  // ── Duel actions (online play needs an account: the result goes on the Duel board) ──
+  const requireLogin = () => {
+    setLoginReason('duel');
+    setShowLogin(true);
+  };
+  const handleCreateRoom = () => {
+    if (!user) return requireLogin();
+    unlockAudio(); // a user gesture: the duel starts from a timer later
+    duel.createRoom({ lang: language.id, level: level.id });
+  };
+  const handleJoinRoom = () => {
+    if (!user) return requireLogin();
+    unlockAudio();
+    duel.joinRoom(joinCode);
+  };
+  const handleRematch = () => {
+    unlockAudio();
+    duel.rematch();
+  };
+  const handleLeaveDuel = () => {
+    duelGenRef.current += 1;
+    setDuelLoadFailed(false);
+    if (duelStartTimerRef.current) clearTimeout(duelStartTimerRef.current);
+    duelStartTimerRef.current = null;
+    duel.leaveRoom();
+    stopDuel(null);
+    backToMenu();
+  };
+  const handleModeChange = (next: 'solo' | 'duel') => {
+    if (duel.screen !== 'lobby') return;
+    duel.setError('');
+    setModeState(next);
   };
   const handleResume = () => {
     togglePause();
@@ -509,12 +731,40 @@ export function GameTypeComet() {
     ? {}
     : { initial: { y: 8, scale: 0.98 }, animate: { y: 0, scale: 1 }, transition: { duration: 0.28, ease: EASE_OUT } };
 
+  // ── Duel view: which card the arena shows (none while the field is live) ──
+  const enginePlaying = hud.status === 'PLAYING' || hud.status === 'WAVE_CLEAR';
+  let duelView: DuelView | null = null;
+  if (mode === 'duel' && !(enginePlaying && hud.duel)) {
+    if (duel.screen === 'lobby') duelView = enginePlaying ? null : 'lobby';
+    else if (duel.screen === 'waiting') duelView = 'waiting';
+    else if (duel.screen === 'match') {
+      duelView = hud.duel && hud.status === 'GAME_OVER' && hud.runId > roundBaseRunId ? 'defeated' : 'countdown';
+    } else duelView = 'finished';
+  }
+  const duelMatch = duel.match;
+  const duelLostReason = duel.connectionLost
+    ? 'Connection lost. The server counts a dropped connection as leaving the match.'
+    : resultOverdue
+      ? 'No result from the server. Your connection may have dropped.'
+      : duelLoadFailed
+        ? 'The word list failed to load.'
+        : null;
+  if (mode === 'duel' && duelLostReason) duelView = 'lost';
+  const countdown = duelMatch && serverNow > 0 ? Math.ceil((duelMatch.startAt - serverNow) / 1000) : 0;
+  const duelTimeLeft = duelMatch && serverNow > 0 ? Math.max(0, (duelMatch.endsAt - serverNow) / 1000) : 180;
+  const showDuelStrip = mode === 'duel' && duelMatch !== null && (duel.screen === 'match' || duel.screen === 'finished');
+  const rival = duel.opponent;
+
   return (
     <>
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${hud.score.toLocaleString('en-US')}! Pick a username to save it to the global leaderboard.`}
+          title={loginReason === 'duel' ? 'Sign in to duel' : 'Save your score!'}
+          subtitle={
+            loginReason === 'duel'
+              ? 'Pick a username to create or join a 1v1 room. Duel wins go on the leaderboard.'
+              : `You scored ${hud.score.toLocaleString('en-US')}! Pick a username to save it to the global leaderboard.`
+          }
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -530,7 +780,11 @@ export function GameTypeComet() {
           <div className="flex items-center gap-2 sm:gap-3">
             <StatCard label="Score" value={hud.score.toLocaleString('en-US')} />
             <StatCard label="Wave" value={hud.status === 'IDLE' ? '–' : String(hud.wave)} />
-            <StatCard label="Best" value={displayBest.toLocaleString('en-US')} accent />
+            {mode === 'duel' ? (
+              <StatCard label="Duel Wins" value={String(user?.typecometWins ?? 0)} accent />
+            ) : (
+              <StatCard label="Best" value={displayBest.toLocaleString('en-US')} accent />
+            )}
           </div>
         </div>
 
@@ -590,7 +844,7 @@ export function GameTypeComet() {
               type="button"
               {...keepFocus}
               onClick={hud.status === 'PAUSED' ? handleResume : togglePause}
-              disabled={!playing && hud.status !== 'PAUSED'}
+              disabled={hud.duel || (!playing && hud.status !== 'PAUSED')}
               className={BTN_SECONDARY}
               aria-label={hud.status === 'PAUSED' ? 'Resume' : 'Pause'}
               title={hud.status === 'PAUSED' ? 'Resume (Esc)' : 'Pause (Esc)'}
@@ -611,7 +865,7 @@ export function GameTypeComet() {
               type="button"
               {...keepFocus}
               onClick={handlePlay}
-              disabled={hud.status === 'IDLE' || !sourceReady}
+              disabled={hud.status === 'IDLE' || !sourceReady || hud.duel || mode === 'duel'}
               className={`${BTN_SECONDARY} w-12 max-sm:hidden`}
               aria-label="Restart"
               title="Restart"
@@ -620,6 +874,33 @@ export function GameTypeComet() {
             </button>
           </div>
         </div>
+
+        {/* Duel strip: rival standing + match clock */}
+        {showDuelStrip && (
+          <div
+            className="-mt-2 flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2 text-xs sm:-mt-3"
+            style={{ maxWidth: arenaWidth }}
+            role="status"
+            aria-label={`Rival ${rival?.username ?? ''}: ${rival?.score ?? 0} points, ${rival?.shields ?? 3} shields. ${formatClock(duelTimeLeft)} left.`}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="text-foreground-secondary">vs</span>
+              <span className="truncate font-semibold text-foreground">{rival?.username ?? 'Rival'}</span>
+              <span className="flex items-center gap-1" aria-hidden>
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className={`h-2 w-2 rounded-full ${i < (rival?.shields ?? 3) ? 'bg-foreground-secondary' : 'bg-border-hover'}`} />
+                ))}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-3 font-mono tabular-nums" aria-hidden>
+              <span className="font-bold text-foreground">{(rival?.score ?? 0).toLocaleString('en-US')}</span>
+              <span className="text-foreground-secondary">W{rival?.wave ?? 1}</span>
+              <span className={`min-w-[3.25rem] rounded-md border px-1.5 py-0.5 text-center font-bold ${duelTimeLeft <= 30 && duel.screen === 'match' ? 'border-accent/50 text-accent' : 'border-border text-foreground'}`}>
+                {formatClock(duelTimeLeft)}
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* 3. Arena */}
         <div ref={containerRef} className="flex w-full flex-col items-center">
@@ -675,49 +956,12 @@ export function GameTypeComet() {
             )}
 
             <AnimatePresence>
-              {hud.status === 'IDLE' && (
+              {hud.status === 'IDLE' && mode === 'solo' && (
                 <motion.div key="idle" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
+                    <ModeTabs mode="solo" onChange={handleModeChange} />
                     <h2 className="text-lg font-bold tracking-tight text-foreground">Choose your words</h2>
-                    <div role="group" aria-label="Word language" className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
-                      {LANGUAGES.map((l) => {
-                        const active = l.id === language.id;
-                        return (
-                          <button
-                            key={l.id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => saveSelection(l.id, l.id === language.id ? level.id : l.levels[0].id)}
-                            className={`min-h-11 rounded-lg px-2 text-xs font-semibold transition-colors duration-150 ${FOCUS_RING} ${
-                              active ? 'bg-surface-hover text-foreground shadow-sm' : 'text-foreground-secondary hover:text-foreground'
-                            }`}
-                          >
-                            {l.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div role="group" aria-label={`${language.name} level`} className="mt-3 flex flex-wrap justify-center gap-1.5">
-                      {language.levels.map((lv) => {
-                        const active = lv.id === level.id;
-                        return (
-                          <button
-                            key={lv.id}
-                            type="button"
-                            aria-pressed={active}
-                            aria-label={lv.label}
-                            onClick={() => saveSelection(language.id, lv.id)}
-                            className={`min-h-11 min-w-11 rounded-full border px-3 font-mono text-xs font-bold tabular-nums transition-colors duration-150 ${FOCUS_RING} ${
-                              active
-                                ? 'border-accent/50 bg-accent/10 text-accent'
-                                : 'border-border bg-background text-foreground-secondary hover:border-border-hover hover:text-foreground'
-                            }`}
-                          >
-                            {lv.short}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <WordPicker language={language} levelId={level.id} onSelect={(l, lv) => saveSelection(l, lv)} />
                     {language.id !== 'en' && (
                       <div role="group" aria-label="Assist level" className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
                         {ASSIST_LEVELS.map((a) => {
@@ -779,7 +1023,35 @@ export function GameTypeComet() {
                 </motion.div>
               )}
 
-              {hud.status === 'GAME_OVER' && (
+              {duelView && (
+                <motion.div key="duel" {...overlayMotion} className={OVERLAY}>
+                  <motion.div {...cardMotion} className={OVERLAY_CARD}>
+                    <DuelPanel
+                      view={duelView}
+                      me={user?.username ?? null}
+                      language={language}
+                      levelId={level.id}
+                      onSelectWords={(l, lv) => saveSelection(l, lv)}
+                      onModeChange={handleModeChange}
+                      roomId={duel.roomId}
+                      roomWords={duel.roomWords}
+                      players={duel.players}
+                      error={duel.error}
+                      joinCode={joinCode}
+                      onJoinCode={setJoinCode}
+                      countdown={countdown}
+                      result={duel.result}
+                      onCreate={handleCreateRoom}
+                      onJoin={handleJoinRoom}
+                      onLeave={handleLeaveDuel}
+                      onRematch={handleRematch}
+                      lostReason={duelLostReason}
+                    />
+                  </motion.div>
+                </motion.div>
+              )}
+
+              {hud.status === 'GAME_OVER' && !hud.duel && mode === 'solo' && (
                 <motion.div key="over" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
                     <h2 className="text-lg font-bold tracking-tight text-foreground">Station lost</h2>
@@ -830,9 +1102,11 @@ export function GameTypeComet() {
                   <span className="flex items-center gap-1.5">
                     <Kbd>Backspace</Kbd> erase
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <Kbd>Esc</Kbd> pause
-                  </span>
+                  {mode === 'solo' && (
+                    <span className="flex items-center gap-1.5">
+                      <Kbd>Esc</Kbd> pause
+                    </span>
+                  )}
                   <span className="flex items-center gap-1.5">
                     <Kbd>Enter</Kbd> pulse
                   </span>

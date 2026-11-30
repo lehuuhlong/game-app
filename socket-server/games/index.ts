@@ -6,6 +6,7 @@ import { chessModule } from "./chess";
 import { wordChainModule } from "./wordchain";
 import { battleshipModule } from "./battleship";
 import { monopolyModule } from "./monopoly";
+import { typeCometModule } from "./typecomet";
 
 /** Every multiplayer game the socket server hosts, keyed by Room.gameType. */
 export const GAME_MODULES: Partial<Record<GameType, GameModule>> = {
@@ -15,6 +16,7 @@ export const GAME_MODULES: Partial<Record<GameType, GameModule>> = {
   battleship: battleshipModule,
   monopoly: monopolyModule,
   billiards: billiardsModule,
+  typecomet: typeCometModule,
 };
 
 export const ALL_GAME_MODULES: GameModule[] = Object.values(GAME_MODULES);

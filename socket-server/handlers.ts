@@ -74,7 +74,7 @@ export function registerSocketHandlers(io: GameIO): void {
     });
 
     // ── Join Room ────────────────────────────────────────────────
-    socket.on("join_room", ({ roomId, gameType, username, action, language, userId }: any) => {
+    socket.on("join_room", ({ roomId, gameType, username, action, language, userId, words }: any) => {
       socket.data.username = username;
       socket.data.userId = userId;
       socket.data.currentRoom = roomId;
@@ -96,6 +96,7 @@ export function registerSocketHandlers(io: GameIO): void {
           createdAt: new Date(),
           language: gameType === "wordchain" ? (language || "en") : undefined,
         };
+        getGameModule(gameType)?.configureRoom?.(room, { words });
         rooms.set(roomId, room);
         startRoomStartTimer(roomId, () => handleRoomExpired(roomId, io));
         const maxPlayers = getMaxPlayers(gameType);
@@ -216,9 +217,9 @@ export function registerSocketHandlers(io: GameIO): void {
       console.log(`🔄 Game restarted in room ${roomId}`);
     });
 
-    socket.on("match_saved", ({ roomId, users }: any) => {
+    socket.on("match_saved", ({ roomId, users, round }: any) => {
       if (!roomId) return;
-      socket.to(roomId).emit("match_saved", { users });
+      socket.to(roomId).emit("match_saved", { users, round });
       console.log(`📊 Match stats synced for room ${roomId}`);
     });
 

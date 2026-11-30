@@ -3,9 +3,57 @@
  * (Duplicate of src/types/socket.ts — kept separate to avoid Next.js dependency)
  */
 
-export type GameType = "2048" | "caro" | "wordchain" | "battleship" | "monopoly" | "chess" | "billiards";
+export type GameType = "2048" | "caro" | "wordchain" | "battleship" | "monopoly" | "chess" | "billiards" | "typecomet";
 
 export type WordChainLanguage = "en" | "vi";
+
+// ── Keystroke Comet duel ──────────────────────────────────────────
+
+export type TypeCometLanguage = "en" | "ja" | "zh";
+
+/** Word list a duel room plays (picked by the host when creating the room). */
+export interface TypeCometWords {
+  lang: TypeCometLanguage;
+  level: string;
+}
+
+/** station: a station fell · time: the clock ran out · disconnect: left / dropped · forfeit: tab hidden too long */
+export type TypeCometEndReason = "station" | "time" | "disconnect" | "forfeit";
+
+/** One player's live standing in a duel (reported by their client, sanity-checked by the server). */
+export interface TypeCometProgress {
+  username: string;
+  userId?: string;
+  score: number;
+  shields: number;
+  wave: number;
+  defeated: boolean;
+}
+
+export interface TypeCometMatchInfo {
+  roomId: string;
+  /** Increments on every rematch in the room (keeps match records distinct). */
+  round: number;
+  /** Shared RNG seed: both players get the same opening comets. */
+  seed: number;
+  words: TypeCometWords;
+  /** Epoch ms (server clock): comets start falling / the match ends. */
+  startAt: number;
+  endsAt: number;
+  /** Server clock when this was sent (clients derive their offset from it). */
+  serverNow: number;
+  players: TypeCometProgress[];
+}
+
+export interface TypeCometGameOver {
+  round: number;
+  /** Winner's username, or null on a draw. */
+  winner: string | null;
+  reason: TypeCometEndReason;
+  players: TypeCometProgress[];
+  /** Seconds from the start signal to the end. */
+  duration: number;
+}
 
 export interface Player {
   id: string;
@@ -22,6 +70,8 @@ export interface Room {
   createdAt: Date;
   /** Word Chain only — selected language for the room */
   language?: WordChainLanguage;
+  /** Keystroke Comet duel only — word list chosen by the host */
+  words?: TypeCometWords;
 }
 
 export interface CaroMove {
@@ -328,6 +378,8 @@ export interface ClientToServerEvents {
     userId?: string;
     action?: "create" | "join";
     language?: WordChainLanguage;
+    /** Keystroke Comet duel: word list for a new room (ignored when joining) */
+    words?: TypeCometWords;
   }) => void;
   leave_room: (data: { roomId: string }) => void;
   restart_game: (data: { roomId: string }) => void;
@@ -371,7 +423,12 @@ export interface ClientToServerEvents {
   billiards_ball_in_hand_confirm: (data: BilliardsConfirmBallInHandData) => void;
   billiards_restart: (data: { roomId: string }) => void;
   billiards_sync_physics: (data: BilliardsPhysicsSyncData) => void;
-  match_saved: (data: { roomId: string; users: any[] }) => void;
+  match_saved: (data: { roomId: string; users: any[]; round?: number }) => void;
+
+  // Keystroke Comet duel
+  tc_progress: (data: { roomId: string; score: number; shields: number; wave: number }) => void;
+  tc_attack: (data: { roomId: string }) => void;
+  tc_defeated: (data: { roomId: string; reason?: "hidden" }) => void;
 }
 
 export interface ServerToClientEvents {
@@ -380,7 +437,7 @@ export interface ServerToClientEvents {
   player_joined: (data: { player: Player; room: Room }) => void;
   player_left: (data: { playerId: string; room: Room }) => void;
   room_expired: (data: { roomId: string; message: string }) => void;
-  match_saved: (data: { users: any[] }) => void;
+  match_saved: (data: { users: any[]; round?: number }) => void;
   error: (data: { message: string }) => void;
   online_players_count: (count: number) => void;
 
@@ -446,6 +503,12 @@ export interface ServerToClientEvents {
   billiards_game_restarted: () => void;
   billiards_game_over: (data: { winner: 1 | 2; reason: string }) => void;
   billiards_remote_sync_physics: (data: BilliardsPhysicsSyncData) => void;
+
+  // Keystroke Comet duel
+  tc_game_started: (data: TypeCometMatchInfo) => void;
+  tc_progress: (data: TypeCometProgress) => void;
+  tc_incoming: (data: { from: string; count: number }) => void;
+  tc_game_over: (data: TypeCometGameOver) => void;
 }
 
 export interface InterServerEvents {

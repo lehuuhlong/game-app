@@ -216,11 +216,11 @@ export const GAMES: GameInfo[] = [
     id: 'typecomet',
     title: 'Keystroke Comet',
     description:
-      'Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets in English, Japanese (romaji) or Chinese (pinyin).',
+      'Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets in English, Japanese (romaji) or Chinese (pinyin). Or open a 1v1 room: combos send heavy comets to your rival.',
     route: '/games/typecomet',
     minPlayers: 1,
-    maxPlayers: 1,
-    tags: ['Word', 'Single Player', 'Arcade', 'Reflex'],
+    maxPlayers: 2,
+    tags: ['Word', 'Single Player', 'Multiplayer', 'Arcade', 'Reflex'],
   },
   {
     id: 'brickbreaker',

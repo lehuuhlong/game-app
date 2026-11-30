@@ -11,6 +11,7 @@
  */
 
 import { kanaToChunks } from './romaji';
+import { rand } from './rng';
 import type { Language, WordEntry } from './words';
 
 export interface TypingTarget {
@@ -249,7 +250,7 @@ export function pickTarget(
     pool.items,
   ];
   for (const tier of tiers) {
-    if (tier.length > 0) return tier[Math.floor(Math.random() * tier.length)];
+    if (tier.length > 0) return tier[Math.floor(rand() * tier.length)];
   }
   return pool.items[0];
 }
