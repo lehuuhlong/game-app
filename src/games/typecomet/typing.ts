@@ -15,8 +15,13 @@ import { rand } from './rng';
 import type { Language, WordEntry } from './words';
 
 export interface TypingTarget {
-  /** Native script shown large above the romanized line (ja/zh), null for English. */
+  /**
+   * Prompt shown large above the line to type: native script (ja/zh) or the Vietnamese meaning
+   * (English). Null when an entry has none.
+   */
   native: string | null;
+  /** English only: IPA (no slashes) shown between the prompt and the line to type. */
+  ipa: string | null;
   chunks: string[][];
   /** Canonical romanization (first spelling of every chunk). */
   canonical: string;
@@ -45,13 +50,14 @@ export function resetTypingState(s: TypingState): void {
   s.keys = 0;
 }
 
-function makeTarget(native: string | null, chunks: string[][]): TypingTarget | null {
+function makeTarget(native: string | null, chunks: string[][], ipa: string | null = null): TypingTarget | null {
   const clean = chunks
     .map((alts) => alts.filter((a) => /^[a-z]+$/.test(a)))
     .filter((alts) => alts.length > 0);
   if (clean.length === 0 || clean.length !== chunks.length) return null;
   return {
     native,
+    ipa,
     chunks: clean,
     canonical: clean.map((a) => a[0]).join(''),
     first: Array.from(new Set(clean[0].map((a) => a[0]))),
@@ -81,7 +87,8 @@ export function buildTarget(lang: Language, entry: WordEntry): TypingTarget | nu
   }
   const word = entry.text.toLowerCase();
   if (!/^[a-z]+$/.test(word)) return null;
-  return makeTarget(null, Array.from(word, (c) => [c]));
+  // English: the comet shows the Vietnamese meaning (+ IPA); the player types the English word
+  return makeTarget(entry.meaning ?? null, Array.from(word, (c) => [c]), entry.ipa ?? null);
 }
 
 /** Feeds one lowercase letter. Mutates `s` only when the key is accepted. */

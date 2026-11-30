@@ -2,7 +2,8 @@
 
 import { forwardRef, memo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { GRID, PALETTE } from './config';
+import { Block } from './Block';
+import { GRID } from './config';
 import type { Board as BoardCells, Piece } from './types';
 import type { BurstFx } from './useLatticeBurstLogic';
 
@@ -45,20 +46,31 @@ const Cell = memo(function Cell({
   state: 'none' | 'ghost' | 'bad' | 'clear';
   size: number;
 }) {
-  const filled = color > 0;
-  const fill = filled ? PALETTE[color - 1] : undefined;
+  if (color > 0) {
+    // Lines about to clear: lift the block slightly and ring it so the payoff reads before the drop
+    return (
+      <Block
+        color={color}
+        size={size}
+        className="transition-[transform,filter] duration-150"
+        style={
+          state === 'clear'
+            ? { transform: 'translateY(-2px)', filter: 'brightness(1.18)', outline: '2px solid rgb(255 255 255 / 0.85)', outlineOffset: -1 }
+            : undefined
+        }
+      />
+    );
+  }
+  // Empty slot: recessed into the board
   return (
     <div
-      className={`rounded-[22%] transition-colors duration-100 ${
-        filled ? '' : state === 'ghost' ? 'bg-accent/30' : state === 'bad' ? 'bg-red-400/20' : 'bg-surface-hover/60'
+      className={`rounded-[18%] transition-colors duration-100 ${
+        state === 'ghost' ? 'bg-accent/30' : state === 'bad' ? 'bg-red-400/20' : 'bg-surface-hover/50'
       }`}
       style={{
         width: size,
         height: size,
-        backgroundColor: fill,
-        boxShadow: filled
-          ? 'inset 0 -2px 0 rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.14)'
-          : undefined,
+        boxShadow: 'inset 0 2px 3px rgb(0 0 0 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.04)',
         outline: state === 'clear' ? '2px solid var(--accent)' : undefined,
         outlineOffset: -2,
       }}
@@ -83,12 +95,11 @@ export const Board = memo(
       }
     }
     const clearSet = new Set(ghost?.valid ? ghost.clears : []);
-    const ghostColor = ghost ? PALETTE[ghost.piece.color - 1] : undefined;
 
     return (
       <div
         ref={ref}
-        className="relative rounded-2xl border border-border bg-background-secondary"
+        className="relative rounded-2xl border border-border bg-background-secondary shadow-[inset_0_2px_10px_rgb(0_0_0/0.35)]"
         style={{ width: size, height: size, padding: GAP }}
         onPointerLeave={onLeave}
         role="group"
@@ -116,17 +127,12 @@ export const Board = memo(
         {/* Ghost piece drawn in its own colour on top of empty cells */}
         {ghost?.valid &&
           ghost.piece.cells.map(([dr, dc]) => (
-            <div
+            <Block
               key={`g-${dr}-${dc}`}
-              className="pointer-events-none absolute rounded-[22%]"
-              style={{
-                left: GAP + (ghost.col + dc) * step,
-                top: GAP + (ghost.row + dr) * step,
-                width: cell,
-                height: cell,
-                backgroundColor: ghostColor,
-                opacity: 0.45,
-              }}
+              color={ghost.piece.color}
+              size={cell}
+              className="pointer-events-none !absolute"
+              style={{ left: GAP + (ghost.col + dc) * step, top: GAP + (ghost.row + dr) * step, opacity: 0.5 }}
             />
           ))}
 
@@ -152,18 +158,14 @@ export const Board = memo(
               {fx.clear.cells.map((i, k) => (
                 <motion.div
                   key={i}
-                  className="absolute rounded-[22%]"
-                  initial={{ scale: 1 }}
-                  animate={{ scale: reduceMotion ? 1 : 0.2 }}
+                  className="absolute"
+                  initial={{ scale: 1, rotate: 0 }}
+                  animate={reduceMotion ? { scale: 1 } : { scale: 0.2, rotate: k % 2 ? 18 : -18 }}
                   transition={reduceMotion ? { duration: 0 } : { duration: 0.4, ease: 'easeIn', delay: (k % GRID) * 0.012 }}
-                  style={{
-                    left: GAP + (i % GRID) * step,
-                    top: GAP + Math.floor(i / GRID) * step,
-                    width: cell,
-                    height: cell,
-                    backgroundColor: PALETTE[(fx.clear?.colors[k] ?? 1) - 1],
-                  }}
-                />
+                  style={{ left: GAP + (i % GRID) * step, top: GAP + Math.floor(i / GRID) * step }}
+                >
+                  <Block color={fx.clear?.colors[k] ?? 1} size={cell} style={{ filter: 'brightness(1.25)' }} />
+                </motion.div>
               ))}
             </motion.div>
           )}

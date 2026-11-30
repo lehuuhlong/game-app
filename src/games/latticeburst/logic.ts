@@ -3,7 +3,7 @@
  * except piece generation which uses Math.random.
  */
 
-import { CONFIG, GRID, PALETTE, SHAPES, TOTAL_WEIGHT, TRAY_SIZE, cellsKey, rotateCells } from './config';
+import { CONFIG, GRID, PALETTE, SHAPES, TOTAL_WEIGHT, TRAY_SIZE } from './config';
 import type { Board, ClearResult, Piece, RunState, Tray } from './types';
 
 export const idx = (r: number, c: number) => r * GRID + c;
@@ -29,26 +29,9 @@ export function fitsAnywhere(board: Board, piece: Piece): boolean {
   return false;
 }
 
-export function rotatePiece(piece: Piece): Piece {
-  const rotated = rotateCells(piece.cells);
-  return { ...piece, ...rotated };
-}
-
-/** True when some tray piece fits (also trying rotations when the player still has twist charges). */
-export function hasAnyMove(board: Board, tray: Tray, twists: number): boolean {
-  for (const piece of tray) {
-    if (!piece) continue;
-    if (fitsAnywhere(board, piece)) return true;
-    if (twists > 0) {
-      // Each 90° turn costs one charge, so only as many turns as charges left are reachable
-      let p = piece;
-      for (let i = 0; i < Math.min(3, twists); i++) {
-        p = rotatePiece(p);
-        if (fitsAnywhere(board, p)) return true;
-      }
-    }
-  }
-  return false;
+/** True when some tray piece fits somewhere as dealt (pieces never rotate). */
+export function hasAnyMove(board: Board, tray: Tray): boolean {
+  return tray.some((piece) => piece !== null && fitsAnywhere(board, piece));
 }
 
 function randomPiece(uid: number): Piece {
@@ -111,7 +94,6 @@ function newRunWith(tray: Tray, nextUid: number): RunState {
     moves: 0,
     lines: 0,
     heat: 0,
-    twists: CONFIG.startTwists,
     bestHeat: 0,
     playSeconds: 0,
     nextUid,
@@ -178,7 +160,6 @@ export function placePiece(state: RunState, slot: number, row: number, col: numb
 
   const lineCount = rows.length + cols.length;
   let heat = state.heat;
-  let twists = state.twists;
   let clear: ClearResult | null = null;
 
   if (lineCount > 0) {
@@ -193,11 +174,9 @@ export function placePiece(state: RunState, slot: number, row: number, col: numb
     const multiplier = multiplierFor(heat);
     heat = Math.min(CONFIG.maxHeat, heat + lineCount);
     const wiped = board.every((v) => v === 0);
-    const twistEarned = lineCount >= CONFIG.twistLines && twists < CONFIG.maxTwists;
-    if (twistEarned) twists += 1;
     const points = Math.round(linePoints(lineCount) * multiplier) + (wiped ? CONFIG.wipeBonus : 0);
     gained += points;
-    clear = { rows, cols, cells, colors, points, multiplier, wiped, twistEarned };
+    clear = { rows, cols, cells, colors, points, multiplier, wiped };
   } else {
     heat = Math.max(0, heat - 1);
   }
@@ -221,7 +200,6 @@ export function placePiece(state: RunState, slot: number, row: number, col: numb
     moves: state.moves + 1,
     lines: state.lines + lineCount,
     heat,
-    twists,
     bestHeat: Math.max(state.bestHeat, heat),
   };
 
@@ -231,33 +209,11 @@ export function placePiece(state: RunState, slot: number, row: number, col: numb
     clear,
     gained,
     newTray,
-    gameOver: !hasAnyMove(board, tray, twists),
+    gameOver: !hasAnyMove(board, tray),
   };
 }
 
-/** True when rotating the piece changes its footprint (a square or dot can't be twisted). */
-export function canTwist(piece: Piece | null): boolean {
-  if (!piece) return false;
-  return cellsKey(rotatePiece(piece).cells) !== cellsKey(piece.cells);
-}
-
-/**
- * Spend a twist charge to rotate a tray piece. Returns null if not allowed — including a twist that
- * would leave no legal move (the last charge spent into an orientation that fits nowhere).
- */
-export function twistPiece(state: RunState, slot: number): RunState | null {
-  const piece = state.tray[slot];
-  if (!piece || state.twists <= 0 || !canTwist(piece)) return null;
-  const rotated = rotatePiece(piece);
-  const next: RunState = {
-    ...state,
-    twists: state.twists - 1,
-    tray: state.tray.map((p, i) => (i === slot ? rotated : p)),
-  };
-  return hasAnyMove(next.board, next.tray, next.twists) ? next : null;
-}
-
-/** True when this piece can still be played: directly, or after the turns the charges allow. */
-export function isPlayable(board: Board, piece: Piece, twists: number): boolean {
-  return hasAnyMove(board, [piece], twists);
+/** True when this piece fits somewhere on the board. */
+export function isPlayable(board: Board, piece: Piece): boolean {
+  return fitsAnywhere(board, piece);
 }

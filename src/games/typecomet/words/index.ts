@@ -8,10 +8,15 @@
 
 export type Language = 'en' | 'ja' | 'zh';
 
-/** One comet word. `reading`: ja = kana (romaji is derived), zh = tone-marked pinyin (space-separated syllables). */
+/**
+ * One comet word. `reading`: ja = kana (romaji is derived), zh = tone-marked pinyin (space-separated
+ * syllables). English: `meaning` (Vietnamese, shown on the comet) + `ipa` (British, no slashes).
+ */
 export interface WordEntry {
   text: string;
   reading?: string;
+  meaning?: string;
+  ipa?: string;
 }
 
 export type WordList = Record<string, WordEntry[]>;
@@ -48,7 +53,7 @@ export const LANGUAGES: LanguageInfo[] = [
   {
     id: 'en',
     name: 'English',
-    typingHint: 'Type each word as shown.',
+    typingHint: 'Each comet shows a Vietnamese meaning: type the English word.',
     levels: ladder('CEFR ', ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'], ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']),
   },
   {

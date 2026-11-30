@@ -112,9 +112,9 @@ function formatMultiplier(m: number): string {
   return String(Number(m.toFixed(3)));
 }
 
-/** "JLPT N3 · Master" (English has no assist modes: just the level). */
-function runLabel(lang: Language, levelLabel: string, assistLabel: string): string {
-  return lang === 'en' ? levelLabel : `${levelLabel} · ${assistLabel}`;
+/** "JLPT N3 · Master" / "CEFR B1 · Hint". */
+function runLabel(levelLabel: string, assistLabel: string): string {
+  return `${levelLabel} · ${assistLabel}`;
 }
 
 function isCoarsePointer(): boolean {
@@ -802,7 +802,7 @@ export function GameTypeComet() {
         >
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
             <Chip active>
-              {hud.status === 'IDLE' ? runLabel(language.id, level.label, assist.name) : runLabel(hud.lang, hud.levelLabel, hud.assistLabel)}
+              {hud.status === 'IDLE' ? runLabel(level.label, assist.name) : runLabel(hud.levelLabel, hud.assistLabel)}
             </Chip>
             <Chip>
               <IconShield />
@@ -970,31 +970,29 @@ export function GameTypeComet() {
                     <ModeTabs mode="solo" onChange={handleModeChange} />
                     <h2 className="text-lg font-bold tracking-tight text-foreground">Choose your words</h2>
                     <WordPicker language={language} levelId={level.id} onSelect={(l, lv) => saveSelection(l, lv)} />
-                    {language.id !== 'en' && (
-                      <div role="group" aria-label="Assist level" className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
-                        {ASSIST_LEVELS.map((a) => {
-                          const active = a.id === assist.id;
-                          return (
-                            <button
-                              key={a.id}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => saveSelection(language.id, level.id, a.id)}
-                              className={`flex min-h-11 flex-col items-center justify-center rounded-lg px-2 text-xs font-semibold leading-tight transition-colors duration-150 ${FOCUS_RING} ${
-                                active ? 'bg-surface-hover text-foreground shadow-sm' : 'text-foreground-secondary hover:text-foreground'
-                              }`}
-                            >
-                              <span>{a.name}</span>
-                              <span className={`font-mono text-[11px] font-medium tabular-nums ${active ? 'text-accent' : 'text-foreground-secondary'}`}>
-                                x{formatMultiplier(a.multiplier)}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+                    <div role="group" aria-label="Assist level" className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
+                      {ASSIST_LEVELS.map((a) => {
+                        const active = a.id === assist.id;
+                        return (
+                          <button
+                            key={a.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => saveSelection(language.id, level.id, a.id)}
+                            className={`flex min-h-11 flex-col items-center justify-center rounded-lg px-2 text-xs font-semibold leading-tight transition-colors duration-150 ${FOCUS_RING} ${
+                              active ? 'bg-surface-hover text-foreground shadow-sm' : 'text-foreground-secondary hover:text-foreground'
+                            }`}
+                          >
+                            <span>{a.name}</span>
+                            <span className={`font-mono text-[11px] font-medium tabular-nums ${active ? 'text-accent' : 'text-foreground-secondary'}`}>
+                              x{formatMultiplier(a.multiplier)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                     <p className="mt-3 text-xs leading-relaxed text-foreground-secondary">
-                      {language.id === 'en' ? language.typingHint : `${assistDescription(language.id, assist.id)} ${language.typingHint}`}{' '}
+                      {`${assistDescription(language.id, assist.id)} ${language.typingHint}`}{' '}
                       <span className="whitespace-nowrap text-foreground-secondary">
                         Score <span className="font-mono tabular-nums text-foreground">x{formatMultiplier(runMultiplier)}</span>
                       </span>
@@ -1015,7 +1013,7 @@ export function GameTypeComet() {
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
                     <h2 className="text-lg font-bold tracking-tight text-foreground">Paused</h2>
                     <p className="mt-1 text-xs text-foreground-secondary">
-                      Wave <span className="font-mono tabular-nums">{hud.wave}</span> · {runLabel(hud.lang, hud.levelLabel, hud.assistLabel)}
+                      Wave <span className="font-mono tabular-nums">{hud.wave}</span> · {runLabel(hud.levelLabel, hud.assistLabel)}
                     </p>
                     <div className="mt-4 flex flex-col gap-2">
                       <button type="button" onClick={handleResume} className={`${BTN_PRIMARY} w-full`}>
@@ -1070,7 +1068,7 @@ export function GameTypeComet() {
                     <p className="mt-1 text-xs text-foreground-secondary">
                       Best <span className="font-mono font-bold tabular-nums text-accent">{displayBest.toLocaleString('en-US')}</span>
                       <span className="mx-1.5 text-border-hover">·</span>
-                      {runLabel(hud.lang, hud.levelLabel, hud.assistLabel)}
+                      {runLabel(hud.levelLabel, hud.assistLabel)}
                     </p>
                     <div className="mt-3 grid grid-cols-4 gap-1.5">
                       <MiniStat label="Wave" value={String(hud.wave)} />

@@ -216,7 +216,7 @@ export const GAMES: GameInfo[] = [
     id: 'typecomet',
     title: 'Keystroke Comet',
     description:
-      'Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets in English, Japanese (romaji) or Chinese (pinyin). Or open a 1v1 room: combos send heavy comets to your rival.',
+      'Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets: type English from Vietnamese meanings with IPA, Japanese romaji or Chinese pinyin. Or open a 1v1 room: combos send heavy comets to your rival.',
     route: '/games/typecomet',
     minPlayers: 1,
     maxPlayers: 2,
@@ -256,7 +256,7 @@ export const GAMES: GameInfo[] = [
     id: 'latticeburst',
     title: 'Lattice Burst',
     description:
-      'Drag three pieces at a time onto an 8×8 lattice and burst full rows and columns. Chain clears for a streak multiplier, bank twist charges to rotate a piece, and pick up a saved run any time.',
+      'Drag three pieces at a time onto an 8×8 lattice and burst full rows and columns. Chain clears for a streak multiplier and pick up a saved run any time.',
     route: '/games/latticeburst',
     minPlayers: 1,
     maxPlayers: 1,

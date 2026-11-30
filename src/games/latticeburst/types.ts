@@ -34,8 +34,6 @@ export interface RunState {
   lines: number;
   /** Heat level 0..maxHeat: +1 per cleared line, −1 per placement that clears nothing. */
   heat: number;
-  /** Twist charges: rotate a tray piece 90° for one charge. */
-  twists: number;
   /** Highest heat level reached this run. */
   bestHeat: number;
   /** Active play time in seconds, accumulated across save/resume. */
@@ -54,5 +52,4 @@ export interface ClearResult {
   points: number;
   multiplier: number;
   wiped: boolean;
-  twistEarned: boolean;
 }
