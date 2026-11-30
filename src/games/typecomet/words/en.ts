@@ -1,6 +1,9 @@
 /**
  * English word list for Keystroke Comet, grouped by approximate CEFR level (A1 -> C2).
- * Curated for this game: family-friendly, lowercase a–z only.
+ * Curated for this game: family-friendly, lowercase a–z only. The hand-picked words come first in
+ * each level, followed by the full headword lists: CEFR-J Wordlist v1.5 (A1–B2, Tono Lab, TUFS)
+ * and the Octanove Vocabulary Profile (C1–C2, CC BY-SA 4.0); single a–z words only, British
+ * spelling where a headword has variants. IPA from Wiktionary (CC BY-SA, UK/RP where given).
  *
  * One entry per line: `word | Vietnamese meaning | IPA`. A comet shows the Vietnamese meaning and
  * the IPA (British, without slashes); the player types the English word. The Vietnamese meanings
