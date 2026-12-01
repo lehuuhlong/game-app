@@ -67,4 +67,4 @@ Typical flow for a new game: `/new-game` (or `game-builder`) → `game-auditor` 
 - `GAME_DURATIONS`: `src/app/games/page.tsx` + `src/components/landing/GameCard3D.tsx`
 - Socket types: `socket-server/types.ts` ⇄ `src/types/socket.ts`
 - Match result signature (payload string + `MATCH_RESULT_SECRET`, every online multiplayer game + Keystroke Comet duels): `socket-server/core/matchSignature.ts` ⇄ `src/lib/duelSignature.ts`
-- User stat fields: `User.ts` → score route response → login `toClientUser` → `AuthUser` → `PlayerProfileModal`
+- User stat fields: `User.ts` → score route response → login `toClientUser` → `AuthUser` → `src/components/profile/records.ts` (profile page)

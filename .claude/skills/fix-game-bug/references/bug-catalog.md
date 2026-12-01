@@ -81,7 +81,7 @@ Each entry: **symptom → cause → fix**, with the commit or file where it happ
 
 ### 14. Saved but the UI shows a stale best / 0
 
-- **Cause**: the stat field is missing from the score route response, `toClientUser` (login route), `AuthUser`, the `PlayerProfileModal` merge, or `refreshUser` isn't called after a successful save (`a1e17a1` synced local and DB highs).
+- **Cause**: the stat field is missing from the score route response, `toClientUser` (login route), `AuthUser`, `MERGE_MAX_FIELDS` in `src/components/profile/records.ts`, or `refreshUser` isn't called after a successful save (`a1e17a1` synced local and DB highs).
 
 ## Multiplayer
 

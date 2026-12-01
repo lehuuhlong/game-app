@@ -337,7 +337,7 @@ def main() -> int:
     else:
         r.info("no toRow case in leaderboard/board.ts (shown as '<score> pts'; add a case for time or extra detail)")
     if field and mode != "multiplayer":
-        r.need("src/components/leaderboard/PlayerProfileModal.tsx", field, "profile stat (leaderboard/PlayerProfileModal.tsx)")
+        r.need("src/components/profile/records.ts", field, "profile stat (profile/records.ts)")
 
     if mode == "multiplayer":
         print("── Multiplayer (socket server + match stats)")

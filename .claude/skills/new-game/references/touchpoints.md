@@ -138,7 +138,7 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 
 **`src/components/leaderboard/board.ts`** — add `'<id>'` to `BOARD_IDS` (duels with the other duels, solo games with the solo ones; this is the rail order on /leaderboard). Duel boards read wins / win % automatically. A score game needs nothing more (it shows `<score> pts`); add a `case '<id>':` in `toRow` for a time trial (copy `nonogram`, and add its levels to `LEVELS`) or to show an extra detail (copy `aimtrainer`).
 
-**`src/components/leaderboard/PlayerProfileModal.tsx`** — 4 edits: add `<field>?: number;` to the profile interface; in the current-user merge add `<field>: Math.max(matchedUser.<field> ?? 0, currentUser.<field> ?? 0),`; add a stat card (copy "Cyber Space Invaders"); add a recent-match detail to the `isScoreGame` chain (`m.gameType === '<id>' && m.gameData?.level ? \`• Lvl ${m.gameData.level}\` : …`).
+**`src/components/profile/records.ts`** (the `/players/[username]` profile page) — 3 edits: add `<field>?: number;` to `ProfileData`; add `'<field>'` to `MERGE_MAX_FIELDS` when higher is better; add a `RECORDS` entry (`<id>: (p) => score(p.<field>)`, or copy `minesweeper` for a time trial / `chess` for a duel). Optional: a match detail case in `matchDetail` in `src/components/profile/MatchHistory.tsx` (copy `tankbattle`).
 
 ## 6. Multiplayer extras — C ★ (details in the `multiplayer-socket` skill)
 

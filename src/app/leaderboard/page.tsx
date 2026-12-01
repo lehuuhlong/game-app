@@ -2,10 +2,9 @@
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useAuth } from '@/components/auth';
-import { PlayerProfileModal } from '@/components/leaderboard/PlayerProfileModal';
+import { playerHref } from '@/components/profile/records';
 import { ChampionStage } from '@/components/leaderboard/ChampionStage';
 import { Rivalry } from '@/components/leaderboard/Rivalry';
 import { Results } from '@/components/leaderboard/Results';
@@ -20,7 +19,6 @@ const VIEWS: { id: View; label: string; short: string }[] = [
 ];
 
 function LeaderboardContent() {
-  const { user } = useAuth();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -28,14 +26,20 @@ function LeaderboardContent() {
   const requested = params.get('view');
   const view: View = VIEWS.some((v) => v.id === requested) ? (requested as View) : 'rankings';
 
-  const [profile, setProfile] = useState<string | null>(null);
-  const [pair, setPair] = useState<{ p1?: string; p2?: string }>({});
+  // A profile's "Compare with me" links here with ?view=h2h&p1=&p2= to preload the pair.
+  const [pair, setPair] = useState<{ p1?: string; p2?: string }>(() => ({
+    p1: params.get('p1') ?? undefined,
+    p2: params.get('p2') ?? undefined,
+  }));
+  const openPlayer = (name: string) => router.push(playerHref(name));
 
   // Views are plain URLs; other params (the selected game and level) carry across.
   const hrefFor = (next: View) => {
     const q = new URLSearchParams(params.toString());
     if (next === 'rankings') q.delete('view');
     else q.set('view', next);
+    q.delete('p1');
+    q.delete('p2');
     const qs = q.toString();
     return qs ? `${pathname}?${qs}` : pathname;
   };
@@ -43,7 +47,6 @@ function LeaderboardContent() {
 
   const compare = (p1: string, p2: string) => {
     setPair({ p1, p2 });
-    setProfile(null);
     go('h2h');
   };
 
@@ -82,22 +85,12 @@ function LeaderboardContent() {
       </div>
 
       <div className={view === 'rankings' ? 'sm:-mt-16' : ''}>
-        {view === 'rankings' && <ChampionStage onOpenPlayer={setProfile} />}
+        {view === 'rankings' && <ChampionStage onOpenPlayer={openPlayer} />}
         {view === 'h2h' && (
-          <Rivalry key={`${pair.p1 ?? ''}|${pair.p2 ?? ''}`} initialP1={pair.p1} initialP2={pair.p2} onOpenPlayer={setProfile} />
+          <Rivalry key={`${pair.p1 ?? ''}|${pair.p2 ?? ''}`} initialP1={pair.p1} initialP2={pair.p2} onOpenPlayer={openPlayer} />
         )}
-        {view === 'history' && <Results onOpenPlayer={setProfile} onCompare={compare} />}
+        {view === 'history' && <Results onOpenPlayer={openPlayer} onCompare={compare} />}
       </div>
-
-      <AnimatePresence>
-        {profile && (
-          <PlayerProfileModal
-            username={profile}
-            onClose={() => setProfile(null)}
-            onCompareWithMe={user?.username ? (target) => compare(user.username, target) : undefined}
-          />
-        )}
-      </AnimatePresence>
     </div>
   );
 }

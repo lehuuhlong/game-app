@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth, LoginModal } from "@/components/auth";
-import { PlayerProfileModal } from "@/components/leaderboard/PlayerProfileModal";
+import { playerHref } from "@/components/profile/records";
 import { BrandMark } from "./BrandMark";
 import { getNewGames } from "@/config/games";
 
@@ -179,7 +179,6 @@ function UserAvatar({
 // ── UserMenu ──────────────────────────────────────────────────────
 function UserMenu() {
   const { user } = useAuth();
-  const [showProfileModal, setShowProfileModal] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   // Not logged in
@@ -218,9 +217,8 @@ function UserMenu() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setShowProfileModal(true)}
+      <Link
+        href={playerHref(user.username)}
         className={`flex items-center gap-3 rounded-full transition-colors duration-200 hover:text-white ${FOCUS}`}
         title={`${user.username} - View profile, stats & history`}
         aria-label="User profile and stats"
@@ -229,16 +227,7 @@ function UserMenu() {
           {user.username}
         </span>
         <UserAvatar avatarUrl={user.avatarUrl} initial={initial} />
-      </button>
-
-      <AnimatePresence>
-        {showProfileModal && (
-          <PlayerProfileModal
-            username={user.username}
-            onClose={() => setShowProfileModal(false)}
-          />
-        )}
-      </AnimatePresence>
+      </Link>
     </>
   );
 }
