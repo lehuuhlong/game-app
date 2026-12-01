@@ -7,6 +7,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth, LoginModal } from "@/components/auth";
 import { PlayerProfileModal } from "@/components/leaderboard/PlayerProfileModal";
 import { BrandMark } from "./BrandMark";
+import { getNewGames } from "@/config/games";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -16,6 +17,23 @@ const navLinks = [
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+
+// Games still wearing the "New" badge; the Games link carries a marker while any exist.
+const NEW_COUNT = getNewGames().length;
+
+function NewMarker({ inline = false }: { inline?: boolean }) {
+  if (NEW_COUNT === 0) return null;
+  return inline ? (
+    <span className="ml-auto mr-3 rounded-full bg-cta px-2.5 py-0.5 font-mono text-[10px] tabular-nums tracking-[0.12em] text-cta-foreground">
+      {NEW_COUNT} new
+    </span>
+  ) : (
+    <span className="absolute right-2 top-1.5 flex h-1.5 w-1.5" aria-hidden="true">
+      <span className="absolute inset-0 rounded-full bg-blue-300/70 motion-safe:animate-ping" />
+      <span className="relative h-1.5 w-1.5 rounded-full bg-blue-300" />
+    </span>
+  );
+}
 
 function isActivePath(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -46,6 +64,12 @@ export function Navbar() {
                   }`}
                 >
                   {link.label}
+                  {link.href === "/games" && NEW_COUNT > 0 && (
+                    <>
+                      <span className="sr-only"> ({NEW_COUNT} new)</span>
+                      <NewMarker />
+                    </>
+                  )}
                   {active && (
                     <motion.span
                       layoutId="nav-indicator"
@@ -110,6 +134,7 @@ export function Navbar() {
                     }`}
                   >
                     {link.label}
+                    {link.href === "/games" && <NewMarker inline />}
                     {active && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden="true" />}
                   </Link>
                 );

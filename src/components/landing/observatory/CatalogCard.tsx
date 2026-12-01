@@ -34,3 +34,18 @@ export function Plate({ id }: { id: string }) {
     </>
   );
 }
+
+/** "New" tag for games still inside `NEW_GAME_WINDOW_DAYS`; sits on top of a Plate. */
+export function NewBadge({ className = '' }: { className?: string }) {
+  return (
+    <span
+      className={`pointer-events-none absolute left-3.5 top-3.5 z-10 inline-flex h-6 items-center gap-1.5 rounded-full bg-cta px-2.5 font-[family-name:var(--font-display)] text-[10px] font-medium uppercase tracking-[0.22em] text-cta-foreground ${className}`}
+    >
+      <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+        <span className="absolute inset-0 rounded-full bg-white/80 motion-safe:animate-ping" />
+        <span className="relative h-1.5 w-1.5 rounded-full bg-white" />
+      </span>
+      New
+    </span>
+  );
+}

@@ -18,6 +18,8 @@ export interface GameInfo {
   minPlayers: number;
   maxPlayers: number;
   tags: string[];
+  /** Launch day (YYYY-MM-DD). Drives the "New" badge and the landing's new-arrivals row. */
+  releasedAt?: string;
 }
 
 export const GAMES: GameInfo[] = [
@@ -27,6 +29,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Classic 8-ball billiards with realistic Matter.js physics. Aim with the cue stick, pot your balls, then sink the 8 to win in local 2-player mode.',
     route: '/games/billiards',
+    releasedAt: '2026-09-14',
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Strategy', 'Board Game', 'Physics'],
@@ -36,6 +39,7 @@ export const GAMES: GameInfo[] = [
     title: 'Flappy Bird',
     description: 'Tap to flap through an endless course of pipes. Master the rhythm, survive the shrinking gaps, and chase your best score.',
     route: '/games/flappybird',
+    releasedAt: '2026-08-25',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Reflex', 'Endless'],
@@ -45,6 +49,7 @@ export const GAMES: GameInfo[] = [
     title: '2048',
     description: 'Slide numbered tiles on a grid to combine them and reach the 2048 tile. A single-player puzzle of strategy and luck.',
     route: '/games/2048',
+    releasedAt: '2026-04-27',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Strategy'],
@@ -54,6 +59,7 @@ export const GAMES: GameInfo[] = [
     title: 'Caro',
     description: 'A classic 5-in-a-row strategy game. Play locally with a friend or compete online in real-time.',
     route: '/games/caro',
+    releasedAt: '2026-04-27',
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Strategy', 'Multiplayer', 'Board Game'],
@@ -63,6 +69,7 @@ export const GAMES: GameInfo[] = [
     title: 'Minesweeper',
     description: 'Navigate a minefield by revealing safe cells. Use logic to flag mines and clear the board without exploding!',
     route: '/games/minesweeper',
+    releasedAt: '2026-04-28',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Logic'],
@@ -72,6 +79,7 @@ export const GAMES: GameInfo[] = [
     title: 'Wordle',
     description: 'Guess the 5-letter word in 6 tries. Each guess reveals clues — green, yellow, or gray — to crack the code.',
     route: '/games/wordle',
+    releasedAt: '2026-04-28',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Word', 'Single Player', 'Puzzle'],
@@ -81,6 +89,7 @@ export const GAMES: GameInfo[] = [
     title: 'Sudoku',
     description: 'Fill the 9x9 grid so that each column, row, and 3x3 section contain all of the digits between 1 and 9.',
     route: '/games/sudoku',
+    releasedAt: '2026-04-28',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Number', 'Single Player', 'Logic'],
@@ -90,6 +99,7 @@ export const GAMES: GameInfo[] = [
     title: 'T-Rex Runner',
     description: "Chrome's classic offline dinosaur game. Jump over cacti, dodge pterodactyls, and chase your high score in this endless runner!",
     route: '/games/trex',
+    releasedAt: '2026-05-05',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Endless'],
@@ -100,6 +110,7 @@ export const GAMES: GameInfo[] = [
     description:
       'A fast-paced multiplayer word game. Connect words where the next word starts with the last letter of the previous one. English and Vietnamese supported!',
     route: '/games/wordchain',
+    releasedAt: '2026-05-05',
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Word', 'Multiplayer', 'Fast Paced'],
@@ -109,6 +120,7 @@ export const GAMES: GameInfo[] = [
     title: 'Aim Trainer',
     description: 'Test your reflexes and precision. Hit as many targets as you can in 60 seconds and track your click accuracy.',
     route: '/games/aimtrainer',
+    releasedAt: '2026-05-06',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Action', 'Single Player', 'Reflex'],
@@ -118,6 +130,7 @@ export const GAMES: GameInfo[] = [
     title: 'Battleship',
     description: "Engage in tactical naval combat. Place your fleet strategically and sink the enemy's ships in this real-time multiplayer classic.",
     route: '/games/battleship',
+    releasedAt: '2026-05-06',
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Strategy', 'Multiplayer', 'War'],
@@ -128,6 +141,7 @@ export const GAMES: GameInfo[] = [
     description:
       'The classic property trading board game. Roll dice, buy properties, collect rent, and bankrupt your opponents in real-time 2-4 player multiplayer.',
     route: '/games/monopoly',
+    releasedAt: '2026-08-15',
     minPlayers: 2,
     maxPlayers: 4,
     tags: ['Strategy', 'Multiplayer', 'Board Game'],
@@ -138,6 +152,7 @@ export const GAMES: GameInfo[] = [
     description:
       'The royal game of strategy. Real-time 2-player multiplayer with standard chess rules, 15-minute game clocks, and FEN state synchronization.',
     route: '/games/chess',
+    releasedAt: '2026-08-18',
     minPlayers: 2,
     maxPlayers: 2,
     tags: ['Strategy', 'Multiplayer', 'Board Game', 'Classic'],
@@ -148,6 +163,7 @@ export const GAMES: GameInfo[] = [
     description:
       'The legendary 3-line animal tile connection classic. Link identical pairs with unobstructed pathlines, trigger combo lightning storms, and beat the ticking timer.',
     route: '/games/pikachu',
+    releasedAt: '2026-09-14',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Classic', 'Reflex'],
@@ -158,6 +174,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Classic Color Lines puzzle. Move balls on a 9×9 grid to align 5+ of the same color. Score combos with intersecting lines and earn length bonuses!',
     route: '/games/line98',
+    releasedAt: '2026-09-22',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Strategy', 'Classic'],
@@ -168,6 +185,7 @@ export const GAMES: GameInfo[] = [
     description:
       'A high-octane cyberpunk twist on the classic snake game. Slither across the neon grid, absorb glowing energy cells, and push your reflexes to the extreme.',
     route: '/games/neonsnake',
+    releasedAt: '2026-09-22',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Reflex', 'Cyberpunk'],
@@ -178,6 +196,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Classic falling-block puzzle with shiny 3D gems. Rotate pieces, align rows, clear lines, and beat escalating gravity drop speeds.',
     route: '/games/blockdrop',
+    releasedAt: '2026-09-23',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Retro', 'Arcade', 'Single Player'],
@@ -188,6 +207,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Classic prehistoric bubble shooter. Aim and bounce off walls, match 3+ dino eggs to pop, and trigger cascading cluster drops before the eggs reach the ground!',
     route: '/games/eggpop',
+    releasedAt: '2026-10-10',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Puzzle', 'Classic', 'Reflex'],
@@ -198,6 +218,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Classic Japanese picture logic puzzle. Deduce row and column number clues to fill neon cells, reveal hidden pixel art, and beat the clock without making mistakes.',
     route: '/games/nonogram',
+    releasedAt: '2026-11-05',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Logic', 'Strategy'],
@@ -208,6 +229,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Retro arcade space shooter. Defend Earth against waves of cyber alien fleets, dodge Galaga-style swooping dive-bombs, collect EMP power-ups, and annihilate Dreadnought Bosses.',
     route: '/games/spaceinvaders',
+    releasedAt: '2026-11-10',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Action', 'Reflex', 'Classic'],
@@ -218,6 +240,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets: type English from Vietnamese meanings with IPA, Japanese romaji or Chinese pinyin. Or open a 1v1 room: combos send heavy comets to your rival.',
     route: '/games/typecomet',
+    releasedAt: '2026-11-28',
     minPlayers: 1,
     maxPlayers: 2,
     tags: ['Word', 'Single Player', 'Multiplayer', 'Arcade', 'Reflex'],
@@ -228,6 +251,7 @@ export const GAMES: GameInfo[] = [
     description:
       'High-octane arcade voxel block breaker. Deflect laser-charged spheres, collect multi-ball power-ups, unlock rocket blasters, and shatter indestructible brick bosses.',
     route: '/games/brickbreaker',
+    releasedAt: '2026-11-10',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Reflex', 'Classic', 'Action'],
@@ -238,6 +262,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Top-down hover-tank arena on a cyber grid. Capture uplinks, bank shells off steel and manage cannon heat against nine unit types, from shielded Bulwarks to blinking Phantoms, with a multi-phase boss core every 4th sector.',
     route: '/games/tankbattle',
+    releasedAt: '2026-11-23',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Action', 'Strategy'],
@@ -248,6 +273,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Steer a drone through a new procedural maze every stage. Chain data bits into streaks, slip past four shape-coded sentinels on patrol, and overcharge to take them down before they re-form.',
     route: '/games/mazemuncher',
+    releasedAt: '2026-11-28',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Arcade', 'Single Player', 'Action', 'Reflex'],
@@ -258,6 +284,7 @@ export const GAMES: GameInfo[] = [
     description:
       'Drag three pieces at a time onto an 8×8 lattice and burst full rows and columns. Chain clears for a streak multiplier and pick up a saved run any time.',
     route: '/games/latticeburst',
+    releasedAt: '2026-11-29',
     minPlayers: 1,
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Strategy', 'Endless'],
@@ -298,6 +325,21 @@ export function isScoreBasedGame(gameType: string): boolean {
 
 export function isMultiplayerGame(gameType: string): boolean {
   return MULTIPLAYER_GAMES.includes(gameType);
+}
+
+/** How long a game keeps its "New" badge after `releasedAt`. */
+export const NEW_GAME_WINDOW_DAYS = 21;
+
+export function isNewGame(game: GameInfo, now: number = Date.now()): boolean {
+  if (!game.releasedAt) return false;
+  const released = Date.parse(`${game.releasedAt}T00:00:00Z`);
+  if (Number.isNaN(released) || released > now) return false;
+  return now - released < NEW_GAME_WINDOW_DAYS * 86_400_000;
+}
+
+/** Games still inside the "New" window, newest first. */
+export function getNewGames(now: number = Date.now()): GameInfo[] {
+  return GAMES.filter((g) => isNewGame(g, now)).sort((a, b) => (b.releasedAt ?? '').localeCompare(a.releasedAt ?? ''));
 }
 
 export function getGameDisplayTitle(id: string): string {

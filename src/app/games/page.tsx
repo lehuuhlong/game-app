@@ -4,8 +4,8 @@ import { Suspense, useMemo } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { GAMES, MULTIPLAYER_GAMES, type GameInfo } from '@/config/games';
-import { Plate } from '@/components/landing/observatory/CatalogCard';
+import { GAMES, MULTIPLAYER_GAMES, getNewGames, isNewGame, type GameInfo } from '@/config/games';
+import { NewBadge, Plate } from '@/components/landing/observatory/CatalogCard';
 import { Launcher } from '@/components/landing/observatory/Launcher';
 import { MODES } from '@/components/landing/observatory/modes';
 import { DISPLAY, FOCUS, playersLabel } from '@/components/landing/observatory/ui';
@@ -47,7 +47,19 @@ const ART_FOCUS: Record<string, number> = {};
 // Older catalog links used tag filters; map them onto the genre tabs.
 const LEGACY_FILTER: Record<string, string> = { arcade: 'arcade', puzzle: 'puzzle', strategy: 'strategy', word: 'words' };
 
-const TABS = [{ id: 'all', label: 'All' }, ...MODES.map((m) => ({ id: m.id, label: m.label }))];
+// "New" sits right after "All" and only appears while some game is inside the new window.
+const NEW_TAB = { id: 'new', label: 'New' };
+const TABS = [
+  { id: 'all', label: 'All' },
+  ...(getNewGames().length > 0 ? [NEW_TAB] : []),
+  ...MODES.map((m) => ({ id: m.id, label: m.label })),
+];
+
+function gamesForTab(id: string): GameInfo[] {
+  if (id === 'new') return getNewGames();
+  const mode = MODES.find((m) => m.id === id);
+  return mode ? GAMES.filter(mode.match) : GAMES;
+}
 
 function tabFromParams(params: URLSearchParams) {
   const genre = params.get('genre');
@@ -63,6 +75,7 @@ function LibraryTile({ game }: { game: GameInfo }) {
     <Link href={game.route} className={`group block rounded-[16px] ${FOCUS}`}>
       <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] border border-white/[0.09] bg-black transition-colors duration-200 group-hover:border-white/25">
         <Plate id={game.id} />
+        {isNewGame(game) && <NewBadge />}
         <span
           aria-hidden="true"
           className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -100,14 +113,14 @@ function GamesCatalogContent() {
   );
 
   const counts = useMemo(
-    () => Object.fromEntries(TABS.map((t) => [t.id, t.id === 'all' ? GAMES.length : GAMES.filter(MODES.find((m) => m.id === t.id)!.match).length])),
+    () => Object.fromEntries(TABS.map((t) => [t.id, gamesForTab(t.id).length])),
     []
   );
 
   const library = useMemo(() => {
-    const mode = MODES.find((m) => m.id === tab);
-    const list = mode ? GAMES.filter(mode.match) : GAMES;
-    return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    const list = gamesForTab(tab);
+    // The New tab keeps its newest-first order; every other tab reads A–Z.
+    return tab === 'new' ? list : [...list].sort((a, b) => a.title.localeCompare(b.title));
   }, [tab]);
 
   const chooseTab = (id: string) => {
@@ -125,7 +138,7 @@ function GamesCatalogContent() {
             Library
           </h2>
           <p className="font-mono text-xs uppercase tabular-nums tracking-[0.16em] text-slate-400" aria-live="polite">
-            {library.length} games · A–Z
+            {library.length} games · {tab === 'new' ? 'Newest first' : 'A–Z'}
           </p>
         </div>
 
