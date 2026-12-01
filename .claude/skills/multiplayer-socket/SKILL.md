@@ -68,7 +68,7 @@ The core never branches on `gameType`; everything game-specific goes into one mo
 - The loser arms a 6 s fallback timer that submits only if no `match_saved` arrived (winner closed the tab).
 - After a successful POST: `socket.emit('match_saved', { roomId, users })` (server relays to the room) and `refreshUser(updatedMe)`.
 - Server-side de-dupe: a signed result counts once, ever (`gameData.signed.signature`, indexed in `Match.ts`).
-- `src/app/api/matches/route.ts`: add the id to `MULTIPLAYER_GAMES`, a wins/total increment branch, and the fields in `sanitizeUser`. Identical usernames are rejected in production only.
+- `src/app/api/matches/route.ts`: add the id to `MULTIPLAYER_GAMES`, a `STAT_FIELDS` entry (`<id>: ["<id>Wins", "<id>Total"]`, applied with `$inc`), and the fields in `sanitizeUser`. Identical usernames are rejected in production only.
 
 ## Testing locally
 

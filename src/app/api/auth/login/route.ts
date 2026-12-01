@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import Match from "@/models/Match";
+import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
 
 function escapeRegex(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -32,7 +33,7 @@ function toClientUser(user: InstanceType<typeof User>) {
   return {
     id: user._id.toString(),
     username: user.username,
-    avatarUrl: user.avatarUrl ?? null,
+    avatarUrl: avatarSrc(user),
     bestScore2048: user.bestScore2048 ?? 0,
     highest2048Tile: user.highest2048Tile ?? 0,
     caroWins: user.caroWins ?? 0,
@@ -98,6 +99,8 @@ export async function GET(request: Request) {
     }
 
     await dbConnect();
+
+    await ensureAvatarVersions();
     let user = null;
     if (id && mongoose.Types.ObjectId.isValid(id)) {
       user = await User.findById(id);
@@ -125,6 +128,8 @@ export async function POST(request: Request) {
     if (err) return NextResponse.json({ error: err }, { status: 400 });
 
     await dbConnect();
+
+    await ensureAvatarVersions();
 
     const cleanUsername = sanitizeUsername(username);
     // Find user with exact username (case-sensitive)
@@ -156,6 +161,8 @@ export async function PATCH(request: Request) {
     if (err) return NextResponse.json({ error: err }, { status: 400 });
 
     await dbConnect();
+
+    await ensureAvatarVersions();
 
     const cleanUsername = sanitizeUsername(newUsername);
     // Exact match: check if another account already has this exact username

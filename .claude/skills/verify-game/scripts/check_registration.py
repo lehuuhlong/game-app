@@ -313,7 +313,13 @@ def main() -> int:
     )
     if mode != "multiplayer":
         r.check(r.in_block(SCORE_ROUTE, "const VALID_GAMES", f"'{gid}'"), "VALID_GAMES (score route)", "VALID_GAMES (api/users/[id]/score/route.ts)")
-        r.need(SCORE_ROUTE, f"game === '{gid}'", "update branch (score route)")
+        r.check(
+            r.in_block(SCORE_ROUTE, "const SCORE_FIELD", f"{gid}:")
+            or r.in_block(SCORE_ROUTE, "const SCORE_FIELD", f"'{gid}':")
+            or r.has(SCORE_ROUTE, f"case '{gid}'"),
+            "atomic write (score route SCORE_FIELD entry or case)",
+            f"score route: add '{gid}' to SCORE_FIELD (best score) or a `case '{gid}':` (counters, times)",
+        )
     r.need("src/app/api/leaderboard/route.ts", f'game === "{gid}"', "leaderboard query (api/leaderboard/route.ts)")
 
     if field:
@@ -353,7 +359,7 @@ def main() -> int:
                 "GameModule registered (socket-server/games/index.ts)",
                 f"GameModule registered  →  socket-server/games/index.ts (expected: {gid}: <module> in GAME_MODULES)")
         r.check(r.in_block(MATCHES_ROUTE, "const MULTIPLAYER_GAMES", f'"{gid}"'), "MULTIPLAYER_GAMES (api/matches)", "MULTIPLAYER_GAMES (api/matches/route.ts)")
-        r.need(MATCHES_ROUTE, f'gameType === "{gid}"', "wins/total increment branch (api/matches)")
+        r.need(MATCHES_ROUTE, f'{gid}: ["', "STAT_FIELDS entry (api/matches, atomic $inc of wins/total)")
         if r.has("src/components/landing/ActiveRoomsBar.tsx", f"id: '{gid}'"):
             r.ok("ActiveRoomsBar lobby list")
         else:

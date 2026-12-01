@@ -17,6 +17,7 @@ export interface IPikachuSavedGame {
 export interface IUser extends Document {
   username: string;
   avatarUrl?: string | null;
+  avatarVersion?: number; // bumps on every avatar upload; cache key of /api/users/<id>/avatar
   bestScore2048: number; // 2048: best score only
   highest2048Tile: number; // 2048: highest tile reached
   caroWins: number; // Caro: total wins
@@ -83,7 +84,9 @@ const UserSchema = new Schema<IUser>(
     avatarUrl: {
       type: String,
       default: null,
+      select: false, // the image is only read by the avatar route; everything else uses avatarVersion
     },
+    avatarVersion: { type: Number },
     bestScore2048: { type: Number, default: 0 },
     highest2048Tile: { type: Number, default: 0 },
     caroWins: { type: Number, default: 0 },

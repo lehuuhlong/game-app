@@ -35,6 +35,7 @@ refreshUser({ <field> }) → AuthProvider state + localStorage 'game-portal-user
 - Duration = server-elapsed seconds; for `isPuzzleOrLongGame` it is `max(server elapsed, body.duration)`.
 - Action-log proof of play: required for `flappybird` (score > 5, pipe/flap events) and `line98` (score > 200, moves). Model new high-stakes games on `validateActionLog`.
 - Updates only ever raise a best score (or lower a best time); totals (`wordleTotal`, `<id>Total`) increment per submission.
+- **Writes are atomic**: `$max` for best scores, `$inc` for counters, a conditional `updateOne` (`$or: [missing, <= 0, > time]`) for best times. Never `findById` → compare → `save()`: two submissions arriving together would overwrite each other. `POST /api/matches` follows the same rule for win/total stats.
 
 ## Designing an anti-cheat rule — `src/lib/gameSecurity.ts`
 
@@ -81,6 +82,8 @@ When scoring or speed is rebalanced, recalibrate the rule in the same change (`b
 - Index every leaderboard field (`-1` for scores, `1` for times, compound `{wins:-1,total:-1}`).
 - `Match.gameType` is an enum: add new ids to both the TS union and the schema array.
 - Every new field must also be returned by the score route response, `toClientUser` (login route) and typed in `AuthUser`.
+- **Avatars**: `User.avatarUrl` holds the image (`select: false`). API responses expose `avatarUrl: avatarSrc(user)` (`src/lib/avatar.ts`), the cacheable URL `/api/users/<id>/avatar?v=<avatarVersion>`; queries select `avatarVersion`, never `avatarUrl`. Uploads are resized client-side (`src/lib/resizeAvatar.ts`, 256 px WebP) and capped at `MAX_AVATAR_CHARS`.
+- **Match duplicates**: a verified session token is single-use (`GameSession.matchSubmitted`), so token-bearing solo posts skip the 30 s window; tokenless solo posts dedupe only an identical result (same names + score). Signed results are unique in the database (`uniq_duel_signature`, `uniq_signed_signature`); a lost insert race (E11000) returns the stored match. Existing databases need `npm run migrate:match-indexes -- --apply` once.
 
 ## Leaderboard & profile
 

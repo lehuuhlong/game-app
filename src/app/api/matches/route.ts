@@ -23,6 +23,7 @@ const inFlightMatchSubmissions = new Map<string, Promise<{ status: number; data:
 export async function GET(request: Request) {
   try {
     await dbConnect();
+    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const gameType = searchParams.get("gameType");
@@ -106,7 +107,7 @@ export async function GET(request: Request) {
 
     const users = queryOr.length > 0
       ? await User.find({ $or: queryOr })
-          .select("_id username avatarUrl")
+          .select("_id username avatarVersion")
           .lean()
       : [];
 
@@ -114,7 +115,7 @@ export async function GET(request: Request) {
     const userByNameMap = new Map<string, { username: string; avatarUrl: string | null }>();
 
     for (const u of users) {
-      const data = { username: u.username, avatarUrl: u.avatarUrl || null };
+      const data = { username: u.username, avatarUrl: avatarSrc(u) };
       userByIdMap.set(u._id.toString(), data);
       userByNameMap.set(u.username, data);
     }
@@ -156,6 +157,7 @@ export async function GET(request: Request) {
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
+import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
 
 const MULTIPLAYER_GAMES = [
   "caro",
@@ -194,6 +196,8 @@ export async function POST(request: Request) {
     }
 
     await dbConnect();
+
+    await ensureAvatarVersions();
 
     if (!gameType || !players || !Array.isArray(players) || players.length === 0) {
       return NextResponse.json(
@@ -335,6 +339,9 @@ export async function POST(request: Request) {
     let matchDuration = isBotMatch
       ? Math.min(Math.max(0, Math.floor(Number(duration) || 0)), 24 * 60 * 60)
       : duration || 0;
+    // A verified token is single-use (GameSession.matchSubmitted is claimed atomically), so it
+    // already guarantees one record per run; time-window duplicate guards must not apply to it.
+    let sessionConsumed = false;
     if (sessionToken && typeof sessionToken === "string") {
       const sessionVerification = await verifyAndConsumeGameSession(
         sessionToken,
@@ -348,6 +355,7 @@ export async function POST(request: Request) {
         );
       }
       matchDuration = sessionVerification.elapsedSeconds || matchDuration;
+      sessionConsumed = true;
     }
 
     // Auto-link user IDs if not provided & load full user models to update stats
@@ -371,8 +379,9 @@ export async function POST(request: Request) {
       });
     }
 
+    // Stats are written with $inc below; these documents only resolve ids and names.
     const existingUsers = queryOr.length > 0
-      ? await User.find({ $or: queryOr })
+      ? await User.find({ $or: queryOr }).select("-pikachuSavedGame")
       : [];
 
     const userById = new Map<string, any>(
@@ -418,7 +427,7 @@ export async function POST(request: Request) {
     const sanitizeUser = (u: any) => ({
       id: u._id.toString(),
       username: u.username,
-      avatarUrl: u.avatarUrl || null,
+      avatarUrl: avatarSrc(u),
       caroWins: u.caroWins ?? 0,
       caroTotal: u.caroTotal ?? 0,
       chessWins: u.chessWins ?? 0,
@@ -440,7 +449,10 @@ export async function POST(request: Request) {
       .sort()
       .join(":");
 
-    const lockKey = isSignedMultiplayer
+    const tokenOnly = sessionConsumed && !isTypeCometDuel && !isSignedMultiplayer && !(gameData && gameData.roomId);
+    const lockKey = tokenOnly
+      ? `session:${sessionToken}`
+      : isSignedMultiplayer
       ? `${gameType}:${gameData.signed.signature}`
       : gameData && gameData.roomId
       ? `${gameType}:${gameData.roomId}:${gameData.moves ?? gameData.movesCount ?? ""}`
@@ -475,9 +487,14 @@ export async function POST(request: Request) {
         duplicateQuery["players.username"] = {
           $all: usernames,
         };
+        // Tokenless solo posts: only an identical result counts as a resend, so two quick
+        // runs (or two guests) with different scores are both kept.
+        if (players.length === 1) {
+          duplicateQuery["players.score"] = Number(players[0]?.score) || 0;
+        }
       }
 
-      const duplicateMatch = await Match.findOne(duplicateQuery);
+      const duplicateMatch = tokenOnly ? null : await Match.findOne(duplicateQuery);
       if (duplicateMatch) {
         // Re-fetch users to get their latest saved stats from MongoDB
         const freshUsers = queryOr.length > 0 ? await User.find({ $or: queryOr }) : [];
@@ -499,52 +516,61 @@ export async function POST(request: Request) {
             }
           : gameData || {};
 
-      const match = await Match.create({
-        gameType,
-        players: formattedPlayers,
-        duration: matchDuration,
-        gameData: storedGameData,
-      });
+      let match;
+      try {
+        match = await Match.create({
+          gameType,
+          players: formattedPlayers,
+          duration: matchDuration,
+          gameData: storedGameData,
+        });
+      } catch (err) {
+        // Unique signature index: a concurrent submission of the same signed result won the
+        // insert (possibly on another server instance). Report that record instead.
+        if ((err as { code?: number })?.code === 11000 && (isTypeCometDuel || isSignedMultiplayer)) {
+          const existing = await Match.findOne(duplicateQuery);
+          const freshUsers = queryOr.length > 0 ? await User.find({ $or: queryOr }).select("-pikachuSavedGame") : [];
+          return { status: 200, data: { match: existing, users: freshUsers.map(sanitizeUser) } };
+        }
+        throw err;
+      }
 
       // Update User total and wins for all participants in multiplayer/1v1 games.
       // Bot practice games are history only: they never touch leaderboard stats.
-      for (const p of isBotMatch ? [] : formattedPlayers) {
-        const u =
-          (p.userId && mongoose.Types.ObjectId.isValid(p.userId.toString())
-            ? userById.get(p.userId.toString())
-            : null) ||
-          (p.username ? userByName.get(p.username) : null);
-        if (u) {
-          const isWin = p.result === "win";
-          if (gameType === "caro") {
-            u.caroTotal = (u.caroTotal || 0) + 1;
-            if (isWin) u.caroWins = (u.caroWins || 0) + 1;
-          } else if (gameType === "chess") {
-            u.chessTotal = (u.chessTotal || 0) + 1;
-            if (isWin) u.chessWins = (u.chessWins || 0) + 1;
-          } else if (gameType === "battleship") {
-            u.battleshipTotal = (u.battleshipTotal || 0) + 1;
-            if (isWin) u.battleshipWins = (u.battleshipWins || 0) + 1;
-          } else if (gameType === "wordchain") {
-            u.wordchainTotal = (u.wordchainTotal || 0) + 1;
-            if (isWin) u.wordchainWins = (u.wordchainWins || 0) + 1;
-          } else if (gameType === "monopoly") {
-            u.monopolyTotal = (u.monopolyTotal || 0) + 1;
-            if (isWin) u.monopolyWins = (u.monopolyWins || 0) + 1;
-          } else if (gameType === "billiards") {
-            u.billiardsTotal = (u.billiardsTotal || 0) + 1;
-            if (isWin) u.billiardsWins = (u.billiardsWins || 0) + 1;
-          } else if (isTypeCometDuel) {
-            u.typecometTotal = (u.typecometTotal || 0) + 1;
-            if (isWin) u.typecometWins = (u.typecometWins || 0) + 1;
-          }
-          await u.save();
+      // $inc is atomic, so simultaneous results for the same player all count.
+      const STAT_FIELDS: Record<string, [wins: string, total: string]> = {
+        caro: ["caroWins", "caroTotal"],
+        chess: ["chessWins", "chessTotal"],
+        battleship: ["battleshipWins", "battleshipTotal"],
+        wordchain: ["wordchainWins", "wordchainTotal"],
+        monopoly: ["monopolyWins", "monopolyTotal"],
+        billiards: ["billiardsWins", "billiardsTotal"],
+      };
+      const fields = isTypeCometDuel ? ["typecometWins", "typecometTotal"] : STAT_FIELDS[gameType];
+      const updatedIds: string[] = [];
+      if (fields && !isBotMatch) {
+        const [winsField, totalField] = fields;
+        for (const p of formattedPlayers) {
+          const u =
+            (p.userId && mongoose.Types.ObjectId.isValid(p.userId.toString())
+              ? userById.get(p.userId.toString())
+              : null) ||
+            (p.username ? userByName.get(p.username) : null);
+          if (!u) continue;
+          await User.updateOne(
+            { _id: u._id },
+            { $inc: { [totalField]: 1, ...(p.result === "win" ? { [winsField]: 1 } : {}) } }
+          );
+          updatedIds.push(u._id.toString());
         }
       }
+      const responseUsers = updatedIds.length
+        ? await User.find({ _id: { $in: updatedIds } }).select("-pikachuSavedGame")
+        : existingUsers;
 
       return {
         status: 201,
-        data: { match, users: existingUsers.map(sanitizeUser) },
+        data: { match, users: responseUsers.map(sanitizeUser) },
       };
     })();
 

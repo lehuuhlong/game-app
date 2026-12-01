@@ -13,6 +13,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
+import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -21,6 +22,7 @@ function escapeRegex(str: string): string {
 export async function GET(request: Request) {
   try {
     await dbConnect();
+    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const username = searchParams.get("username")?.trim();
@@ -134,14 +136,14 @@ export async function GET(request: Request) {
 
     const users = queryOr.length > 0
       ? await User.find({ $or: queryOr })
-          .select("_id username avatarUrl")
+          .select("_id username avatarVersion")
           .lean()
       : [];
 
     const userById = new Map<string, { username: string; avatarUrl: string | null }>();
     const userByName = new Map<string, { username: string; avatarUrl: string | null }>();
     for (const u of users) {
-      const data = { username: u.username, avatarUrl: u.avatarUrl || null };
+      const data = { username: u.username, avatarUrl: avatarSrc(u) };
       userById.set(u._id.toString(), data);
       userByName.set(u.username, data);
     }

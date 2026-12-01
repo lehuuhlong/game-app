@@ -4,6 +4,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth';
 import { BTN_GHOST, BTN_PRIMARY, DISPLAY, FOCUS } from '@/components/landing/observatory/ui';
+import { resizeAvatar } from '@/lib/resizeAvatar';
 import type { ProfileData } from './records';
 
 const ICON_BTN = `inline-flex h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-[11px] uppercase tracking-[0.2em] text-slate-300 transition-colors hover:border-white/40 hover:text-white disabled:opacity-50 ${FOCUS}`;
@@ -49,25 +50,23 @@ export function ProfileHeader({ profile, isOwner, compareHref, onRenamed, onAvat
     }
   };
 
-  const onFile = (e: ChangeEvent<HTMLInputElement>) => {
+  const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (file.size > 1_000_000) {
-      setError('Image must be under 1 MB');
-      return;
-    }
     setError('');
     setUploading(true);
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64 = reader.result as string;
-      const result = await updateAvatar(base64);
+    try {
+      // Square-cropped 256 px WebP: a few KB to store and to serve.
+      const dataUrl = await resizeAvatar(file);
+      const result = await updateAvatar(dataUrl);
       if (result.error) setError(result.error);
-      else onAvatar(base64);
+      else onAvatar(dataUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update the avatar');
+    } finally {
       setUploading(false);
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const copyLink = async () => {
@@ -104,8 +103,8 @@ export function ProfileHeader({ profile, isOwner, compareHref, onRenamed, onAvat
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
                 className={`absolute bottom-0 right-0 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#05070d] text-slate-200 transition-colors hover:border-white/45 hover:text-white ${FOCUS}`}
-                aria-label="Change avatar (max 1 MB)"
-                title="Change avatar (max 1 MB)"
+                aria-label="Change avatar"
+                title="Change avatar"
               >
                 {uploading ? (
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />

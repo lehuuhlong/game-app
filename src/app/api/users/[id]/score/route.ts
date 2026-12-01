@@ -59,6 +59,22 @@ const NONOGRAM_FIELD_MAP: Record<string, 'nonogramBestEasy' | 'nonogramBestMediu
   hard: 'nonogramBestHard',
 };
 
+/** Plain "best score" games: one field each, higher is better. */
+const SCORE_FIELD: Record<string, string> = {
+  trex: 'bestScoreTrex',
+  flappybird: 'bestScoreFlappy',
+  line98: 'bestScoreLine98',
+  neonsnake: 'bestScoreNeonSnake',
+  blockdrop: 'bestScoreBlockDrop',
+  eggpop: 'bestScoreEggPop',
+  brickbreaker: 'bestScoreBrickBreaker',
+  spaceinvaders: 'bestScoreSpaceInvaders',
+  typecomet: 'bestScoreTypeComet',
+  tankbattle: 'bestScoreTankBattle',
+  mazemuncher: 'bestScoreMazeMuncher',
+  latticeburst: 'bestScoreLatticeBurst',
+};
+
 export const POST = PATCH;
 
 export async function PATCH(
@@ -195,183 +211,127 @@ export async function PATCH(
     }
 
     await dbConnect();
-    const user = await User.findById(id);
+
+    // 4. Update game records atomically. Every write is a single MongoDB operator ($max for
+    // "higher is better", $inc for counters, a conditional $set for "lower is better" times),
+    // so two submissions landing together can never overwrite each other's result.
+    const max: Record<string, number> = {};
+    const inc: Record<string, number> = {};
+    const set: Record<string, unknown> = {};
+    /** Best times (0 = never cleared): written only when faster, in their own atomic update. */
+    const fasterTimes: [string, number][] = [];
+
+    const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+    const bestScore = (field: string, v: unknown) => {
+      const n = num(v);
+      if (n !== null && n > 0) max[field] = n;
+    };
+    const duel = (wins: string, total: string, won: unknown) => {
+      inc[total] = 1;
+      if (won === true) inc[wins] = 1;
+    };
+
+    switch (game) {
+      case '2048':
+        bestScore('bestScore2048', body.score);
+        bestScore('highest2048Tile', body.highestTile);
+        break;
+      case 'caro':
+        duel('caroWins', 'caroTotal', body.won);
+        break;
+      case 'chess':
+        duel('chessWins', 'chessTotal', body.won);
+        break;
+      case 'battleship':
+        duel('battleshipWins', 'battleshipTotal', body.won);
+        break;
+      case 'monopoly':
+        duel('monopolyWins', 'monopolyTotal', body.won);
+        break;
+      case 'wordchain':
+        duel('wordchainWins', 'wordchainTotal', body.won);
+        break;
+      case 'minesweeper':
+      case 'sudoku': {
+        const field = (game === 'minesweeper' ? MS_FIELD_MAP : SUDOKU_FIELD_MAP)[body.difficulty];
+        if (!field) {
+          return NextResponse.json({ error: 'Invalid difficulty' }, { status: 400 });
+        }
+        const time = num(body.time);
+        if (time !== null && time > 0) fasterTimes.push([field, time]);
+        break;
+      }
+      case 'nonogram': {
+        const field = typeof body.level === 'string' ? NONOGRAM_FIELD_MAP[body.level.toLowerCase()] : undefined;
+        const time = num(body.time);
+        if (field && time !== null && time > 0) fasterTimes.push([field, Math.round(time)]);
+        bestScore('bestScoreNonogram', body.score);
+        break;
+      }
+      case 'wordle': {
+        inc.wordleTotal = 1;
+        if (body.won === true) {
+          inc.wordleWins = 1;
+          const g = num(body.guessesCount);
+          if (g !== null && Number.isInteger(g) && g >= 1 && g <= 6) inc[`wordleGuesses${g}`] = 1;
+        }
+        break;
+      }
+      case 'pikachu':
+        bestScore('pikachuBestScore', body.score);
+        bestScore('pikachuHighestLevel', body.level);
+        if (body.savedGame !== undefined) set.pikachuSavedGame = body.savedGame;
+        else if (body.isFinal === true) set.pikachuSavedGame = null;
+        break;
+      case 'aimtrainer':
+        // Handled below: score and accuracy are one record, so they move together.
+        break;
+      default: {
+        const field = SCORE_FIELD[game];
+        if (field) bestScore(field, body.score);
+      }
+    }
+
+    const filterId = new mongoose.Types.ObjectId(id);
+
+    for (const [field, time] of fasterTimes) {
+      await User.updateOne(
+        { _id: filterId, $or: [{ [field]: { $exists: false } }, { [field]: { $lte: 0 } }, { [field]: { $gt: time } }] },
+        { $set: { [field]: time } }
+      );
+    }
+
+    if (game === 'aimtrainer') {
+      const score = num(body.score);
+      const accuracy = num(body.accuracy);
+      if (score !== null && score > 0) {
+        // A better score replaces the record (with its accuracy); an equal score can only
+        // improve the accuracy. Each step is a conditional single-document update.
+        await User.updateOne(
+          { _id: filterId, $or: [{ aimTrainerBestScore: { $exists: false } }, { aimTrainerBestScore: { $lt: score } }] },
+          { $set: { aimTrainerBestScore: score, ...(accuracy !== null ? { aimTrainerBestAccuracy: accuracy } : {}) } }
+        );
+        if (accuracy !== null) {
+          await User.updateOne(
+            { _id: filterId, aimTrainerBestScore: score, $or: [{ aimTrainerBestAccuracy: { $exists: false } }, { aimTrainerBestAccuracy: { $lt: accuracy } }] },
+            { $set: { aimTrainerBestAccuracy: accuracy } }
+          );
+        }
+      }
+    }
+
+    const update: Record<string, Record<string, unknown>> = {};
+    if (Object.keys(max).length) update.$max = max;
+    if (Object.keys(inc).length) update.$inc = inc;
+    if (Object.keys(set).length) update.$set = set;
+
+    // Hydrated (not lean) so schema defaults fill fields older documents never stored.
+    const user = Object.keys(update).length
+      ? await User.findOneAndUpdate({ _id: filterId }, update, { returnDocument: 'after' })
+      : await User.findById(filterId);
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
-
-    // 4. Update Game Records
-    if (game === '2048') {
-      const { score, highestTile } = body;
-      if (score > user.bestScore2048) {
-        user.bestScore2048 = score;
-      }
-      if (typeof highestTile === 'number' && highestTile > (user.highest2048Tile || 0)) {
-        user.highest2048Tile = highestTile;
-      }
-    } else if (game === 'caro') {
-      const { won } = body;
-      user.caroTotal = (user.caroTotal || 0) + 1;
-      if (won === true) user.caroWins = (user.caroWins || 0) + 1;
-    } else if (game === 'minesweeper') {
-      const { difficulty, time } = body;
-      const field = MS_FIELD_MAP[difficulty];
-      if (!field) {
-        return NextResponse.json({ error: 'Invalid difficulty' }, { status: 400 });
-      }
-      const current = user[field] as number;
-      if (current === 0 || time < current) {
-        user[field] = time;
-      }
-    } else if (game === 'wordle') {
-      const { won, guessesCount } = body;
-      user.wordleTotal = (user.wordleTotal || 0) + 1;
-      if (won === true) {
-        user.wordleWins = (user.wordleWins || 0) + 1;
-        if (typeof guessesCount === 'number' && guessesCount >= 1 && guessesCount <= 6) {
-          const field = `wordleGuesses${guessesCount}` as
-            | 'wordleGuesses1'
-            | 'wordleGuesses2'
-            | 'wordleGuesses3'
-            | 'wordleGuesses4'
-            | 'wordleGuesses5'
-            | 'wordleGuesses6';
-          user[field] = (user[field] || 0) + 1;
-        }
-      }
-    } else if (game === 'trex') {
-      const { score } = body;
-      if (score > (user.bestScoreTrex || 0)) {
-        user.bestScoreTrex = score;
-      }
-    } else if (game === 'flappybird') {
-      const { score } = body;
-      const currentBest = typeof user.bestScoreFlappy === 'number' ? user.bestScoreFlappy : 0;
-      if (score > currentBest) {
-        user.bestScoreFlappy = score;
-      }
-    } else if (game === 'wordchain') {
-      const { won } = body;
-      user.wordchainTotal = (user.wordchainTotal || 0) + 1;
-      if (won === true) user.wordchainWins = (user.wordchainWins || 0) + 1;
-    } else if (game === 'sudoku') {
-      const { difficulty, time } = body;
-      const field = SUDOKU_FIELD_MAP[difficulty];
-      if (!field) {
-        return NextResponse.json({ error: 'Invalid difficulty' }, { status: 400 });
-      }
-      const current = user[field] as number;
-      if (current === 0 || time < current) {
-        user[field] = time;
-      }
-    } else if (game === 'chess') {
-      const { won } = body;
-      user.chessTotal = (user.chessTotal || 0) + 1;
-      if (won === true) {
-        user.chessWins = (user.chessWins || 0) + 1;
-      }
-    } else if (game === 'aimtrainer') {
-      const { score, accuracy } = body;
-      if (score > (user.aimTrainerBestScore || 0)) {
-        user.aimTrainerBestScore = score;
-        if (typeof accuracy === 'number') {
-          user.aimTrainerBestAccuracy = accuracy;
-        }
-      } else if (score === (user.aimTrainerBestScore || 0) && typeof accuracy === 'number') {
-        if (accuracy > (user.aimTrainerBestAccuracy || 0)) {
-          user.aimTrainerBestAccuracy = accuracy;
-        }
-      }
-    } else if (game === 'battleship') {
-      const { won } = body;
-      user.battleshipTotal = (user.battleshipTotal || 0) + 1;
-      if (won === true) {
-        user.battleshipWins = (user.battleshipWins || 0) + 1;
-      }
-    } else if (game === 'monopoly') {
-      const { won } = body;
-      user.monopolyTotal = (user.monopolyTotal || 0) + 1;
-      if (won === true) {
-        user.monopolyWins = (user.monopolyWins || 0) + 1;
-      }
-    } else if (game === 'pikachu') {
-      const { score, level, savedGame } = body;
-      if (score > (user.pikachuBestScore || 0)) {
-        user.pikachuBestScore = score;
-      }
-      if (typeof level === 'number' && level > (user.pikachuHighestLevel || 0)) {
-        user.pikachuHighestLevel = level;
-      }
-      if (savedGame !== undefined) {
-        user.pikachuSavedGame = savedGame;
-      } else if (body.isFinal === true) {
-        user.pikachuSavedGame = null;
-      }
-    } else if (game === 'line98') {
-      const { score } = body;
-      if (score > (user.bestScoreLine98 || 0)) {
-        user.bestScoreLine98 = score;
-      }
-    } else if (game === 'neonsnake') {
-      const { score } = body;
-      if (score > (user.bestScoreNeonSnake || 0)) {
-        user.bestScoreNeonSnake = score;
-      }
-    } else if (game === 'blockdrop') {
-      const { score } = body;
-      if (score > (user.bestScoreBlockDrop || 0)) {
-        user.bestScoreBlockDrop = score;
-      }
-    } else if (game === 'eggpop') {
-      const { score } = body;
-      if (score > (user.bestScoreEggPop || 0)) {
-        user.bestScoreEggPop = score;
-      }
-    } else if (game === 'nonogram') {
-      const { score, time, level } = body;
-      const field = level ? NONOGRAM_FIELD_MAP[level.toLowerCase()] : undefined;
-      if (field && typeof time === 'number' && time > 0) {
-        const currentBest = user[field] || 0;
-        if (currentBest === 0 || time < currentBest) {
-          user[field] = Math.round(time);
-        }
-      }
-      if (typeof score === 'number' && score > (user.bestScoreNonogram || 0)) {
-        user.bestScoreNonogram = score;
-      }
-    } else if (game === 'brickbreaker') {
-      const { score } = body;
-      if (typeof score === 'number' && score > (user.bestScoreBrickBreaker || 0)) {
-        user.bestScoreBrickBreaker = score;
-      }
-    } else if (game === 'spaceinvaders') {
-      const { score } = body;
-      if (typeof score === 'number' && score > (user.bestScoreSpaceInvaders || 0)) {
-        user.bestScoreSpaceInvaders = score;
-      }
-    } else if (game === 'typecomet') {
-      const { score } = body;
-      if (typeof score === 'number' && score > (user.bestScoreTypeComet || 0)) {
-        user.bestScoreTypeComet = score;
-      }
-    } else if (game === 'tankbattle') {
-      const { score } = body;
-      if (typeof score === 'number' && score > (user.bestScoreTankBattle || 0)) {
-        user.bestScoreTankBattle = score;
-      }
-    } else if (game === 'mazemuncher') {
-      const { score } = body;
-      if (typeof score === 'number' && score > (user.bestScoreMazeMuncher || 0)) {
-        user.bestScoreMazeMuncher = score;
-      }
-    } else if (game === 'latticeburst') {
-      const { score } = body;
-      if (typeof score === 'number' && score > (user.bestScoreLatticeBurst || 0)) {
-        user.bestScoreLatticeBurst = score;
-      }
-    }
-
-    await user.save();
 
     return NextResponse.json({
       bestScore2048: user.bestScore2048,

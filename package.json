@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "migrate:wordle": "node scripts/migrate-wordle.mjs"
+    "migrate:wordle": "node scripts/migrate-wordle.mjs",
+    "migrate:match-indexes": "node scripts/migrate-match-indexes.mjs"
   },
   "dependencies": {
     "@types/three": "^0.185.4",

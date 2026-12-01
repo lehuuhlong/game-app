@@ -118,14 +118,25 @@ const MatchSchema = new Schema<IMatch>(
 );
 
 // Indexes for Head-to-Head & Leaderboard queries
+// Unfiltered newest-first feeds (landing activity, leaderboard history)
+MatchSchema.index({ createdAt: -1 });
 MatchSchema.index({ gameType: 1, createdAt: -1 });
 MatchSchema.index({ "players.username": 1, createdAt: -1 });
 MatchSchema.index({ "players.username": 1, gameType: 1, createdAt: -1 });
 MatchSchema.index({ "players.userId": 1, createdAt: -1 });
-// Signed Keystroke Comet duel results: the replay check looks a signature up (sparse: other matches have none)
-MatchSchema.index({ "gameData.signature": 1 }, { sparse: true });
+// Each signed result can be stored once, enforced by the database (the in-process lock in
+// the matches route does not span server instances). Partial: unsigned matches are free.
+// Existing databases: run `npm run migrate:match-indexes` once to replace the old sparse indexes.
+// Signed Keystroke Comet duel results
+MatchSchema.index(
+  { "gameData.signature": 1 },
+  { name: "uniq_duel_signature", unique: true, partialFilterExpression: { "gameData.signature": { $type: "string" } } }
+);
 // Signed online multiplayer results (Caro, Chess, Battleship, Word Chain, Monopoly, Billiards)
-MatchSchema.index({ "gameData.signed.signature": 1 }, { sparse: true });
+MatchSchema.index(
+  { "gameData.signed.signature": 1 },
+  { name: "uniq_signed_signature", unique: true, partialFilterExpression: { "gameData.signed.signature": { $type: "string" } } }
+);
 
 // Always rebuild during dev to pick up schema changes
 if (process.env.NODE_ENV === "development" && mongoose.models.Match) {

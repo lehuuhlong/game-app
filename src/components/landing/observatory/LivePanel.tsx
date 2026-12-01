@@ -37,18 +37,6 @@ function matchSummary(m: MatchRow) {
   return typeof p.score === 'number' ? `${p.username} · ${p.score.toLocaleString('en-US')} pts` : p.username;
 }
 
-function hourlyActivity(rows: MatchRow[], now: number) {
-  const bins = new Array(HOURS).fill(0) as number[];
-  let count = 0;
-  for (const m of rows) {
-    const age = (now - new Date(m.createdAt).getTime()) / 3600000;
-    if (age < 0 || age >= HOURS) continue;
-    bins[HOURS - 1 - Math.floor(age)] += 1;
-    count += 1;
-  }
-  return { bins, last24: count, capped: count >= 100 };
-}
-
 function Sparkline({ values, label }: { values: number[]; label: string }) {
   const w = 72;
   const h = 22;
@@ -136,20 +124,22 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
   const [matches, setMatches] = useState<MatchRow[]>([]);
   const [total, setTotal] = useState<number | null>(null);
   const [status, setStatus] = useState<Status>('loading');
-  const [activity, setActivity] = useState({ bins: new Array(HOURS).fill(0) as number[], last24: 0, capped: false });
+  const [activity, setActivity] = useState({ bins: new Array(HOURS).fill(0) as number[], last24: 0 });
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch('/api/matches?limit=100', { cache: 'no-store' });
+        // Server-side summary (3 latest matches + hourly counts), not a match list.
+        const res = await fetch('/api/matches/activity');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (cancelled) return;
-        const rows: MatchRow[] = Array.isArray(data.matches) ? data.matches : [];
-        setMatches(rows);
-        setActivity(hourlyActivity(rows, Date.now()));
-        setTotal(typeof data.pagination?.total === 'number' ? data.pagination.total : null);
+        setMatches(Array.isArray(data.latest) ? data.latest : []);
+        if (Array.isArray(data.bins) && data.bins.length === HOURS) {
+          setActivity({ bins: data.bins, last24: Number(data.last24) || 0 });
+        }
+        setTotal(typeof data.total === 'number' ? data.total : null);
         setStatus('ready');
       } catch {
         if (!cancelled) setStatus('error');
@@ -160,7 +150,7 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
     };
   }, []);
 
-  const { bins, last24, capped } = activity;
+  const { bins, last24 } = activity;
 
   // One tile per game so the strip shows the arcade's range, not one game three times.
   const latest = matches
@@ -181,7 +171,7 @@ export function LivePanel({ live }: { live: ArcadeLive }) {
     },
     {
       label: 'Matches · 24 h',
-      value: status === 'ready' ? `${last24}${capped ? '+' : ''}` : '—',
+      value: status === 'ready' ? String(last24) : '—',
       chart: status === 'ready' ? <HourBars bins={bins} /> : null,
     },
     {

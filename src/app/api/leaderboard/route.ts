@@ -17,6 +17,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
+import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
 
 const MS_FIELD_MAP: Record<string, string> = {
   beginner:     "msBestBeginner",
@@ -39,13 +40,14 @@ const NONOGRAM_FIELD_MAP: Record<string, string> = {
 export async function GET(request: Request) {
   try {
     await dbConnect();
+    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const game = searchParams.get("game");
 
     if (game === "2048") {
       const leaderboard = await User.find({ bestScore2048: { $gt: 0 } })
-        .select("username avatarUrl bestScore2048 highest2048Tile")
+        .select("username avatarVersion bestScore2048 highest2048Tile")
         .sort({ bestScore2048: -1 })
         .limit(10)
         .lean();
@@ -55,7 +57,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScore2048,
           highestTile: (u as any).highest2048Tile || 0,
         })),
@@ -64,7 +66,7 @@ export async function GET(request: Request) {
 
     if (game === "caro") {
       const leaderboard = await User.find({ caroTotal: { $gt: 0 } })
-        .select("username avatarUrl caroWins caroTotal")
+        .select("username avatarVersion caroWins caroTotal")
         .sort({ caroWins: -1, caroTotal: -1 })
         .limit(10)
         .lean();
@@ -74,7 +76,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           wins: u.caroWins,
           total: u.caroTotal,
           winRate: u.caroTotal > 0 ? Math.round((u.caroWins / u.caroTotal) * 100) : 0,
@@ -90,7 +92,7 @@ export async function GET(request: Request) {
       }
 
       const leaderboard = await User.find({ [field]: { $gt: 0 } })
-        .select(`username avatarUrl ${field}`)
+        .select(`username avatarVersion ${field}`)
         .sort({ [field]: 1 }) // ascending = fastest time first
         .limit(10)
         .lean();
@@ -101,7 +103,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           time: (u as unknown as Record<string, number>)[field] ?? 0,
         })),
       });
@@ -114,7 +116,7 @@ export async function GET(request: Request) {
         const leaderboard = await User.find({
           $or: [{ wordleTotal: { $gt: 0 } }, { wordleWins: { $gt: 0 } }],
         })
-          .select("username avatarUrl wordleWins wordleTotal wordleGuesses1 wordleGuesses2 wordleGuesses3 wordleGuesses4 wordleGuesses5 wordleGuesses6")
+          .select("username avatarVersion wordleWins wordleTotal wordleGuesses1 wordleGuesses2 wordleGuesses3 wordleGuesses4 wordleGuesses5 wordleGuesses6")
           .sort({ wordleWins: -1, wordleTotal: -1 })
           .limit(10)
           .lean();
@@ -129,7 +131,7 @@ export async function GET(request: Request) {
             return {
               rank: i + 1,
               username: u.username,
-              avatarUrl: u.avatarUrl || null,
+              avatarUrl: avatarSrc(u),
               wins,
               total,
               winRate,
@@ -152,7 +154,7 @@ export async function GET(request: Request) {
 
       const field = `wordleGuesses${guessNum}` as "wordleGuesses1" | "wordleGuesses2" | "wordleGuesses3" | "wordleGuesses4" | "wordleGuesses5" | "wordleGuesses6";
       const leaderboard = await User.find({ [field]: { $gt: 0 } })
-        .select(`username avatarUrl wordleWins wordleTotal ${field}`)
+        .select(`username avatarVersion wordleWins wordleTotal ${field}`)
         .sort({ [field]: -1, wordleWins: -1 })
         .limit(10)
         .lean();
@@ -168,7 +170,7 @@ export async function GET(request: Request) {
           return {
             rank: i + 1,
             username: u.username,
-            avatarUrl: u.avatarUrl || null,
+            avatarUrl: avatarSrc(u),
             count,
             wins,
             total,
@@ -180,7 +182,7 @@ export async function GET(request: Request) {
 
     if (game === "trex") {
       const leaderboard = await User.find({ bestScoreTrex: { $gt: 0 } })
-        .select("username avatarUrl bestScoreTrex")
+        .select("username avatarVersion bestScoreTrex")
         .sort({ bestScoreTrex: -1 })
         .limit(10)
         .lean();
@@ -190,7 +192,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreTrex,
         })),
       });
@@ -198,7 +200,7 @@ export async function GET(request: Request) {
 
     if (game === "flappybird") {
       const leaderboard = await User.find({ bestScoreFlappy: { $gt: 0 } })
-        .select("username avatarUrl bestScoreFlappy")
+        .select("username avatarVersion bestScoreFlappy")
         .sort({ bestScoreFlappy: -1 })
         .limit(10)
         .lean();
@@ -208,7 +210,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreFlappy,
         })),
       });
@@ -216,7 +218,7 @@ export async function GET(request: Request) {
 
     if (game === "neonsnake") {
       const leaderboard = await User.find({ bestScoreNeonSnake: { $gt: 0 } })
-        .select("username avatarUrl bestScoreNeonSnake")
+        .select("username avatarVersion bestScoreNeonSnake")
         .sort({ bestScoreNeonSnake: -1 })
         .limit(10)
         .lean();
@@ -226,7 +228,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreNeonSnake,
         })),
       });
@@ -234,7 +236,7 @@ export async function GET(request: Request) {
 
     if (game === "blockdrop") {
       const leaderboard = await User.find({ bestScoreBlockDrop: { $gt: 0 } })
-        .select("username avatarUrl bestScoreBlockDrop")
+        .select("username avatarVersion bestScoreBlockDrop")
         .sort({ bestScoreBlockDrop: -1 })
         .limit(10)
         .lean();
@@ -244,7 +246,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreBlockDrop,
         })),
       });
@@ -252,7 +254,7 @@ export async function GET(request: Request) {
 
     if (game === "wordchain") {
       const leaderboard = await User.find({ wordchainTotal: { $gt: 0 } })
-        .select("username avatarUrl wordchainWins wordchainTotal")
+        .select("username avatarVersion wordchainWins wordchainTotal")
         .sort({ wordchainWins: -1, wordchainTotal: -1 })
         .limit(10)
         .lean();
@@ -262,7 +264,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           wins: u.wordchainWins,
           total: u.wordchainTotal,
           winRate: u.wordchainTotal > 0 ? Math.round((u.wordchainWins / u.wordchainTotal) * 100) : 0,
@@ -278,7 +280,7 @@ export async function GET(request: Request) {
       }
 
       const leaderboard = await User.find({ [field]: { $gt: 0 } })
-        .select(`username avatarUrl ${field}`)
+        .select(`username avatarVersion ${field}`)
         .sort({ [field]: 1 }) // ascending = fastest time first
         .limit(10)
         .lean();
@@ -289,7 +291,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           time: (u as unknown as Record<string, number>)[field] ?? 0,
         })),
       });
@@ -297,7 +299,7 @@ export async function GET(request: Request) {
 
     if (game === "chess") {
       const leaderboard = await User.find({ chessTotal: { $gt: 0 } })
-        .select("username avatarUrl chessWins chessTotal")
+        .select("username avatarVersion chessWins chessTotal")
         .sort({ chessWins: -1, chessTotal: -1 })
         .limit(10)
         .lean();
@@ -307,7 +309,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           wins: u.chessWins || 0,
           total: u.chessTotal || 0,
           winRate:
@@ -320,7 +322,7 @@ export async function GET(request: Request) {
 
     if (game === "aimtrainer") {
       const leaderboard = await User.find({ aimTrainerBestScore: { $gt: 0 } })
-        .select("username avatarUrl aimTrainerBestScore aimTrainerBestAccuracy")
+        .select("username avatarVersion aimTrainerBestScore aimTrainerBestAccuracy")
         .sort({ aimTrainerBestScore: -1, aimTrainerBestAccuracy: -1 })
         .limit(10)
         .lean();
@@ -330,7 +332,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.aimTrainerBestScore || 0,
           accuracy: u.aimTrainerBestAccuracy || 0,
         })),
@@ -339,7 +341,7 @@ export async function GET(request: Request) {
 
     if (game === "battleship") {
       const leaderboard = await User.find({ battleshipTotal: { $gt: 0 } })
-        .select("username avatarUrl battleshipWins battleshipTotal")
+        .select("username avatarVersion battleshipWins battleshipTotal")
         .sort({ battleshipWins: -1, battleshipTotal: -1 })
         .limit(10)
         .lean();
@@ -349,7 +351,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           wins: u.battleshipWins || 0,
           total: u.battleshipTotal || 0,
           winRate:
@@ -362,7 +364,7 @@ export async function GET(request: Request) {
 
     if (game === "monopoly") {
       const leaderboard = await User.find({ monopolyTotal: { $gt: 0 } })
-        .select("username avatarUrl monopolyWins monopolyTotal")
+        .select("username avatarVersion monopolyWins monopolyTotal")
         .sort({ monopolyWins: -1, monopolyTotal: -1 })
         .limit(10)
         .lean();
@@ -372,7 +374,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           wins: u.monopolyWins || 0,
           total: u.monopolyTotal || 0,
           winRate:
@@ -385,7 +387,7 @@ export async function GET(request: Request) {
 
     if (game === "pikachu") {
       const leaderboard = await User.find({ pikachuBestScore: { $gt: 0 } })
-        .select("username avatarUrl pikachuBestScore pikachuHighestLevel")
+        .select("username avatarVersion pikachuBestScore pikachuHighestLevel")
         .sort({ pikachuBestScore: -1 })
         .limit(10)
         .lean();
@@ -395,7 +397,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.pikachuBestScore,
           highestLevel: (u as any).pikachuHighestLevel || 1,
         })),
@@ -404,7 +406,7 @@ export async function GET(request: Request) {
 
     if (game === "billiards") {
       const leaderboard = await User.find({ billiardsTotal: { $gt: 0 } })
-        .select("username avatarUrl billiardsWins billiardsTotal")
+        .select("username avatarVersion billiardsWins billiardsTotal")
         .sort({ billiardsWins: -1, billiardsTotal: -1 })
         .limit(10)
         .lean();
@@ -414,7 +416,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           wins: u.billiardsWins || 0,
           total: u.billiardsTotal || 0,
           winRate:
@@ -427,7 +429,7 @@ export async function GET(request: Request) {
 
     if (game === "line98") {
       const leaderboard = await User.find({ bestScoreLine98: { $gt: 0 } })
-        .select("username avatarUrl bestScoreLine98")
+        .select("username avatarVersion bestScoreLine98")
         .sort({ bestScoreLine98: -1 })
         .limit(10)
         .lean();
@@ -437,7 +439,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreLine98,
         })),
       });
@@ -445,7 +447,7 @@ export async function GET(request: Request) {
 
     if (game === "neonsnake") {
       const leaderboard = await User.find({ bestScoreNeonSnake: { $gt: 0 } })
-        .select("username avatarUrl bestScoreNeonSnake")
+        .select("username avatarVersion bestScoreNeonSnake")
         .sort({ bestScoreNeonSnake: -1 })
         .limit(10)
         .lean();
@@ -455,7 +457,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreNeonSnake,
         })),
       });
@@ -463,7 +465,7 @@ export async function GET(request: Request) {
 
     if (game === "blockdrop") {
       const leaderboard = await User.find({ bestScoreBlockDrop: { $gt: 0 } })
-        .select("username avatarUrl bestScoreBlockDrop")
+        .select("username avatarVersion bestScoreBlockDrop")
         .sort({ bestScoreBlockDrop: -1 })
         .limit(10)
         .lean();
@@ -473,7 +475,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreBlockDrop,
         })),
       });
@@ -481,7 +483,7 @@ export async function GET(request: Request) {
 
     if (game === "eggpop") {
       const leaderboard = await User.find({ bestScoreEggPop: { $gt: 0 } })
-        .select("username avatarUrl bestScoreEggPop")
+        .select("username avatarVersion bestScoreEggPop")
         .sort({ bestScoreEggPop: -1 })
         .limit(10)
         .lean();
@@ -491,7 +493,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreEggPop,
         })),
       });
@@ -505,7 +507,7 @@ export async function GET(request: Request) {
       }
 
       const leaderboard = await User.find({ [field]: { $gt: 0 } })
-        .select(`username avatarUrl ${field}`)
+        .select(`username avatarVersion ${field}`)
         .sort({ [field]: 1 }) // ascending = fastest time first
         .limit(10)
         .lean();
@@ -516,7 +518,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           time: (u as unknown as Record<string, number>)[field] ?? 0,
         })),
       });
@@ -524,7 +526,7 @@ export async function GET(request: Request) {
 
     if (game === "brickbreaker") {
       const leaderboard = await User.find({ bestScoreBrickBreaker: { $gt: 0 } })
-        .select("username avatarUrl bestScoreBrickBreaker")
+        .select("username avatarVersion bestScoreBrickBreaker")
         .sort({ bestScoreBrickBreaker: -1 })
         .limit(10)
         .lean();
@@ -534,7 +536,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreBrickBreaker,
         })),
       });
@@ -542,7 +544,7 @@ export async function GET(request: Request) {
 
     if (game === "spaceinvaders") {
       const leaderboard = await User.find({ bestScoreSpaceInvaders: { $gt: 0 } })
-        .select("username avatarUrl bestScoreSpaceInvaders")
+        .select("username avatarVersion bestScoreSpaceInvaders")
         .sort({ bestScoreSpaceInvaders: -1 })
         .limit(10)
         .lean();
@@ -552,7 +554,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreSpaceInvaders,
         })),
       });
@@ -561,7 +563,7 @@ export async function GET(request: Request) {
     if (game === "typecomet" && searchParams.get("level") === "duel") {
       // Keystroke Comet online duels: ranked like the other 1v1 boards (wins, then games played)
       const leaderboard = await User.find({ typecometTotal: { $gt: 0 } })
-        .select("username avatarUrl typecometWins typecometTotal")
+        .select("username avatarVersion typecometWins typecometTotal")
         .sort({ typecometWins: -1, typecometTotal: -1 })
         .limit(10)
         .lean();
@@ -572,7 +574,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           wins: u.typecometWins,
           total: u.typecometTotal,
           winRate: u.typecometTotal > 0 ? Math.round((u.typecometWins / u.typecometTotal) * 100) : 0,
@@ -582,7 +584,7 @@ export async function GET(request: Request) {
 
     if (game === "typecomet") {
       const leaderboard = await User.find({ bestScoreTypeComet: { $gt: 0 } })
-        .select("username avatarUrl bestScoreTypeComet")
+        .select("username avatarVersion bestScoreTypeComet")
         .sort({ bestScoreTypeComet: -1 })
         .limit(10)
         .lean();
@@ -592,7 +594,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreTypeComet,
         })),
       });
@@ -600,7 +602,7 @@ export async function GET(request: Request) {
 
     if (game === "tankbattle") {
       const leaderboard = await User.find({ bestScoreTankBattle: { $gt: 0 } })
-        .select("username avatarUrl bestScoreTankBattle")
+        .select("username avatarVersion bestScoreTankBattle")
         .sort({ bestScoreTankBattle: -1 })
         .limit(10)
         .lean();
@@ -610,7 +612,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreTankBattle,
         })),
       });
@@ -618,7 +620,7 @@ export async function GET(request: Request) {
 
     if (game === "mazemuncher") {
       const leaderboard = await User.find({ bestScoreMazeMuncher: { $gt: 0 } })
-        .select("username avatarUrl bestScoreMazeMuncher")
+        .select("username avatarVersion bestScoreMazeMuncher")
         .sort({ bestScoreMazeMuncher: -1 })
         .limit(10)
         .lean();
@@ -628,7 +630,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreMazeMuncher,
         })),
       });
@@ -636,7 +638,7 @@ export async function GET(request: Request) {
 
     if (game === "latticeburst") {
       const leaderboard = await User.find({ bestScoreLatticeBurst: { $gt: 0 } })
-        .select("username avatarUrl bestScoreLatticeBurst")
+        .select("username avatarVersion bestScoreLatticeBurst")
         .sort({ bestScoreLatticeBurst: -1 })
         .limit(10)
         .lean();
@@ -646,7 +648,7 @@ export async function GET(request: Request) {
         leaderboard: leaderboard.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: u.avatarUrl || null,
+          avatarUrl: avatarSrc(u),
           score: u.bestScoreLatticeBurst,
         })),
       });

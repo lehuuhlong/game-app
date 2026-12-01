@@ -113,18 +113,11 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 **`src/app/api/users/[id]/score/route.ts`** — four edits:
 
 1. `'<id>'` in `VALID_GAMES`.
-2. update branch (the client sends `game: '<id>'`, never `gameType`):
-
-   ```ts
-   } else if (game === '<id>') {
-     const { score } = body;
-     if (typeof score === 'number' && score > (user.<field> || 0)) {
-       user.<field> = score;
-     }
-   }
-   ```
-
-   Time-trial: copy the `nonogram` branch (`NONOGRAM_FIELD_MAP`, lower time wins, `0` = never won).
+2. the write (the client sends `game: '<id>'`, never `gameType`). Writes are atomic MongoDB operators, never read-modify-`save()`:
+   - plain best score: one line in the `SCORE_FIELD` map, `<id>: '<field>',` (applied with `$max`);
+   - extra "higher is better" values: a `case '<id>':` calling `bestScore('<field>', body.<value>)`;
+   - counters (wins/totals): `duel('<id>Wins', '<id>Total', body.won)` (`$inc`);
+   - time-trial: copy the `nonogram` case (`fasterTimes.push([field, time])`, a conditional `$set` that only lowers a time; `0` = never won).
 
 3. response JSON: `<field>: user.<field>,`
 4. if A+: add to the local `isProgressiveGame`; if a run can be long/puzzle-like: add to `isPuzzleOrLongGame` (uses max(server elapsed, reported duration)).
@@ -134,7 +127,7 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 
 ## 5. Leaderboard UI — A B C ★
 
-**`src/app/api/leaderboard/route.ts`** — copy the `spaceinvaders` block (`.find({ <field>: { $gt: 0 } }).select('username avatarUrl <field>').sort({ <field>: -1 }).limit(10).lean()` → `{ game, leaderboard: [{ rank, username, avatarUrl, score }] }`). Time-trial: copy `nonogram` (`level` param, ascending sort). Multiplayer: copy `billiards` (wins/total/winRate). Note: `neonsnake`/`blockdrop` branches appear twice — the second copies are dead code, don't copy them.
+**`src/app/api/leaderboard/route.ts`** — copy the `spaceinvaders` block (`.find({ <field>: { $gt: 0 } }).select('username avatarVersion <field>').sort({ <field>: -1 }).limit(10).lean()` → `{ game, leaderboard: [{ rank, username, avatarUrl: avatarSrc(u), score }] }`; never select `avatarUrl` itself, it is the stored image). Time-trial: copy `nonogram` (`level` param, ascending sort). Multiplayer: copy `billiards` (wins/total/winRate). Note: `neonsnake`/`blockdrop` branches appear twice — the second copies are dead code, don't copy them.
 
 **`src/components/leaderboard/board.ts`** — add `'<id>'` to `BOARD_IDS` (duels with the other duels, solo games with the solo ones; this is the rail order on /leaderboard). Duel boards read wins / win % automatically. A score game needs nothing more (it shows `<score> pts`); add a `case '<id>':` in `toRow` for a time trial (copy `nonogram`, and add its levels to `LEVELS`) or to show an extra detail (copy `aimtrainer`).
 
@@ -146,7 +139,7 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 |---|---|
 | `socket-server/types.ts` **and** `src/types/socket.ts` | `GameType` union, state interfaces, `ClientToServerEvents` / `ServerToClientEvents` (mirror both files) |
 | `socket-server/games/<id>.ts` (new) **and** `socket-server/games/index.ts` | a `GameModule`: state `Map`, `start` / `resync` / `onPlayerLeave` / `cleanup` hooks and `registerEvents`; register it in `GAME_MODULES` (no edits to `handlers.ts`) |
-| `src/app/api/matches/route.ts` | `MULTIPLAYER_GAMES`; wins/total increment branch; fields in `sanitizeUser` |
+| `src/app/api/matches/route.ts` | `MULTIPLAYER_GAMES`; `STAT_FIELDS` entry `<id>: ["<id>Wins", "<id>Total"]` (atomic `$inc`); fields in `sanitizeUser` |
 | `src/models/User.ts` (+ login route, AuthProvider) | `<id>Wins`, `<id>Total`, compound index `{ <id>Wins: -1, <id>Total: -1 }` |
 | `src/components/landing/ActiveRoomsBar.tsx` | `MULTIPLAYER_GAMES` entry if it should appear in the live-lobby strip |
 

@@ -13,10 +13,12 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
+import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
 
 export async function GET(request: Request) {
   try {
     await dbConnect();
+    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const p1 = searchParams.get("player1")?.trim();
@@ -40,10 +42,10 @@ export async function GET(request: Request) {
     // Fetch user profiles for avatars & display
     const [user1, user2] = await Promise.all([
       User.findOne({ username: p1 })
-        .select("_id username avatarUrl")
+        .select("_id username avatarVersion")
         .lean(),
       User.findOne({ username: p2 })
-        .select("_id username avatarUrl")
+        .select("_id username avatarVersion")
         .lean(),
     ]);
 
@@ -155,13 +157,13 @@ export async function GET(request: Request) {
     return NextResponse.json({
       player1: {
         username: user1?.username || p1,
-        avatarUrl: user1?.avatarUrl || null,
+        avatarUrl: avatarSrc(user1),
         wins: p1Wins,
         winRate: p1WinRate,
       },
       player2: {
         username: user2?.username || p2,
-        avatarUrl: user2?.avatarUrl || null,
+        avatarUrl: avatarSrc(user2),
         wins: p2Wins,
         winRate: p2WinRate,
       },

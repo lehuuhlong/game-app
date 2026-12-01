@@ -9,6 +9,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
+import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -17,6 +18,7 @@ function escapeRegex(str: string): string {
 export async function GET(request: Request) {
   try {
     await dbConnect();
+    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q');
@@ -38,12 +40,13 @@ export async function GET(request: Request) {
     }
 
     const [users, total] = await Promise.all([
-      User.find(filter).select('-__v').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      // Public fields only: no stored image (see avatarSrc) and no private Pikachu checkpoint.
+      User.find(filter).select('-__v -pikachuSavedGame').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       User.countDocuments(filter),
     ]);
 
     return NextResponse.json({
-      users,
+      users: users.map((u) => ({ ...u, avatarUrl: avatarSrc(u) })),
       pagination: {
         page,
         limit,
@@ -60,6 +63,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     await dbConnect();
+    await ensureAvatarVersions();
 
     const body = await request.json();
     const { username, email } = body;
