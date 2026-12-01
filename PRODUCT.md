@@ -8,53 +8,53 @@ web
 
 ## Users
 
-Casual players, friends, and puzzle enthusiasts looking for quick, frictionless browser gaming on both mobile and desktop devices. Users engage either solo during short breaks or socially in private rooms to challenge friends.
+Casual players, friends, and puzzle enthusiasts looking for quick, frictionless browser gaming on both mobile and desktop devices. Users engage solo during short breaks, practice against built-in bots, or compete socially in real-time private rooms.
 
 ## Product Purpose
 
-Provide an accessible, responsive, and delightful web portal for classic single-player logic puzzles and real-time online multiplayer games. Success means zero-friction onboarding, engaging real-time gameplay with low latency, and a cohesive, enjoyable experience.
+Provide an accessible, responsive, and crafted web portal for classic single-player logic/arcade games and real-time online multiplayer duels. Success means zero-friction onboarding, crisp low-latency gameplay, honest telemetry, and a cohesive Observatory + Arena experience across desktop and mobile.
 
 ## Positioning
 
-A zero-friction, modern web gaming hub that combines timeless solo logic games (Sudoku, Minesweeper, 2048, Wordle, Chess) with real-time multiplayer tactical games (Caro/Gomoku, Word Chain/Nối Chữ, Battleship) under one unified glassmorphism aesthetic without requiring password registration or heavy downloads.
+A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-player puzzle, word, logic, reflex, and arcade games alongside **7 real-time multiplayer duel titles** (`Caro`, `Chess`, `Battleship`, `Word Chain`, `Monopoly`, `8 Ball Pool`, and `Keystroke Comet`)—under a cohesive **Observatory + Arena** architecture without passwords or downloads.
 
 ## Operating Context
 
-- Cross-platform web browsers (Desktop Chrome/Firefox/Safari/Edge and mobile touch browsers).
-- Fast casual play sessions (1 to 10 minutes) with instant restarts and responsive touch controls.
-- Real-time multiplayer rooms with room code sharing and live chat.
+- Cross-platform web browsers (Desktop Chrome/Firefox/Safari/Edge and mobile touch browsers down to 375px).
+- Fast casual and competitive sessions (1 to 45 minutes) with instant restarts, responsive touch/keyboard controls, and global `⌘K` Quick-Jump discovery.
+- Real-time multiplayer rooms with `?room=CODE` invite URLs, 6-character room codes, live room expiry countdowns, head-to-head rivalry records, and mutual rematch ready-checks.
 
 ## Capabilities and Constraints
 
-- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion.
-- **Backend / Real-time**: Standalone Node.js Express server running Socket.io for multiplayer rooms, turn timers, and live states.
-- **Database**: MongoDB with Mongoose for persistent user stats, game records, and global leaderboards.
-- **Authentication**: Frictionless, passwordless username-only identification with client-side persistence and backend synchronization.
-- **Single-Player Games**: Sudoku (multi-difficulty, note-taking, error heart system), Minesweeper (beginner to expert, chording), 2048, Wordle (5-letter solver with color hints), T-Rex runner, Aim Trainer, Chess.
-- **Multiplayer Games**: Caro / Gomoku (5-in-a-row, private rooms, turn timers), Word Chain / Nối Chữ (Vietnamese dictionary validation, 20-second timer), Battleship, Monopoly.
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Three.js, Matter.js, `chess.js`.
+- **Backend / Real-time**: Standalone Node.js Express server running Socket.io (`socket-server/`) for multiplayer rooms, turn timers, and live lobby metrics.
+- **Database**: MongoDB with Mongoose for persistent user profiles, score/time/duel records, match history, and global leaderboards.
+- **Authentication**: Frictionless, passwordless username-only identification (2–20 chars, case-sensitive) with client-side persistence, live orbital monogram preview, and backend synchronization.
+- **Single-Player & Arcade Games (18 dedicated + dual-mode)**: `2048`, `Minesweeper` (Beginner/Intermediate/Expert), `Wordle`, `Sudoku` (Easy/Medium/Hard), `T-Rex Runner`, `Flappy Bird`, `Aim Trainer`, `Pikachu`, `Line 98`, `Neon Snake`, `Retro Block Drop`, `Dino Egg Pop`, `Neon Nonogram` (5×5/10×10/15×15), `Cyber Space Invaders`, `Neon Brick Breaker`, `Cyber Tank`, `Neon Maze Muncher`, `Lattice Burst`, plus `Keystroke Comet` solo mode.
+- **Multiplayer Games (7 with live rooms)**: `Caro` (online + bot practice), `Chess` (online + bot practice), `Battleship` (online), `Word Chain` (English & Vietnamese online), `Monopoly` (2–4 players online), `8 Ball Pool` (online duel + local 2P), and `Keystroke Comet` (EN/JA/ZH solo + 1v1 online duel).
 
 ## Brand Commitments
 
 - **Name**: Game Portal.
-- **Visual Feel**: Glassmorphism, deep dark mode backgrounds with vibrant glowing accents, fluid Framer Motion micro-interactions, responsive grid layouts.
-- **Tone**: Playful, modern, intuitive, and distraction-free.
+- **Visual Feel**: Unified **Observatory + Arena** dark aesthetic — deep-space Observatory (`#03050b` ground, hairline rings, Saira extralight display, Instrument Gold wayfinding) for portal discovery (`/`, `/games`, `/leaderboard`, `/players/*`, `⌘K` QuickJump) paired with the Abyssal Navy Arena (`#050a18` canvas, `#111827` slate surfaces, `GameStage` & `MatchLobby`, Inter UI) for gameplay, anchored by a single steel-blue CTA (`#5070b8`).
+- **Tone**: Calm, crisp, tactile, instrument-grade, and distraction-free.
 
 ## Evidence on Hand
 
-- Fully functional codebase with Next.js frontend (`src/`) and standalone WebSocket server (`socket-server/`).
-- Implemented games located in `src/games/` (2048, aimtrainer, battleship, caro, chess, minesweeper, monopoly, sudoku, trex, wordchain, wordle).
-- MongoDB models in `src/models/` and shared types in `shared/`.
+- Fully functional codebase with Next.js frontend (`src/`), shared arena/shell primitives (`src/components/shared/`), and standalone WebSocket server (`socket-server/`).
+- All 25 implemented games located in `src/games/`: `2048`, `aimtrainer`, `battleship`, `billiards`, `blockdrop`, `brickbreaker`, `caro`, `chess`, `eggpop`, `flappybird`, `latticeburst`, `line98`, `mazemuncher`, `minesweeper`, `monopoly`, `neonsnake`, `nonogram`, `pikachu`, `spaceinvaders`, `sudoku`, `tankbattle`, `trex`, `typecomet`, `wordchain`, `wordle`.
+- MongoDB models in `src/models/` and shared socket/security types in `src/types/` and `src/lib/`.
 
 ## Product Principles
 
-1. **Zero-Friction Access**: Players should be in a game within seconds. No lengthy forms, passwords, or mandatory onboarding walls.
-2. **Instant & Responsive**: UI state, board interactions, animations, and multiplayer socket sync must feel instantaneous and snappy.
-3. **Cohesive Polish**: Every game, whether 2048, Sudoku, or Caro, feels part of one unified, premium visual system with consistent UI controls and feedback.
-4. **Touch & Desktop Parity**: Flawless experience across both high-density desktop displays and touch-based mobile screens.
-5. **Fair & Transparent Play**: Clear rules, visible turn timers, and honest leaderboard tracking.
+1. **Zero-Friction Access**: Players launch any game or join a room within seconds—no lengthy forms, passwords, or blocking guest traps.
+2. **Instant & Responsive**: Viewport-fitted boards/canvases (`useViewportArena`), HiDPI rendering, zero-asset Web Audio (`useArcadeAudio`), and responsive socket sync.
+3. **Cohesive Polish**: Every game shares unified `GameStage` and `MatchLobby` ergonomics while preserving its signature gameplay character.
+4. **Touch & Desktop Parity**: `>= 44px` interactive targets, keyboard/arrow navigation, roving focus, and touch-ready controls across every view.
+5. **Fair & Transparent Play**: Honest server/socket status notices, anti-cheat session verification, clear rules drawers, and transparent leaderboard & head-to-head tracking.
 
 ## Accessibility & Inclusion
 
-- Responsive layout adapting to various viewport sizes and touch targets.
-- High contrast readable text against dark glassmorphic surfaces.
-- Clear visual state indicators (turn active, timer warnings, win/loss feedback) paired with text labels.
+- Global `:focus-visible` outlines, skip-to-content navigation, ARIA dialog focus trapping (`PortalDialog`), and `prefers-reduced-motion` support across CSS and Framer Motion.
+- WCAG AA contrast (`#f1f5f9`, `#94a3b8`, and `#8b9cb3` on `#111827` and `#050a18` surfaces).
+- Clear visual state indicators without relying on color alone or structural emojis.

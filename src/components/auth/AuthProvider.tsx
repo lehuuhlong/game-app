@@ -43,6 +43,8 @@ export interface AuthUser {
   battleshipTotal?: number;
   monopolyWins?: number;
   monopolyTotal?: number;
+  billiardsWins?: number;
+  billiardsTotal?: number;
   pikachuBestScore?: number;
   pikachuHighestLevel?: number;
   pikachuSavedGame?: {
@@ -167,7 +169,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const persistUser = useCallback((u: AuthUser) => {
     setUser(u);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(u));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(u));
+    } catch {
+      // Ignore storage quota or private browsing write failures
+    }
   }, []);
 
   const login = useCallback(async (username: string): Promise<{ error?: string }> => {
@@ -242,7 +248,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage failures
+    }
   }, []);
 
   return (

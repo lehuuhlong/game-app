@@ -19,11 +19,45 @@ interface H2HData {
   draws: number;
 }
 
-interface HeadToHeadBadgeProps {
+export interface HeadToHeadBadgeProps {
   player1: string; // My username
   player2: string; // Opponent username
   gameType?: string;
   compact?: boolean;
+}
+
+function CrossedOrbitIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      <ellipse
+        cx="8"
+        cy="8"
+        rx="6.2"
+        ry="2.8"
+        transform="rotate(-35 8 8)"
+        stroke="currentColor"
+        strokeWidth="1.25"
+      />
+      <ellipse
+        cx="8"
+        cy="8"
+        rx="6.2"
+        ry="2.8"
+        transform="rotate(35 8 8)"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        opacity="0.7"
+      />
+      <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+    </svg>
+  );
 }
 
 export function HeadToHeadBadge({
@@ -32,64 +66,92 @@ export function HeadToHeadBadge({
   gameType,
   compact = false,
 }: HeadToHeadBadgeProps) {
-  const [data, setData] = useState<H2HData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const requestKey =
+    player1 && player2 && player1 !== player2
+      ? `${player1}\0${player2}\0${gameType ?? ""}`
+      : "";
+  const [result, setResult] = useState<{
+    key: string;
+    data: H2HData | null;
+    failed: boolean;
+  } | null>(null);
 
   useEffect(() => {
-    if (!player1 || !player2 || player1 === player2) {
-      setLoading(false);
-      return;
-    }
+    if (!requestKey) return;
 
-    let active = true;
-    setLoading(true);
+    const controller = new AbortController();
 
     async function fetchH2H() {
       try {
         let url = `/api/matches/h2h?player1=${encodeURIComponent(player1)}&player2=${encodeURIComponent(player2)}`;
         if (gameType) url += `&gameType=${encodeURIComponent(gameType)}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Failed to fetch");
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        if (active) setData(json);
+        if (!controller.signal.aborted) {
+          setResult({ key: requestKey, data: json, failed: false });
+        }
       } catch (err) {
+        if ((err as Error).name === "AbortError") return;
         console.error("Error fetching H2H stats:", err);
-      } finally {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) {
+          setResult({ key: requestKey, data: null, failed: true });
+        }
       }
     }
 
-    fetchH2H();
+    void fetchH2H();
     return () => {
-      active = false;
+      controller.abort();
     };
-  }, [player1, player2, gameType]);
+  }, [requestKey, player1, player2, gameType]);
 
-  if (!player1 || !player2 || player1 === player2) {
+  if (!requestKey) {
     return null;
   }
 
+  const loading = result?.key !== requestKey;
+  const data = loading ? null : result?.data ?? null;
+  const failed = loading ? false : result?.failed ?? false;
+
+  const sizeClass = compact
+    ? "px-2.5 py-1 text-[11px]"
+    : "px-3 py-1.5 text-xs";
+
   if (loading) {
     return (
-      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface border border-border/60 text-[11px] text-foreground-muted animate-pulse">
-        <span className="h-1.5 w-1.5 rounded-full bg-accent/50 animate-ping" />
-        <span>Loading H2H...</span>
+      <div
+        className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface font-mono tabular-nums text-foreground-muted ${sizeClass}`}
+      >
+        <span
+          className="h-1.5 w-1.5 rounded-full bg-accent/70 motion-safe:animate-pulse"
+          aria-hidden="true"
+        />
+        <span>Loading H2H…</span>
       </div>
     );
   }
 
-  const isFirstEncounter = !data || data.totalMatches === 0;
-
-  if (isFirstEncounter) {
+  if (failed || !data) {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-medium ${
-          compact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
-        }`}
+        className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface font-mono tabular-nums text-foreground-muted ${sizeClass}`}
       >
-        <span>⚔️</span>
+        <CrossedOrbitIcon className="text-foreground-muted" />
+        <span>H2H vs {player2} unavailable</span>
+      </div>
+    );
+  }
+
+  if (data.totalMatches === 0) {
+    return (
+      <div
+        className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface text-foreground-secondary ${sizeClass}`}
+      >
+        <CrossedOrbitIcon className="text-accent" />
         <span>
-          First match vs <strong className="text-foreground font-bold">{player2}</strong>
+          First match vs{" "}
+          <strong className="font-semibold text-foreground">{player2}</strong>
         </span>
       </div>
     );
@@ -97,22 +159,20 @@ export function HeadToHeadBadge({
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface text-foreground font-semibold shadow-sm ${
-        compact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
-      }`}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface font-mono tabular-nums text-foreground ${sizeClass}`}
     >
-      <span className="text-amber-400">⚔️</span>
-      <span className="text-foreground-secondary">H2H:</span>
-      <span className="font-bold text-sky-400">{data.player1.wins}W</span>
-      <span className="text-foreground-muted">-</span>
-      <span className="font-bold text-rose-400">{data.player2.wins}L</span>
+      <CrossedOrbitIcon className="text-accent" />
+      <span className="text-foreground-secondary">H2H</span>
+      <span className="font-semibold text-foreground">{data.player1.wins}W</span>
+      <span className="text-foreground-muted">–</span>
+      <span className="font-medium text-foreground-secondary">{data.player2.wins}L</span>
       {data.draws > 0 && (
         <>
-          <span className="text-foreground-muted">-</span>
+          <span className="text-foreground-muted">–</span>
           <span className="text-foreground-muted">{data.draws}D</span>
         </>
       )}
-      <span className="text-foreground-muted font-normal">({data.player1.winRate}% WR)</span>
+      <span className="text-foreground-muted">({data.player1.winRate}%)</span>
     </div>
   );
 }

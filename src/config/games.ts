@@ -22,17 +22,23 @@ export interface GameInfo {
   releasedAt?: string;
 }
 
+export type GameConfig = GameInfo;
+
+export type GamePlayMode = 'solo' | 'online' | 'bot' | 'local';
+
+export type GameRankedMetric = 'score' | 'time' | 'wins';
+
 export const GAMES: GameInfo[] = [
   {
     id: 'billiards',
     title: '8 Ball Pool',
     description:
-      'Classic 8-ball billiards with realistic Matter.js physics. Aim with the cue stick, pot your balls, then sink the 8 to win in local 2-player mode.',
+      'Classic 8-ball billiards with realistic Matter.js physics. Aim with the cue stick, pot your balls, and sink the 8 to win in online duels or local 2-player mode.',
     route: '/games/billiards',
     releasedAt: '2026-09-14',
     minPlayers: 2,
     maxPlayers: 2,
-    tags: ['Strategy', 'Board Game', 'Physics'],
+    tags: ['Strategy', 'Multiplayer', 'Board Game', 'Physics'],
   },
   {
     id: 'flappybird',
@@ -298,7 +304,92 @@ export const MULTIPLAYER_GAMES = [
   'wordchain',
   'monopoly',
   'billiards',
+  'typecomet',
 ];
+
+export const GAME_DURATIONS: Record<string, string> = {
+  '2048': '3–10m',
+  caro: '5–15m',
+  minesweeper: '2–8m',
+  wordle: '3–5m',
+  sudoku: '5–20m',
+  trex: '1–5m',
+  flappybird: '1–5m',
+  wordchain: '3–10m',
+  aimtrainer: '1m',
+  battleship: '10–20m',
+  monopoly: '15–45m',
+  chess: '10–30m',
+  billiards: '10–20m',
+  line98: '5–20m',
+  neonsnake: '1–5m',
+  blockdrop: '2–10m',
+  eggpop: '3–10m',
+  nonogram: '3–15m',
+  pikachu: '5–15m',
+  brickbreaker: '3–10m',
+  spaceinvaders: '3–8m',
+  typecomet: '3–10m',
+  tankbattle: '5–15m',
+  mazemuncher: '4–12m',
+  latticeburst: '5–20m',
+};
+
+export const GAME_MODES: Record<string, GamePlayMode[]> = {
+  billiards: ['online', 'local'],
+  flappybird: ['solo'],
+  '2048': ['solo'],
+  caro: ['online', 'bot'],
+  minesweeper: ['solo'],
+  wordle: ['solo'],
+  sudoku: ['solo'],
+  trex: ['solo'],
+  wordchain: ['online'],
+  aimtrainer: ['solo'],
+  battleship: ['online'],
+  monopoly: ['online'],
+  chess: ['online', 'bot'],
+  pikachu: ['solo'],
+  line98: ['solo'],
+  neonsnake: ['solo'],
+  blockdrop: ['solo'],
+  eggpop: ['solo'],
+  nonogram: ['solo'],
+  spaceinvaders: ['solo'],
+  typecomet: ['solo', 'online'],
+  brickbreaker: ['solo'],
+  tankbattle: ['solo'],
+  mazemuncher: ['solo'],
+  latticeburst: ['solo'],
+};
+
+export const GAME_RANKED_METRIC: Record<string, GameRankedMetric> = {
+  billiards: 'wins',
+  flappybird: 'score',
+  '2048': 'score',
+  caro: 'wins',
+  minesweeper: 'time',
+  wordle: 'wins',
+  sudoku: 'time',
+  trex: 'score',
+  wordchain: 'wins',
+  aimtrainer: 'score',
+  battleship: 'wins',
+  monopoly: 'wins',
+  chess: 'wins',
+  pikachu: 'score',
+  line98: 'score',
+  neonsnake: 'score',
+  blockdrop: 'score',
+  eggpop: 'score',
+  nonogram: 'time',
+  spaceinvaders: 'score',
+  typecomet: 'score',
+  brickbreaker: 'score',
+  tankbattle: 'score',
+  mazemuncher: 'score',
+  latticeburst: 'score',
+};
 
 export const SCORE_GAMES = [
   '2048',
@@ -327,6 +418,10 @@ export function isMultiplayerGame(gameType: string): boolean {
   return MULTIPLAYER_GAMES.includes(gameType);
 }
 
+export function getGameById(id: string): GameInfo | undefined {
+  return GAMES.find((g) => g.id === id);
+}
+
 /** How long a game keeps its "New" badge after `releasedAt`. */
 export const NEW_GAME_WINDOW_DAYS = 21;
 
@@ -343,7 +438,7 @@ export function getNewGames(now: number = Date.now()): GameInfo[] {
 }
 
 export function getGameDisplayTitle(id: string): string {
-  const game = GAMES.find((g) => g.id === id);
+  const game = getGameById(id);
   if (game) return game.title;
   return id.charAt(0).toUpperCase() + id.slice(1);
 }

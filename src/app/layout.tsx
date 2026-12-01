@@ -15,6 +15,7 @@ const inter = Inter({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -24,9 +25,6 @@ export const metadata: Metadata = {
   keywords: ["games", "2048", "caro", "gomoku", "online games", "multiplayer"],
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-    ],
-    apple: [
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
   },
@@ -44,9 +42,17 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body id="top" className="min-h-full flex flex-col antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-cta focus:px-5 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.2em] focus:text-cta-foreground focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <AuthProvider>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
           <Footer />
         </AuthProvider>
         <Analytics />

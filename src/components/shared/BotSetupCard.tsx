@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { BOT_LEVELS, type BotLevel } from "@/lib/botMatch";
 
 interface SideOption<S extends string> {
@@ -8,12 +8,88 @@ interface SideOption<S extends string> {
   label: string;
 }
 
-interface BotSetupCardProps<S extends string> {
+export interface BotSetupCardProps<S extends string> {
   sides: SideOption<S>[];
   defaultSide: S;
   /** Whether the player is signed in (bot games are only saved for signed-in players). */
   signedIn: boolean;
   onStart: (level: BotLevel, side: S) => void;
+}
+
+interface RadioOption<T extends string> {
+  id: T;
+  label: string;
+}
+
+function RovingRadioGroup<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  columns = options.length,
+}: {
+  options: readonly RadioOption<T>[];
+  value: T;
+  onChange: (next: T) => void;
+  label: string;
+  columns?: number;
+}) {
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      nextIndex = (index + 1) % options.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      nextIndex = (index - 1 + options.length) % options.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = options.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextOption = options[nextIndex];
+    if (nextOption) {
+      onChange(nextOption.id);
+      buttonRefs.current[nextIndex]?.focus();
+    }
+  };
+
+  return (
+    <div
+      className="grid gap-2"
+      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      role="radiogroup"
+      aria-label={label}
+    >
+      {options.map((opt, idx) => {
+        const active = opt.id === value;
+        return (
+          <button
+            key={opt.id}
+            ref={(el) => {
+              buttonRefs.current[idx] = el;
+            }}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            tabIndex={active ? 0 : -1}
+            onClick={() => onChange(opt.id)}
+            onKeyDown={(e) => handleKeyDown(e, idx)}
+            className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              active
+                ? "border-accent bg-accent/15 text-foreground"
+                : "border-border bg-background text-foreground-secondary hover:border-border-hover hover:text-foreground"
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 /**
@@ -30,7 +106,7 @@ export function BotSetupCard<S extends string>({
   const [side, setSide] = useState<S>(defaultSide);
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
+    <div className="space-y-4 rounded-2xl border border-border bg-surface p-6">
       <div className="flex items-center gap-2.5">
         <svg
           width="20"
@@ -41,7 +117,7 @@ export function BotSetupCard<S extends string>({
           strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-accent shrink-0"
+          className="shrink-0 text-accent"
           aria-hidden="true"
         >
           <rect x="4" y="8" width="16" height="12" rx="3" />
@@ -59,76 +135,42 @@ export function BotSetupCard<S extends string>({
       </p>
 
       <fieldset className="space-y-2">
-        <legend className="text-xs font-semibold uppercase tracking-wider text-foreground-muted mb-2">
+        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-foreground-secondary">
           Difficulty
         </legend>
-        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Difficulty">
-          {BOT_LEVELS.map((l) => {
-            const active = l.id === level;
-            return (
-              <button
-                key={l.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setLevel(l.id)}
-                className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  active
-                    ? "border-accent bg-accent/10 text-foreground"
-                    : "border-border bg-background text-foreground-secondary hover:text-foreground hover:border-border-hover"
-                }`}
-              >
-                {l.label}
-              </button>
-            );
-          })}
-        </div>
+        <RovingRadioGroup
+          options={BOT_LEVELS}
+          value={level}
+          onChange={setLevel}
+          label="Difficulty"
+          columns={3}
+        />
         <p className="text-xs text-foreground-muted">
           {BOT_LEVELS.find((l) => l.id === level)?.hint}
         </p>
       </fieldset>
 
       <fieldset>
-        <legend className="text-xs font-semibold uppercase tracking-wider text-foreground-muted mb-2">
+        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-foreground-secondary">
           You play
         </legend>
-        <div
-          className="grid gap-2"
-          style={{ gridTemplateColumns: `repeat(${sides.length}, minmax(0, 1fr))` }}
-          role="radiogroup"
-          aria-label="Your side"
-        >
-          {sides.map((s) => {
-            const active = s.id === side;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setSide(s.id)}
-                className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  active
-                    ? "border-accent bg-accent/10 text-foreground"
-                    : "border-border bg-background text-foreground-secondary hover:text-foreground hover:border-border-hover"
-                }`}
-              >
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
+        <RovingRadioGroup
+          options={sides}
+          value={side}
+          onChange={setSide}
+          label="Your side"
+        />
       </fieldset>
 
       <button
         type="button"
         onClick={() => onStart(level, side)}
-        className="w-full rounded-xl bg-cta py-3 text-sm font-bold text-cta-foreground hover:bg-cta-hover transition-colors"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-cta py-3 text-sm font-bold text-cta-foreground shadow-surface-sm transition-colors hover:bg-cta-hover active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Start Practice Game
       </button>
       {!signedIn && (
-        <p className="text-xs text-foreground-muted text-center">
+        <p className="text-center text-xs text-foreground-muted">
           Sign in to keep your bot games in your match history.
         </p>
       )}
@@ -144,14 +186,19 @@ export function BotSaveNote({ state }: { state: BotSaveState }) {
     state === "saving"
       ? "Saving to your match history..."
       : state === "saved"
-      ? "Saved to your match history. Not ranked."
-      : state === "failed"
-      ? "Could not save this game to your history."
-      : state === "guest"
-      ? "Sign in to keep bot games in your match history."
-      : "";
+        ? "Saved to your match history. Not ranked."
+        : state === "failed"
+          ? "Could not save this game to your history."
+          : state === "guest"
+            ? "Sign in to keep bot games in your match history."
+            : "";
   if (!text) return null;
   return (
-    <p className={`text-xs ${state === "failed" ? "text-rose-400" : "text-foreground-muted"}`}>{text}</p>
+    <p
+      className={`text-xs ${state === "failed" ? "text-red-400" : "text-foreground-muted"}`}
+      role={state === "failed" ? "alert" : undefined}
+    >
+      {text}
+    </p>
   );
 }

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth, LoginModal } from "@/components/auth";
 import { playerHref } from "@/components/profile/records";
-import { BrandMark } from "./BrandMark";
 import { getNewGames } from "@/config/games";
+import { BrandMark } from "./BrandMark";
+import { QuickJumpModal } from "./QuickJumpModal";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -18,17 +19,14 @@ const navLinks = [
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
 
-// Games still wearing the "New" badge; the Games link carries a marker while any exist.
-const NEW_COUNT = getNewGames().length;
-
-function NewMarker({ inline = false }: { inline?: boolean }) {
-  if (NEW_COUNT === 0) return null;
+function NewMarker({ count, inline = false }: { count: number; inline?: boolean }) {
+  if (count === 0) return null;
   return inline ? (
-    <span className="ml-auto mr-3 rounded-full bg-cta px-2.5 py-0.5 font-mono text-[10px] tabular-nums tracking-[0.12em] text-cta-foreground">
-      {NEW_COUNT} new
+    <span className="ml-auto mr-3 rounded-full bg-cta px-2.5 py-0.5 font-mono text-[11px] tabular-nums tracking-[0.12em] text-cta-foreground">
+      {count} new
     </span>
   ) : (
-    <span className="absolute right-2 top-1.5 flex h-1.5 w-1.5" aria-hidden="true">
+    <span className="relative ml-2 inline-flex h-1.5 w-1.5 align-middle" aria-hidden="true">
       <span className="absolute inset-0 rounded-full bg-blue-300/70 motion-safe:animate-ping" />
       <span className="relative h-1.5 w-1.5 rounded-full bg-blue-300" />
     </span>
@@ -39,15 +37,85 @@ function isActivePath(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function isArenaRoute(pathname: string) {
+  return /^\/games\/.+/.test(pathname);
+}
+
 export function Navbar() {
-  const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname() ?? "/";
+  const isArena = isArenaRoute(pathname);
+  const surface = isArena ? "arena" : "observatory";
+
+  // Tracking the pathname where the drawer was opened closes it automatically on navigation
+  const [drawerPath, setDrawerPath] = useState<string | null>(null);
+  const mobileOpen = drawerPath === pathname;
+
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const reduce = useReducedMotion();
 
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuId = useId();
+
+  // Compute new games dynamically so it never freezes across UTC day boundaries
+  const newCount = useMemo(() => getNewGames().length, []);
+
+  // Keep body data-surface synced so portal overlays & overscroll inherit the active surface tokens
+  useEffect(() => {
+    document.body.setAttribute("data-surface", surface);
+  }, [surface]);
+
+  // Global Cmd+K / Ctrl+K shortcut for QuickJumpModal
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setDrawerPath(null);
+        setQuickJumpOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Escape and outside-click close for mobile drawer
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDrawerPath(null);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setDrawerPath(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKey);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [mobileOpen]);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#03050b]/80 backdrop-blur-md">
+    <header
+      ref={headerRef}
+      data-surface={surface}
+      className={`sticky top-0 z-50 border-b backdrop-blur-lg transition-colors duration-200 ${
+        isArena
+          ? "border-border bg-[#050a18]/85"
+          : "border-white/[0.08] bg-[#03050b]/85"
+      }`}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-6">
+        <div className="flex h-16 items-center justify-between gap-4 sm:gap-6">
           <BrandMark />
 
           {/* Desktop nav */}
@@ -59,22 +127,26 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative px-5 py-2 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.32em] [font-stretch:112%] transition-colors duration-200 ${FOCUS} ${
+                  className={`relative inline-flex h-16 min-h-11 items-center px-5 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.32em] [font-stretch:112%] transition-colors duration-200 ${FOCUS} ${
                     active ? "text-amber-200" : "text-slate-400 hover:text-slate-100"
                   }`}
                 >
-                  {link.label}
-                  {link.href === "/games" && NEW_COUNT > 0 && (
+                  <span>{link.label}</span>
+                  {link.href === "/games" && newCount > 0 && (
                     <>
-                      <span className="sr-only"> ({NEW_COUNT} new)</span>
-                      <NewMarker />
+                      <span className="sr-only"> ({newCount} new)</span>
+                      <NewMarker count={newCount} />
                     </>
                   )}
                   {active && (
                     <motion.span
                       layoutId="nav-indicator"
-                      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-x-5 -bottom-[17px] h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent"
+                      transition={
+                        reduce
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 380, damping: 32 }
+                      }
+                      className="absolute inset-x-5 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent"
                     />
                   )}
                 </Link>
@@ -83,16 +155,62 @@ export function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Quick-Jump trigger (Cmd+K / Ctrl+K) */}
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerPath(null);
+                setQuickJumpOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-label="Quick jump to any game (Command+K)"
+              title="Quick jump to any game (⌘K)"
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full border border-white/[0.14] bg-white/[0.02] px-2.5 text-slate-300 transition-colors duration-200 hover:border-white/35 hover:text-white sm:px-4 ${FOCUS}`}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="text-blue-300"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <span className="hidden font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] [font-stretch:112%] sm:inline">
+                Jump
+              </span>
+              <kbd className="hidden rounded border border-white/15 px-1.5 py-0.5 font-mono text-[11px] leading-none text-slate-400 lg:inline-block">
+                ⌘K
+              </kbd>
+            </button>
+
             <UserMenu />
 
             <button
+              ref={menuButtonRef}
               type="button"
-              className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-colors hover:border-white/35 hover:text-white md:hidden ${FOCUS}`}
-              onClick={() => setMobileOpen(!mobileOpen)}
+              className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-colors hover:border-white/35 hover:text-white md:hidden ${FOCUS}`}
+              onClick={() => setDrawerPath(mobileOpen ? null : pathname)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
+              aria-controls={mobileMenuId}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
                 {mobileOpen ? (
                   <>
                     <line x1="18" y1="6" x2="6" y2="18" />
@@ -114,28 +232,34 @@ export function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id={mobileMenuId}
             initial={reduce ? false : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: reduce ? 0.01 : 0.2 }}
             className="overflow-hidden border-t border-white/[0.08] md:hidden"
           >
-            <nav aria-label="Main" className="flex flex-col px-4 py-2">
+            <nav aria-label="Mobile navigation" className="flex flex-col px-4 py-2">
               {navLinks.map((link) => {
                 const active = isActivePath(pathname, link.href);
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => setDrawerPath(null)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center justify-between border-b border-white/[0.06] py-4 font-[family-name:var(--font-display)] text-xs uppercase tracking-[0.3em] last:border-b-0 ${FOCUS} ${
-                      active ? "text-amber-200" : "text-slate-400"
+                    className={`flex min-h-11 items-center justify-between border-b border-white/[0.06] py-3 font-[family-name:var(--font-display)] text-xs uppercase tracking-[0.3em] [font-stretch:112%] last:border-b-0 ${FOCUS} ${
+                      active ? "text-amber-200" : "text-slate-400 hover:text-slate-100"
                     }`}
                   >
-                    {link.label}
-                    {link.href === "/games" && <NewMarker inline />}
-                    {active && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden="true" />}
+                    <span>{link.label}</span>
+                    {link.href === "/games" && <NewMarker count={newCount} inline />}
+                    {active && (
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-amber-300"
+                        aria-hidden="true"
+                      />
+                    )}
                   </Link>
                 );
               })}
@@ -143,6 +267,11 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <QuickJumpModal
+        open={quickJumpOpen}
+        onClose={() => setQuickJumpOpen(false)}
+      />
     </header>
   );
 }
@@ -151,26 +280,23 @@ export function Navbar() {
 function UserAvatar({
   avatarUrl,
   initial,
-  size = "md",
+  username,
 }: {
   avatarUrl: string | null;
   initial: string;
-  size?: "sm" | "md";
+  username: string;
 }) {
-  const dim = size === "sm" ? "h-7 w-7 text-xs" : "h-10 w-10 text-sm";
   if (avatarUrl) {
     return (
       <img
         src={avatarUrl}
-        alt="Avatar"
-        className={`${dim} rounded-full border border-white/25 object-cover`}
+        alt={`${username} avatar`}
+        className="h-9 w-9 rounded-full border border-white/25 object-cover"
       />
     );
   }
   return (
-    <div
-      className={`${dim} flex items-center justify-center rounded-full border border-white/25 font-[family-name:var(--font-display)] font-light text-slate-100`}
-    >
+    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 font-[family-name:var(--font-display)] text-sm font-light text-slate-100">
       {initial}
     </div>
   );
@@ -181,21 +307,31 @@ function UserMenu() {
   const { user } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
-  // Not logged in
   if (!user) {
     return (
       <>
         <button
           type="button"
           onClick={() => setShowLoginModal(true)}
-          className={`inline-flex h-10 items-center gap-3 rounded-full border border-transparent px-1.5 sm:border-white/20 sm:pl-5 sm:pr-2 text-slate-200 transition-colors duration-200 hover:text-white sm:hover:border-white/45 ${FOCUS}`}
+          aria-haspopup="dialog"
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full border border-transparent px-1 text-slate-200 transition-colors duration-200 hover:text-white sm:border-white/20 sm:pl-4 sm:pr-2 sm:hover:border-white/45 ${FOCUS}`}
           title="Log in or choose a username"
         >
-          <span className="hidden font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.3em] [font-stretch:112%] sm:inline">
+          <span className="hidden font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.28em] [font-stretch:112%] sm:inline">
             Sign in
           </span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 sm:h-7 sm:w-7" aria-hidden="true">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 sm:h-7 sm:w-7"
+            aria-hidden="true"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
             </svg>
@@ -213,21 +349,23 @@ function UserMenu() {
     );
   }
 
-  const initial = user.username[0]?.toUpperCase() || "?";
+  const initial = Array.from(user.username)[0]?.toUpperCase() || "?";
 
   return (
-    <>
-      <Link
-        href={playerHref(user.username)}
-        className={`flex items-center gap-3 rounded-full transition-colors duration-200 hover:text-white ${FOCUS}`}
-        title={`${user.username} - View profile, stats & history`}
-        aria-label="User profile and stats"
-      >
-        <span className="hidden max-w-[10rem] truncate font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] text-slate-300 sm:inline">
-          {user.username}
-        </span>
-        <UserAvatar avatarUrl={user.avatarUrl} initial={initial} />
-      </Link>
-    </>
+    <Link
+      href={playerHref(user.username)}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-full px-1 transition-colors duration-200 hover:text-white ${FOCUS}`}
+      title={`${user.username} - View profile, stats & history`}
+      aria-label={`${user.username} — View profile and stats`}
+    >
+      <span className="hidden max-w-[10rem] truncate font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] [font-stretch:112%] text-slate-300 sm:inline">
+        {user.username}
+      </span>
+      <UserAvatar
+        avatarUrl={user.avatarUrl}
+        initial={initial}
+        username={user.username}
+      />
+    </Link>
   );
 }
