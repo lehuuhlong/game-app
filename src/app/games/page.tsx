@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { GAMES, MULTIPLAYER_GAMES, getNewGames, isNewGame, type GameInfo } from '@/config/games';
 import { NewBadge, Plate } from '@/components/landing/observatory/CatalogCard';
 import { Launcher } from '@/components/landing/observatory/Launcher';
+import { PRESERVE_3D, Tilt3D, Z } from '@/components/landing/observatory/Tilt3D';
 import { MODES } from '@/components/landing/observatory/modes';
 import { DISPLAY, FOCUS, playersLabel } from '@/components/landing/observatory/ui';
 
@@ -73,28 +74,32 @@ function LibraryTile({ game }: { game: GameInfo }) {
   const isDuel = MULTIPLAYER_GAMES.includes(game.id);
   return (
     <Link href={game.route} className={`group block rounded-[16px] ${FOCUS}`}>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] border border-white/[0.09] bg-black transition-colors duration-200 group-hover:border-white/25">
-        <Plate id={game.id} />
-        {isNewGame(game) && <NewBadge />}
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
-        >
-          <span className="inline-flex h-10 items-center gap-2 rounded-full bg-cta px-5 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.22em] text-cta-foreground">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="7 4 20 12 7 20 7 4" />
-            </svg>
-            Play
+      <Tilt3D>
+        <div className={`relative aspect-[16/10] ${PRESERVE_3D}`}>
+          <div className="absolute inset-0 overflow-hidden rounded-[16px] border border-white/[0.09] bg-black transition-colors duration-200 group-hover:border-white/25">
+            <Plate id={game.id} />
+          </div>
+          {isNewGame(game) && <NewBadge className={Z.badge} />}
+          <span
+            aria-hidden="true"
+            className={`absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${Z.action}`}
+          >
+            <span className="inline-flex h-10 items-center gap-2 rounded-full bg-cta px-5 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.22em] text-cta-foreground">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="7 4 20 12 7 20 7 4" />
+              </svg>
+              Play
+            </span>
           </span>
-        </span>
-      </div>
-      <p className="mt-3 line-clamp-2 px-1 font-[family-name:var(--font-display)] text-[13px] uppercase leading-snug tracking-[0.12em] text-slate-100 [font-stretch:112%] sm:tracking-[0.2em]">
-        {game.title}
-      </p>
-      <p className="mt-1 px-1 font-mono text-[11px] tabular-nums tracking-[0.08em] text-slate-400">
-        {playersLabel(game.minPlayers, game.maxPlayers)} · {GAME_DURATIONS[game.id] ?? '—'}
-        {isDuel ? ' · Duel' : ''}
-      </p>
+        </div>
+        <p className={`mt-3 line-clamp-2 px-1 font-[family-name:var(--font-display)] text-[13px] uppercase leading-snug tracking-[0.12em] text-slate-100 [font-stretch:112%] sm:tracking-[0.2em] ${Z.text}`}>
+          {game.title}
+        </p>
+        <p className={`mt-1 px-1 font-mono text-[11px] tabular-nums tracking-[0.08em] text-slate-400 ${Z.text}`}>
+          {playersLabel(game.minPlayers, game.maxPlayers)} · {GAME_DURATIONS[game.id] ?? '—'}
+          {isDuel ? ' · Duel' : ''}
+        </p>
+      </Tilt3D>
     </Link>
   );
 }

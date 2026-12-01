@@ -11,6 +11,7 @@ import { DAILY_CHALLENGES } from './dailyChallenges';
 import type { ArcadeLive } from './useArcadeLive';
 import { NewBadge, Plate } from './CatalogCard';
 import { usePausedSvg } from './usePausedSvg';
+import { PRESERVE_3D, Tilt3D, Z, useTiltParallax } from './Tilt3D';
 import { BTN_GHOST, BTN_PRIMARY, DISPLAY, FOCUS, LABEL, PANEL, playersLabel } from './ui';
 
 export const H2 = `${DISPLAY} text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] tracking-[0.06em] text-white`;
@@ -222,29 +223,33 @@ function releaseLabel(iso: string) {
 function GameTile({ game }: { game: GameInfo }) {
   const isDuel = MULTIPLAYER_GAMES.includes(game.id);
   return (
-    <Link
-      href={game.route}
-      className={`group flex h-full flex-col rounded-[20px] border border-white/[0.09] bg-[#05070d] p-2 transition-colors duration-200 hover:border-white/25 ${FOCUS}`}
-    >
-      <div className="relative h-44 overflow-hidden rounded-[14px] border border-white/[0.08] bg-black">
-        <Plate id={game.id} />
-        {isNewGame(game) && <NewBadge />}
-      </div>
-      <div className="flex items-end justify-between gap-4 px-3 pb-2 pt-4">
-        <div className="min-w-0">
-          <p className="truncate font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.2em] text-slate-100 [font-stretch:112%]">
-            {game.title}
-          </p>
-          <p className="mt-1 font-mono text-[11px] uppercase tabular-nums tracking-[0.14em] text-slate-400">
-            {playersLabel(game.minPlayers, game.maxPlayers)} · {GAME_DURATIONS[game.id] ?? '—'} · {isDuel ? 'Live duel' : game.tags[0]}
-          </p>
+    <Link href={game.route} className={`group block h-full rounded-[20px] ${FOCUS}`}>
+      <Tilt3D
+        className="h-full"
+        innerClassName="flex flex-col rounded-[20px] border border-white/[0.09] bg-[#05070d] p-2 transition-colors duration-200 group-hover:border-white/25"
+      >
+        <div className={`relative h-44 ${PRESERVE_3D}`}>
+          <div className="absolute inset-0 overflow-hidden rounded-[14px] border border-white/[0.08] bg-black">
+            <Plate id={game.id} />
+          </div>
+          {isNewGame(game) && <NewBadge className={Z.badge} />}
         </div>
-        <span className="shrink-0 text-slate-500 transition-colors group-hover:text-blue-300" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </span>
-      </div>
+        <div className={`flex items-end justify-between gap-4 px-3 pb-2 pt-4 ${Z.text}`}>
+          <div className="min-w-0">
+            <p className="truncate font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.2em] text-slate-100 [font-stretch:112%]">
+              {game.title}
+            </p>
+            <p className="mt-1 font-mono text-[11px] uppercase tabular-nums tracking-[0.14em] text-slate-400">
+              {playersLabel(game.minPlayers, game.maxPlayers)} · {GAME_DURATIONS[game.id] ?? '—'} · {isDuel ? 'Live duel' : game.tags[0]}
+            </p>
+          </div>
+          <span className="shrink-0 text-slate-500 transition-colors group-hover:text-blue-300" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </div>
+      </Tilt3D>
     </Link>
   );
 }
@@ -295,101 +300,91 @@ function daysAgoLabel(iso: string) {
 function SpotlightArt({ id }: { id: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
   usePausedSvg(ref, Boolean(useReducedMotion()));
+  const drift = useTiltParallax(8);
   return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.03]"
-    >
-      <GameVisualGraphic id={id} />
-    </div>
+    <motion.div aria-hidden="true" style={drift} className="absolute -inset-3">
+      <div ref={ref} className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.03]">
+        <GameVisualGraphic id={id} />
+      </div>
+    </motion.div>
   );
 }
 
 function Spotlight({ game }: { game: GameInfo }) {
   const pitch = game.description.split(/(?<=\.)\s/)[0];
   return (
-    <Link
-      href={game.route}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-white/[0.12] bg-[#05070d] transition-colors duration-300 hover:border-blue-300/50 ${FOCUS}`}
-    >
-      <div className="relative aspect-[16/9] overflow-hidden border-b border-white/[0.08] bg-black">
-        <SpotlightArt id={game.id} />
-        <NewBadge className="!left-5 !top-5" />
-      </div>
-      <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
-        <div className="min-w-0">
-          <p className="flex items-center gap-2.5 font-mono text-[11px] uppercase tabular-nums tracking-[0.18em] text-blue-200">
-            <LiveDot />
-            Just landed ·{" "}
-            {game.releasedAt ? daysAgoLabel(game.releasedAt) : "New"}
-          </p>
-          <h3
-            className={`${DISPLAY} mt-3 text-balance text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.05] tracking-[0.08em] text-white`}
-          >
-            {game.title}
-          </h3>
-          <p className="mt-3 max-w-[34rem] text-pretty text-[15px] leading-relaxed text-slate-300">
-            {pitch}
-          </p>
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tags">
-            {game.tags.slice(0, 3).map((t) => (
-              <li
-                key={t}
-                className="rounded-full border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-slate-300"
-              >
-                {t}
-              </li>
-            ))}
-          </ul>
+    <Link href={game.route} className={`group block h-full rounded-[24px] ${FOCUS}`}>
+      <Tilt3D
+        className="h-full"
+        max={4}
+        lift={10}
+        innerClassName="flex flex-col rounded-[24px] border border-white/[0.12] bg-[#05070d] transition-colors duration-300 group-hover:border-blue-300/50"
+      >
+        <div className={`relative aspect-[16/9] ${PRESERVE_3D}`}>
+          <div className="absolute inset-0 overflow-hidden rounded-t-[23px] border-b border-white/[0.08] bg-black">
+            <SpotlightArt id={game.id} />
+          </div>
+          <NewBadge className={`!left-5 !top-5 ${Z.text}`} />
         </div>
-        <span
-          className={`${BTN_PRIMARY} shrink-0 self-start sm:self-auto`}
-          aria-hidden="true"
-        >
-          <span>Play now</span>
-          <PlayGlyph />
-        </span>
-      </div>
+        <div className={`flex flex-col gap-5 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8 ${PRESERVE_3D}`}>
+          {/* Large card: shallow layers, so nothing grows past the frame at full lean. */}
+          <div className={`min-w-0 ${Z.text}`}>
+            <p className="flex items-center gap-2.5 font-mono text-[11px] uppercase tabular-nums tracking-[0.18em] text-blue-200">
+              <LiveDot />
+              Just landed · {game.releasedAt ? daysAgoLabel(game.releasedAt) : 'New'}
+            </p>
+            <h3 className={`${DISPLAY} mt-3 text-balance text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.05] tracking-[0.08em] text-white`}>
+              {game.title}
+            </h3>
+            <p className="mt-3 max-w-[34rem] text-pretty text-[15px] leading-relaxed text-slate-300">{pitch}</p>
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tags">
+              {game.tags.slice(0, 3).map((t) => (
+                <li key={t} className="rounded-full border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-slate-300">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <span className={`${BTN_PRIMARY} shrink-0 self-start sm:self-auto ${Z.text}`} aria-hidden="true">
+            <span>Play now</span>
+            <PlayGlyph />
+          </span>
+        </div>
+      </Tilt3D>
     </Link>
   );
 }
 
 function ArrivalRow({ game }: { game: GameInfo }) {
   return (
-    <Link
-      href={game.route}
-      className={`group grid h-full grid-cols-[8.5rem_minmax(0,1fr)_auto] items-center gap-4 rounded-[18px] lg:grid-cols-[11rem_minmax(0,1fr)_auto] lg:gap-5 border border-white/[0.09] bg-[#05070d] p-2 pr-4 transition-colors duration-200 hover:border-white/25 ${FOCUS}`}
-    >
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[12px] border border-white/[0.08] bg-black">
-        <Plate id={game.id} />
-      </div>
-      <div className="min-w-0">
-        <p className="truncate font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.18em] text-slate-100 [font-stretch:112%]">
-          {game.title}
-        </p>
-        <p className="mt-1.5 flex items-center gap-2 font-mono text-[11px] uppercase tabular-nums tracking-[0.14em] text-slate-400">
-          <span className="rounded-full bg-cta/20 px-2 py-0.5 text-[10px] text-blue-200">
-            New
-          </span>
-          {game.releasedAt ? releaseLabel(game.releasedAt) : ""}
-        </p>
-      </div>
-      <span
-        className="text-slate-500 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-blue-300"
-        aria-hidden="true"
+    <Link href={game.route} className={`group block h-full rounded-[18px] ${FOCUS}`}>
+      <Tilt3D
+        className="h-full"
+        max={6}
+        lift={10}
+        innerClassName="grid grid-cols-[8.5rem_minmax(0,1fr)_auto] items-center gap-4 rounded-[18px] border border-white/[0.09] bg-[#05070d] p-2 pr-4 transition-colors duration-200 group-hover:border-white/25 lg:grid-cols-[11rem_minmax(0,1fr)_auto] lg:gap-5"
       >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
+        <div className="relative aspect-[16/10] overflow-hidden rounded-[12px] border border-white/[0.08] bg-black">
+          <Plate id={game.id} />
+        </div>
+        <div className={`min-w-0 ${Z.text}`}>
+          <p className="truncate font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.18em] text-slate-100 [font-stretch:112%]">
+            {game.title}
+          </p>
+          <p className="mt-1.5 flex items-center gap-2 font-mono text-[11px] uppercase tabular-nums tracking-[0.14em] text-slate-400">
+            <span className="rounded-full bg-cta/20 px-2 py-0.5 text-[10px] text-blue-200">New</span>
+            {game.releasedAt ? releaseLabel(game.releasedAt) : ''}
+          </p>
+        </div>
+        <span
+          className={`text-slate-500 transition-colors duration-200 group-hover:text-blue-300 ${Z.text}`}
+          aria-hidden="true"
         >
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </Tilt3D>
     </Link>
   );
 }
