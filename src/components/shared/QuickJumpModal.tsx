@@ -146,7 +146,12 @@ function QuickJumpContent({ onClose }: { onClose: () => void }) {
           gameId: exactLobby.gameId,
         });
       } else {
-        for (const id of MULTIPLAYER_GAMES) {
+        // Every game that can host a room: the duel games plus solo games with an online mode
+        // (Keystroke Comet), which stay out of MULTIPLAYER_GAMES so their boards rank scores.
+        const roomGames = GAMES.filter(
+          (g) => MULTIPLAYER_GAMES.includes(g.id) || (GAME_MODES[g.id] ?? []).includes("online")
+        ).map((g) => g.id);
+        for (const id of roomGames) {
           const game = GAMES.find((g) => g.id === id);
           if (!game) continue;
           list.push({

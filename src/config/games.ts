@@ -304,7 +304,6 @@ export const MULTIPLAYER_GAMES = [
   'wordchain',
   'monopoly',
   'billiards',
-  'typecomet',
 ];
 
 export const GAME_DURATIONS: Record<string, string> = {
