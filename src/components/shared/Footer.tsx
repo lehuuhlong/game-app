@@ -12,9 +12,14 @@ function isArenaRoute(pathname: string) {
   return /^\/games\/.+/.test(pathname);
 }
 
+function isWallRoute(pathname: string) {
+  return pathname === "/games" || pathname === "/leaderboard";
+}
+
 export function Footer() {
   const pathname = usePathname() ?? "/";
   const isArena = isArenaRoute(pathname);
+  const isWall = isWallRoute(pathname);
   const year = new Date().getUTCFullYear();
 
   if (isArena) {
@@ -47,8 +52,8 @@ export function Footer() {
 
   return (
     <footer
-      data-surface="observatory"
-      className="relative border-t border-white/[0.08] bg-[#03050b]"
+      data-surface={isWall ? "wall" : "observatory"}
+      className={`relative border-t ${isWall ? "border-wall-line bg-[#080a0f]" : "border-white/[0.08] bg-[#03050b]"}`}
     >
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">

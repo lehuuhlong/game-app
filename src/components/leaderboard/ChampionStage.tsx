@@ -1,12 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
-import { CoverArt, STAGE_ART_BOX_DEEP, StageArt } from '@/components/landing/observatory/StageArt';
-import { BTN_PRIMARY, DISPLAY, FOCUS, LABEL, PANEL } from '@/components/landing/observatory/ui';
+import { GAMES } from '@/config/games';
+import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
+import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
+import { GenreDot, GenrePill, PlacePlate } from '@/components/wall/Genre';
+import { WallBackdrop } from '@/components/wall/Backdrop';
+import { BTN_PRIMARY, BTN_SMALL, FOCUS, GENRES, HEADING, genreOf, segment, SEGMENTS, type GenreId } from '@/components/wall/ui';
 import {
   BOARD_GAMES,
   boardUrl,
@@ -19,9 +23,6 @@ import {
   type BoardGame,
   type BoardRow,
 } from './board';
-
-// Usernames keep their own case: Saira light, no uppercase transform.
-const NAME = 'font-[family-name:var(--font-display)] font-extralight tracking-[0.03em] [font-stretch:110%]';
 
 type Champion = { username: string; avatarUrl: string | null } | null;
 type Boards = Record<string, BoardRow[] | 'error' | undefined>;
@@ -36,9 +37,24 @@ async function loadBoard(game: BoardGame, level?: string): Promise<BoardRow[]> {
   return list.map((raw: Parameters<typeof toRow>[2]) => toRow(game, level, raw));
 }
 
-function Monogram({ name, avatarUrl, size, ring }: { name: string; avatarUrl: string | null; size: string; ring: string }) {
+
+function boardGenre(game: BoardGame): GenreId {
+  const info = GAMES.find((g) => g.id === game.id);
+  return info ? genreOf(info) : game.duel ? 'duels' : 'arcade';
+}
+
+// Podium places wear gold, silver and bronze plates.
+const PLACE: Record<number, { color: string; label: string }> = {
+  1: { color: 'var(--tape-gold)', label: '1st' },
+  2: { color: 'var(--tape-silver)', label: '2nd' },
+  3: { color: 'var(--tape-bronze)', label: '3rd' },
+};
+
+const ME_ROW = 'bg-[#4a6fd4]/[0.14] ring-1 ring-inset ring-[#8fb0ff]/60';
+
+function Avatar({ name, avatarUrl, size }: { name: string; avatarUrl: string | null; size: string }) {
   return (
-    <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border ${ring} ${size}`}>
+    <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-wall-line-strong bg-wall-raised font-bold text-chalk ${size}`}>
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- user avatars are stored as data URLs
         <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -49,11 +65,15 @@ function Monogram({ name, avatarUrl, size, ring }: { name: string; avatarUrl: st
   );
 }
 
-function Crown() {
+function BoardArt({ id }: { id: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  usePausedSvg(ref, Boolean(useReducedMotion()));
   return (
-    <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 12.5h22M3 11l-1-8 6.5 4.5L13 1.5l4.5 6L24 3l-1 8z" />
-    </svg>
+    <span aria-hidden="true" className="hidden shrink-0 rounded-xl bg-wall-well p-1.5 sm:block">
+      <span ref={ref} className="relative block aspect-[16/10] w-28 overflow-hidden rounded-lg lg:w-32">
+        <GameVisualGraphic id={id} />
+      </span>
+    </span>
   );
 }
 
@@ -65,78 +85,204 @@ function inviteText(game: BoardGame, place: number) {
   return `Any score takes #${place}`;
 }
 
-interface StandingsProps {
+interface PodiumProps {
   game: BoardGame;
   rows: BoardRow[];
   me?: string;
   onOpenPlayer: (username: string) => void;
 }
 
-function Standings({ game, rows, me, onOpenPlayer }: StandingsProps) {
-  const rest = rows.slice(1);
+/** Top three as cards: 2nd, 1st, 3rd from left on wider screens, the champion raised. */
+function Crown({ color }: { color: string }) {
+  return (
+    <svg width="30" height="18" viewBox="0 0 30 18" fill={color} aria-hidden="true">
+      <path d="M2 15.5h26l-1.6-11-6.4 5.2L15 1.5l-5 8.2-6.4-5.2z" />
+      <circle cx="2.6" cy="3.6" r="1.8" />
+      <circle cx="15" cy="1.6" r="1.6" />
+      <circle cx="27.4" cy="3.6" r="1.8" />
+    </svg>
+  );
+}
+
+/** Trophy cup in the place's metal: body, handles, stem, base, and a highlight on the bowl. */
+function Trophy({ color, className = '' }: { color: string; className?: string }) {
+  const shade = `color-mix(in srgb, ${color} 72%, #000)`;
+  const deep = `color-mix(in srgb, ${color} 55%, #000)`;
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <path d="M18 13H10.5c0 9 4 14.5 10.5 15.5" fill="none" stroke={shade} strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M46 13h7.5c0 9-4 14.5-10.5 15.5" fill="none" stroke={shade} strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M17 7h30v15c0 10-6.7 17.5-15 17.5S17 32 17 22z" fill={color} />
+      <path d="M17 7h30v3.2H17z" fill={shade} />
+      <path d="M22.5 13v8.5c0 4.6 1.6 8.4 4.2 11" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M28.5 39h7l1.2 8h-9.4z" fill={shade} />
+      <rect x="21" y="47" width="22" height="5" rx="1.5" fill={color} />
+      <rect x="17" y="52" width="30" height="6" rx="2" fill={deep} />
+    </svg>
+  );
+}
+
+const PLACE_NAME: Record<number, string> = { 1: '1st place', 2: '2nd place', 3: '3rd place' };
+
+// Plinth heights per place: the champion stands tallest.
+const PLINTH: Record<number, string> = {
+  1: 'h-28 sm:h-52',
+  2: 'h-20 sm:h-40',
+  3: 'h-16 sm:h-32',
+};
+
+/** Share of the leader's mark, 0–1; lower is better for clear times. */
+function shareOf(r: BoardRow, leader: BoardRow) {
+  if (!leader.value || !r.value) return 0;
+  return r.metric === 'time' ? Math.min(1, leader.value / r.value) : Math.min(1, r.value / leader.value);
+}
+
+/**
+ * The top three on a stepped podium, 2nd–1st–3rd: each player stands on a glass plinth
+ * engraved with their place, the champion crowned and tallest. Plinths rise once per board.
+ */
+function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
+  const reduce = useReducedMotion();
+  const places = [2, 1, 3];
+  const delay: Record<number, number> = { 3: 0.04, 2: 0.12, 1: 0.22 };
+  return (
+    <ol className="grid grid-cols-3 items-end gap-2 sm:gap-4">
+      {places.map((place) => {
+        const r = rows.find((row) => row.rank === place);
+        const tone = PLACE[place];
+        const first = place === 1;
+        const isMe = r?.username === me;
+        return (
+          <li key={place} className="flex min-w-0 flex-col items-center">
+            {r ? (
+              <button
+                type="button"
+                onClick={() => onOpenPlayer(r.username)}
+                className={`group flex w-full min-w-0 flex-col items-center rounded-2xl px-1 pb-3 pt-1 text-center sm:pb-4 ${FOCUS}`}
+              >
+                {first && (
+                  <span className="mb-1.5">
+                    <Crown color={tone.color} />
+                  </span>
+                )}
+                <span
+                  className={`relative rounded-full border-2 p-1 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:group-hover:translate-y-0 ${isMe ? 'outline outline-2 outline-offset-2 outline-[#8fb0ff]' : ''}`}
+                  style={{ borderColor: tone.color }}
+                >
+                  <Avatar
+                    name={r.username}
+                    avatarUrl={r.avatarUrl}
+                    size={first ? 'h-16 w-16 text-2xl sm:h-24 sm:w-24 sm:text-4xl' : 'h-12 w-12 text-lg sm:h-16 sm:w-16 sm:text-2xl'}
+                  />
+                </span>
+                <span className="sr-only">{PLACE_NAME[place]}: </span>
+                <span className={`mt-2.5 flex max-w-full items-center justify-center gap-1.5 font-bold text-chalk ${first ? 'text-[15px] sm:text-[20px]' : 'text-[13px] sm:text-[16px]'}`}>
+                  <span className="truncate">{r.username}</span>
+                  {isMe && (
+                    <span className="hidden rounded bg-[#8fb0ff] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#0f131c] sm:inline">You</span>
+                  )}
+                </span>
+                <span className={`mt-0.5 font-mono tabular-nums ${first ? 'text-[14px] font-semibold text-chalk sm:text-[18px]' : 'text-[12px] text-chalk-2 sm:text-[15px]'}`}>
+                  {r.primary}
+                </span>
+              </button>
+            ) : (
+              <div className="flex w-full flex-col items-center px-1 pb-3 text-center sm:pb-4">
+                <span className={`rounded-full border-2 border-dashed border-wall-line-strong ${first ? 'h-[4.5rem] w-[4.5rem] sm:h-[6.5rem] sm:w-[6.5rem]' : 'h-14 w-14 sm:h-[4.5rem] sm:w-[4.5rem]'}`} aria-hidden="true" />
+                <Link href={game.route} className={`mt-2.5 rounded text-[12px] text-chalk-2 underline decoration-wall-line-strong underline-offset-4 hover:text-chalk sm:text-[13px] ${FOCUS}`}>
+                  {inviteText(game, place)}
+                </Link>
+              </div>
+            )}
+
+            <motion.div
+              initial={reduce ? false : { scaleY: 0.3, opacity: 0 }}
+              animate={{ scaleY: 1, opacity: 1 }}
+              transition={{ duration: reduce ? 0 : 0.55, delay: reduce ? 0 : delay[place], ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformOrigin: 'bottom', borderColor: `color-mix(in srgb, ${tone.color} ${first ? 55 : 30}%, transparent)` }}
+              className={`wall-glass flex w-full flex-col items-center justify-start rounded-t-2xl rounded-b-lg border pt-2 shadow-wall-card sm:pt-3 ${PLINTH[place]}`}
+              aria-hidden="true"
+            >
+              <Trophy color={tone.color} className={first ? 'h-11 w-11 sm:h-[4.5rem] sm:w-[4.5rem]' : 'h-9 w-9 sm:h-14 sm:w-14'} />
+              {r?.detail && <span className="mt-1.5 hidden px-2 font-mono text-[11px] tabular-nums text-chalk-3 sm:block">{r.detail}</span>}
+              {first && r && <span className="mt-1 hidden px-3 text-center text-[12px] text-chalk-2 sm:block">{leadLine(r, rows[1]) ?? 'No challengers yet'}</span>}
+            </motion.div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Table({ game, rows, me, onOpenPlayer, accent }: PodiumProps & { accent: string }) {
+  const rest = rows.filter((r) => r.rank > 3);
   const mine = me ? rows.find((r) => r.username === me) : undefined;
   const above = mine ? rows.find((r) => r.rank === mine.rank - 1) : undefined;
   const nextPlace = rows.length + 1;
   // The API returns the top 10 only; a full board reads as a cut, not a total.
   const capped = rows.length >= 10;
+  const showInvite = !capped && nextPlace > 3;
   return (
-    // Near-solid fill: the list sits over the stage art and must read cleanly.
-    <div className={`${PANEL} overflow-hidden bg-[#05070d]/95!`}>
-      <div className="flex items-baseline justify-between gap-4 px-5 pb-3 pt-5 sm:px-6">
-        <h3 className={`${LABEL} text-slate-400`}>Standings</h3>
-        <p className="font-mono text-xs tabular-nums text-slate-400">{capped ? 'Top 10' : `${rows.length} ranked`}</p>
-      </div>
-      <ol className="border-t border-white/[0.07]">
-        {rest.map((r) => {
-          const isMe = r.username === me;
-          return (
-            <li key={`${r.rank}-${r.username}`} className="border-b border-white/[0.06] last:border-b-0">
-              <button
-                type="button"
-                onClick={() => onOpenPlayer(r.username)}
-                className={`grid w-full grid-cols-[2.25rem_auto_minmax(0,1fr)_auto] items-center gap-3 px-5 py-2.5 text-left transition-colors hover:bg-white/[0.03] sm:px-6 ${FOCUS} ${
-                  isMe ? 'bg-amber-300/[0.05] ring-1 ring-inset ring-amber-200/45' : ''
-                }`}
-              >
-                <span className="font-mono text-xs tabular-nums text-slate-400">{String(r.rank).padStart(2, '0')}</span>
-                <Monogram name={r.username} avatarUrl={r.avatarUrl} size="h-8 w-8 text-xs" ring="border-white/20 text-slate-200" />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2">
-                    <span className="truncate text-sm text-slate-100">{r.username}</span>
-                    {isMe && <span className="text-[11px] uppercase tracking-[0.2em] text-amber-200">You</span>}
+    <div className="wall-glass overflow-hidden rounded-2xl border shadow-wall-card">
+      {(rest.length > 0 || showInvite) && (
+        <ol className="divide-y divide-wall-line">
+          {rest.map((r) => {
+            const isMe = r.username === me;
+            return (
+              <li key={`${r.rank}-${r.username}`}>
+                <button
+                  type="button"
+                  onClick={() => onOpenPlayer(r.username)}
+                  className={`grid w-full grid-cols-[2.5rem_auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 text-left transition-colors duration-200 hover:bg-wall-raised/50 sm:grid-cols-[2.5rem_auto_minmax(0,1fr)_minmax(6rem,12rem)_6rem] sm:px-5 ${FOCUS} ${isMe ? ME_ROW : ''}`}
+                >
+                  <span className="font-mono text-[13px] tabular-nums text-chalk-3">{String(r.rank).padStart(2, '0')}</span>
+                  <Avatar name={r.username} avatarUrl={r.avatarUrl} size="h-8 w-8 text-xs" />
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-[14px] font-semibold text-chalk">{r.username}</span>
+                      {isMe && <span className="rounded bg-[#8fb0ff] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#0f131c]">You</span>}
+                    </span>
+                    {r.detail && <span className="block truncate font-mono text-[11px] tabular-nums text-chalk-3">{r.detail}</span>}
                   </span>
-                  {r.detail && <span className="block truncate font-mono text-[11px] tabular-nums text-slate-400">{r.detail}</span>}
-                </span>
-                <span className="font-mono text-sm tabular-nums text-slate-200">{r.primary}</span>
-              </button>
+                  <span className="hidden h-1.5 overflow-hidden rounded-full bg-wall-well sm:block" aria-hidden="true">
+                    <span className="block h-full rounded-full" style={{ width: `${Math.max(3, shareOf(r, rows[0]) * 100)}%`, backgroundColor: accent }} />
+                  </span>
+                  <span className="text-right font-mono text-[14px] tabular-nums text-chalk-2">{r.primary}</span>
+                </button>
+              </li>
+            );
+          })}
+          {showInvite && (
+            <li className="grid grid-cols-[2.5rem_auto_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 sm:px-5">
+              <span className="font-mono text-[13px] tabular-nums text-chalk-3">{String(nextPlace).padStart(2, '0')}</span>
+              <span className="h-8 w-8 rounded-full border border-dashed border-wall-line-strong" aria-hidden="true" />
+              <Link href={game.route} className={`w-fit rounded text-[14px] text-chalk-2 underline decoration-wall-line-strong underline-offset-4 transition-colors hover:text-chalk ${FOCUS}`}>
+                {inviteText(game, nextPlace)}
+              </Link>
             </li>
-          );
-        })}
-        {!capped && (
-          <li className="grid grid-cols-[2.25rem_auto_minmax(0,1fr)] items-center gap-3 px-5 py-2.5 sm:px-6">
-            <span className="font-mono text-xs tabular-nums text-slate-400">{String(nextPlace).padStart(2, '0')}</span>
-            <span className="h-8 w-8 rounded-full border border-dashed border-white/20" aria-hidden="true" />
-            <Link href={game.route} className={`w-fit rounded text-sm text-slate-400 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white ${FOCUS}`}>
-              {inviteText(game, nextPlace)}
-            </Link>
-          </li>
-        )}
-      </ol>
-      {mine && mine.rank > 1 && (
-        <p className="border-t border-white/[0.07] px-5 py-3 text-sm text-slate-300 sm:px-6">
-          You are <span className="font-mono tabular-nums text-white">#{mine.rank}</span>
-          {climbLine(mine, above) ? <span className="text-slate-400"> · {climbLine(mine, above)}</span> : null}
-        </p>
+          )}
+        </ol>
       )}
+      <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-[13px] text-chalk-3 sm:px-5 ${rest.length > 0 || showInvite ? 'border-t border-wall-line' : ''}`}>
+        <span className="font-mono tabular-nums">{capped ? 'Top 10' : `${rows.length} ranked`}</span>
+        {mine && mine.rank > 1 ? (
+          <span className="text-chalk-2">
+            You are <span className="font-mono tabular-nums text-chalk">#{mine.rank}</span>
+            {climbLine(mine, above) ? <span className="text-chalk-3"> · {climbLine(mine, above)}</span> : null}
+          </span>
+        ) : mine ? (
+          <span className="text-chalk-2">You hold this title.</span>
+        ) : null}
+      </div>
     </div>
   );
 }
 
-function RailLabel({ children }: { children: string }) {
+function ChevronDown() {
   return (
-    <span aria-hidden="true" className={`${LABEL} flex shrink-0 rotate-180 items-center text-slate-400 [writing-mode:vertical-rl]`}>
-      {children}
-    </span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
   );
 }
 
@@ -158,12 +304,10 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
   const key = keyOf(game, level);
   // Copy and calls to action follow the selected board (Keystroke Comet's Duel tab reads like a duel game)
   const shownGame = isDuelBoard(game, level) && !game.duel ? { ...game, duel: true } : game;
+  const genre = boardGenre(game);
 
   const [boards, setBoards] = useState<Boards>({});
   const [champions, setChampions] = useState<Record<string, Champion> | null>(null);
-  const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const railRef = useRef<HTMLDivElement | null>(null);
-  const [railEdge, setRailEdge] = useState({ start: true, end: false });
 
   const board = boards[key];
 
@@ -175,7 +319,7 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
 
-  // One request for every game's reigning #1: rail badges and title counts.
+  // One request for every game's reigning #1: picker labels and title counts.
   useEffect(() => {
     let active = true;
     fetch('/api/leaderboard/champions')
@@ -187,7 +331,7 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
     };
   }, []);
 
-  // The full top 10 only for the board on stage; boards are cached once loaded.
+  // The full top 10 only for the selected board; boards are cached once loaded.
   useEffect(() => {
     if (boards[key] !== undefined) return;
     let active = true;
@@ -211,51 +355,17 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
     return Object.values(champions).filter((c) => c?.username === me).length;
   }, [champions, me]);
 
-  const updateRailEdge = () => {
-    const rail = railRef.current;
-    if (!rail) return;
-    setRailEdge({ start: rail.scrollLeft < 8, end: rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 8 });
-  };
-
-  useEffect(() => {
-    updateRailEdge();
-    window.addEventListener('resize', updateRailEdge);
-    return () => window.removeEventListener('resize', updateRailEdge);
-  }, []);
-
-  const select = (i: number, moveFocus = false) => {
-    const g = BOARD_GAMES[i];
-    navigate(g.id, defaultLevel(g));
-    if (moveFocus) {
-      const tile = tileRefs.current[i];
-      tile?.focus();
-      tile?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-    }
-  };
-
-  const onRailKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const last = BOARD_GAMES.length - 1;
-    let next: number | null = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = index === last ? 0 : index + 1;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = index === 0 ? last : index - 1;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = last;
-    if (next === null) return;
-    e.preventDefault();
-    select(next, true);
-  };
-
-  const scrollRail = (dir: 1 | -1) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    rail.scrollBy({ left: dir * rail.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' });
-  };
-
   const loaded = Array.isArray(board);
   const rows = loaded ? board : [];
   const champion = rows[0];
-  const ease = [0.16, 1, 0.3, 1] as const;
-  const fade = { duration: reduce ? 0 : 0.45, ease };
+  const fade = { duration: reduce ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] as const };
+  const duels = BOARD_GAMES.filter((g) => g.duel);
+  const solo = BOARD_GAMES.filter((g) => !g.duel);
+  // The closed picker shows only the selected title; the open list names each game's #1.
+  const optionLabel = (g: BoardGame) => {
+    const holder = g.id === game.id ? null : champions?.[g.id];
+    return holder ? `${g.title} (#1 ${holder.username})` : g.title;
+  };
 
   // Hold the label until the board resolves, so it never flips mid-load.
   const ctaLabel = !loaded
@@ -273,236 +383,117 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
       ? `${game.title}: held by ${champion.username}, ${champion.primary}.`
       : `${game.title}: vacant.`;
 
-  const standings = rows.length > 1 ? <Standings game={shownGame} rows={rows} me={me} onOpenPlayer={onOpenPlayer} /> : null;
-
   return (
-    <section aria-label={`${game.title} standings`} className="relative isolate overflow-hidden">
+    <section aria-label={`${game.title} standings`} className="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+      <WallBackdrop key={game.id} ids={[game.id, game.id, game.id]} />
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
 
-      <div aria-hidden="true" className={STAGE_ART_BOX_DEEP}>
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={game.id}
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={fade}
-          >
-            <StageArt id={game.id} focusX={0.5} />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:flex sm:min-h-[min(80vh,800px)] sm:flex-col sm:justify-end sm:px-6 sm:pt-24 lg:px-8">
-        <div className="-mt-8 sm:mt-0 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-end lg:gap-12">
-          <div>
-            <h2 className={`${DISPLAY} text-balance text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.04] tracking-[0.06em] text-white`}>
-              {game.title}
-            </h2>
-
-            {game.levels && (
-              <div role="group" aria-label="Difficulty" className="mt-4 flex flex-wrap gap-1">
-                {game.levels.map((lv) => {
-                  const active = lv.id === level;
-                  return (
-                    <button
-                      key={lv.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => navigate(game.id, lv.id)}
-                      className={`inline-flex h-9 items-center rounded-full border px-3.5 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.18em] transition-colors ${FOCUS} ${
-                        active
-                          ? 'border-amber-200/55 bg-amber-300/[0.07] text-amber-100'
-                          : 'border-transparent text-slate-400 hover:text-slate-100'
-                      }`}
-                    >
-                      {lv.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={key + (loaded ? '' : board === 'error' ? ':error' : ':loading')}
-                initial={reduce ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={fade}
-                className="mt-7"
-              >
-                {board === undefined ? (
-                  <div className="flex items-center gap-6" aria-busy="true">
-                    <span className="h-24 w-24 rounded-full border border-white/10 sm:h-28 sm:w-28" />
-                    <p className="text-sm text-slate-400">Loading the standings…</p>
-                  </div>
-                ) : board === 'error' ? (
-                  <div className="max-w-[30rem]">
-                    <p className="text-sm text-slate-300">The standings are unavailable right now.</p>
-                    <button
-                      type="button"
-                      onClick={retry}
-                      className={`mt-3 inline-flex h-9 items-center rounded-full border border-white/20 px-4 text-xs uppercase tracking-[0.2em] text-slate-200 transition-colors hover:border-white/45 hover:text-white ${FOCUS}`}
-                    >
-                      Try again
-                    </button>
-                  </div>
-                ) : champion ? (
-                  <div className="flex items-center gap-5 sm:gap-7">
-                    <div className="relative shrink-0">
-                      <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-amber-300">
-                        <Crown />
-                      </span>
-                      <Monogram
-                        name={champion.username}
-                        avatarUrl={champion.avatarUrl}
-                        size={`h-24 w-24 sm:h-28 sm:w-28 ${DISPLAY} text-[40px] sm:text-[46px]`}
-                        ring="border-amber-200/70 text-amber-50 bg-[#05070d]/60"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => onOpenPlayer(champion.username)}
-                        className={`block max-w-full truncate rounded text-left text-[clamp(1.9rem,3.6vw,3rem)] leading-tight text-white transition-colors hover:text-amber-50 ${NAME} ${FOCUS}`}
-                      >
-                        {champion.username}
-                      </button>
-                      <p className="mt-1 font-mono text-sm tabular-nums text-slate-200">
-                        {champion.primary}
-                        {champion.detail ? <span className="text-slate-400"> · {champion.detail}</span> : null}
-                      </p>
-                      <p className="mt-1 text-sm text-slate-300">
-                        {leadLine(champion, rows[1]) ?? (
-                          <>
-                            No challengers yet.{' '}
-                            <Link href={game.route} className={`rounded underline decoration-white/25 underline-offset-4 hover:text-white ${FOCUS}`}>
-                              {inviteText(shownGame, 2)}
-                            </Link>
-                          </>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-5 sm:gap-7">
-                    <span className="h-24 w-24 shrink-0 rounded-full border border-dashed border-white/25 sm:h-28 sm:w-28" aria-hidden="true" />
-                    <div>
-                      <p className={`${DISPLAY} text-[clamp(1.6rem,3vw,2.4rem)] tracking-[0.12em] text-white`}>Vacant</p>
-                      <p className="mt-1 text-sm text-slate-300">Nobody holds this title yet. The first ranked result takes it.</p>
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-
+      <div className="flex flex-col gap-4 wall-glass rounded-2xl border p-4 shadow-wall-card sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+        <BoardArt key={game.id} id={game.id} />
+        <div className="min-w-0 flex-1">
+          <label className="relative inline-flex max-w-full items-center">
+            <span className="sr-only">Game</span>
+            <GenreDot genre={genre} size={10} className="pointer-events-none absolute left-0" />
+            <select
+              value={game.id}
+              onChange={(e) => {
+                const g = BOARD_GAMES.find((x) => x.id === e.target.value);
+                if (g) navigate(g.id, defaultLevel(g));
+              }}
+              className={`max-w-full cursor-pointer appearance-none truncate rounded-lg [field-sizing:content] bg-transparent py-1 pl-5 pr-8 text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-tight tracking-[-0.02em] text-chalk transition-colors hover:text-white ${FOCUS}`}
+            >
+              <optgroup label="Duels">
+                {duels.map((g) => (
+                  <option key={g.id} value={g.id} className="bg-[#1b2130] text-base font-normal">
+                    {optionLabel(g)}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Solo">
+                {solo.map((g) => (
+                  <option key={g.id} value={g.id} className="bg-[#1b2130] text-base font-normal">
+                    {optionLabel(g)}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+            <span className="pointer-events-none absolute right-1 text-chalk-3">
+              <ChevronDown />
+            </span>
+          </label>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-5">
+            <GenrePill genre={genre}>{GENRES[genre].label}</GenrePill>
+            {shownGame.duel && genre !== 'duels' && <GenrePill genre="duels">Duel</GenrePill>}
             {me && titlesHeld > 0 && (
-              <p className="mt-4 text-sm text-slate-400">
-                You hold <span className="font-mono tabular-nums text-white">{titlesHeld}</span>{' '}
-                {titlesHeld === 1 ? 'title' : 'titles'} across the arcade.
-              </p>
+              <span className="text-[13px] text-chalk-3">
+                You hold <span className="font-mono tabular-nums text-chalk">{titlesHeld}</span> {titlesHeld === 1 ? 'title' : 'titles'}
+              </span>
             )}
-
-            <Link href={game.route} className={`${BTN_PRIMARY} mt-7`}>
-              <span>
-                {ctaLabel}
-                <span className="sr-only"> in {game.title}</span>
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-current/30">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
-            </Link>
-          </div>
-
-          {standings && <div className="hidden lg:block">{standings}</div>}
-        </div>
-
-        {/* Game rail: duels, then solo games. Each cover carries its champion's initial. */}
-        <div className="mt-10 sm:mt-14">
-          <div className="mb-3 hidden justify-end gap-2 sm:flex">
-            {([-1, 1] as const).map((dir) => (
-              <button
-                key={dir}
-                type="button"
-                onClick={() => scrollRail(dir)}
-                disabled={dir === -1 ? railEdge.start : railEdge.end}
-                aria-label={dir === -1 ? 'Scroll games left' : 'Scroll games right'}
-                className={`flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-slate-300 transition-colors hover:border-white/45 hover:text-white disabled:pointer-events-none disabled:opacity-30 ${FOCUS}`}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <path d={dir === -1 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} />
-                </svg>
-              </button>
-            ))}
-          </div>
-          <div
-            ref={railRef}
-            role="radiogroup"
-            aria-label="Choose a game"
-            onKeyDown={onRailKey}
-            onScroll={updateRailEdge}
-            className="relative -mx-4 flex snap-x scroll-px-4 items-stretch gap-3 overflow-x-auto px-4 pb-7 pt-2 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8 [&::-webkit-scrollbar]:hidden"
-          >
-            <RailLabel>Duels</RailLabel>
-            {BOARD_GAMES.map((g, i) => {
-              const active = i === index;
-              const holder = champions?.[g.id];
-              const known = champions !== null;
-              const firstSolo = !g.duel && BOARD_GAMES[i - 1]?.duel;
-              return (
-                <div key={g.id} className="flex shrink-0 items-stretch gap-3">
-                  {firstSolo && (
-                    <>
-                      <span aria-hidden="true" className="mx-1 w-px self-stretch bg-white/15" />
-                      <RailLabel>Solo</RailLabel>
-                    </>
-                  )}
-                  <button
-                    ref={(el) => {
-                      tileRefs.current[i] = el;
-                    }}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    aria-label={`${g.title}${holder ? `, held by ${holder.username}` : known ? ', vacant' : ''}`}
-                    title={g.title}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => select(i)}
-                    className={`group relative aspect-[16/10] w-[7.5rem] snap-start rounded-[14px] border bg-black transition-[transform,border-color] duration-300 sm:w-[9rem] ${FOCUS} ${
-                      active ? '-translate-y-1 border-amber-200/70' : 'border-white/[0.1] hover:border-white/25'
-                    }`}
-                  >
-                    <CoverArt id={g.id} active={active} />
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full border bg-[#05070d] text-[11px] ${
-                        holder
-                          ? active
-                            ? 'border-amber-200/70 text-amber-100'
-                            : 'border-white/25 text-slate-200'
-                          : 'border-dashed border-white/25 text-transparent'
-                      }`}
-                    >
-                      {holder ? initialOf(holder.username) : '·'}
-                    </span>
-                    {active && (
-                      <span className="absolute -bottom-3.5 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-full bg-amber-300" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              );
-            })}
           </div>
         </div>
-
-        {standings && <div className="mt-2 pb-4 lg:hidden">{standings}</div>}
+        <Link href={game.route} className={`${BTN_PRIMARY} shrink-0 self-start sm:self-center`}>
+          {ctaLabel}
+          <span className="sr-only"> in {game.title}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </Link>
       </div>
+
+      {game.levels && (
+        <div role="group" aria-label="Difficulty" className={`${SEGMENTS} mt-4 max-w-full overflow-x-auto [scrollbar-width:none]`}>
+          {game.levels.map((lv) => (
+            <button key={lv.id} type="button" aria-pressed={lv.id === level} onClick={() => navigate(game.id, lv.id)} className={segment(lv.id === level)}>
+              {lv.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <motion.div
+          key={key + (loaded ? '' : board === 'error' ? ':error' : ':loading')}
+          initial={reduce ? false : { opacity: 0.4, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={fade}
+          className="mt-6"
+        >
+          {board === undefined ? (
+            <div aria-busy="true">
+              <p className="sr-only">Loading the standings…</p>
+              <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
+                {[8, 10, 7].map((h, i) => (
+                  <div key={i} className="wall-glass rounded-2xl border motion-safe:animate-pulse" style={{ height: `${h}rem` }} />
+                ))}
+              </div>
+              <div className="mt-4 h-40 wall-glass rounded-2xl border motion-safe:animate-pulse" />
+            </div>
+          ) : board === 'error' ? (
+            <div className="wall-glass rounded-2xl border px-5 py-8 shadow-wall-card">
+              <p className="text-[15px] text-chalk-2">The standings are unavailable right now.</p>
+              <button type="button" onClick={retry} className={`${BTN_SMALL} mt-3`}>
+                Try again
+              </button>
+            </div>
+          ) : champion ? (
+            <div className="space-y-6">
+              <Podium game={shownGame} rows={rows} me={me} onOpenPlayer={onOpenPlayer} />
+              <Table game={shownGame} rows={rows} me={me} onOpenPlayer={onOpenPlayer} accent={GENRES[genre].color} />
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-wall-line-strong px-6 py-12 text-center">
+              <PlacePlate color="var(--tape-gold)">1st</PlacePlate>
+              <p className={`${HEADING} text-[22px] text-chalk`}>Vacant</p>
+              <p className="text-[14px] text-chalk-2">
+                Nobody holds this title yet.{' '}
+                <Link href={game.route} className={`rounded underline decoration-wall-line-strong underline-offset-4 hover:text-chalk ${FOCUS}`}>
+                  {inviteText(shownGame, 1)}
+                </Link>
+              </p>
+            </div>
+          )}
+        </motion.div>
     </section>
   );
 }

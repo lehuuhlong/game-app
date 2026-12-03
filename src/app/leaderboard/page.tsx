@@ -2,13 +2,12 @@
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { playerHref } from '@/components/profile/records';
 import { ChampionStage } from '@/components/leaderboard/ChampionStage';
 import { Rivalry } from '@/components/leaderboard/Rivalry';
 import { Results } from '@/components/leaderboard/Results';
-import { FOCUS } from '@/components/landing/observatory/ui';
+import { HEADING, SEGMENTS, segment } from '@/components/wall/ui';
 
 type View = 'rankings' | 'h2h' | 'history';
 
@@ -22,7 +21,6 @@ function LeaderboardContent() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   const requested = params.get('view');
   const view: View = VIEWS.some((v) => v.id === requested) ? (requested as View) : 'rankings';
 
@@ -51,11 +49,10 @@ function LeaderboardContent() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#03050b] text-slate-100 selection:bg-blue-500/30 selection:text-white">
-      <h1 className="sr-only">Leaderboard</h1>
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <nav aria-label="Leaderboard views" className="inline-flex rounded-full border border-white/[0.1] bg-[#04060c]/70 p-1">
+    <div data-surface="wall" className="relative isolate min-h-screen">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+        <h1 className={`${HEADING} text-[clamp(2.25rem,5vw,3.25rem)] leading-none text-chalk`}>Leaderboard</h1>
+        <nav aria-label="Leaderboard views" className={SEGMENTS}>
           {VIEWS.map((v) => {
             const active = v.id === view;
             return (
@@ -65,26 +62,17 @@ function LeaderboardContent() {
                 replace
                 scroll={false}
                 aria-current={active ? 'page' : undefined}
-                className={`relative inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.12em] transition-colors sm:px-5 sm:tracking-[0.24em] ${FOCUS} ${
-                  active ? 'text-amber-100' : 'text-slate-400 hover:text-slate-100'
-                }`}
+                className={segment(active)}
               >
-                {active && (
-                  <motion.span
-                    layoutId="leaderboard-view"
-                    transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 34 }}
-                    className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
-                  />
-                )}
-                <span className="relative sm:hidden">{v.short}</span>
-                <span className="relative hidden sm:inline">{v.label}</span>
+                <span className="sm:hidden">{v.short}</span>
+                <span className="hidden sm:inline">{v.label}</span>
               </Link>
             );
           })}
         </nav>
       </div>
 
-      <div className={view === 'rankings' ? 'sm:-mt-16' : ''}>
+      <div>
         {view === 'rankings' && <ChampionStage onOpenPlayer={openPlayer} />}
         {view === 'h2h' && (
           <Rivalry key={`${pair.p1 ?? ''}|${pair.p2 ?? ''}`} initialP1={pair.p1} initialP2={pair.p2} onOpenPlayer={openPlayer} />
@@ -97,7 +85,7 @@ function LeaderboardContent() {
 
 export default function LeaderboardPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#03050b]" />}>
+    <Suspense fallback={<div data-surface="wall" className="min-h-screen" />}>
       <LeaderboardContent />
     </Suspense>
   );

@@ -77,6 +77,26 @@
   --shadow-surface-lg: var(--shadow-lg);
   --shadow-surface-xl: var(--shadow-xl);
   --shadow-glow: var(--shadow-glow);
+  /* Wall surface (/games, /leaderboard): warm grey ramp, ink, genre accents. */
+  --color-wall-well: var(--wall-well);
+  --color-wall: var(--wall);
+  --color-wall-card: var(--wall-card);
+  --color-wall-raised: var(--wall-raised);
+  --color-wall-line: var(--wall-line);
+  --color-wall-line-strong: var(--wall-line-strong);
+  --shadow-wall-card: var(--shadow-card);
+  --shadow-wall-card-hover: var(--shadow-card-hover);
+  --color-chalk: var(--chalk);
+  --color-chalk-2: var(--chalk-2);
+  --color-chalk-3: var(--chalk-3);
+  --color-genre-arcade: var(--genre-arcade);
+  --color-genre-puzzle: var(--genre-puzzle);
+  --color-genre-strategy: var(--genre-strategy);
+  --color-genre-duels: var(--genre-duels);
+  --color-genre-words: var(--genre-words);
+  --color-tape-gold: var(--tape-gold);
+  --color-tape-silver: var(--tape-silver);
+  --color-tape-bronze: var(--tape-bronze);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 }
@@ -134,6 +154,72 @@
   --glass-border: rgba(30, 41, 59, 0.5);
   background: var(--background);
   color: var(--foreground);
+}
+
+/* ── Wall surface (/games, /leaderboard) ─────────────────────────
+   "Ink": a blue-black ground and raised ink-navy cards with deep shadows,
+   sharing the navy of the game art; cool off-white ink and five muted
+   warm genre accents at matched lightness so they sit
+   together. Accents appear on genre dots, pills, duration bars and the
+   podium only; the primary action is a bright steel blue. */
+[data-surface="wall"] {
+  --wall-well: #0d1220;
+  --wall: #0a0c11;
+  --wall-card: #1b2130;
+  --wall-raised: #262e40;
+  --wall-line: #2c3446;
+  --wall-line-strong: #43506a;
+  --chalk: #f1f3f7;
+  --chalk-2: #cfd5e0;
+  --chalk-3: #a3acbf;
+  --genre-arcade: #e3967a;
+  --genre-puzzle: #a8c49a;
+  --genre-strategy: #8fbcb8;
+  --genre-duels: #c49ab5;
+  --genre-words: #dcc08a;
+  --tape-gold: #dcc08a;
+  --tape-silver: #cfd5e0;
+  --tape-bronze: #d4a383;
+  --shadow-card: 0 2px 4px rgb(0 0 0 / 0.6), 0 16px 36px -8px rgb(0 0 0 / 0.9);
+  --shadow-card-hover: 0 4px 8px rgb(0 0 0 / 0.6), 0 26px 48px -10px rgb(0 0 0 / 0.95);
+  --cta: #4a6fd4;
+  --cta-hover: #3f61c2;
+  --cta-foreground: #ffffff;
+  --background: #0a0c11;
+  --foreground: #f1f3f7;
+  --accent: #8fb0ff;
+  background: var(--wall);
+  color: var(--chalk);
+  scrollbar-color: #43506a #0a0c11;
+}
+
+[data-surface="wall"] ::selection {
+  background: rgb(74 111 212 / 0.45);
+  color: #fff;
+}
+
+/* Frosted ink-navy glass: cards over the blurred game-art backdrop. The art
+   windows inside stay solid so the art keeps its contrast. */
+[data-surface="wall"] .wall-glass {
+  background-color: rgb(27 33 48 / 0.58);
+  border-color: rgb(255 255 255 / 0.09);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+[data-surface="wall"] .wall-glass:hover {
+  border-color: rgb(255 255 255 / 0.16);
+}
+
+/* Browsers without backdrop-filter get the solid card colour. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-surface="wall"] .wall-glass {
+    background-color: var(--wall-card);
+  }
+}
+
+body:has([data-surface="wall"]) {
+  background: #0a0c11;
 }
 
 body:has([data-surface="observatory"]),

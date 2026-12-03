@@ -41,10 +41,16 @@ function isArenaRoute(pathname: string) {
   return /^\/games\/.+/.test(pathname);
 }
 
+// The catalog and the leaderboard sit on the grey "wall" surface.
+function isWallRoute(pathname: string) {
+  return pathname === "/games" || pathname === "/leaderboard";
+}
+
 export function Navbar() {
   const pathname = usePathname() ?? "/";
   const isArena = isArenaRoute(pathname);
-  const surface = isArena ? "arena" : "observatory";
+  const isWall = isWallRoute(pathname);
+  const surface = isArena ? "arena" : isWall ? "wall" : "observatory";
 
   // Tracking the pathname where the drawer was opened closes it automatically on navigation
   const [drawerPath, setDrawerPath] = useState<string | null>(null);
@@ -111,7 +117,9 @@ export function Navbar() {
       className={`sticky top-0 z-50 border-b backdrop-blur-lg transition-colors duration-200 ${
         isArena
           ? "border-border bg-[#050a18]/85"
-          : "border-white/[0.08] bg-[#03050b]/85"
+          : isWall
+            ? "border-wall-line bg-[#080a0f]/90"
+            : "border-white/[0.08] bg-[#03050b]/85"
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

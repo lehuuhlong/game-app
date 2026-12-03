@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { useAuth } from '@/components/auth';
 import { GAMES, getGameDisplayTitle } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
-import { BTN_PRIMARY, DISPLAY, FOCUS, LABEL, PANEL } from '@/components/landing/observatory/ui';
+import { BTN_PRIMARY, BTN_SMALL, FOCUS } from '@/components/wall/ui';
+
+const PANEL = 'wall-glass rounded-2xl border shadow-wall-card';
+const PANEL_TITLE = 'text-[16px] font-bold text-chalk';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
 import { initialOf } from './board';
 
-const NAME = 'font-[family-name:var(--font-display)] font-extralight tracking-[0.03em] [font-stretch:110%]';
+const NAME = 'font-extrabold tracking-[-0.02em]';
 
 interface Rival {
   username: string;
@@ -38,7 +41,7 @@ function ArtChip({ id }: { id: string }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   usePausedSvg(ref, true);
   return (
-    <span ref={ref} aria-hidden="true" className="relative block aspect-[16/10] w-12 shrink-0 overflow-hidden rounded-md border border-white/10 bg-black">
+    <span ref={ref} aria-hidden="true" className="relative block aspect-[16/10] w-12 shrink-0 overflow-hidden rounded-md bg-wall-well">
       <GameVisualGraphic id={id} />
     </span>
   );
@@ -105,10 +108,10 @@ function NamePicker({ value, side, onPick }: { value: string; side: 'left' | 'ri
         type="button"
         onClick={() => setOpen(true)}
         aria-label={value ? `${value}, change player` : 'Choose a player'}
-        className={`group flex max-w-full items-center justify-center gap-2 rounded border-b border-white/20 pb-1 text-white transition-colors hover:border-white/50 ${align} ${FOCUS}`}
+        className={`group flex max-w-full items-center justify-center gap-2 rounded border-b border-wall-line-strong pb-1 text-chalk transition-colors hover:border-chalk-3 ${align} ${FOCUS}`}
       >
         <span className={`min-w-0 truncate text-[clamp(1.25rem,2.6vw,2.25rem)] ${NAME}`}>{value || 'Choose a player'}</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="shrink-0 text-slate-400 group-hover:text-white" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="shrink-0 text-chalk-3 group-hover:text-chalk" aria-hidden="true">
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>
@@ -150,9 +153,9 @@ function NamePicker({ value, side, onPick }: { value: string; side: 'left' | 'ri
           }
         }}
         placeholder="Search players"
-        className={`h-10 w-full rounded-full border border-white/25 bg-black/60 px-4 text-sm text-slate-100 placeholder:text-slate-400 ${FOCUS}`}
+        className={`h-10 w-full rounded-xl border border-wall-line-strong bg-wall-well px-4 text-sm text-chalk placeholder:text-chalk-3 ${FOCUS}`}
       />
-      <ul id={listId} role="listbox" className={`absolute left-0 right-0 top-12 z-20 overflow-hidden rounded-2xl border border-white/15 bg-[#05070d] py-1 ${show.length ? '' : 'hidden'}`}>
+      <ul id={listId} role="listbox" className={`absolute left-0 right-0 top-12 z-20 overflow-hidden rounded-xl border border-wall-line bg-wall-card py-1 ${show.length ? '' : 'hidden'}`}>
         {show.map((name, i) => (
           <li
             key={name}
@@ -163,7 +166,7 @@ function NamePicker({ value, side, onPick }: { value: string; side: 'left' | 'ri
             onMouseDown={(e) => e.preventDefault()}
             onMouseEnter={() => setActive(i)}
             onClick={() => choose(name)}
-            className={`cursor-pointer px-4 py-2 text-left text-sm ${i === active ? 'bg-white/[0.07] text-white' : 'text-slate-300'}`}
+            className={`cursor-pointer px-4 py-2 text-left text-sm ${i === active ? 'bg-wall-raised text-chalk' : 'text-chalk-2'}`}
           >
             {name}
           </li>
@@ -195,8 +198,8 @@ function Face({
         disabled={!name}
         onClick={() => onOpen(name)}
         aria-label={name ? `Open ${name}'s profile` : undefined}
-        className={`flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border ${DISPLAY} text-[34px] sm:h-24 sm:w-24 sm:text-[40px] ${FOCUS} ${
-          leading ? 'border-amber-200/70 text-amber-50' : 'border-white/20 text-slate-300'
+        className={`flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-wall-raised font-bold text-[34px] sm:h-24 sm:w-24 sm:text-[40px] ${FOCUS} ${
+          leading ? 'border-tape-gold text-chalk' : 'border-wall-line-strong text-chalk-2'
         } ${name ? '' : 'border-dashed'}`}
       >
         {avatarUrl ? (
@@ -295,7 +298,7 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
   const rematchRoute = GAMES.find((g) => g.id === mostPlayed)?.route ?? '/games?genre=duels';
 
   return (
-    <section aria-label="Head-to-head" className="mx-auto max-w-7xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-8">
+    <section aria-label="Head-to-head" className="mx-auto max-w-5xl px-4 pb-24 pt-8 sm:px-6 sm:pt-10 lg:px-8">
       <div className="grid grid-cols-2 items-center gap-x-4 gap-y-6 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-10">
         <Face
           name={p1}
@@ -308,18 +311,18 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
         <div className="col-span-2 row-start-2 text-center sm:col-span-1 sm:row-start-auto">
           {met ? (
             <>
-              <p className={`${DISPLAY} whitespace-nowrap text-[clamp(2.5rem,6vw,4.75rem)] leading-none tracking-[0.04em]`}>
-                <span className={w1 >= w2 ? 'text-white' : 'text-slate-400'}>{w1}</span>
-                <span className="mx-2 text-slate-400 sm:mx-4">–</span>
-                <span className={w2 >= w1 ? 'text-white' : 'text-slate-400'}>{w2}</span>
+              <p className="whitespace-nowrap font-mono text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-none tabular-nums">
+                <span className={w1 >= w2 ? 'text-chalk' : 'text-chalk-3'}>{w1}</span>
+                <span className="mx-2 text-chalk-3 sm:mx-4">–</span>
+                <span className={w2 >= w1 ? 'text-chalk' : 'text-chalk-3'}>{w2}</span>
               </p>
-              <p className="mt-3 font-mono text-xs tabular-nums text-slate-400">
+              <p className="mt-3 font-mono text-xs tabular-nums text-chalk-3">
                 {data.totalMatches} duels{data.draws ? ` · ${data.draws} drawn` : ''}
                 {data.recentMatches[0] ? ` · last met ${dateFmt(data.recentMatches[0].createdAt)}` : ''}
               </p>
             </>
           ) : (
-            <p className={`${DISPLAY} text-2xl tracking-[0.2em] text-slate-400`}>vs</p>
+            <p className="text-2xl font-extrabold text-chalk-3">vs</p>
           )}
           <button
             type="button"
@@ -329,7 +332,7 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
             }}
             disabled={!p1 || !p2}
             aria-label="Swap sides"
-            className={`mx-auto mt-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-colors hover:border-white/40 hover:text-white disabled:opacity-40 ${FOCUS}`}
+            className={`mx-auto mt-4 flex h-9 w-9 items-center justify-center rounded-full border border-wall-line text-chalk-2 transition-colors hover:border-chalk-3 hover:text-chalk disabled:opacity-40 ${FOCUS}`}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <path d="M7 7h12l-3-3M17 17H5l3 3" />
@@ -348,12 +351,12 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
 
       {met && (
         <div className="mx-auto mt-8 max-w-3xl">
-          <div className="flex h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
-            <span className="h-full bg-slate-100" style={{ width: `${(w1 / data.totalMatches) * 100}%` }} />
-            <span className="h-full bg-white/[0.12]" style={{ width: `${(data.draws / data.totalMatches) * 100}%` }} />
-            <span className="h-full bg-slate-500" style={{ width: `${(w2 / data.totalMatches) * 100}%` }} />
+          <div className="flex h-1.5 overflow-hidden rounded-full bg-wall-well" aria-hidden="true">
+            <span className="h-full bg-[#e3967a]" style={{ width: `${(w1 / data.totalMatches) * 100}%` }} />
+            <span className="h-full bg-wall-line-strong" style={{ width: `${(data.draws / data.totalMatches) * 100}%` }} />
+            <span className="h-full bg-[#8fbcb8]" style={{ width: `${(w2 / data.totalMatches) * 100}%` }} />
           </div>
-          <div className="mt-2 flex justify-between text-xs text-slate-400">
+          <div className="mt-2 flex justify-between text-xs text-chalk-3">
             <span>{data.player1.username}</span>
             <span>{data.player2.username}</span>
           </div>
@@ -362,7 +365,7 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
 
       {rivals.length > 1 && (
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-          <span className="text-sm text-slate-400">{p1}&apos;s rivals:</span>
+          <span className="text-sm text-chalk-3">{p1}&apos;s rivals:</span>
           {rivals.slice(0, 6).map((r) => {
             const on = r.username === p2;
             return (
@@ -371,12 +374,12 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setP2(r.username)}
-                className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors ${FOCUS} ${
-                  on ? 'border-amber-200/55 bg-amber-300/[0.07] text-amber-100' : 'border-white/12 text-slate-300 hover:border-white/35'
+                className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${FOCUS} ${
+                  on ? 'border-chalk bg-chalk text-[#0f131c]' : 'border-wall-line text-chalk-2 hover:border-chalk-3'
                 }`}
               >
                 {r.username}
-                <span className="font-mono text-xs tabular-nums text-current/70">{r.totalMatches}</span>
+                <span className="font-mono text-xs tabular-nums opacity-70">{r.totalMatches}</span>
               </button>
             );
           })}
@@ -385,86 +388,82 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
 
       <div className="mt-12">
         {status === 'loading' && (
-          <p className="text-center text-sm text-slate-400" aria-busy="true">
+          <p className="text-center text-sm text-chalk-3" aria-busy="true">
             Reading the record…
           </p>
         )}
         {status === 'error' && (
           <div className="text-center">
-            <p className="text-sm text-slate-300">The record is unavailable right now.</p>
+            <p className="text-sm text-chalk-2">The record is unavailable right now.</p>
             <button
               type="button"
               onClick={() => setAttempt((n) => n + 1)}
-              className={`mt-3 inline-flex h-9 items-center rounded-full border border-white/20 px-4 text-xs uppercase tracking-[0.2em] text-slate-200 transition-colors hover:border-white/45 hover:text-white ${FOCUS}`}
+              className={`${BTN_SMALL} mt-3`}
             >
               Try again
             </button>
           </div>
         )}
         {status === 'idle' && (
-          <p className="text-center text-sm text-slate-400">
+          <p className="text-center text-sm text-chalk-3">
             {p1 && p1 === p2 ? 'Pick two different players.' : 'Pick two players to compare their record.'}
           </p>
         )}
         {status === 'ready' && data && data.totalMatches === 0 && (
           <div className="mx-auto max-w-xl text-center">
-            <p className="text-base text-slate-200">
+            <p className="text-base text-chalk">
               {p1} and {p2} have never met in a ranked duel.
             </p>
             <Link href="/games?genre=duels" className={`${BTN_PRIMARY} mt-6`}>
               <span>Start a duel</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-current/30">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </Link>
           </div>
         )}
         {met && (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div className={`${PANEL} p-5 sm:p-7`}>
-              <h2 className={`${LABEL} text-slate-400`}>By game</h2>
+              <h2 className={PANEL_TITLE}>By game</h2>
               <ul className="mt-5 space-y-4">
                 {games.map(([gid, s]) => (
                   <li key={gid} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
                     <div className="flex items-center justify-end gap-3">
-                      <span className="font-mono text-sm tabular-nums text-slate-100">{s.p1Wins}</span>
-                      <span className="h-2 rounded-full bg-slate-100" style={{ width: `${(s.p1Wins / maxGame) * 100}%`, minWidth: s.p1Wins ? 4 : 0 }} />
+                      <span className="font-mono text-sm tabular-nums text-chalk">{s.p1Wins}</span>
+                      <span className="h-2 rounded-full bg-[#e3967a]" style={{ width: `${(s.p1Wins / maxGame) * 100}%`, minWidth: s.p1Wins ? 4 : 0 }} />
                     </div>
                     <span className="flex w-36 flex-col items-center gap-1.5 text-center sm:w-44">
                       <ArtChip id={gid} />
-                      <span className="w-full truncate text-xs uppercase tracking-[0.16em] text-slate-300">{getGameDisplayTitle(gid)}</span>
-                      <span className="font-mono text-[11px] tabular-nums text-slate-400">{s.total} played</span>
+                      <span className="w-full truncate text-[13px] font-semibold text-chalk-2">{getGameDisplayTitle(gid)}</span>
+                      <span className="font-mono text-[11px] tabular-nums text-chalk-3">{s.total} played</span>
                     </span>
                     <div className="flex items-center gap-3">
-                      <span className="h-2 rounded-full bg-slate-500" style={{ width: `${(s.p2Wins / maxGame) * 100}%`, minWidth: s.p2Wins ? 4 : 0 }} />
-                      <span className="font-mono text-sm tabular-nums text-slate-300">{s.p2Wins}</span>
+                      <span className="h-2 rounded-full bg-[#8fbcb8]" style={{ width: `${(s.p2Wins / maxGame) * 100}%`, minWidth: s.p2Wins ? 4 : 0 }} />
+                      <span className="font-mono text-sm tabular-nums text-chalk-2">{s.p2Wins}</span>
                     </div>
                   </li>
                 ))}
               </ul>
             </div>
             <div className={`${PANEL} p-5 sm:p-7`}>
-              <h2 className={`${LABEL} text-slate-400`}>Last meetings</h2>
-              <ol className="mt-4 divide-y divide-white/[0.06]">
+              <h2 className={PANEL_TITLE}>Last meetings</h2>
+              <ol className="mt-4 divide-y divide-wall-line">
                 {data.recentMatches.slice(0, 5).map((m) => (
                   <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-4 py-3 text-sm">
-                    <span className="truncate text-slate-200">{getGameDisplayTitle(m.gameType)}</span>
-                    <span className="truncate text-slate-300">
+                    <span className="truncate text-chalk">{getGameDisplayTitle(m.gameType)}</span>
+                    <span className="truncate text-chalk-2">
                       {m.outcome === 'draw' ? 'Draw' : `${m.outcome === 'p1' ? data.player1.username : data.player2.username} won`}
                     </span>
-                    <span className="font-mono text-xs tabular-nums text-slate-400">{dateFmt(m.createdAt)}</span>
+                    <span className="font-mono text-xs tabular-nums text-chalk-3">{dateFmt(m.createdAt)}</span>
                   </li>
                 ))}
               </ol>
               <Link href={rematchRoute} className={`${BTN_PRIMARY} mt-6`}>
                 <span>Rematch{mostPlayed ? ` in ${getGameDisplayTitle(mostPlayed)}` : ''}</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-current/30">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </Link>
             </div>
           </div>

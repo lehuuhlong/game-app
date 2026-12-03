@@ -1,15 +1,17 @@
 'use client';
 
-import { Suspense, useMemo } from 'react';
-import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
+import { Suspense, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { GAMES, MULTIPLAYER_GAMES, getNewGames, isNewGame, type GameInfo } from '@/config/games';
-import { NewBadge, Plate } from '@/components/landing/observatory/CatalogCard';
-import { Launcher } from '@/components/landing/observatory/Launcher';
-import { PRESERVE_3D, Tilt3D, Z } from '@/components/landing/observatory/Tilt3D';
+import { useAuth } from '@/components/auth';
+import { buildRecords, type ProfileData } from '@/components/profile/records';
 import { MODES } from '@/components/landing/observatory/modes';
-import { DISPLAY, FOCUS, playersLabel } from '@/components/landing/observatory/ui';
+import { useArcadeLive } from '@/components/landing/observatory/useArcadeLive';
+import { FeaturedCard } from '@/components/wall/FeaturedCard';
+import { GameCard } from '@/components/wall/GameCard';
+import { WallBackdrop } from '@/components/wall/Backdrop';
+import { GenreDot } from '@/components/wall/Genre';
+import { BTN_SMALL, FOCUS, HEADING, INPUT, LABEL, SEGMENTS, segment, type GenreId } from '@/components/wall/ui';
 
 const GAME_DURATIONS: Record<string, string> = {
   '2048': '3–10m',
@@ -39,21 +41,25 @@ const GAME_DURATIONS: Record<string, string> = {
   'latticeburst': '5–20m',
 };
 
-// Featured rail, calm art first: the stage opens on Chess.
-const FEATURED_IDS = ['chess', 'billiards', 'spaceinvaders', 'tankbattle', '2048', 'wordle', 'flappybird', 'blockdrop'];
+// Featured strip shown above the unfiltered library.
+const FEATURED_IDS = ['chess', 'billiards', 'tankbattle'];
 
-// Backdrop focal points so the subject stays clear of the title on the left.
-const ART_FOCUS: Record<string, number> = {};
-
-// Older catalog links used tag filters; map them onto the genre tabs.
+// Older catalog links used tag filters; map them onto the genre filters.
 const LEGACY_FILTER: Record<string, string> = { arcade: 'arcade', puzzle: 'puzzle', strategy: 'strategy', word: 'words' };
 
+type Players = 'any' | 'solo' | 'multi';
+
 // "New" sits right after "All" and only appears while some game is inside the new window.
-const NEW_TAB = { id: 'new', label: 'New' };
-const TABS = [
-  { id: 'all', label: 'All' },
-  ...(getNewGames().length > 0 ? [NEW_TAB] : []),
-  ...MODES.map((m) => ({ id: m.id, label: m.label })),
+const TABS: { id: string; label: string; genre?: GenreId }[] = [
+  { id: 'all', label: 'All games' },
+  ...(getNewGames().length > 0 ? [{ id: 'new', label: 'New' }] : []),
+  ...MODES.map((m) => ({ id: m.id, label: m.id === 'duels' ? 'Duels' : m.label, genre: m.id as GenreId })),
+];
+
+const PLAYERS: { id: Players; label: string }[] = [
+  { id: 'any', label: 'Any' },
+  { id: 'solo', label: 'Solo' },
+  { id: 'multi', label: '2+ players' },
 ];
 
 function gamesForTab(id: string): GameInfo[] {
@@ -70,37 +76,12 @@ function tabFromParams(params: URLSearchParams) {
   return legacy ?? 'all';
 }
 
-function LibraryTile({ game }: { game: GameInfo }) {
-  const isDuel = MULTIPLAYER_GAMES.includes(game.id);
+function SearchIcon() {
   return (
-    <Link href={game.route} className={`group block rounded-[16px] ${FOCUS}`}>
-      <Tilt3D>
-        <div className={`relative aspect-[16/10] ${PRESERVE_3D}`}>
-          <div className="absolute inset-0 overflow-hidden rounded-[16px] border border-white/[0.09] bg-black transition-colors duration-200 group-hover:border-white/25">
-            <Plate id={game.id} />
-          </div>
-          {isNewGame(game) && <NewBadge className={Z.badge} />}
-          <span
-            aria-hidden="true"
-            className={`absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${Z.action}`}
-          >
-            <span className="inline-flex h-10 items-center gap-2 rounded-full bg-cta px-5 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.22em] text-cta-foreground">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="7 4 20 12 7 20 7 4" />
-              </svg>
-              Play
-            </span>
-          </span>
-        </div>
-        <p className={`mt-3 line-clamp-2 px-1 font-[family-name:var(--font-display)] text-[13px] uppercase leading-snug tracking-[0.12em] text-slate-100 [font-stretch:112%] sm:tracking-[0.2em] ${Z.text}`}>
-          {game.title}
-        </p>
-        <p className={`mt-1 px-1 font-mono text-[11px] tabular-nums tracking-[0.08em] text-slate-400 ${Z.text}`}>
-          {playersLabel(game.minPlayers, game.maxPlayers)} · {GAME_DURATIONS[game.id] ?? '—'}
-          {isDuel ? ' · Duel' : ''}
-        </p>
-      </Tilt3D>
-    </Link>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
   );
 }
 
@@ -108,91 +89,202 @@ function GamesCatalogContent() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const reduce = useReducedMotion();
-  // The URL is the source of truth, so nav links and Back keep the tabs in sync.
+  const { user } = useAuth();
+  const live = useArcadeLive();
+  // The URL is the source of truth for the genre, so nav links and Back keep it in sync.
   const tab = tabFromParams(new URLSearchParams(params.toString()));
+  const [query, setQuery] = useState('');
+  const [players, setPlayers] = useState<Players>('any');
 
   const featured = useMemo(
     () => FEATURED_IDS.map((id) => GAMES.find((g) => g.id === id)).filter((g): g is GameInfo => Boolean(g)),
     []
   );
 
-  const counts = useMemo(
-    () => Object.fromEntries(TABS.map((t) => [t.id, gamesForTab(t.id).length])),
-    []
-  );
+  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, gamesForTab(t.id).length])), []);
 
   const library = useMemo(() => {
-    const list = gamesForTab(tab);
-    // The New tab keeps its newest-first order; every other tab reads A–Z.
+    const term = query.trim().toLowerCase();
+    const list = gamesForTab(tab).filter((g) => {
+      if (players === 'solo' && g.minPlayers > 1) return false;
+      if (players === 'multi' && g.maxPlayers < 2) return false;
+      if (term && !`${g.title} ${g.tags.join(' ')}`.toLowerCase().includes(term)) return false;
+      return true;
+    });
+    // The New filter keeps its newest-first order; everything else reads A–Z.
     return tab === 'new' ? list : [...list].sort((a, b) => a.title.localeCompare(b.title));
-  }, [tab]);
+  }, [tab, players, query]);
+
+  const filtered = tab !== 'all' || players !== 'any' || query.trim() !== '';
+
+  // Signed-in players see which games they already have a record in.
+  const played = useMemo(() => {
+    if (!user) return new Set<string>();
+    const records = buildRecords(user as unknown as ProfileData);
+    return new Set(records.filter((r) => r.played).map((r) => r.id));
+  }, [user]);
+
+  const roomsByGame = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const lobby of live.lobbies) {
+      if (lobby.status !== 'waiting') continue;
+      map[lobby.gameId] = (map[lobby.gameId] ?? 0) + 1;
+    }
+    return map;
+  }, [live.lobbies]);
 
   const chooseTab = (id: string) => {
     router.replace(id === 'all' ? pathname : `${pathname}?genre=${id}`, { scroll: false });
   };
 
-  return (
-    <div className="relative min-h-screen bg-[#03050b] text-slate-100 selection:bg-blue-500/30 selection:text-white">
-      <h1 className="sr-only">Game catalog</h1>
-      <Launcher games={featured} durations={GAME_DURATIONS} focus={ART_FOCUS} />
+  const clearFilters = () => {
+    setQuery('');
+    setPlayers('any');
+    chooseTab('all');
+  };
 
-      <section aria-labelledby="library-title" className="mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 sm:pt-24 lg:px-8">
-        <div className="flex items-end justify-between gap-6 border-b border-white/[0.08] pb-5">
-          <h2 id="library-title" className={`${DISPLAY} text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08] tracking-[0.06em] text-white`}>
-            Library
-          </h2>
-          <p className="font-mono text-xs uppercase tabular-nums tracking-[0.16em] text-slate-400" aria-live="polite">
-            {library.length} games · {tab === 'new' ? 'Newest first' : 'A–Z'}
+  const activeLabel = TABS.find((t) => t.id === tab)?.label ?? 'All games';
+
+  return (
+    <div data-surface="wall" className="relative isolate min-h-screen">
+      <WallBackdrop ids={FEATURED_IDS} />
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+          <h1 className={`${HEADING} text-[clamp(2.25rem,5vw,3.25rem)] leading-none text-chalk`}>Games</h1>
+          <p className="font-mono text-[13px] tabular-nums text-chalk-3">
+            {GAMES.length} games · {MULTIPLAYER_GAMES.length} with live rooms
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Filter by genre"
-          className="-mx-4 mt-6 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
-        >
-          {TABS.map((t) => {
-            const active = t.id === tab;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => chooseTab(t.id)}
-                className={`relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.22em] transition-colors duration-200 ${FOCUS} ${
-                  active ? 'text-amber-100' : 'text-slate-400 hover:text-slate-100'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="library-tab"
-                    transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 34 }}
-                    className="absolute inset-0 rounded-full border border-amber-200/55 bg-amber-300/[0.07]"
-                  />
-                )}
-                <span className="relative">{t.label}</span>
-                <span className="relative font-mono tabular-nums text-current/70">{counts[t.id]}</span>
-              </button>
-            );
-          })}
-        </div>
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+          <aside aria-label="Filters" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <label className="relative block">
+              <span className="sr-only">Search games</span>
+              <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-chalk-3">
+                <SearchIcon />
+              </span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search games"
+                className={`${INPUT} pl-9`}
+              />
+            </label>
 
-        <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9">
-          {library.map((g) => (
-            <li key={g.id}>
-              <LibraryTile game={g} />
-            </li>
-          ))}
-        </ul>
-      </section>
+            <p className={`${LABEL} mt-6 hidden text-chalk-3 lg:block`} id="genre-label">
+              Genre
+            </p>
+            <div
+              role="group"
+              aria-labelledby="genre-label"
+              aria-label="Genre"
+              className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+              {TABS.map((t) => {
+                const active = t.id === tab;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => chooseTab(t.id)}
+                    className={`flex h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-left text-[14px] font-semibold transition-colors duration-200 max-lg:border lg:w-full ${FOCUS} ${
+                      active
+                        ? 'bg-chalk text-[#0f131c] max-lg:border-chalk'
+                        : 'text-chalk-2 hover:bg-wall-card hover:text-chalk max-lg:border-white/10 max-lg:bg-[#1b2130]/60 max-lg:backdrop-blur-md'
+                    }`}
+                  >
+                    {t.genre ? (
+                      <GenreDot genre={t.genre} size={9} />
+                    ) : (
+                      <GenreDot color={active ? '#0f131c' : 'var(--chalk-2)'} size={9} />
+                    )}
+                    <span className="flex-1 whitespace-nowrap">{t.label}</span>
+                    <span className={`font-mono text-[12px] tabular-nums ${active ? 'text-[#55607a]' : 'text-chalk-3'}`}>{counts[t.id]}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className={`${LABEL} mt-6 hidden text-chalk-3 lg:block`} id="players-label">
+              Players
+            </p>
+            <div role="group" aria-label="Players" className={`${SEGMENTS} mt-3 w-full lg:mt-2`}>
+              {PLAYERS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={players === p.id}
+                  onClick={() => setPlayers(p.id)}
+                  className={`${segment(players === p.id)} flex-1 justify-center px-2`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <div className="min-w-0">
+            {!filtered && (
+              <section aria-labelledby="featured-title" className="mb-10">
+                <h2 id="featured-title" className="text-[18px] font-bold text-chalk">
+                  Featured
+                </h2>
+                <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-3 [&::-webkit-scrollbar]:hidden">
+                  {featured.map((g, i) => (
+                    <div key={g.id} className={`w-[78%] shrink-0 snap-start sm:w-auto ${i === 2 ? 'sm:max-xl:hidden' : ''}`}>
+                      <FeaturedCard game={g} duration={GAME_DURATIONS[g.id]} duel={MULTIPLAYER_GAMES.includes(g.id)} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <section aria-labelledby="library-title">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 id="library-title" className="text-[18px] font-bold text-chalk">
+                  {filtered ? activeLabel : 'All games'}
+                </h2>
+                <p className="font-mono text-[12px] tabular-nums text-chalk-3" aria-live="polite">
+                  {library.length} {library.length === 1 ? 'game' : 'games'} · {tab === 'new' ? 'newest first' : 'A–Z'}
+                </p>
+              </div>
+
+              {library.length === 0 ? (
+                <div className="mt-4 rounded-2xl border border-dashed border-wall-line-strong px-6 py-12 text-center">
+                  <p className="text-[15px] text-chalk-2">No games match these filters.</p>
+                  <button type="button" onClick={clearFilters} className={`${BTN_SMALL} mt-4`}>
+                    Clear filters
+                  </button>
+                </div>
+              ) : (
+                <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+                  {library.map((g) => (
+                    <li key={g.id}>
+                      <GameCard
+                        game={g}
+                        duration={GAME_DURATIONS[g.id]}
+                        duel={MULTIPLAYER_GAMES.includes(g.id)}
+                        isNew={isNewGame(g)}
+                        liveRooms={roomsByGame[g.id]}
+                        played={played.has(g.id)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
 export default function GamesPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#03050b]" />}>
+    <Suspense fallback={<div data-surface="wall" className="min-h-screen" />}>
       <GamesCatalogContent />
     </Suspense>
   );
