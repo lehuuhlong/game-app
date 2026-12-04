@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useReducedMotion } from 'framer-motion';
 import { GAMES, getGameDisplayTitle } from '@/config/games';
 import { GameVisualGraphic } from '../GameVisualGraphic';
 import type { ArcadeLive } from './useArcadeLive';
 import { H2, OpenRooms, Shell } from './Sections';
+import { usePausedSvg } from './usePausedSvg';
 import { FOCUS, LABEL, PANEL, timeAgo } from './ui';
 
 interface MatchPlayer {
@@ -77,9 +78,14 @@ function HourBars({ bins }: { bins: number[] }) {
   );
 }
 
-/** Lobby radar: each open room is a blip placed by a stable hash of its id. */
+/**
+ * Lobby radar: each open room is a blip placed by a stable hash of its id. The sweep pauses
+ * offscreen: a running SMIL animation re-lays out the page every frame wherever it sits.
+ */
 function LobbyRadar({ ids }: { ids: string[] }) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  usePausedSvg(ref, Boolean(reduce));
   const blips = ids.slice(0, 12).map((id) => {
     let h = 0;
     for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
@@ -89,34 +95,36 @@ function LobbyRadar({ ids }: { ids: string[] }) {
   });
 
   return (
-    <svg viewBox="0 0 200 200" className="h-full w-full" role="img" aria-label={`${ids.length} open rooms on the lobby radar`}>
-      <g fill="none" stroke="rgba(203,213,225,0.18)">
-        <circle cx="100" cy="100" r="96" />
-        <circle cx="100" cy="100" r="72" />
-        <circle cx="100" cy="100" r="48" />
-        <circle cx="100" cy="100" r="24" />
-        <path d="M100 4v192M4 100h192" strokeDasharray="1 4" />
-      </g>
-      {!reduce && (
-        // SVG-native rotation about the radar centre; Framer Motion resolves SVG
-        // transform origins against the element's own bounding box, which made the
-        // zero-width sweep line pivot off-centre.
-        <line x1="100" y1="100" x2="100" y2="4" stroke="rgba(147,197,253,0.55)">
-          <animateTransform
-            attributeName="transform"
-            type="rotate"
-            from="0 100 100"
-            to="360 100 100"
-            dur="6s"
-            repeatCount="indefinite"
-          />
-        </line>
-      )}
-      <circle cx="100" cy="100" r="3" fill="rgba(226,232,240,0.9)" />
-      {blips.map((b) => (
-        <circle key={b.id} cx={b.x} cy={b.y} r="3.5" fill="#93c5fd" />
-      ))}
-    </svg>
+    <div ref={ref} className="h-full w-full">
+      <svg viewBox="0 0 200 200" className="h-full w-full" role="img" aria-label={`${ids.length} open rooms on the lobby radar`}>
+        <g fill="none" stroke="rgba(203,213,225,0.18)">
+          <circle cx="100" cy="100" r="96" />
+          <circle cx="100" cy="100" r="72" />
+          <circle cx="100" cy="100" r="48" />
+          <circle cx="100" cy="100" r="24" />
+          <path d="M100 4v192M4 100h192" strokeDasharray="1 4" />
+        </g>
+        {!reduce && (
+          // SVG-native rotation about the radar centre; Framer Motion resolves SVG
+          // transform origins against the element's own bounding box, which made the
+          // zero-width sweep line pivot off-centre.
+          <line x1="100" y1="100" x2="100" y2="4" stroke="rgba(147,197,253,0.55)">
+            <animateTransform
+              attributeName="transform"
+              type="rotate"
+              from="0 100 100"
+              to="360 100 100"
+              dur="6s"
+              repeatCount="indefinite"
+            />
+          </line>
+        )}
+        <circle cx="100" cy="100" r="3" fill="rgba(226,232,240,0.9)" />
+        {blips.map((b) => (
+          <circle key={b.id} cx={b.x} cy={b.y} r="3.5" fill="#93c5fd" />
+        ))}
+      </svg>
+    </div>
   );
 }
 

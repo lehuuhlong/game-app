@@ -30,6 +30,12 @@ export const metadata: Metadata = {
   },
 };
 
+// Flags WebKit (Safari, and every iOS browser) before first paint so CSS (`webkit:` variant)
+// and client code can skip effects WebKit renders slowly. Chromium-based and Android UAs
+// also say "AppleWebKit", so they are excluded by name; iOS Chrome/Edge/Firefox (CriOS,
+// EdgiOS, FxiOS) run on WebKit and stay flagged.
+const ENGINE_SCRIPT = `try{var u=navigator.userAgent;if(/AppleWebKit\\//.test(u)&&!/Android|(Chrome|Chromium|OPR|Edg)\\//.test(u))document.documentElement.setAttribute("data-engine","webkit")}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -41,6 +47,9 @@ export default function RootLayout({
       className={`dark ${inter.variable} ${geistMono.variable} ${displayFont.variable} h-full`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: ENGINE_SCRIPT }} />
+      </head>
       <body id="top" className="min-h-full flex flex-col antialiased">
         <a
           href="#main-content"
