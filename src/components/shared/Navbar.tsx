@@ -114,7 +114,7 @@ export function Navbar() {
     <header
       ref={headerRef}
       data-surface={surface}
-      className={`sticky top-0 z-50 border-b backdrop-blur-lg transition-colors duration-200 ${
+      className={`sticky top-0 z-50 border-b backdrop-blur-lg webkit:backdrop-blur-none transition-colors duration-200 ${
         isArena
           ? "border-border bg-[#050a18]/85"
           : isWall

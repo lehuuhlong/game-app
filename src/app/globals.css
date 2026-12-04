@@ -230,16 +230,18 @@
   backdrop-filter: none;
 }
 
-body:has([data-surface="wall"]) {
+/* Page background follows the navbar's surface. The child combinator keeps :has() cheap:
+   a descendant :has() on <body> is re-checked on DOM changes anywhere in the page, which
+   WebKit pays for on every route change. */
+body:has(> header[data-surface="wall"]) {
   background: #0a0c11;
 }
 
-body:has([data-surface="observatory"]),
-body:has(.observatory) {
+body:has(> header[data-surface="observatory"]) {
   background: #03050b;
 }
 
-body:has([data-surface="arena"]) {
+body:has(> header[data-surface="arena"]) {
   background: #050a18;
 }
 
