@@ -57,7 +57,7 @@ export const BTN_SMALL = `inline-flex h-9 items-center justify-center gap-2 roun
 export const SEGMENTS = 'wall-glass inline-flex rounded-xl border p-1';
 export const segment = (active: boolean) =>
   `relative inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold transition-colors duration-200 ${FOCUS} ${
-    active ? 'bg-chalk text-[#0f131c]' : 'text-chalk-3 hover:text-chalk'
+    active ? 'text-[#0f131c]' : 'text-chalk-3 hover:text-chalk'
   }`;
 
 export const INPUT = `wall-glass h-10 w-full rounded-xl border px-3.5 text-[14px] text-chalk placeholder:text-chalk-3 transition-colors duration-200 hover:border-wall-line-strong focus:border-chalk-3 focus:outline-none ${FOCUS}`;

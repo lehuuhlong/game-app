@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAMES, MULTIPLAYER_GAMES, getGameDisplayTitle } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
 import { BTN_SECONDARY, FOCUS, SEGMENTS, segment } from '@/components/wall/ui';
+import { SegmentPill } from '@/components/wall/Segment';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
 import { initialOf } from './board';
 
@@ -197,7 +198,8 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
       <div role="group" aria-label="Show" className={SEGMENTS}>
         {FILTERS.map((f) => (
           <button key={f.id} type="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)} className={segment(f.id === filter)}>
-            {f.label}
+            {f.id === filter && <SegmentPill id="results-filter" />}
+            <span className="relative">{f.label}</span>
           </button>
         ))}
       </div>

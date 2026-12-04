@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -8,8 +8,10 @@ import { useAuth } from '@/components/auth';
 import { GAMES } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
-import { GenreDot, GenrePill, PlacePlate } from '@/components/wall/Genre';
+import { GenrePill, PlacePlate } from '@/components/wall/Genre';
 import { WallBackdrop } from '@/components/wall/Backdrop';
+import { GamePicker } from './GamePicker';
+import { SegmentPill } from '@/components/wall/Segment';
 import { BTN_PRIMARY, BTN_SMALL, FOCUS, GENRES, HEADING, genreOf, segment, SEGMENTS, type GenreId } from '@/components/wall/ui';
 import {
   BOARD_GAMES,
@@ -45,9 +47,9 @@ function boardGenre(game: BoardGame): GenreId {
 
 // Podium places wear gold, silver and bronze plates.
 const PLACE: Record<number, { color: string; label: string }> = {
-  1: { color: 'var(--tape-gold)', label: '1st' },
-  2: { color: 'var(--tape-silver)', label: '2nd' },
-  3: { color: 'var(--tape-bronze)', label: '3rd' },
+  1: { color: '#f2c14e', label: '1st' },
+  2: { color: '#cdd5df', label: '2nd' },
+  3: { color: '#df9361', label: '3rd' },
 };
 
 const ME_ROW = 'bg-[#4a6fd4]/[0.14] ring-1 ring-inset ring-[#8fb0ff]/60';
@@ -92,44 +94,104 @@ interface PodiumProps {
   onOpenPlayer: (username: string) => void;
 }
 
-/** Top three as cards: 2nd, 1st, 3rd from left on wider screens, the champion raised. */
-function Crown({ color }: { color: string }) {
-  return (
-    <svg width="30" height="18" viewBox="0 0 30 18" fill={color} aria-hidden="true">
-      <path d="M2 15.5h26l-1.6-11-6.4 5.2L15 1.5l-5 8.2-6.4-5.2z" />
-      <circle cx="2.6" cy="3.6" r="1.8" />
-      <circle cx="15" cy="1.6" r="1.6" />
-      <circle cx="27.4" cy="3.6" r="1.8" />
-    </svg>
-  );
-}
-
-/** Trophy cup in the place's metal: body, handles, stem, base, and a highlight on the bowl. */
-function Trophy({ color, className = '' }: { color: string; className?: string }) {
-  const shade = `color-mix(in srgb, ${color} 72%, #000)`;
-  const deep = `color-mix(in srgb, ${color} 55%, #000)`;
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <path d="M18 13H10.5c0 9 4 14.5 10.5 15.5" fill="none" stroke={shade} strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M46 13h7.5c0 9-4 14.5-10.5 15.5" fill="none" stroke={shade} strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M17 7h30v15c0 10-6.7 17.5-15 17.5S17 32 17 22z" fill={color} />
-      <path d="M17 7h30v3.2H17z" fill={shade} />
-      <path d="M22.5 13v8.5c0 4.6 1.6 8.4 4.2 11" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M28.5 39h7l1.2 8h-9.4z" fill={shade} />
-      <rect x="21" y="47" width="22" height="5" rx="1.5" fill={color} />
-      <rect x="17" y="52" width="30" height="6" rx="2" fill={deep} />
-    </svg>
-  );
-}
-
-const PLACE_NAME: Record<number, string> = { 1: '1st place', 2: '2nd place', 3: '3rd place' };
-
-// Plinth heights per place: the champion stands tallest.
-const PLINTH: Record<number, string> = {
-  1: 'h-28 sm:h-52',
-  2: 'h-20 sm:h-40',
-  3: 'h-16 sm:h-32',
+// Metal ramps for the cups: highlight, light, body, shadow, deep.
+const METALS: Record<number, [string, string, string, string, string]> = {
+  1: ['#fff4c2', '#f7d154', '#d9a21c', '#9c6b06', '#5e3f02'],
+  2: ['#ffffff', '#e3e8ef', '#aeb7c3', '#6e7886', '#3d444f'],
+  3: ['#ffd9bd', '#e8a46f', '#b8693a', '#7c3f1b', '#4a230c'],
 };
+
+/**
+ * Trophy cup drawn as polished metal: a cylindrical shading ramp across the bowl, a vertical
+ * glint and a specular spot, curled handles, a knotted stem and a two-tier base with an
+ * engraved plate. Gradient ids are unique per instance.
+ */
+function Trophy({ place, className = '' }: { place: number; className?: string }) {
+  const [hi, light, body, shadow, deep] = METALS[place] ?? METALS[1];
+  const uid = useId().replace(/:/g, '');
+  const g = (n: string) => `${n}-${uid}`;
+  return (
+    <svg viewBox="0 0 64 76" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={g('bowl')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={shadow} />
+          <stop offset="0.22" stopColor={light} />
+          <stop offset="0.34" stopColor={hi} />
+          <stop offset="0.5" stopColor={body} />
+          <stop offset="0.82" stopColor={shadow} />
+          <stop offset="1" stopColor={deep} />
+        </linearGradient>
+        <linearGradient id={g('rim')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={hi} />
+          <stop offset="0.55" stopColor={body} />
+          <stop offset="1" stopColor={shadow} />
+        </linearGradient>
+        <linearGradient id={g('inner')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={deep} />
+          <stop offset="1" stopColor={shadow} />
+        </linearGradient>
+        <linearGradient id={g('handle')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={light} />
+          <stop offset="1" stopColor={shadow} />
+        </linearGradient>
+        <linearGradient id={g('base')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={deep} />
+          <stop offset="0.3" stopColor={body} />
+          <stop offset="0.45" stopColor={light} />
+          <stop offset="0.7" stopColor={body} />
+          <stop offset="1" stopColor={deep} />
+        </linearGradient>
+        <radialGradient id={g('spec')} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Handles */}
+      <path d="M15 14H8.5C6 14 4.6 16.4 5 19.6 5.8 26.8 10.4 32.4 17.6 34" fill="none" stroke={deep} strokeWidth="5" strokeLinecap="round" />
+      <path d="M15 14H8.5C6 14 4.6 16.4 5 19.6 5.8 26.8 10.4 32.4 17.6 34" fill="none" stroke={`url(#${g('handle')})`} strokeWidth="3" strokeLinecap="round" />
+      <path d="M49 14h6.5c2.5 0 3.9 2.4 3.5 5.6-.8 7.2-5.4 12.8-12.6 14.4" fill="none" stroke={deep} strokeWidth="5" strokeLinecap="round" />
+      <path d="M49 14h6.5c2.5 0 3.9 2.4 3.5 5.6-.8 7.2-5.4 12.8-12.6 14.4" fill="none" stroke={`url(#${g('handle')})`} strokeWidth="3" strokeLinecap="round" />
+
+      {/* Bowl */}
+      <path d="M13 9h38v12.5C51 34.6 42.5 44 32 44S13 34.6 13 21.5z" fill={`url(#${g('bowl')})`} />
+      <path d="M13 9h38v12.5C51 34.6 42.5 44 32 44S13 34.6 13 21.5z" fill="none" stroke={deep} strokeOpacity="0.55" strokeWidth="0.8" />
+      {/* Embossed star */}
+      <path
+        d="M32 18.5l2.35 4.76 5.25.77-3.8 3.7.9 5.23L32 30.49l-4.7 2.47.9-5.23-3.8-3.7 5.25-.77z"
+        fill={shadow}
+        fillOpacity="0.55"
+        transform="translate(0.6 0.6)"
+      />
+      <path d="M32 18.5l2.35 4.76 5.25.77-3.8 3.7.9 5.23L32 30.49l-4.7 2.47.9-5.23-3.8-3.7 5.25-.77z" fill={light} />
+      {/* Glint and specular spot */}
+      <path d="M19.5 13v8.5c0 6.4 2.4 11.6 6.2 15" fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="2.2" strokeLinecap="round" />
+      <ellipse cx="22.5" cy="15.5" rx="3.2" ry="2.2" fill={`url(#${g('spec')})`} />
+
+      {/* Rim */}
+      <rect x="10.5" y="5" width="43" height="6" rx="3" fill={`url(#${g('rim')})`} />
+      <ellipse cx="32" cy="6.6" rx="19" ry="1.3" fill={`url(#${g('inner')})`} opacity="0.85" />
+
+      {/* Stem */}
+      <path d="M28.5 44h7l-1 5h-5z" fill={`url(#${g('base')})`} />
+      <rect x="25.5" y="48.5" width="13" height="4" rx="2" fill={`url(#${g('rim')})`} />
+      <path d="M29 52.5h6l2.2 6.5H26.8z" fill={`url(#${g('base')})`} />
+
+      {/* Base: collar, block with engraved plate, foot */}
+      <rect x="19" y="58.5" width="26" height="4" rx="1.6" fill={`url(#${g('rim')})`} />
+      <rect x="16" y="62" width="32" height="8.5" rx="1.8" fill={`url(#${g('base')})`} />
+      <rect x="24" y="64" width="16" height="4.5" rx="1" fill={deep} fillOpacity="0.55" />
+      <rect x="24.6" y="64.6" width="14.8" height="0.8" rx="0.4" fill={hi} fillOpacity="0.35" />
+      <rect x="13" y="70" width="38" height="4.5" rx="2" fill={deep} />
+    </svg>
+  );
+}
+
+const PLACE_NAME: Record<number, string> = { 1: 'Champion', 2: 'Runner-up', 3: 'Third' };
+
+// Extra height above the shared rows: the champion's card stands tallest.
+const LIFT: Record<number, string> = { 1: 'pt-7 sm:pt-10', 2: 'pt-4 sm:pt-6', 3: 'pt-3 sm:pt-4' };
+const TROPHY_SIZE: Record<number, string> = { 1: 'h-[4.25rem] w-14 sm:h-[6.5rem] sm:w-[5.5rem]', 2: 'h-14 w-12 sm:h-[4.75rem] sm:w-16', 3: 'h-12 w-10 sm:h-[4.25rem] sm:w-14' };
 
 /** Share of the leader's mark, 0–1; lower is better for clear times. */
 function shareOf(r: BoardRow, leader: BoardRow) {
@@ -138,79 +200,95 @@ function shareOf(r: BoardRow, leader: BoardRow) {
 }
 
 /**
- * The top three on a stepped podium, 2nd–1st–3rd: each player stands on a glass plinth
- * engraved with their place, the champion crowned and tallest. Plinths rise once per board.
+ * The top three, 2nd–1st–3rd. Every card shares one bottom stack (avatar, name, mark, detail)
+ * so those rows line up across the podium; places differ only above it: a taller lift and a
+ * larger cup for the champion. Cards rise once per board.
  */
 function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
   const reduce = useReducedMotion();
   const places = [2, 1, 3];
-  const delay: Record<number, number> = { 3: 0.04, 2: 0.12, 1: 0.22 };
+  const delay: Record<number, number> = { 3: 0.04, 2: 0.12, 1: 0.2 };
+  const champion = rows[0];
+  const lead = champion ? leadLine(champion, rows[1]) : null;
   return (
-    <ol className="grid grid-cols-3 items-end gap-2 sm:gap-4">
-      {places.map((place) => {
-        const r = rows.find((row) => row.rank === place);
-        const tone = PLACE[place];
-        const first = place === 1;
-        const isMe = r?.username === me;
-        return (
-          <li key={place} className="flex min-w-0 flex-col items-center">
-            {r ? (
-              <button
-                type="button"
-                onClick={() => onOpenPlayer(r.username)}
-                className={`group flex w-full min-w-0 flex-col items-center rounded-2xl px-1 pb-3 pt-1 text-center sm:pb-4 ${FOCUS}`}
-              >
-                {first && (
-                  <span className="mb-1.5">
-                    <Crown color={tone.color} />
+    <div>
+      <ol className="grid grid-cols-3 items-end gap-2 sm:gap-4">
+        {places.map((place) => {
+          const r = rows.find((row) => row.rank === place);
+          const tone = PLACE[place];
+          const first = place === 1;
+          const isMe = r?.username === me;
+          const body = (
+            <>
+              <Trophy place={place} className={`${TROPHY_SIZE[place]} drop-shadow-[0_6px_10px_rgb(0_0_0/0.55)]`} />
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] sm:text-[11px]" style={{ color: tone.color }}>
+                {PLACE_NAME[place]}
+              </span>
+              {r ? (
+                <>
+                  <span
+                    className={`mt-3 rounded-full border-2 p-0.5 sm:mt-4 ${isMe ? 'outline outline-2 outline-offset-2 outline-[#8fb0ff]' : ''}`}
+                    style={{ borderColor: tone.color }}
+                  >
+                    <Avatar name={r.username} avatarUrl={r.avatarUrl} size="h-11 w-11 text-base sm:h-14 sm:w-14 sm:text-xl" />
                   </span>
-                )}
-                <span
-                  className={`relative rounded-full border-2 p-1 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:group-hover:translate-y-0 ${isMe ? 'outline outline-2 outline-offset-2 outline-[#8fb0ff]' : ''}`}
-                  style={{ borderColor: tone.color }}
-                >
-                  <Avatar
-                    name={r.username}
-                    avatarUrl={r.avatarUrl}
-                    size={first ? 'h-16 w-16 text-2xl sm:h-24 sm:w-24 sm:text-4xl' : 'h-12 w-12 text-lg sm:h-16 sm:w-16 sm:text-2xl'}
-                  />
-                </span>
-                <span className="sr-only">{PLACE_NAME[place]}: </span>
-                <span className={`mt-2.5 flex max-w-full items-center justify-center gap-1.5 font-bold text-chalk ${first ? 'text-[15px] sm:text-[20px]' : 'text-[13px] sm:text-[16px]'}`}>
-                  <span className="truncate">{r.username}</span>
-                  {isMe && (
-                    <span className="hidden rounded bg-[#8fb0ff] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#0f131c] sm:inline">You</span>
-                  )}
-                </span>
-                <span className={`mt-0.5 font-mono tabular-nums ${first ? 'text-[14px] font-semibold text-chalk sm:text-[18px]' : 'text-[12px] text-chalk-2 sm:text-[15px]'}`}>
-                  {r.primary}
-                </span>
-              </button>
-            ) : (
-              <div className="flex w-full flex-col items-center px-1 pb-3 text-center sm:pb-4">
-                <span className={`rounded-full border-2 border-dashed border-wall-line-strong ${first ? 'h-[4.5rem] w-[4.5rem] sm:h-[6.5rem] sm:w-[6.5rem]' : 'h-14 w-14 sm:h-[4.5rem] sm:w-[4.5rem]'}`} aria-hidden="true" />
-                <Link href={game.route} className={`mt-2.5 rounded text-[12px] text-chalk-2 underline decoration-wall-line-strong underline-offset-4 hover:text-chalk sm:text-[13px] ${FOCUS}`}>
-                  {inviteText(game, place)}
-                </Link>
-              </div>
-            )}
-
-            <motion.div
-              initial={reduce ? false : { scaleY: 0.3, opacity: 0 }}
-              animate={{ scaleY: 1, opacity: 1 }}
-              transition={{ duration: reduce ? 0 : 0.55, delay: reduce ? 0 : delay[place], ease: [0.16, 1, 0.3, 1] }}
-              style={{ transformOrigin: 'bottom', borderColor: `color-mix(in srgb, ${tone.color} ${first ? 55 : 30}%, transparent)` }}
-              className={`wall-glass flex w-full flex-col items-center justify-start rounded-t-2xl rounded-b-lg border pt-2 shadow-wall-card sm:pt-3 ${PLINTH[place]}`}
-              aria-hidden="true"
+                  <span className="mt-2.5 flex h-6 max-w-full items-center justify-center gap-1.5 text-[13px] font-bold text-chalk sm:text-[16px]">
+                    <span className="truncate">{r.username}</span>
+                    {isMe && (
+                      <span className="hidden rounded bg-[#8fb0ff] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#0f131c] sm:inline">
+                        You
+                      </span>
+                    )}
+                  </span>
+                  <span className="h-6 font-mono text-[13px] font-semibold leading-6 tabular-nums text-chalk sm:text-[16px]">{r.primary}</span>
+                  <span className="hidden h-5 font-mono text-[11px] leading-5 tabular-nums text-chalk-3 sm:block">{r.detail ?? ''}</span>
+                </>
+              ) : (
+                <>
+                  <span className="mt-3 h-[3.25rem] w-[3.25rem] rounded-full border-2 border-dashed border-wall-line-strong sm:mt-4 sm:h-[4rem] sm:w-[4rem]" aria-hidden="true" />
+                  <span className="mt-2.5 flex h-6 items-center text-[12px] text-chalk-3 sm:text-[14px]">Open</span>
+                  <Link
+                    href={game.route}
+                    className={`h-6 rounded text-[11px] leading-6 text-chalk-2 underline decoration-wall-line-strong underline-offset-4 hover:text-chalk sm:text-[12px] ${FOCUS}`}
+                  >
+                    Take #{place}
+                  </Link>
+                  <span className="hidden h-5 sm:block" />
+                </>
+              )}
+            </>
+          );
+          const card = `wall-glass flex w-full flex-col items-center rounded-2xl border px-2 pb-4 text-center shadow-wall-card sm:px-3 sm:pb-5 ${LIFT[place]}`;
+          const style = { borderColor: `color-mix(in srgb, ${tone.color} ${first ? 55 : 28}%, transparent)` };
+          return (
+            <motion.li
+              key={place}
+              initial={reduce ? false : { y: 18, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : delay[place], ease: [0.16, 1, 0.3, 1] }}
+              className="min-w-0"
             >
-              <Trophy color={tone.color} className={first ? 'h-11 w-11 sm:h-[4.5rem] sm:w-[4.5rem]' : 'h-9 w-9 sm:h-14 sm:w-14'} />
-              {r?.detail && <span className="mt-1.5 hidden px-2 font-mono text-[11px] tabular-nums text-chalk-3 sm:block">{r.detail}</span>}
-              {first && r && <span className="mt-1 hidden px-3 text-center text-[12px] text-chalk-2 sm:block">{leadLine(r, rows[1]) ?? 'No challengers yet'}</span>}
-            </motion.div>
-          </li>
-        );
-      })}
-    </ol>
+              {r ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenPlayer(r.username)}
+                  aria-label={`${PLACE_NAME[place]}: ${r.username}, ${r.primary}`}
+                  className={`${card} transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-wall-card-hover motion-reduce:hover:translate-y-0 ${FOCUS}`}
+                  style={style}
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className={card} style={style}>
+                  {body}
+                </div>
+              )}
+            </motion.li>
+          );
+        })}
+      </ol>
+      {lead && <p className="mt-3 text-center text-[13px] text-chalk-2">{`${champion.username} · ${lead}`}</p>}
+    </div>
   );
 }
 
@@ -275,14 +353,6 @@ function Table({ game, rows, me, onOpenPlayer, accent }: PodiumProps & { accent:
         ) : null}
       </div>
     </div>
-  );
-}
-
-function ChevronDown() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 9l6 6 6-6" />
-    </svg>
   );
 }
 
@@ -359,13 +429,6 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
   const rows = loaded ? board : [];
   const champion = rows[0];
   const fade = { duration: reduce ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] as const };
-  const duels = BOARD_GAMES.filter((g) => g.duel);
-  const solo = BOARD_GAMES.filter((g) => !g.duel);
-  // The closed picker shows only the selected title; the open list names each game's #1.
-  const optionLabel = (g: BoardGame) => {
-    const holder = g.id === game.id ? null : champions?.[g.id];
-    return holder ? `${g.title} (#1 ${holder.username})` : g.title;
-  };
 
   // Hold the label until the board resolves, so it never flips mid-load.
   const ctaLabel = !loaded
@@ -390,40 +453,19 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
         {announcement}
       </p>
 
-      <div className="flex flex-col gap-4 wall-glass rounded-2xl border p-4 shadow-wall-card sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+      <div className="relative z-20 flex flex-col gap-4 wall-glass rounded-2xl border p-4 shadow-wall-card sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         <BoardArt key={game.id} id={game.id} />
         <div className="min-w-0 flex-1">
-          <label className="relative inline-flex max-w-full items-center">
-            <span className="sr-only">Game</span>
-            <GenreDot genre={genre} size={10} className="pointer-events-none absolute left-0" />
-            <select
-              value={game.id}
-              onChange={(e) => {
-                const g = BOARD_GAMES.find((x) => x.id === e.target.value);
-                if (g) navigate(g.id, defaultLevel(g));
-              }}
-              className={`max-w-full cursor-pointer appearance-none truncate rounded-lg [field-sizing:content] bg-transparent py-1 pl-5 pr-8 text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-tight tracking-[-0.02em] text-chalk transition-colors hover:text-white ${FOCUS}`}
-            >
-              <optgroup label="Duels">
-                {duels.map((g) => (
-                  <option key={g.id} value={g.id} className="bg-[#1b2130] text-base font-normal">
-                    {optionLabel(g)}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Solo">
-                {solo.map((g) => (
-                  <option key={g.id} value={g.id} className="bg-[#1b2130] text-base font-normal">
-                    {optionLabel(g)}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-            <span className="pointer-events-none absolute right-1 text-chalk-3">
-              <ChevronDown />
-            </span>
-          </label>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-5">
+          <GamePicker
+            games={BOARD_GAMES}
+            value={game.id}
+            champions={champions}
+            onChange={(id) => {
+              const g = BOARD_GAMES.find((x) => x.id === id);
+              if (g) navigate(g.id, defaultLevel(g));
+            }}
+          />
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-[1.4rem]">
             <GenrePill genre={genre}>{GENRES[genre].label}</GenrePill>
             {shownGame.duel && genre !== 'duels' && <GenrePill genre="duels">Duel</GenrePill>}
             {me && titlesHeld > 0 && (
@@ -446,7 +488,8 @@ export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: strin
         <div role="group" aria-label="Difficulty" className={`${SEGMENTS} mt-4 max-w-full overflow-x-auto [scrollbar-width:none]`}>
           {game.levels.map((lv) => (
             <button key={lv.id} type="button" aria-pressed={lv.id === level} onClick={() => navigate(game.id, lv.id)} className={segment(lv.id === level)}>
-              {lv.label}
+              {lv.id === level && <SegmentPill id={`level-${game.id}`} />}
+              <span className="relative">{lv.label}</span>
             </button>
           ))}
         </div>

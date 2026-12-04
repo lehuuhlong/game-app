@@ -10,6 +10,7 @@ import { useArcadeLive } from '@/components/landing/observatory/useArcadeLive';
 import { FeaturedCard } from '@/components/wall/FeaturedCard';
 import { GameCard } from '@/components/wall/GameCard';
 import { WallBackdrop } from '@/components/wall/Backdrop';
+import { SegmentPill } from '@/components/wall/Segment';
 import { GenreDot } from '@/components/wall/Genre';
 import { BTN_SMALL, FOCUS, HEADING, INPUT, LABEL, SEGMENTS, segment, type GenreId } from '@/components/wall/ui';
 
@@ -42,7 +43,7 @@ const GAME_DURATIONS: Record<string, string> = {
 };
 
 // Featured strip shown above the unfiltered library.
-const FEATURED_IDS = ['chess', 'billiards', 'tankbattle'];
+const FEATURED_IDS = ['pikachu', 'minesweeper', 'typecomet'];
 
 // Older catalog links used tag filters; map them onto the genre filters.
 const LEGACY_FILTER: Record<string, string> = { arcade: 'arcade', puzzle: 'puzzle', strategy: 'strategy', word: 'words' };
@@ -189,19 +190,20 @@ function GamesCatalogContent() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => chooseTab(t.id)}
-                    className={`flex h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-left text-[14px] font-semibold transition-colors duration-200 max-lg:border lg:w-full ${FOCUS} ${
+                    className={`relative flex h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-left text-[14px] font-semibold transition-colors duration-200 max-lg:border lg:w-full ${FOCUS} ${
                       active
-                        ? 'bg-chalk text-[#0f131c] max-lg:border-chalk'
+                        ? 'text-[#0f131c] max-lg:border-chalk'
                         : 'text-chalk-2 hover:bg-wall-card hover:text-chalk max-lg:border-white/10 max-lg:bg-[#1b2130]/60 max-lg:backdrop-blur-md'
                     }`}
                   >
+                    {active && <SegmentPill id="games-genre" className="rounded-xl" />}
                     {t.genre ? (
-                      <GenreDot genre={t.genre} size={9} />
+                      <GenreDot genre={t.genre} size={9} className="relative" />
                     ) : (
-                      <GenreDot color={active ? '#0f131c' : 'var(--chalk-2)'} size={9} />
+                      <GenreDot color={active ? '#0f131c' : 'var(--chalk-2)'} size={9} className="relative" />
                     )}
-                    <span className="flex-1 whitespace-nowrap">{t.label}</span>
-                    <span className={`font-mono text-[12px] tabular-nums ${active ? 'text-[#55607a]' : 'text-chalk-3'}`}>{counts[t.id]}</span>
+                    <span className="relative flex-1 whitespace-nowrap">{t.label}</span>
+                    <span className={`relative font-mono text-[12px] tabular-nums ${active ? 'text-[#55607a]' : 'text-chalk-3'}`}>{counts[t.id]}</span>
                   </button>
                 );
               })}
@@ -219,7 +221,8 @@ function GamesCatalogContent() {
                   onClick={() => setPlayers(p.id)}
                   className={`${segment(players === p.id)} flex-1 justify-center px-2`}
                 >
-                  {p.label}
+                  {players === p.id && <SegmentPill id="games-players" />}
+                  <span className="relative">{p.label}</span>
                 </button>
               ))}
             </div>

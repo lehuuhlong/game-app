@@ -8,6 +8,7 @@ import { ChampionStage } from '@/components/leaderboard/ChampionStage';
 import { Rivalry } from '@/components/leaderboard/Rivalry';
 import { Results } from '@/components/leaderboard/Results';
 import { HEADING, SEGMENTS, segment } from '@/components/wall/ui';
+import { SegmentPill } from '@/components/wall/Segment';
 
 type View = 'rankings' | 'h2h' | 'history';
 
@@ -64,8 +65,9 @@ function LeaderboardContent() {
                 aria-current={active ? 'page' : undefined}
                 className={segment(active)}
               >
-                <span className="sm:hidden">{v.short}</span>
-                <span className="hidden sm:inline">{v.label}</span>
+                {active && <SegmentPill id="leaderboard-view" />}
+                <span className="relative sm:hidden">{v.short}</span>
+                <span className="relative hidden sm:inline">{v.label}</span>
               </Link>
             );
           })}
