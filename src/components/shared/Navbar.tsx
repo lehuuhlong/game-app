@@ -236,16 +236,24 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu: an overlay under the bar, animated with opacity + transform only, so
+          opening it never re-lays out or repaints the page beneath (animating the sticky
+          header's height did, every frame, which stuttered on iOS Safari). */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             id={mobileMenuId}
-            initial={reduce ? false : { height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={{ duration: reduce ? 0.01 : 0.2 }}
-            className="overflow-hidden border-t border-white/[0.08] md:hidden"
+            initial={reduce ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: reduce ? 0.01 : 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className={`absolute inset-x-0 top-full border-b shadow-[0_16px_32px_rgb(0_0_0/0.45)] md:hidden ${
+              isArena
+                ? "border-border bg-[#050a18]"
+                : isWall
+                  ? "border-wall-line bg-[#080a0f]"
+                  : "border-white/[0.08] bg-[#03050b]"
+            }`}
           >
             <nav aria-label="Mobile navigation" className="flex flex-col px-4 py-2">
               {navLinks.map((link) => {
