@@ -9,7 +9,7 @@ interface SmoothScrollProps {
 
 /**
  * Global adaptive smooth scroll wrapper powered by Lenis.
- * Automatically bypassed on touch devices or reduced-motion preferences
+ * Automatically bypassed on touch devices, Safari (WebKit) or reduced-motion preferences
  * to achieve 0% JS overhead and silky native hardware momentum scrolling.
  */
 export function SmoothScroll({ children }: SmoothScrollProps) {
@@ -20,8 +20,11 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
 
     const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Safari's own trackpad momentum is already smooth; a JS scroll loop on top of it
+    // fights the native inertia and repaints every frame, which reads as stutter.
+    const isWebKit = document.documentElement.dataset.engine === 'webkit';
 
-    if (isTouch || prefersReducedMotion) return;
+    if (isTouch || prefersReducedMotion || isWebKit) return;
 
     // Initialize lightweight Lenis smooth scroll engine
     const lenis = new Lenis({

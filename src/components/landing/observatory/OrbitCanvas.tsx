@@ -18,6 +18,10 @@ interface Particle {
 }
 
 const PALETTE_STEPS = 48;
+const FRAME_MS = 1000 / 30;
+const SLOW_FRAME_MS = 50;
+const QUALITY_WINDOW_MS = 1500;
+const DPR_STEPS = [2, 1.5, 1];
 const COLD = [150, 190, 255];
 const WHITE = [236, 242, 255];
 const WARM = [255, 128, 52];
@@ -86,13 +90,50 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
     let cx = 0;
     let cy = 0;
     let R = 0;
-    let stars: HTMLCanvasElement | null = null;
-    let innerGlow: HTMLCanvasElement | null = null;
+    // Static layers, rebuilt on resize: stars + disk glow, and the lit photon ring.
+    let backdrop: HTMLCanvasElement | null = null;
+    let ringLayer: HTMLCanvasElement | null = null;
+    let ringHalf = 0;
     let raf = 0;
     let visible = true;
     let last = performance.now();
+    // Adaptive quality: backing-store resolution steps down while frames stay slow.
+    let dprStep = 0;
+    let prevTick = 0;
+    let windowStart = 0;
+    let ticks = 0;
+    let slowTicks = 0;
 
-    const buildStars = () => {
+    const TILT = -0.07; // radians, slight roll of the disk
+    const FLAT = 0.16; // vertical squash of the disk ellipse
+    const cosT = Math.cos(TILT);
+    const sinT = Math.sin(TILT);
+
+    const drawGlowBand = (g: CanvasRenderingContext2D) => {
+      // Soft luminous body of the disk, drawn as two flattened radial glows.
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(TILT);
+      g.scale(1, FLAT * 1.6);
+      const left = g.createRadialGradient(-R * 1.4, 0, 0, -R * 1.4, 0, R * 2.6);
+      left.addColorStop(0, 'rgba(120,160,255,0.32)');
+      left.addColorStop(1, 'rgba(120,160,255,0)');
+      g.fillStyle = left;
+      g.beginPath();
+      g.arc(-R * 1.4, 0, R * 2.6, 0, Math.PI * 2);
+      g.fill();
+      const right = g.createRadialGradient(R * 1.4, 0, 0, R * 1.4, 0, R * 2.6);
+      right.addColorStop(0, 'rgba(255,120,50,0.34)');
+      right.addColorStop(1, 'rgba(255,120,50,0)');
+      g.fillStyle = right;
+      g.beginPath();
+      g.arc(R * 1.4, 0, R * 2.6, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    };
+
+    /** Star field with the disk's glow band added on top: both are static. */
+    const buildBackdrop = () => {
       const layer = document.createElement('canvas');
       layer.width = Math.max(1, Math.floor(width * dpr));
       layer.height = Math.max(1, Math.floor(height * dpr));
@@ -109,13 +150,16 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
         sctx.fillStyle = rand() > 0.85 ? '#ffd9b0' : '#cfe0ff';
         sctx.fillRect(x, y, big ? 1.4 : 0.8, big ? 1.4 : 0.8);
       }
+      sctx.globalAlpha = 1;
+      sctx.globalCompositeOperation = 'lighter';
+      drawGlowBand(sctx);
       return layer;
     };
 
     /**
      * The ring's light bleeding inward and fading into the shadow: a smooth radial
      * falloff tinted with the ring's own cold-left / hot-right gradient. Built once
-     * per resize and composited every frame.
+     * per resize and baked into the ring layer.
      */
     const buildInnerGlow = () => {
       const size = Math.ceil(R * 2 * dpr) + 2;
@@ -151,20 +195,15 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
       const a = anchor.getBoundingClientRect();
       width = box.width;
       height = box.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, DPR_STEPS[dprStep]);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       cx = a.left - box.left + a.width / 2;
       cy = a.top - box.top + a.height / 2;
       R = Math.min(a.width, a.height) * 0.25;
-      stars = buildStars();
-      innerGlow = buildInnerGlow();
+      backdrop = buildBackdrop();
+      ringLayer = buildRing(buildInnerGlow());
     };
-
-    const TILT = -0.07; // radians, slight roll of the disk
-    const FLAT = 0.16; // vertical squash of the disk ellipse
-    const cosT = Math.cos(TILT);
-    const sinT = Math.sin(TILT);
 
     const drawParticles = (front: boolean) => {
       for (const p of particles) {
@@ -189,66 +228,59 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
       }
     };
 
-    const drawGlowBand = () => {
-      // Soft luminous body of the disk, drawn as two flattened radial glows.
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(TILT);
-      ctx.scale(1, FLAT * 1.6);
-      const left = ctx.createRadialGradient(-R * 1.4, 0, 0, -R * 1.4, 0, R * 2.6);
-      left.addColorStop(0, 'rgba(120,160,255,0.32)');
-      left.addColorStop(1, 'rgba(120,160,255,0)');
-      ctx.fillStyle = left;
-      ctx.beginPath();
-      ctx.arc(-R * 1.4, 0, R * 2.6, 0, Math.PI * 2);
-      ctx.fill();
-      const right = ctx.createRadialGradient(R * 1.4, 0, 0, R * 1.4, 0, R * 2.6);
-      right.addColorStop(0, 'rgba(255,120,50,0.34)');
-      right.addColorStop(1, 'rgba(255,120,50,0)');
-      ctx.fillStyle = right;
-      ctx.beginPath();
-      ctx.arc(R * 1.4, 0, R * 2.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    /**
+     * The photon ring with its inner glow and soft outer halo. Shadow blur is costly
+     * (WebKit especially), so the ring is drawn once per resize and composited
+     * additively every frame, exactly as the live strokes were.
+     */
+    const buildRing = (innerGlow: HTMLCanvasElement | null) => {
+      ringHalf = Math.ceil(R * 1.9 + 8);
+      const size = Math.ceil(ringHalf * 2 * dpr);
+      const layer = document.createElement('canvas');
+      layer.width = size;
+      layer.height = size;
+      const g = layer.getContext('2d');
+      if (!g) return null;
+      g.scale(dpr, dpr);
+      const c = ringHalf;
+      g.globalCompositeOperation = 'lighter';
+
+      // Inner glow: the ring's light fades smoothly into the shadow.
+      g.globalAlpha = 0.6;
+      if (innerGlow) g.drawImage(innerGlow, c - R, c - R, R * 2, R * 2);
+
+      // Photon ring colour: cold on the left, hot on the right.
+      const ring = g.createLinearGradient(c - R, c, c + R, c);
+      ring.addColorStop(0, 'rgb(170,200,255)');
+      ring.addColorStop(0.45, 'rgb(255,226,180)');
+      ring.addColorStop(1, 'rgb(255,140,60)');
+      g.strokeStyle = ring;
+
+      // The ring itself, with a soft outer halo.
+      g.globalAlpha = 1;
+      g.shadowColor = 'rgba(255,160,80,0.8)';
+      g.shadowBlur = R * 0.22;
+      g.lineWidth = Math.max(1.5, R * 0.018);
+      g.beginPath();
+      g.arc(c, c, R, 0, Math.PI * 2);
+      g.stroke();
+      g.shadowBlur = R * 0.5;
+      g.globalAlpha = 0.35;
+      g.lineWidth = Math.max(4, R * 0.06);
+      g.stroke();
+      return layer;
     };
 
     const drawCore = () => {
       // Event horizon: black right up to the ring, so there is no gap between them.
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
       ctx.fillStyle = '#000000';
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fill();
-
-      // Photon ring colour: cold on the left, hot on the right.
-      const ring = ctx.createLinearGradient(cx - R, cy, cx + R, cy);
-      ring.addColorStop(0, 'rgb(170,200,255)');
-      ring.addColorStop(0.45, 'rgb(255,226,180)');
-      ring.addColorStop(1, 'rgb(255,140,60)');
-
-      // Inner glow: the ring's light fades smoothly into the shadow.
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.6;
-      if (innerGlow) ctx.drawImage(innerGlow, cx - R, cy - R, R * 2, R * 2);
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = ring;
-
-      // The ring itself, with a soft outer halo.
-      ctx.globalAlpha = 1;
-      ctx.shadowColor = 'rgba(255,160,80,0.8)';
-      ctx.shadowBlur = R * 0.22;
-      ctx.lineWidth = Math.max(1.5, R * 0.018);
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.shadowBlur = R * 0.5;
-      ctx.globalAlpha = 0.35;
-      ctx.lineWidth = Math.max(4, R * 0.06);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 1;
+      if (ringLayer) ctx.drawImage(ringLayer, cx - ringHalf, cy - ringHalf, ringHalf * 2, ringHalf * 2);
     };
 
     const render = (dt: number) => {
@@ -256,12 +288,11 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, width, height);
-      if (stars) ctx.drawImage(stars, 0, 0, width, height);
+      if (backdrop) ctx.drawImage(backdrop, 0, 0, width, height);
 
       for (const p of particles) p.a += p.w * dt;
 
       ctx.globalCompositeOperation = 'lighter';
-      drawGlowBand();
       drawParticles(false);
       drawCore();
       ctx.globalCompositeOperation = 'lighter';
@@ -270,15 +301,41 @@ export function OrbitCanvas({ anchorRef, className = '' }: OrbitCanvasProps) {
     };
 
     const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+
+      // Sustained slow frames (over a third of a 1.5 s window under 20 fps) drop one
+      // resolution step; redrawing a full-hero canvas is mostly pixel fill.
+      const gap = now - prevTick;
+      prevTick = now;
+      if (dprStep < DPR_STEPS.length - 1) {
+        ticks++;
+        if (gap > SLOW_FRAME_MS) slowTicks++;
+        if (now - windowStart >= QUALITY_WINDOW_MS) {
+          if (slowTicks * 3 > ticks) {
+            dprStep++;
+            measure();
+          }
+          windowStart = now;
+          ticks = 0;
+          slowTicks = 0;
+        }
+      }
+
+      // The disk drifts slowly, so 30 fps looks the same as the display rate at a
+      // fraction of the cost.
+      if (now - last < FRAME_MS - 2) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       render(dt);
-      raf = requestAnimationFrame(loop);
     };
 
     const start = () => {
       if (reduced || raf || !visible || document.hidden) return;
       last = performance.now();
+      prevTick = last;
+      windowStart = last;
+      ticks = 0;
+      slowTicks = 0;
       raf = requestAnimationFrame(loop);
     };
     const stop = () => {

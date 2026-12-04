@@ -194,7 +194,7 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
             aria-label="Selected game"
             aria-live="polite"
             role="group"
-            className="frame-gold relative mt-6 max-w-[35rem] rounded-[18px] border border-white/[0.12] bg-[#04060c]/70 p-5 backdrop-blur-[2px] sm:p-6"
+            className="frame-gold relative mt-6 max-w-[35rem] rounded-[18px] border border-white/[0.12] bg-[#04060c]/70 p-5 backdrop-blur-[2px] webkit:backdrop-blur-none sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">

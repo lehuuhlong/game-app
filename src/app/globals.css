@@ -1,4 +1,9 @@
 @import "tailwindcss";
+
+/* Safari and every iOS browser (WebKit): flagged on <html> by an inline script in the root
+   layout. WebKit re-filters backdrop blurs on every scrolled or animated frame, so
+   heavy glass falls back to solid surfaces there. */
+@custom-variant webkit (&:where([data-engine="webkit"], [data-engine="webkit"] *));
 @variant dark (&:where(.dark, .dark *));
 /* ── Design Token Layer (Permanent Dark Theme — Neon Arcade Sanctuary) ── */
 
@@ -211,11 +216,18 @@
   border-color: rgb(255 255 255 / 0.16);
 }
 
-/* Browsers without backdrop-filter get the solid card colour. */
+/* Browsers without backdrop-filter get the solid card colour. WebKit does too: a grid of
+   blurred cards over the art backdrop re-filters every card on every scrolled frame. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   [data-surface="wall"] .wall-glass {
     background-color: var(--wall-card);
   }
+}
+
+[data-engine="webkit"] [data-surface="wall"] .wall-glass {
+  background-color: var(--wall-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 body:has([data-surface="wall"]) {
