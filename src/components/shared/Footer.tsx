@@ -13,7 +13,7 @@ function isArenaRoute(pathname: string) {
 }
 
 function isWallRoute(pathname: string) {
-  return pathname === "/games" || pathname === "/leaderboard";
+  return pathname === "/games" || pathname === "/leaderboard" || pathname.startsWith("/players/");
 }
 
 export function Footer() {

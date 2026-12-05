@@ -1,10 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { GAMES, getGameDisplayTitle, isScoreBasedGame } from '@/config/games';
-import { getGameSvgIcon } from '@/components/landing/GameIcons';
-import { FOCUS, LABEL } from '@/components/landing/observatory/ui';
+import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
+import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
+import { GenrePill } from '@/components/wall/Genre';
+import { BTN_SECONDARY, FOCUS, HEADING } from '@/components/wall/ui';
+import { PROFILE_PANEL } from './ProfileRecords';
 import { formatNumber, formatTime, playerHref } from './records';
 
 interface MatchPlayer {
@@ -80,11 +83,31 @@ function matchDetail(m: MatchRow, won: boolean, scoreVal: number): string {
   }
 }
 
-const RESULT_STYLE: Record<string, string> = {
-  win: 'border-emerald-400/40 text-emerald-300',
-  draw: 'border-amber-300/40 text-amber-200',
-  loss: 'border-rose-400/40 text-rose-300',
+// Result pills reuse the wall's accents: sage win, sand draw, clay loss.
+const RESULT_COLOR: Record<string, string> = {
+  win: 'var(--genre-puzzle)',
+  draw: 'var(--genre-words)',
+  loss: 'var(--genre-arcade)',
 };
+const RESULT_LABEL: Record<string, string> = { win: 'Win', draw: 'Draw', loss: 'Loss' };
+
+function Thumb({ id }: { id: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  usePausedSvg(ref, true);
+  // Retired games keep their history but have no preview art.
+  if (!GAMES.some((g) => g.id === id)) {
+    return (
+      <span aria-hidden="true" className="flex aspect-[16/10] w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-wall-line text-sm font-bold text-chalk-3 sm:w-[72px]">
+        {getGameDisplayTitle(id).charAt(0)}
+      </span>
+    );
+  }
+  return (
+    <span ref={ref} aria-hidden="true" className="relative block aspect-[16/10] w-14 shrink-0 overflow-hidden rounded-lg bg-wall-well sm:w-[72px]">
+      <GameVisualGraphic id={id} />
+    </span>
+  );
+}
 
 function Row({ m, username, profileIds }: { m: MatchRow; username: string; profileIds: string[] }) {
   const lower = username.toLowerCase();
@@ -99,16 +122,14 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
   const date = new Date(m.createdAt);
 
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-4 sm:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_auto_auto] sm:px-6">
-      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-slate-300">
-        {getGameSvgIcon(m.gameType, '', 16)}
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 px-4 py-3.5 sm:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_auto_6.5rem] sm:gap-x-5 sm:px-6">
+      <span className="row-span-2 sm:row-span-1">
+        <Thumb id={m.gameType} />
       </span>
 
       <div className="min-w-0">
-        <p className="truncate font-[family-name:var(--font-display)] text-[13px] uppercase tracking-[0.16em] text-slate-100">
-          {getGameDisplayTitle(m.gameType)}
-        </p>
-        <p className="mt-0.5 truncate text-xs text-slate-400">
+        <p className="truncate text-[15px] font-bold leading-snug text-chalk">{getGameDisplayTitle(m.gameType)}</p>
+        <p className="mt-0.5 truncate text-[13px] text-chalk-3">
           {detail || (isScore ? 'Solo run' : '')}
           {!isScore && opponents.length > 0 && (
             <span className="sm:hidden">
@@ -118,7 +139,7 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
         </p>
       </div>
 
-      <p className="hidden min-w-0 truncate text-sm text-slate-400 sm:block">
+      <p className="hidden min-w-0 truncate text-[14px] text-chalk-3 sm:block">
         {isScore ? (
           ''
         ) : opponents.length === 0 ? (
@@ -130,9 +151,9 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
               <span key={`${p.username}-${i}`}>
                 {i > 0 && ', '}
                 {p.isBot ? (
-                  <span className="text-slate-300">{p.username}</span>
+                  <span className="text-chalk-2">{p.username} (bot)</span>
                 ) : (
-                  <Link href={playerHref(p.username)} className={`rounded text-slate-200 underline-offset-4 hover:text-white hover:underline ${FOCUS}`}>
+                  <Link href={playerHref(p.username)} className={`rounded font-semibold text-chalk-2 underline-offset-4 transition-colors hover:text-chalk hover:underline ${FOCUS}`}>
                     {p.username}
                   </Link>
                 )}
@@ -140,7 +161,7 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
             ))}
             {opponents.some((p) => p.isBot) && (
               <span
-                className="ml-2 rounded-full border border-white/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-slate-400"
+                className="ml-2 inline-flex h-[20px] items-center rounded-full border border-wall-line px-2 text-[11px] font-semibold text-chalk-3"
                 title="Practice game against the bot. Not counted on the leaderboard."
               >
                 Practice
@@ -152,19 +173,17 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
 
       <span className="justify-self-end">
         {isScore ? (
-          <span className="font-mono text-sm tabular-nums text-blue-100">{formatNumber(scoreVal)} pts</span>
-        ) : (
-          <span
-            className={`inline-flex h-7 items-center rounded-full border px-3 text-[10px] uppercase tracking-[0.2em] ${RESULT_STYLE[me?.result ?? ''] ?? 'border-white/15 text-slate-300'}`}
-          >
-            {me?.result ?? 'Played'}
+          <span className="font-mono text-[14px] font-semibold tabular-nums text-chalk">
+            {formatNumber(scoreVal)} <span className="font-normal text-chalk-3">pts</span>
           </span>
+        ) : (
+          <GenrePill color={RESULT_COLOR[me?.result ?? '']}>{RESULT_LABEL[me?.result ?? ''] ?? 'Played'}</GenrePill>
         )}
       </span>
 
       <time
         dateTime={m.createdAt}
-        className="col-start-3 justify-self-end font-mono text-[11px] tabular-nums text-slate-500 sm:col-start-auto"
+        className="col-start-3 justify-self-end font-mono text-[12px] tabular-nums text-chalk-3 sm:col-start-auto"
         title={date.toLocaleString('en-US')}
       >
         {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -221,23 +240,23 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
   }, [load, game]);
 
   return (
-    <section aria-labelledby="history-title" className="mt-20 sm:mt-24">
-      <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <section aria-labelledby="history-title" className="mt-14 sm:mt-16">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="history-title" className={`${LABEL} text-slate-400`}>
+          <h2 id="history-title" className={`${HEADING} text-[clamp(1.375rem,2.4vw,1.75rem)] leading-none text-chalk`}>
             Match history
           </h2>
-          <p className="mt-2 font-mono text-xs tabular-nums text-slate-500" aria-live="polite">
+          <p className="mt-2 font-mono text-[13px] tabular-nums text-chalk-3" aria-live="polite">
             {total === null ? '…' : `${formatNumber(total)} ${total === 1 ? 'match' : 'matches'}`}
             {game !== 'all' ? ` in ${getGameDisplayTitle(game)}` : ' recorded'}
           </p>
         </div>
-        <label className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-slate-400">
-          Game
+        <label className="relative block sm:w-56">
+          <span className="sr-only">Filter by game</span>
           <select
             value={game}
             onChange={(e) => setGame(e.target.value)}
-            className={`h-10 rounded-full border border-white/15 bg-[#05070d] px-4 text-sm normal-case tracking-normal text-slate-100 ${FOCUS}`}
+            className={`wall-glass h-11 w-full cursor-pointer appearance-none rounded-xl border pl-3.5 pr-10 text-[14px] font-semibold text-chalk transition-colors duration-200 hover:border-wall-line-strong focus:outline-none [&>option]:bg-wall-card ${FOCUS}`}
           >
             <option value="all">All games</option>
             {[...GAMES]
@@ -248,49 +267,56 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
                 </option>
               ))}
           </select>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-chalk-3"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
         </label>
       </div>
 
-      {status === 'error' && rows.length === 0 ? (
-        <p className="py-10 text-sm text-slate-400">
-          Match history could not load.{' '}
-          <button type="button" onClick={() => load(1, game)} className={`text-blue-300 underline underline-offset-4 ${FOCUS}`}>
-            Try again
-          </button>
-        </p>
-      ) : status === 'loading' && rows.length === 0 ? (
-        <ul className="divide-y divide-white/[0.06]" aria-busy="true">
-          {Array.from({ length: 4 }, (_, i) => (
-            <li key={i} className="flex items-center gap-4 px-4 py-4 sm:px-6">
-              <span className="h-10 w-10 rounded-full bg-white/[0.05]" />
-              <span className="h-3 w-40 rounded bg-white/[0.05]" />
-            </li>
-          ))}
-        </ul>
-      ) : rows.length === 0 ? (
-        <p className="py-10 text-pretty text-sm text-slate-400">
-          {game === 'all' ? 'No matches recorded yet.' : `No ${getGameDisplayTitle(game)} matches recorded yet.`}
-        </p>
-      ) : (
-        <>
-          <ul className="divide-y divide-white/[0.06]">
+      <div className={`${PROFILE_PANEL} mt-6 overflow-hidden`}>
+        {status === 'error' && rows.length === 0 ? (
+          <p className="px-5 py-10 text-[14px] text-chalk-2 sm:px-6">
+            Match history could not load.{' '}
+            <button type="button" onClick={() => load(1, game)} className={`rounded font-semibold text-[#8fb0ff] underline underline-offset-4 ${FOCUS}`}>
+              Try again
+            </button>
+          </p>
+        ) : status === 'loading' && rows.length === 0 ? (
+          <ul className="divide-y divide-wall-line" aria-busy="true" aria-label="Loading matches">
+            {Array.from({ length: 4 }, (_, i) => (
+              <li key={i} className="flex items-center gap-4 px-4 py-3.5 sm:px-6">
+                <span className="aspect-[16/10] w-14 rounded-lg bg-wall-raised/60 sm:w-[72px]" />
+                <span className="h-3 w-40 rounded bg-wall-raised/60" />
+              </li>
+            ))}
+          </ul>
+        ) : rows.length === 0 ? (
+          <p className="px-5 py-10 text-pretty text-[14px] text-chalk-3 sm:px-6">
+            {game === 'all' ? 'No matches recorded yet.' : `No ${getGameDisplayTitle(game)} matches recorded yet.`}
+          </p>
+        ) : (
+          <ul className="divide-y divide-wall-line">
             {rows.map((m) => (
               <Row key={m._id} m={m} username={username} profileIds={profileIds} />
             ))}
           </ul>
-          {page < totalPages && (
-            <div className="mt-6 flex justify-center">
-              <button
-                type="button"
-                disabled={status === 'loading'}
-                onClick={() => load(page + 1, game)}
-                className={`inline-flex h-11 items-center rounded-full border border-white/20 px-6 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] text-slate-200 transition-colors hover:border-white/45 hover:text-white disabled:opacity-50 ${FOCUS}`}
-              >
-                {status === 'loading' ? 'Loading…' : 'Load more'}
-              </button>
-            </div>
-          )}
-        </>
+        )}
+      </div>
+      {rows.length > 0 && page < totalPages && (
+        <div className="mt-6 flex justify-center">
+          <button type="button" disabled={status === 'loading'} onClick={() => load(page + 1, game)} className={`${BTN_SECONDARY} disabled:opacity-60`}>
+            {status === 'loading' ? 'Loading…' : 'Load more'}
+          </button>
+        </div>
       )}
     </section>
   );

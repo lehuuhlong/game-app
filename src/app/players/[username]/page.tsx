@@ -4,9 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
-import { BTN_GHOST, FOCUS } from '@/components/landing/observatory/ui';
+import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, HEADING } from '@/components/wall/ui';
+import { WallBackdrop } from '@/components/wall/Backdrop';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
-import { DuelLedger, Overview, RecordGrid, WordleChart } from '@/components/profile/ProfileRecords';
+import { DuelLedger, Overview, PROFILE_PANEL, RecordGrid, WordleChart } from '@/components/profile/ProfileRecords';
 import { MatchHistory } from '@/components/profile/MatchHistory';
 import {
   buildRecords,
@@ -88,54 +89,61 @@ export default function PlayerPage() {
     ];
   }, [records, matchTotal]);
 
+  // The backdrop is tinted by the art of the games this player actually plays.
+  const backdropIds = useMemo(() => {
+    const played = records.filter((r) => r.played).map((r) => r.id);
+    return played.length > 0 ? played : ['chess', 'wordle', 'typecomet'];
+  }, [records]);
+
   const wordle = records.find((r) => r.id === 'wordle');
   const wordlePlayed = profile ? Math.max(profile.wordleTotal ?? 0, profile.wordleWins ?? 0) : 0;
 
   return (
-    <div className="relative min-h-screen bg-[#03050b] text-slate-100 selection:bg-blue-500/30 selection:text-white">
-      <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+    <div data-surface="wall" className="relative isolate min-h-screen">
+      {status === 'ready' && <WallBackdrop ids={backdropIds} />}
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 sm:pt-10 lg:px-8">
         <Link
           href="/leaderboard"
-          className={`inline-flex h-10 items-center gap-2 rounded-full pr-3 text-[11px] uppercase tracking-[0.22em] text-slate-400 transition-colors hover:text-white ${FOCUS}`}
+          className={`-ml-1 inline-flex h-10 items-center gap-2 rounded-lg px-1 text-[14px] font-semibold text-chalk-3 transition-colors duration-200 hover:text-chalk ${FOCUS}`}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M19 12H5M11 18l-6-6 6-6" />
           </svg>
           Leaderboard
         </Link>
 
         {status === 'loading' ? (
-          <div className="mt-10 flex items-center gap-8" aria-busy="true" aria-label="Loading player profile">
-            <span className="h-28 w-28 rounded-full bg-white/[0.05] sm:h-32 sm:w-32" />
-            <div className="space-y-4">
-              <span className="block h-3 w-40 rounded bg-white/[0.05]" />
-              <span className="block h-10 w-72 rounded bg-white/[0.05]" />
+          <div className={`${PROFILE_PANEL} mt-4 flex items-center gap-6 p-5 sm:p-8`} aria-busy="true" aria-label="Loading player profile">
+            <span className="h-20 w-20 shrink-0 rounded-full bg-wall-raised/70 sm:h-28 sm:w-28" />
+            <div className="space-y-3">
+              <span className="block h-9 w-56 max-w-full rounded-lg bg-wall-raised/70" />
+              <span className="block h-3 w-32 rounded bg-wall-raised/70" />
             </div>
           </div>
         ) : status === 'missing' || status === 'error' || !profile ? (
-          <div className="mt-16 max-w-xl">
-            <h1 className="font-[family-name:var(--font-display)] text-3xl font-extralight uppercase tracking-[0.06em] text-white">
+          <div className="mt-12 max-w-xl">
+            <h1 className={`${HEADING} text-[clamp(2rem,4vw,2.75rem)] leading-tight text-chalk`}>
               {status === 'error' ? 'Profile unavailable' : 'Player not found'}
             </h1>
-            <p className="mt-4 text-pretty text-slate-400">
+            <p className="mt-3 text-pretty text-[16px] text-chalk-2">
               {status === 'error'
                 ? 'The profile could not load right now. Check your connection and try again.'
                 : `No player is called “${username}”. They may have changed their name.`}
             </p>
-            <div className="mt-8 flex gap-3">
+            <div className="mt-7 flex flex-wrap gap-3">
               {status === 'error' && (
-                <button type="button" onClick={() => load()} className={BTN_GHOST}>
+                <button type="button" onClick={() => load()} className={BTN_PRIMARY}>
                   Try again
                 </button>
               )}
-              <Link href="/leaderboard" className={BTN_GHOST}>
+              <Link href="/leaderboard" className={BTN_SECONDARY}>
                 Browse the leaderboard
               </Link>
             </div>
           </div>
         ) : (
           <>
-            <div className="mt-8 sm:mt-10">
+            <section aria-label="Player summary" className={`${PROFILE_PANEL} mt-4`}>
               <ProfileHeader
                 profile={profile}
                 isOwner={isOwner}
@@ -151,13 +159,12 @@ export default function PlayerPage() {
                   router.push('/');
                 }}
               />
-            </div>
-
-            <Overview items={overview} />
+              <Overview items={overview} />
+            </section>
 
             <RecordGrid records={records} />
 
-            <section aria-label="Breakdowns" className="mt-16 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <section aria-label="Breakdowns" className="mt-14 grid grid-cols-1 gap-4 sm:mt-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
               <DuelLedger records={records} />
               {wordle && <WordleChart distribution={wordleDistribution(profile)} played={wordlePlayed} />}
             </section>

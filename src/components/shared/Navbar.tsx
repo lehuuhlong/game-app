@@ -41,9 +41,9 @@ function isArenaRoute(pathname: string) {
   return /^\/games\/.+/.test(pathname);
 }
 
-// The catalog and the leaderboard sit on the grey "wall" surface.
+// The catalog, the leaderboard and player profiles sit on the "wall" surface.
 function isWallRoute(pathname: string) {
-  return pathname === "/games" || pathname === "/leaderboard";
+  return pathname === "/games" || pathname === "/leaderboard" || pathname.startsWith("/players/");
 }
 
 export function Navbar() {
