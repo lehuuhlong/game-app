@@ -12,24 +12,22 @@
     "migrate:wordle": "node scripts/migrate-wordle.mjs",
     "migrate:match-indexes": "node scripts/migrate-match-indexes.mjs",
     "migrate:session-indexes": "node scripts/migrate-session-indexes.mjs",
+    "migrate:audit-2026-12": "node scripts/migrate-audit-2026-12.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@types/three": "^0.185.4",
     "@vercel/analytics": "^2.0.1",
     "chess.js": "^1.4.0",
     "framer-motion": "^12.38.0",
     "lenis": "^1.3.26",
     "matter-js": "^0.20.0",
-    "mongoose": "^9.5.0",
-    "next": "16.2.4",
+    "mongoose": "^9.13.2",
+    "next": "16.4.6",
     "react": "19.2.4",
     "react-chessboard": "^5.12.1",
     "react-dom": "19.2.4",
-    "socket.io-client": "^4.8.3",
-    "three": "^0.185.1",
-    "zustand": "^5.0.12"
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -38,10 +36,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.4",
+    "eslint-config-next": "16.4.6",
     "sharp": "^0.35.3",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
