@@ -29,7 +29,7 @@ Game Portal is a Next.js 16 application paired with a standalone Socket.io serve
 
 ### Highlights
 
-- **24 games**: 6 online multiplayer games and 18 solo games, 15 of which rank on score leaderboards.
+- **25 games**: 6 online multiplayer games and 19 solo games (Keystroke Comet also has 1v1 online duels), 15 of which rank on score leaderboards.
 - **Fair play by design**:
   - HMAC-signed game sessions
   - per-game anti-cheat rules calibrated from each game's own scoring formula (max points per second, minimum stage times, counter consistency)
@@ -78,6 +78,7 @@ Room codes, a live lobby list and reconnect handling, all served by the socket s
 | Game | Mode | Notes |
 | --- | --- | --- |
 | [Retro Block Drop](src/games/blockdrop) | Score | Falling blocks with rotation, ghost piece and line-clear combos |
+| [Lattice Burst](src/games/latticeburst) | Score | Place three pieces at a time on an 8×8 lattice; full rows and columns burst, chains build a streak |
 | [2048](src/games/2048) | Score | Sliding tiles with keyboard and swipe |
 | [Pikachu](src/games/pikachu) | Score | Tile-connect: link pairs with at most two turns, against the clock |
 | [Line 98](src/games/line98) | Score | Align five or more balls on a 9×9 board |
@@ -180,7 +181,7 @@ NEXT_PUBLIC_SOCKET_URL=http://localhost:4000
 GAME_SESSION_SECRET=<a long random string>
 ```
 
-The socket server reads `PORT` (default `4000`) and `CLIENT_ORIGIN` (the web app origin, e.g. `http://localhost:3000`).
+The socket server reads `PORT` (default `4000`) and `CLIENT_ORIGIN` (the web app origin, e.g. `http://localhost:3000`; several origins may be comma-separated).
 
 ### 3. Run
 
@@ -237,14 +238,16 @@ New games follow a documented workflow that registers a game across every layer:
 
 | Service | Host | Root | Build → start | Environment |
 | --- | --- | --- | --- | --- |
-| Web app | Vercel | repository root | `next build` | `MONGODB_URI`, `NEXT_PUBLIC_SOCKET_URL`, `GAME_SESSION_SECRET` |
-| Socket server | Railway | `socket-server/` | `npm run build` → `npm start` | `CLIENT_ORIGIN`, `PORT` (injected) |
+| Web app | Vercel | repository root | `next build` | `MONGODB_URI`, `NEXT_PUBLIC_SOCKET_URL`, `GAME_SESSION_SECRET`, `MATCH_RESULT_SECRET`, Upstash Redis |
+| Socket server | Railway | `socket-server/` | `npm run build` → `npm start` | `CLIENT_ORIGIN`, `MATCH_RESULT_SECRET`, `PORT` (injected) |
 
 Notes:
 
 - `NEXT_PUBLIC_SOCKET_URL` is inlined at build time. Changing it requires a redeploy.
-- Always set `GAME_SESSION_SECRET` in production. Without it, session tokens fall back to a key that is visible in the source.
-- The socket server accepts a single `CLIENT_ORIGIN`, so preview deployments cannot join online rooms.
+- Always set `GAME_SESSION_SECRET` in production. Without it, every session, score and match request fails with 500 (fail-closed).
+- `CLIENT_ORIGIN` takes a comma-separated list, so a stable preview or staging domain can join online rooms too.
+- On a redeploy the socket server stops opening rooms, lets matches in progress finish for `SHUTDOWN_GRACE_MS` (default 25 s), then exits. Rooms live in memory, so matches still running at that point are lost.
+- `GET /api/health` pings MongoDB and reports the deployed commit; point an uptime monitor at it and at the socket server's `/health`.
 - When a change touches the socket protocol, deploy the socket server first.
 
 The full release checklist, preflight and smoke-test scripts live in `.claude/skills/deploy/`.
