@@ -1,8 +1,10 @@
 /**
- * Lattice Burst — pure game rules (no React). Everything here is deterministic given its inputs,
- * except piece generation which uses Math.random.
+ * Lattice Burst — pure game rules (no React), shared by the game and the server replay
+ * (src/lib/replay). Fully deterministic: each tray is dealt from the run seed and the uid of
+ * its first piece, so a run is determined by its seed and its placement log.
  */
 
+import { createRng, type Rng } from '@/lib/seededRandom';
 import { CONFIG, GRID, PALETTE, SHAPES, TOTAL_WEIGHT, TRAY_SIZE } from './config';
 import type { Board, ClearResult, Piece, RunState, Tray } from './types';
 
@@ -34,8 +36,8 @@ export function hasAnyMove(board: Board, tray: Tray): boolean {
   return tray.some((piece) => piece !== null && fitsAnywhere(board, piece));
 }
 
-function randomPiece(uid: number): Piece {
-  let roll = Math.random() * TOTAL_WEIGHT;
+function randomPiece(uid: number, rng: Rng): Piece {
+  let roll = rng() * TOTAL_WEIGHT;
   let shape = SHAPES[SHAPES.length - 1];
   for (const s of SHAPES) {
     roll -= s.weight;
@@ -50,7 +52,7 @@ function randomPiece(uid: number): Piece {
     cells: shape.cells.map(([r, c]) => [r, c] as const),
     rows: shape.rows,
     cols: shape.cols,
-    color: 1 + Math.floor(Math.random() * PALETTE.length),
+    color: 1 + Math.floor(rng() * PALETTE.length),
   };
 }
 
@@ -58,11 +60,12 @@ function randomPiece(uid: number): Piece {
  * Deal a fresh tray. Rerolls a few times when nothing fits so a run doesn't end on pure bad luck,
  * but never guarantees a fit — a cramped board still ends the run.
  */
-export function dealTray(board: Board, nextUid: number): { tray: Tray; nextUid: number } {
+export function dealTray(board: Board, nextUid: number, seed: string): { tray: Tray; nextUid: number } {
+  const rng = createRng(seed, `latticeburst:tray:${nextUid}`);
   let uid = nextUid;
   let tray: Tray = [];
   for (let attempt = 0; attempt <= CONFIG.fairRerolls; attempt++) {
-    tray = Array.from({ length: TRAY_SIZE }, () => randomPiece(uid++));
+    tray = Array.from({ length: TRAY_SIZE }, () => randomPiece(uid++, rng));
     if (tray.some((p) => p && fitsAnywhere(board, p))) break;
   }
   return { tray, nextUid: uid };
@@ -78,16 +81,23 @@ export function linePoints(lines: number): number {
 
 /** Deterministic placeholder (empty tray) — safe to render on the server. */
 export function blankRun(): RunState {
-  return newRunWith([null, null, null], 1);
+  return newRunWith([null, null, null], 1, '', null);
 }
 
-export function newRun(): RunState {
-  const { tray, nextUid } = dealTray(emptyBoard(), 1);
-  return newRunWith(tray, nextUid);
+/**
+ * A new run dealt from `seed` (the run token's seed). `origin` is that token, kept with the
+ * saved run so a resumed run can be verified against its seed.
+ */
+export function newRun(seed: string, origin: string | null = null): RunState {
+  const { tray, nextUid } = dealTray(emptyBoard(), 1, seed);
+  return newRunWith(tray, nextUid, seed, origin);
 }
 
-function newRunWith(tray: Tray, nextUid: number): RunState {
+function newRunWith(tray: Tray, nextUid: number, seed: string, origin: string | null): RunState {
   return {
+    seed,
+    log: '',
+    origin,
     board: emptyBoard(),
     tray,
     score: 0,
@@ -185,7 +195,7 @@ export function placePiece(state: RunState, slot: number, row: number, col: numb
   let nextUid = state.nextUid;
   let newTray = false;
   if (tray.every((p) => p === null)) {
-    const dealt = dealTray(board, nextUid);
+    const dealt = dealTray(board, nextUid, state.seed);
     tray = dealt.tray;
     nextUid = dealt.nextUid;
     newTray = true;
@@ -193,6 +203,7 @@ export function placePiece(state: RunState, slot: number, row: number, col: numb
 
   const next: RunState = {
     ...state,
+    log: state.log + encodeMove(slot, row, col),
     board,
     tray,
     nextUid,
@@ -216,4 +227,30 @@ export function placePiece(state: RunState, slot: number, row: number, col: numb
 /** True when this piece fits somewhere on the board. */
 export function isPlayable(board: Board, piece: Piece): boolean {
   return fitsAnywhere(board, piece);
+}
+
+/** One placement in the run log: slot, row and column, one digit each. */
+export function encodeMove(slot: number, row: number, col: number): string {
+  return `${slot}${row}${col}`;
+}
+
+/** Replay a run from its seed and placement log. */
+export function replayRun(
+  seed: string,
+  log: string
+): { ok: boolean; reason?: string; score: number; lines: number; moves: number; bestHeat: number } {
+  let state = newRun(seed);
+  let over = !hasAnyMove(state.board, state.tray);
+  if (log.length % 3 !== 0 || !/^[0-9]*$/.test(log)) {
+    return { ok: false, reason: 'Malformed placement log', score: 0, lines: 0, moves: 0, bestHeat: 0 };
+  }
+  for (let i = 0; i < log.length; i += 3) {
+    const fail = (reason: string) => ({ ok: false, reason, score: state.score, lines: state.lines, moves: state.moves, bestHeat: state.bestHeat });
+    if (over) return fail('Placements logged after game over');
+    const outcome = placePiece(state, Number(log[i]), Number(log[i + 1]), Number(log[i + 2]));
+    if (!outcome) return fail('Illegal placement');
+    state = outcome.state;
+    over = outcome.gameOver;
+  }
+  return { ok: true, score: state.score, lines: state.lines, moves: state.moves, bestHeat: state.bestHeat };
 }

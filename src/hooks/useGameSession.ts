@@ -13,6 +13,7 @@ import { useRef, useCallback, useEffect } from 'react';
  *     seed and server start time. Falls back to a new run if the server refuses.
  * - While a token is held, it is renewed in the background at 75 % of its lifetime, so long
  *   runs never meet an expired token. `ensureSessionToken` also renews a token that is due.
+ * - `resumeSession(token)`: continue a saved run from the token it started with.
  * - `getSeed()` is the run's seed for seeded games; `getElapsedDuration()` counts from the
  *   run's start on the server clock (corrected to this device's clock).
  */
@@ -163,6 +164,23 @@ export function useGameSession(gameType: string) {
     [issue, renew, needsRenewal]
   );
 
+  /**
+   * Continue a saved run: renew the token the run started with (same run, seed and server
+   * start time). Starts a new run if the server refuses it (e.g. the run is too old).
+   */
+  const resumeSession = useCallback(
+    (token: string, userId?: string | null, username?: string | null): Promise<string | null> => {
+      lastUserRef.current = { id: userId, name: username };
+      generationRef.current++;
+      clearTimer();
+      inFlightPromiseRef.current = null;
+      sessionTokenRef.current = token;
+      startTimeRef.current = 0;
+      return renew(userId);
+    },
+    [renew]
+  );
+
   /** Synchronously get the current session token if available. */
   const getSessionToken = useCallback(() => sessionTokenRef.current, []);
 
@@ -206,6 +224,7 @@ export function useGameSession(gameType: string) {
 
   return {
     startSession,
+    resumeSession,
     getSessionToken,
     ensureSessionToken,
     getElapsedDuration,

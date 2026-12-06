@@ -6,6 +6,7 @@
 
 import { CONFIG, GRID, MAX_PIECE_CELLS, PALETTE, SHAPE_BY_KEY, TRAY_SIZE, cellsKey, normalise } from './config';
 import type { Piece, RunState } from './types';
+import { localSeed } from '@/lib/seededRandom';
 
 const HIGH_SCORE_KEY = 'latticeburst-high-score';
 export const SAVE_KEY = 'latticeburst-saved-run';
@@ -97,7 +98,10 @@ function validRun(run: unknown): run is RunState {
     isInt(r.heat, 0, CONFIG.maxHeat) &&
     isInt(r.bestHeat, 0, CONFIG.maxHeat) &&
     isInt(r.playSeconds, 0, 1e8) &&
-    isInt(r.nextUid, 1, Number.MAX_SAFE_INTEGER)
+    isInt(r.nextUid, 1, Number.MAX_SAFE_INTEGER) &&
+    (r.seed === undefined || typeof r.seed === 'string') &&
+    (r.log === undefined || (typeof r.log === 'string' && /^[0-9]*$/.test(r.log))) &&
+    (r.origin === undefined || r.origin === null || typeof r.origin === 'string')
   );
 }
 
@@ -128,6 +132,10 @@ export function loadSavedRun(): RunState | null {
     // Saves from before twists were removed still carry a `twists` field: drop it
     const run = { ...parsed.run } as RunState & { twists?: unknown };
     delete run.twists;
+    // Saves from before seeded runs: keep playing on a local seed (their score cannot be replayed)
+    if (typeof run.seed !== 'string' || !run.seed) run.seed = localSeed();
+    if (typeof run.log !== 'string') run.log = '';
+    if (run.origin === undefined) run.origin = null;
     return run;
   } catch {
     clearSavedRun();

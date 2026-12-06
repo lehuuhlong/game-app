@@ -23,6 +23,7 @@ import { verifySudoku } from './verifiers/sudoku';
 import { verifyNonogram } from './verifiers/nonogram';
 import { verifyMinesweeper } from './verifiers/minesweeper';
 import { verifyWordle } from './verifiers/wordle';
+import { verifyLatticeBurst } from './verifiers/latticeburst';
 
 const VERIFIERS: Record<string, ReplayVerifier> = {
   '2048': verify2048,
@@ -31,6 +32,7 @@ const VERIFIERS: Record<string, ReplayVerifier> = {
   nonogram: verifyNonogram,
   minesweeper: verifyMinesweeper,
   wordle: verifyWordle,
+  latticeburst: verifyLatticeBurst,
 };
 
 export type ReplayMode = 'off' | 'shadow' | 'enforce';

@@ -21,6 +21,7 @@ import { CONFIG, GRID } from './config';
 import { canPlace, isPlayable, multiplierFor, previewClears } from './logic';
 import { PieceView } from './PieceView';
 import { useLatticeBurstLogic } from './useLatticeBurstLogic';
+import { localSeed } from '@/lib/seededRandom';
 
 const GAME_ID = 'latticeburst';
 const BOARD_MAX = 440;
@@ -52,13 +53,16 @@ interface RunStats {
   moves: number;
   /** Total active play seconds across resumes. */
   duration: number;
+  /** Placement log and the run's starting token: the server replays the run from its seed. */
+  log: string;
+  origin: string | null;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export function GameLatticeBurst() {
   const { user, refreshUser } = useAuth();
-  const { startSession, ensureSessionToken } = useGameSession(GAME_ID);
+  const { startSession, resumeSession, ensureSessionToken, getSeed } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreLatticeBurst ?? 0;
 
   const game = useLatticeBurstLogic();
@@ -106,7 +110,8 @@ export function GameLatticeBurst() {
     return () => ro.disconnect();
   }, []);
 
-  // ── Session lifecycle: pre-warm, then a fresh token for every new or resumed run ──
+  // ── Session lifecycle: pre-warm; a new run takes a new run token (its seed deals the trays),
+  //    a resumed run renews the token it started with ──
   useEffect(() => {
     startSession(user?.id, user?.username);
   }, [startSession, user?.id, user?.username]);
@@ -115,9 +120,8 @@ export function GameLatticeBurst() {
     if (runId > 0 && runId !== lastRunIdRef.current) {
       lastRunIdRef.current = runId;
       pendingGuestScoreRef.current = null;
-      startSession(user?.id, user?.username, true);
     }
-  }, [runId, startSession, user?.id, user?.username]);
+  }, [runId]);
 
   // ── PATCH /api/users/:id/score — `duration` is total active play time across resumes ──
   const submitScore = useCallback(
@@ -171,10 +175,10 @@ export function GameLatticeBurst() {
     void submitScore(
       user.id,
       user.username,
-      { score: run.score, lines: run.lines, moves: run.moves, duration: getPlaySeconds() },
+      { score: run.score, lines: run.lines, moves: run.moves, duration: getPlaySeconds(), log: run.log, origin: run.origin },
       false,
     );
-  }, [status, run.score, run.lines, run.moves, runId, user?.id, user?.username, submitScore, getPlaySeconds]);
+  }, [status, run.score, run.lines, run.moves, run.log, run.origin, runId, user?.id, user?.username, submitScore, getPlaySeconds]);
 
   // ── Run end: final save once per run, then record the match ──
   useEffect(() => {
@@ -182,7 +186,14 @@ export function GameLatticeBurst() {
     if (savedRunIdRef.current === runId) return;
     savedRunIdRef.current = runId;
 
-    const data: RunStats = { score: run.score, lines: run.lines, moves: run.moves, duration: getPlaySeconds() };
+    const data: RunStats = {
+      score: run.score,
+      lines: run.lines,
+      moves: run.moves,
+      duration: getPlaySeconds(),
+      log: run.log,
+      origin: run.origin,
+    };
     const userId = user?.id;
     const username = user?.username ?? 'Guest';
     // Read the token now (synchronously resolves to this run's session) — Play Again forces a new one
@@ -200,11 +211,11 @@ export function GameLatticeBurst() {
           sessionToken,
           duration: data.duration,
           players: [{ userId, username, score: data.score, result: data.score >= CONFIG.matchWinScore ? 'win' : 'loss' }],
-          gameData: { score: data.score, lines: data.lines, moves: data.moves, peakHeat: run.bestHeat },
+          gameData: { score: data.score, lines: data.lines, moves: data.moves, peakHeat: run.bestHeat, log: data.log, origin: data.origin },
         }),
       }).catch((err) => console.error(`[${GAME_ID}] match record failed:`, err));
     })();
-  }, [status, runId, run.score, run.lines, run.moves, run.bestHeat, user?.id, user?.username, submitScore, ensureSessionToken, getPlaySeconds]);
+  }, [status, runId, run.score, run.lines, run.moves, run.bestHeat, run.log, run.origin, user?.id, user?.username, submitScore, ensureSessionToken, getPlaySeconds]);
 
   // ── Game over: short cooldown before the overlay accepts taps ──
   useEffect(() => {
@@ -269,13 +280,22 @@ export function GameLatticeBurst() {
     // Record the abandoned run as final first, so a discarded score still reaches the leaderboard.
     let abandoned: RunStats | null = null;
     if (status === 'PLAYING' && run.score > 0) {
-      abandoned = { score: run.score, lines: run.lines, moves: run.moves, duration: getPlaySeconds() };
+      abandoned = {
+        score: run.score,
+        lines: run.lines,
+        moves: run.moves,
+        duration: getPlaySeconds(),
+        log: run.log,
+        origin: run.origin,
+      };
     } else if (status === 'IDLE' && savedSummary && savedSummary.score > 0) {
       abandoned = {
         score: savedSummary.score,
         lines: savedSummary.lines,
         moves: savedSummary.moves,
         duration: savedSummary.playSeconds,
+        log: savedSummary.log,
+        origin: savedSummary.origin,
       };
     }
     if (abandoned && user?.id) {
@@ -285,7 +305,20 @@ export function GameLatticeBurst() {
     setShowLogin(false);
     setSelected(null);
     setCursor(null);
-    startNew();
+    void (async () => {
+      const token = await startSession(user?.id, user?.username, true);
+      startNew(getSeed() ?? localSeed(), token);
+    })();
+  };
+
+  const handleResume = () => {
+    const saved = resume();
+    if (!saved) {
+      beginNewGame();
+      return;
+    }
+    if (saved.origin) void resumeSession(saved.origin, user?.id, user?.username);
+    else void startSession(user?.id, user?.username, true);
   };
 
   const handleNewGame = () => {
@@ -633,7 +666,7 @@ export function GameLatticeBurst() {
                           <MiniStat label="Pieces" value={savedSummary.moves.toLocaleString()} />
                         </div>
                         <div className="flex flex-col gap-2">
-                          <button type="button" onClick={resume} className={`${BTN_PRIMARY} w-full`}>
+                          <button type="button" onClick={handleResume} className={`${BTN_PRIMARY} w-full`}>
                             {savedSummary.dead ? <IconCheck /> : <IconPlay />}
                             <span>{savedSummary.dead ? 'Finish Run' : 'Continue'}</span>
                           </button>

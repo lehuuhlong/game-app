@@ -38,6 +38,9 @@ export interface SavedSummary {
   moves: number;
   lines: number;
   playSeconds: number;
+  /** Placement log and starting run token (to record the saved run if it is discarded). */
+  log: string;
+  origin: string | null;
   /** The saved board has no legal move left (Continue just ends and records it). */
   dead: boolean;
 }
@@ -49,6 +52,8 @@ function summarise(saved: RunState | null): SavedSummary | null {
     moves: saved.moves,
     lines: saved.lines,
     playSeconds: saved.playSeconds,
+    log: saved.log,
+    origin: saved.origin,
     dead: !hasAnyMove(saved.board, saved.tray),
   };
 }
@@ -156,11 +161,12 @@ export function useLatticeBurstLogic() {
     [setStatusBoth],
   );
 
-  const startNew = useCallback(() => {
+  /** A new run dealt from the run token's seed; `origin` is that token (kept with the save). */
+  const startNew = useCallback((seed: string, origin: string | null) => {
     sfx.unlockAudio();
     clearSavedRun();
     setSavedSummary(null);
-    const fresh = newRun();
+    const fresh = newRun(seed, origin);
     playSecondsRef.current = 0;
     commitRun(fresh);
     persist(fresh);
@@ -170,25 +176,24 @@ export function useLatticeBurstLogic() {
     sfx.playStartSound();
   }, [commitRun, persist, setStatusBoth]);
 
-  const resume = useCallback(() => {
+  /** Continue the saved run. Returns it (null when there was none to resume). */
+  const resume = useCallback((): RunState | null => {
     sfx.unlockAudio();
     const saved = loadSavedRun();
-    if (!saved) {
-      startNew();
-      return;
-    }
+    if (!saved) return null;
     playSecondsRef.current = saved.playSeconds;
     commitRun(saved);
     setFx(null);
     setRunId((n) => n + 1);
     if (!hasAnyMove(saved.board, saved.tray)) {
       finishRun(saved);
-      return;
+      return saved;
     }
     persist(saved); // claim the run for this tab (other tabs drop their copy)
     setStatusBoth('PLAYING');
     sfx.playStartSound();
-  }, [commitRun, finishRun, persist, setStatusBoth, startNew]);
+    return saved;
+  }, [commitRun, finishRun, persist, setStatusBoth]);
 
   /** Try to place tray[slot] with its top-left cell at (row, col). Returns true on success. */
   const place = useCallback(
