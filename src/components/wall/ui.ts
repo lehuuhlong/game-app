@@ -1,4 +1,4 @@
-// Class recipes and genre accents for the "Warm Stone" surface (/games, /leaderboard).
+// Class recipes and genre accents for the "Warm Stone" surface (/games, /leaderboard, /rewards).
 // The five genre accents share one lightness and chroma so they sit together; they appear
 // on dots, pills, duration bars and the podium only, never as a fill behind running text.
 

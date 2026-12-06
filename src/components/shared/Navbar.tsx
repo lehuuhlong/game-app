@@ -8,7 +8,6 @@ import { useAuth, LoginModal } from "@/components/auth";
 import { playerHref } from "@/components/profile/records";
 import { getNewGames } from "@/config/games";
 import { BrandMark } from "./BrandMark";
-import { QuickJumpModal } from "./QuickJumpModal";
 import { useProgress, CoinIcon, FlameIcon, FramedAvatar } from "@/components/progress";
 import { useSeasonal, EventStrip } from "@/components/seasonal";
 
@@ -44,9 +43,9 @@ function isArenaRoute(pathname: string) {
   return /^\/games\/.+/.test(pathname);
 }
 
-// The catalog, the leaderboard and player profiles sit on the "wall" surface.
+// The catalog, the leaderboard, player profiles and rewards sit on the "wall" surface.
 function isWallRoute(pathname: string) {
-  return pathname === "/games" || pathname === "/leaderboard" || pathname.startsWith("/players/");
+  return pathname === "/games" || pathname === "/leaderboard" || pathname === "/rewards" || pathname.startsWith("/players/");
 }
 
 export function Navbar() {
@@ -59,7 +58,6 @@ export function Navbar() {
   const [drawerPath, setDrawerPath] = useState<string | null>(null);
   const mobileOpen = drawerPath === pathname;
 
-  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const reduce = useReducedMotion();
 
   const headerRef = useRef<HTMLElement>(null);
@@ -74,20 +72,6 @@ export function Navbar() {
   useEffect(() => {
     document.body.setAttribute("data-surface", surface);
   }, [surface]);
-
-  // Global Cmd+K / Ctrl+K shortcut for QuickJumpModal
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setDrawerPath(null);
-        setQuickJumpOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
 
   // Escape and outside-click close for mobile drawer
   useEffect(() => {
@@ -168,41 +152,6 @@ export function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Quick-Jump trigger (Cmd+K / Ctrl+K) */}
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerPath(null);
-                setQuickJumpOpen(true);
-              }}
-              aria-haspopup="dialog"
-              aria-label="Quick jump to any game (Command+K)"
-              title="Quick jump to any game (⌘K)"
-              className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full border border-white/[0.14] bg-white/[0.02] px-2.5 text-slate-300 transition-colors duration-200 hover:border-white/35 hover:text-white sm:px-4 ${FOCUS}`}
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="text-blue-300"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-              <span className="hidden font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] [font-stretch:112%] sm:inline">
-                Jump
-              </span>
-              <kbd className="hidden rounded border border-white/15 px-1.5 py-0.5 font-mono text-[11px] leading-none text-slate-400 lg:inline-block">
-                ⌘K
-              </kbd>
-            </button>
-
             <RewardsChip />
 
             <UserMenu />
@@ -292,10 +241,6 @@ export function Navbar() {
         )}
       </AnimatePresence>
 
-      <QuickJumpModal
-        open={quickJumpOpen}
-        onClose={() => setQuickJumpOpen(false)}
-      />
       {theme && !isArena && <EventStrip theme={theme} />}
     </header>
   );

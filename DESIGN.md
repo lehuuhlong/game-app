@@ -251,8 +251,8 @@ The visual interface prioritizes clarity: interactive cards lift smoothly on hov
 - Tactile micro-interactions: clean elevation lift, `active:scale-95` press feedback, and `prefers-reduced-motion` support.
 
 **Scope (Observatory + Wall + Arena).** Game Portal connects three dark surfaces under one blue action family and one tabular-numeric system across **25 browser games** (including **7 live online multiplayer titles**):
-- **Wall (`[data-surface="wall"]`)** governs the two browse-and-rank pages, `/games` and `/leaderboard` (user redesign, 2026-12-03/04): a blue-black ground, raised ink-navy glass cards that share the navy of the game art, five muted genre accents and a bright steel-blue action. See the **Wall surface** subsections below.
-- **Observatory (`[data-surface="observatory"]` / `.observatory`)** governs the landing page and player profiles (`/`, `/players/*`) plus the global `⌘K` `QuickJumpModal`: near-black space ground (`#03050b`), hairline 1px rings and panels, Saira extralight expanded uppercase display, wide-tracked HUD labels (11px floor), and Instrument Gold wayfinding.
+- **Wall (`[data-surface="wall"]`)** governs the browse-and-rank pages `/games` and `/leaderboard` (user redesign, 2026-12-03/04) and `/rewards` (moved onto the Wall, 2026-12-06): a blue-black ground, raised ink-navy glass cards that share the navy of the game art, five muted genre accents and a bright steel-blue action. See the **Wall surface** subsections below.
+- **Observatory (`[data-surface="observatory"]` / `.observatory`)** governs the landing page and player profiles (`/`, `/players/*`): near-black space ground (`#03050b`), hairline 1px rings and panels, Saira extralight expanded uppercase display, wide-tracked HUD labels (11px floor), and Instrument Gold wayfinding.
 - **Arena (`[data-surface="arena"]`)** governs all 25 `/games/*` play routes: Abyssal Navy canvas (`#050a18`), Deep Slate surfaces (`#111827`), `Inter` UI typography, `GameStage` and `MatchLobby` shells, and `#5070b8` actions. `Navbar` and `Footer` adapt seamlessly between `#03050b` on Observatory routes, `#080a0f` on Wall routes and `#050a18` on Arena routes (with a slim single-row Arena utility footer on `/games/*`) so there is never a two-tone seam.
 
 ## Colors
@@ -275,7 +275,7 @@ The palette pairs deep neutral navy/slate surfaces with **1 single blue accent f
 - **Faint Slate** (`#8b9cb3`): Tertiary text, disabled states, and subtle placeholder hints (`>= 4.5:1` WCAG AA contrast on `#111827` and `#050a18`).
 
 ### Named Rules
-**The Single-Accent Restraint Rule.** Deep neutral backgrounds anchor the entire viewport. Only 1 solid accent color (`accent` blue) is used in UI chrome—reserved strictly for primary CTAs, active tabs, and key score/focus indicators. Never mix secondary rainbow accents (amber, violet, emerald, rose) or gradients into portal UI chrome. Exceptions: the Observatory pages (`/`, `/players/*`) use the black hole's warm gold for frames and current state (see the gold rules under Do's and Don'ts), and the Wall pages (`/games`, `/leaderboard`) carry five muted genre accents and podium metals under their own rules below.
+**The Single-Accent Restraint Rule.** Deep neutral backgrounds anchor the entire viewport. Only 1 solid accent color (`accent` blue) is used in UI chrome—reserved strictly for primary CTAs, active tabs, and key score/focus indicators. Never mix secondary rainbow accents (amber, violet, emerald, rose) or gradients into portal UI chrome. Exceptions: the Observatory pages (`/`, `/players/*`) use the black hole's warm gold for frames and current state (see the gold rules under Do's and Don'ts), and the Wall pages (`/games`, `/leaderboard`, `/rewards`) carry five muted genre accents and podium metals under their own rules below.
 
 ### Landing observatory
 - **Deep Space Ground** (`landing-ground`): the landing page canvas, darker and more neutral than Abyssal Navy, so the hero artwork's light reads as the only luminous thing on the page.
@@ -287,7 +287,7 @@ The palette pairs deep neutral navy/slate surfaces with **1 single blue accent f
 
 **The Hero-Only Heat Rule.** The cold-blue to warm-amber glow (the accretion ring, its radial washes and warm star specks) lives only inside the hero orbit artwork: the canvas and the SVG HUD drawn over it (user decision 2026-11-23). Outside the art, warm colour is limited to the gold hairline frames and current-state marks below; buttons, labels, cards and chips stay neutral hairline plus blue, and no glow or warm fill leaves the hero.
 
-### Wall surface (`/games`, `/leaderboard`)
+### Wall surface (`/games`, `/leaderboard`, `/rewards`)
 **Color strategy:** restrained ink-navy neutrals, one blue action family, and five warm genre accents held to one lightness so they sort without shouting. The navy is taken from the game art itself: every `GameVisualGraphic` preview sits on a navy ground, so cards and art windows in the same family make each preview read as one piece with its card. The warm accents are the navy's complements.
 - **Ground** (`wall-ground`, `#0a0c11`): blue-black, never pure black. `body` follows the navbar's surface.
 - **Art window** (`wall-well`, `#0d1220`): solid navy behind every game preview, matching the art's own ground.
@@ -384,7 +384,7 @@ The landing page is flat. Depth comes from the hero artwork's light against the 
 The Wall is the one surface with real depth: cards float off the ground.
 - **Card shadow** (`--shadow-card`): `0 2px 4px rgb(0 0 0 / .6), 0 16px 36px -8px rgb(0 0 0 / .9)`; hover `0 4px 8px … , 0 26px 48px -10px rgb(0 0 0 / .95)` with a 2px lift (none under reduced motion).
 - **Glass** (`.wall-glass`): `wall-card` at 58% with `backdrop-filter: blur(18px) saturate(150%)` and a white-9% edge. Used on cards, panels, the search field, segmented trays and podium cards. Art windows stay solid so previews keep their contrast; the game picker's panel is solid `#141a28` so the list never shows text through it.
-- **Art backdrop** (`WallBackdrop`): behind the page head, two or three real game previews held still, blurred 70px at 38% opacity and masked to fade out by ~900px; `/games` uses the featured games, `/leaderboard` the selected game. This is the only thing the glass refracts; it is art, not a glow, and nothing else on the page emits light.
+- **Art backdrop** (`WallBackdrop`): behind the page head, two or three real game previews held still, blurred 70px at 38% opacity and masked to fade out by ~900px; `/games` uses the featured games, `/leaderboard` the selected game, `/rewards` the games of today's quests. This is the only thing the glass refracts; it is art, not a glow, and nothing else on the page emits light.
 - **WebKit fallback:** under `[data-engine="webkit"]` the backdrop is not rendered and `.wall-glass` falls back to solid `wall-card` with no blur (a grid of filtered cards stalls Safari); browsers without `backdrop-filter` get the same solid card.
 
 ## Shapes
@@ -424,7 +424,7 @@ Soft instrument geometry: large nested radii stepping down from panel to tile, e
 
 ### Navigation Bar
 - **Style:** Sticky top-0 frosted bar (`16px` blur, `64px` height, `1px` bottom border) adapting automatically to `[data-surface="observatory"]` (`#03050b/85`, `border-white/[0.08]`) on portal pages and `[data-surface="arena"]` (`#050a18/85`, `border-border`) on `/games/*` routes.
-- **Controls & Ergonomics:** All interactive targets enforce a `>= 44px` (`min-h-11`) touch floor, including the `Jump · ⌘K` quick-launch trigger (`QuickJumpModal`), sign-in/profile action, and mobile menu toggle. Modals (`LoginModal`, `QuickJumpModal`) render into `document.body` via `PortalDialog`.
+- **Controls & Ergonomics:** All interactive targets enforce a `>= 44px` (`min-h-11`) touch floor, including the sign-in/profile action, and mobile menu toggle. Modals (`LoginModal`) render into `document.body` via `PortalDialog`.
 - **Active State:** Gold hairline underline anchored cleanly at `bottom-0` with spring layout transition (`layoutId="nav-indicator"`).
 
 ### Sliding indicators (tabs, segmented controls, view toggles)
@@ -436,10 +436,10 @@ Every control that marks one current item among siblings (tab bar, segmented con
   - Pills: `{ type: "spring", stiffness: 520, damping: 40, mass: 0.9 }`.
   - Underlines and hairlines: `{ type: "spring", stiffness: 380, damping: 32 }`.
   - `prefers-reduced-motion`: `{ duration: 0 }` (read it with `useReducedMotion()`); the indicator then jumps.
-- **`layoutId`:** unique per control on the page, named `<area>-<control>` (`rewards-tab-pill`, `nav-indicator`). A component rendered twice at once (two copies of the same toggle) wraps each copy in `<LayoutGroup id="…">` so the pill never flies between them.
+- **`layoutId`:** unique per control on the page, named `<area>-<control>` (`rewards-tab`, `nav-indicator`). A component rendered twice at once (two copies of the same toggle) wraps each copy in `<LayoutGroup id="…">` so the pill never flies between them.
 - **Colour per surface:**
-  - Sanctuary pages (`/rewards`, game pages): a `bg-cta` pill with `text-cta-foreground` on the active label.
-  - Wall (`/games`, `/leaderboard`, profile records): the ink `SegmentPill` (`src/components/wall/Segment.tsx`).
+  - Sanctuary pages (game pages): a `bg-cta` pill with `text-cta-foreground` on the active label.
+  - Wall (`/games`, `/leaderboard`, `/rewards`, profile records): the ink `SegmentPill` (`src/components/wall/Segment.tsx`).
   - Observatory (landing, navbar): a gold hairline underline or gold-edged pill.
   - In-game toggles: an `accent` underline.
 - **Only the indicator slides:** the panel content switches instantly (or with a fade of 200 ms or less). Never animate layout of whole panels with the same `layoutId`.
@@ -448,7 +448,8 @@ Current sliding indicators (keep this list up to date):
 
 | Control | File | Indicator | `layoutId` | Spring |
 |---|---|---|---|---|
-| Rewards tabs (Today / Achievements / Season / Event / Shop) | `src/app/rewards/page.tsx` | `bg-cta` pill, `rounded-full` | `rewards-tab-pill` | 520 / 40 / 0.9 |
+| Rewards tabs (Today / Achievements / Season / Event / Shop) | `src/app/rewards/page.tsx` | ink `SegmentPill` | `rewards-tab` | 520 / 40 / 0.9 |
+| Rewards achievements filter (All / Games / Milestones / Secret) | `src/components/rewards/OtherTabs.tsx` | ink `SegmentPill` | `achievements-filter` | 520 / 40 / 0.9 |
 | Wall segmented controls (leaderboard views, levels, history filters, players filter, genre list) | `src/components/wall/Segment.tsx` (`SegmentPill`) | ink pill | per control (`id` prop) | 520 / 40 / 0.9 |
 | Navbar links | `src/components/shared/Navbar.tsx` | gold hairline underline | `nav-indicator` | 380 / 32 |
 | Landing mode strip | `src/components/landing/observatory/ObservatoryHero.tsx` | gold-edged pill | `mode-active` | 380 / 34 |
@@ -535,8 +536,8 @@ Components live in `src/components/wall/` (`ui.ts` recipes, `Genre.tsx`, `GameCa
 ## Rewards & seasonal events
 
 ### Rewards surfaces
-`/rewards` (tabs: Today, Achievements, Season, Event, Shop; components in `src/components/rewards/`), the navbar `RewardsChip` (coins, streak, level), the toast stack and the coin-continue dialog (`src/components/progress/`) follow the base sanctuary rules: neutral cards (`CARD` in `rewards/ui.tsx`), `bg-cta` for every claim/buy/continue action, `font-mono tabular-nums` for coins, XP, streaks and countdowns, SVG icons from `progress/icons.tsx`.
-- **Coin:** a stroked SVG disc (`CoinIcon`) with its amount in `text-amber-200/90` (`Coins` in `rewards/ui.tsx`), the only warm hue in rewards chrome; it marks currency, never actions.
+`/rewards` (tabs: Today, Achievements, Season, Event, Shop; components in `src/components/rewards/`), the navbar `RewardsChip` (coins, streak, level), the toast stack and the coin-continue dialog (`src/components/progress/`). `/rewards` sits on the Wall surface (2026-12-06): `.wall-glass` cards (`CARD` in `rewards/ui.tsx`), `chalk` text tokens, Wall `HEADING`/`LABEL`, `SEGMENTS` + `SegmentPill` for its tabs and filters, and a `WallBackdrop`; the chip, toasts and dialog stay on the base sanctuary rules. Everywhere: `bg-cta` for every claim/buy/continue action, `font-mono tabular-nums` for coins, XP, streaks and countdowns, SVG icons from `progress/icons.tsx`.
+- **Coin:** a stroked SVG disc (`CoinIcon`) with its amount in `text-tape-gold` (`Coins` in `rewards/ui.tsx`; `text-amber-200/90` outside the Wall), the only warm hue in rewards chrome; it marks currency, never actions.
 - **Quest tiers:** easy / medium / hard / weekly use the muted `TIER_COLOR` dots; achievement tiers are bronze / silver / gold / secret on the medal only.
 - **Avatar frames:** drawn SVG rings (`AvatarFrame.tsx`) are cosmetics, so they may carry their own colours and ornaments; they never wrap UI controls.
 - **Continue dialog:** small centred card over a 60% black scrim with a 10-second ring countdown in `--cta`; Enter continues (a fresh press, after a 0.7 s grace so jump/restart keys held as the run ended never pay; Space never pays), Escape ends the run. It captures keys, also while the price is being checked, so the game underneath never restarts. Players who can't afford the cheapest continue get no dialog.

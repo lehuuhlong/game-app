@@ -1,22 +1,25 @@
 "use client";
 
-/** Shared building blocks for the /rewards page. */
+/**
+ * Shared building blocks for the /rewards page. The page sits on the Wall surface
+ * (`[data-surface="wall"]`, DESIGN.md "Wall surface"): frosted `wall-glass` cards over the
+ * blurred game-art backdrop, chalk text, Wall buttons and labels.
+ */
 
 import { useEffect, useState, type ReactNode } from "react";
 import { CoinIcon } from "@/components/progress";
+import { FOCUS, HEADING, LABEL as WALL_LABEL } from "@/components/wall/ui";
 
-export const CARD = "rounded-2xl border border-white/[0.08] bg-white/[0.02]";
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.22em] text-slate-400";
-export const BTN =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-cta px-4 text-xs font-bold text-cta-foreground transition-colors hover:bg-cta-hover disabled:pointer-events-none disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
-export const BTN_GHOST =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/15 px-4 text-xs font-semibold text-slate-300 transition-colors hover:border-white/35 hover:text-white disabled:pointer-events-none disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+export const CARD = "wall-glass rounded-2xl border shadow-wall-card";
+export const LABEL = `${WALL_LABEL} text-chalk-3`;
+export const BTN = `inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-cta px-4 text-[13px] font-bold text-cta-foreground transition-colors duration-200 hover:bg-cta-hover disabled:pointer-events-none disabled:opacity-45 ${FOCUS}`;
+export const BTN_GHOST = `inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-wall-line-strong bg-wall-raised px-4 text-[13px] font-semibold text-chalk transition-colors duration-200 hover:border-chalk-3 disabled:pointer-events-none disabled:opacity-45 ${FOCUS}`;
 
 export function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <section className="mt-10 first:mt-0">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="font-[family-name:var(--font-display)] text-lg font-light tracking-[0.08em] text-white">{title}</h2>
+        <h2 className={`${HEADING} text-[clamp(1.375rem,2.4vw,1.75rem)] leading-none text-chalk`}>{title}</h2>
         {aside}
       </div>
       {children}
@@ -27,7 +30,7 @@ export function Section({ title, aside, children }: { title: string; aside?: Rea
 export function Bar({ value, max, className = "" }: { value: number; max: number; className?: string }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   return (
-    <div className={`h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08] ${className}`} role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value, max)}>
+    <div className={`h-1.5 w-full overflow-hidden rounded-full bg-wall-line ${className}`} role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value, max)}>
       <div className="h-full rounded-full bg-cta transition-[width] duration-500" style={{ width: `${pct}%` }} />
     </div>
   );
@@ -35,7 +38,7 @@ export function Bar({ value, max, className = "" }: { value: number; max: number
 
 export function Coins({ n, className = "" }: { n: number; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 font-mono tabular-nums text-amber-200/90 ${className}`}>
+    <span className={`inline-flex items-center gap-1 font-mono tabular-nums text-tape-gold ${className}`}>
       <CoinIcon size={13} />
       {n.toLocaleString("en-US")}
     </span>
@@ -61,7 +64,7 @@ export function Countdown({ to, prefix = "Resets in" }: { to: number; prefix?: s
     return () => clearInterval(t);
   }, []);
   return (
-    <span className="font-mono text-xs tabular-nums text-slate-400">
+    <span className="font-mono text-xs tabular-nums text-chalk-3">
       {prefix} {fmtLeft(to - now)}
     </span>
   );

@@ -10,6 +10,8 @@ import { getNextEvent } from "@/config/progression/events";
 import { gameTitle } from "@/config/progression/quests";
 import { getGameById } from "@/config/games";
 import type { CosmeticDef } from "@/config/progression/cosmetics";
+import { SegmentPill } from "@/components/wall/Segment";
+import { FOCUS, SEGMENTS, segment } from "@/components/wall/ui";
 import { BTN, BTN_GHOST, Bar, CARD, Coins, Countdown, ErrorNote, LABEL, Section, TIER_COLOR, useAction } from "./ui";
 
 // ── Achievements ────────────────────────────────────────────────────
@@ -27,26 +29,30 @@ export function AchievementsTab({ p }: { p: ClientProgress }) {
     .sort((a, b) => Number(Boolean(b.unlockedAt)) - Number(Boolean(a.unlockedAt)) || b.progress - a.progress);
 
   return (
-    <Section title="Achievements" aside={<span className="font-mono text-xs tabular-nums text-slate-400">{unlocked}/{p.achievements.length} unlocked</span>}>
+    <Section title="Achievements" aside={<span className="font-mono text-xs tabular-nums text-chalk-3">{unlocked}/{p.achievements.length} unlocked</span>}>
       <Bar value={unlocked} max={p.achievements.length} className="mb-5" />
-      <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Filter achievements">
-        {(["all", "games", "milestones", "secret"] as Filter[]).map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={`min-h-9 rounded-full border px-4 text-xs font-semibold capitalize ${filter === f ? "border-cta bg-cta/15 text-white" : "border-white/15 text-slate-400 hover:text-white"}`}
-          >
-            {f}
-          </button>
-        ))}
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className={`${SEGMENTS} max-w-full overflow-x-auto`} role="group" aria-label="Filter achievements">
+          {(["all", "games", "milestones", "secret"] as Filter[]).map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+              className={`${segment(filter === f)} shrink-0 capitalize`}
+            >
+              {/* The ink pill slides between filters (DESIGN.md "Sliding indicators") */}
+              {filter === f && <SegmentPill id="achievements-filter" />}
+              <span className="relative">{f}</span>
+            </button>
+          ))}
+        </div>
         {filter === "games" && (
           <select
             value={game}
             onChange={(e) => setGame(e.target.value)}
             aria-label="Game"
-            className="min-h-9 rounded-full border border-white/15 bg-[#05070d] px-3 text-xs text-slate-200"
+            className={`wall-glass h-11 cursor-pointer rounded-xl border px-3.5 text-[13px] font-semibold text-chalk-2 transition-colors duration-200 hover:border-wall-line-strong [&>option]:bg-wall-card ${FOCUS}`}
           >
             <option value="">Every game</option>
             {games.map((g) => (
@@ -68,14 +74,14 @@ export function AchievementsTab({ p }: { p: ClientProgress }) {
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-semibold text-slate-100">{a.name}</p>
+                <p className="truncate text-sm font-semibold text-chalk">{a.name}</p>
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em]" style={{ color: TIER_COLOR[a.tier] }}>
                   {a.tier}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs leading-snug text-slate-400">{a.description}</p>
+              <p className="mt-0.5 text-xs leading-snug text-chalk-3">{a.description}</p>
               {a.unlockedAt ? (
-                <p className="mt-2 font-mono text-[11px] tabular-nums text-slate-500">
+                <p className="mt-2 font-mono text-[11px] tabular-nums text-chalk-3">
                   {new Date(a.unlockedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                 </p>
               ) : (
@@ -114,20 +120,20 @@ function Leaderboard({ board, unit }: { board: "season" | "event"; unit: string 
   }, [board]);
 
   if (rows === null) return <div className={`${CARD} h-40 animate-pulse motion-reduce:animate-none`} />;
-  if (!rows.length) return <p className={`${CARD} px-4 py-6 text-center text-sm text-slate-400`}>No one on the board yet. Be the first.</p>;
+  if (!rows.length) return <p className={`${CARD} px-4 py-6 text-center text-sm text-chalk-3`}>No one on the board yet. Be the first.</p>;
   return (
-    <ol className={`${CARD} divide-y divide-white/[0.06]`}>
+    <ol className={`${CARD} divide-y divide-wall-line`}>
       {rows.slice(0, 20).map((r) => (
         <li key={r.userId} className={`flex items-center gap-3 px-4 py-2.5 ${r.userId === user?.id ? "bg-cta/10" : ""}`}>
           <span className="w-7 font-mono text-sm tabular-nums" style={{ color: r.rank === 1 ? "#c9a44c" : r.rank === 2 ? "#aab4c3" : r.rank === 3 ? "#a8774f" : "#94a3b8" }}>
             {r.rank}
           </span>
           <FramedAvatar avatarUrl={r.avatarUrl} username={r.username} size={28} />
-          <Link href={`/players/${encodeURIComponent(r.username)}`} className="min-w-0 flex-1 truncate text-sm text-slate-200 hover:text-white">
+          <Link href={`/players/${encodeURIComponent(r.username)}`} className="min-w-0 flex-1 truncate text-sm text-chalk-2 hover:text-chalk">
             {r.username}
           </Link>
-          <span className="font-mono text-sm tabular-nums text-slate-200">
-            {r.value.toLocaleString("en-US")} <span className="text-xs text-slate-500">{unit}</span>
+          <span className="font-mono text-sm tabular-nums text-chalk-2">
+            {r.value.toLocaleString("en-US")} <span className="text-xs text-chalk-3">{unit}</span>
           </span>
         </li>
       ))}
@@ -150,11 +156,11 @@ export function SeasonTab({ p }: { p: ClientProgress }) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className={LABEL}>Season pass · free</p>
-              <p className="mt-2 font-mono text-3xl tabular-nums text-white">
+              <p className="mt-2 font-mono text-3xl tabular-nums text-chalk">
                 Tier {s.tier}
-                <span className="text-base text-slate-500">/{s.tiers.length}</span>
+                <span className="text-base text-chalk-3">/{s.tiers.length}</span>
               </p>
-              <p className="mt-1 font-mono text-xs tabular-nums text-slate-400">{s.xp.toLocaleString("en-US")} season XP · every XP you earn counts</p>
+              <p className="mt-1 font-mono text-xs tabular-nums text-chalk-3">{s.xp.toLocaleString("en-US")} season XP · every XP you earn counts</p>
             </div>
             <button type="button" className={BTN} disabled={!claimable || busy !== null} onClick={() => run("all", () => act({ action: "claimSeason" }))}>
               {claimable ? `Claim ${claimable} tier${claimable > 1 ? "s" : ""}` : "Nothing to claim"}
@@ -162,7 +168,7 @@ export function SeasonTab({ p }: { p: ClientProgress }) {
           </div>
           <div className="mt-4 flex items-center gap-3">
             <Bar value={into} max={s.xpPerTier} />
-            <span className="shrink-0 font-mono text-xs tabular-nums text-slate-400">
+            <span className="shrink-0 font-mono text-xs tabular-nums text-chalk-3">
               {into}/{s.xpPerTier}
             </span>
           </div>
@@ -176,17 +182,17 @@ export function SeasonTab({ p }: { p: ClientProgress }) {
                   key={t.tier}
                   title={`Tier ${t.tier}: ${t.coins} coins${t.cosmetic ? ` + ${t.cosmetic}` : ""}`}
                   className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center ${
-                    t.claimed ? "border-white/[0.06] opacity-50" : reached ? "border-cta bg-cta/10" : "border-white/[0.08]"
-                  } ${special ? "ring-1 ring-amber-200/25" : ""}`}
+                    t.claimed ? "border-wall-line opacity-50" : reached ? "border-cta bg-cta/10" : "border-wall-line"
+                  } ${special ? "ring-1 ring-tape-gold/30" : ""}`}
                 >
-                  <span className="font-mono text-[10px] tabular-nums text-slate-400">{t.tier}</span>
-                  {special ? <GiftIcon size={14} className="text-amber-200/90" /> : <span className="font-mono text-[11px] tabular-nums text-amber-200/90">{t.coins}</span>}
-                  {t.claimed && <CheckIcon size={11} className="text-emerald-300/80" />}
+                  <span className="font-mono text-[10px] tabular-nums text-chalk-3">{t.tier}</span>
+                  {special ? <GiftIcon size={14} className="text-tape-gold" /> : <span className="font-mono text-[11px] tabular-nums text-tape-gold">{t.coins}</span>}
+                  {t.claimed && <CheckIcon size={11} className="text-chalk-2" />}
                 </li>
               );
             })}
           </ol>
-          <p className="mt-3 text-xs text-slate-500">Tier 15: season ring. Tier 30: season title. Top 3 on the season board win a trophy, #1 the champion title.</p>
+          <p className="mt-3 text-xs text-chalk-3">Tier 15: season ring. Tier 30: season title. Top 3 on the season board win a trophy, #1 the champion title.</p>
         </div>
       </Section>
       <Section title="Season leaderboard">
@@ -202,7 +208,7 @@ function CosmeticPreview({ c, size = 44 }: { c: CosmeticDef; size?: number }) {
   const { user } = useAuth();
   if (c.kind === "frame") return <FramedAvatar frameId={c.id} avatarUrl={user?.avatarUrl} username={user?.username ?? "?"} size={size} />;
   return (
-    <span className="flex items-center justify-center rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-200" style={{ minHeight: size * 0.6 }}>
+    <span className="flex items-center justify-center rounded-full border border-wall-line-strong px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-chalk-2" style={{ minHeight: size * 0.6 }}>
       {c.name}
     </span>
   );
@@ -217,19 +223,19 @@ function ShopItem({ item, coins }: { item: ClientProgress["shop"][number]; coins
         <CosmeticPreview c={item} size={52} />
       </div>
       <div>
-        <p className="text-sm font-semibold text-slate-100">{item.name}</p>
-        <p className="mt-0.5 text-[11px] uppercase tracking-[0.16em] text-slate-500">
+        <p className="text-sm font-semibold text-chalk">{item.name}</p>
+        <p className="mt-0.5 text-[11px] uppercase tracking-[0.16em] text-chalk-3">
           {item.kind}
           {item.theme ? " · limited" : ""}
         </p>
       </div>
       {item.owned ? (
-        <span className="inline-flex min-h-10 items-center gap-1.5 text-xs text-emerald-300/80">
+        <span className="inline-flex min-h-10 items-center gap-1.5 text-xs text-chalk-2">
           <CheckIcon size={14} /> Owned
         </span>
       ) : (
         <button type="button" className={BTN} disabled={busy !== null || coins < (item.price ?? 0)} onClick={() => run("buy", () => act({ action: "buy", id: item.id }))}>
-          {busy ? "Buying..." : <>Buy · <Coins n={item.price ?? 0} className="text-white" /></>}
+          {busy ? "Buying..." : <>Buy · <Coins n={item.price ?? 0} className="text-chalk" /></>}
         </button>
       )}
       <ErrorNote error={error} />
@@ -248,10 +254,10 @@ export function EventTab({ p }: { p: ClientProgress }) {
       <Section title="Seasonal events">
         <div className={`${CARD} flex flex-col items-center gap-4 p-8 text-center`}>
           {next && <EventEmblem theme={next.theme} size={120} />}
-          <p className="text-sm text-slate-300">No event is running right now.</p>
+          <p className="text-sm text-chalk-2">No event is running right now.</p>
           {next && (
-            <p className="text-sm text-slate-400">
-              Next up: <span className="text-slate-100">{next.name}</span> · <Countdown to={next.start} prefix="starts in" />
+            <p className="text-sm text-chalk-3">
+              Next up: <span className="text-chalk">{next.name}</span> · <Countdown to={next.start} prefix="starts in" />
             </p>
           )}
         </div>
@@ -268,8 +274,8 @@ export function EventTab({ p }: { p: ClientProgress }) {
           <div className="flex flex-col items-center gap-5 sm:flex-row">
             <EventEmblem theme={ev.theme} size={120} />
             <div className="flex-1 text-center sm:text-left">
-              <p className="text-sm text-slate-300">{ev.tagline}</p>
-              <p className="mt-2 font-mono text-xs tabular-nums text-slate-400">
+              <p className="text-sm text-chalk-2">{ev.tagline}</p>
+              <p className="mt-2 font-mono text-xs tabular-nums text-chalk-3">
                 Day {ev.day} of {ev.length}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
@@ -297,37 +303,37 @@ export function EventTab({ p }: { p: ClientProgress }) {
                   key={d}
                   title={special && ev.giftFrame ? `Day ${d}: ${ev.giftFrame}` : `Day ${d}`}
                   className={`flex aspect-square flex-col items-center justify-center rounded-lg border font-mono text-[11px] tabular-nums ${
-                    got ? "border-transparent bg-white/[0.06] text-slate-500" : isToday ? "border-cta text-white" : d < ev.day ? "border-white/[0.05] text-slate-600" : "border-white/[0.1] text-slate-300"
-                  } ${special ? "ring-1 ring-amber-200/40" : ""}`}
+                    got ? "border-transparent bg-wall-raised/70 text-chalk-3" : isToday ? "border-cta text-chalk" : d < ev.day ? "border-wall-line/60 text-chalk-3/50" : "border-wall-line text-chalk-2"
+                  } ${special ? "ring-1 ring-tape-gold/45" : ""}`}
                 >
-                  {got ? <CheckIcon size={12} /> : special ? <GiftIcon size={13} className="text-amber-200/90" /> : d}
+                  {got ? <CheckIcon size={12} /> : special ? <GiftIcon size={13} className="text-tape-gold" /> : d}
                 </li>
               );
             })}
           </ol>
-          {ev.giftFrame && ev.giftFrameDay && <p className="mt-3 text-xs text-slate-400">Open the day {ev.giftFrameDay} gift to get the {ev.giftFrame}.</p>}
+          {ev.giftFrame && ev.giftFrameDay && <p className="mt-3 text-xs text-chalk-3">Open the day {ev.giftFrameDay} gift to get the {ev.giftFrame}.</p>}
         </div>
       </Section>
 
-      <Section title="Event quests" aside={ev.questTitle ? <span className="text-xs text-slate-400">Finish all four for the “{ev.questTitle}” title</span> : undefined}>
+      <Section title="Event quests" aside={ev.questTitle ? <span className="text-xs text-chalk-3">Finish all four for the “{ev.questTitle}” title</span> : undefined}>
         <ul className="grid gap-3 sm:grid-cols-2">
           {ev.quests.map((q) => {
             const done = q.progress >= q.target;
             return (
               <li key={q.id} className={`${CARD} p-4 ${q.claimed ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm text-slate-100">{q.description}</p>
+                  <p className="text-sm text-chalk">{q.description}</p>
                   <Coins n={q.coins} className="shrink-0 text-xs" />
                 </div>
                 <div className="mt-3 flex items-center gap-3">
                   <Bar value={q.progress} max={q.target} />
-                  <span className="shrink-0 font-mono text-xs tabular-nums text-slate-400">
+                  <span className="shrink-0 font-mono text-xs tabular-nums text-chalk-3">
                     {q.progress.toLocaleString("en-US")}/{q.target.toLocaleString("en-US")}
                   </span>
                 </div>
                 <div className="mt-3">
                   {q.claimed ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300/80">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-chalk-2">
                       <CheckIcon size={14} /> Claimed
                     </span>
                   ) : (
@@ -343,8 +349,8 @@ export function EventTab({ p }: { p: ClientProgress }) {
         <ErrorNote error={quest.error} />
       </Section>
 
-      <Section title={`Leaderboard · ${ev.featuredTitle}`} aside={<span className="font-mono text-xs tabular-nums text-slate-400">Your best: {ev.best.toLocaleString("en-US")}</span>}>
-        <p className="mb-3 text-xs text-slate-400">Best single run in {ev.featuredTitle} during the event. Top 3 win a trophy and coins when the event ends.</p>
+      <Section title={`Leaderboard · ${ev.featuredTitle}`} aside={<span className="font-mono text-xs tabular-nums text-chalk-3">Your best: {ev.best.toLocaleString("en-US")}</span>}>
+        <p className="mb-3 text-xs text-chalk-3">Best single run in {ev.featuredTitle} during the event. Top 3 win a trophy and coins when the event ends.</p>
         <Leaderboard board="event" unit="pts" />
       </Section>
 
@@ -388,7 +394,7 @@ export function ShopTab({ p }: { p: ClientProgress }) {
                 type="button"
                 aria-pressed={!p.cosmetics.frame}
                 onClick={() => run("f", () => act({ action: "equip", slot: "frame", id: null }))}
-                className={`min-h-11 rounded-xl border px-3 text-xs ${!p.cosmetics.frame ? "border-cta bg-cta/15 text-white" : "border-white/15 text-slate-400"}`}
+                className={`min-h-11 rounded-xl border px-3 text-xs ${!p.cosmetics.frame ? "border-cta bg-cta/15 text-chalk" : "border-wall-line-strong text-chalk-3"}`}
               >
                 None
               </button>
@@ -400,13 +406,13 @@ export function ShopTab({ p }: { p: ClientProgress }) {
                   title={f.name}
                   disabled={busy !== null}
                   onClick={() => run("f", () => act({ action: "equip", slot: "frame", id: f.id }))}
-                  className={`flex min-h-11 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs ${p.cosmetics.frame === f.id ? "border-cta bg-cta/15 text-white" : "border-white/15 text-slate-300"}`}
+                  className={`flex min-h-11 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs ${p.cosmetics.frame === f.id ? "border-cta bg-cta/15 text-chalk" : "border-wall-line-strong text-chalk-2"}`}
                 >
                   <CosmeticPreview c={f} size={32} />
                   {f.name}
                 </button>
               ))}
-              {!frames.length && <p className="text-xs text-slate-500">No frames yet: buy one, or earn them from events and the season pass.</p>}
+              {!frames.length && <p className="text-xs text-chalk-3">No frames yet: buy one, or earn them from events and the season pass.</p>}
             </div>
           </div>
           <div className={`${CARD} p-4`}>
@@ -416,7 +422,7 @@ export function ShopTab({ p }: { p: ClientProgress }) {
                 type="button"
                 aria-pressed={!p.cosmetics.title}
                 onClick={() => run("t", () => act({ action: "equip", slot: "title", id: null }))}
-                className={`min-h-11 rounded-xl border px-3 text-xs ${!p.cosmetics.title ? "border-cta bg-cta/15 text-white" : "border-white/15 text-slate-400"}`}
+                className={`min-h-11 rounded-xl border px-3 text-xs ${!p.cosmetics.title ? "border-cta bg-cta/15 text-chalk" : "border-wall-line-strong text-chalk-3"}`}
               >
                 None
               </button>
@@ -427,7 +433,7 @@ export function ShopTab({ p }: { p: ClientProgress }) {
                   aria-pressed={p.cosmetics.title === t.id}
                   disabled={busy !== null}
                   onClick={() => run("t", () => act({ action: "equip", slot: "title", id: t.id }))}
-                  className={`min-h-11 rounded-xl border px-3 text-xs ${p.cosmetics.title === t.id ? "border-cta bg-cta/15 text-white" : "border-white/15 text-slate-300"}`}
+                  className={`min-h-11 rounded-xl border px-3 text-xs ${p.cosmetics.title === t.id ? "border-cta bg-cta/15 text-chalk" : "border-wall-line-strong text-chalk-2"}`}
                 >
                   {t.name}
                 </button>
@@ -445,14 +451,14 @@ export function ShopTab({ p }: { p: ClientProgress }) {
               <li key={`${t.board}`} className={`${CARD} flex items-center gap-3 p-4`}>
                 <TrophyIcon size={22} className={t.rank === 1 ? "text-[#c9a44c]" : t.rank === 2 ? "text-[#aab4c3]" : "text-[#a8774f]"} />
                 <div>
-                  <p className="text-sm text-slate-100">{t.label}</p>
-                  <p className="font-mono text-xs tabular-nums text-slate-400">Rank #{t.rank}</p>
+                  <p className="text-sm text-chalk">{t.label}</p>
+                  <p className="font-mono text-xs tabular-nums text-chalk-3">Rank #{t.rank}</p>
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-400">Finish in the top 3 of a season or event leaderboard to win a trophy.</p>
+          <p className="text-sm text-chalk-3">Finish in the top 3 of a season or event leaderboard to win a trophy.</p>
         )}
       </Section>
     </>

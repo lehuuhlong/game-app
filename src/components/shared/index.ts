@@ -2,7 +2,6 @@ export { Navbar } from "./Navbar";
 export { Footer } from "./Footer";
 export { BrandMark, BrandOrb } from "./BrandMark";
 export { PortalDialog, type PortalDialogProps } from "./PortalDialog";
-export { QuickJumpModal, type QuickJumpModalProps } from "./QuickJumpModal";
 export {
   BotSetupCard,
   BotSaveNote,
