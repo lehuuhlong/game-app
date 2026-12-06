@@ -1,8 +1,10 @@
 // One place that knows how every game is ranked on /leaderboard: which games have a
 // board, their difficulty levels, and how a raw `/api/leaderboard` row reads on screen.
 // Adding a game: add it to BOARD_GAMES; add a `case` in `toRow` unless it ranks by `score`.
+// Rated 1v1 games (ELO_GAMES in src/config/elo.ts) get a Rating tab, served by `?level=rating`.
 
 import { GAMES, MULTIPLAYER_GAMES } from '@/config/games';
+import { isEloGame } from '@/config/elo';
 
 export interface BoardLevel {
   id: string;
@@ -17,7 +19,7 @@ export interface BoardGame {
   levels?: BoardLevel[];
 }
 
-type Metric = 'wins' | 'points' | 'time' | 'solves';
+type Metric = 'wins' | 'points' | 'time' | 'solves' | 'rating';
 
 export interface BoardRow {
   rank: number;
@@ -48,10 +50,11 @@ const LEVELS: Record<string, BoardLevel[]> = {
     { id: 'medium', label: '10×10' },
     { id: 'hard', label: '15×15' },
   ],
-  // Keystroke Comet: solo best score, or online 1v1 duel wins
+  // Keystroke Comet: solo best score, online 1v1 duel wins, or duel rating
   typecomet: [
     { id: 'solo', label: 'Solo' },
-    { id: 'duel', label: 'Duel' },
+    { id: 'duel', label: 'Duel wins' },
+    { id: 'rating', label: 'Duel rating' },
   ],
   wordle: [
     { id: 'overall', label: 'Overall' },
@@ -63,6 +66,12 @@ const LEVELS: Record<string, BoardLevel[]> = {
     { id: '6', label: 'In 6' },
   ],
 };
+
+/** Rated duel games: Elo first, then the all-time wins board. */
+const DUEL_LEVELS: BoardLevel[] = [
+  { id: 'rating', label: 'Rating' },
+  { id: 'wins', label: 'Wins' },
+];
 
 // Duels first, then solo games, in the order the rail shows them.
 const BOARD_IDS = [
@@ -96,12 +105,14 @@ const BOARD_IDS = [
 export const BOARD_GAMES: BoardGame[] = BOARD_IDS.flatMap((id) => {
   const game = GAMES.find((g) => g.id === id);
   if (!game) return [];
-  return [{ id, title: game.title, route: game.route, duel: MULTIPLAYER_GAMES.includes(id), levels: LEVELS[id] }];
+  const duel = MULTIPLAYER_GAMES.includes(id);
+  const levels = LEVELS[id] ?? (duel && isEloGame(id) ? DUEL_LEVELS : undefined);
+  return [{ id, title: game.title, route: game.route, duel, levels }];
 });
 
-/** A board ranked by 1v1 wins: duel games, plus the Duel tab of a solo game (Keystroke Comet). */
+/** A board of 1v1 results: duel games, plus the Duel tabs of a solo game (Keystroke Comet). */
 export function isDuelBoard(game: BoardGame, level: string | undefined) {
-  return game.duel || (game.id === 'typecomet' && level === 'duel');
+  return game.duel || (game.id === 'typecomet' && (level === 'duel' || level === 'rating'));
 }
 
 export function defaultLevel(game: BoardGame) {
@@ -128,6 +139,19 @@ type RawRow = Record<string, unknown> & { rank: number; username: string; avatar
 /** Reads one `/api/leaderboard` row for the given game (and level). */
 export function toRow(game: BoardGame, level: string | undefined, raw: RawRow): BoardRow {
   const base = { rank: raw.rank, username: raw.username, avatarUrl: raw.avatarUrl ?? null };
+
+  if (level === 'rating') {
+    const rating = n(raw.rating);
+    const draws = n(raw.draws);
+    const record = `${n(raw.wins)}–${n(raw.losses)}${draws ? `–${draws}` : ''}`;
+    return {
+      ...base,
+      primary: `${rating.toLocaleString('en-US')} Elo`,
+      detail: raw.provisional ? `${record} · provisional` : `${record} · peak ${n(raw.peak).toLocaleString('en-US')}`,
+      value: rating,
+      metric: 'rating',
+    };
+  }
 
   if (game.duel) {
     const wins = n(raw.wins);
@@ -207,6 +231,8 @@ export function leadLine(leader: BoardRow, next: BoardRow | undefined) {
       return `${plural(gap, 'win')} clear of ${next.username}`;
     case 'solves':
       return `${gap} more than ${next.username}`;
+    case 'rating':
+      return `${gap.toLocaleString('en-US')} Elo above ${next.username}`;
     default:
       return `${gap.toLocaleString('en-US')} pts clear of ${next.username}`;
   }
@@ -224,6 +250,8 @@ export function climbLine(me: BoardRow, above: BoardRow | undefined) {
       return `${plural(gap + 1, 'win')} to ${target}`;
     case 'solves':
       return `${gap + 1} more to ${target}`;
+    case 'rating':
+      return `${(gap + 1).toLocaleString('en-US')} Elo to ${target}`;
     default:
       return `${(gap + 1).toLocaleString('en-US')} pts to ${target}`;
   }

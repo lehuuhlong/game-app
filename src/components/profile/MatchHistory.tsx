@@ -16,6 +16,9 @@ interface MatchPlayer {
   score?: number;
   result?: 'win' | 'loss' | 'draw';
   isBot?: boolean;
+  /** Rated 1v1 games: Elo after the match and its change. */
+  rating?: number;
+  ratingDelta?: number;
 }
 
 export interface MatchRow {
@@ -177,7 +180,18 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
             {formatNumber(scoreVal)} <span className="font-normal text-chalk-3">pts</span>
           </span>
         ) : (
-          <GenrePill color={RESULT_COLOR[me?.result ?? '']}>{RESULT_LABEL[me?.result ?? ''] ?? 'Played'}</GenrePill>
+          <span className="inline-flex items-center gap-2">
+            <GenrePill color={RESULT_COLOR[me?.result ?? '']}>{RESULT_LABEL[me?.result ?? ''] ?? 'Played'}</GenrePill>
+            {typeof me?.ratingDelta === 'number' && (
+              <span
+                className="font-mono text-[12px] tabular-nums text-chalk-3"
+                title={typeof me.rating === 'number' ? `Rating after this match: ${me.rating}` : undefined}
+              >
+                {me.ratingDelta > 0 ? '+' : me.ratingDelta < 0 ? '−' : '±'}
+                {Math.abs(me.ratingDelta)}
+              </span>
+            )}
+          </span>
         )}
       </span>
 

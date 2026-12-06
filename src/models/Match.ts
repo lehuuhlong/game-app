@@ -42,6 +42,9 @@ export interface IMatchPlayer {
   result: "win" | "loss" | "draw";
   /** True for the computer opponent in a practice game (never a real user). */
   isBot?: boolean;
+  /** Elo after this match and its change (rated 1v1 games only, src/lib/elo.ts). */
+  rating?: number;
+  ratingDelta?: number;
 }
 
 export interface IMatch extends Document {
@@ -101,6 +104,8 @@ const MatchSchema = new Schema<IMatch>(
           required: true,
         },
         isBot: { type: Boolean, default: false },
+        rating: { type: Number, default: undefined },
+        ratingDelta: { type: Number, default: undefined },
       },
     ],
     duration: {

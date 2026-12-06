@@ -5,6 +5,7 @@
 
 import mongoose, { Schema, type Document, type Model } from 'mongoose';
 import { usernameKey } from '@/lib/username';
+import { ELO_GAMES, type EloGame } from '@/config/elo';
 
 export interface IPikachuSavedGame {
   nextLevelIdx: number;
@@ -87,11 +88,39 @@ export interface IUser extends Document {
   pinVersion?: number; // bumps on every PIN change; signs out cookies issued before it
   pinFailCount?: number; // wrong PIN guesses since the last success
   pinLockedUntil?: Date | null; // PIN check locked until this time after too many wrong guesses
+  /** Elo per online 1v1 game (src/config/elo.ts); a game appears after the first rated match. */
+  ratings?: Partial<Record<EloGame, IRating>>;
   banned?: boolean; // set from the admin page: hidden from leaderboards, scores refused
   bannedReason?: string | null; // admin note, never sent to clients
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface IRating {
+  rating: number;
+  games: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  peak: number;
+}
+
+const RatingSchema = new Schema<IRating>(
+  {
+    rating: { type: Number, required: true },
+    games: { type: Number, default: 0 },
+    wins: { type: Number, default: 0 },
+    losses: { type: Number, default: 0 },
+    draws: { type: Number, default: 0 },
+    peak: { type: Number, default: 0 },
+  },
+  { _id: false },
+);
+
+const RatingsSchema = new Schema(
+  Object.fromEntries(ELO_GAMES.map((g) => [g, { type: RatingSchema, default: undefined }])),
+  { _id: false },
+);
 
 const UserSchema = new Schema<IUser>(
   {
@@ -182,6 +211,8 @@ const UserSchema = new Schema<IUser>(
     pinVersion: { type: Number, default: 0 },
     pinFailCount: { type: Number, default: 0, select: false },
     pinLockedUntil: { type: Date, default: null, select: false },
+    // Written only by src/lib/elo.ts (atomic pipeline updates); absent until a first rated game.
+    ratings: { type: RatingsSchema, default: undefined },
     // No default: only suspended accounts carry the field (queries use `banned: { $ne: true }`).
     banned: { type: Boolean },
     bannedReason: { type: String, default: undefined, select: false },
@@ -222,6 +253,13 @@ UserSchema.index({ billiardsWins: -1, billiardsTotal: -1 });
 UserSchema.index({ typecometWins: -1, typecometTotal: -1 });
 UserSchema.index({ wordchainWins: -1, wordchainTotal: -1 });
 UserSchema.index({ bestScoreTrex: -1 });
+// Rating boards (api/leaderboard ?level=rating): only rated players are indexed.
+for (const g of ELO_GAMES) {
+  UserSchema.index(
+    { [`ratings.${g}.rating`]: -1, [`ratings.${g}.games`]: -1 },
+    { name: `rating_${g}`, partialFilterExpression: { [`ratings.${g}.games`]: { $gt: 0 } } },
+  );
+}
 UserSchema.index({ bestScoreFlappy: -1 });
 UserSchema.index({ aimTrainerBestScore: -1, aimTrainerBestAccuracy: -1 });
 UserSchema.index({ msBestBeginner: 1 });
