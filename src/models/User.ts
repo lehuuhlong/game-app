@@ -189,6 +189,10 @@ const UserSchema = new Schema<IUser>(
   { timestamps: true },
 );
 
+// Suspended accounts, read on every Daily Challenge board and the admin overview. Partial:
+// unbanning unsets the field, so the index holds only the suspended accounts.
+UserSchema.index({ banned: 1 }, { name: 'banned_only', partialFilterExpression: { banned: true } });
+
 // Same-name check and name lookups. Partial: accounts without a key (see IUser) are skipped.
 UserSchema.index(
   { usernameKey: 1 },
