@@ -18,7 +18,7 @@ Default: the uncommitted diff (`git diff HEAD` + untracked files). If given a ga
 
 ## Checklist
 
-1. **Registration & code rules**: `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField> --strict` — every ✘ is a finding, every ⚠ in a new or changed file is a finding (⚠ in untouched legacy files: list once as drift); check the sync points (VALID_GAMES ×2, isFastArcade ×2, isProgressiveGame ×2, TTL maps ×2, socket types ×2).
+1. **Registration & code rules**: `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField> --strict` — every ✘ is a finding, every ⚠ in a new or changed file is a finding (⚠ in untouched legacy files: list once as drift); check the sync points (`src/config/gameRules.ts` is the only session game list, replay engine ⇄ verifier, socket types ×2) and that a new token is forced only when a run begins.
 2. **Loop robustness**: rAF scheduled before work + try/catch; cancel on unmount; dt clamped; no `splice` from helpers during iteration; `Number.isFinite` guards; no unbounded `while`; untracked `setTimeout`s; watchdogs for state transitions that can stall.
 3. **Lifecycle & leaks**: listeners removed, observers disconnected, sockets disconnected, Three.js/Matter.js disposed, AudioContext shared and nodes disconnected.
 4. **Input**: keyboard handler ignores typing targets and `e.repeat`; restart cooldown after game over; pause on `visibilitychange`; touch controls ≥ 44 px with `touch-none`.

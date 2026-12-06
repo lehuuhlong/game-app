@@ -145,10 +145,11 @@ def main() -> int:
             if name in local:
                 r.ok(f".env.local defines {name}")
             elif name == "GAME_SESSION_SECRET":
-                r.warn(".env.local lacks GAME_SESSION_SECRET (dev falls back to the built-in key; production must set it)")
+                r.warn(".env.local lacks GAME_SESSION_SECRET (dev falls back to a built-in key; production refuses to run without it)")
             else:
                 r.bad(f".env.local lacks {name}")
-    r.info("production values live in Vercel / Railway — confirm GAME_SESSION_SECRET and CLIENT_ORIGIN there")
+    r.info("production values live in Vercel / Railway — confirm GAME_SESSION_SECRET (fail-closed: missing = every session/score/match API returns 500) and CLIENT_ORIGIN there")
+    r.info("REPLAY_MODE: ship in shadow (default), read `[replay] mismatch` runtime logs, then set enforce")
     r.info("Online matches (all multiplayer games + Keystroke Comet duels): MATCH_RESULT_SECRET must be set to the SAME value on Vercel and Railway")
 
     # 2. socket types
@@ -208,6 +209,8 @@ def main() -> int:
         r.warn("socket protocol types changed → deploy the socket server first, keep it backward compatible")
     if any(c.startswith("src/models/") for c in changed):
         r.warn("models changed → check new indexes / field shapes (deploy skill §4)")
+    if "src/models/GameSession.ts" in changed:
+        r.warn("GameSession model changed → after deploying, run `npm run migrate:session-indexes` (dry run) then with `-- --apply` against production")
     if not changed:
         r.info(f"no changes against {args.base}")
 

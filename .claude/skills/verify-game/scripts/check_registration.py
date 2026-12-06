@@ -30,8 +30,8 @@ HOME_PAGE = "src/app/page.tsx"
 SESSION_ROUTE = "src/app/api/games/session/route.ts"
 SCORE_ROUTE = "src/app/api/users/[id]/score/route.ts"
 MATCHES_ROUTE = "src/app/api/matches/route.ts"
-LIB_SESSION = "src/lib/gameSession.ts"
-HOOK_SESSION = "src/hooks/useGameSession.ts"
+GAME_RULES = "src/config/gameRules.ts"
+REPLAY_INDEX = "src/lib/replay/index.ts"
 LEADERBOARD_BOARD = "src/components/leaderboard/board.ts"
 
 
@@ -113,12 +113,12 @@ class Report:
         return re.search(pattern, self.text(path), re.MULTILINE) is not None
 
     def block(self, path: str, start: str) -> str:
-        """Lines from the first one containing `start` through the next line containing '];' (an array literal)."""
+        """Lines from the first one containing `start` through the line closing the array literal ('];' or '] as const')."""
         lines: list[str] = []
         for line in self.text(path).split("\n"):
             if lines or start in line:
                 lines.append(line)
-                if "];" in line:
+                if "];" in line or "] as const" in line:
                     break
         return "\n".join(lines)
 
@@ -275,36 +275,33 @@ def main() -> int:
         r.need("src/config/progression/quests.ts", f"{gid}:", "SCORE_TARGETS quest thresholds (config/progression/quests.ts)")
 
     print("── Session & anti-cheat")
-    r.check(r.in_block(SESSION_ROUTE, "const VALID_GAMES", f'"{gid}"'), "VALID_GAMES (api/games/session)", "VALID_GAMES (api/games/session/route.ts)")
+    r.check(
+        r.in_block(GAME_RULES, "export const SESSION_GAMES", f"'{gid}'"),
+        "SESSION_GAMES (config/gameRules.ts)",
+        "SESSION_GAMES (config/gameRules.ts): without it no run can start and no score can be saved",
+    )
+    for route in (SESSION_ROUTE, SCORE_ROUTE, MATCHES_ROUTE):
+        if r.matches(route, r"const (VALID_GAMES|isFastArcade|isProgressiveGame)\s*=\s*(\[|new Set|\()"):
+            r.bad(f"{route} defines its own game list again: read it from config/gameRules.ts")
     if mode != "multiplayer":
         r.need("src/lib/gameSecurity.ts", f"case '{gid}':", "validateGameScore rule (lib/gameSecurity.ts)")
-
-        session_fast = r.has(SESSION_ROUTE, f'gameType === "{gid}"')
-        matches_fast = r.has(MATCHES_ROUTE, f'gameType === "{gid}"')
-        if session_fast != matches_fast:
-            r.bad(f"isFastArcade out of sync: session route={yn(session_fast)}, matches route={yn(matches_fast)}")
-        elif session_fast:
-            r.info("isFastArcade (raised rate limits) in both routes")
-
-    ttl_entry = rf'^[^\S\n]*"?{key}"?:[^\S\n]*[0-9]'
-    server_ttl = r.matches(LIB_SESSION, ttl_entry)
-    client_ttl = r.matches(HOOK_SESSION, ttl_entry)
-    if server_ttl != client_ttl:
-        r.bad(
-            f"session TTL out of sync: MAX_SESSION_AGE_MS={yn(server_ttl)} (lib/gameSession.ts)"
-            f" vs GAME_TTL_MS={yn(client_ttl)} (hooks/useGameSession.ts)"
-        )
-    elif server_ttl:
-        r.ok("session TTL in both MAX_SESSION_AGE_MS and GAME_TTL_MS")
+        if r.in_block(GAME_RULES, "export const FAST_ARCADE_GAMES", f"'{gid}'"):
+            r.info("FAST_ARCADE_GAMES (raised session and match rate limits)")
+    if r.matches(GAME_RULES, rf"^[^\S\n]*'?{key}'?:[^\S\n]*[0-9A-Z]"):
+        r.info("custom token TTL / run age in config/gameRules.ts")
     else:
-        r.info("no custom session TTL (2 h default)")
-
-    lib_progressive = f'"{gid}"' in r.after(LIB_SESSION, "isProgressiveGame =", 2)
-    api_progressive = f"'{gid}'" in r.after(SCORE_ROUTE, "isProgressiveGame =", 2)
-    if lib_progressive != api_progressive:
-        r.bad(f"isProgressiveGame out of sync: lib/gameSession.ts={yn(lib_progressive)}, score route={yn(api_progressive)}")
-    elif lib_progressive:
+        r.info("default token TTL (2 h; a run may last 4 h)")
+    if r.in_block(GAME_RULES, "export const PROGRESSIVE_GAMES", f"'{gid}'"):
         r.info("progressive game (checkpoint saves with isFinal:false)")
+    if r.in_block(GAME_RULES, "export const RESUMABLE_GAMES", f"'{gid}'"):
+        r.info("resumable game (a saved run continues with a renewed token)")
+    if r.has(REPLAY_INDEX, f"  {key}: verify") or r.has(REPLAY_INDEX, f"  '{gid}': verify"):
+        r.info("seeded replay verifier (lib/replay): deal from getSeed() and send the input log")
+        r.check(
+            r.has(REPLAY_INDEX, f"  {key}: [") or r.has(REPLAY_INDEX, f"  '{gid}': ["),
+            "replay log fields in LOG_FIELDS (kept out of stored matches)",
+            "LOG_FIELDS (lib/replay/index.ts): list the replay-only gameData fields",
+        )
 
     print("── Database & APIs")
     r.check(
@@ -313,7 +310,7 @@ def main() -> int:
         f'Match.ts needs "{gid}" in BOTH AllGameType and the gameType enum',
     )
     if mode != "multiplayer":
-        r.check(r.in_block(SCORE_ROUTE, "const VALID_GAMES", f"'{gid}'"), "VALID_GAMES (score route)", "VALID_GAMES (api/users/[id]/score/route.ts)")
+        r.check(gid != "billiards", "SCORE_GAMES (config/gameRules.ts, every session game but billiards)")
         r.check(
             r.in_block(SCORE_ROUTE, "const SCORE_FIELD", f"{gid}:")
             or r.in_block(SCORE_ROUTE, "const SCORE_FIELD", f"'{gid}':")

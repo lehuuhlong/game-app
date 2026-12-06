@@ -85,16 +85,18 @@ export function <Pascal>Icon({ className = '', size = 20 }: IconProps) {
 
 ## 3. Session & anti-cheat — A B ★ (C only if the client uses sessions)
 
-**`src/app/api/games/session/route.ts`** — add `"<id>"` to `VALID_GAMES` (else 400 "Invalid or missing gameType" and no score can ever be saved). If players restart within seconds (arcade), add `gameType === "<id>" ||` to `isFastArcade` (60 → 120 sessions/min/IP).
+**`src/config/gameRules.ts`** — the only list the session, renew, score and matches routes read:
 
-**`src/app/api/matches/route.ts`** — `isFastArcade` is duplicated here (25 → 60 matches/min/IP): keep it identical to the session route.
-
-**`src/lib/gameSession.ts`** — `MAX_SESSION_AGE_MS` if a run can last longer (or should be shorter) than the 2 h default; add the id to `isProgressiveGame` for A+ games.
-**`src/hooks/useGameSession.ts`** — `GAME_TTL_MS` **must mirror** `MAX_SESSION_AGE_MS` (the client renews at 75 % of it).
+- add `'<id>'` to `SESSION_GAMES` (else 400 "Invalid or missing gameType" and no score can ever be saved; `SCORE_GAMES` follows it);
+- restart-heavy arcade game → `FAST_ARCADE_GAMES` (sessions 60 → 120/min, matches 25 → 60/min per IP);
+- A+ checkpoint saves → `PROGRESSIVE_GAMES`; saved runs resumed later → `RESUMABLE_GAMES`;
+- runs shorter or longer than the 2 h default → a `TOKEN_TTL_MS` entry (and `RUN_MAX_AGE_MS` if a run may outlive 2 × TTL).
 
 ```ts
-    <id>: 60 * 60 * 1000,   // in BOTH maps
+  <id>: 60 * MIN,   // TOKEN_TTL_MS
 ```
+
+**Turn-based / deal-based game?** Deal from the run seed so the server can replay it: put the rules in a pure `src/games/<id>/engine.ts` (`createRng(seed, '<id>')` from `src/lib/seededRandom.ts`), start each run with `await startSession(id, name, true)` then `start(getSeed() ?? localSeed())`, log the player's inputs, add a verifier in `src/lib/replay/verifiers/<id>.ts` + `VERIFIERS` and its log fields in `LOG_FIELDS` (`src/lib/replay/index.ts`).
 
 **`src/lib/gameSecurity.ts`** — `case '<id>': { … return { valid: true }; }` inside `validateGameScore` (see `score-leaderboard` skill for calibration). English `reason` strings.
 
@@ -110,17 +112,15 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 
 **`src/models/Match.ts`** — add `"<id>"` to the `AllGameType` union **and** the `gameType.enum` array (missing → Mongoose validation error → `POST /api/matches` 500).
 
-**`src/app/api/users/[id]/score/route.ts`** — four edits:
+**`src/app/api/users/[id]/score/route.ts`** — two edits (the game list comes from `gameRules.ts`):
 
-1. `'<id>'` in `VALID_GAMES`.
-2. the write (the client sends `game: '<id>'`, never `gameType`). Writes are atomic MongoDB operators, never read-modify-`save()`:
+1. the write (the client sends `game: '<id>'`, never `gameType`). Writes are atomic MongoDB operators, never read-modify-`save()`:
    - plain best score: one line in the `SCORE_FIELD` map, `<id>: '<field>',` (applied with `$max`);
    - extra "higher is better" values: a `case '<id>':` calling `bestScore('<field>', body.<value>)`;
    - counters (wins/totals): `duel('<id>Wins', '<id>Total', body.won)` (`$inc`);
    - time-trial: copy the `nonogram` case (`fasterTimes.push([field, time])`, a conditional `$set` that only lowers a time; `0` = never won).
 
-3. response JSON: `<field>: user.<field>,`
-4. if A+: add to the local `isProgressiveGame`; if a run can be long/puzzle-like: add to `isPuzzleOrLongGame` (uses max(server elapsed, reported duration)).
+2. response JSON: `<field>: user.<field>,`
 
 **`src/app/api/auth/login/route.ts`** — `toClientUser`: `<field>: user.<field> ?? 0,`
 **`src/components/auth/AuthProvider.tsx`** — `AuthUser`: `<field>?: number;`
