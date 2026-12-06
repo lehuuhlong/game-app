@@ -22,6 +22,7 @@ import { canPlace, isPlayable, multiplierFor, previewClears } from './logic';
 import { PieceView } from './PieceView';
 import { useLatticeBurstLogic } from './useLatticeBurstLogic';
 import { localSeed } from '@/lib/seededRandom';
+import { useDailyMode } from '@/components/daily/DailyContext';
 
 const GAME_ID = 'latticeburst';
 const BOARD_MAX = 440;
@@ -65,7 +66,9 @@ export function GameLatticeBurst() {
   const { startSession, resumeSession, ensureSessionToken, getSeed } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreLatticeBurst ?? 0;
 
-  const game = useLatticeBurstLogic();
+  const daily = useDailyMode();
+  // The Daily Challenge keeps away from the save slot: the player's own saved run stays as it is.
+  const game = useLatticeBurstLogic({ persistRuns: !daily });
   const { status, run, runId, fx, place, startNew, resume, pick, toggleMute, getPlaySeconds } = game;
 
   const containerRef = useRef<HTMLDivElement>(null);

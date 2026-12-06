@@ -9,6 +9,7 @@ import { LoginModal } from '@/components/auth/LoginModal';
 import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
 import { ContinueOffer, useContinue } from '@/components/progress';
+import { useDailyMode } from '@/components/daily/DailyContext';
 
 // ── Helpers ───────────────────────────────────────────────────────
 
@@ -43,6 +44,8 @@ function useCellSize(cols: number): number {
 // ── Component ─────────────────────────────────────────────────────
 
 export function GameMinesweeper() {
+  // Daily Challenge: the day's board has a fixed difficulty (the other tabs are hidden).
+  const daily = useDailyMode();
   const {
     board,
     gameStatus,
@@ -58,7 +61,7 @@ export function GameMinesweeper() {
     setRunSeed,
     getActions,
     isGameInProgress,
-  } = useMinesweeper('beginner');
+  } = useMinesweeper(((daily?.difficulty as Difficulty | null) ?? 'beginner'));
 
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getSeed } = useGameSession('minesweeper');
@@ -279,7 +282,7 @@ export function GameMinesweeper() {
       <div className="flex flex-col items-center rounded-2xl border border-border bg-surface shadow-sm overflow-hidden">
         {/* Difficulty tabs (card header) */}
         <div className="flex items-center self-stretch border-b border-border bg-background-secondary/40">
-          {DIFFICULTIES.map((d) => (
+          {(daily ? DIFFICULTIES.filter((d) => d.id === difficulty) : DIFFICULTIES).map((d) => (
             <button
               key={d.id}
               onClick={() => handleDifficultyClick(d.id)}

@@ -7,6 +7,7 @@ import { useGameSession } from '@/hooks/useGameSession';
 import { Difficulty } from './types';
 import { encodeFilled } from './scoring';
 import { localSeed } from '@/lib/seededRandom';
+import { useDailyMode } from '@/components/daily/DailyContext';
 import { useNonogramEngine } from './useNonogramEngine';
 import * as Sounds from './sounds';
 
@@ -278,19 +279,28 @@ export function GameNonogram() {
     };
   }, [handlePointerUp]);
 
+  // Daily Challenge (see the start effect below): the menu shows only once the player opens it.
+  const daily = useDailyMode();
+  const dailyStartedRef = useRef(false);
+  const [menuOpened, setMenuOpened] = useState(false);
+  const openMenu = useCallback(() => {
+    setMenuOpened(true);
+    goToMenu();
+  }, [goToMenu]);
+
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
 
       if (e.key === 'Escape' || e.key.toLowerCase() === 'm') {
-        goToMenu();
+        openMenu();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToMenu]);
+  }, [openMenu]);
 
   // Save score and match history when puzzle is won
   useEffect(() => {
@@ -393,6 +403,13 @@ export function GameNonogram() {
     [selectedDifficulty, startSession, startNewGame, getSeed]
   );
 
+  // Daily Challenge: deal the day's picture at its fixed difficulty, skipping the level select.
+  useEffect(() => {
+    if (!daily || dailyStartedRef.current) return;
+    dailyStartedRef.current = true;
+    void handleStartGame(((daily.difficulty ?? 'medium').toUpperCase()) as Difficulty);
+  }, [daily, handleStartGame]);
+
   // Signing in mid-game moves the run's token to the account (same run and seed).
   useEffect(() => {
     if (user?.id && getSessionToken()) startSession(user.id, user.username);
@@ -472,6 +489,9 @@ export function GameNonogram() {
 
   // If in MENU status, render Level Select Screen
   if (status === 'MENU') {
+    if (daily && !menuOpened) {
+      return <p className="py-24 text-center text-sm text-foreground-secondary">Dealing today’s picture…</p>;
+    }
     return (
       <div className="flex flex-col items-center select-none w-full max-w-4xl mx-auto px-2">
         <LevelSelectScreen
@@ -553,7 +573,7 @@ export function GameNonogram() {
             {/* Return to Level Select Menu */}
             <button
               type="button"
-              onClick={goToMenu}
+              onClick={openMenu}
               className="px-2.5 py-1.5 rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:bg-surface-hover text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
               title="Return to Level Selection (Esc)"
             >
@@ -965,7 +985,7 @@ export function GameNonogram() {
                 </button>
                 <button
                   type="button"
-                  onClick={goToMenu}
+                  onClick={openMenu}
                   className="w-full py-2.5 rounded-2xl border border-border/80 bg-surface/60 hover:bg-surface text-foreground-secondary hover:text-foreground text-xs font-semibold transition-all cursor-pointer"
                 >
                   Change Level
@@ -1003,7 +1023,7 @@ export function GameNonogram() {
                 </button>
                 <button
                   type="button"
-                  onClick={goToMenu}
+                  onClick={openMenu}
                   className="w-full py-2.5 rounded-2xl border border-border/80 bg-surface/60 hover:bg-surface text-foreground-secondary hover:text-foreground text-xs font-semibold transition-all cursor-pointer"
                 >
                   Change Level

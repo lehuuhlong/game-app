@@ -12,6 +12,8 @@
  *   u   user id or "guest"     rs  run start (ms, server clock; kept by renewals)
  *   i   issued at (ms)         e   expires at (ms)
  *   sd  run seed (shared by every token of the run; drives seeded games and replays)
+ *   dy  Daily Challenge day (YYYY-MM-DD, UTC+7) when the run is that day's ranked attempt;
+ *       its seed is the day's shared seed (src/lib/daily.ts). Kept by renewals.
  *
  * The user comes from the sign-in cookie when there is one, never from the request alone.
  * A token is bound to one game and one user; a guest token cannot record for an account.
@@ -48,6 +50,8 @@ export interface SessionClaims {
   expiresAt: number;
   /** Run seed for seeded games; null for version 1 tokens. */
   seed: string | null;
+  /** Daily Challenge day when this run is that day's ranked attempt, else null. */
+  day: string | null;
 }
 
 interface V2Payload {
@@ -60,6 +64,7 @@ interface V2Payload {
   i: number;
   e: number;
   sd: string;
+  dy?: string;
 }
 
 function isObjectId(v: unknown): v is string {
@@ -95,6 +100,7 @@ function parseV2(token: string, gameType: string): SessionClaims | null {
     issuedAt: payload.i,
     expiresAt: payload.e,
     seed: typeof payload.sd === 'string' ? payload.sd : null,
+    day: typeof payload.dy === 'string' ? payload.dy : null,
   };
 }
 
@@ -118,6 +124,7 @@ function parseV1(token: string, gameType: string): SessionClaims | null {
     issuedAt: startTime,
     expiresAt: startTime + tokenTtlMs(gameType),
     seed: null,
+    day: null,
   };
 }
 
@@ -175,7 +182,11 @@ function newRunSeed(): string {
   return crypto.randomBytes(12).toString('base64url');
 }
 
-function issue(gameType: string, userSegment: string, run: { runId: string; startTime: number; seed: string }): IssueSessionResult {
+function issue(
+  gameType: string,
+  userSegment: string,
+  run: { runId: string; startTime: number; seed: string; day?: string | null }
+): IssueSessionResult {
   const now = Date.now();
   const key = currentKey('session');
   const payload: V2Payload = {
@@ -188,6 +199,7 @@ function issue(gameType: string, userSegment: string, run: { runId: string; star
     i: now,
     e: now + tokenTtlMs(gameType),
     sd: run.seed,
+    ...(run.day ? { dy: run.day } : {}),
   };
   return {
     sessionId: payload.s,
@@ -215,6 +227,11 @@ export function sessionOwner(cookieUserId: string | null | undefined, requestedU
 /** Start a new run: no database access. */
 export function issueGameSession(gameType: string, owner: string): IssueSessionResult {
   return issue(gameType, owner, { runId: crypto.randomUUID(), startTime: Date.now(), seed: newRunSeed() });
+}
+
+/** Start a Daily Challenge run: the day's shared seed, marked with the day (src/lib/daily.ts). */
+export function issueDailySession(gameType: string, owner: string, day: string, seed: string): IssueSessionResult {
+  return issue(gameType, owner, { runId: crypto.randomUUID(), startTime: Date.now(), seed, day });
 }
 
 /**
@@ -246,6 +263,7 @@ export function renewGameSession(
       runId: claims.runId,
       startTime: claims.startTime,
       seed: claims.seed ?? newRunSeed(),
+      day: claims.day,
     }),
   };
 }
