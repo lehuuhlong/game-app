@@ -3,11 +3,13 @@
  *
  * GET /api/leaderboard?game=<id>                    → best score boards (score > 0)
  * GET /api/leaderboard?game=caro                    → 1v1 boards: wins, then games played
+ * GET /api/leaderboard?game=caro&level=rating       → Elo board of a rated game (src/config/elo.ts)
  * GET /api/leaderboard?game=minesweeper&level=…     → fastest times (beginner | intermediate | expert)
  * GET /api/leaderboard?game=sudoku&level=…          → fastest times (easy | medium | hard)
  * GET /api/leaderboard?game=nonogram&level=…        → fastest times (easy | medium | hard)
  * GET /api/leaderboard?game=wordle[&level=1…6]      → wins overall, or wins in N guesses
  * GET /api/leaderboard?game=typecomet&level=duel    → Keystroke Comet online duels
+ * GET /api/leaderboard?game=typecomet&level=rating  → Keystroke Comet duel Elo
  *
  * Every board is one indexed query on User (see the indexes in src/models/User.ts). Responses
  * are cached briefly at the edge: a board is read far more often than it changes.
@@ -17,6 +19,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import { avatarSrc } from "@/lib/avatar";
+import { ELO, isEloGame, type EloGame } from "@/config/elo";
 
 type Row = Record<string, unknown> & { _id: unknown; username: string; avatarVersion?: number };
 type Board = {
@@ -56,6 +59,30 @@ function duelBoard(wins: string, total: string, level?: string): Board {
       const w = num(u, wins);
       const t = num(u, total);
       return { wins: w, total: t, winRate: t > 0 ? Math.round((w / t) * 100) : 0 };
+    },
+  };
+}
+
+/** Elo boards: highest rating, then most rated games. */
+function ratingBoard(game: EloGame): Board {
+  const path = `ratings.${game}`;
+  return {
+    fields: [path],
+    filter: { [`${path}.games`]: { $gt: 0 } },
+    sort: { [`${path}.rating`]: -1, [`${path}.games`]: -1 },
+    level: "rating",
+    row: (u) => {
+      const r = ((u.ratings as Record<string, Record<string, unknown>> | undefined)?.[game] ?? {}) as Row;
+      const games = num(r, "games");
+      return {
+        rating: num(r, "rating"),
+        peak: num(r, "peak"),
+        games,
+        wins: num(r, "wins"),
+        losses: num(r, "losses"),
+        draws: num(r, "draws"),
+        provisional: games < ELO.provisionalGames,
+      };
     },
   };
 }
@@ -154,6 +181,7 @@ function wordleBoard(level: string): Board | null {
 
 /** The board a request names, an "invalid level" marker, or null for an unknown game. */
 function resolveBoard(game: string, levelParam: string | null): Board | "invalid-level" | null {
+  if (levelParam === "rating" && isEloGame(game)) return ratingBoard(game);
   if (game === "typecomet" && levelParam === "duel") return duelBoard("typecometWins", "typecometTotal", "duel");
   if (game === "wordle") return wordleBoard(levelParam || "overall") ?? "invalid-level";
   const timed = TIME_FIELDS[game];

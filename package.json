@@ -13,6 +13,7 @@
     "migrate:match-indexes": "node scripts/migrate-match-indexes.mjs",
     "migrate:session-indexes": "node scripts/migrate-session-indexes.mjs",
     "migrate:audit-2026-12": "node scripts/migrate-audit-2026-12.mjs",
+    "backfill:elo": "node scripts/backfill-elo-2026-12.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

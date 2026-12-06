@@ -147,6 +147,7 @@ import { recordOpsEvent } from "@/lib/opsLog";
 import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
 import { avatarSrc } from "@/lib/avatar";
 import { awardMatchRewards } from "@/lib/progression/matchRewards";
+import { applyMatchRatings } from "@/lib/elo";
 import { getAuthClaims } from "@/lib/authSession";
 
 /** Largest table any game seats (Monopoly). */
@@ -501,6 +502,7 @@ export async function POST(request: Request) {
       billiardsTotal: u.billiardsTotal ?? 0,
       typecometWins: u.typecometWins ?? 0,
       typecometTotal: u.typecometTotal ?? 0,
+      ratings: u.ratings ?? {},
     });
 
     const sortedUsernames = usernames
@@ -625,6 +627,13 @@ export async function POST(request: Request) {
           updatedIds.push(u._id.toString());
         }
       }
+      // Elo: signed 1v1 results between two registered accounts (src/lib/elo.ts). Never throws.
+      const ratings =
+        (isSignedMultiplayer || isTypeCometDuel) && !isBotMatch
+          ? await applyMatchRatings(gameType, match._id, formattedPlayers)
+          : null;
+      if (ratings) for (const c of ratings) if (!updatedIds.includes(c.userId)) updatedIds.push(c.userId);
+
       // Rewards progress (XP, quests, events). Never blocks or fails the match record.
       await awardMatchRewards({
         request,
@@ -648,7 +657,7 @@ export async function POST(request: Request) {
 
       return {
         status: 201,
-        data: { match, users: responseUsers.map(sanitizeUser) },
+        data: { match, users: responseUsers.map(sanitizeUser), ...(ratings ? { ratings } : {}) },
       };
     })();
 

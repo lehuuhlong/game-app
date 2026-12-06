@@ -6,6 +6,7 @@
  */
 
 import { GAMES, MULTIPLAYER_GAMES } from '@/config/games';
+import { ELO, type EloGame } from '@/config/elo';
 
 export interface ProfileData {
   _id?: string;
@@ -63,6 +64,8 @@ export interface ProfileData {
   nonogramBestEasy?: number;
   nonogramBestMedium?: number;
   nonogramBestHard?: number;
+  /** Elo per rated 1v1 game (src/config/elo.ts); absent until the first rated match. */
+  ratings?: Partial<Record<EloGame, { rating?: number; games?: number; peak?: number }>>;
 }
 
 type NumKey = { [K in keyof ProfileData]-?: ProfileData[K] extends number | undefined ? K : never }[keyof ProfileData];
@@ -136,7 +139,18 @@ export interface GameRecord {
   total?: number;
 }
 
-const duel = (wins: number | undefined, total: number | undefined) => {
+/** Rating lines of a rated game, or none before the first rated match. */
+export function ratingLines(p: ProfileData, game: EloGame, label = 'Rating'): StatLine[] {
+  const r = p.ratings?.[game];
+  if (!r || !n(r.games)) return [];
+  const provisional = n(r.games) < ELO.provisionalGames;
+  return [
+    { label, value: `${formatNumber(n(r.rating))}${provisional ? '?' : ''}` },
+    { label: 'Peak', value: formatNumber(n(r.peak)) },
+  ];
+}
+
+const duel = (wins: number | undefined, total: number | undefined, rating: StatLine[] = []) => {
   const w = n(wins);
   const t = n(total);
   return {
@@ -144,6 +158,7 @@ const duel = (wins: number | undefined, total: number | undefined) => {
     headline: t > 0 ? `${Math.round((w / t) * 100)}%` : '—',
     headlineLabel: 'Win rate',
     lines: [
+      ...rating,
       { label: 'Wins', value: formatNumber(w) },
       { label: 'Losses', value: formatNumber(Math.max(0, t - w)) },
       { label: 'Played', value: formatNumber(t) },
@@ -192,6 +207,7 @@ const RECORDS: Record<string, Builder> = {
     const s = score(p.bestScoreTypeComet, [
       { label: 'Duel wins', value: formatNumber(n(p.typecometWins)) },
       { label: 'Duels', value: formatNumber(n(p.typecometTotal)) },
+      ...ratingLines(p, 'typecomet', 'Duel rating').slice(0, 1),
     ]);
     return { ...s, played: s.played || n(p.typecometTotal) > 0 };
   },
@@ -233,12 +249,12 @@ const RECORDS: Record<string, Builder> = {
       ],
     };
   },
-  caro: (p) => duel(p.caroWins, p.caroTotal),
-  chess: (p) => duel(p.chessWins, p.chessTotal),
-  battleship: (p) => duel(p.battleshipWins, p.battleshipTotal),
-  wordchain: (p) => duel(p.wordchainWins, p.wordchainTotal),
+  caro: (p) => duel(p.caroWins, p.caroTotal, ratingLines(p, 'caro')),
+  chess: (p) => duel(p.chessWins, p.chessTotal, ratingLines(p, 'chess')),
+  battleship: (p) => duel(p.battleshipWins, p.battleshipTotal, ratingLines(p, 'battleship')),
+  wordchain: (p) => duel(p.wordchainWins, p.wordchainTotal, ratingLines(p, 'wordchain')),
   monopoly: (p) => duel(p.monopolyWins, p.monopolyTotal),
-  billiards: (p) => duel(p.billiardsWins, p.billiardsTotal),
+  billiards: (p) => duel(p.billiardsWins, p.billiardsTotal, ratingLines(p, 'billiards')),
 };
 
 /** Every registered game's record for this player, in registry order. */
