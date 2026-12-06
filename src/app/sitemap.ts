@@ -1,0 +1,22 @@
+import type { MetadataRoute } from 'next';
+import { GAMES } from '@/config/games';
+import { siteUrl } from '@/lib/siteUrl';
+
+/** Public pages: the portal pages and every game. Player profiles are left to links. */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = siteUrl();
+  const pages: MetadataRoute.Sitemap = [
+    { url: `${base}/`, changeFrequency: 'daily', priority: 1 },
+    { url: `${base}/games`, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${base}/leaderboard`, changeFrequency: 'hourly', priority: 0.7 },
+  ];
+  for (const game of GAMES) {
+    pages.push({
+      url: `${base}${game.route}`,
+      lastModified: game.releasedAt ? new Date(`${game.releasedAt}T00:00:00Z`) : undefined,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    });
+  }
+  return pages;
+}
