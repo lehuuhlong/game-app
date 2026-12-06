@@ -15,6 +15,15 @@ export interface IPikachuSavedGame {
   savedAt: number;
 }
 
+/**
+ * Play time a consumed Pikachu checkpoint vouched for, handed to the run that resumed it
+ * (src/lib/pikachuSave.ts). Server-only; never sent to the client.
+ */
+export interface IPikachuCarry {
+  runId: string;
+  seconds: number;
+}
+
 export interface IUser extends Document {
   username: string;
   /** Case- and look-alike-folded username (src/lib/username.ts); unique. Unset on the rare old
@@ -55,6 +64,7 @@ export interface IUser extends Document {
   pikachuBestScore: number; // Pikachu: best score
   pikachuHighestLevel: number; // Pikachu: highest level reached
   pikachuSavedGame?: IPikachuSavedGame | null; // Pikachu: saved checkpoint across devices
+  pikachuCarry?: IPikachuCarry | null; // Pikachu: vouched play time of the checkpoint the current run resumed
   billiardsWins: number; // Billiards: total wins
   billiardsTotal: number; // Billiards: total games played
   bestScoreLine98: number; // Line 98: best score
@@ -136,6 +146,14 @@ const UserSchema = new Schema<IUser>(
         hintsLeft: { type: Number, required: true },
         accumulatedDuration: { type: Number, required: true },
         savedAt: { type: Number, required: true },
+      },
+      default: null,
+      _id: false,
+    },
+    pikachuCarry: {
+      type: {
+        runId: { type: String, required: true },
+        seconds: { type: Number, required: true },
       },
       default: null,
       _id: false,

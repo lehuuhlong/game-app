@@ -17,7 +17,7 @@ import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
 import { isProgressiveGame, isResumableGame, isScoreGame, runMaxAgeMs } from '@/config/gameRules';
 import { checkReplay } from '@/lib/replay';
-import { PIKACHU_DURATION_SLACK_S, carriedPikachuSeconds, sanitizePikachuSave } from '@/lib/pikachuSave';
+import { PIKACHU_DURATION_SLACK_S, pikachuSecondsBeforeRun, sanitizePikachuSave } from '@/lib/pikachuSave';
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
   beginner: 'msBestBeginner',
@@ -141,8 +141,9 @@ export async function PATCH(
     // Pikachu has no replay: a resumed run may claim only the play time its stored checkpoint
     // vouches for plus this run's server clock (see src/lib/pikachuSave.ts).
     if (game === 'pikachu') {
-      const prev = await User.findById(id).select('pikachuSavedGame').lean();
-      const vouched = carriedPikachuSeconds(prev?.pikachuSavedGame) + serverElapsed + PIKACHU_DURATION_SLACK_S;
+      const prev = await User.findById(id).select('pikachuSavedGame pikachuCarry').lean();
+      const vouched =
+        pikachuSecondsBeforeRun(prev, sessionVerification.claims?.runId) + serverElapsed + PIKACHU_DURATION_SLACK_S;
       elapsedSeconds = Math.max(serverElapsed, Math.min(elapsedSeconds, vouched));
     }
 

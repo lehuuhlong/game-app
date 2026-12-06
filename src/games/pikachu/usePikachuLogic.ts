@@ -49,6 +49,13 @@ export function usePikachuLogic() {
   const comboTimerRef = useRef<NodeJS.Timeout | null>(null);
   const hintTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const messageTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  /** Pending removal of a matched pair (the ~300 ms burst); null when none is in flight. */
+  const removalTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const cancelPendingRemoval = useCallback(() => {
+    if (removalTimerRef.current) clearTimeout(removalTimerRef.current);
+    removalTimerRef.current = null;
+  }, []);
 
   const showNotification = useCallback((msg: string, duration = 2000) => {
     setMessage(msg);
@@ -63,6 +70,7 @@ export function usePikachuLogic() {
       const config = getLevelConfig(idx);
       setLevelIdx(idx);
 
+      cancelPendingRemoval();
       const newBoard = generateBoard(config);
       setBoard(newBoard);
       setSelectedCell(null);
@@ -79,7 +87,7 @@ export function usePikachuLogic() {
       setScore(carryOverScore);
       setStatus('ready');
     },
-    []
+    [cancelPendingRemoval]
   );
 
   // ── 2. Start / Reset Level ──────────────────────────────────────────
@@ -89,6 +97,8 @@ export function usePikachuLogic() {
       const config = getLevelConfig(idx);
       setLevelIdx(idx);
 
+      // A pair still bursting on the old board must not be removed from the new one.
+      cancelPendingRemoval();
       const newBoard = generateBoard(config);
       setBoard(newBoard);
       setSelectedCell(null);
@@ -106,7 +116,7 @@ export function usePikachuLogic() {
       setStatus('playing');
       showNotification(`Level ${config.level}: ${config.name}!`, 2500);
     },
-    [showNotification]
+    [showNotification, cancelPendingRemoval]
   );
 
   // Initialize: if saved progress exists, prepare standby state; else start Level 1
@@ -123,8 +133,9 @@ export function usePikachuLogic() {
       if (comboTimerRef.current) clearTimeout(comboTimerRef.current);
       if (hintTimeoutRef.current) clearTimeout(hintTimeoutRef.current);
       if (messageTimeoutRef.current) clearTimeout(messageTimeoutRef.current);
+      cancelPendingRemoval();
     };
-  }, [startLevel, prepareLevel]);
+  }, [startLevel, prepareLevel, cancelPendingRemoval]);
 
   // ── 2. Countdown Timer ──────────────────────────────────────────────
   useEffect(() => {
@@ -238,30 +249,34 @@ export function usePikachuLogic() {
       // Display path animation
       setActivePath(pathResult.path);
 
-      // Mark cells as removing
+      // Mark the matched pair as removing. Tiles are found by id, not by position: the board
+      // may change under the burst, and a position can then hold another tile.
+      const removedIds = new Set<string>([cell.tile.id]);
+      if (selectedCell.tile) removedIds.add(selectedCell.tile.id);
       setBoard((prev) =>
         prev.map((r) =>
-          r.map((c) => {
-            const isTarget =
-              (c.r === selectedCell.r && c.c === selectedCell.c) ||
-              (c.r === cell.r && c.c === cell.c);
-            return isTarget ? { ...c, isRemoving: true, isSelected: false } : c;
-          })
+          r.map((c) =>
+            c.tile && removedIds.has(c.tile.id) ? { ...c, isRemoving: true, isSelected: false } : c
+          )
         )
       );
 
       setSelectedCell(null);
 
       // After electrical burst (~300ms), remove tiles and apply gravity
-      setTimeout(() => {
+      cancelPendingRemoval();
+      removalTimerRef.current = setTimeout(() => {
+        removalTimerRef.current = null;
         setActivePath(null);
 
         setBoard((prevBoard) => {
           let updated = copyBoard(prevBoard);
-          updated[selectedCell.r][selectedCell.c].tile = null;
-          updated[selectedCell.r][selectedCell.c].isRemoving = false;
-          updated[cell.r][cell.c].tile = null;
-          updated[cell.r][cell.c].isRemoving = false;
+          for (const row of updated) {
+            for (const c of row) {
+              if (c.tile && removedIds.has(c.tile.id)) c.tile = null;
+              c.isRemoving = false;
+            }
+          }
 
           // Apply level-specific gravity
           if (currentConfig.gravity !== 'none') {
@@ -310,12 +325,13 @@ export function usePikachuLogic() {
       timeLeft,
       levelIdx,
       showNotification,
+      cancelPendingRemoval,
     ]
   );
 
   // ── 5. Use Hint ─────────────────────────────────────────────────────
   const useHint = useCallback(() => {
-    if (status !== 'playing' || hintsLeft <= 0) return;
+    if (status !== 'playing' || hintsLeft <= 0 || removalTimerRef.current) return;
 
     const available = findAvailableMove(board);
     if (!available) {
@@ -350,7 +366,7 @@ export function usePikachuLogic() {
 
   // ── 6. Use Shuffle ──────────────────────────────────────────────────
   const useShuffle = useCallback(() => {
-    if (status !== 'playing' || shufflesLeft <= 0) return;
+    if (status !== 'playing' || shufflesLeft <= 0 || removalTimerRef.current) return;
 
     setShufflesLeft((s) => s - 1);
     playShuffleSound(isMuted);

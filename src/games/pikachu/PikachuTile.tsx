@@ -28,9 +28,9 @@ export const PikachuTile: React.FC<PikachuTileProps> = React.memo(({ cell, onSel
         isRemoving
           ? { scale: [1, 1.15, 0], opacity: [1, 1, 0], rotate: 0 }
           : isSelected
-          ? { scale: 1.06, rotate: 0 }
+          ? { scale: 1.06, opacity: 1, rotate: 0 }
           : isHinted
-          ? { scale: [1, 1.06, 1], rotate: 0, transition: { repeat: Infinity, duration: 1 } }
+          ? { scale: [1, 1.06, 1], opacity: 1, rotate: 0, transition: { repeat: Infinity, duration: 1 } }
           : { scale: 1, opacity: 1, rotate: 0 }
       }
       transition={{
