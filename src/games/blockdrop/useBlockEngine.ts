@@ -1,152 +1,104 @@
 "use client";
 
+/**
+ * useBlockEngine — Block Drop state on top of the seeded rules in engine.ts.
+ *
+ * - `resetGame(seed)` starts a run whose pieces come from the run token's seed
+ *   (src/hooks/useGameSession getSeed); nothing falls until it is called.
+ * - Every lock is logged as [x, y, rotation, soft cells, hard cells] (a coin continue as
+ *   ['v']); `getLocks()` hands the log to the score route, which replays it.
+ * - Drop points are paid only for new depth: a floor kick that lifts the piece does not let
+ *   the same cells be soft-dropped again.
+ * - The authoritative state lives in a ref; every action reads and writes it, and React state
+ *   only renders it. Two inputs in one frame (a gravity tick and a key, or fast repeats)
+ *   therefore apply in order instead of both acting on the last render's stale piece.
+ */
+
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { DROP_POINTS, getDropInterval, createEmptyBoard, type Board, type BlockType } from './constants';
 import {
-  BOARD_WIDTH,
-  BOARD_HEIGHT,
-  BLOCKS,
-  BLOCK_KEYS,
-  LINE_POINTS,
-  DROP_POINTS,
-  getDropInterval,
-  createEmptyBoard,
-  type Board,
-  type BlockType,
-} from './constants';
+  PieceQueue,
+  clearTopRows,
+  createPiece,
+  getGhostY,
+  isValidMove,
+  levelFor,
+  lockPiece,
+  rotateMatrix,
+  type ActivePiece,
+  type LockRecord,
+} from './engine';
 import { useInterval } from './useInterval';
 
-export interface ActivePiece {
-  type: BlockType;
-  matrix: number[][];
-  x: number;
-  y: number;
+export { createPiece, rotateMatrix, isValidMove, getGhostY };
+export type { ActivePiece };
+
+interface EngineState {
+  board: Board;
+  currentPiece: ActivePiece | null;
+  nextPiece: BlockType;
+  score: number;
+  lines: number;
+  level: number;
+  isGameOver: boolean;
+  isPaused: boolean;
 }
 
-/**
- * Generates a freshly shuffled 7-bag of block pieces
- * ensuring balanced distribution without piece starvation.
- */
-export function generateBag(): BlockType[] {
-  const bag = [...BLOCK_KEYS];
-  for (let i = bag.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [bag[i], bag[j]] = [bag[j], bag[i]];
-  }
-  return bag;
-}
+const INITIAL_STATE: EngineState = {
+  board: createEmptyBoard(),
+  currentPiece: null,
+  nextPiece: 'I',
+  score: 0,
+  lines: 0,
+  level: 1,
+  isGameOver: false,
+  isPaused: false,
+};
 
-/**
- * Creates an active piece centered horizontally at the top of the board.
- */
-export function createPiece(type: BlockType): ActivePiece {
-  const definition = BLOCKS[type];
-  const size = definition.matrix.length;
-  // Center horizontally:
-  const x = Math.floor((BOARD_WIDTH - size) / 2);
-  // Spawn at the top (y = 0)
-  const y = 0;
-
-  return {
-    type,
-    matrix: definition.matrix.map((row) => [...row]),
-    x,
-    y,
-  };
-}
-
-/**
- * Rotates an N x N matrix 90 degrees clockwise:
- * (row, col) -> (col, N - 1 - row)
- */
-export function rotateMatrix(matrix: number[][]): number[][] {
-  const N = matrix.length;
-  const rotated = Array.from({ length: N }, () => Array(N).fill(0));
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      rotated[c][N - 1 - r] = matrix[r][c];
-    }
-  }
-  return rotated;
-}
-
-/**
- * Checks whether placing a piece matrix at (posX, posY) on the given board
- * is valid without colliding with walls, floor, or already locked blocks.
- */
-export function isValidMove(
-  board: Board,
-  pieceMatrix: number[][],
-  posX: number,
-  posY: number
-): boolean {
-  const size = pieceMatrix.length;
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (pieceMatrix[r][c] !== 0) {
-        const boardRow = posY + r;
-        const boardCol = posX + c;
-
-        // Check horizontal boundaries (left & right walls)
-        if (boardCol < 0 || boardCol >= BOARD_WIDTH) {
-          return false;
-        }
-
-        // Check bottom floor boundary
-        if (boardRow >= BOARD_HEIGHT) {
-          return false;
-        }
-
-        // Check collision with locked blocks (only when inside the board vertically)
-        if (boardRow >= 0 && board[boardRow][boardCol] !== 0) {
-          return false;
-        }
-      }
-    }
-  }
-
-  return true;
-}
-
-/**
- * Computes the maximum distance the active piece can drop before colliding (ghost piece y-coordinate).
- */
-export function getGhostY(board: Board, piece: ActivePiece): number {
-  let targetY = piece.y;
-  while (isValidMove(board, piece.matrix, piece.x, targetY + 1)) {
-    targetY++;
-  }
-  return targetY;
-}
+const KICK_OFFSETS = [
+  [0, 0], // Basic rotation
+  [-1, 0], // Kick left 1
+  [1, 0], // Kick right 1
+  [-2, 0], // Kick left 2 (for I-piece near wall)
+  [2, 0], // Kick right 2 (for I-piece near wall)
+  [0, -1], // Kick up 1 (floor kick)
+];
 
 export function useBlockEngine() {
-  const bagRef = useRef<BlockType[]>([]);
+  const queueRef = useRef<PieceQueue | null>(null);
+  const pieceIdRef = useRef(0);
+  /** Drop bookkeeping of the falling piece: deepest row reached and drop cells paid. */
+  const dropRef = useRef({ id: -1, depth: 0, soft: 0, hard: 0 });
+  const locksRef = useRef<LockRecord[]>([]);
+  const stateRef = useRef<EngineState>(INITIAL_STATE);
+  const [state, setState] = useState<EngineState>(INITIAL_STATE);
+  const [lastClearEffect, setLastClearEffect] = useState<{ lines: number; timestamp: number } | null>(null);
 
-  // Pull next piece from the 7-bag
-  const getNextPieceFromBag = useCallback((): BlockType => {
-    if (bagRef.current.length === 0) {
-      bagRef.current = generateBag();
-    }
-    return bagRef.current.pop()!;
+  const commit = useCallback((patch: Partial<EngineState>) => {
+    stateRef.current = { ...stateRef.current, ...patch };
+    setState(stateRef.current);
   }, []);
 
-  // Initialize first pieces
-  const [currentPiece, setCurrentPiece] = useState<ActivePiece | null>(() => {
-    const firstType = getNextPieceFromBag();
-    return createPiece(firstType);
-  });
+  /** The falling piece when input applies to it (running, not paused). */
+  const activePiece = useCallback((): ActivePiece | null => {
+    const s = stateRef.current;
+    return s.isGameOver || s.isPaused ? null : s.currentPiece;
+  }, []);
 
-  const [nextPiece, setNextPiece] = useState<BlockType>(() => {
-    return getNextPieceFromBag();
-  });
+  const spawn = useCallback((type: BlockType): ActivePiece => {
+    const piece = createPiece(type, ++pieceIdRef.current);
+    dropRef.current = { id: piece.id, depth: piece.y, soft: 0, hard: 0 };
+    return piece;
+  }, []);
 
-  const [board, setBoard] = useState<Board>(() => createEmptyBoard());
-  const [score, setScore] = useState<number>(0);
-  const [lines, setLines] = useState<number>(0);
-  const [level, setLevel] = useState<number>(1);
-  const [isGameOver, setIsGameOver] = useState<boolean>(false);
-  const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [lastClearEffect, setLastClearEffect] = useState<{ lines: number; timestamp: number } | null>(null);
+  /** The piece reached row `y`; returns the cells below its previous deepest row. */
+  const reachDepth = useCallback((piece: ActivePiece, y: number): number => {
+    const drop = dropRef.current;
+    if (drop.id !== piece.id) return 0;
+    const gained = Math.max(0, y - drop.depth);
+    drop.depth = Math.max(drop.depth, y);
+    return gained;
+  }, []);
 
   // Automatically reset line clear visual effect after brief duration
   useEffect(() => {
@@ -158,283 +110,191 @@ export function useBlockEngine() {
   }, [lastClearEffect]);
 
   /**
-   * Locks the specified piece directly onto the board,
-   * detects cleared lines, calculates scores/levels, and spawns the next piece.
+   * Locks the piece onto the board, clears lines, scores them and spawns the next piece.
    */
   const lockPieceDirectly = useCallback(
-    (pieceToLock: ActivePiece) => {
-      const newBoard: Board = board.map((row) => [...row]);
-      let isOutAtTop = false;
+    (pieceToLock: ActivePiece, dropScore = 0) => {
+      const s = stateRef.current;
+      const drop = dropRef.current.id === pieceToLock.id ? dropRef.current : { soft: 0, hard: 0 };
+      locksRef.current.push([pieceToLock.x, pieceToLock.y, pieceToLock.rot, drop.soft, drop.hard]);
 
-      // 1. Stamp piece onto board
-      const size = pieceToLock.matrix.length;
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (pieceToLock.matrix[r][c] !== 0) {
-            const boardRow = pieceToLock.y + r;
-            const boardCol = pieceToLock.x + c;
-
-            if (boardRow < 0) {
-              isOutAtTop = true;
-            } else if (boardRow < BOARD_HEIGHT && boardCol >= 0 && boardCol < BOARD_WIDTH) {
-              newBoard[boardRow][boardCol] = pieceToLock.type;
-            }
-          }
-        }
-      }
-
-      if (isOutAtTop) {
-        setIsGameOver(true);
-        setCurrentPiece(null);
+      const result = lockPiece(s.board, pieceToLock, s.level);
+      if (result.toppedOut) {
+        commit({ score: s.score + dropScore, currentPiece: null, isGameOver: true });
         return;
       }
 
-      // 2. Line clearing detection
-      let clearedCount = 0;
-      const filteredBoard: Board = [];
+      const lines = s.lines + result.cleared;
+      if (result.cleared > 0) setLastClearEffect({ lines: result.cleared, timestamp: Date.now() });
 
-      for (let r = 0; r < BOARD_HEIGHT; r++) {
-        const isRowFull = newBoard[r].every((cell) => cell !== 0);
-        if (isRowFull) {
-          clearedCount++;
-        } else {
-          filteredBoard.push(newBoard[r]);
-        }
-      }
-
-      // Prepend empty rows at top for cleared lines
-      while (filteredBoard.length < BOARD_HEIGHT) {
-        filteredBoard.unshift(Array(BOARD_WIDTH).fill(0));
-      }
-
-      // 3. Update score, lines, and level
-      if (clearedCount > 0) {
-        const basePts = LINE_POINTS[clearedCount] || clearedCount * 200;
-        const addedScore = basePts * level;
-        setScore((prev) => prev + addedScore);
-
-        setLines((prevLines) => {
-          const newLines = prevLines + clearedCount;
-          const calculatedLevel = Math.floor(newLines / 10) + 1;
-          setLevel(calculatedLevel);
-          return newLines;
-        });
-
-        setLastClearEffect({ lines: clearedCount, timestamp: Date.now() });
-      }
-
-      setBoard(filteredBoard);
-
-      // 4. Spawn next piece
-      const newPiece = createPiece(nextPiece);
-      // Check if new piece can safely spawn
-      if (!isValidMove(filteredBoard, newPiece.matrix, newPiece.x, newPiece.y)) {
-        setIsGameOver(true);
-        setCurrentPiece(null);
-      } else {
-        setCurrentPiece(newPiece);
-        setNextPiece(getNextPieceFromBag());
-      }
+      // Spawn the next piece, unless the stack blocks it
+      const probe = createPiece(s.nextPiece);
+      const blocked = !isValidMove(result.board, probe.matrix, probe.x, probe.y);
+      commit({
+        board: result.board,
+        score: s.score + dropScore + result.points,
+        lines,
+        level: levelFor(lines),
+        currentPiece: blocked ? null : spawn(s.nextPiece),
+        nextPiece: blocked ? s.nextPiece : queueRef.current?.next() ?? s.nextPiece,
+        isGameOver: blocked,
+      });
     },
-    [board, getNextPieceFromBag, level, nextPiece]
+    [commit, spawn]
   );
 
-  /**
-   * Moves the active piece left by 1 cell if valid.
-   */
-  const moveLeft = useCallback(() => {
-    if (isGameOver || isPaused || !currentPiece) return false;
-
-    if (isValidMove(board, currentPiece.matrix, currentPiece.x - 1, currentPiece.y)) {
-      setCurrentPiece((prev) => (prev ? { ...prev, x: prev.x - 1 } : null));
+  /** Shift the active piece sideways by `dx` cells if it fits. */
+  const shift = useCallback(
+    (dx: number) => {
+      const piece = activePiece();
+      if (!piece || !isValidMove(stateRef.current.board, piece.matrix, piece.x + dx, piece.y)) return false;
+      commit({ currentPiece: { ...piece, x: piece.x + dx } });
       return true;
-    }
-    return false;
-  }, [board, currentPiece, isGameOver, isPaused]);
+    },
+    [activePiece, commit]
+  );
 
-  /**
-   * Moves the active piece right by 1 cell if valid.
-   */
-  const moveRight = useCallback(() => {
-    if (isGameOver || isPaused || !currentPiece) return false;
-
-    if (isValidMove(board, currentPiece.matrix, currentPiece.x + 1, currentPiece.y)) {
-      setCurrentPiece((prev) => (prev ? { ...prev, x: prev.x + 1 } : null));
-      return true;
-    }
-    return false;
-  }, [board, currentPiece, isGameOver, isPaused]);
+  const moveLeft = useCallback(() => shift(-1), [shift]);
+  const moveRight = useCallback(() => shift(1), [shift]);
 
   /**
-   * Moves the active piece down by 1 cell if valid.
-   * If blocked by floor or locked blocks, locks the piece into place.
+   * One cell down (gravity, or a soft drop when `soft`); locks the piece when it cannot fall.
    */
-  const moveDown = useCallback(() => {
-    if (isGameOver || isPaused || !currentPiece) return false;
-
-    if (isValidMove(board, currentPiece.matrix, currentPiece.x, currentPiece.y + 1)) {
-      setCurrentPiece((prev) => (prev ? { ...prev, y: prev.y + 1 } : null));
+  const stepDown = useCallback(
+    (soft: boolean) => {
+      const piece = activePiece();
+      if (!piece) return false;
+      const s = stateRef.current;
+      if (!isValidMove(s.board, piece.matrix, piece.x, piece.y + 1)) {
+        lockPieceDirectly(piece);
+        return false;
+      }
+      const gained = reachDepth(piece, piece.y + 1);
+      const points = soft ? gained * DROP_POINTS.SOFT_DROP_PER_CELL : 0;
+      if (soft) dropRef.current.soft += gained;
+      commit({ currentPiece: { ...piece, y: piece.y + 1 }, score: s.score + points });
       return true;
-    } else {
-      lockPieceDirectly(currentPiece);
-      return false;
-    }
-  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly]);
+    },
+    [activePiece, commit, lockPieceDirectly, reachDepth]
+  );
 
-  /**
-   * Soft drops the piece: accelerates drop by 1 cell and awards 1 point.
-   */
-  const softDrop = useCallback(() => {
-    if (isGameOver || isPaused || !currentPiece) return false;
+  /** Moves the active piece down by 1 cell, locking it if blocked (no points). */
+  const moveDown = useCallback(() => stepDown(false), [stepDown]);
 
-    if (isValidMove(board, currentPiece.matrix, currentPiece.x, currentPiece.y + 1)) {
-      setCurrentPiece((prev) => (prev ? { ...prev, y: prev.y + 1 } : null));
-      setScore((prev) => prev + DROP_POINTS.SOFT_DROP_PER_CELL);
-      return true;
-    } else {
-      lockPieceDirectly(currentPiece);
-      return false;
-    }
-  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly]);
+  /** Soft drops the piece: 1 cell down, 1 point per cell of new depth. */
+  const softDrop = useCallback(() => stepDown(true), [stepDown]);
 
   /**
    * Hard drops the piece: instantly teleports to the ghost position,
    * awards hard drop points, and immediately locks the piece.
    */
   const hardDrop = useCallback(() => {
-    if (isGameOver || isPaused || !currentPiece) return 0;
+    const piece = activePiece();
+    if (!piece) return 0;
 
-    const targetY = getGhostY(board, currentPiece);
-    const droppedCells = targetY - currentPiece.y;
-
-    if (droppedCells > 0) {
-      setScore((prev) => prev + droppedCells * DROP_POINTS.HARD_DROP_PER_CELL);
-    }
-
-    const lockedPiece: ActivePiece = {
-      ...currentPiece,
-      y: targetY,
-    };
-
-    lockPieceDirectly(lockedPiece);
-    return droppedCells;
-  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly]);
+    const targetY = getGhostY(stateRef.current.board, piece);
+    const gained = reachDepth(piece, targetY);
+    dropRef.current.hard += gained;
+    lockPieceDirectly({ ...piece, y: targetY }, gained * DROP_POINTS.HARD_DROP_PER_CELL);
+    return targetY - piece.y;
+  }, [activePiece, lockPieceDirectly, reachDepth]);
 
   /**
    * Rotates the piece 90 degrees clockwise with wall-kick offsets.
    */
   const rotatePiece = useCallback(() => {
-    if (isGameOver || isPaused || !currentPiece) return false;
-    if (currentPiece.type === 'O') return true; // Cube doesn't need rotation
+    const piece = activePiece();
+    if (!piece) return false;
+    if (piece.type === 'O') return true; // Cube doesn't need rotation
 
-    const rotated = rotateMatrix(currentPiece.matrix);
-
-    // Wall kicks: [dx, dy] offsets to test
-    const kickOffsets = [
-      [0, 0],   // Basic rotation
-      [-1, 0],  // Kick left 1
-      [1, 0],   // Kick right 1
-      [-2, 0],  // Kick left 2 (for I-piece near wall)
-      [2, 0],   // Kick right 2 (for I-piece near wall)
-      [0, -1],  // Kick up 1 (floor kick)
-    ];
-
-    for (const [offsetX, offsetY] of kickOffsets) {
-      const testX = currentPiece.x + offsetX;
-      const testY = currentPiece.y + offsetY;
-      if (isValidMove(board, rotated, testX, testY)) {
-        setCurrentPiece((prev) =>
-          prev
-            ? {
-                ...prev,
-                matrix: rotated,
-                x: testX,
-                y: testY,
-              }
-            : null
-        );
+    const rotated = rotateMatrix(piece.matrix);
+    const board = stateRef.current.board;
+    for (const [offsetX, offsetY] of KICK_OFFSETS) {
+      const x = piece.x + offsetX;
+      const y = piece.y + offsetY;
+      if (isValidMove(board, rotated, x, y)) {
+        commit({ currentPiece: { ...piece, matrix: rotated, rot: (piece.rot + 1) % 4, x, y } });
         return true;
       }
     }
-
     return false;
-  }, [board, currentPiece, isGameOver, isPaused]);
+  }, [activePiece, commit]);
 
   /**
    * Core Game Loop Tick (Gravity)
    */
   const tick = useCallback(() => {
-    if (isGameOver || isPaused || !currentPiece) return;
-
-    if (isValidMove(board, currentPiece.matrix, currentPiece.x, currentPiece.y + 1)) {
-      setCurrentPiece((prev) => (prev ? { ...prev, y: prev.y + 1 } : null));
-    } else {
-      lockPieceDirectly(currentPiece);
-    }
-  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly]);
+    stepDown(false);
+  }, [stepDown]);
 
   useInterval(
     tick,
-    !isGameOver && !isPaused && currentPiece ? getDropInterval(level) : null
+    !state.isGameOver && !state.isPaused && state.currentPiece ? getDropInterval(state.level) : null
   );
 
   /**
-   * Resets the game to initial state.
+   * Starts a run whose pieces come from `seed`.
    */
-  const resetGame = useCallback(() => {
-    bagRef.current = generateBag();
-    const firstType = bagRef.current.pop()!;
-    const secondType = bagRef.current.pop()!;
-
-    setBoard(createEmptyBoard());
-    setCurrentPiece(createPiece(firstType));
-    setNextPiece(secondType);
-    setScore(0);
-    setLines(0);
-    setLevel(1);
-    setIsGameOver(false);
-    setIsPaused(false);
-    setLastClearEffect(null);
-  }, []);
+  const resetGame = useCallback(
+    (seed: string) => {
+      const queue = new PieceQueue(seed);
+      queueRef.current = queue;
+      locksRef.current = [];
+      const first = queue.next();
+      const second = queue.next();
+      commit({
+        board: createEmptyBoard(),
+        currentPiece: spawn(first),
+        nextPiece: second,
+        score: 0,
+        lines: 0,
+        level: 1,
+        isGameOver: false,
+        isPaused: false,
+      });
+      setLastClearEffect(null);
+    },
+    [commit, spawn]
+  );
 
   /**
-   * Coin continue: clears the top rows of the stack and spawns a fresh piece, keeping
+   * Coin continue: clears the top rows of the stack and spawns the next piece, keeping
    * score, lines and level.
    */
   const revive = useCallback(() => {
-    const CLEAR_ROWS = 8;
-    setBoard((prev) => prev.map((row, r) => (r < CLEAR_ROWS ? row.map(() => 0) : [...row])) as Board);
-    setCurrentPiece(createPiece(nextPiece));
-    setNextPiece(getNextPieceFromBag());
-    setIsPaused(false);
-    setIsGameOver(false);
-  }, [getNextPieceFromBag, nextPiece]);
+    const s = stateRef.current;
+    if (!s.isGameOver) return;
+    locksRef.current.push(['v']);
+    commit({
+      board: clearTopRows(s.board),
+      currentPiece: spawn(s.nextPiece),
+      nextPiece: queueRef.current?.next() ?? s.nextPiece,
+      isPaused: false,
+      isGameOver: false,
+    });
+  }, [commit, spawn]);
 
   /**
    * Toggle pause state.
    */
   const togglePause = useCallback(() => {
-    if (isGameOver) return;
-    setIsPaused((prev) => !prev);
-  }, [isGameOver]);
+    const s = stateRef.current;
+    if (s.isGameOver) return;
+    commit({ isPaused: !s.isPaused });
+  }, [commit]);
+
+  /** The run's lock log (see engine.ts LockRecord). */
+  const getLocks = useCallback(() => locksRef.current, []);
 
   return {
-    board,
-    setBoard,
-    currentPiece,
-    setCurrentPiece,
-    nextPiece,
-    setNextPiece,
-    score,
-    setScore,
-    lines,
-    setLines,
-    level,
-    setLevel,
-    isGameOver,
-    setIsGameOver,
-    isPaused,
-    setIsPaused,
+    board: state.board,
+    currentPiece: state.currentPiece,
+    nextPiece: state.nextPiece,
+    score: state.score,
+    lines: state.lines,
+    level: state.level,
+    isGameOver: state.isGameOver,
+    isPaused: state.isPaused,
     lastClearEffect,
     moveLeft,
     moveRight,
@@ -445,6 +305,6 @@ export function useBlockEngine() {
     resetGame,
     revive,
     togglePause,
-    getNextPieceFromBag,
+    getLocks,
   };
 }

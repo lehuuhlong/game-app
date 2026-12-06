@@ -156,6 +156,8 @@ export async function GET(request: Request) {
 
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
+import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
+import { checkReplay, withoutReplayLog } from "@/lib/replay";
 import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
 import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
 import { awardMatchRewards } from "@/lib/progression/matchRewards";
@@ -175,20 +177,10 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const { gameType, players, duration, gameData, sessionToken } = body;
 
-    const isFastArcade =
-      gameType === "flappybird" ||
-      gameType === "trex" ||
-      gameType === "neonsnake" ||
-      gameType === "blockdrop" ||
-      gameType === "eggpop" ||
-      gameType === "brickbreaker" ||
-      gameType === "spaceinvaders" ||
-      gameType === "typecomet" ||
-      gameType === "tankbattle" ||
-      gameType === "mazemuncher";
+    const isFastArcade = typeof gameType === "string" && isFastArcadeGame(gameType);
     // Keystroke Comet duels count towards win stats: they get the 1v1 limit, not the arcade one
     const limit = isFastArcade && gameData?.mode !== "duel" ? 60 : 25;
-    const rateCheck = checkRateLimit(`match_post:${clientIp}`, limit, 60_000);
+    const rateCheck = await checkRateLimit(`match_post:${clientIp}`, limit, 60_000);
     if (!rateCheck.success) {
       return NextResponse.json(
         { error: "Too many match submissions. Please slow down." },
@@ -343,6 +335,8 @@ export async function POST(request: Request) {
     // A verified token is single-use (GameSession.matchSubmitted is claimed atomically), so it
     // already guarantees one record per run; time-window duplicate guards must not apply to it.
     let sessionConsumed = false;
+    /** Account the consumed token is bound to ("guest" for none). */
+    let tokenOwner: string | null = null;
     if (sessionToken && typeof sessionToken === "string") {
       const sessionVerification = await verifyAndConsumeGameSession(
         sessionToken,
@@ -357,6 +351,20 @@ export async function POST(request: Request) {
       }
       matchDuration = sessionVerification.elapsedSeconds || matchDuration;
       sessionConsumed = true;
+      tokenOwner = sessionVerification.claims?.userSegment ?? "guest";
+      // Seeded solo games: the run's input log must replay to the posted result
+      const soloPlayer = players.length === 1 ? players[0] : null;
+      if (soloPlayer && gameData && typeof gameData === "object") {
+        const replayRejection = checkReplay(
+          gameType,
+          sessionVerification.claims,
+          { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
+          "match"
+        );
+        if (replayRejection) {
+          return NextResponse.json({ error: replayRejection }, { status: 400 });
+        }
+      }
     }
 
     // Auto-link user IDs if not provided & load full user models to update stats
@@ -415,6 +423,18 @@ export async function POST(request: Request) {
         result: p.result,
       };
     });
+
+    // A run token records only for its own player: a guest token cannot post a run for an
+    // account, and an account's token cannot post one for somebody else.
+    if (tokenOwner !== null) {
+      const owner = tokenOwner === "guest" ? null : tokenOwner;
+      const foreign = formattedPlayers.some(
+        (p: { userId?: unknown; isBot?: boolean }) => !p.isBot && (p.userId ? String(p.userId) : null) !== owner
+      );
+      if (foreign) {
+        return NextResponse.json({ error: "User does not match game session owner" }, { status: 403 });
+      }
+    }
 
     // Duel stats need two real, different accounts (not two names on one account)
     if (isTypeCometDuel) {
@@ -515,7 +535,9 @@ export async function POST(request: Request) {
               moves: Math.max(0, Math.floor(Number(gameData.moves) || 0)),
               reason: String(gameData.reason ?? "").slice(0, 32),
             }
-          : gameData || {};
+          : gameData && typeof gameData === "object"
+          ? withoutReplayLog(gameType, gameData)
+          : {};
 
       let match;
       try {

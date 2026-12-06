@@ -49,4 +49,6 @@ export interface MinesweeperState {
   elapsedTime: number;
   /** The mine that ended the game (used by the coin continue to defuse it) */
   lastHit?: { row: number; col: number } | null;
+  /** Run seed the mines are placed from (null until the run token arrives). */
+  seed?: string | null;
 }

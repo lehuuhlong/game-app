@@ -52,7 +52,7 @@ export interface UseNonogramEngineReturn {
   completedCols: Set<number>;
   canUndo: boolean;
   canRedo: boolean;
-  startNewGame: (difficulty: Difficulty) => void;
+  startNewGame: (difficulty: Difficulty, seed?: string) => void;
   selectPuzzle: (puzzle: Puzzle) => void;
   goToMenu: () => void;
   handlePointerDown: (r: number, c: number, isSecondaryClick?: boolean) => void;

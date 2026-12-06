@@ -58,10 +58,9 @@ Typical flow for a new game: `/new-game` (or `game-builder`) → `game-auditor` 
 
 ## Sync points (same data in several files)
 
-- `VALID_GAMES`: `src/app/api/games/session/route.ts` + `src/app/api/users/[id]/score/route.ts`
-- `isFastArcade`: session route + `src/app/api/matches/route.ts`
-- `isProgressiveGame`: `src/lib/gameSession.ts` + score route
-- Session TTL: `MAX_SESSION_AGE_MS` (`src/lib/gameSession.ts`) + `GAME_TTL_MS` (`src/hooks/useGameSession.ts`)
+- Game rules for sessions live in one file, `src/config/gameRules.ts`: `SESSION_GAMES` / `SCORE_GAMES` (which ids may start a run / save a score), `FAST_ARCADE_GAMES`, `PROGRESSIVE_GAMES` (checkpoint saves), `RESUMABLE_GAMES`, token TTL and run maximum age. The session, renew, score and matches routes and `src/lib/gameSession.ts` all read it; don't copy these lists anywhere else
+- Run tokens (v2, `src/lib/gameSession.ts`): stateless signed tokens carrying run id, run start and a seed. Renewing keeps the run (same id, start, seed); the server's run clock is the duration. Start a fresh token when a new run begins (`startSession(id, name, true)`), never mid-run
+- Seeded replay (`src/lib/replay/`, `REPLAY_MODE` = shadow | enforce | off): 2048, Line 98, Sudoku, Nonogram, Minesweeper, Wordle, Lattice Burst and Block Drop deal from `getSeed()` (`src/lib/seededRandom.ts`) and send an input log; their rules module (`src/games/<id>/engine.ts` or equivalent) is shared by the game and its verifier, so change both through that module. Add replay-only log fields to `LOG_FIELDS` so they stay out of stored matches. Never draw from a seeded Rng inside a React state updater (StrictMode runs updaters twice)
 - `MULTIPLAYER_GAMES`: `src/config/games.ts` + matches route (+ `ActiveRoomsBar.tsx`)
 - Leaderboard games: `BOARD_IDS` in `src/components/leaderboard/board.ts` (rail order, per-game formatting) must list every game `api/leaderboard` ranks
 - `GAME_DURATIONS`: `src/app/games/page.tsx` + `src/components/landing/GameCard3D.tsx`

@@ -25,6 +25,12 @@ export type Board = number[];
 export type Tray = (Piece | null)[];
 
 export interface RunState {
+  /** Run seed every tray is dealt from (the run token's seed; '' for the blank placeholder). */
+  seed: string;
+  /** Placement log: three digits (slot, row, col) per piece placed; replayed by the server. */
+  log: string;
+  /** The run token the run started with (lets the server verify a resumed run's seed). */
+  origin: string | null;
   board: Board;
   tray: Tray;
   score: number;

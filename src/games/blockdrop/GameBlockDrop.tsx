@@ -13,6 +13,7 @@ import { useBlockInput } from './useBlockInput';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
+import { localSeed } from '@/lib/seededRandom';
 import { ContinueOffer, useContinue } from '@/components/progress';
 import Link from 'next/link';
 
@@ -138,7 +139,7 @@ function saveLocalHighScore(score: number): void {
 
 export function GameBlockDrop() {
   const { user, refreshUser } = useAuth();
-  const { startSession, ensureSessionToken, getElapsedDuration } =
+  const { startSession, ensureSessionToken, getElapsedDuration, getSeed } =
     useGameSession('blockdrop');
 
   const {
@@ -160,6 +161,7 @@ export function GameBlockDrop() {
     resetGame,
     revive,
     togglePause,
+    getLocks,
   } = useBlockEngine();
 
   const [localHighScore, setLocalHighScore] = useState<number>(0);
@@ -167,8 +169,11 @@ export function GameBlockDrop() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
-  const prevGameOverRef = useRef(false);
-  const revivingRef = useRef(false);
+  const startedRef = useRef(false);
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   // Coin continue: offer it on game over; scores and the match are saved only once the run really ends.
   const cont = useContinue('blockdrop', Boolean(user));
@@ -183,23 +188,25 @@ export function GameBlockDrop() {
       stage: level,
       score,
       getToken: () => ensureSessionToken(user?.id, user?.username),
-      onRevive: () => {
-        revivingRef.current = true;
-        revive();
-      },
+      onRevive: revive,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- offer once per game over
   }, [isGameOver]);
   const runEnded = isGameOver && cont.settled;
 
-  // Dedicated restart handler that forces a fresh session token and clears lock refs
-  const handleRestart = useCallback(() => {
+  /** A new run: a new run token, then pieces dealt from its seed. */
+  const newRun = useCallback(async () => {
+    const u = userRef.current;
+    await startSession(u?.id, u?.username, true);
     matchSavedRef.current = false;
     userScoreSavedRef.current = false;
     setSaveStatus('idle');
-    startSession(user?.id, user?.username, true);
-    resetGame();
-  }, [resetGame, startSession, user?.id, user?.username]);
+    resetGame(getSeed() ?? localSeed());
+  }, [getSeed, resetGame, startSession]);
+
+  const handleRestart = useCallback(() => {
+    void newRun();
+  }, [newRun]);
 
   // Keyboard input controller
   useBlockInput({
@@ -227,24 +234,17 @@ export function GameBlockDrop() {
     }
   }, [score, localHighScore]);
 
-  // Session start on mount
+  // First run on mount (a coin continue keeps the run; only a restart starts a new one)
   useEffect(() => {
-    startSession(user?.id, user?.username);
-  }, [startSession, user?.id, user?.username]);
+    if (startedRef.current) return;
+    startedRef.current = true;
+    void newRun();
+  }, [newRun]);
 
-  // Restart session when resetting after game over
+  // Signing in mid-run moves the run's token to the account (same run and seed).
   useEffect(() => {
-    if (!isGameOver && prevGameOverRef.current && revivingRef.current) {
-      // Continued run: same session, nothing saved yet.
-      revivingRef.current = false;
-    } else if (!isGameOver && prevGameOverRef.current) {
-      matchSavedRef.current = false;
-      userScoreSavedRef.current = false;
-      setSaveStatus('idle');
-      startSession(user?.id, user?.username, true);
-    }
-    prevGameOverRef.current = isGameOver;
-  }, [isGameOver, startSession, user?.id, user?.username]);
+    if (startedRef.current && user?.id) startSession(user.id, user.username);
+  }, [startSession, user?.id, user?.username]);
 
   // Submit high score to user profile & leaderboard
   const submitUserScore = useCallback(
@@ -268,6 +268,7 @@ export function GameBlockDrop() {
             score: targetScore,
             lines: targetLines,
             level: targetLevel,
+            locks: getLocks(),
             sessionToken,
             duration: elapsed,
           }),
@@ -286,7 +287,7 @@ export function GameBlockDrop() {
         console.error('Failed to update Block Drop score:', err);
       }
     },
-    [ensureSessionToken, getElapsedDuration, refreshUser, user?.username]
+    [ensureSessionToken, getElapsedDuration, getLocks, refreshUser, user?.username]
   );
 
   // Show login modal prompt on Game Over if guest
@@ -343,6 +344,7 @@ export function GameBlockDrop() {
               score,
               lines,
               level,
+              locks: getLocks(),
             },
           }),
         }).catch((err) => console.error('Failed to save Block Drop match:', err));
@@ -360,6 +362,7 @@ export function GameBlockDrop() {
     user?.username,
     ensureSessionToken,
     getElapsedDuration,
+    getLocks,
     submitUserScore,
   ]);
 

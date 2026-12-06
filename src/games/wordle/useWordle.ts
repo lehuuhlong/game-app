@@ -11,6 +11,11 @@
  * - Physical keyboard input support (keydown events)
  * - Toast notifications for invalid words / win / loss
  * - New game restart
+ *
+ * Saved games keep the answer on the server: each guess is checked by
+ * POST /api/games/wordle/guess, which returns the colours and a signature of the guesses so
+ * far (`getProof()`, sent with the result). Without a run token (offline) the game picks a
+ * local answer; such games cannot be saved.
  */
 
 import { useState, useCallback, useEffect, useRef } from "react";
@@ -24,6 +29,7 @@ import type {
 } from "./types";
 import { MAX_GUESSES, WORD_LENGTH } from "./types";
 import { VALID_GUESSES, getRandomSolution } from "./dictionary";
+import { evaluateStatuses } from "./evaluate";
 
 // ── Helpers ───────────────────────────────────────────────────────
 
@@ -37,47 +43,16 @@ function createEmptyGuesses(): GuessRow[] {
   );
 }
 
-/**
- * Evaluate a guess against the solution.
- *
- * This correctly handles duplicate letters:
- * 1. First pass: mark exact matches (green / "correct")
- * 2. Second pass: for unmatched letters, check if they exist
- *    in remaining (unmatched) positions of the solution (yellow / "present")
- * 3. Everything else is "absent" (gray)
- */
-function evaluateGuess(guess: string, solution: string): LetterTile[] {
-  const result: LetterTile[] = guess.split("").map((letter) => ({
-    letter,
-    status: "absent" as LetterStatus,
-  }));
+function toTiles(guess: string, statuses: LetterStatus[]): LetterTile[] {
+  return guess.split("").map((letter, i) => ({ letter, status: statuses[i] }));
+}
 
-  // Track which solution letters have been "consumed"
-  const solutionChars = solution.split("");
-  const consumed = new Array(WORD_LENGTH).fill(false);
-
-  // Pass 1: Exact matches (correct / green)
-  for (let i = 0; i < WORD_LENGTH; i++) {
-    if (guess[i] === solutionChars[i]) {
-      result[i].status = "correct";
-      consumed[i] = true;
-    }
-  }
-
-  // Pass 2: Present but wrong position (yellow)
-  for (let i = 0; i < WORD_LENGTH; i++) {
-    if (result[i].status === "correct") continue;
-
-    for (let j = 0; j < WORD_LENGTH; j++) {
-      if (!consumed[j] && guess[i] === solutionChars[j]) {
-        result[i].status = "present";
-        consumed[j] = true;
-        break;
-      }
-    }
-  }
-
-  return result;
+interface GuessResponse {
+  statuses: LetterStatus[];
+  won: boolean;
+  lost: boolean;
+  proof: string;
+  solution?: string;
 }
 
 /**
@@ -111,16 +86,28 @@ function updateKeyboardStatus(
 
 // ── Hook ──────────────────────────────────────────────────────────
 
-export function useWordle() {
+export function useWordle({ getToken }: { getToken: () => Promise<string | null> }) {
   const [state, setState] = useState<WordleState>(() => ({
     guesses: createEmptyGuesses(),
     currentRow: 0,
     currentGuess: "",
     gameStatus: "playing",
-    solution: getRandomSolution(),
+    solution: null,
     keyboardStatus: {},
     toast: null,
   }));
+  const [pending, setPending] = useState(false);
+  const pendingRef = useRef(false);
+  /** Guesses the server has checked this game, and its signature of them. */
+  const checkedRef = useRef<string[]>([]);
+  const proofRef = useRef("");
+  /** Decided at the first guess: server-checked, or a local answer (offline, unsaved). */
+  const modeRef = useRef<"server" | "local" | null>(null);
+  const localSolutionRef = useRef<string | null>(null);
+  const getTokenRef = useRef(getToken);
+  useEffect(() => {
+    getTokenRef.current = getToken;
+  }, [getToken]);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -144,6 +131,7 @@ export function useWordle() {
   // ── Type a letter ───────────────────────────────────────────────
 
   const addLetter = useCallback((letter: string) => {
+    if (pendingRef.current) return;
     setState((prev) => {
       if (prev.gameStatus !== "playing") return prev;
       if (prev.currentGuess.length >= WORD_LENGTH) return prev;
@@ -170,6 +158,7 @@ export function useWordle() {
   // ── Delete last letter ──────────────────────────────────────────
 
   const deleteLetter = useCallback(() => {
+    if (pendingRef.current) return;
     setState((prev) => {
       if (prev.gameStatus !== "playing") return prev;
       if (prev.currentGuess.length === 0) return prev;
@@ -195,55 +184,60 @@ export function useWordle() {
 
   // ── Submit guess ────────────────────────────────────────────────
 
-  const submitGuess = useCallback(() => {
+  /** Apply a checked guess to the board. */
+  const applyResult = useCallback((guess: string, result: GuessResponse) => {
     setState((prev) => {
       if (prev.gameStatus !== "playing") return prev;
-
-      // Must be full-length
-      if (prev.currentGuess.length !== WORD_LENGTH) {
-        return prev; // Toast shown separately
-      }
-
-      // Validate word is in dictionary
-      if (!VALID_GUESSES.has(prev.currentGuess)) {
-        return prev; // Toast shown separately
-      }
-
-      // Evaluate the guess
-      const evaluated = evaluateGuess(prev.currentGuess, prev.solution);
+      const evaluated = toTiles(guess, result.statuses);
       const newGuesses = prev.guesses.map((row) => [...row]);
       newGuesses[prev.currentRow] = evaluated;
-
-      // Update keyboard
-      const newKeyboard = updateKeyboardStatus(prev.keyboardStatus, evaluated);
-
-      // Check win
-      const isWin = evaluated.every((t) => t.status === "correct");
       const nextRow = prev.currentRow + 1;
-
       let newStatus: GameStatus = "playing";
-      if (isWin) {
-        newStatus = "won";
-      } else if (nextRow >= MAX_GUESSES) {
-        newStatus = "lost";
-      }
-
+      if (result.won) newStatus = "won";
+      else if (result.lost || nextRow >= MAX_GUESSES) newStatus = "lost";
       return {
         ...prev,
         guesses: newGuesses,
         currentRow: nextRow,
         currentGuess: "",
         gameStatus: newStatus,
-        keyboardStatus: newKeyboard,
+        keyboardStatus: updateKeyboardStatus(prev.keyboardStatus, evaluated),
+        solution: result.solution ?? prev.solution,
       };
     });
   }, []);
 
-  // Wrapper that handles toast messages for invalid submissions
+  /** Check a guess with the server (saved games) or locally (offline). */
+  const check = useCallback(async (guess: string): Promise<GuessResponse | null> => {
+    if (modeRef.current === null) {
+      const token = await getTokenRef.current();
+      modeRef.current = token ? "server" : "local";
+    }
+    if (modeRef.current === "local") {
+      const solution = (localSolutionRef.current ??= getRandomSolution());
+      const statuses = evaluateStatuses(guess, solution);
+      const won = guess === solution;
+      const lost = !won && checkedRef.current.length + 1 >= MAX_GUESSES;
+      checkedRef.current = [...checkedRef.current, guess];
+      return { statuses, won, lost, proof: "", solution: won || lost ? solution : undefined };
+    }
+    const sessionToken = await getTokenRef.current();
+    if (!sessionToken) return null;
+    const res = await fetch("/api/games/wordle/guess", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionToken, guesses: checkedRef.current, proof: proofRef.current, guess }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as GuessResponse;
+    checkedRef.current = [...checkedRef.current, guess];
+    proofRef.current = data.proof;
+    return data;
+  }, []);
+
   const handleSubmit = useCallback(() => {
-    // Read current state to decide toast before submitting
     const { currentGuess, gameStatus } = state;
-    if (gameStatus !== "playing") return;
+    if (gameStatus !== "playing" || pendingRef.current) return;
 
     if (currentGuess.length < WORD_LENGTH) {
       showToast("Not enough letters");
@@ -254,8 +248,17 @@ export function useWordle() {
       return;
     }
 
-    submitGuess();
-  }, [state, submitGuess, showToast]);
+    pendingRef.current = true;
+    setPending(true);
+    void check(currentGuess)
+      .catch(() => null)
+      .then((result) => {
+        pendingRef.current = false;
+        setPending(false);
+        if (result) applyResult(currentGuess, result);
+        else showToast("Could not check the word. Try again.");
+      });
+  }, [state, check, applyResult, showToast]);
 
   // ── Keyboard handler ────────────────────────────────────────────
 
@@ -289,19 +292,30 @@ export function useWordle() {
 
   const restart = useCallback(() => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    checkedRef.current = [];
+    proofRef.current = "";
+    modeRef.current = null;
+    localSolutionRef.current = null;
+    pendingRef.current = false;
+    setPending(false);
     setState({
       guesses: createEmptyGuesses(),
       currentRow: 0,
       currentGuess: "",
       gameStatus: "playing",
-      solution: getRandomSolution(),
+      solution: null,
       keyboardStatus: {},
       toast: null,
     });
   }, []);
 
+  /** The server-checked guesses of this game and their signature (sent with the result). */
+  const getProof = useCallback(() => ({ guesses: checkedRef.current, proof: proofRef.current }), []);
+
   return {
     ...state,
+    pending,
+    getProof,
     addLetter,
     deleteLetter,
     handleSubmit,

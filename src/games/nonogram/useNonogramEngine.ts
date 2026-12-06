@@ -8,6 +8,7 @@ import {
   UseNonogramEngineReturn,
 } from './types';
 import { generateClues, generateRandomPuzzle, PUZZLES } from './puzzles';
+import { dealNonogram, nonogramScore, TARGET_TIME } from './scoring';
 import * as Sounds from './sounds';
 
 /**
@@ -156,9 +157,9 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
     return () => clearInterval(interval);
   }, [status]);
 
-  // Initialize and start a game with a specific difficulty
-  const startNewGame = useCallback((difficulty: Difficulty) => {
-    const puzzle = generateRandomPuzzle(difficulty);
+  // Start a game: a puzzle dealt from the run seed (src/hooks/useGameSession getSeed)
+  const startNewGame = useCallback((difficulty: Difficulty, seed?: string) => {
+    const puzzle = seed ? dealNonogram(seed, difficulty) : generateRandomPuzzle(difficulty);
     setCurrentPuzzle(puzzle);
     setClues(generateClues(puzzle.solution));
 
@@ -330,16 +331,9 @@ export function useNonogramEngine(initialPuzzle?: Puzzle | string): UseNonogramE
         }
       }
 
-      // Puzzle Solved! Compute score and stars
-      const basePoints =
-        puzzle.difficulty === 'EASY' ? 100 : puzzle.difficulty === 'MEDIUM' ? 300 : 600;
-      const targetTime =
-        puzzle.difficulty === 'EASY' ? 90 : puzzle.difficulty === 'MEDIUM' ? 240 : 480;
-      const timeBonus = Math.max(0, Math.floor((targetTime - currentTimer) * 1.5));
-      const mistakeBonus = currentMistakes === 0 ? 150 : currentMistakes === 1 ? 50 : 0;
-      const hintBonus = hints === 0 ? 100 : 0;
-
-      const totalScore = basePoints + timeBonus + mistakeBonus + hintBonus;
+      // Puzzle Solved! Compute score and stars (the server recomputes the score: scoring.ts)
+      const totalScore = nonogramScore(puzzle.difficulty, currentTimer, currentMistakes, hints);
+      const targetTime = TARGET_TIME[puzzle.difficulty];
 
       let awardedStars = 1;
       if (currentMistakes === 0 && currentTimer <= targetTime) {

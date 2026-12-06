@@ -25,7 +25,7 @@ A score game touches **~22 existing files plus 6 new ones**. Missing one fails s
 | Category | Examples to copy | Metric | User field(s) |
 |---|---|---|---|
 | **A. Score** (higher wins) | `typecomet`, `neonsnake`, `spaceinvaders` | best score | `bestScore<Pascal>` (index `-1`) |
-| **A+ Progressive score** (checkpoint saves in one run) | `tankbattle`, `mazemuncher` (level clears), `brickbreaker`, `2048`, `pikachu` | best score | same + `isProgressiveGame` lists |
+| **A+ Progressive score** (checkpoint saves in one run) | `tankbattle`, `mazemuncher` (level clears), `brickbreaker`, `2048`, `pikachu` | best score | same + `PROGRESSIVE_GAMES` (`config/gameRules.ts`) |
 | **B. Time-trial per difficulty** (lower wins) | `nonogram` (score + times), `minesweeper`, `sudoku` | fastest time per level | `<prefix>BestEasy/Medium/Hard` (0 = never won, index `1`) |
 | **C. Multiplayer** (wins / total) | `caro`, `chess`, `battleship`, `billiards` | wins, win rate | `<id>Wins`, `<id>Total` |
 

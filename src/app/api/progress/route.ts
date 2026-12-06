@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     await dbConnect();
     const auth = await requireSignedIn(request);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-    const rate = checkRateLimit(`progress:${auth.userId}:${getClientIp(request)}`, 40, 60_000);
+    const rate = await checkRateLimit(`progress:${auth.userId}:${getClientIp(request)}`, 40, 60_000);
     if (!rate.success) return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
     const body = await request.json().catch(() => ({}));
     if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request' }, { status: 400 });

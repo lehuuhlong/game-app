@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { dealSudoku, type SudokuEntry } from "./engine";
 import { 
   Difficulty, 
-  generateSolvedBoard, 
-  generatePuzzle, 
   getConflicts, 
   cloneBoard, 
   BOARD_SIZE, 
@@ -30,8 +29,16 @@ function cloneNotes(notes: NotesBoard): NotesBoard {
   return notes.map((row) => row.map((cell) => new Set(cell)));
 }
 
+type SudokuStatus = "menu" | "playing" | "won" | "gameover";
+
+/**
+ * Sudoku game state. The board, the mistake count and the status are also kept in refs and
+ * computed outside React state updaters: StrictMode runs updaters twice, so side effects in
+ * them (counting a mistake, ending the game) used to happen twice, and two inputs in one frame
+ * read a stale status. The refs make each input count once, in the order the replay sees it.
+ */
 export function useSudoku() {
-  const [gameState, setGameState] = useState<"menu" | "playing" | "won" | "gameover">("menu");
+  const [gameState, setGameState] = useState<SudokuStatus>("menu");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [solvedBoard, setSolvedBoard] = useState<number[][]>([]);
   const [initialBoard, setInitialBoard] = useState<number[][]>([]);
@@ -47,6 +54,16 @@ export function useSudoku() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(0);
+  /** Digits placed and cells erased this game, replayed by the server (see engine.ts). */
+  const entriesRef = useRef<SudokuEntry[]>([]);
+  const boardRef = useRef<number[][]>([]);
+  const errorsRef = useRef(0);
+  const statusRef = useRef<SudokuStatus>("menu");
+
+  const commitStatus = useCallback((status: SudokuStatus) => {
+    statusRef.current = status;
+    setGameState(status);
+  }, []);
 
   const stopTimer = useCallback(() => {
     if (timerRef.current) {
@@ -66,17 +83,19 @@ export function useSudoku() {
   // Clean up timer on unmount
   useEffect(() => () => stopTimer(), [stopTimer]);
 
-  const startNewGame = useCallback((newDifficulty?: Difficulty) => {
+  /** Deal a new puzzle from a run seed (src/hooks/useGameSession getSeed). */
+  const startNewGame = useCallback((newDifficulty: Difficulty | undefined, seed: string) => {
     const diff = newDifficulty || difficulty;
     setDifficulty(diff);
 
-    // Generate new boards
-    const solved = generateSolvedBoard();
-    const puzzle = generatePuzzle(solved, diff);
+    const { solved, puzzle } = dealSudoku(seed, diff);
+    entriesRef.current = [];
+    boardRef.current = cloneBoard(puzzle);
+    errorsRef.current = 0;
 
     setSolvedBoard(solved);
     setInitialBoard(cloneBoard(puzzle));
-    setCurrentBoard(cloneBoard(puzzle));
+    setCurrentBoard(boardRef.current);
     setNotes(createEmptyNotes());
     setNoteMode(false);
 
@@ -84,7 +103,7 @@ export function useSudoku() {
     setConflicts([]);
     setErrorCount(0);
     setElapsedSeconds(0);
-    setGameState("playing");
+    commitStatus("playing");
 
     // Start fresh timer
     stopTimer();
@@ -92,7 +111,7 @@ export function useSudoku() {
     timerRef.current = setInterval(() => {
       setElapsedSeconds(Math.floor((Date.now() - startTimeRef.current) / 1000));
     }, 500);
-  }, [difficulty, stopTimer]);
+  }, [difficulty, stopTimer, commitStatus]);
 
   // Check if the board is completely filled
   const isBoardFull = useCallback((board: number[][]) => {
@@ -105,7 +124,7 @@ export function useSudoku() {
   }, []);
 
   const setCellValue = useCallback((row: number, col: number, value: number) => {
-    if (gameState !== "playing") return;
+    if (statusRef.current !== "playing") return;
 
     // Cannot edit the given puzzle cells
     if (initialBoard[row][col] !== EMPTY_CELL) return;
@@ -124,71 +143,64 @@ export function useSudoku() {
       return;
     }
 
+    entriesRef.current.push([row, col, value]);
+
+    // Place the digit (a wrong one stays, highlighted as a conflict)
+    const newBoard = cloneBoard(boardRef.current);
+    newBoard[row][col] = value;
+    boardRef.current = newBoard;
+    setCurrentBoard(newBoard);
+
     // Check against solution
-    const isCorrect = solvedBoard[row][col] === value;
+    if (solvedBoard[row][col] !== value) {
+      errorsRef.current += 1;
+      setErrorCount(errorsRef.current);
+    }
 
-    setCurrentBoard(prev => {
-      const newBoard = cloneBoard(prev);
-      newBoard[row][col] = value;
-
-      if (!isCorrect) {
-        // Wrong answer
-        setErrorCount(prevErrors => {
-          const newErrors = prevErrors + 1;
-          if (newErrors >= MAX_ERRORS) {
-            stopTimer();
-            setGameState("gameover");
-          }
-          return newErrors;
-        });
-        // Still place it (highlighted as conflict)
-      }
-
-      // Clear notes for this cell and related cells that have this value
-      setNotes(prevNotes => {
-        const next = cloneNotes(prevNotes);
-        next[row][col] = new Set();
-        // Remove this number from notes in same row, col, box
-        for (let c = 0; c < BOARD_SIZE; c++) next[row][c].delete(value);
-        for (let r = 0; r < BOARD_SIZE; r++) next[r][col].delete(value);
-        const sr = Math.floor(row / 3) * 3;
-        const sc = Math.floor(col / 3) * 3;
-        for (let r = sr; r < sr + 3; r++)
-          for (let c = sc; c < sc + 3; c++)
-            next[r][c].delete(value);
-        return next;
-      });
-
-      // Update conflicts array
-      const newConflicts = getConflicts(newBoard);
-      setConflicts(newConflicts);
-
-      // If no conflicts and board is full, the user wins!
-      if (newConflicts.length === 0 && isBoardFull(newBoard)) {
-        stopTimer();
-        setGameState("won");
-      }
-
-      return newBoard;
+    // Clear notes for this cell and related cells that have this value
+    setNotes(prevNotes => {
+      const next = cloneNotes(prevNotes);
+      next[row][col] = new Set();
+      // Remove this number from notes in same row, col, box
+      for (let c = 0; c < BOARD_SIZE; c++) next[row][c].delete(value);
+      for (let r = 0; r < BOARD_SIZE; r++) next[r][col].delete(value);
+      const sr = Math.floor(row / 3) * 3;
+      const sc = Math.floor(col / 3) * 3;
+      for (let r = sr; r < sr + 3; r++)
+        for (let c = sc; c < sc + 3; c++)
+          next[r][c].delete(value);
+      return next;
     });
-  }, [initialBoard, gameState, noteMode, solvedBoard, isBoardFull, stopTimer]);
+
+    const newConflicts = getConflicts(newBoard);
+    setConflicts(newConflicts);
+
+    if (errorsRef.current >= MAX_ERRORS) {
+      stopTimer();
+      commitStatus("gameover");
+    } else if (newConflicts.length === 0 && isBoardFull(newBoard)) {
+      // No conflicts and the board is full: the user wins!
+      stopTimer();
+      commitStatus("won");
+    }
+  }, [initialBoard, noteMode, solvedBoard, isBoardFull, stopTimer, commitStatus]);
 
   const eraseCell = useCallback((row: number, col: number) => {
-    if (gameState !== "playing") return;
+    if (statusRef.current !== "playing") return;
     if (initialBoard[row][col] !== EMPTY_CELL) return;
+    entriesRef.current.push([row, col, EMPTY_CELL]);
 
-    setCurrentBoard(prev => {
-      const newBoard = cloneBoard(prev);
-      newBoard[row][col] = EMPTY_CELL;
-      setConflicts(getConflicts(newBoard));
-      return newBoard;
-    });
+    const newBoard = cloneBoard(boardRef.current);
+    newBoard[row][col] = EMPTY_CELL;
+    boardRef.current = newBoard;
+    setCurrentBoard(newBoard);
+    setConflicts(getConflicts(newBoard));
     setNotes(prev => {
       const next = cloneNotes(prev);
       next[row][col] = new Set();
       return next;
     });
-  }, [initialBoard, gameState]);
+  }, [initialBoard]);
 
   const handleNumpadInput = useCallback((value: number) => {
     if (selectedCell) {
@@ -206,10 +218,12 @@ export function useSudoku() {
     setNoteMode(prev => !prev);
   }, []);
 
+  const getEntries = useCallback(() => entriesRef.current, []);
+
   const goToMenu = useCallback(() => {
     stopTimer();
-    setGameState("menu");
-  }, [stopTimer]);
+    commitStatus("menu");
+  }, [stopTimer, commitStatus]);
 
   return {
     gameState,
@@ -231,5 +245,6 @@ export function useSudoku() {
     handleErase,
     toggleNoteMode,
     goToMenu,
+    getEntries,
   };
 }

@@ -1,3 +1,5 @@
+import type { Rng } from "@/lib/seededRandom";
+
 export type Difficulty = "easy" | "medium" | "hard";
 
 export const BOARD_SIZE = 9;
@@ -33,25 +35,25 @@ export function isValid(board: number[][], row: number, col: number, num: number
   return true;
 }
 
-function shuffleNumbers(): number[] {
+function shuffleNumbers(rng: Rng): number[] {
   const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
 }
 
-// Backtracking solver
-export function solveSudoku(board: number[][]): boolean {
+// Backtracking solver (candidate order drawn from the run's Rng)
+export function solveSudoku(board: number[][], rng: Rng): boolean {
   for (let row = 0; row < BOARD_SIZE; row++) {
     for (let col = 0; col < BOARD_SIZE; col++) {
       if (board[row][col] === EMPTY_CELL) {
-        const nums = shuffleNumbers();
+        const nums = shuffleNumbers(rng);
         for (const num of nums) {
           if (isValid(board, row, col, num)) {
             board[row][col] = num;
-            if (solveSudoku(board)) return true;
+            if (solveSudoku(board, rng)) return true;
             board[row][col] = EMPTY_CELL; // Backtrack
           }
         }
@@ -62,13 +64,13 @@ export function solveSudoku(board: number[][]): boolean {
   return true; // Board is full and solved
 }
 
-export function generateSolvedBoard(): number[][] {
+export function generateSolvedBoard(rng: Rng): number[][] {
   const board = createEmptyBoard();
-  solveSudoku(board);
+  solveSudoku(board, rng);
   return board;
 }
 
-export function generatePuzzle(solvedBoard: number[][], difficulty: Difficulty): number[][] {
+export function generatePuzzle(solvedBoard: number[][], difficulty: Difficulty, rng: Rng): number[][] {
   const puzzle = cloneBoard(solvedBoard);
   
   // Define cells to remove based on difficulty
@@ -87,8 +89,8 @@ export function generatePuzzle(solvedBoard: number[][], difficulty: Difficulty):
 
   let count = 0;
   while (count < cellsToRemove) {
-    const row = Math.floor(Math.random() * BOARD_SIZE);
-    const col = Math.floor(Math.random() * BOARD_SIZE);
+    const row = Math.floor(rng() * BOARD_SIZE);
+    const col = Math.floor(rng() * BOARD_SIZE);
     if (puzzle[row][col] !== EMPTY_CELL) {
       puzzle[row][col] = EMPTY_CELL;
       count++;

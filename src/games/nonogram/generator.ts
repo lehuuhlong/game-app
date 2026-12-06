@@ -1,4 +1,5 @@
 import { Clues, Difficulty, Puzzle } from './types';
+import type { Rng } from '@/lib/seededRandom';
 
 /**
  * Computes consecutive line clues from a 2D binary solution array.
@@ -207,25 +208,25 @@ const TITLE_SUFFIXES = ['Sprite', 'Relic', 'Core', 'Sigil', 'Matrix', 'Artifact'
  * Combines random seed noise with short contiguous strokes to create
  * diverse, authentic nonogram clues (runs of 2, 3, 4, etc.) without symmetry.
  */
-function generateRandomCandidate(size: number): number[][] {
+function generateRandomCandidate(size: number, rng: Rng): number[][] {
   const grid = Array.from({ length: size }, () => new Array(size).fill(0));
 
   // 1. Initial random base fill with balanced density (~35-45%)
-  const baseProb = 0.35 + Math.random() * 0.1;
+  const baseProb = 0.35 + rng() * 0.1;
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      grid[r][c] = Math.random() < baseProb ? 1 : 0;
+      grid[r][c] = rng() < baseProb ? 1 : 0;
     }
   }
 
   // 2. Add organic strokes (horizontal and vertical runs) to produce varied clue blocks
-  const strokeCount = Math.floor(size * 0.7) + Math.floor(Math.random() * size * 0.5);
+  const strokeCount = Math.floor(size * 0.7) + Math.floor(rng() * size * 0.5);
   for (let i = 0; i < strokeCount; i++) {
-    const isHorizontal = Math.random() < 0.5;
+    const isHorizontal = rng() < 0.5;
     const maxLen = Math.max(2, Math.floor(size * 0.45));
-    const len = 2 + Math.floor(Math.random() * (maxLen - 1));
-    const startR = Math.floor(Math.random() * size);
-    const startC = Math.floor(Math.random() * size);
+    const len = 2 + Math.floor(rng() * (maxLen - 1));
+    const startR = Math.floor(rng() * size);
+    const startC = Math.floor(rng() * size);
 
     for (let k = 0; k < len; k++) {
       const r = isHorizontal ? startR : Math.min(size - 1, startR + k);
@@ -240,9 +241,9 @@ function generateRandomCandidate(size: number): number[][] {
       let sum = 0;
       for (let c = 0; c < size; c++) sum += grid[r][c];
       if (sum === 0) {
-        grid[r][Math.floor(Math.random() * size)] = 1;
+        grid[r][Math.floor(rng() * size)] = 1;
       } else if (sum === size) {
-        grid[r][Math.floor(Math.random() * size)] = 0;
+        grid[r][Math.floor(rng() * size)] = 0;
       }
     }
 
@@ -250,9 +251,9 @@ function generateRandomCandidate(size: number): number[][] {
       let sum = 0;
       for (let r = 0; r < size; r++) sum += grid[r][c];
       if (sum === 0) {
-        grid[Math.floor(Math.random() * size)][c] = 1;
+        grid[Math.floor(rng() * size)][c] = 1;
       } else if (sum === size) {
-        grid[Math.floor(Math.random() * size)][c] = 0;
+        grid[Math.floor(rng() * size)][c] = 0;
       }
     }
   }
@@ -263,15 +264,17 @@ function generateRandomCandidate(size: number): number[][] {
 /**
  * Generates a fully verified, 100% solvable random Nonogram puzzle
  * according to the requested difficulty without symmetry constraint.
+ * Seeded runs pass the run's Rng (see scoring.ts dealNonogram), so the server can deal the
+ * same puzzle.
  */
-export function generateRandomPuzzle(difficulty: Difficulty): Puzzle {
+export function generateRandomPuzzle(difficulty: Difficulty, rng: Rng = Math.random): Puzzle {
   const size = difficulty === 'EASY' ? 5 : difficulty === 'MEDIUM' ? 10 : 15;
 
   let solution: number[][] | null = null;
 
   // Procedural generation with mathematical line deduction verification (up to 100 attempts)
   for (let attempt = 0; attempt < 100; attempt++) {
-    const candidate = generateRandomCandidate(size);
+    const candidate = generateRandomCandidate(size, rng);
     const clues = generateClues(candidate);
     if (isSolvableByLineDeduction(size, size, clues.rowClues, clues.colClues)) {
       solution = candidate;
@@ -281,17 +284,17 @@ export function generateRandomPuzzle(difficulty: Difficulty): Puzzle {
 
   // If no 100% deductive candidate was found in 100 attempts, fallback to an organic candidate
   if (!solution) {
-    solution = generateRandomCandidate(size);
+    solution = generateRandomCandidate(size, rng);
   }
 
-  const palette = NEON_PALETTES[Math.floor(Math.random() * NEON_PALETTES.length)];
-  const icon = ICONS[Math.floor(Math.random() * ICONS.length)];
-  const prefix = TITLE_PREFIXES[Math.floor(Math.random() * TITLE_PREFIXES.length)];
-  const suffix = TITLE_SUFFIXES[Math.floor(Math.random() * TITLE_SUFFIXES.length)];
-  const code = Math.floor(100 + Math.random() * 900);
+  const palette = NEON_PALETTES[Math.floor(rng() * NEON_PALETTES.length)];
+  const icon = ICONS[Math.floor(rng() * ICONS.length)];
+  const prefix = TITLE_PREFIXES[Math.floor(rng() * TITLE_PREFIXES.length)];
+  const suffix = TITLE_SUFFIXES[Math.floor(rng() * TITLE_SUFFIXES.length)];
+  const code = Math.floor(100 + rng() * 900);
 
   return {
-    id: `rand_${difficulty.toLowerCase()}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+    id: `rand_${difficulty.toLowerCase()}_${Date.now()}_${code}`,
     title: `${prefix} ${suffix} #${code}`,
     icon,
     difficulty,

@@ -9,6 +9,7 @@ import { Difficulty, MAX_ERRORS, BOARD_SIZE, EMPTY_CELL, formatTime } from './ut
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
+import { localSeed } from '@/lib/seededRandom';
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -99,7 +100,7 @@ const DIFFICULTY_CONFIG: Record<
 
 // ── Level Select Screen ───────────────────────────────────────────────────────
 
-function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void }) {
+function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void | Promise<void> }) {
   const [selected, setSelected] = useState<Difficulty>('easy');
 
   return (
@@ -171,26 +172,41 @@ export function GameSudoku() {
     handleErase,
     toggleNoteMode,
     goToMenu,
+    getEntries,
   } = useSudoku();
 
   const [savedTime, setSavedTime] = useState<number | null>(null);
   const { user, refreshUser } = useAuth();
-  const { startSession, getSessionToken, ensureSessionToken } = useGameSession('sudoku');
+  const { startSession, ensureSessionToken, getSeed, getSessionToken } = useGameSession('sudoku');
   const [showLogin, setShowLogin] = useState(false);
   const scoreSavedRef = useRef(false);
-  const wasGameOverRef = useRef(false);
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
-  // Reset flags and auto-renew session when game starts/restarts after game over
+  /** A new game is a new run: a run token first, then a puzzle dealt from its seed. */
+  const beginGame = useCallback(
+    async (diff?: Difficulty) => {
+      const u = userRef.current;
+      await startSession(u?.id, u?.username, true);
+      startNewGame(diff, getSeed() ?? localSeed());
+    },
+    [startSession, startNewGame, getSeed]
+  );
+
+  // Reset flags when a game starts
   useEffect(() => {
     if (gameState === 'playing') {
       scoreSavedRef.current = false;
       setShowLogin(false);
-      if (wasGameOverRef.current) {
-        startSession(user?.id, user?.username, true);
-      }
     }
-    wasGameOverRef.current = gameState === 'won' || gameState === 'gameover';
-  }, [gameState, startSession, user?.id, user?.username]);
+  }, [gameState]);
+
+  // Signing in mid-game moves the run's token to the account (same run and seed).
+  useEffect(() => {
+    if (user?.id && getSessionToken()) startSession(user.id, user.username);
+  }, [startSession, getSessionToken, user?.id, user?.username]);
 
   // Show login if won and not logged in
   useEffect(() => {
@@ -225,7 +241,7 @@ export function GameSudoku() {
               },
             ],
             duration: elapsedSeconds,
-            gameData: { difficulty, time: elapsedSeconds },
+            gameData: { difficulty, time: elapsedSeconds, entries: getEntries() },
           }),
         }).catch((err) => console.error('Failed to save sudoku match:', err));
 
@@ -238,6 +254,7 @@ export function GameSudoku() {
             game: 'sudoku',
             difficulty,
             time: elapsedSeconds,
+            entries: getEntries(),
             sessionToken,
           }),
         })
@@ -288,12 +305,12 @@ export function GameSudoku() {
               },
             ],
             duration: elapsedSeconds,
-            gameData: { difficulty, time: elapsedSeconds },
+            gameData: { difficulty, time: elapsedSeconds, entries: getEntries() },
           }),
         }).catch((err) => console.error('Failed to save sudoku match:', err));
       })();
     }
-  }, [gameState, user, difficulty, elapsedSeconds, ensureSessionToken, refreshUser]);
+  }, [gameState, user, difficulty, elapsedSeconds, ensureSessionToken, refreshUser, getEntries]);
 
   // Compute remaining counts for each digit
   const remainingCounts = useCallback(() => {
@@ -357,7 +374,7 @@ export function GameSudoku() {
   if (gameState === 'menu') {
     return (
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-        <LevelSelectScreen onStart={startNewGame} />
+        <LevelSelectScreen onStart={beginGame} />
       </motion.div>
     );
   }
@@ -394,7 +411,7 @@ export function GameSudoku() {
 
         {/* New game */}
         <button
-          onClick={() => startNewGame()}
+          onClick={() => void beginGame()}
           className="flex items-center gap-1.5 text-sm text-foreground-secondary hover:text-foreground transition-colors"
         >
           <svg
@@ -486,7 +503,7 @@ export function GameSudoku() {
                   Menu
                 </button>
                 <button
-                  onClick={() => startNewGame()}
+                  onClick={() => void beginGame()}
                   className={`rounded-xl bg-cta px-6 py-2.5 text-sm font-bold text-cta-foreground shadow-lg hover:bg-cta-hover hover:-translate-y-0.5 transition-all focus:outline-none`}
                 >
                   Play Again
@@ -523,7 +540,7 @@ export function GameSudoku() {
                   Menu
                 </button>
                 <button
-                  onClick={() => startNewGame()}
+                  onClick={() => void beginGame()}
                   className={`rounded-xl bg-cta px-6 py-2.5 text-sm font-bold text-cta-foreground shadow-lg hover:bg-cta-hover hover:-translate-y-0.5 transition-all focus:outline-none`}
                 >
                   Try Again

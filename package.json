@@ -10,7 +10,10 @@
     "start": "next start",
     "lint": "next lint",
     "migrate:wordle": "node scripts/migrate-wordle.mjs",
-    "migrate:match-indexes": "node scripts/migrate-match-indexes.mjs"
+    "migrate:match-indexes": "node scripts/migrate-match-indexes.mjs",
+    "migrate:session-indexes": "node scripts/migrate-session-indexes.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@types/three": "^0.185.4",
@@ -31,13 +34,14 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/matter-js": "^0.20.2",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "sharp": "^0.35.3",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

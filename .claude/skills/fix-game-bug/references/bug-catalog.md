@@ -62,13 +62,23 @@ Each entry: **symptom → cause → fix**, with the commit or file where it happ
 
 ### 10. Session expired on long runs
 
-- **Cause**: run longer than `MAX_SESSION_AGE_MS`, or the game is missing from `MAX_SESSION_AGE_MS` / `GAME_TTL_MS` (or the two maps disagree).
-- **Fix**: add the id to both maps with the same value; renew mid-run with `startSession(id, name, true, true)` (`c3af950`).
+- **Cause**: the token passed its lifetime while the background renewal could not run (tab asleep, offline), or the run passed `RUN_MAX_AGE_MS` ("This run is too old…").
+- **Fix**: renew the same run before saving with `startSession(id, name, true, true)` (renewal works on an expired token until the run's maximum age); give long games a `TOKEN_TTL_MS` / `RUN_MAX_AGE_MS` entry in `src/config/gameRules.ts`.
+
+### 10b. Rate rejection ("…physically impossible") right after starting
+
+- **Cause**: duration is the server's run clock since the run's first token. A game that forces a new token mid-run (`startSession(…, true)` on pause/resume, a phase change or a continue) restarts that clock, so the run looks too fast.
+- **Fix**: force a new token only when a new run begins; a coin continue keeps the run's token.
+
+### 10c. `[replay] mismatch` in logs (or 400 with `REPLAY_MODE=enforce`)
+
+- **Cause**: the client's rules and the shared engine diverged (logic added in the component instead of `engine.ts`), a seeded Rng drawn inside a React state updater (StrictMode runs it twice, so the deal shifts), a piece/action applied twice in one frame, or a forged log.
+- **Fix**: replay the run with the game's `replay…()` function from the logged seed and log; move rules into the engine; compute state outside updaters (refs) or build a fresh `createRng(seed, stream)` per draw.
 
 ### 11. 409 "Score has already been recorded"
 
-- **Cause**: two score submissions with one token in a non-progressive game, or a progressive game sent `isFinal: true` on a checkpoint.
-- **Fix**: renew per run; checkpoints send `isFinal: false`; add the game to `isProgressiveGame` in **both** `lib/gameSession.ts` and the score route.
+- **Cause**: two score submissions with one token (or one run: a renewed token cannot record a finished run again) in a non-progressive game, or a progressive game sent `isFinal: true` on a checkpoint.
+- **Fix**: a new token per run; checkpoints send `isFinal: false`; add the game to `PROGRESSIVE_GAMES` in `src/config/gameRules.ts`.
 
 ### 12. Anti-cheat rejects legitimate scores (400 + reason)
 

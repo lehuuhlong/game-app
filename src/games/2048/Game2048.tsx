@@ -9,6 +9,7 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import type { Direction } from "./types";
+import { localSeed } from "@/lib/seededRandom";
 
 export function Game2048() {
   const {
@@ -20,28 +21,39 @@ export function Game2048() {
     gridSize,
     winTile,
     move,
-    restart,
+    start,
     continuePlaying,
+    getMoveLog,
   } = use2048Logic();
 
   const { user, refreshUser } = useAuth();
-  const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession("2048");
+  const { startSession, ensureSessionToken, getElapsedDuration, getSeed } = useGameSession("2048");
   const boardRef = useRef<HTMLDivElement>(null);
   const scoreSavedRef = useRef(false);
   const [showLogin, setShowLogin] = useState(false);
-  const wasPlayingRef = useRef(false);
+  const startedRef = useRef(false);
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  /** A new run: a new run token, then a board dealt from its seed. */
+  const newRun = useCallback(async () => {
+    const u = userRef.current;
+    await startSession(u?.id, u?.username, true);
+    start(getSeed() ?? localSeed());
+  }, [startSession, start, getSeed]);
 
   useEffect(() => {
-    startSession(user?.id, user?.username);
+    if (startedRef.current) return;
+    startedRef.current = true;
+    void newRun();
+  }, [newRun]);
+
+  // Signing in mid-run moves the run's token to the account (same run and seed).
+  useEffect(() => {
+    if (startedRef.current && user?.id) startSession(user.id, user.username);
   }, [startSession, user?.id, user?.username]);
-
-  // Auto-renew session when game transitions to playing
-  useEffect(() => {
-    if (gameStatus === "playing" && !wasPlayingRef.current) {
-      startSession(user?.id, user?.username, true);
-    }
-    wasPlayingRef.current = gameStatus === "playing";
-  }, [gameStatus, startSession, user?.id, user?.username]);
 
   // Show login prompt when game ends and user is not logged in
   useEffect(() => {
@@ -86,7 +98,7 @@ export function Game2048() {
               },
             ],
             duration: elapsed,
-            gameData: { score, highestTile, moveCount },
+            gameData: { score, highestTile, moveCount, moves: getMoveLog() },
           }),
         }).catch((err) => console.error("Failed to save 2048 match:", err));
       }
@@ -101,6 +113,7 @@ export function Game2048() {
           game: "2048",
           score,
           highestTile,
+          moves: getMoveLog(),
           sessionToken,
           duration: elapsed,
           isFinal: isGameOver,
@@ -114,16 +127,15 @@ export function Game2048() {
         })
         .catch((err) => console.error("Failed to save score:", err));
     })();
-  }, [gameStatus, score, tiles, user, refreshUser, moveCount, ensureSessionToken, getElapsedDuration]);
+  }, [gameStatus, score, tiles, user, refreshUser, moveCount, ensureSessionToken, getElapsedDuration, getMoveLog]);
 
   const displayBestScore = user ? Math.max(user.bestScore2048 || 0, score) : bestScore;
 
   const handleRestart = useCallback(() => {
     scoreSavedRef.current = false;
     setShowLogin(false);
-    restart();
-    startSession(user?.id, user?.username, true);
-  }, [restart, startSession, user?.id, user?.username]);
+    void newRun();
+  }, [newRun]);
 
   // ── Keyboard Controls ──────────────────────────────────────────
   const handleKeyDown = useCallback(

@@ -55,22 +55,42 @@ export function GameMinesweeper() {
     restart: restartGame,
     revive,
     changeDifficulty,
+    setRunSeed,
+    getActions,
     isGameInProgress,
   } = useMinesweeper('beginner');
 
   const { user, refreshUser } = useAuth();
-  const { startSession, getSessionToken, ensureSessionToken } = useGameSession('minesweeper');
+  const { startSession, getSessionToken, ensureSessionToken, getSeed } = useGameSession('minesweeper');
   const [showLogin, setShowLogin] = useState(false);
   const scoreSavedRef = useRef(false);
-  const wasGameOverRef = useRef(false);
-
+  const userRef = useRef(user);
   useEffect(() => {
-    startSession(user?.id, user?.username);
-  }, [startSession, user?.id, user?.username, difficulty]);
+    userRef.current = user;
+  }, [user]);
+
+  /** Every board is a new run: a new run token, whose seed places the board's mines. */
+  const newRun = useCallback(async () => {
+    const u = userRef.current;
+    await startSession(u?.id, u?.username, true);
+    const seed = getSeed();
+    if (seed) setRunSeed(seed);
+  }, [startSession, getSeed, setRunSeed]);
+
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    void newRun();
+  }, [newRun]);
+
+  // Signing in mid-game moves the run's token to the account (same run and seed).
+  useEffect(() => {
+    if (user?.id && getSessionToken()) startSession(user.id, user.username);
+  }, [startSession, getSessionToken, user?.id, user?.username]);
 
   const config = DIFFICULTY_PRESETS[difficulty];
   const cellSize = useCellSize(config.cols);
-  const revivingRef = useRef(false);
 
   // Coin continue after hitting a mine; the price grows with the difficulty.
   const cont = useContinue('minesweeper', Boolean(user));
@@ -86,7 +106,6 @@ export function GameMinesweeper() {
       stage: difficulty === 'expert' ? 3 : difficulty === 'intermediate' ? 2 : 1,
       getToken: () => ensureSessionToken(user?.id, user?.username),
       onRevive: () => {
-        revivingRef.current = true;
         revive();
       },
     });
@@ -94,16 +113,6 @@ export function GameMinesweeper() {
   }, [lost]);
   // A loss only ends the run once the continue offer is settled.
   const gameOver = gameStatus === 'won' || (lost && cont.settled);
-
-  // Auto-renew session when game restarts after game over
-  useEffect(() => {
-    if (gameStatus === 'playing' && revivingRef.current) {
-      revivingRef.current = false; // continued run keeps its session
-    } else if (gameStatus === 'playing' && wasGameOverRef.current) {
-      startSession(user?.id, user?.username, true);
-    }
-    wasGameOverRef.current = gameOver;
-  }, [gameStatus, gameOver, startSession, user?.id, user?.username]);
 
   // ── Login prompt on game end (if not logged in) ─────────────────
   useEffect(() => {
@@ -141,7 +150,7 @@ export function GameMinesweeper() {
             },
           ],
           duration: elapsedTime,
-          gameData: { difficulty, time: elapsedTime },
+          gameData: { difficulty, time: elapsedTime, actions: getActions() },
         }),
       }).catch((err) => console.error('Failed to save minesweeper match:', err));
 
@@ -152,6 +161,7 @@ export function GameMinesweeper() {
         difficulty,
         time: elapsedTime,
         duration: elapsedTime,
+        actions: getActions(),
         sessionToken,
       };
 
@@ -204,7 +214,7 @@ export function GameMinesweeper() {
         })
         .catch((err) => console.error('Failed to save minesweeper score:', err));
     })();
-  }, [gameOver, gameStatus, user, difficulty, elapsedTime, ensureSessionToken, startSession, refreshUser]);
+  }, [gameOver, gameStatus, user, difficulty, elapsedTime, ensureSessionToken, startSession, refreshUser, getActions]);
 
   // ── Confirmation dialog state ───────────────────────────────────
   const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty | null>(null);
@@ -216,17 +226,19 @@ export function GameMinesweeper() {
         setPendingDifficulty(d);
       } else {
         changeDifficulty(d);
+        void newRun();
       }
     },
-    [difficulty, isGameInProgress, changeDifficulty],
+    [difficulty, isGameInProgress, changeDifficulty, newRun],
   );
 
   const confirmSwitch = useCallback(() => {
     if (pendingDifficulty) {
       changeDifficulty(pendingDifficulty);
+      void newRun();
       setPendingDifficulty(null);
     }
-  }, [pendingDifficulty, changeDifficulty]);
+  }, [pendingDifficulty, changeDifficulty, newRun]);
 
   const cancelSwitch = useCallback(() => {
     setPendingDifficulty(null);
@@ -249,8 +261,8 @@ export function GameMinesweeper() {
     scoreSavedRef.current = false;
     setShowLogin(false);
     restartGame();
-    startSession(user?.id, user?.username, true);
-  }, [restartGame, startSession, user?.id, user?.username]);
+    void newRun();
+  }, [restartGame, newRun]);
 
   return (
     <div className="flex flex-col items-center gap-6">

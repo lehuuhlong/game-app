@@ -1,14 +1,19 @@
 /**
- * GameSession model for MongoDB.
+ * GameSession model for MongoDB: the registry of consumed game-session tokens.
  *
- * Tracks individual game lifecycles from start to finish.
- * Uses a TTL index to automatically purge expired sessions after 2 hours.
+ * Tokens are stateless (see src/lib/gameSession.ts); a document is written the first time a
+ * token records a score or a match, so a token can never record the same thing twice, and
+ * `runId` lets a renewed token (same run, new token id) find that its run already finished.
+ * `expiresAt` is the last moment any token of the run could still be presented (renewals run
+ * until the run's maximum age, plus one token lifetime); then the TTL index removes it.
  */
 
 import mongoose, { Schema, type Document, type Model } from "mongoose";
 
 export interface IGameSession extends Document {
   sessionId: string;
+  /** The run the token belongs to (renewed tokens of one run share it). */
+  runId?: string | null;
   userId?: mongoose.Types.ObjectId | null;
   username?: string | null;
   gameType: string;
@@ -17,6 +22,7 @@ export interface IGameSession extends Document {
   scoreSubmitted?: boolean;
   matchSubmitted?: boolean;
   completedAt?: Date | null;
+  expiresAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -27,6 +33,11 @@ const GameSessionSchema = new Schema<IGameSession>(
       type: String,
       required: true,
       unique: true,
+      index: true,
+    },
+    runId: {
+      type: String,
+      default: null,
       index: true,
     },
     userId: {
@@ -65,10 +76,10 @@ const GameSessionSchema = new Schema<IGameSession>(
       type: Date,
       default: null,
     },
-    createdAt: {
+    // Removed by the TTL index below once the token can no longer be presented.
+    expiresAt: {
       type: Date,
-      default: Date.now,
-      expires: 7200, // 2 hours TTL auto-deletion
+      default: null,
     },
   },
   {
@@ -77,6 +88,7 @@ const GameSessionSchema = new Schema<IGameSession>(
 );
 
 GameSessionSchema.index({ sessionId: 1, completed: 1 });
+GameSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 if (process.env.NODE_ENV === "development" && mongoose.models.GameSession) {
   delete mongoose.models.GameSession;

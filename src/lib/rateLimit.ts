@@ -1,6 +1,11 @@
 /**
- * In-memory sliding window rate limiter.
- * Suitable for single-instance Next.js server deployments.
+ * Rate limiter.
+ *
+ * - With Upstash Redis configured (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, or
+ *   the `KV_REST_API_URL` + `KV_REST_API_TOKEN` pair the Vercel integration sets), limits are
+ *   fixed-window counters shared by every server instance.
+ * - Without it, or when Redis does not answer within a second, an in-memory sliding window
+ *   per instance (serverless instances each count on their own).
  */
 
 interface RateLimitRecord {
@@ -29,11 +34,57 @@ if (typeof setInterval !== 'undefined') {
  * @param limit Maximum number of requests allowed in window
  * @param windowMs Window duration in milliseconds (default: 60s)
  */
-export function checkRateLimit(
-  key: string,
-  limit = 15,
-  windowMs = 60_000
-): { success: boolean; remaining: number; retryAfter?: number } {
+export type RateLimitResult = { success: boolean; remaining: number; retryAfter?: number };
+
+export async function checkRateLimit(key: string, limit = 15, windowMs = 60_000): Promise<RateLimitResult> {
+  const shared = await checkRedisRateLimit(key, limit, windowMs);
+  return shared ?? checkMemoryRateLimit(key, limit, windowMs);
+}
+
+function redisConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  return url && token ? { url: url.replace(/\/$/, ''), token } : null;
+}
+
+let redisWarned = false;
+
+async function checkRedisRateLimit(key: string, limit: number, windowMs: number): Promise<RateLimitResult | null> {
+  const cfg = redisConfig();
+  if (!cfg) return null;
+  const now = Date.now();
+  const window = Math.floor(now / windowMs);
+  const redisKey = `rl:${key}:${window}`;
+  try {
+    const res = await fetch(`${cfg.url}/pipeline`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify([
+        ['INCR', redisKey],
+        ['PEXPIRE', redisKey, String(windowMs)],
+      ]),
+      signal: AbortSignal.timeout(1000),
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`Redis HTTP ${res.status}`);
+    const out = (await res.json()) as { result?: unknown; error?: string }[];
+    const count = Number(out?.[0]?.result);
+    if (!Number.isFinite(count)) throw new Error(out?.[0]?.error || 'Unexpected Redis reply');
+    if (count > limit) {
+      const retryAfter = Math.max(1, Math.ceil(((window + 1) * windowMs - now) / 1000));
+      return { success: false, remaining: 0, retryAfter };
+    }
+    return { success: true, remaining: limit - count };
+  } catch (err) {
+    if (!redisWarned) {
+      redisWarned = true;
+      console.warn('[rateLimit] Redis unavailable, using the in-memory limiter:', (err as Error).message);
+    }
+    return null;
+  }
+}
+
+function checkMemoryRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const now = Date.now();
   let record = rateLimitStore.get(key);
 

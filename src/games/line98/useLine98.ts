@@ -16,23 +16,10 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  BallColor,
-  BALL_COLORS,
-  Cell,
-  Coord,
-  BOARD_SIZE,
-  SPAWN_COUNT,
-} from "./types";
-import {
-  createEmptyBoard,
-  cloneBoard,
-  findPath,
-  detectMatches,
-  getEmptyCells,
-  shuffle,
-  parseCoordKey,
-} from "./utils";
+import { BallColor, Cell, Coord } from "./types";
+import { createEmptyBoard, cloneBoard, findPath, parseCoordKey } from "./utils";
+import { initialSetup, resolveTurn, type PreviewBall } from "./engine";
+import { createRng, type Rng } from "@/lib/seededRandom";
 
 // ─── Game Phase ──────────────────────────────────────────────────────
 
@@ -46,11 +33,7 @@ export type GamePhase =
 
 // ─── Preview Ball (ghost/tiny ball on the grid) ──────────────────────
 
-export interface PreviewBall {
-  row: number;
-  col: number;
-  color: BallColor;
-}
+export type { PreviewBall };
 
 // ─── Score Event (for floating "+X" animation) ──────────────────────
 
@@ -99,8 +82,8 @@ export interface Line98State {
   // ── Actions ──
   /** Handle a cell click (select ball or move to empty cell). */
   handleCellClick: (row: number, col: number) => void;
-  /** Reset the game to a fresh state. */
-  resetGame: () => void;
+  /** Deal a new game from a run seed (src/hooks/useGameSession getSeed). */
+  startRun: (seed: string) => void;
   /** Called by UI after path animation completes. */
   onAnimationComplete: () => void;
   /** Called by UI after removal animation completes. */
@@ -116,130 +99,6 @@ export interface Line98State {
 // ─── Constants ───────────────────────────────────────────────────────
 
 const LOCAL_STORAGE_KEY = "line98-high-score";
-const INITIAL_SPAWN_COUNT = 5; // First turn spawns 5 balls
-
-// ─── Helpers ─────────────────────────────────────────────────────────
-
-/** Pick a random ball color. */
-function randomColor(): BallColor {
-  return BALL_COLORS[Math.floor(Math.random() * BALL_COLORS.length)];
-}
-
-/** Generate the next 3 preview colors. */
-function generateNextColors(): BallColor[] {
-  return Array.from({ length: SPAWN_COUNT }, () => randomColor());
-}
-
-/**
- * Pick random empty cells for preview ball positions.
- * Returns an array of PreviewBall (position + color).
- */
-function generatePreviewBalls(
-  board: Cell[][],
-  colors: BallColor[]
-): PreviewBall[] {
-  const emptyCells = getEmptyCells(board);
-  shuffle(emptyCells);
-  const count = Math.min(colors.length, emptyCells.length);
-  const previews: PreviewBall[] = [];
-  for (let i = 0; i < count; i++) {
-    previews.push({
-      row: emptyCells[i].row,
-      col: emptyCells[i].col,
-      color: colors[i],
-    });
-  }
-  return previews;
-}
-
-/**
- * Spawn the preview balls onto the board.
- * If a preview cell is now occupied (the player moved a ball there),
- * that preview ball relocates to another available empty cell on the board
- * (such as the cell the player just vacated).
- *
- * @returns The positions where balls were actually placed.
- */
-function spawnPreviewBalls(
-  board: Cell[][],
-  previews: PreviewBall[]
-): Coord[] {
-  const placed: Coord[] = [];
-  const displaced: BallColor[] = [];
-
-  // Phase 1: Spawn previews whose cells are still empty
-  for (const p of previews) {
-    if (board[p.row][p.col] === null) {
-      board[p.row][p.col] = p.color;
-      placed.push({ row: p.row, col: p.col });
-    } else {
-      // Cell was occupied by player move — relocate this preview ball
-      displaced.push(p.color);
-    }
-  }
-
-  // Phase 2: Relocate displaced balls to remaining empty cells
-  if (displaced.length > 0) {
-    const emptyCells = getEmptyCells(board);
-    shuffle(emptyCells);
-    const count = Math.min(displaced.length, emptyCells.length);
-    for (let i = 0; i < count; i++) {
-      const { row, col } = emptyCells[i];
-      board[row][col] = displaced[i];
-      placed.push({ row, col });
-    }
-  }
-
-  return placed;
-}
-
-/**
- * Legacy random spawn (used for initial 5 balls only).
- */
-function spawnBallsRandom(
-  board: Cell[][],
-  colors: BallColor[]
-): Coord[] {
-  const emptyCells = getEmptyCells(board);
-  shuffle(emptyCells);
-  const count = Math.min(colors.length, emptyCells.length);
-  const placed: Coord[] = [];
-  for (let i = 0; i < count; i++) {
-    const { row, col } = emptyCells[i];
-    board[row][col] = colors[i];
-    placed.push({ row, col });
-  }
-  return placed;
-}
-
-/**
- * After spawning, check every newly spawned cell for accidental line
- * matches. Remove matched balls and award score.
- */
-function checkSpawnMatches(
-  board: Cell[][],
-  spawnedCells: Coord[]
-): { matched: Set<string>; score: number } {
-  const allMatched = new Set<string>();
-  let totalScore = 0;
-
-  for (const cell of spawnedCells) {
-    if (board[cell.row][cell.col] === null) continue;
-    const result = detectMatches(board, cell.row, cell.col);
-    if (result.matched.size > 0) {
-      Array.from(result.matched).forEach((key) => allMatched.add(key));
-      totalScore += result.score;
-    }
-  }
-
-  // Remove matched balls
-  Array.from(allMatched).forEach((key) => {
-    const { row, col } = parseCoordKey(key);
-    board[row][col] = null;
-  });
-
-  return { matched: allMatched, score: totalScore };
-}
 
 // ─── Hook ────────────────────────────────────────────────────────────
 
@@ -250,9 +109,7 @@ export function useLine98(): Line98State {
   const [selectedCell, setSelectedCell] = useState<Coord | null>(null);
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(0);
-  const [nextColors, setNextColors] = useState<BallColor[]>(() =>
-    generateNextColors()
-  );
+  const [nextColors, setNextColors] = useState<BallColor[]>([]);
   const [previewBalls, setPreviewBalls] = useState<PreviewBall[]>([]);
   const [moveCount, setMoveCount] = useState(0);
   const [isGameOver, setIsGameOver] = useState(false);
@@ -271,6 +128,8 @@ export function useLine98(): Line98State {
   } | null>(null);
 
   const scoreEventIdRef = useRef(0);
+  /** The run's seeded Rng: every colour and spawn cell draws from it (see engine.ts). */
+  const rngRef = useRef<Rng | null>(null);
   const actionLogRef = useRef<
     Array<{ t: number; from: { r: number; c: number }; to: { r: number; c: number } }>
   >([]);
@@ -318,25 +177,19 @@ export function useLine98(): Line98State {
     setScoreEvents((prev) => prev.filter((e) => e.id !== id));
   }, []);
 
-  // ── Initialize Game (spawn first 5 balls + place 3 previews) ───────
-  const initGame = useCallback(() => {
+  // ── New game from a run seed (5 balls + 3 previews) ───────────────
+  const startRun = useCallback((seed: string) => {
     actionLogRef.current = [];
-    const newBoard = createEmptyBoard();
-    const initialColors = Array.from({ length: INITIAL_SPAWN_COUNT }, () =>
-      randomColor()
-    );
-    spawnBallsRandom(newBoard, initialColors);
+    const rng = createRng(seed, "line98");
+    rngRef.current = rng;
+    const setup = initialSetup(rng);
 
-    // Generate next-3 colors and their preview positions
-    const preview = generateNextColors();
-    const previews = generatePreviewBalls(newBoard, preview);
-
-    setBoard(newBoard);
+    setBoard(setup.board);
     setPhase("idle");
     setSelectedCell(null);
     setScore(0);
-    setNextColors(preview);
-    setPreviewBalls(previews);
+    setNextColors(setup.nextColors);
+    setPreviewBalls(setup.previews);
     setMoveCount(0);
     setIsGameOver(false);
     setAnimatingPath(null);
@@ -345,16 +198,6 @@ export function useLine98(): Line98State {
     setScoreEvents([]);
     pendingMoveRef.current = null;
   }, []);
-
-  // ── Auto-init on first mount ───────────────────────────────────────
-  useEffect(() => {
-    initGame();
-  }, [initGame]);
-
-  // ── Reset Game ─────────────────────────────────────────────────────
-  const resetGame = useCallback(() => {
-    initGame();
-  }, [initGame]);
 
   // ── Handle Cell Click ──────────────────────────────────────────────
   const handleCellClick = useCallback(
@@ -417,79 +260,54 @@ export function useLine98(): Line98State {
     const { from, to } = pending;
     pendingMoveRef.current = null;
     setAnimatingPath(null);
+    const rng = rngRef.current;
+    if (!rng) {
+      setPhase("idle");
+      return;
+    }
 
-    // Execute the move on a cloned board
-    const newBoard = cloneBoard(board);
-    const color = newBoard[from.row][from.col];
-    newBoard[from.row][from.col] = null;
-    newBoard[to.row][to.col] = color;
-
-    // Record action log entry with timestamp for anti-cheat verification
+    // Record action log entry with timestamp: the server replays it (and checks the timing)
     actionLogRef.current.push({
       t: Date.now(),
       from: { r: from.row, c: from.col },
       to: { r: to.row, c: to.col },
     });
+    setMoveCount((c) => c + 1);
 
-    // Check for matches at the destination
-    const matchResult = detectMatches(newBoard, to.row, to.col);
+    const turn = resolveTurn(rng, board, previewBalls, from, to);
 
-    if (matchResult.matched.size > 0) {
-      // Matches found! Trigger removal animation.
-      // Do NOT spawn preview balls this turn.
-      setBoard(newBoard);
-      setRemovingCells(matchResult.matched);
+    if (turn.kind === "match") {
+      // Line completed: pop the matched balls, no spawn this turn.
+      setBoard(turn.movedBoard);
+      setRemovingCells(turn.match.matched);
       setPhase("removing");
-      setMoveCount((c) => c + 1);
+      emitScoreEvent(turn.points, turn.match.lineCount >= 2, to);
+      setScore((s) => s + turn.points);
+      return;
+    }
 
-      // Emit score event
-      emitScoreEvent(
-        matchResult.score,
-        matchResult.lineCount >= 2,
-        to
-      );
-      setScore((s) => s + matchResult.score);
+    if (turn.spawnPoints > 0) {
+      emitScoreEvent(turn.spawnPoints, false, turn.placed[0]);
+      setScore((s) => s + turn.spawnPoints);
+    }
+
+    setBoard(turn.board);
+    if (turn.gameOver) {
+      setPreviewBalls([]);
+      setPhase("game-over");
+      setIsGameOver(true);
+      return;
+    }
+
+    setNextColors(turn.nextColors);
+    setPreviewBalls(turn.previews);
+    // Cells removed by a spawn-completed line do not animate in
+    const survivingSpawns = turn.placed.filter((c) => turn.board[c.row][c.col] !== null);
+    if (survivingSpawns.length > 0) {
+      setSpawningCells(survivingSpawns);
+      setPhase("spawning");
     } else {
-      // No matches — spawn the preview balls at their pre-determined positions.
-      // If the player moved into a preview cell, that preview is displaced (skipped).
-      const placed = spawnPreviewBalls(newBoard, previewBalls);
-
-      // Check if spawned balls accidentally formed lines
-      const spawnMatch = checkSpawnMatches(newBoard, placed);
-      if (spawnMatch.score > 0) {
-        emitScoreEvent(spawnMatch.score, false, placed[0]);
-        setScore((s) => s + spawnMatch.score);
-      }
-
-      // Check for game over (no empty cells left at all)
-      const emptyCells = getEmptyCells(newBoard);
-      if (emptyCells.length === 0) {
-        setBoard(newBoard);
-        setPreviewBalls([]);
-        setPhase("game-over");
-        setIsGameOver(true);
-        setMoveCount((c) => c + 1);
-        return;
-      }
-
-      // Generate new preview colors and their positions on the updated board
-      const newColors = generateNextColors();
-      const newPreviews = generatePreviewBalls(newBoard, newColors);
-
-      setBoard(newBoard);
-      setNextColors(newColors);
-      setPreviewBalls(newPreviews);
-      // Filter out cells that were removed by spawn-match
-      const survivingSpawns = placed.filter(
-        (c) => newBoard[c.row][c.col] !== null
-      );
-
-      if (survivingSpawns.length > 0) {
-        setSpawningCells(survivingSpawns);
-        setPhase("spawning");
-      } else {
-        setPhase("idle");
-      }
+      setPhase("idle");
     }
   }, [board, previewBalls, emitScoreEvent]);
 
@@ -535,7 +353,7 @@ export function useLine98(): Line98State {
     moveCount,
     isGameOver,
     handleCellClick,
-    resetGame,
+    startRun,
     onAnimationComplete,
     onRemovalComplete,
     onSpawnComplete,
