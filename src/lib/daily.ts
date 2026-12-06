@@ -113,7 +113,9 @@ function scoreRun(rule: DailyGameRule, claims: SessionClaims, data: Record<strin
   }
   if (!replayPasses(rule.id, claims, data)) return base;
 
-  const won = data.result === 'win' || data.won === true;
+  // A reported loss is never a win: the Sudoku and Minesweeper verifiers skip a loss (nothing to
+  // prove), so `won: true` next to `result: 'loss'` would otherwise rank an unsolved board.
+  const won = data.result !== 'loss' && (data.result === 'win' || data.won === true);
   // The same plausibility rules as the score route (a replay proves the moves are legal, not
   // that a person made them at that speed), on the server's clock.
   const plausible = (score: number) =>
