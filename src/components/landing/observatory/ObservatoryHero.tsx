@@ -2,7 +2,8 @@
 
 import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
 import { GAMES } from '@/config/games';
 import { getGameSvgIcon } from '../GameIcons';
 import { GAME_DURATIONS } from '../GameCard3D';
@@ -61,7 +62,7 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
   // Default to a solo game a first-time visitor can start instantly.
   const [modeIndex, setModeIndex] = useState(0);
   const modeRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
 
   const mode = MODES[modeIndex];
   const target = useMemo(() => GAMES.find((g) => g.id === mode.targetId) ?? GAMES[0], [mode]);

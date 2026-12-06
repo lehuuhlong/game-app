@@ -18,7 +18,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
@@ -113,7 +114,7 @@ export function GameTankBattle() {
   const pendingGuestScoreRef = useRef<{ stats: RunStats; duration: number } | null>(null);
   const canvasPointerIdRef = useRef<number | null>(null);
 
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const displayBest = Math.max(dbBest, hud.highScore);
   const arenaHeight = Math.round(arenaWidth * ARENA_ASPECT);
   const frameWidth = arenaWidth + 2; // console border (1px each side)

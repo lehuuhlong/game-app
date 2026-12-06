@@ -15,7 +15,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
@@ -234,7 +235,7 @@ export function GameMazeMuncher() {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [arenaWidth, setArenaWidth] = useState(ARENA_MAX_WIDTH);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
 
   const displayBest = Math.max(dbBest, hud.highScore);
   const isNewBest = hud.score > 0 && hud.score > hud.runStartBest && hud.score >= dbBest;

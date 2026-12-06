@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useReducedMotion } from 'framer-motion';
+import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
 import { GAMES, getGameDisplayTitle } from '@/config/games';
 import { GameVisualGraphic } from '../GameVisualGraphic';
 import type { ArcadeLive } from './useArcadeLive';
@@ -83,7 +83,7 @@ function HourBars({ bins }: { bins: number[] }) {
  * offscreen: a running SMIL animation re-lays out the page every frame wherever it sits.
  */
 function LobbyRadar({ ids }: { ids: string[] }) {
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const ref = useRef<HTMLDivElement | null>(null);
   usePausedSvg(ref, Boolean(reduce));
   const blips = ids.slice(0, 12).map((id) => {

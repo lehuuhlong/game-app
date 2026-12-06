@@ -573,7 +573,9 @@ function getInitialEcoMode(): boolean {
 }
 
 export function useSpaceInvadersEngine(initialHighScore = 0) {
-  const initialEco = getInitialEcoMode();
+  // The server cannot read the stored choice, core count or reduced motion, so the first
+  // render always starts with HQ graphics; the client value is applied after mount.
+  const initialEco = false;
   const [hudState, setHudState] = useState<SpaceInvadersState>(() => ({
     status: 'IDLE',
     score: 0,
@@ -625,9 +627,14 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
   const hudStateDirtyRef = useRef<boolean>(true);
   const currentFpsRef = useRef<number>(60);
 
-  // Sync ref if needed
+  // Apply the client-only Eco Mode default on the first frame (no SSR mismatch).
   useEffect(() => {
-    isEcoModeRef.current = getInitialEcoMode();
+    const id = requestAnimationFrame(() => {
+      const eco = getInitialEcoMode();
+      isEcoModeRef.current = eco;
+      if (eco) setHudState((prev) => ({ ...prev, isEcoMode: true }));
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   // Hot-path mutable state

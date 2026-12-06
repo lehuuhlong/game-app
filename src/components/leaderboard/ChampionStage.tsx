@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
 import { useAuth } from '@/components/auth';
 import { GAMES } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
@@ -205,7 +206,7 @@ function shareOf(r: BoardRow, leader: BoardRow) {
  * larger cup for the champion. Cards rise once per board.
  */
 function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const places = [2, 1, 3];
   const delay: Record<number, number> = { 3: 0.04, 2: 0.12, 1: 0.2 };
   const champion = rows[0];
@@ -366,7 +367,7 @@ export function ChampionStage({
 }) {
   const { user } = useAuth();
   const me = user?.username;
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const router = useRouter();
   const pathname = usePathname();
 
