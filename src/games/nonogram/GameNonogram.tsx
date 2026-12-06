@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
 import { Difficulty } from './types';
-import { generateRandomPuzzle } from './puzzles';
+import { encodeFilled } from './scoring';
+import { localSeed } from '@/lib/seededRandom';
 import { useNonogramEngine } from './useNonogramEngine';
 import * as Sounds from './sounds';
 
@@ -210,7 +211,7 @@ function LevelSelectScreen({
 
 export function GameNonogram() {
   const { user } = useAuth();
-  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession('nonogram');
+  const { startSession, ensureSessionToken, getElapsedDuration, getSeed, getSessionToken } = useGameSession('nonogram');
 
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>('EASY');
   const [isMuted, setIsMuted] = useState(Sounds.getMuted());
@@ -230,13 +231,13 @@ export function GameNonogram() {
     status,
     mistakes,
     mistakeTrigger,
+    hintsUsed,
     timer,
     score,
     stars,
     completedRows,
     completedCols,
     startNewGame,
-    selectPuzzle,
     goToMenu,
     handlePointerDown,
     handlePointerEnter,
@@ -320,6 +321,13 @@ export function GameNonogram() {
               },
             ],
             duration: elapsed || timer,
+            gameData: {
+              level: selectedDifficulty.toLowerCase(),
+              time: timer,
+              mistakes,
+              hints: hintsUsed,
+              filled: encodeFilled(grid),
+            },
           }),
         });
 
@@ -332,6 +340,9 @@ export function GameNonogram() {
               level: selectedDifficulty.toLowerCase(),
               time: timer,
               score,
+              mistakes,
+              hints: hintsUsed,
+              filled: encodeFilled(grid),
               sessionToken,
             }),
           });
@@ -361,17 +372,31 @@ export function GameNonogram() {
     selectedDifficulty,
     ensureSessionToken,
     getElapsedDuration,
+    mistakes,
+    hintsUsed,
+    grid,
   ]);
 
-  // Start game flow: start session, generate puzzle, start timer
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  // Start game flow: a new run token, then a puzzle dealt from its seed (starts the timer)
   const handleStartGame = useCallback(
-    (diff = selectedDifficulty) => {
+    async (diff = selectedDifficulty) => {
       scoreSavedRef.current = false;
-      startSession(user?.id, user?.username, true);
-      startNewGame(diff);
+      const u = userRef.current;
+      await startSession(u?.id, u?.username, true);
+      startNewGame(diff, getSeed() ?? localSeed());
     },
-    [selectedDifficulty, startSession, user?.id, user?.username, startNewGame]
+    [selectedDifficulty, startSession, startNewGame, getSeed]
   );
+
+  // Signing in mid-game moves the run's token to the account (same run and seed).
+  useEffect(() => {
+    if (user?.id && getSessionToken()) startSession(user.id, user.username);
+  }, [startSession, getSessionToken, user?.id, user?.username]);
 
   // Toggle audio
   const toggleSound = () => {
@@ -382,10 +407,7 @@ export function GameNonogram() {
 
   // Next puzzle action
   const handleNextPuzzle = () => {
-    scoreSavedRef.current = false;
-    startSession(user?.id, user?.username, true);
-    const nextPuzzle = generateRandomPuzzle(selectedDifficulty);
-    selectPuzzle(nextPuzzle);
+    void handleStartGame(selectedDifficulty);
   };
 
   // Switch difficulty in menu
@@ -455,7 +477,7 @@ export function GameNonogram() {
         <LevelSelectScreen
           selectedDifficulty={selectedDifficulty}
           onSelectDifficulty={handleSelectDifficulty}
-          onStart={() => handleStartGame(selectedDifficulty)}
+          onStart={() => void handleStartGame(selectedDifficulty)}
           onShowRules={() => setShowRules(true)}
           isMuted={isMuted}
           onToggleSound={toggleSound}

@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { dealSudoku, type SudokuEntry } from "./engine";
 import { 
   Difficulty, 
-  generateSolvedBoard, 
-  generatePuzzle, 
   getConflicts, 
   cloneBoard, 
   BOARD_SIZE, 
@@ -47,6 +46,8 @@ export function useSudoku() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(0);
+  /** Digits placed and cells erased this game, replayed by the server (see engine.ts). */
+  const entriesRef = useRef<SudokuEntry[]>([]);
 
   const stopTimer = useCallback(() => {
     if (timerRef.current) {
@@ -66,13 +67,13 @@ export function useSudoku() {
   // Clean up timer on unmount
   useEffect(() => () => stopTimer(), [stopTimer]);
 
-  const startNewGame = useCallback((newDifficulty?: Difficulty) => {
+  /** Deal a new puzzle from a run seed (src/hooks/useGameSession getSeed). */
+  const startNewGame = useCallback((newDifficulty: Difficulty | undefined, seed: string) => {
     const diff = newDifficulty || difficulty;
     setDifficulty(diff);
 
-    // Generate new boards
-    const solved = generateSolvedBoard();
-    const puzzle = generatePuzzle(solved, diff);
+    const { solved, puzzle } = dealSudoku(seed, diff);
+    entriesRef.current = [];
 
     setSolvedBoard(solved);
     setInitialBoard(cloneBoard(puzzle));
@@ -126,6 +127,7 @@ export function useSudoku() {
 
     // Check against solution
     const isCorrect = solvedBoard[row][col] === value;
+    entriesRef.current.push([row, col, value]);
 
     setCurrentBoard(prev => {
       const newBoard = cloneBoard(prev);
@@ -176,6 +178,7 @@ export function useSudoku() {
   const eraseCell = useCallback((row: number, col: number) => {
     if (gameState !== "playing") return;
     if (initialBoard[row][col] !== EMPTY_CELL) return;
+    entriesRef.current.push([row, col, EMPTY_CELL]);
 
     setCurrentBoard(prev => {
       const newBoard = cloneBoard(prev);
@@ -206,6 +209,8 @@ export function useSudoku() {
     setNoteMode(prev => !prev);
   }, []);
 
+  const getEntries = useCallback(() => entriesRef.current, []);
+
   const goToMenu = useCallback(() => {
     stopTimer();
     setGameState("menu");
@@ -231,5 +236,6 @@ export function useSudoku() {
     handleErase,
     toggleNoteMode,
     goToMenu,
+    getEntries,
   };
 }
