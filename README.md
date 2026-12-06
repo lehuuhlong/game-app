@@ -246,7 +246,7 @@ Notes:
 - `NEXT_PUBLIC_SOCKET_URL` is inlined at build time. Changing it requires a redeploy.
 - Always set `GAME_SESSION_SECRET` in production. Without it, every session, score and match request fails with 500 (fail-closed).
 - `CLIENT_ORIGIN` takes a comma-separated list, so a stable preview or staging domain can join online rooms too.
-- On a redeploy the socket server stops opening rooms, lets matches in progress finish for `SHUTDOWN_GRACE_MS` (default 25 s), then exits. Rooms live in memory, so matches still running at that point are lost.
+- On a redeploy the socket server stops opening rooms, lets matches in progress finish for `SHUTDOWN_GRACE_MS` (default 25 s), then exits; a match still running then is cancelled (nobody is awarded the win). Railway kills the process `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` after SIGTERM (default 0), so set that variable above the grace period.
 - `GET /api/health` pings MongoDB and reports the deployed commit; point an uptime monitor at it and at the socket server's `/health`.
 - When a change touches the socket protocol, deploy the socket server first.
 
