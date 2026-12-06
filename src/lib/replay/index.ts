@@ -21,12 +21,14 @@ import { verify2048 } from './verifiers/game2048';
 import { verifyLine98 } from './verifiers/line98';
 import { verifySudoku } from './verifiers/sudoku';
 import { verifyNonogram } from './verifiers/nonogram';
+import { verifyMinesweeper } from './verifiers/minesweeper';
 
 const VERIFIERS: Record<string, ReplayVerifier> = {
   '2048': verify2048,
   line98: verifyLine98,
   sudoku: verifySudoku,
   nonogram: verifyNonogram,
+  minesweeper: verifyMinesweeper,
 };
 
 export type ReplayMode = 'off' | 'shadow' | 'enforce';
