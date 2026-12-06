@@ -2,9 +2,10 @@
  * GameSession model for MongoDB: the registry of consumed game-session tokens.
  *
  * Tokens are stateless (see src/lib/gameSession.ts); a document is written the first time a
- * token records a score or a match, so a token can never record the same thing twice.
- * `expiresAt` is the token's own expiry: the document lives exactly as long as the token
- * could still be presented, then the TTL index removes it.
+ * token records a score or a match, so a token can never record the same thing twice, and
+ * `runId` lets a renewed token (same run, new token id) find that its run already finished.
+ * `expiresAt` is the last moment any token of the run could still be presented (renewals run
+ * until the run's maximum age, plus one token lifetime); then the TTL index removes it.
  */
 
 import mongoose, { Schema, type Document, type Model } from "mongoose";
@@ -37,6 +38,7 @@ const GameSessionSchema = new Schema<IGameSession>(
     runId: {
       type: String,
       default: null,
+      index: true,
     },
     userId: {
       type: Schema.Types.ObjectId,

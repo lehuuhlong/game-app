@@ -13,6 +13,13 @@
  *   - `off` — no replays.
  *
  * Runs whose token has no seed (version 1 tokens from before the upgrade) are not replayed.
+ *
+ * Not replayed, by design:
+ *   - Real-time action games (Flappy Bird, T-Rex, Neon Snake, Brick Breaker, Space Invaders,
+ *     Tank Battle, Maze Muncher, Egg Pop, Aim Trainer, Keystroke Comet): the result depends on
+ *     frame timing, so they keep the rate and shape checks in src/lib/gameSecurity.ts.
+ *   - Pikachu: its score includes a time-left bonus measured on the client, and a run resumes
+ *     from checkpoints saved mid-run, so the server never sees the whole run.
  */
 
 import type { SessionClaims } from '@/lib/gameSession';

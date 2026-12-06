@@ -298,6 +298,27 @@ export async function verifyAndConsumeGameSession(
 
   await dbConnect();
 
+  // A run is recorded once. Renewing gives the run a new token id, so a finished run is also
+  // looked up by its run id: a renewed token cannot record the same run's match, or its final
+  // score, a second time.
+  if (claims.runId !== sessionId && (action === 'match' || isFinal)) {
+    const finished = await GameSession.exists({
+      runId: claims.runId,
+      sessionId: { $ne: sessionId },
+      ...(action === 'match' ? { matchSubmitted: true } : { scoreSubmitted: true, completed: true }),
+    });
+    if (finished) {
+      return {
+        valid: false,
+        error:
+          action === 'match'
+            ? 'Match has already been recorded for this run'
+            : 'Score has already been recorded for this run',
+        status: 409,
+      };
+    }
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const claimExisting = async (existing: any): Promise<VerifySessionResult> => {
     if (action === 'score' && existing.scoreSubmitted && (!progressive || existing.completed)) {
@@ -348,8 +369,11 @@ export async function verifyAndConsumeGameSession(
         scoreSubmitted: action === 'score',
         matchSubmitted: action === 'match',
         completedAt: new Date(),
-        // Kept until the token itself could no longer be presented.
-        expiresAt: new Date(claims.expiresAt + CLOCK_SKEW_MS),
+        // Kept until no token of the run could be presented: renewals are issued until the
+        // run's maximum age and each lives one token lifetime.
+        expiresAt: new Date(
+          Math.max(claims.expiresAt, claims.startTime + runMaxAgeMs(gameType) + tokenTtlMs(gameType)) + CLOCK_SKEW_MS
+        ),
       });
     } catch (err) {
       if ((err as { code?: number })?.code !== 11000) throw err;
