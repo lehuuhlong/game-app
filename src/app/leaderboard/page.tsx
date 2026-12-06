@@ -18,8 +18,9 @@ const VIEWS: { id: View; label: string; short: string }[] = [
   { id: 'history', label: 'Match history', short: 'History' },
 ];
 
-function LeaderboardContent() {
-  const params = useSearchParams();
+type Params = Pick<URLSearchParams, 'get' | 'toString'>;
+
+function LeaderboardContent({ params }: { params: Params }) {
   const router = useRouter();
   const pathname = usePathname();
   const requested = params.get('view');
@@ -75,7 +76,7 @@ function LeaderboardContent() {
       </div>
 
       <div>
-        {view === 'rankings' && <ChampionStage onOpenPlayer={openPlayer} />}
+        {view === 'rankings' && <ChampionStage onOpenPlayer={openPlayer} params={params} />}
         {view === 'h2h' && (
           <Rivalry key={`${pair.p1 ?? ''}|${pair.p2 ?? ''}`} initialP1={pair.p1} initialP2={pair.p2} onOpenPlayer={openPlayer} />
         )}
@@ -85,10 +86,21 @@ function LeaderboardContent() {
   );
 }
 
+function LeaderboardWithParams() {
+  return <LeaderboardContent params={useSearchParams()} />;
+}
+
+/**
+ * useSearchParams() makes the static page render its Suspense fallback on the server, so the
+ * fallback is the leaderboard itself with no query (default view and game): its frame paints
+ * before any JavaScript runs; the client then renders with the real query.
+ */
 export default function LeaderboardPage() {
   return (
-    <Suspense fallback={<div data-surface="wall" className="min-h-screen" />}>
-      <LeaderboardContent />
+    <Suspense fallback={<LeaderboardContent params={NO_PARAMS} />}>
+      <LeaderboardWithParams />
     </Suspense>
   );
 }
+
+const NO_PARAMS: Params = new URLSearchParams();

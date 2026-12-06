@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { siteUrl } from "@/lib/siteUrl";
 import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar, Footer } from "@/components/shared";
@@ -21,15 +22,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: "Game Portal — Play 2048, Caro & More",
   description:
     "A modern web game portal. Play classic puzzle games, compete on leaderboards, and challenge friends in real-time.",
   keywords: ["games", "2048", "caro", "gomoku", "online games", "multiplayer"],
+  applicationName: "Game Portal",
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
   },
+  openGraph: {
+    type: "website",
+    siteName: "Game Portal",
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "Game Portal", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#050a18",
+  colorScheme: "dark",
 };
 
 // Flags WebKit (Safari, and every iOS browser) before first paint so CSS (`webkit:` variant)

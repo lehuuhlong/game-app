@@ -42,7 +42,7 @@ python3 .claude/skills/new-game/scripts/scaffold.py <game-id> <PascalName> "<Tit
 # e.g. python3 .claude/skills/new-game/scripts/scaffold.py towerdefense TowerDefense "Neon Bastion" bestScoreTowerDefense
 ```
 
-Creates `src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}` and `src/app/games/<id>/page.tsx` (never overwrites; rejects titles with quotes, backslashes, braces or angle brackets, and turns `'` into `’`). The generated files pass the repo's ESLint (React Compiler rules) as-is, and `tsc` as soon as `<statField>` is added to `AuthUser` in the registration step (until then tsc reports it missing — expected). Keep their structure:
+Creates `src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}` and `src/app/games/<id>/{page.tsx, opengraph-image.tsx}` (the link-preview image, drawn by `src/lib/og.tsx` from the registry entry and the `GameIcons.tsx` icon; never overwrites; rejects titles with quotes, backslashes, braces or angle brackets, and turns `'` into `’`). The generated files pass the repo's ESLint (React Compiler rules) as-is, and `tsc` as soon as `<statField>` is added to `AuthUser` in the registration step (until then tsc reports it missing — expected). Keep their structure:
 
 - **Refs for the hot path, React state only for the HUD** (`syncHud()` on events + every 120 ms while playing).
 - **One rAF loop**, scheduled at the top of `frame()` inside `try/catch`; cancelled in cleanup; effect deps are stable `useCallback`s.

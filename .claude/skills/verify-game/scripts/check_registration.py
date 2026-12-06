@@ -255,6 +255,11 @@ def main() -> int:
     print("── Game folder & route")
     r.check((root / "src" / "games" / gid / "index.ts").is_file(), f"src/games/{gid}/index.ts", f"src/games/{gid}/index.ts missing")
     r.check((root / "src" / "app" / "games" / gid / "page.tsx").is_file(), f"src/app/games/{gid}/page.tsx", f"src/app/games/{gid}/page.tsx missing")
+    r.check(
+        (root / "src" / "app" / "games" / gid / "opengraph-image.tsx").is_file(),
+        f"src/app/games/{gid}/opengraph-image.tsx (link preview)",
+        f"src/app/games/{gid}/opengraph-image.tsx missing: copy another game's and change the id (gameOgImage('{gid}'))",
+    )
 
     print("── Registry & discovery")
     r.need(GAMES_TS, f"id: '{gid}'", "GAMES entry (config/games.ts)")
