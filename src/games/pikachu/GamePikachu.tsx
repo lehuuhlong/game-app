@@ -69,6 +69,11 @@ export function GamePikachu() {
   const wasGameOverRef = useRef(false);
   const saveClearedRef = useRef(false);
   const accumulatedDurationRef = useRef(0);
+  /** Set while handleNextLevel moves from the level 6 victory into endless mode. */
+  const continuingRunRef = useRef(false);
+  /** The level 6 victory score save (it writes the endless-mode checkpoint); settles, never rejects. */
+  const victorySaveRef = useRef<Promise<void> | null>(null);
+  const advancingRef = useRef(false);
 
   // Sync accumulated duration whenever a saved game is loaded
   useEffect(() => {
@@ -132,12 +137,18 @@ export function GamePikachu() {
   useEffect(() => {
     const isGameOver = status === 'game_over' || status === 'victory';
     if (!isGameOver && wasGameOverRef.current) {
-      // Starting a fresh run after previous game over: force new session token & reset start time
-      startSession(user?.id, user?.username, true);
-      accumulatedDurationRef.current = 0;
-      matchSavedRef.current = false;
-      userScoreSavedRef.current = false;
-      setIsSaved(false);
+      if (continuingRunRef.current) {
+        // Entering endless mode: handleNextLevel already started the new run with the play
+        // time carried over.
+        continuingRunRef.current = false;
+      } else {
+        // Starting a fresh run after previous game over: force new session token & reset start time
+        startSession(user?.id, user?.username, true);
+        accumulatedDurationRef.current = 0;
+        matchSavedRef.current = false;
+        userScoreSavedRef.current = false;
+        setIsSaved(false);
+      }
     }
     wasGameOverRef.current = isGameOver;
   }, [status, startSession, user?.id, user?.username]);
@@ -161,12 +172,13 @@ export function GamePikachu() {
     }
   }, [status, user]);
 
-  // Clear save on game over or victory so completed or lost runs cannot be resumed.
+  // Clear save on game over so lost runs cannot be resumed. (Victory writes a checkpoint for
+  // endless mode instead: see the score save below and handleNextLevel.)
   // Runs once per finished run: refreshUser() replaces the user object and triggers a
   // profile re-sync, so depending on `user` without a guard re-fires this effect forever.
   const userId = user?.id;
   useEffect(() => {
-    const isFinished = status === 'game_over' || status === 'victory';
+    const isFinished = status === 'game_over';
     if (!isFinished) {
       saveClearedRef.current = false;
       return;
@@ -199,9 +211,27 @@ export function GamePikachu() {
     const isGameOver = status === 'game_over' || status === 'victory';
     if ((!isLevelCleared && !isGameOver) || score <= 0) return;
 
-    (async () => {
+    // The run that sends the victory save (the effect re-runs whenever `user` changes).
+    const sendsVictorySave = status === 'victory' && !!user?.id && !userScoreSavedRef.current;
+    const job = (async () => {
       const sessionToken = await ensureSessionToken(user?.id, user?.username);
       const elapsed = getTotalElapsedDuration();
+
+      // Level 6 victory ends this run, but the player may go on into endless mode: keep a
+      // checkpoint for the next level so that run (a new one) can carry this play time.
+      const victorySave: PikachuSaveData | undefined =
+        status === 'victory'
+          ? {
+              nextLevelIdx: levelIdx + 1,
+              currentLevel: levelIdx + 1,
+              score,
+              hintsLeft,
+              accumulatedDuration: elapsed,
+              savedAt: Date.now(),
+              userId: user?.id || null,
+            }
+          : undefined;
+      if (victorySave) savePikachuProgress(victorySave);
 
       // Save match session to /api/matches on game completion
       if (isGameOver && !matchSavedRef.current) {
@@ -231,7 +261,7 @@ export function GamePikachu() {
         const shouldUpdateScore = score > (user.pikachuBestScore || 0);
         const shouldUpdateLevel = (levelIdx + 1) > (user.pikachuHighestLevel || 0);
 
-        if (shouldUpdateScore || shouldUpdateLevel) {
+        if (shouldUpdateScore || shouldUpdateLevel || victorySave) {
           userScoreSavedRef.current = true;
 
           const payload = {
@@ -241,9 +271,10 @@ export function GamePikachu() {
             sessionToken,
             duration: elapsed,
             isFinal: isGameOver,
+            ...(victorySave ? { savedGame: victorySave } : {}),
           };
 
-          fetch(`/api/users/${user.id}/score`, {
+          const scoreSave = fetch(`/api/users/${user.id}/score`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -281,12 +312,16 @@ export function GamePikachu() {
               }
             })
             .catch((e) => console.error('Failed to save pikachu score:', e));
+          if (victorySave) await scoreSave;
         } else {
           // Score has not beaten best score, mark handled so we don't repeatedly check
           userScoreSavedRef.current = true;
         }
       }
     })();
+    if (sendsVictorySave) {
+      victorySaveRef.current = job.catch((e) => console.error('Failed to save pikachu victory:', e));
+    }
   }, [
     status,
     score,
@@ -378,14 +413,15 @@ export function GamePikachu() {
       savedProgress.accumulatedDuration || 0,
       minPriorDuration
     );
-    await startSession(user?.id, user?.username, true);
+    const runToken = await startSession(user?.id, user?.username, true);
     matchSavedRef.current = false;
     userScoreSavedRef.current = false;
     setIsSaved(false);
 
     // Consume the checkpoint immediately upon starting to play
-    // If player quits mid-level, closes browser, or completes the game, they cannot replay from this checkpoint
-    clearPikachuProgress(user?.id);
+    // If player quits mid-level, closes browser, or completes the game, they cannot replay from this checkpoint.
+    // The new run's token lets the server carry the checkpoint's play time over to this run.
+    clearPikachuProgress(user?.id, runToken);
     const targetSave = savedProgress;
     setSavedProgress(null);
     if (user) {
@@ -410,20 +446,39 @@ export function GamePikachu() {
     startNewGame();
   }, [user, refreshUser, setSavedProgress, startSession, startNewGame]);
 
-  const handleNextLevel = () => {
-    // When advancing to next level, consume any existing checkpoint
-    clearPikachuProgress(user?.id);
-    setSavedProgress(null);
-    if (user) {
-      refreshUser({ pikachuSavedGame: null });
+  const handleNextLevel = async () => {
+    if (advancingRef.current) return;
+    advancingRef.current = true;
+    try {
+      const enteringEndless = status === 'victory';
+      setSavedProgress(null);
+      if (user) {
+        refreshUser({ pikachuSavedGame: null });
+      }
+      setIsSaved(false);
+      matchSavedRef.current = false;
+      userScoreSavedRef.current = false;
+      setShowLogin(false);
+      if (enteringEndless) {
+        // The level 6 victory recorded this run (final score + match). Endless mode is a new run
+        // that resumes the victory checkpoint, so the play time so far carries over.
+        const playedSeconds = getTotalElapsedDuration();
+        await victorySaveRef.current;
+        victorySaveRef.current = null;
+        continuingRunRef.current = true;
+        const runToken = await startSession(user?.id, user?.username, true);
+        accumulatedDurationRef.current = playedSeconds;
+        clearPikachuProgress(user?.id, runToken);
+      } else {
+        // When advancing to next level, consume any existing checkpoint
+        clearPikachuProgress(user?.id);
+        // Renew session token (but preserve original start time) when advancing to next level.
+        startSession(user?.id, user?.username, true, true);
+      }
+      nextLevel();
+    } finally {
+      advancingRef.current = false;
     }
-    setIsSaved(false);
-    matchSavedRef.current = false;
-    userScoreSavedRef.current = false;
-    setShowLogin(false);
-    // Renew session token (but preserve original start time) when advancing to next level.
-    startSession(user?.id, user?.username, true, true);
-    nextLevel();
   };
 
   const handleRestart = () => {
@@ -767,7 +822,7 @@ export function GamePikachu() {
               <div className="flex flex-col gap-2.5">
                 <button
                   type="button"
-                  onClick={handleNextLevel}
+                  onClick={() => void handleNextLevel()}
                   className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base flex items-center justify-center gap-2"
                 >
                   <span>
@@ -884,7 +939,7 @@ export function GamePikachu() {
               <div className="flex flex-col gap-2.5">
                 <button
                   type="button"
-                  onClick={handleNextLevel}
+                  onClick={() => void handleNextLevel()}
                   className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base flex items-center justify-center gap-2"
                 >
                   <span>Enter Endless Mode (Level 7) ➔</span>

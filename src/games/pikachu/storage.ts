@@ -70,14 +70,16 @@ export function loadPikachuProgress(userId?: string | null): PikachuSaveData | n
 
 /**
  * Clears saved checkpoint from localStorage and MongoDB (e.g. on Game Over or upon resume).
+ * `sessionToken`: the token of the run that resumes the checkpoint; the server hands the
+ * checkpoint's vouched play time to that run (src/lib/pikachuSave.ts).
  */
-export function clearPikachuProgress(userId?: string | null): void {
+export function clearPikachuProgress(userId?: string | null, sessionToken?: string | null): void {
   if (typeof window === 'undefined') return;
   try {
     if (userId) {
       localStorage.removeItem(getPikachuSaveKey(userId));
       // Asynchronously delete from MongoDB so other devices cannot reuse it
-      clearPikachuDbProgress(userId).catch((err) =>
+      clearPikachuDbProgress(userId, sessionToken).catch((err) =>
         console.error('Failed to clear save in DB:', err)
       );
     }
@@ -112,7 +114,7 @@ export async function fetchPikachuDbProgress(userId: string): Promise<PikachuSav
 /**
  * Asynchronously deletes cloud saved game in MongoDB.
  */
-export async function clearPikachuDbProgress(userId: string): Promise<boolean> {
+export async function clearPikachuDbProgress(userId: string, sessionToken?: string | null): Promise<boolean> {
   try {
     const res = await fetch(`/api/users/${userId}/save`, {
       method: 'POST',
@@ -120,6 +122,7 @@ export async function clearPikachuDbProgress(userId: string): Promise<boolean> {
       body: JSON.stringify({
         game: 'pikachu',
         action: 'clear',
+        ...(sessionToken ? { sessionToken } : {}),
       }),
     });
     return res.ok;

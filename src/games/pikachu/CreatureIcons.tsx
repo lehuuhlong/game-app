@@ -41,7 +41,9 @@ export const CreatureIcon: React.FC<CreatureIconProps> = React.memo(({ type, cla
       className={className}
       draggable={false}
       style={{ imageRendering: 'pixelated', objectFit: 'fill' }}
-      priority={type < 12}
+      // All 36 pieces are tiny and every board shows most of them: load them at once. Lazy
+      // loading can leave pieces blank in some mobile and in-app browsers.
+      loading="eager"
       unoptimized
     />
   );
