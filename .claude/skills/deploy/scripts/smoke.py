@@ -7,7 +7,8 @@ Usage:
 
 Socket server: GET /health (status ok), /stats (onlinePlayers), /lobbies (lobbies list), and a CORS
 preflight from --site's origin (catches a CLIENT_ORIGIN mismatch).
-Web app: /, /games, /leaderboard and /api/leaderboard?game=spaceinvaders answer 200.
+Web app: /, /games, /leaderboard and /api/leaderboard?game=spaceinvaders answer 200; /api/health
+reports the database reachable (a `degraded` status = production without shared rate limits).
 
 Read-only GET/OPTIONS requests with a generic User-Agent. Exit code = number of failures.
 Standard library only. Python 3.9+ on macOS, Linux and Windows (Windows: `py -3 ...`).
@@ -80,7 +81,7 @@ def check_socket(base: str, site: str | None) -> None:
             headers={"Origin": origin},
         )
         allowed = {k.lower(): v for k, v in headers.items()}.get("access-control-allow-origin")
-        result(allowed == origin, f"CORS for {origin} → allow-origin={allowed!r} (CLIENT_ORIGIN must equal the site origin)")
+        result(allowed == origin, f"CORS for {origin} → allow-origin={allowed!r} (CLIENT_ORIGIN must list the site origin)")
 
 
 def check_site(base: str) -> None:
@@ -88,6 +89,16 @@ def check_site(base: str) -> None:
     for path in ("/", "/games", "/leaderboard"):
         status, _, _, secs = request(f"{base}{path}")
         result(status == 200, f"{path} → {status} ({secs:.2f}s)")
+    status, _, body, secs = request(f"{base}/api/health")
+    try:
+        health = json.loads(body)
+    except ValueError:
+        health = None
+    state = health.get("status") if isinstance(health, dict) else None
+    commit = health.get("commit") if isinstance(health, dict) else None
+    result(status == 200 and state in ("ok", "degraded"), f"/api/health → {status}, status={state!r}, commit={commit!r} ({secs:.2f}s)")
+    if state == "degraded":
+        print("      ⚠ no Upstash Redis in production: rate limits are per instance — set UPSTASH_REDIS_REST_URL/TOKEN")
     status, data, secs = get_json(f"{base}/api/leaderboard?game=spaceinvaders")
     result(status == 200 and isinstance(data, dict), f"/api/leaderboard?game=spaceinvaders → {status} ({secs:.2f}s, MongoDB reachable)")
 

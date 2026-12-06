@@ -48,6 +48,11 @@ export async function checkRateLimit(key: string, limit = 15, windowMs = 60_000)
   return shared ?? checkMemoryRateLimit(key, limit, windowMs);
 }
 
+/** Whether limits are shared by every instance (Upstash Redis configured), for the health check. */
+export function hasSharedRateLimit(): boolean {
+  return redisConfig() !== null;
+}
+
 function redisConfig(): { url: string; token: string } | null {
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
