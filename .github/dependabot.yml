@@ -1,0 +1,35 @@
+# Weekly dependency updates for the web app, the socket server and the CI actions.
+# Minor and patch bumps are grouped into one pull request per package so CI runs once;
+# major versions arrive alone, to be read before merging. Security updates are not grouped.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      web-minor:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: npm
+    directory: /socket-server
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      socket-minor:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore(deps-socket)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "ci"
