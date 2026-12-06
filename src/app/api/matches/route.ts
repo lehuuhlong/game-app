@@ -142,6 +142,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
 import { checkReplay, withoutReplayLog } from "@/lib/replay";
+import { recordOpsEvent } from "@/lib/opsLog";
 import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
 import { avatarSrc } from "@/lib/avatar";
 import { awardMatchRewards } from "@/lib/progression/matchRewards";
@@ -269,6 +270,7 @@ export async function POST(request: Request) {
         gameData.signature,
       );
       if (!signed) {
+        recordOpsEvent({ kind: "match_rejected", game: gameType, reason: "Duel result signature did not verify", where: "match" });
         return NextResponse.json({ error: "Duel result could not be verified" }, { status: 403 });
       }
     }
@@ -308,6 +310,7 @@ export async function POST(request: Request) {
         signed.signature,
       );
       if (!verified) {
+        recordOpsEvent({ kind: "match_rejected", game: gameType, reason: "Match result signature did not verify", where: "match" });
         return NextResponse.json({ error: "Match result could not be verified" }, { status: 403 });
       }
     }

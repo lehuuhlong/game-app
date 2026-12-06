@@ -17,6 +17,7 @@ import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
 import { isProgressiveGame, isResumableGame, isScoreGame, runMaxAgeMs } from '@/config/gameRules';
 import { checkReplay } from '@/lib/replay';
+import { recordOpsEvent } from '@/lib/opsLog';
 import { PIKACHU_DURATION_SLACK_S, pikachuSecondsBeforeRun, sanitizePikachuSave } from '@/lib/pikachuSave';
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
@@ -87,6 +88,9 @@ export async function PATCH(
     const owner = await requireOwner(request, id);
     if (!owner.ok) {
       return NextResponse.json({ error: owner.error, needsPin: owner.needsPin }, { status: owner.status });
+    }
+    if (await User.exists({ _id: id, banned: true })) {
+      return NextResponse.json({ error: 'This account is suspended' }, { status: 403 });
     }
 
     // 2. Cryptographic Game Session Verification
@@ -161,6 +165,7 @@ export async function PATCH(
     });
 
     if (!validation.valid) {
+      recordOpsEvent({ kind: 'score_rejected', game, userId: id, reason: validation.reason || 'validation failed', where: 'score' });
       return NextResponse.json(
         { error: validation.reason || 'Game score validation failed' },
         { status: 400 }
@@ -187,6 +192,7 @@ export async function PATCH(
       );
 
       if (!actionLogCheck.valid) {
+        recordOpsEvent({ kind: 'score_rejected', game, userId: id, reason: actionLogCheck.reason || 'action log failed', where: 'score' });
         return NextResponse.json(
           { error: actionLogCheck.reason || 'Action log verification failed' },
           { status: 400 }
@@ -197,6 +203,7 @@ export async function PATCH(
     // Extra check for time-based puzzles: elapsed server time cannot be significantly smaller than reported puzzle time
     if ((game === 'minesweeper' || game === 'sudoku') && typeof body.time === 'number') {
       if (elapsedSeconds < body.time * 0.7) {
+        recordOpsEvent({ kind: 'score_rejected', game, userId: id, reason: 'Reported puzzle time is inconsistent with session duration', where: 'score' });
         return NextResponse.json(
           { error: 'Reported puzzle time is inconsistent with session duration' },
           { status: 400 }

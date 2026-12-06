@@ -22,6 +22,7 @@
  *     from checkpoints saved mid-run, so the server never sees the whole run.
  */
 
+import { recordOpsEvent } from '@/lib/opsLog';
 import type { SessionClaims } from '@/lib/gameSession';
 import type { ReplayResult, ReplayVerifier } from './types';
 import { verify2048 } from './verifiers/game2048';
@@ -103,5 +104,13 @@ export function checkReplay(
   if (result.ok) return null;
 
   console.warn(`[replay] mismatch game=${game} where=${where} run=${claims.runId} mode=${mode}: ${result.reason}`);
+  recordOpsEvent({
+    kind: 'replay_mismatch',
+    game,
+    userId: claims.userSegment !== 'guest' ? claims.userSegment : null,
+    reason: result.reason || 'mismatch',
+    where,
+    mode,
+  });
   return mode === 'enforce' ? result.reason || 'The run could not be verified' : null;
 }
