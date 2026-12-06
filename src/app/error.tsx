@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { StatusScreen, AlertIcon } from "@/components/shared/StatusScreen";
+import { reportClientError } from "@/lib/reportClientError";
 
 /** Error boundary for every page below the root layout (the Navbar and Footer stay usable). */
 export default function RouteError({ error, retry }: { error: unknown; retry: () => void }) {
@@ -11,6 +12,7 @@ export default function RouteError({ error, retry }: { error: unknown; retry: ()
 
   useEffect(() => {
     console.error("[page error]", digest ?? "", error);
+    reportClientError(error, digest);
   }, [error, digest]);
 
   return (
