@@ -1,144 +1,63 @@
 "use client";
 
+/**
+ * useBlockEngine — Block Drop state on top of the seeded rules in engine.ts.
+ *
+ * - `resetGame(seed)` starts a run whose pieces come from the run token's seed
+ *   (src/hooks/useGameSession getSeed); nothing falls until it is called.
+ * - Every lock is logged as [x, y, rotation, soft cells, hard cells] (a coin continue as
+ *   ['v']); `getLocks()` hands the log to the score route, which replays it.
+ * - Drop points are paid only for new depth: a floor kick that lifts the piece does not let
+ *   the same cells be soft-dropped again.
+ */
+
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { DROP_POINTS, getDropInterval, createEmptyBoard, type Board, type BlockType } from './constants';
 import {
-  BOARD_WIDTH,
-  BOARD_HEIGHT,
-  BLOCKS,
-  BLOCK_KEYS,
-  LINE_POINTS,
-  DROP_POINTS,
-  getDropInterval,
-  createEmptyBoard,
-  type Board,
-  type BlockType,
-} from './constants';
+  PieceQueue,
+  clearTopRows,
+  createPiece,
+  getGhostY,
+  isValidMove,
+  levelFor,
+  lockPiece,
+  rotateMatrix,
+  type ActivePiece,
+  type LockRecord,
+} from './engine';
 import { useInterval } from './useInterval';
 
-export interface ActivePiece {
-  type: BlockType;
-  matrix: number[][];
-  x: number;
-  y: number;
-}
-
-/**
- * Generates a freshly shuffled 7-bag of block pieces
- * ensuring balanced distribution without piece starvation.
- */
-export function generateBag(): BlockType[] {
-  const bag = [...BLOCK_KEYS];
-  for (let i = bag.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [bag[i], bag[j]] = [bag[j], bag[i]];
-  }
-  return bag;
-}
-
-/**
- * Creates an active piece centered horizontally at the top of the board.
- */
-export function createPiece(type: BlockType): ActivePiece {
-  const definition = BLOCKS[type];
-  const size = definition.matrix.length;
-  // Center horizontally:
-  const x = Math.floor((BOARD_WIDTH - size) / 2);
-  // Spawn at the top (y = 0)
-  const y = 0;
-
-  return {
-    type,
-    matrix: definition.matrix.map((row) => [...row]),
-    x,
-    y,
-  };
-}
-
-/**
- * Rotates an N x N matrix 90 degrees clockwise:
- * (row, col) -> (col, N - 1 - row)
- */
-export function rotateMatrix(matrix: number[][]): number[][] {
-  const N = matrix.length;
-  const rotated = Array.from({ length: N }, () => Array(N).fill(0));
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      rotated[c][N - 1 - r] = matrix[r][c];
-    }
-  }
-  return rotated;
-}
-
-/**
- * Checks whether placing a piece matrix at (posX, posY) on the given board
- * is valid without colliding with walls, floor, or already locked blocks.
- */
-export function isValidMove(
-  board: Board,
-  pieceMatrix: number[][],
-  posX: number,
-  posY: number
-): boolean {
-  const size = pieceMatrix.length;
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (pieceMatrix[r][c] !== 0) {
-        const boardRow = posY + r;
-        const boardCol = posX + c;
-
-        // Check horizontal boundaries (left & right walls)
-        if (boardCol < 0 || boardCol >= BOARD_WIDTH) {
-          return false;
-        }
-
-        // Check bottom floor boundary
-        if (boardRow >= BOARD_HEIGHT) {
-          return false;
-        }
-
-        // Check collision with locked blocks (only when inside the board vertically)
-        if (boardRow >= 0 && board[boardRow][boardCol] !== 0) {
-          return false;
-        }
-      }
-    }
-  }
-
-  return true;
-}
-
-/**
- * Computes the maximum distance the active piece can drop before colliding (ghost piece y-coordinate).
- */
-export function getGhostY(board: Board, piece: ActivePiece): number {
-  let targetY = piece.y;
-  while (isValidMove(board, piece.matrix, piece.x, targetY + 1)) {
-    targetY++;
-  }
-  return targetY;
-}
+export { createPiece, rotateMatrix, isValidMove, getGhostY };
+export type { ActivePiece };
 
 export function useBlockEngine() {
-  const bagRef = useRef<BlockType[]>([]);
+  const queueRef = useRef<PieceQueue | null>(null);
+  const pieceIdRef = useRef(0);
+  /** Id of the last piece that locked: a second lock of the same piece is ignored. */
+  const lockedIdRef = useRef(-1);
+  /** Drop bookkeeping of the falling piece: deepest row reached and drop cells paid. */
+  const dropRef = useRef({ id: -1, depth: 0, soft: 0, hard: 0 });
+  const locksRef = useRef<LockRecord[]>([]);
 
-  // Pull next piece from the 7-bag
-  const getNextPieceFromBag = useCallback((): BlockType => {
-    if (bagRef.current.length === 0) {
-      bagRef.current = generateBag();
-    }
-    return bagRef.current.pop()!;
+  const [currentPiece, setCurrentPiece] = useState<ActivePiece | null>(null);
+  const [nextPiece, setNextPiece] = useState<BlockType>('I');
+
+  const getNextPieceFromBag = useCallback((): BlockType => queueRef.current?.next() ?? 'I', []);
+
+  const spawn = useCallback((type: BlockType): ActivePiece => {
+    const piece = createPiece(type, ++pieceIdRef.current);
+    dropRef.current = { id: piece.id, depth: piece.y, soft: 0, hard: 0 };
+    return piece;
   }, []);
 
-  // Initialize first pieces
-  const [currentPiece, setCurrentPiece] = useState<ActivePiece | null>(() => {
-    const firstType = getNextPieceFromBag();
-    return createPiece(firstType);
-  });
-
-  const [nextPiece, setNextPiece] = useState<BlockType>(() => {
-    return getNextPieceFromBag();
-  });
+  /** The piece reached row `y`; returns the cells below its previous deepest row. */
+  const reachDepth = useCallback((piece: ActivePiece, y: number): number => {
+    const drop = dropRef.current;
+    if (drop.id !== piece.id) return 0;
+    const gained = Math.max(0, y - drop.depth);
+    drop.depth = Math.max(drop.depth, y);
+    return gained;
+  }, []);
 
   const [board, setBoard] = useState<Board>(() => createEmptyBoard());
   const [score, setScore] = useState<number>(0);
@@ -158,85 +77,44 @@ export function useBlockEngine() {
   }, [lastClearEffect]);
 
   /**
-   * Locks the specified piece directly onto the board,
-   * detects cleared lines, calculates scores/levels, and spawns the next piece.
+   * Locks the piece onto the board, clears lines, scores them and spawns the next piece.
    */
   const lockPieceDirectly = useCallback(
     (pieceToLock: ActivePiece) => {
-      const newBoard: Board = board.map((row) => [...row]);
-      let isOutAtTop = false;
+      if (pieceToLock.id === lockedIdRef.current) return;
+      lockedIdRef.current = pieceToLock.id;
 
-      // 1. Stamp piece onto board
-      const size = pieceToLock.matrix.length;
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (pieceToLock.matrix[r][c] !== 0) {
-            const boardRow = pieceToLock.y + r;
-            const boardCol = pieceToLock.x + c;
+      const drop = dropRef.current.id === pieceToLock.id ? dropRef.current : { soft: 0, hard: 0 };
+      locksRef.current.push([pieceToLock.x, pieceToLock.y, pieceToLock.rot, drop.soft, drop.hard]);
 
-            if (boardRow < 0) {
-              isOutAtTop = true;
-            } else if (boardRow < BOARD_HEIGHT && boardCol >= 0 && boardCol < BOARD_WIDTH) {
-              newBoard[boardRow][boardCol] = pieceToLock.type;
-            }
-          }
-        }
-      }
-
-      if (isOutAtTop) {
+      const result = lockPiece(board, pieceToLock, level);
+      if (result.toppedOut) {
         setIsGameOver(true);
         setCurrentPiece(null);
         return;
       }
 
-      // 2. Line clearing detection
-      let clearedCount = 0;
-      const filteredBoard: Board = [];
-
-      for (let r = 0; r < BOARD_HEIGHT; r++) {
-        const isRowFull = newBoard[r].every((cell) => cell !== 0);
-        if (isRowFull) {
-          clearedCount++;
-        } else {
-          filteredBoard.push(newBoard[r]);
-        }
+      if (result.cleared > 0) {
+        const newLines = lines + result.cleared;
+        setScore((prev) => prev + result.points);
+        setLines(newLines);
+        setLevel(levelFor(newLines));
+        setLastClearEffect({ lines: result.cleared, timestamp: Date.now() });
       }
 
-      // Prepend empty rows at top for cleared lines
-      while (filteredBoard.length < BOARD_HEIGHT) {
-        filteredBoard.unshift(Array(BOARD_WIDTH).fill(0));
-      }
+      setBoard(result.board);
 
-      // 3. Update score, lines, and level
-      if (clearedCount > 0) {
-        const basePts = LINE_POINTS[clearedCount] || clearedCount * 200;
-        const addedScore = basePts * level;
-        setScore((prev) => prev + addedScore);
-
-        setLines((prevLines) => {
-          const newLines = prevLines + clearedCount;
-          const calculatedLevel = Math.floor(newLines / 10) + 1;
-          setLevel(calculatedLevel);
-          return newLines;
-        });
-
-        setLastClearEffect({ lines: clearedCount, timestamp: Date.now() });
-      }
-
-      setBoard(filteredBoard);
-
-      // 4. Spawn next piece
-      const newPiece = createPiece(nextPiece);
-      // Check if new piece can safely spawn
-      if (!isValidMove(filteredBoard, newPiece.matrix, newPiece.x, newPiece.y)) {
+      // Spawn the next piece, unless the stack blocks it
+      const probe = createPiece(nextPiece);
+      if (!isValidMove(result.board, probe.matrix, probe.x, probe.y)) {
         setIsGameOver(true);
         setCurrentPiece(null);
       } else {
-        setCurrentPiece(newPiece);
+        setCurrentPiece(spawn(nextPiece));
         setNextPiece(getNextPieceFromBag());
       }
     },
-    [board, getNextPieceFromBag, level, nextPiece]
+    [board, getNextPieceFromBag, level, lines, nextPiece, spawn]
   );
 
   /**
@@ -273,29 +151,34 @@ export function useBlockEngine() {
     if (isGameOver || isPaused || !currentPiece) return false;
 
     if (isValidMove(board, currentPiece.matrix, currentPiece.x, currentPiece.y + 1)) {
+      reachDepth(currentPiece, currentPiece.y + 1);
       setCurrentPiece((prev) => (prev ? { ...prev, y: prev.y + 1 } : null));
       return true;
     } else {
       lockPieceDirectly(currentPiece);
       return false;
     }
-  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly]);
+  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly, reachDepth]);
 
   /**
-   * Soft drops the piece: accelerates drop by 1 cell and awards 1 point.
+   * Soft drops the piece: 1 cell down, 1 point per cell of new depth.
    */
   const softDrop = useCallback(() => {
     if (isGameOver || isPaused || !currentPiece) return false;
 
     if (isValidMove(board, currentPiece.matrix, currentPiece.x, currentPiece.y + 1)) {
+      const gained = reachDepth(currentPiece, currentPiece.y + 1);
       setCurrentPiece((prev) => (prev ? { ...prev, y: prev.y + 1 } : null));
-      setScore((prev) => prev + DROP_POINTS.SOFT_DROP_PER_CELL);
+      if (gained > 0) {
+        dropRef.current.soft += gained;
+        setScore((prev) => prev + gained * DROP_POINTS.SOFT_DROP_PER_CELL);
+      }
       return true;
     } else {
       lockPieceDirectly(currentPiece);
       return false;
     }
-  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly]);
+  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly, reachDepth]);
 
   /**
    * Hard drops the piece: instantly teleports to the ghost position,
@@ -303,22 +186,20 @@ export function useBlockEngine() {
    */
   const hardDrop = useCallback(() => {
     if (isGameOver || isPaused || !currentPiece) return 0;
+    if (currentPiece.id === lockedIdRef.current) return 0;
 
     const targetY = getGhostY(board, currentPiece);
     const droppedCells = targetY - currentPiece.y;
+    const gained = reachDepth(currentPiece, targetY);
 
-    if (droppedCells > 0) {
-      setScore((prev) => prev + droppedCells * DROP_POINTS.HARD_DROP_PER_CELL);
+    if (gained > 0) {
+      dropRef.current.hard += gained;
+      setScore((prev) => prev + gained * DROP_POINTS.HARD_DROP_PER_CELL);
     }
 
-    const lockedPiece: ActivePiece = {
-      ...currentPiece,
-      y: targetY,
-    };
-
-    lockPieceDirectly(lockedPiece);
+    lockPieceDirectly({ ...currentPiece, y: targetY });
     return droppedCells;
-  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly]);
+  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly, reachDepth]);
 
   /**
    * Rotates the piece 90 degrees clockwise with wall-kick offsets.
@@ -328,6 +209,7 @@ export function useBlockEngine() {
     if (currentPiece.type === 'O') return true; // Cube doesn't need rotation
 
     const rotated = rotateMatrix(currentPiece.matrix);
+    const rot = (currentPiece.rot + 1) % 4;
 
     // Wall kicks: [dx, dy] offsets to test
     const kickOffsets = [
@@ -344,14 +226,15 @@ export function useBlockEngine() {
       const testY = currentPiece.y + offsetY;
       if (isValidMove(board, rotated, testX, testY)) {
         setCurrentPiece((prev) =>
-          prev
+          prev && prev.id === currentPiece.id
             ? {
                 ...prev,
                 matrix: rotated,
+                rot,
                 x: testX,
                 y: testY,
               }
-            : null
+            : prev
         );
         return true;
       }
@@ -367,11 +250,12 @@ export function useBlockEngine() {
     if (isGameOver || isPaused || !currentPiece) return;
 
     if (isValidMove(board, currentPiece.matrix, currentPiece.x, currentPiece.y + 1)) {
+      reachDepth(currentPiece, currentPiece.y + 1);
       setCurrentPiece((prev) => (prev ? { ...prev, y: prev.y + 1 } : null));
     } else {
       lockPieceDirectly(currentPiece);
     }
-  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly]);
+  }, [board, currentPiece, isGameOver, isPaused, lockPieceDirectly, reachDepth]);
 
   useInterval(
     tick,
@@ -379,36 +263,42 @@ export function useBlockEngine() {
   );
 
   /**
-   * Resets the game to initial state.
+   * Starts a run whose pieces come from `seed`.
    */
-  const resetGame = useCallback(() => {
-    bagRef.current = generateBag();
-    const firstType = bagRef.current.pop()!;
-    const secondType = bagRef.current.pop()!;
+  const resetGame = useCallback(
+    (seed: string) => {
+      const queue = new PieceQueue(seed);
+      queueRef.current = queue;
+      locksRef.current = [];
+      lockedIdRef.current = -1;
+      const firstType = queue.next();
+      const secondType = queue.next();
 
-    setBoard(createEmptyBoard());
-    setCurrentPiece(createPiece(firstType));
-    setNextPiece(secondType);
-    setScore(0);
-    setLines(0);
-    setLevel(1);
-    setIsGameOver(false);
-    setIsPaused(false);
-    setLastClearEffect(null);
-  }, []);
+      setBoard(createEmptyBoard());
+      setCurrentPiece(spawn(firstType));
+      setNextPiece(secondType);
+      setScore(0);
+      setLines(0);
+      setLevel(1);
+      setIsGameOver(false);
+      setIsPaused(false);
+      setLastClearEffect(null);
+    },
+    [spawn]
+  );
 
   /**
-   * Coin continue: clears the top rows of the stack and spawns a fresh piece, keeping
+   * Coin continue: clears the top rows of the stack and spawns the next piece, keeping
    * score, lines and level.
    */
   const revive = useCallback(() => {
-    const CLEAR_ROWS = 8;
-    setBoard((prev) => prev.map((row, r) => (r < CLEAR_ROWS ? row.map(() => 0) : [...row])) as Board);
-    setCurrentPiece(createPiece(nextPiece));
+    locksRef.current.push(['v']);
+    setBoard((prev) => clearTopRows(prev));
+    setCurrentPiece(spawn(nextPiece));
     setNextPiece(getNextPieceFromBag());
     setIsPaused(false);
     setIsGameOver(false);
-  }, [getNextPieceFromBag, nextPiece]);
+  }, [getNextPieceFromBag, nextPiece, spawn]);
 
   /**
    * Toggle pause state.
@@ -418,23 +308,18 @@ export function useBlockEngine() {
     setIsPaused((prev) => !prev);
   }, [isGameOver]);
 
+  /** The run's lock log (see engine.ts LockRecord). */
+  const getLocks = useCallback(() => locksRef.current, []);
+
   return {
     board,
-    setBoard,
     currentPiece,
-    setCurrentPiece,
     nextPiece,
-    setNextPiece,
     score,
-    setScore,
     lines,
-    setLines,
     level,
-    setLevel,
     isGameOver,
-    setIsGameOver,
     isPaused,
-    setIsPaused,
     lastClearEffect,
     moveLeft,
     moveRight,
@@ -445,6 +330,6 @@ export function useBlockEngine() {
     resetGame,
     revive,
     togglePause,
-    getNextPieceFromBag,
+    getLocks,
   };
 }

@@ -24,6 +24,7 @@ import { verifyNonogram } from './verifiers/nonogram';
 import { verifyMinesweeper } from './verifiers/minesweeper';
 import { verifyWordle } from './verifiers/wordle';
 import { verifyLatticeBurst } from './verifiers/latticeburst';
+import { verifyBlockDrop } from './verifiers/blockdrop';
 
 const VERIFIERS: Record<string, ReplayVerifier> = {
   '2048': verify2048,
@@ -33,7 +34,32 @@ const VERIFIERS: Record<string, ReplayVerifier> = {
   minesweeper: verifyMinesweeper,
   wordle: verifyWordle,
   latticeburst: verifyLatticeBurst,
+  blockdrop: verifyBlockDrop,
 };
+
+/**
+ * gameData fields that only carry a replay log. They are checked, then left out of the stored
+ * Match (nothing shows them, and a long run's log would bloat every match document).
+ * Line 98's `actionLog` predates replay and stays stored for audits.
+ */
+const LOG_FIELDS: Record<string, string[]> = {
+  '2048': ['moves'],
+  sudoku: ['entries'],
+  nonogram: ['filled'],
+  minesweeper: ['actions'],
+  wordle: ['guesses', 'proof'],
+  latticeburst: ['log', 'origin'],
+  blockdrop: ['locks'],
+};
+
+/** A match's gameData without the game's replay log fields. */
+export function withoutReplayLog(game: string, gameData: Record<string, unknown>): Record<string, unknown> {
+  const fields = LOG_FIELDS[game];
+  if (!fields) return gameData;
+  const kept = { ...gameData };
+  for (const field of fields) delete kept[field];
+  return kept;
+}
 
 export type ReplayMode = 'off' | 'shadow' | 'enforce';
 
