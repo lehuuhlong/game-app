@@ -86,8 +86,9 @@ function SearchIcon() {
   );
 }
 
-function GamesCatalogContent() {
-  const params = useSearchParams();
+type Params = Pick<URLSearchParams, 'get' | 'toString'>;
+
+function GamesCatalogContent({ params }: { params: Params }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAuth();
@@ -285,10 +286,21 @@ function GamesCatalogContent() {
   );
 }
 
+function GamesCatalogWithParams() {
+  return <GamesCatalogContent params={useSearchParams()} />;
+}
+
+/**
+ * useSearchParams() makes the static page render its Suspense fallback on the server, so the
+ * fallback is the catalog itself with no query (the "All" tab): the HTML carries every game
+ * card and paints before any JavaScript runs; the client then renders with the real query.
+ */
 export default function GamesPage() {
   return (
-    <Suspense fallback={<div data-surface="wall" className="min-h-screen" />}>
-      <GamesCatalogContent />
+    <Suspense fallback={<GamesCatalogContent params={NO_PARAMS} />}>
+      <GamesCatalogWithParams />
     </Suspense>
   );
 }
+
+const NO_PARAMS: Params = new URLSearchParams();

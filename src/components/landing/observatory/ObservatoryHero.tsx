@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { GAMES } from '@/config/games';
@@ -97,34 +97,27 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-y-6 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-6 lg:px-8 lg:pb-14 lg:pt-14">
         {/* ── Left column: thesis + action ───────────────────────── */}
         <div className="relative z-10 order-2 lg:order-1">
-          <motion.h1
-            initial={reduce ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease }}
-            className={`${DISPLAY} text-[clamp(2.4rem,5.4vw,4.75rem)] sm:whitespace-nowrap leading-[1.02] tracking-[0.03em] text-white`}
+          {/* Entrance: CSS keyframes (.hero-rise), not Framer: they run from the first paint, so the
+              server-rendered headline is never held invisible until JavaScript hydrates (LCP). */}
+          <h1
+            style={{ '--rise': '18px' } as CSSProperties}
+            className={`hero-rise ${DISPLAY} text-[clamp(2.4rem,5.4vw,4.75rem)] sm:whitespace-nowrap leading-[1.02] tracking-[0.03em] text-white`}
           >
             Play what
             <br />
             pulls you in
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.1, ease }}
-            className="mt-6 max-w-[38rem] text-pretty text-[15px] leading-[1.75] tracking-[0.02em] text-slate-300 sm:text-base"
+          <p
+            style={{ animationDelay: '0.1s' }}
+            className="hero-rise mt-6 max-w-[38rem] text-pretty text-[15px] leading-[1.75] tracking-[0.02em] text-slate-300 sm:text-base"
           >
             Game Portal is a browser arcade of {totalGames} games: quick reflex runs, logic puzzles and
             live 1v1 duels with friends. No downloads, no passwords.
-          </motion.p>
+          </p>
 
           {/* Genre picker: drives the button and the card below it */}
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.16, ease }}
-            className="mt-6 max-w-[35rem] sm:mt-8"
-          >
+          <div style={{ animationDelay: '0.16s' }} className="hero-rise mt-6 max-w-[35rem] sm:mt-8">
             <h2 id="genre-label" className={`${LABEL} text-slate-400`}>
               Pick a genre
             </h2>
@@ -168,14 +161,9 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
                 );
               })}
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.22, ease }}
-            className="mt-6 flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4"
-          >
+          <div style={{ animationDelay: '0.22s' }} className="hero-rise mt-6 flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4">
             <Link href={target.route} className={`${BTN_PRIMARY} min-w-0`}>
               <span className="min-w-0 truncate">Play {name}</span>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-current/30">
@@ -187,7 +175,7 @@ export function ObservatoryHero({ live, totalGames }: ObservatoryHeroProps) {
             <Link href="/games" className={`${BTN_GHOST} shrink-0 whitespace-nowrap`}>
               Browse all games
             </Link>
-          </motion.div>
+          </div>
 
           {/* Selected game */}
           <div
