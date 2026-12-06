@@ -6,10 +6,11 @@ import { useBrickBreakerEngine, V_WIDTH, V_HEIGHT } from './useBrickBreakerEngin
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
+import { ContinueOffer, useContinue } from '@/components/progress';
 
 export function GameBrickBreaker() {
   const { user, refreshUser } = useAuth();
-  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession('brickbreaker');
+  const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession('brickbreaker');
 
   const userDbBest = user?.bestScoreBrickBreaker || 0;
 
@@ -20,10 +21,32 @@ export function GameBrickBreaker() {
     launchBall,
     fireLaser,
     startGame,
+    revive,
     pauseGame,
     toggleMute,
     nextLevel,
   } = useBrickBreakerEngine(userDbBest);
+  const cont = useContinue('brickbreaker', Boolean(user));
+  const isOver = hudState.status === 'GAME_OVER';
+
+  // ── Offer a coin continue before the run is final ──────────────────────────
+  useEffect(() => {
+    if (!isOver) {
+      cont.reset();
+      return;
+    }
+    if (hudState.score <= 0) {
+      cont.decline();
+      return;
+    }
+    void cont.offer({
+      stage: hudState.level,
+      score: hudState.score,
+      getToken: () => getSessionToken(),
+      onRevive: revive,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOver]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const lastRunIdRef = useRef<number>(0);
@@ -183,6 +206,8 @@ export function GameBrickBreaker() {
     }
 
     const isGameOver = hudState.status === 'GAME_OVER';
+    // Wait for the continue offer: the run is only final once it is declined.
+    if (isGameOver && !cont.settled) return;
     const currentRunId = hudState.runId;
     const currentScore = hudState.score;
     const stateKey = isGameOver
@@ -263,6 +288,7 @@ export function GameBrickBreaker() {
     hudState.runId,
     hudState.score,
     hudState.status,
+    cont.settled,
     saveUserScore,
     user?.id,
     user?.username,
@@ -325,6 +351,7 @@ export function GameBrickBreaker() {
 
   return (
     <>
+      <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
           title="Save your score!"

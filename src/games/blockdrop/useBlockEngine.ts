@@ -398,6 +398,19 @@ export function useBlockEngine() {
   }, []);
 
   /**
+   * Coin continue: clears the top rows of the stack and spawns a fresh piece, keeping
+   * score, lines and level.
+   */
+  const revive = useCallback(() => {
+    const CLEAR_ROWS = 8;
+    setBoard((prev) => prev.map((row, r) => (r < CLEAR_ROWS ? row.map(() => 0) : [...row])) as Board);
+    setCurrentPiece(createPiece(nextPiece));
+    setNextPiece(getNextPieceFromBag());
+    setIsPaused(false);
+    setIsGameOver(false);
+  }, [getNextPieceFromBag, nextPiece]);
+
+  /**
    * Toggle pause state.
    */
   const togglePause = useCallback(() => {
@@ -430,6 +443,7 @@ export function useBlockEngine() {
     hardDrop,
     rotatePiece,
     resetGame,
+    revive,
     togglePause,
     getNextPieceFromBag,
   };

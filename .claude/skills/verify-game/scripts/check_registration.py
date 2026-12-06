@@ -271,7 +271,8 @@ def main() -> int:
     r.need("src/components/landing/GameCard3D.tsx", f"'{gid}':", "GAME_DURATIONS (landing/GameCard3D.tsx)")
     r.need("src/components/landing/GameIcons.tsx", f"case '{gid}':", "getGameSvgIcon case (landing/GameIcons.tsx)")
     r.need("src/components/landing/GameVisualGraphic.tsx", f"id === '{gid}'", "preview graphic block (landing/GameVisualGraphic.tsx)")
-    r.need("src/components/landing/observatory/dailyChallenges.ts", f"'{gid}':", "DAILY_CHALLENGES (observatory/dailyChallenges.ts)")
+    if mode == "score":
+        r.need("src/config/progression/quests.ts", f"{gid}:", "SCORE_TARGETS quest thresholds (config/progression/quests.ts)")
 
     print("── Session & anti-cheat")
     r.check(r.in_block(SESSION_ROUTE, "const VALID_GAMES", f'"{gid}"'), "VALID_GAMES (api/games/session)", "VALID_GAMES (api/games/session/route.ts)")

@@ -599,10 +599,25 @@ export function useFlappyBird(externalHighScore = 0) {
 
   const getActionLog = useCallback(() => [...actionLogRef.current], []);
 
+  /** Coin continue: keep the score, clear the pipes around the bird and fly on. */
+  const revive = useCallback(() => {
+    if (!gameOverRef.current) return;
+    pipesRef.current = pipesRef.current.filter((p) => p.x > BIRD_X + 220);
+    particlesRef.current = [];
+    birdYRef.current = GROUND_Y / 2;
+    velocityRef.current = FLAP_VELOCITY;
+    spawnTimerRef.current = Math.max(spawnTimerRef.current, 1.2);
+    playingRef.current = true;
+    gameOverRef.current = false;
+    actionLogRef.current.push({ t: Date.now(), type: "flap", y: Math.round(birdYRef.current) });
+    setGameState((state) => ({ ...state, isPlaying: true, isGameOver: false, isNewHighScore: false }));
+  }, []);
+
   return {
     canvasRef,
     gameState,
     startGame,
+    revive,
     flap,
     config: CONFIG,
     getActionLog,

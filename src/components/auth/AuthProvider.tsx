@@ -12,6 +12,8 @@ import {
 export interface AuthUser {
   id: string;
   username: string;
+  /** False for accounts created before PINs existed (they are offered one). */
+  hasPin?: boolean;
   avatarUrl: string | null;
   bestScore2048: number;
   highest2048Tile: number;
@@ -76,11 +78,23 @@ export interface AuthUser {
 interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
-  login: (username: string) => Promise<{ error?: string }>;
+  /** Sign in or register. Without a PIN the server may answer with the next step. */
+  login: (username: string, pin?: string) => Promise<LoginResult>;
   logout: () => void;
+  /** Set (or change, with the current PIN) the account's 4-digit PIN. */
+  setPin: (newPin: string, currentPin?: string) => Promise<{ error?: string }>;
+  /** Set when the server asked for the PIN again (expired cookie, PIN changed elsewhere). */
+  reauthUsername: string | null;
+  clearReauth: () => void;
   changeUsername: (newUsername: string) => Promise<{ error?: string }>;
   updateAvatar: (avatarUrl: string) => Promise<{ error?: string }>;
   refreshUser: (updates: Partial<AuthUser>) => void;
+}
+
+export interface LoginResult {
+  error?: string;
+  /** "pin": the account has a PIN; "create": new account, choose a PIN. */
+  step?: "pin" | "create";
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -89,6 +103,7 @@ const STORAGE_KEY = "game-portal-user";
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [reauthUsername, setReauthUsername] = useState<string | null>(null);
 
   useEffect(() => {
     let initialUser: AuthUser | null = null;
@@ -112,9 +127,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const param = u.id ? `id=${encodeURIComponent(u.id)}` : `username=${encodeURIComponent(u.username)}`;
       fetch(`/api/auth/login?${param}`)
-        .then((r) => (r.ok ? r.json() : null))
+        .then(async (r) => {
+          if (r.status === 401) {
+            const body = await r.json().catch(() => null);
+            if (body?.requiresPin) {
+              // PIN-protected account without a valid sign-in on this device: sign out locally
+              // and ask for the PIN again.
+              setUser(null);
+              try {
+                localStorage.removeItem(STORAGE_KEY);
+              } catch {}
+              setReauthUsername(typeof body.username === "string" ? body.username : u.username);
+            }
+            return null;
+          }
+          return r.ok ? r.json() : null;
+        })
         .then((data) => {
           if (data && data.user) {
+            // The response also (re)set the sign-in cookie: anything that failed without it
+            // (rewards loaded before the first sync) can retry now.
+            window.dispatchEvent(new CustomEvent("authSynced"));
             setUser((current) => {
               if (!current || current.id === data.user.id || current.username === data.user.username) {
                 try {
@@ -176,16 +209,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = useCallback(async (username: string): Promise<{ error?: string }> => {
+  const login = useCallback(async (username: string, pin?: string): Promise<LoginResult> => {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify(pin ? { username, pin } : { username }),
       });
       const data = await res.json();
       if (!res.ok) return { error: data.error || "Login failed" };
+      if (data.step === "pin" || data.step === "create") return { step: data.step };
       persistUser(data.user);
+      setReauthUsername(null);
+      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("authChanged"));
       return {};
     } catch {
       return { error: "Network error. Please try again." };
@@ -253,10 +289,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage failures
     }
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("authChanged"));
   }, []);
 
+  const setPin = useCallback(async (newPin: string, currentPin?: string): Promise<{ error?: string }> => {
+    if (!user) return { error: "Not logged in" };
+    try {
+      const res = await fetch("/api/auth/pin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, newPin, currentPin }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { error: data.error || "Could not save the PIN" };
+      persistUser({ ...user, hasPin: true });
+      return {};
+    } catch {
+      return { error: "Network error. Please try again." };
+    }
+  }, [user, persistUser]);
+
+  const clearReauth = useCallback(() => setReauthUsername(null), []);
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout, changeUsername, updateAvatar, refreshUser }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, logout, setPin, reauthUsername, clearReauth, changeUsername, updateAvatar, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

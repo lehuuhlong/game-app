@@ -9,11 +9,14 @@ import { playerHref } from "@/components/profile/records";
 import { getNewGames } from "@/config/games";
 import { BrandMark } from "./BrandMark";
 import { QuickJumpModal } from "./QuickJumpModal";
+import { useProgress, CoinIcon, FlameIcon, FramedAvatar } from "@/components/progress";
+import { useSeasonal, EventStrip } from "@/components/seasonal";
 
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/games", label: "Games" },
   { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/rewards", label: "Rewards" },
 ];
 
 const FOCUS =
@@ -60,6 +63,7 @@ export function Navbar() {
   const reduce = useReducedMotion();
 
   const headerRef = useRef<HTMLElement>(null);
+  const { theme } = useSeasonal();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuId = useId();
 
@@ -140,6 +144,7 @@ export function Navbar() {
                   }`}
                 >
                   <span>{link.label}</span>
+                  {link.href === "/rewards" && <RewardsDot />}
                   {link.href === "/games" && newCount > 0 && (
                     <>
                       <span className="sr-only"> ({newCount} new)</span>
@@ -197,6 +202,8 @@ export function Navbar() {
                 ⌘K
               </kbd>
             </button>
+
+            <RewardsChip />
 
             <UserMenu />
 
@@ -270,6 +277,7 @@ export function Navbar() {
                   >
                     <span>{link.label}</span>
                     {link.href === "/games" && <NewMarker count={newCount} inline />}
+                    {link.href === "/rewards" && <RewardsDot />}
                     {active && (
                       <span
                         className="h-1.5 w-1.5 rounded-full bg-amber-300"
@@ -288,6 +296,7 @@ export function Navbar() {
         open={quickJumpOpen}
         onClose={() => setQuickJumpOpen(false)}
       />
+      {theme && !isArena && <EventStrip theme={theme} />}
     </header>
   );
 }
@@ -318,9 +327,62 @@ function UserAvatar({
   );
 }
 
+// ── Rewards chip & claimable dot ─────────────────────────────────
+function useClaimable() {
+  const { progress } = useProgress();
+  if (!progress) return false;
+  return (
+    progress.checkIn.canCheckIn ||
+    progress.daily.items.some((q) => !q.claimed && q.progress >= q.target) ||
+    progress.weekly.items.some((q) => !q.claimed && q.progress >= q.target) ||
+    (progress.event !== null && !progress.event.giftsOpened.includes(progress.event.day)) ||
+    progress.season.tier > progress.season.tiers.filter((t) => t.claimed).length
+  );
+}
+
+function RewardsDot() {
+  const claimable = useClaimable();
+  if (!claimable) return null;
+  return (
+    <>
+      <span className="sr-only"> (rewards ready)</span>
+      <span className="relative ml-2 inline-flex h-1.5 w-1.5 align-middle" aria-hidden="true">
+        <span className="absolute inset-0 rounded-full bg-amber-300/70 motion-safe:animate-ping" />
+        <span className="relative h-1.5 w-1.5 rounded-full bg-amber-300" />
+      </span>
+    </>
+  );
+}
+
+function RewardsChip() {
+  const { progress } = useProgress();
+  const claimable = useClaimable();
+  if (!progress) return null;
+  return (
+    <Link
+      href="/rewards"
+      title={`${progress.coins} coins · ${progress.checkIn.streak}-day streak · level ${progress.level}`}
+      aria-label={`Rewards: ${progress.coins} coins, ${progress.checkIn.streak}-day streak, level ${progress.level}${claimable ? ", rewards ready" : ""}`}
+      className={`relative hidden min-h-11 items-center gap-3 rounded-full border border-white/[0.14] px-3.5 font-mono text-xs tabular-nums text-slate-200 transition-colors hover:border-white/35 sm:inline-flex ${FOCUS}`}
+    >
+      <span className="inline-flex items-center gap-1 text-amber-200/90">
+        <CoinIcon size={13} />
+        {progress.coins.toLocaleString("en-US")}
+      </span>
+      <span className="inline-flex items-center gap-1 text-slate-300">
+        <FlameIcon size={13} className={progress.checkIn.checkedInToday ? "text-orange-300/90" : "text-slate-500"} />
+        {progress.checkIn.streak}
+      </span>
+      <span className="hidden text-slate-400 lg:inline">Lv {progress.level}</span>
+      {claimable && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#03050b] bg-amber-300" aria-hidden="true" />}
+    </Link>
+  );
+}
+
 // ── UserMenu ──────────────────────────────────────────────────────
 function UserMenu() {
   const { user } = useAuth();
+  const { progress } = useProgress();
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   if (!user) {
@@ -377,11 +439,11 @@ function UserMenu() {
       <span className="hidden max-w-[10rem] truncate font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] [font-stretch:112%] text-slate-300 sm:inline">
         {user.username}
       </span>
-      <UserAvatar
-        avatarUrl={user.avatarUrl}
-        initial={initial}
-        username={user.username}
-      />
+      {progress?.cosmetics.frame ? (
+        <FramedAvatar frameId={progress.cosmetics.frame} avatarUrl={user.avatarUrl} username={user.username} size={40} />
+      ) : (
+        <UserAvatar avatarUrl={user.avatarUrl} initial={initial} username={user.username} />
+      )}
     </Link>
   );
 }

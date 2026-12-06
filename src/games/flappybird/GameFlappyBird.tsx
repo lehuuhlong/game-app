@@ -5,6 +5,7 @@ import { useFlappyBird } from "./useFlappyBird";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
+import { ContinueOffer, useContinue } from "@/components/progress";
 
 export function GameFlappyBird() {
   const { user, refreshUser } = useAuth();
@@ -13,10 +14,15 @@ export function GameFlappyBird() {
     canvasRef,
     gameState,
     startGame,
+    revive,
     flap,
     config,
     getActionLog,
   } = useFlappyBird(user?.bestScoreFlappy || 0);
+  const cont = useContinue("flappybird", Boolean(user));
+  const revivingRef = useRef(false);
+  /** The run is over for good: no continue pending (declined, timed out or unavailable). */
+  const runEnded = gameState.isGameOver && cont.settled;
 
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
@@ -32,7 +38,9 @@ export function GameFlappyBird() {
   // ── Auto-renew session on game start/restart (Space, W, ↑, tap canvas, or restart button) ──
   useEffect(() => {
     if (gameState.isPlaying && !wasPlayingRef.current) {
-      startSession(user?.id, user?.username, true);
+      // A coin continue resumes the same run: keep its session (and elapsed time).
+      if (revivingRef.current) revivingRef.current = false;
+      else startSession(user?.id, user?.username, true);
     }
     wasPlayingRef.current = gameState.isPlaying;
   }, [gameState.isPlaying, startSession, user?.id, user?.username]);
@@ -104,9 +112,30 @@ export function GameFlappyBird() {
     }
   }, [gameState.isGameOver, user, gameState.score]);
 
-  // ── Save score and match history on game over ───────────────────
+  // ── Offer a coin continue before the run is final ───────────────
   useEffect(() => {
-    if (!gameState.isGameOver) return;
+    if (!gameState.isGameOver) {
+      cont.reset();
+      return;
+    }
+    if (gameState.score <= 0) {
+      cont.decline();
+      return;
+    }
+    void cont.offer({
+      score: gameState.score,
+      getToken: () => getSessionToken(),
+      onRevive: () => {
+        revivingRef.current = true;
+        revive();
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameState.isGameOver]);
+
+  // ── Save score and match history once the run is final ──────────
+  useEffect(() => {
+    if (!runEnded) return;
 
     const currentScore = gameState.score;
 
@@ -143,7 +172,7 @@ export function GameFlappyBird() {
       userScoreSavedRef.current = true;
       saveUserScore(user, currentScore);
     }
-  }, [gameState.isGameOver, gameState.score, user]);
+  }, [runEnded, gameState.score, user]);
 
   const displayHighScore = Math.max(
     user?.bestScoreFlappy || 0,
@@ -163,6 +192,7 @@ export function GameFlappyBird() {
 
   return (
     <>
+      <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
           title="Save your score!"

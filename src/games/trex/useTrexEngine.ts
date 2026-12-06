@@ -37,6 +37,16 @@ const DEFAULT_CONFIG: EngineConfig = {
 
 const STORAGE_KEY = "trex-high-score";
 
+/**
+ * The simulation is frame-based and tuned for 60 updates per second. Faster displays
+ * (120/144/240 Hz) skip frames so the game never runs faster than that, which also
+ * bounds the score rate the anti-cheat in gameSecurity.ts relies on (<= 2 points/s).
+ * Slower devices are left as they were (one update per frame).
+ */
+const STEP_MS = 1000 / 60;
+/** Accept a frame slightly early so 60 Hz timing jitter never drops an update. */
+const STEP_TOLERANCE_MS = 1;
+
 const DINO_WIDTH = 48;
 const DINO_HEIGHT = 42;
 const DINO_DUCK_HEIGHT = 42;
@@ -334,6 +344,8 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
   const isPlayingRef = useRef(false);
   const isGameOverRef = useRef(false);
   const lastScoreFlash = useRef(-1);
+  const lastFrameAt = useRef<number | null>(null);
+  const stepBudget = useRef(0);
 
   // Input tracking (mutable, avoids stale closures)
   const keys = useRef<Set<string>>(new Set());
@@ -423,13 +435,25 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
   }, [cfg.canvasWidth, cfg.groundY]);
 
   // ── Game loop ──────────────────────────────────────────────────
-  const gameLoop = useCallback(() => {
+  const gameLoop = useCallback((now: number = performance.now()) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     if (isGameOverRef.current || !isPlayingRef.current) return;
+
+    // ── 60 Hz cap ──────────────────────────────────────────────
+    const prev = lastFrameAt.current;
+    lastFrameAt.current = now;
+    if (prev !== null) {
+      stepBudget.current = Math.min(stepBudget.current + (now - prev), STEP_MS * 2);
+      if (stepBudget.current < STEP_MS - STEP_TOLERANCE_MS) {
+        animFrameRef.current = requestAnimationFrame(gameLoop);
+        return;
+      }
+      stepBudget.current = Math.max(stepBudget.current - STEP_MS, -STEP_TOLERANCE_MS * 4);
+    }
 
     const d = dino.current;
     const spd = speed.current;
@@ -616,9 +640,30 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
       isPlaying: true,
     });
 
+    lastFrameAt.current = null;
+    stepBudget.current = 0;
     cancelAnimationFrame(animFrameRef.current);
     animFrameRef.current = requestAnimationFrame(gameLoop);
   }, [resetEngine, gameLoop]);
+
+  // ── Coin continue: keep score and speed, clear the obstacles ahead ──
+  const revive = useCallback(() => {
+    if (!isGameOverRef.current) return;
+    const d = dino.current;
+    d.y = cfg.groundY - DINO_HEIGHT;
+    d.velocityY = 0;
+    d.isJumping = false;
+    d.isDucking = false;
+    obstacles.current = obstacles.current.filter((o) => o.x > d.x + 320);
+    framesSinceObstacle.current = 0;
+    isGameOverRef.current = false;
+    isPlayingRef.current = true;
+    setGameState({ score: scoreRef.current, highScore: highScoreRef.current, isGameOver: false, isPlaying: true });
+    lastFrameAt.current = null;
+    stepBudget.current = 0;
+    cancelAnimationFrame(animFrameRef.current);
+    animFrameRef.current = requestAnimationFrame(gameLoop);
+  }, [cfg.groundY, gameLoop]);
 
   // ── Draw idle frame (before first play) ────────────────────────
   const drawIdleFrame = useCallback(() => {
@@ -709,6 +754,7 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
     canvasRef,
     gameState,
     startGame,
+    revive,
     handleTouch,
     config: cfg,
   };

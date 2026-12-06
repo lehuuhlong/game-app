@@ -22,6 +22,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
+import { ContinueOffer, useContinue } from '@/components/progress';
 import { CONFIG, comboMultiplier } from './config';
 import {
   DANGER,
@@ -67,21 +68,40 @@ interface RunStats {
 
 export function GameTankBattle() {
   const { user, refreshUser } = useAuth();
-  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
+  const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreTankBattle ?? 0;
   const [showLogin, setShowLogin] = useState(false);
+
+  const cont = useContinue(GAME_ID, Boolean(user));
+  const offerOpen = cont.phase === 'offering' || cont.phase === 'paying';
 
   const {
     canvasRef,
     hud,
     startGame,
+    revive,
     nextSector,
     togglePause,
     toggleMute,
     setStick,
     setPointerAim,
     setPointerFiring,
-  } = useTankBattleEngine(dbBest, !showLogin); // hotkeys off while the login modal is open
+  } = useTankBattleEngine(dbBest, !showLogin && !offerOpen); // hotkeys off while a modal is open
+
+  // ── Offer a coin continue before a lost run is final ──
+  const isOver = hud.status === 'GAME_OVER';
+  useEffect(() => {
+    if (!isOver) {
+      cont.reset();
+      return;
+    }
+    if (hud.score <= 0) {
+      cont.decline();
+      return;
+    }
+    void cont.offer({ stage: hud.level, score: hud.score, getToken: () => getSessionToken(), onRevive: revive });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOver]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [arenaWidth, setArenaWidth] = useState(ARENA_MAX_WIDTH);
@@ -194,6 +214,7 @@ export function GameTankBattle() {
   useEffect(() => {
     if (hud.status !== 'SECTOR_CLEAR' && hud.status !== 'GAME_OVER') return;
     const isGameOver = hud.status === 'GAME_OVER';
+    if (isGameOver && !cont.settled) return; // a continue offer is pending
     const key = isGameOver ? `${hud.runId}:GAME_OVER` : `${hud.runId}:SECTOR:${hud.level}`;
     if (lastSavedKeyRef.current === key) return; // effect may re-run; save exactly once per key
     lastSavedKeyRef.current = key;
@@ -259,6 +280,7 @@ export function GameTankBattle() {
     })();
   }, [
     hud.status,
+    cont.settled,
     hud.runId,
     hud.score,
     hud.level,
@@ -340,6 +362,7 @@ export function GameTankBattle() {
 
   return (
     <>
+      <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
           title="Save your score!"

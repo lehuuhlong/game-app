@@ -7,7 +7,9 @@ import { GAMES, MULTIPLAYER_GAMES, NEW_GAME_WINDOW_DAYS, getNewGames, isNewGame,
 import { GameVisualGraphic } from '../GameVisualGraphic';
 import { getGameSvgIcon } from '../GameIcons';
 import { GAME_DURATIONS } from '../GameCard3D';
-import { DAILY_CHALLENGES } from './dailyChallenges';
+import { dailyQuests, describeQuest } from '@/config/progression/quests';
+import { QUEST_REWARDS } from '@/config/progression/rewards';
+import { vnDayKey } from '@/lib/vnTime';
 import type { ArcadeLive } from './useArcadeLive';
 import { NewBadge, Plate } from './CatalogCard';
 import { usePausedSvg } from './usePausedSvg';
@@ -46,18 +48,22 @@ function Spec({ label, value }: { label: string; value: string }) {
 /* ── Daily challenge: the game seen through an eyepiece ───────────── */
 
 export function DailyTarget() {
+  // Today's featured challenge is the hard daily quest (same for every player, resets at
+  // 00:00 Vietnam time) and pays out for real from /rewards.
   const { game, challenge, date } = useMemo(() => {
-    const now = new Date();
-    const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
-    const g = GAMES[dayOfYear % GAMES.length] ?? GAMES[0];
+    const today = new Date();
+    const now = today.getTime();
+    const quest = dailyQuests(vnDayKey(now))[2];
+    const g = GAMES.find((x) => x.id === quest.game) ?? GAMES[0];
+    const reward = QUEST_REWARDS.hard;
     return {
       game: g,
-      challenge: DAILY_CHALLENGES[g.id] ?? {
-        goal: 'Complete a match session today',
-        reward: '+100 Arcade XP',
-        difficulty: 'Standard',
+      challenge: {
+        goal: `${describeQuest(quest)}. Finish it, then claim the reward on the Rewards page.`,
+        reward: `${reward.coins} coins · ${reward.xp} XP`,
+        difficulty: quest.kind === 'score' ? 'Score' : quest.kind === 'wins' ? 'Duel' : 'Marathon',
       },
-      date: now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+      date: new Date(now).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
     };
   }, []);
 
@@ -93,14 +99,19 @@ export function DailyTarget() {
 
           <dl className="mt-7 grid max-w-[30rem] grid-cols-3 gap-4 border-t border-white/[0.09] pt-5">
             <Spec label="Difficulty" value={challenge.difficulty} />
-            <Spec label="Reward" value={challenge.reward.replace(' Arcade XP', ' XP')} />
+            <Spec label="Reward" value={challenge.reward} />
             <Spec label="Players" value={playersLabel(game.minPlayers, game.maxPlayers)} />
           </dl>
 
-          <Link href={game.route} className={`${BTN_PRIMARY} mt-9`}>
-            <span>Take the challenge</span>
-            <PlayGlyph />
-          </Link>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <Link href={game.route} className={BTN_PRIMARY}>
+              <span>Take the challenge</span>
+              <PlayGlyph />
+            </Link>
+            <Link href="/rewards" className={BTN_GHOST}>
+              <span>All quests</span>
+            </Link>
+          </div>
         </div>
       </div>
     </Shell>

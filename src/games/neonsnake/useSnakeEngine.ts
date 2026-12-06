@@ -507,6 +507,22 @@ export function useSnakeEngine(
     }
   }, [config.gridSize, config.initialTickRate, startLoop]);
 
+  /** Coin continue: keep score and speed, restart the snake from a safe spot. */
+  const reviveGame = useCallback(() => {
+    if (statusRef.current !== "GAME_OVER") return;
+    snakeRef.current = INITIAL_SNAKE.map((p) => ({ ...p }));
+    directionRef.current = "RIGHT";
+    inputQueueRef.current = [];
+    particlesRef.current = [];
+    const food = generateRandomFood(snakeRef.current, config.gridSize);
+    if (food) foodRef.current = food;
+    statusRef.current = "PLAYING";
+    playStartSound(isMutedRef.current);
+    setGameState((prev) => ({ ...prev, status: "PLAYING", length: INITIAL_SNAKE.length, gameOverReason: null }));
+    startLoop();
+    if (onRenderRef.current) onRenderRef.current(performance.now());
+  }, [config.gridSize, startLoop]);
+
   const pauseGame = useCallback(() => {
     if (statusRef.current === "PLAYING") {
       statusRef.current = "PAUSED";
@@ -642,6 +658,7 @@ export function useSnakeEngine(
     setGameState,
     saveHighScore,
     startGame,
+    reviveGame,
     pauseGame,
     resetGame,
     changeDirection,

@@ -29,6 +29,31 @@ function generateSignature(
     .digest("hex");
 }
 
+/**
+ * Read a 4-part session token without consuming it: checks the HMAC only (no TTL, no DB).
+ * Used by the rewards system to tie a coin "continue" or a counted run to a real session.
+ */
+export function readGameSessionToken(
+  sessionToken: unknown,
+  gameType: string
+): { sessionId: string; startTime: number; userSegment: string } | null {
+  if (typeof sessionToken !== "string") return null;
+  const parts = sessionToken.split(".");
+  if (parts.length !== 4) return null;
+  const [sessionId, start, userSegment, signature] = parts;
+  const startTime = parseInt(start, 10);
+  if (!sessionId || isNaN(startTime) || !signature) return null;
+  const expected = generateSignature(sessionId, startTime, gameType, userSegment);
+  try {
+    const a = Buffer.from(signature, "hex");
+    const b = Buffer.from(expected, "hex");
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  } catch {
+    return null;
+  }
+  return { sessionId, startTime, userSegment };
+}
+
 export interface IssueSessionResult {
   sessionId: string;
   sessionToken: string;

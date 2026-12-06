@@ -158,6 +158,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
 import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
+import { awardMatchRewards } from "@/lib/progression/matchRewards";
 
 const MULTIPLAYER_GAMES = [
   "caro",
@@ -564,6 +565,23 @@ export async function POST(request: Request) {
           updatedIds.push(u._id.toString());
         }
       }
+      // Rewards progress (XP, quests, events). Never blocks or fails the match record.
+      await awardMatchRewards({
+        request,
+        gameType,
+        matchId: String(match._id),
+        players: formattedPlayers,
+        signature: isTypeCometDuel
+          ? String(gameData.signature)
+          : isSignedMultiplayer
+          ? String(gameData.signed.signature)
+          : null,
+        isBotMatch,
+        sessionToken,
+        durationSec: Number(matchDuration) || 0,
+        gameData: storedGameData,
+      });
+
       const responseUsers = updatedIds.length
         ? await User.find({ _id: { $in: updatedIds } }).select("-pikachuSavedGame")
         : existingUsers;

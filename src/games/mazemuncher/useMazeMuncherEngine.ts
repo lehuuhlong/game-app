@@ -310,6 +310,19 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     syncHud();
   }, [syncHud]);
 
+  /** Coin continue: one more life on the same stage (pickups and score kept). */
+  const revive = useCallback(() => {
+    const w = worldRef.current;
+    if (statusRef.current !== 'GAME_OVER' || !w) return;
+    livesRef.current = 1;
+    resetActors(w);
+    statusRef.current = 'PLAYING';
+    lastTsRef.current = 0;
+    Sfx.playStartSound();
+    beginCountdown();
+    syncHud();
+  }, [beginCountdown, syncHud]);
+
   const togglePause = useCallback(() => {
     if (statusRef.current === 'PLAYING') {
       statusRef.current = 'PAUSED';
@@ -610,6 +623,7 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     canvasRef,
     hud,
     startGame,
+    revive,
     nextStage,
     togglePause,
     toggleMute,

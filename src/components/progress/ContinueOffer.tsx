@@ -1,0 +1,357 @@
+"use client";
+
+/**
+ * Coin continue: when a signed-in player loses a run in a supported game, offer to keep
+ * going for coins. The price depends on the stage reached and on the continues already
+ * used in this run (src/config/progression/continues.ts); the server charges it against
+ * the run's session token.
+ *
+ * Integration (per game):
+ *   const cont = useContinue("flappybird", Boolean(user));
+ *   useEffect(() => { if (isGameOver) cont.offer({ stage, score, getToken, onRevive }); else cont.reset(); }, [isGameOver]);
+ *   const runEnded = isGameOver && cont.settled;   // save scores / matches only on runEnded
+ *   <ContinueOffer controller={cont} />
+ */
+
+import Link from "next/link";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { CONTINUE_RULES, continueCost, normalizeStage } from "@/config/progression/continues";
+import { useProgress } from "./ProgressProvider";
+import { CoinIcon } from "./icons";
+
+const OFFER_SECONDS = 10;
+/** Keys held or mashed when the run ended (Space to jump, Enter to restart) never pay. */
+const KEY_GRACE_MS = 700;
+
+interface Quote {
+  cost: number | null;
+  used: number;
+  max: number;
+  stage: number;
+  stageLabel: string;
+  coins: number;
+}
+
+interface OfferArgs {
+  stage?: number;
+  score?: number;
+  getToken: () => Promise<string | null> | string | null;
+  onRevive: () => void;
+}
+
+type Phase = "idle" | "checking" | "offering" | "paying" | "settled";
+
+/** Marks the extra history entry that keeps Back on the page while an offer is open. */
+const GUARD_KEY = "gpContinueGuard";
+let guardMounted = false;
+
+export function useContinue(game: string, enabled: boolean) {
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const args = useRef<(OfferArgs & { token: string }) | null>(null);
+  const phaseRef = useRef<Phase>("idle");
+  // Bumped by reset(): a quote still in flight for an older game over must not touch the new run.
+  const genRef = useRef(0);
+  const progressCtx = useProgress();
+  const setCoins = progressCtx.setCoins;
+  const progressRef = useRef(progressCtx.progress);
+  useEffect(() => {
+    progressRef.current = progressCtx.progress;
+  }, [progressCtx.progress]);
+
+  const set = (p: Phase) => {
+    phaseRef.current = p;
+    setPhase(p);
+  };
+
+  const settle = useCallback(() => {
+    args.current = null;
+    set("settled");
+  }, []);
+
+  const offer = useCallback(
+    async (a: OfferArgs) => {
+      if (phaseRef.current !== "idle") return;
+      const rule = CONTINUE_RULES[game];
+      const p = progressRef.current;
+      // Decide locally first: a player who can't afford even the cheapest continue for this
+      // stage ends the run at once (no dialog, no network wait before the score is saved).
+      const cheapest = rule ? continueCost(game, normalizeStage(rule, a.stage, a.score), 0) : null;
+      if (!enabled || !rule || !p || cheapest === null || p.coins < cheapest) {
+        set("settled");
+        return;
+      }
+      set("checking");
+      setError(null);
+      const gen = genRef.current;
+      try {
+        const token = await a.getToken();
+        if (gen !== genRef.current) return;
+        if (!token) return settle();
+        const res = await fetch("/api/progress/continue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ game, sessionToken: token, stage: a.stage, score: a.score, quote: true }),
+        });
+        const data = await res.json().catch(() => null);
+        const q: Quote | undefined = data?.quote;
+        if (gen !== genRef.current) return;
+        if (!res.ok || !q || q.cost === null || q.coins < q.cost || (phaseRef.current as Phase) !== "checking") return settle();
+        args.current = { ...a, token };
+        setQuote(q);
+        set("offering");
+      } catch {
+        if (gen === genRef.current) settle();
+      }
+    },
+    [enabled, game, settle],
+  );
+
+  const accept = useCallback(async () => {
+    const a = args.current;
+    if (!a || phaseRef.current !== "offering") return;
+    set("paying");
+    setError(null);
+    try {
+      const res = await fetch("/api/progress/continue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ game, sessionToken: a.token, stage: a.stage, score: a.score }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(data?.error ?? "Could not continue");
+        set("offering");
+        return;
+      }
+      if (typeof data?.coins === "number") setCoins(data.coins);
+      args.current = null;
+      set("idle");
+      a.onRevive();
+    } catch {
+      setError("Network error. Please try again.");
+      set("offering");
+    }
+  }, [game, setCoins]);
+
+  // Only an open offer can be ended: a payment in flight finishes first, and a late timer
+  // tick (exit animation) must not settle a run that has already moved on.
+  const decline = useCallback(() => {
+    if (phaseRef.current !== "offering") return;
+    settle();
+  }, [settle]);
+
+  const reset = useCallback(() => {
+    if (phaseRef.current === "paying") return;
+    genRef.current += 1;
+    args.current = null;
+    setQuote(null);
+    setError(null);
+    set("idle");
+  }, []);
+
+  return {
+    phase,
+    quote,
+    error,
+    /** True once the run is really over (offer declined, unavailable or timed out). */
+    settled: phase === "settled",
+    offer,
+    accept,
+    decline,
+    reset,
+  };
+}
+
+export type ContinueController = ReturnType<typeof useContinue>;
+
+export function ContinueOffer({ controller }: { controller: ContinueController }) {
+  const { phase, quote, error, accept, decline } = controller;
+  const open = phase === "offering" || phase === "paying";
+  const checking = phase === "checking";
+  const reduce = useReducedMotion();
+  const titleId = useId();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const canAfford = quote ? quote.cost !== null && quote.coins >= quote.cost : false;
+
+  // Leaving while the offer is open would drop the run unsaved (games save once it settles).
+  // Back ends the run on the page instead (one extra history entry absorbs it), and closing or
+  // reloading the tab asks first.
+  useEffect(() => {
+    if (!open) return;
+    guardMounted = true;
+    if (!window.history.state?.[GUARD_KEY]) window.history.pushState({ [GUARD_KEY]: true }, "");
+    let popped = false;
+    const onPop = () => {
+      popped = true;
+      decline();
+    };
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      guardMounted = false;
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      if (popped) return;
+      // Offer closed normally: drop the guard entry. Deferred so a remount (Strict Mode) that
+      // reuses the entry keeps it.
+      setTimeout(() => {
+        if (!guardMounted && window.history.state?.[GUARD_KEY]) window.history.back();
+      }, 0);
+    };
+  }, [open, decline]);
+
+  // While the price is checked, swallow keys so a mashed restart key can't start a new run
+  // before this one is saved.
+  useEffect(() => {
+    if (!checking) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [checking]);
+
+  // Keys go to the offer, not to the game underneath. Only Enter pays, and only after a short
+  // grace period with a fresh press (never Space, never a held key), so jump/restart keys
+  // pressed as the run ended can't spend coins by accident.
+  useEffect(() => {
+    if (!open) return;
+    cardRef.current?.focus();
+    const openedAt = Date.now();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.key === "Escape") decline();
+      else if (e.key === "Enter" && !e.repeat && Date.now() - openedAt > KEY_GRACE_MS && canAfford) void accept();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, canAfford, accept, decline]);
+
+  return (
+    <AnimatePresence>
+      {open && quote && (
+        <motion.div
+          key="continue"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduce ? 0.01 : 0.15 }}
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <motion.div
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            ref={cardRef}
+            tabIndex={-1}
+            className="w-full max-w-xs rounded-2xl border border-border bg-surface p-6 text-center shadow-surface-xl outline-none"
+          >
+            <CountdownRing onDone={decline} reduce={Boolean(reduce)} />
+            <h2 id={titleId} className="text-lg font-bold text-foreground">
+              Continue this run?
+            </h2>
+            <p className="mt-1 text-sm text-foreground-secondary">
+              {quote.stageLabel} <span className="font-mono tabular-nums">{quote.stage}</span> · continue{" "}
+              <span className="font-mono tabular-nums">
+                {quote.used + 1}/{quote.max}
+              </span>
+            </p>
+            <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-foreground-muted">
+              <CoinIcon size={12} /> You have {quote.coins.toLocaleString("en-US")}
+            </p>
+            {error && (
+              <p role="alert" className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                {error}
+              </p>
+            )}
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => void accept()}
+                disabled={!canAfford || phase === "paying"}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-4 text-sm font-bold text-cta-foreground hover:bg-cta-hover disabled:opacity-50"
+              >
+                {phase === "paying" ? (
+                  "Continuing..."
+                ) : (
+                  <>
+                    Continue for <CoinIcon size={14} />
+                    <span className="font-mono tabular-nums">{quote.cost}</span>
+                  </>
+                )}
+              </button>
+              {!canAfford && (
+                <Link href="/rewards" className="text-xs font-medium text-accent underline-offset-4 hover:underline">
+                  Not enough coins: earn more in Rewards
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={decline}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-foreground-secondary hover:text-foreground"
+              >
+                End run
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Ring countdown; mounted with the dialog so every offer starts from a full ring. The
+ *  offer ends on its own so a run is never left hanging. */
+function CountdownRing({ onDone, reduce }: { onDone: () => void; reduce: boolean }) {
+  const [left, setLeft] = useState(OFFER_SECONDS);
+  const doneRef = useRef(onDone);
+  useEffect(() => {
+    doneRef.current = onDone;
+  }, [onDone]);
+
+  useEffect(() => {
+    const started = Date.now();
+    const t = setInterval(() => {
+      const remaining = OFFER_SECONDS - Math.floor((Date.now() - started) / 1000);
+      setLeft(Math.max(0, remaining));
+      // Keeps firing at 0: ending is ignored while a payment is in flight, then goes through.
+      if (remaining <= 0) doneRef.current();
+    }, 250);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <div className="relative mx-auto mb-4 h-16 w-16" aria-hidden="true">
+      <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
+        <circle cx="32" cy="32" r="28" fill="none" stroke="var(--border)" strokeWidth="4" />
+        <circle
+          cx="32"
+          cy="32"
+          r="28"
+          fill="none"
+          stroke="var(--cta)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={2 * Math.PI * 28}
+          strokeDashoffset={2 * Math.PI * 28 * (1 - left / OFFER_SECONDS)}
+          style={{ transition: reduce ? undefined : "stroke-dashoffset 250ms linear" }}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center font-mono text-xl tabular-nums text-foreground">{left}</span>
+    </div>
+  );
+}

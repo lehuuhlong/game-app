@@ -11,7 +11,9 @@ import mongoose from 'mongoose';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
-import { verifyAndConsumeGameSession } from '@/lib/gameSession';
+import { readGameSessionToken, verifyAndConsumeGameSession } from '@/lib/gameSession';
+import { requireOwnerIfProtected } from '@/lib/authSession';
+import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
 
 const VALID_GAMES = [
@@ -102,6 +104,13 @@ export async function PATCH(
 
     if (!game || !VALID_GAMES.includes(game)) {
       return NextResponse.json({ error: 'Invalid game type' }, { status: 400 });
+    }
+
+    // 1.5 PIN-protected accounts only accept scores from a device signed in to them
+    await dbConnect();
+    const owner = await requireOwnerIfProtected(request, id);
+    if (!owner.ok) {
+      return NextResponse.json({ error: owner.error }, { status: owner.status });
     }
 
     // 2. Cryptographic Game Session Verification
@@ -331,6 +340,12 @@ export async function PATCH(
       : await User.findById(filterId);
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    // Rewards: bonus XP for a new personal best (once per session, never blocks the save)
+    const sessionInfo = readGameSessionToken(sessionToken, game);
+    if (sessionInfo && body.isFinal !== false) {
+      await recordPersonalBest(id, sessionInfo.sessionId, game);
     }
 
     return NextResponse.json({

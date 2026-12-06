@@ -8,7 +8,11 @@ import { resizeAvatar } from '@/lib/resizeAvatar';
 import type { ProfileData } from './records';
 
 
+import { FrameRing } from '@/components/progress';
+import type { PublicProgress } from './ProfileRewards';
+
 interface ProfileHeaderProps {
+  rewards?: PublicProgress | null;
   profile: ProfileData;
   isOwner: boolean;
   /** Rivalry link when a signed-in visitor views someone else. */
@@ -18,7 +22,7 @@ interface ProfileHeaderProps {
   onLogout: () => void;
 }
 
-export function ProfileHeader({ profile, isOwner, compareHref, onRenamed, onAvatar, onLogout }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, isOwner, compareHref, onRenamed, onAvatar, onLogout, rewards }: ProfileHeaderProps) {
   const { changeUsername, updateAvatar } = useAuth();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -81,7 +85,12 @@ export function ProfileHeader({ profile, isOwner, compareHref, onRenamed, onAvat
   return (
     <header className="flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex min-w-0 items-center gap-5 sm:gap-7">
-        <div className="relative h-20 w-20 shrink-0 sm:h-28 sm:w-28">
+        <div className={`relative h-20 w-20 shrink-0 sm:h-28 sm:w-28 ${rewards?.frame ? 'p-2 sm:p-3' : ''}`}>
+          {rewards?.frame && (
+            <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full">
+              <FrameRing frameId={rewards.frame} size={112} />
+            </span>
+          )}
           {profile.avatarUrl ? (
             // User-uploaded data URL; next/image adds nothing for inline base64.
             // eslint-disable-next-line @next/next/no-img-element
@@ -167,6 +176,12 @@ export function ProfileHeader({ profile, isOwner, compareHref, onRenamed, onAvat
                 <span className="inline-flex h-[22px] items-center rounded-full bg-chalk px-2.5 text-[11px] font-bold text-[#0f131c]">You</span>
               )}
             </div>
+          )}
+          {rewards && !editing && (
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-[14px] text-chalk-2">
+              <span className="inline-flex h-[22px] items-center rounded-full border border-wall-line-strong px-2.5 font-mono text-[12px] tabular-nums">Lv {rewards.level}</span>
+              {rewards.title && <span className="text-[13px] uppercase tracking-[0.14em] text-chalk-3">{rewards.title}</span>}
+            </p>
           )}
           {joined && !editing && <p className="mt-2 text-[14px] text-chalk-3">Joined {joined}</p>}
           {error && (

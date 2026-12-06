@@ -499,3 +499,20 @@ Components live in `src/components/wall/` (`ui.ts` recipes, `Genre.tsx`, `GameCa
 - **Don't** carry Observatory gold, Saira or hairline-only panels onto the Wall, or Wall glass and genre accents into Arena boards or the landing page.
 - **Don't** use native `<select>` for game choice on the Wall; use the game picker.
 - **Don't** add glows; the only luminous thing is the blurred art behind the page head, and WebKit renders without it.
+
+## Rewards & seasonal events
+
+### Rewards surfaces
+`/rewards` (tabs: Today, Achievements, Season, Event, Shop; components in `src/components/rewards/`), the navbar `RewardsChip` (coins, streak, level), the toast stack and the coin-continue dialog (`src/components/progress/`) follow the base sanctuary rules: neutral cards (`CARD` in `rewards/ui.tsx`), `bg-cta` for every claim/buy/continue action, `font-mono tabular-nums` for coins, XP, streaks and countdowns, SVG icons from `progress/icons.tsx`.
+- **Coin:** a stroked SVG disc (`CoinIcon`) with its amount in `text-amber-200/90` (`Coins` in `rewards/ui.tsx`), the only warm hue in rewards chrome; it marks currency, never actions.
+- **Quest tiers:** easy / medium / hard / weekly use the muted `TIER_COLOR` dots; achievement tiers are bronze / silver / gold / secret on the medal only.
+- **Avatar frames:** drawn SVG rings (`AvatarFrame.tsx`) are cosmetics, so they may carry their own colours and ornaments; they never wrap UI controls.
+- **Continue dialog:** small centred card over a 60% black scrim with a 10-second ring countdown in `--cta`; Enter continues (a fresh press, after a 0.7 s grace so jump/restart keys held as the run ended never pay; Space never pays), Escape ends the run. It captures keys, also while the price is being checked, so the game underneath never restarts. Players who can't afford the cheapest continue get no dialog.
+
+### Seasonal event theming
+The one sanctioned break from "one blue accent": while an event in `src/config/progression/events.ts` runs, `SeasonalProvider` sets `data-event="<theme>"` on `<html>` and the `--event-accent`, `--event-accent-soft` and `--event-secondary` variables. Each holiday has its own look:
+- Christmas (snow, pine and berry), New Year (gold sparks), Tết (apricot petals, red and gold), Valentine (rising hearts), Women's Day (flowers), Reunification Day and National Day (stars), Summer (bubbles), Mid-Autumn (lanterns), Halloween (leaves).
+- **Where it appears:** the navbar `EventStrip` (a thin drawn ornament strip per theme), the home `EventBanner`, the Event tab and the theme's particle canvas. Nowhere else: game arenas (`/games/*`) get no strip and no particles, and buttons stay `bg-cta`.
+- **Particles:** canvas at `z-40`, pointer-events none, at most 42 small flakes (14 lanterns), off under `prefers-reduced-motion`, in arenas, and when the player turns "Holiday effects" off on `/rewards` (`localStorage gp-event-fx`).
+- **Preview:** `?event=<theme>` on any page (e.g. `/?event=tet`) pins a theme for the tab; `?event=none` clears it.
+- **Don't** use event colours for actions, body text or game boards, and don't add glows; event art is flat SVG and canvas shapes.

@@ -1102,6 +1102,16 @@ export function useBrickBreakerEngine(initialHighScore = 0) {
     syncHud();
   }, [loadLevel, syncHud]);
 
+  // Coin continue: one more life on the same stage, score kept
+  const revive = useCallback(() => {
+    if (statusRef.current !== 'GAME_OVER') return;
+    livesRef.current = 1;
+    comboRef.current = 0;
+    resetBallOnPaddle();
+    statusRef.current = 'PLAYING';
+    syncHud();
+  }, [resetBallOnPaddle, syncHud]);
+
   // Start / Restart game
   const startGame = useCallback(() => {
     runIdRef.current += 1;
@@ -1771,6 +1781,7 @@ export function useBrickBreakerEngine(initialHighScore = 0) {
     launchBall,
     fireLaser,
     startGame,
+    revive,
     pauseGame,
     toggleMute,
     nextLevel,

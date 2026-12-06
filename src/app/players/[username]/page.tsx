@@ -7,6 +7,7 @@ import { useAuth } from '@/components/auth';
 import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, HEADING } from '@/components/wall/ui';
 import { WallBackdrop } from '@/components/wall/Backdrop';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
+import { ProfileRewards, usePublicProgress } from '@/components/profile/ProfileRewards';
 import { DuelLedger, Overview, PROFILE_PANEL, RecordGrid, WordleChart } from '@/components/profile/ProfileRecords';
 import { MatchHistory } from '@/components/profile/MatchHistory';
 import {
@@ -32,6 +33,7 @@ export default function PlayerPage() {
 
   const [fetched, setFetched] = useState<{ name: string; data: ProfileData | null; status: Status } | null>(null);
   const [matchTotal, setMatchTotal] = useState<number | null>(null);
+  const rewards = usePublicProgress(username);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -145,6 +147,7 @@ export default function PlayerPage() {
           <>
             <section aria-label="Player summary" className={`${PROFILE_PANEL} mt-4`}>
               <ProfileHeader
+                rewards={rewards}
                 profile={profile}
                 isOwner={isOwner}
                 compareHref={
@@ -161,6 +164,8 @@ export default function PlayerPage() {
               />
               <Overview items={overview} />
             </section>
+
+            <ProfileRewards data={rewards} />
 
             <RecordGrid records={records} />
 

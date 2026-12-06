@@ -6,17 +6,19 @@ import { useSnakeEngine, CANVAS_SIZE } from "./useSnakeEngine";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
+import { ContinueOffer, useContinue } from "@/components/progress";
 import { NeonSnakeIcon } from "@/components/landing/GameIcons";
 
 export function GameNeonSnake() {
   const { user, refreshUser } = useAuth();
-  const { startSession, ensureSessionToken, getElapsedDuration } =
+  const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } =
     useGameSession("neonsnake");
 
   const {
     canvasRef,
     gameState,
     startGame,
+    reviveGame,
     pauseGame,
     resetGame,
     changeDirection,
@@ -25,6 +27,11 @@ export function GameNeonSnake() {
     isShaking,
     floatingScores,
   } = useSnakeEngine();
+  const cont = useContinue("neonsnake", Boolean(user));
+  const revivingRef = useRef(false);
+  const isOver = gameState.status === "GAME_OVER";
+  /** The run is over for good: no continue pending (declined, timed out or unavailable). */
+  const runEnded = isOver && cont.settled;
 
   const [showLogin, setShowLogin] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,7 +47,9 @@ export function GameNeonSnake() {
   // Auto-renew session when starting a run
   useEffect(() => {
     if (gameState.status === "PLAYING" && !wasPlayingRef.current) {
-      startSession(user?.id, user?.username, true);
+      // A coin continue resumes the same run: keep its session (and elapsed time).
+      if (revivingRef.current) revivingRef.current = false;
+      else startSession(user?.id, user?.username, true);
       scoreSavedRef.current = false;
     }
     wasPlayingRef.current = gameState.status === "PLAYING";
@@ -68,12 +77,34 @@ export function GameNeonSnake() {
     }
   }, [gameState.status, gameState.score, user]);
 
-  // Save score & match history on Game Over
+  // Offer a coin continue before the run is final
+  useEffect(() => {
+    if (!isOver) {
+      cont.reset();
+      return;
+    }
+    if (gameState.score <= 0) {
+      cont.decline();
+      return;
+    }
+    void cont.offer({
+      score: gameState.score,
+      getToken: () => getSessionToken(),
+      onRevive: () => {
+        revivingRef.current = true;
+        reviveGame();
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOver]);
+
+  // Save score & match history once the run is final
   useEffect(() => {
     if (gameState.status !== "GAME_OVER") {
       scoreSavedRef.current = false;
       return;
     }
+    if (!runEnded) return;
     if (scoreSavedRef.current) return;
     scoreSavedRef.current = true;
 
@@ -134,6 +165,7 @@ export function GameNeonSnake() {
     })();
   }, [
     gameState.status,
+    runEnded,
     gameState.score,
     gameState.speed,
     gameState.length,
@@ -151,6 +183,7 @@ export function GameNeonSnake() {
 
   return (
     <>
+      <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
           title="Save your score!"

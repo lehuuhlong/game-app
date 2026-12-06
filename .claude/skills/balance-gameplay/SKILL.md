@@ -34,7 +34,7 @@ When you touch a cluster of magic numbers, lift them into a named `CONFIG`/table
 ## 4. Keep dependent systems consistent (same change)
 
 - **Anti-cheat** (`src/lib/gameSecurity.ts`): if points per event, combo multipliers or speed changed, recompute max rate, minimum durations and ceilings, and sanity-check them with the `tsx` one-liner from the `score-leaderboard` skill. Otherwise legitimate runs start failing with 400.
-- **Daily challenge** goal in `src/components/landing/observatory/dailyChallenges.ts` must stay achievable.
+- **Quest score targets** (`SCORE_TARGETS` in `src/config/progression/quests.ts`, used by daily/weekly quests, the home page's daily challenge and event leaderboards) and achievement thresholds (`src/config/progression/achievements.ts`) must stay achievable.
 - **Copy**: game description / guide text that quotes numbers (lives, levels, timers).
 - **Leaderboard fairness**: a scoring change that inflates scores makes old records incomparable — tell the user; never rewrite stored scores.
 

@@ -229,6 +229,7 @@ export function useMinesweeper(initialDifficulty: Difficulty = "beginner") {
             ...prev,
             board: newBoard,
             gameStatus: "lost" as GameStatus,
+            lastHit: { row, col },
           };
         }
 
@@ -307,12 +308,12 @@ export function useMinesweeper(initialDifficulty: Difficulty = "beginner") {
 
       const newBoard = cloneBoard(prev.board);
       let newReveals = 0;
-      let hitMine = false;
+      let hitMine: { row: number; col: number } | null = null;
 
       for (const n of neighbours) {
         if (n.isFlagged || n.isRevealed) continue;
         if (newBoard[n.row][n.col].isMine) {
-          hitMine = true;
+          hitMine = { row: n.row, col: n.col };
           for (const boardRow of newBoard) {
             for (const c of boardRow) {
               if (c.isMine) c.isRevealed = true;
@@ -328,6 +329,7 @@ export function useMinesweeper(initialDifficulty: Difficulty = "beginner") {
           ...prev,
           board: newBoard,
           gameStatus: "lost" as GameStatus,
+          lastHit: hitMine,
         };
       }
 
@@ -366,6 +368,35 @@ export function useMinesweeper(initialDifficulty: Difficulty = "beginner") {
     [state.difficulty, stopTimer]
   );
 
+  // ── Coin continue ───────────────────────────────────────────────
+
+  /** Hide the mines again, plant a flag on the one that went off and keep playing. */
+  const revive = useCallback(() => {
+    setState((prev) => {
+      if (prev.gameStatus !== "lost") return prev;
+      const newBoard = cloneBoard(prev.board);
+      // Recount revealed safe cells: a chord that hit a mine may already have flood-filled
+      // some cells that the "lost" state never added to revealedCount.
+      let revealedCount = 0;
+      for (const boardRow of newBoard) {
+        for (const c of boardRow) {
+          if (c.isMine) c.isRevealed = false;
+          else if (c.isRevealed) revealedCount += 1;
+        }
+      }
+      let flagCount = prev.flagCount;
+      const hit = prev.lastHit;
+      if (hit && newBoard[hit.row]?.[hit.col] && !newBoard[hit.row][hit.col].isFlagged) {
+        newBoard[hit.row][hit.col].isFlagged = true;
+        flagCount += 1;
+      }
+      // Edge case: the chord had already uncovered the last safe cells.
+      const config = DIFFICULTY_PRESETS[prev.difficulty];
+      const won = revealedCount >= countSafeCells(config.rows, config.cols, config.mines);
+      return { ...prev, board: newBoard, flagCount, revealedCount, gameStatus: won ? "won" : "playing", lastHit: null };
+    });
+  }, []);
+
   // ── Change Difficulty ───────────────────────────────────────────
 
   const changeDifficulty = useCallback(
@@ -385,6 +416,7 @@ export function useMinesweeper(initialDifficulty: Difficulty = "beginner") {
     toggleFlag,
     chordReveal,
     restart,
+    revive,
     changeDifficulty,
     remainingMines: state.mineCount - state.flagCount,
     isGameInProgress,

@@ -13,6 +13,7 @@ import { useBlockInput } from './useBlockInput';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
+import { ContinueOffer, useContinue } from '@/components/progress';
 import Link from 'next/link';
 
 function RotateCcwIcon({ size = 16 }: { size?: number }) {
@@ -157,6 +158,7 @@ export function GameBlockDrop() {
     hardDrop,
     rotatePiece,
     resetGame,
+    revive,
     togglePause,
   } = useBlockEngine();
 
@@ -166,6 +168,29 @@ export function GameBlockDrop() {
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
   const prevGameOverRef = useRef(false);
+  const revivingRef = useRef(false);
+
+  // Coin continue: offer it on game over; scores and the match are saved only once the run really ends.
+  const cont = useContinue('blockdrop', Boolean(user));
+  const offerContinue = cont.offer;
+  const resetContinue = cont.reset;
+  useEffect(() => {
+    if (!isGameOver) {
+      resetContinue();
+      return;
+    }
+    void offerContinue({
+      stage: level,
+      score,
+      getToken: () => ensureSessionToken(user?.id, user?.username),
+      onRevive: () => {
+        revivingRef.current = true;
+        revive();
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- offer once per game over
+  }, [isGameOver]);
+  const runEnded = isGameOver && cont.settled;
 
   // Dedicated restart handler that forces a fresh session token and clears lock refs
   const handleRestart = useCallback(() => {
@@ -209,7 +234,10 @@ export function GameBlockDrop() {
 
   // Restart session when resetting after game over
   useEffect(() => {
-    if (!isGameOver && prevGameOverRef.current) {
+    if (!isGameOver && prevGameOverRef.current && revivingRef.current) {
+      // Continued run: same session, nothing saved yet.
+      revivingRef.current = false;
+    } else if (!isGameOver && prevGameOverRef.current) {
       matchSavedRef.current = false;
       userScoreSavedRef.current = false;
       setSaveStatus('idle');
@@ -271,10 +299,10 @@ export function GameBlockDrop() {
 
   // If a guest logs in during game over, immediately save their score to profile & leaderboard
   useEffect(() => {
-    if (isGameOver && user?.id && !userScoreSavedRef.current && score > 0) {
+    if (runEnded && user?.id && !userScoreSavedRef.current && score > 0) {
       submitUserScore(user.id, score, lines, level);
     }
-  }, [isGameOver, user?.id, score, lines, level, submitUserScore]);
+  }, [runEnded, user?.id, score, lines, level, submitUserScore]);
 
   // Save score & match history on Game Over
   useEffect(() => {
@@ -282,7 +310,7 @@ export function GameBlockDrop() {
       matchSavedRef.current = false;
       return;
     }
-    if (matchSavedRef.current) return;
+    if (!runEnded || matchSavedRef.current) return;
     matchSavedRef.current = true;
 
     (async () => {
@@ -324,6 +352,7 @@ export function GameBlockDrop() {
     })();
   }, [
     isGameOver,
+    runEnded,
     score,
     lines,
     level,
@@ -348,6 +377,7 @@ export function GameBlockDrop() {
 
   return (
     <>
+      <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
           title="Save your high score!"

@@ -17,6 +17,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
+import { ContinueOffer, useContinue } from '@/components/progress';
 import { useTypeCometEngine, V_HEIGHT, V_WIDTH } from './useTypeCometEngine';
 import type { DuelHooks, WordSource } from './useTypeCometEngine';
 import { normalizeRoomCode, useTypeCometDuel } from './useTypeCometDuel';
@@ -145,7 +146,12 @@ export function GameTypeComet() {
     startDuel,
     stopDuel,
     receiveAttack,
+    revive,
   } = useTypeCometEngine(dbBest);
+
+  // Coin continue (solo runs): offered at game over; the run is saved only once it is settled.
+  const cont = useContinue(GAME_ID, Boolean(user));
+  const continueSettled = cont.settled;
 
   // Language + level + assist (stored per browser; server snapshot = English A1)
   const selection = useSyncExternalStore(subscribeSelection, readSelection, () => `en||${DEFAULT_ASSIST}`);
@@ -522,6 +528,7 @@ export function GameTypeComet() {
   // ── Run end: save score once per run, then record the match (same session token) ──
   useEffect(() => {
     if (hud.duel || hud.status !== 'GAME_OVER' || hud.score <= 0) return; // duels record a match instead
+    if (!continueSettled) return; // a coin continue may still resume this run
     if (savedRunIdRef.current === hud.runId) return; // effect may re-run; save exactly once
     savedRunIdRef.current = hud.runId;
 
@@ -569,6 +576,7 @@ export function GameTypeComet() {
       }).catch((err) => console.error(`[${GAME_ID}] match record failed:`, err));
     })();
   }, [
+    continueSettled,
     hud.status,
     hud.runId,
     hud.score,
@@ -656,6 +664,27 @@ export function GameTypeComet() {
   useEffect(() => {
     focusInputRef.current = focusInput;
   }, [focusInput]);
+
+  // Coin continue offer at the end of a solo run (see `cont` above).
+  const soloOver = !hud.duel && hud.status === 'GAME_OVER';
+  const offerContinue = cont.offer;
+  const resetContinue = cont.reset;
+  useEffect(() => {
+    if (!soloOver) {
+      resetContinue();
+      return;
+    }
+    void offerContinue({
+      stage: hud.wave,
+      score: hud.score,
+      getToken: () => ensureSessionToken(user?.id, user?.username),
+      onRevive: () => {
+        revive();
+        focusInput();
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- offer once per game over
+  }, [soloOver]);
 
   const handlePlay = () => {
     startGame();
@@ -763,6 +792,7 @@ export function GameTypeComet() {
 
   return (
     <>
+      <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
           title={loginReason === 'duel' ? 'Sign in to duel' : 'Save your score!'}

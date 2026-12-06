@@ -5248,6 +5248,20 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     }));
   }, [spawnWave]);
 
+  /** Coin continue: one more ship with a full shield and a moment of invulnerability. */
+  const revive = useCallback(() => {
+    if (isPlayingRef.current) return;
+    const p = playerRef.current;
+    if (p.lives > 0) return;
+    p.lives = 1;
+    p.shield = p.maxShield;
+    p.invulnerableTimer = 3;
+    isPlayingRef.current = true;
+    isPausedRef.current = false;
+    hudStateDirtyRef.current = true;
+    setHudState((prev) => ({ ...prev, status: 'PLAYING', lives: 1, shield: p.maxShield }));
+  }, []);
+
   const togglePause = useCallback(() => {
     if (!isPlayingRef.current) return;
     isPausedRef.current = !isPausedRef.current;
@@ -5342,6 +5356,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
     hudState,
     actions: {
       startGame,
+      revive,
       togglePause,
       toggleMute,
       toggleEcoMode,

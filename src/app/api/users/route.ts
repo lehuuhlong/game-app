@@ -41,7 +41,7 @@ export async function GET(request: Request) {
 
     const [users, total] = await Promise.all([
       // Public fields only: no stored image (see avatarSrc) and no private Pikachu checkpoint.
-      User.find(filter).select('-__v -pikachuSavedGame').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      User.find(filter).select('-__v -pikachuSavedGame -pinVersion').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       User.countDocuments(filter),
     ]);
 

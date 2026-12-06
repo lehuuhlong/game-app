@@ -10,6 +10,13 @@ export interface GameValidationResult {
   reason?: string;
 }
 
+/**
+ * Extra seconds the idle-session checks allow for coin continues: each continue pauses the
+ * run behind an offer dialog (up to 10 s plus the payment) and a run can have up to 3
+ * (src/config/progression/continues.ts).
+ */
+const CONTINUE_SLACK_SECONDS = 45;
+
 export function validateGameScore(
   game: string,
   score: number,
@@ -107,7 +114,7 @@ export function validateGameScore(
       // A pipe passes every ~1.2 - 2.0 seconds. It is impossible to achieve score X while taking > 3.5s per pipe.
       // This directly prevents "Idle Session Spoofing" (stashing a token for minutes before faking a small score).
       if (score > 5) {
-        const maxDuration = score * 3.5 + 45;
+        const maxDuration = score * 3.5 + 45 + CONTINUE_SLACK_SECONDS;
         if (durationSeconds > maxDuration) {
           return { valid: false, reason: 'Game duration exceeds realistic time for Flappy Bird score (idle session detected)' };
         }
@@ -119,18 +126,20 @@ export function validateGameScore(
     }
 
     case 'trex': {
-      // T-Rex: points increase by distance/time, roughly 10-15 pts per second.
-      // Maximum 25 pts/sec under highest speeds.
+      // T-Rex scores 1 point per obstacle passed (useTrexEngine.ts). Obstacles come every
+      // 30-120 updates, shrinking with speed: about 1 point per 1-1.5 s at 60 fps, and up to
+      // twice as slow on a 30 fps device (the game is frame-based). The engine caps itself
+      // at 60 updates/s on faster displays, so no honest run beats 2 points/s; allow 3.
       if (score > 15) {
-        const minDuration = Math.max(0.5, score / 25 - 1.5);
+        const minDuration = score / 3 - 2;
         if (durationSeconds < minDuration) {
           return { valid: false, reason: 'T-Rex score rate physically impossible' };
         }
       }
       if (score > 40) {
-        // At slowest initial speed, T-Rex earns at least 5-8 pts/sec.
-        // If a player claims 150 points after 600s, an idle session cheat is detected.
-        const maxDuration = (score / 4) + 60;
+        // Idle-session check: no honest run spends more than ~3 s per obstacle (30 fps,
+        // widest gaps), plus room for the start and for coin continues.
+        const maxDuration = score * 3 + 60 + CONTINUE_SLACK_SECONDS;
         if (durationSeconds > maxDuration) {
           return { valid: false, reason: 'Game duration exceeds realistic time for T-Rex score (idle session detected)' };
         }
@@ -153,7 +162,7 @@ export function validateGameScore(
           return { valid: false, reason: 'Neon Snake score rate physically impossible' };
         }
         // Idle session check: snake moves continuously without stopping.
-        const maxDuration = (score / 10) * 15 + 60;
+        const maxDuration = (score / 10) * 15 + 60 + CONTINUE_SLACK_SECONDS;
         if (durationSeconds > maxDuration) {
           return { valid: false, reason: 'Game duration exceeds realistic time for Neon Snake score (idle session detected)' };
         }

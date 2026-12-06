@@ -1,0 +1,541 @@
+/**
+ * Progression actions (server only): counting a finished run, checking in, claiming quest,
+ * season and event rewards, the shop, equipping cosmetics, coin continues and settling
+ * finished leaderboards. Every function runs inside withProgress() so writes are atomic
+ * per player.
+ */
+
+import GameEvent from '@/models/GameEvent';
+import BoardScore from '@/models/BoardScore';
+import { dayIndexFromKey, vnDateParts, vnDayKey } from '@/lib/vnTime';
+import {
+  CHECKIN_CYCLE,
+  COMEBACK_AFTER_DAYS,
+  COMEBACK_COINS,
+  DAILY_ALL_BONUS,
+  DAILY_PLAY_COIN_CAP,
+  DAILY_PLAY_XP_CAP,
+  BOT_WINS_PER_DAY,
+  MAX_STREAK_FREEZES,
+  MIN_PLAY_SECONDS,
+  MONTH_MILESTONES,
+  PLAY_REWARDS,
+  WEEKLY_CHEST,
+} from '@/config/progression/rewards';
+import { describeQuest, questReward, rerollQuest, type QuestDef } from '@/config/progression/quests';
+import { SEASON_TIERS, currentSeason, rankReward, seasonByNumber, seasonTier, seasonTierReward } from '@/config/progression/seasons';
+import { THEMES, eventDayNumber, eventGiftCoins, eventLength, getEventById } from '@/config/progression/events';
+import { SHOP_PERMANENT, getCosmetic } from '@/config/progression/cosmetics';
+import { CONTINUE_RULES, continueCost, normalizeStage, stageFloorFromTime } from '@/config/progression/continues';
+import { WIN_STAT_FIELDS } from '@/config/progression/achievements';
+import {
+  ProgressError,
+  bumpQuest,
+  evaluateAchievements,
+  grant,
+  loadUserStats,
+  pushNotice,
+  questState,
+  trackBoard,
+  withProgress,
+  type Ctx,
+  type ProgressDoc,
+} from './core';
+
+// ── Counting a finished run ─────────────────────────────────────────
+
+export interface PlayInput {
+  userId: string;
+  /** Idempotency key: the same key is only ever counted once. */
+  key: string;
+  game: string;
+  durationSec: number;
+  mode: 'solo' | 'bot' | 'online';
+  result?: 'win' | 'loss' | 'draw';
+  /** Score that passed the anti-cheat rules (null when unknown or rejected). */
+  score?: number | null;
+}
+
+function markEventJoined(p: ProgressDoc) {
+  if (p.event.id && p.event.plays === 0 && p.event.gifts.length === 0 && p.event.checkins === 0) {
+    p.stats.eventsJoined += 1;
+  }
+}
+
+function applyPlay(p: ProgressDoc, ctx: Ctx, input: PlayInput) {
+  const seconds = Math.min(Math.max(0, input.durationSec), 3 * 3600);
+  let win = input.result === 'win' && input.mode !== 'solo';
+  if (win && input.mode === 'bot') {
+    if (p.daily.botWins >= BOT_WINS_PER_DAY) {
+      win = false; // still a counted play, just not a rewarded win
+    } else {
+      p.daily.botWins += 1;
+      if (p.daily.botWins === BOT_WINS_PER_DAY) {
+        pushNotice(p, {
+          kind: 'reward',
+          title: 'Bot wins maxed for today',
+          detail: `Wins against the bot count ${BOT_WINS_PER_DAY} times a day; online wins always count`,
+        });
+      }
+    }
+  }
+  // The baseline taken in this same update already includes this match's User win.
+  if (win && WIN_STAT_FIELDS[input.game] && !ctx.winBaselineFresh) {
+    p.gameWins.set(input.game, (p.gameWins.get(input.game) ?? 0) + 1);
+  }
+  const score = typeof input.score === 'number' && Number.isFinite(input.score) ? input.score : null;
+
+  // Counters
+  p.daily.plays += 1;
+  p.daily.seconds += seconds;
+  if (!p.daily.games.includes(input.game)) p.daily.games.push(input.game);
+  if (!p.weekly.games.includes(input.game)) p.weekly.games.push(input.game);
+  if (!p.gamesPlayed.includes(input.game)) p.gamesPlayed.push(input.game);
+  p.stats.plays += 1;
+  p.stats.minutes += seconds / 60;
+  if (win) {
+    p.stats.wins += 1;
+    p.daily.wins += 1;
+    if (input.mode === 'online') p.stats.onlineWins += 1;
+  }
+  const hour = new Date(ctx.now + 7 * 3600000).getUTCHours();
+  if (hour < 4) p.stats.nightPlays += 1;
+
+  // XP and coins, capped per day
+  let xp = input.mode === 'online' ? PLAY_REWARDS.onlineXp : input.mode === 'bot' ? PLAY_REWARDS.botXp : PLAY_REWARDS.soloXp;
+  if (win) xp += input.mode === 'online' ? PLAY_REWARDS.onlineWinXp : PLAY_REWARDS.botWinXp;
+  let coins = PLAY_REWARDS.coinsPerPlay + (win && input.mode === 'online' ? PLAY_REWARDS.coinsPerOnlineWin : 0);
+  xp = Math.max(0, Math.min(xp, DAILY_PLAY_XP_CAP - p.daily.xp));
+  coins = Math.max(0, Math.min(coins, DAILY_PLAY_COIN_CAP - p.daily.coins));
+  p.daily.xp += xp;
+  p.daily.coins += coins;
+  grant(p, ctx, { xp, coins });
+
+  // Daily quests
+  for (const q of p.quests.items) {
+    switch (q.kind) {
+      case 'plays':
+        bumpQuest(p, q, 1, 'add');
+        break;
+      case 'plays_game':
+        if (q.game === input.game) bumpQuest(p, q, 1, 'add');
+        break;
+      case 'score':
+        if (q.game === input.game && score !== null) bumpQuest(p, q, score, 'max');
+        break;
+      case 'distinct':
+        bumpQuest(p, q, p.daily.games.length, 'set');
+        break;
+      case 'wins':
+        if (win && (!q.game || q.game === input.game)) bumpQuest(p, q, 1, 'add');
+        break;
+      case 'minutes':
+        bumpQuest(p, q, Math.floor(p.daily.seconds / 60), 'set');
+        break;
+    }
+  }
+  // Weekly quests
+  for (const q of p.weekly.items) {
+    if (q.kind === 'plays') bumpQuest(p, q, 1, 'add');
+    else if (q.kind === 'distinct') bumpQuest(p, q, p.weekly.games.length, 'set');
+    else if (q.kind === 'score' && q.game === input.game && score !== null) bumpQuest(p, q, score, 'max');
+  }
+  // Event
+  if (ctx.event && p.event.id === ctx.event.id) {
+    markEventJoined(p);
+    p.event.plays += 1;
+    if (input.game === ctx.event.featuredGame && score !== null && score > p.event.best) {
+      p.event.best = score;
+      ctx.eventDirty = true;
+      trackBoard(p, `event:${ctx.event.id}`);
+    }
+  }
+  evaluateAchievements(p, ctx);
+}
+
+/**
+ * Count one finished run for a player. Idempotent on `key`; runs shorter than
+ * MIN_PLAY_SECONDS (solo) are recorded but earn nothing. Never throws (rewards must not
+ * break score or match saving).
+ */
+export async function recordPlay(input: PlayInput): Promise<boolean> {
+  try {
+    try {
+      await GameEvent.create({ key: input.key, userId: input.userId, game: input.game });
+    } catch (err) {
+      if ((err as { code?: number })?.code === 11000) return false;
+      throw err;
+    }
+    if (input.mode === 'solo' && !(input.durationSec >= MIN_PLAY_SECONDS)) return false;
+    await withProgress(input.userId, (p, ctx) => applyPlay(p, ctx, input), { loadStats: true });
+    return true;
+  } catch (err) {
+    console.error('recordPlay failed:', err);
+    return false;
+  }
+}
+
+/** Bonus XP for beating a personal best (score endpoint), once per session. */
+export async function recordPersonalBest(userId: string, sessionId: string, game: string): Promise<void> {
+  try {
+    try {
+      await GameEvent.create({ key: `pb:${sessionId}`, userId, game });
+    } catch (err) {
+      if ((err as { code?: number })?.code === 11000) return;
+      throw err;
+    }
+    await withProgress(
+      userId,
+      (p, ctx) => {
+        grant(p, ctx, { xp: PLAY_REWARDS.personalBestXp });
+        evaluateAchievements(p, ctx);
+      },
+      { loadStats: true },
+    );
+  } catch (err) {
+    console.error('recordPersonalBest failed:', err);
+  }
+}
+
+// ── Check-in ────────────────────────────────────────────────────────
+
+function checkIn(p: ProgressDoc, ctx: Ctx) {
+  const ci = p.checkIn;
+  if (ci.lastDay === ctx.today) throw new ProgressError('Already checked in today');
+  if (p.daily.plays < 1) throw new ProgressError('Finish one game today to unlock your check-in');
+
+  const today = dayIndexFromKey(ctx.today);
+  const gap = ci.lastDay ? today - dayIndexFromKey(ci.lastDay) : Infinity;
+  const comeback = ci.lastDay !== '' && gap >= COMEBACK_AFTER_DAYS;
+  if (gap === 1) ci.streak += 1;
+  else if (Number.isFinite(gap) && gap > 1 && ci.freezes >= gap - 1) {
+    ci.freezes -= gap - 1;
+    ci.streak += 1;
+    pushNotice(p, { kind: 'checkin', title: 'Streak saved', detail: `Used ${gap - 1} streak freeze${gap - 1 > 1 ? 's' : ''}` });
+  } else ci.streak = 1;
+  ci.lastDay = ctx.today;
+  p.stats.checkins += 1;
+  p.stats.bestStreak = Math.max(p.stats.bestStreak, ci.streak);
+
+  const reward = CHECKIN_CYCLE[(ci.streak - 1) % CHECKIN_CYCLE.length];
+  const freeze = 'freeze' in reward ? reward.freeze : 0;
+  grant(p, ctx, { coins: reward.coins, xp: reward.xp, freeze: ci.freezes < MAX_STREAK_FREEZES ? freeze : 0 }, {
+    kind: 'checkin',
+    title: `Day ${((ci.streak - 1) % 7) + 1} check-in`,
+    detail: `${ci.streak}-day streak`,
+  });
+  if (comeback) grant(p, ctx, { coins: COMEBACK_COINS }, { kind: 'reward', title: 'Welcome back', detail: 'A gift for coming back' });
+
+  const { day } = vnDateParts(ctx.now);
+  if (!ci.monthDays.includes(day)) ci.monthDays.push(day);
+  for (const m of MONTH_MILESTONES) {
+    if (ci.monthDays.length >= m.days && !ci.milestones.includes(m.days)) {
+      ci.milestones.push(m.days);
+      grant(p, ctx, { coins: m.coins, cosmetic: 'cosmetic' in m ? m.cosmetic : undefined }, {
+        kind: 'checkin',
+        title: `${m.days} days this month`,
+        detail: 'Monthly check-in milestone',
+      });
+    }
+  }
+  if (!p.weekly.checkinDays.includes(ctx.today)) p.weekly.checkinDays.push(ctx.today);
+  for (const q of p.weekly.items) if (q.kind === 'checkins') bumpQuest(p, q, p.weekly.checkinDays.length, 'set');
+  if (ctx.event && p.event.id === ctx.event.id) {
+    markEventJoined(p);
+    p.event.checkins += 1;
+  }
+  evaluateAchievements(p, ctx);
+}
+
+// ── Quests ──────────────────────────────────────────────────────────
+
+function claimQuest(p: ProgressDoc, ctx: Ctx, scope: 'daily' | 'weekly', id: string) {
+  const list = scope === 'daily' ? p.quests.items : p.weekly.items;
+  const q = list.find((x) => x.id === id);
+  if (!q) throw new ProgressError('Quest not found', 404);
+  if (q.claimed) throw new ProgressError('Reward already claimed');
+  if (q.progress < q.target) throw new ProgressError('Quest not complete yet');
+  q.claimed = true;
+  p.stats.questsDone += 1;
+  grant(p, ctx, questReward(q.tier as QuestDef['tier']), { kind: 'quest', title: 'Quest reward', detail: describeQuest(q as QuestDef) });
+
+  if (scope === 'daily') {
+    for (const w of p.weekly.items) if (w.kind === 'daily_quests') bumpQuest(p, w, 1, 'add');
+    if (ctx.event && p.event.id === ctx.event.id) p.event.dailyDone += 1;
+    if (!p.quests.bonusClaimed && p.quests.items.every((x) => x.claimed)) {
+      p.quests.bonusClaimed = true;
+      grant(p, ctx, DAILY_ALL_BONUS, { kind: 'quest', title: 'Daily sweep', detail: 'All three daily quests done' });
+    }
+  } else if (!p.weekly.chestClaimed && p.weekly.items.every((x) => x.claimed)) {
+    p.weekly.chestClaimed = true;
+    grant(p, ctx, WEEKLY_CHEST, { kind: 'quest', title: 'Weekly chest', detail: 'Every weekly quest done · +1 streak freeze' });
+  }
+  evaluateAchievements(p, ctx);
+}
+
+function rerollDaily(p: ProgressDoc, ctx: Ctx, id: string) {
+  if (p.quests.rerolled) throw new ProgressError('You already swapped a quest today');
+  const idx = p.quests.items.findIndex((x) => x.id === id);
+  if (idx === -1) throw new ProgressError('Quest not found', 404);
+  const old = p.quests.items[idx];
+  if (old.claimed || old.progress >= old.target) throw new ProgressError('Finished quests cannot be swapped');
+  const next = rerollQuest(ctx.today, p.userId.toString(), old as QuestDef, p.quests.items.map((x) => x.id));
+  const state = questState(next);
+  // Day-wide counters carry over so a swap never erases what was already played today.
+  if (next.kind === 'plays') state.progress = Math.min(next.target, p.daily.plays);
+  if (next.kind === 'distinct') state.progress = Math.min(next.target, p.daily.games.length);
+  if (next.kind === 'minutes') state.progress = Math.min(next.target, Math.floor(p.daily.seconds / 60));
+  if (next.kind === 'wins' && !next.game) state.progress = Math.min(next.target, p.daily.wins);
+  p.quests.items.splice(idx, 1, state);
+  p.quests.rerolled = true;
+}
+
+// ── Season pass ─────────────────────────────────────────────────────
+
+function claimSeasonTier(p: ProgressDoc, ctx: Ctx, tier: number) {
+  const season = currentSeason(ctx.now);
+  if (!Number.isInteger(tier) || tier < 1 || tier > SEASON_TIERS) throw new ProgressError('Invalid tier');
+  if (tier > seasonTier(p.season.xp)) throw new ProgressError('Tier not reached yet');
+  if (p.season.claimed.includes(tier)) throw new ProgressError('Tier already claimed');
+  p.season.claimed.push(tier);
+  const r = seasonTierReward(season.number, tier);
+  grant(p, ctx, { coins: r.coins, cosmetic: r.cosmetic }, { kind: 'season', title: `${season.name} · Tier ${tier}` });
+  evaluateAchievements(p, ctx);
+}
+
+function claimAllSeasonTiers(p: ProgressDoc, ctx: Ctx) {
+  const reached = seasonTier(p.season.xp);
+  let n = 0;
+  for (let t = 1; t <= reached; t++) {
+    if (!p.season.claimed.includes(t)) {
+      claimSeasonTier(p, ctx, t);
+      n++;
+    }
+  }
+  if (!n) throw new ProgressError('Nothing to claim yet');
+}
+
+// ── Event ───────────────────────────────────────────────────────────
+
+function eventQuestProgress(p: ProgressDoc, kind: string): number {
+  if (kind === 'plays') return p.event.plays;
+  if (kind === 'checkins') return p.event.checkins;
+  if (kind === 'daily_quests') return p.event.dailyDone;
+  return p.event.best;
+}
+
+function claimEventQuest(p: ProgressDoc, ctx: Ctx, id: string) {
+  const ev = ctx.event;
+  if (!ev || p.event.id !== ev.id) throw new ProgressError('No event is running');
+  const q = ev.quests.find((x) => x.id === id);
+  if (!q) throw new ProgressError('Event quest not found', 404);
+  if (p.event.claimed.includes(id)) throw new ProgressError('Reward already claimed');
+  if (eventQuestProgress(p, q.kind) < q.target) throw new ProgressError('Event quest not complete yet');
+  p.event.claimed.push(id);
+  grant(p, ctx, { coins: q.coins }, { kind: 'event', title: ev.name, detail: 'Event quest reward' });
+  if (ev.quests.every((x) => p.event.claimed.includes(x.id))) {
+    grant(p, ctx, { cosmetic: THEMES[ev.theme].questTitle, xp: 200 }, { kind: 'event', title: `${ev.name} complete`, detail: 'Every event quest done' });
+  }
+  evaluateAchievements(p, ctx);
+}
+
+function claimEventGift(p: ProgressDoc, ctx: Ctx) {
+  const ev = ctx.event;
+  if (!ev || p.event.id !== ev.id) throw new ProgressError('No event is running');
+  const day = eventDayNumber(ev, ctx.now);
+  if (day < 1 || day > eventLength(ev)) throw new ProgressError('No gift today');
+  if (p.event.gifts.includes(day)) throw new ProgressError("Today's gift is already open");
+  markEventJoined(p);
+  p.event.gifts.push(day);
+  const giftFrame = THEMES[ev.theme].giftFrame;
+  const cosmetic = giftFrame && ev.giftFrameDay === day ? giftFrame : undefined;
+  grant(p, ctx, { coins: eventGiftCoins(ev, day), cosmetic }, { kind: 'event', title: `${ev.name} · Day ${day} gift` });
+  evaluateAchievements(p, ctx);
+}
+
+// ── Shop & cosmetics ────────────────────────────────────────────────
+
+export function shopItemsFor(ctx: Ctx): string[] {
+  const items = [...SHOP_PERMANENT];
+  if (ctx.event) items.push(...THEMES[ctx.event.theme].shopItems);
+  return items;
+}
+
+function buy(p: ProgressDoc, ctx: Ctx, itemId: string) {
+  const item = getCosmetic(itemId);
+  if (!item || !item.price || !shopItemsFor(ctx).includes(itemId)) throw new ProgressError('This item is not for sale right now', 404);
+  if (p.cosmetics.owned.includes(itemId)) throw new ProgressError('You already own this');
+  if (p.coins < item.price) throw new ProgressError('Not enough coins', 402);
+  p.coins -= item.price;
+  p.cosmetics.owned.push(itemId);
+  pushNotice(p, { kind: 'reward', title: `Bought ${item.name}`, detail: `−${item.price} coins` });
+  evaluateAchievements(p, ctx);
+}
+
+function equip(p: ProgressDoc, slot: unknown, itemId: unknown) {
+  if (slot !== 'frame' && slot !== 'title') throw new ProgressError('Invalid slot');
+  if (itemId === null || itemId === '') {
+    p.cosmetics[slot] = null;
+    return;
+  }
+  const item = typeof itemId === 'string' ? getCosmetic(itemId) : null;
+  if (!item || item.kind !== slot) throw new ProgressError('Invalid item');
+  if (!p.cosmetics.owned.includes(item.id)) throw new ProgressError('You do not own this item', 403);
+  p.cosmetics[slot] = item.id;
+}
+
+// ── Coin continue ───────────────────────────────────────────────────
+
+export interface ContinueResult {
+  cost: number;
+  used: number;
+  max: number;
+  nextCost: number | null;
+  coins: number;
+}
+
+/** Client-reported stage, raised to what the run's age implies. */
+function priceStage(game: string, rawStage: unknown, score: unknown, elapsedSec: number): number {
+  const rule = CONTINUE_RULES[game];
+  return Math.max(normalizeStage(rule, rawStage, score), stageFloorFromTime(rule, elapsedSec));
+}
+
+function useContinue(p: ProgressDoc, ctx: Ctx, sessionId: string, game: string, rawStage: unknown, score: unknown, elapsedSec: number): ContinueResult {
+  const rule = CONTINUE_RULES[game];
+  if (!rule) throw new ProgressError('This game has no continues');
+  if (p.run.sessionId !== sessionId) p.run = { sessionId, continues: 0 };
+  const stage = priceStage(game, rawStage, score, elapsedSec);
+  const cost = continueCost(game, stage, p.run.continues);
+  if (cost === null) throw new ProgressError('No continues left for this run');
+  if (p.coins < cost) throw new ProgressError('Not enough coins', 402);
+  p.coins -= cost;
+  p.run.continues += 1;
+  p.stats.continues += 1;
+  evaluateAchievements(p, ctx);
+  return { cost, used: p.run.continues, max: rule.max, nextCost: continueCost(game, stage, p.run.continues), coins: p.coins };
+}
+
+/** Price quote for the next continue in a run (read-only). */
+export function quoteContinue(p: ProgressDoc, sessionId: string, game: string, rawStage: unknown, score: unknown, elapsedSec: number) {
+  const rule = CONTINUE_RULES[game];
+  if (!rule) return null;
+  const used = p.run.sessionId === sessionId ? p.run.continues : 0;
+  const stage = priceStage(game, rawStage, score, elapsedSec);
+  return { cost: continueCost(game, stage, used), used, max: rule.max, stage, stageLabel: rule.stageLabel, coins: p.coins };
+}
+
+// ── Leaderboard settlement ──────────────────────────────────────────
+
+function boardInfo(board: string): { end: number; label: string; championTitle?: string } | null {
+  const [kind, id] = board.split(':');
+  if (kind === 'season') {
+    const n = Number(id?.slice(1));
+    if (!Number.isInteger(n) || n < 1) return null;
+    const s = seasonByNumber(n);
+    return { end: s.end, label: s.name, championTitle: `s${n}-champion` };
+  }
+  if (kind === 'event') {
+    const ev = getEventById(id ?? '');
+    if (!ev) return null;
+    return { end: ev.end, label: `${ev.name} ${new Date(ev.start + 7 * 3600000).getUTCFullYear()}` };
+  }
+  return null;
+}
+
+/** Final ranks for boards that have ended: rewards, trophies, champion titles. */
+async function settleBoards(p: ProgressDoc, ctx: Ctx) {
+  for (const board of p.boards) {
+    if (p.settled.includes(board)) continue;
+    const info = boardInfo(board);
+    if (!info) {
+      p.settled.push(board);
+      continue;
+    }
+    if (info.end > ctx.now) continue;
+    p.settled.push(board);
+    const mine = await BoardScore.findOne({ board, userId: p.userId }).lean();
+    if (!mine || !(mine.value > 0)) continue;
+    const ahead = await BoardScore.countDocuments({
+      board,
+      $or: [{ value: { $gt: mine.value } }, { value: mine.value, updatedAt: { $lt: mine.updatedAt } }],
+    });
+    const rank = ahead + 1;
+    const reward = rankReward(rank);
+    if (!reward) continue;
+    if (reward.trophy) p.trophies.push({ board, label: info.label, rank, at: new Date() });
+    grant(
+      p,
+      ctx,
+      { coins: reward.coins, cosmetic: rank === 1 ? info.championTitle : undefined },
+      { kind: 'trophy', title: `${info.label} · #${rank}`, detail: 'Final leaderboard reward' },
+    );
+  }
+}
+
+// ── Public entry points ─────────────────────────────────────────────
+
+export type ProgressAction =
+  | { action: 'checkin' }
+  | { action: 'claimQuest'; scope: 'daily' | 'weekly'; id: string }
+  | { action: 'reroll'; id: string }
+  | { action: 'claimSeason'; tier?: number }
+  | { action: 'claimEventQuest'; id: string }
+  | { action: 'claimEventGift' }
+  | { action: 'buy'; id: string }
+  | { action: 'equip'; slot: 'frame' | 'title'; id: string | null }
+  | { action: 'ackNotices'; upTo?: number };
+
+export async function runAction(userId: string, body: Record<string, unknown>) {
+  return withProgress(
+    userId,
+    async (p, ctx) => {
+      switch (body.action) {
+        case 'checkin':
+          return checkIn(p, ctx);
+        case 'claimQuest':
+          return claimQuest(p, ctx, body.scope === 'weekly' ? 'weekly' : 'daily', String(body.id ?? ''));
+        case 'reroll':
+          return rerollDaily(p, ctx, String(body.id ?? ''));
+        case 'claimSeason':
+          return typeof body.tier === 'number' ? claimSeasonTier(p, ctx, body.tier) : claimAllSeasonTiers(p, ctx);
+        case 'claimEventQuest':
+          return claimEventQuest(p, ctx, String(body.id ?? ''));
+        case 'claimEventGift':
+          return claimEventGift(p, ctx);
+        case 'buy':
+          return buy(p, ctx, String(body.id ?? ''));
+        case 'equip':
+          return equip(p, body.slot, body.id ?? null);
+        case 'ackNotices': {
+          const upTo = Number(body.upTo);
+          if (!Number.isFinite(upTo)) p.notices.splice(0, p.notices.length);
+          else p.notices = p.notices.filter((n) => new Date(n.at).getTime() > upTo);
+          return;
+        }
+        default:
+          throw new ProgressError('Unknown action');
+      }
+    },
+    { loadStats: true },
+  );
+}
+
+/** Load for display: also unlocks retroactive achievements and settles finished boards. */
+export async function loadProgress(userId: string) {
+  const loaded = await loadUserStats(userId);
+  if (!loaded) throw new ProgressError('Account not found', 404);
+  return withProgress(
+    userId,
+    async (p, ctx) => {
+      evaluateAchievements(p, ctx);
+      await settleBoards(p, ctx);
+    },
+    { userStats: loaded.stats, username: loaded.username },
+  );
+}
+
+export async function spendContinue(userId: string, sessionId: string, game: string, stage: unknown, score: unknown, elapsedSec: number) {
+  return withProgress(userId, (p, ctx) => useContinue(p, ctx, sessionId, game, stage, score, elapsedSec), { loadStats: true });
+}
+
+export { vnDayKey };

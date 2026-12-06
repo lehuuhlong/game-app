@@ -19,6 +19,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
+import { ContinueOffer, useContinue } from '@/components/progress';
 import { CONFIG } from './config';
 import type { Dir, RunSnapshot } from './types';
 import { useMazeMuncherEngine, V_HEIGHT, V_WIDTH } from './useMazeMuncherEngine';
@@ -59,7 +60,7 @@ interface RunStats {
 
 export function GameMazeMuncher() {
   const { user, refreshUser } = useAuth();
-  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
+  const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreMazeMuncher ?? 0;
   const [showLogin, setShowLogin] = useState(false);
 
@@ -211,8 +212,25 @@ export function GameMazeMuncher() {
     [persistRun],
   );
 
-  const { canvasRef, hud, startGame, nextStage, togglePause, toggleMute, steer } =
-    useMazeMuncherEngine(dbBest, !showLogin, { onRunAbandoned }); // hotkeys off while the login modal is open
+  const cont = useContinue(GAME_ID, Boolean(user));
+  const offerOpen = cont.phase === 'offering' || cont.phase === 'paying';
+  const { canvasRef, hud, startGame, revive, nextStage, togglePause, toggleMute, steer } =
+    useMazeMuncherEngine(dbBest, !showLogin && !offerOpen, { onRunAbandoned }); // hotkeys off while a modal is open
+
+  // ── Offer a coin continue before a lost run is final ──
+  const isOver = hud.status === 'GAME_OVER';
+  useEffect(() => {
+    if (!isOver) {
+      cont.reset();
+      return;
+    }
+    if (hud.score <= 0) {
+      cont.decline();
+      return;
+    }
+    void cont.offer({ stage: hud.level, score: hud.score, getToken: () => getSessionToken(), onRevive: revive });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOver]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [arenaWidth, setArenaWidth] = useState(ARENA_MAX_WIDTH);
@@ -272,6 +290,7 @@ export function GameMazeMuncher() {
   useEffect(() => {
     if (hud.status !== 'STAGE_CLEAR' && hud.status !== 'GAME_OVER') return;
     const isGameOver = hud.status === 'GAME_OVER';
+    if (isGameOver && !cont.settled) return; // a continue offer is pending
     persistRun(
       {
         score: hud.score,
@@ -288,6 +307,7 @@ export function GameMazeMuncher() {
     );
   }, [
     hud.status,
+    cont.settled,
     hud.runId,
     hud.score,
     hud.level,
@@ -373,6 +393,7 @@ export function GameMazeMuncher() {
 
   return (
     <>
+      <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
           title="Save your score!"

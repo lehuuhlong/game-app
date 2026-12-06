@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
+import { requireOwnerIfProtected } from '@/lib/authSession';
 
 export async function GET(
   request: Request,
@@ -55,6 +56,8 @@ export async function POST(
     }
 
     await dbConnect();
+    const owner = await requireOwnerIfProtected(request, id);
+    if (!owner.ok) return NextResponse.json({ error: owner.error }, { status: owner.status });
 
     if (game === 'pikachu') {
       if (action === 'clear' || savedGame === null) {

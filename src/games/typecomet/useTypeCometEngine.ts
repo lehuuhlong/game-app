@@ -388,6 +388,26 @@ export function useTypeCometEngine(externalHighScore = 0) {
     syncHud();
   }, [syncHud]);
 
+  /**
+   * Coin continue (solo only): restore the shields, clear the comets on screen and resume
+   * the same wave. Score, run id (and so the session) are kept.
+   */
+  const revive = useCallback(() => {
+    if (duelRef.current || statusRef.current !== 'GAME_OVER') return;
+    shieldsRef.current = CONFIG.startShields;
+    comboRef.current = 0;
+    cometsRef.current = [];
+    shotsRef.current = [];
+    lockedIdRef.current = null;
+    swallowRef.current = null;
+    spawnTimerRef.current = CONFIG.waveFirstSpawnDelay;
+    bannerTimerRef.current = CONFIG.waveBannerSeconds;
+    lastTsRef.current = 0;
+    statusRef.current = 'PLAYING';
+    Sfx.playStartSound();
+    syncHud();
+  }, [syncHud]);
+
   /** The server ended the duel (clock, opponent's station lost, or they left): freeze the field. */
   const stopDuel = useCallback(
     (won: boolean | null) => {
@@ -954,5 +974,6 @@ export function useTypeCometEngine(externalHighScore = 0) {
     startDuel,
     stopDuel,
     receiveAttack,
+    revive,
   };
 }

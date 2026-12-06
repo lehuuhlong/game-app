@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar, Footer } from "@/components/shared";
-import { AuthProvider } from "@/components/auth";
+import { AuthProvider, AccountGuards } from "@/components/auth";
+import { ProgressProvider } from "@/components/progress";
+import { SeasonalProvider } from "@/components/seasonal";
 import { displayFont } from "@/components/landing/observatory/fonts";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -58,11 +60,16 @@ export default function RootLayout({
           Skip to main content
         </a>
         <AuthProvider>
-          <Navbar />
-          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-            {children}
-          </main>
-          <Footer />
+          <SeasonalProvider>
+            <ProgressProvider>
+              <Navbar />
+              <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+                {children}
+              </main>
+              <Footer />
+              <AccountGuards />
+            </ProgressProvider>
+          </SeasonalProvider>
         </AuthProvider>
         <Analytics />
       </body>

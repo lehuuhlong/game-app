@@ -5,12 +5,17 @@ import { useTrexEngine } from "./useTrexEngine";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
+import { ContinueOffer, useContinue } from "@/components/progress";
 
 export function GameTrex() {
-  const { canvasRef, gameState, startGame, handleTouch, config } =
+  const { canvasRef, gameState, startGame, revive, handleTouch, config } =
     useTrexEngine();
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession("trex");
+  const cont = useContinue("trex", Boolean(user));
+  const revivingRef = useRef(false);
+  /** The run is over for good: no continue pending (declined, timed out or unavailable). */
+  const runEnded = gameState.isGameOver && cont.settled;
 
   const scoreSavedRef = useRef(false);
   const [showLogin, setShowLogin] = useState(false);
@@ -24,7 +29,9 @@ export function GameTrex() {
   // ── Auto-renew session on game start/restart (Space, ↑, tap canvas, or restart button) ──
   useEffect(() => {
     if (gameState.isPlaying && !wasPlayingRef.current) {
-      startSession(user?.id, user?.username, true);
+      // A coin continue resumes the same run: keep its session (and elapsed time).
+      if (revivingRef.current) revivingRef.current = false;
+      else startSession(user?.id, user?.username, true);
     }
     wasPlayingRef.current = gameState.isPlaying;
   }, [gameState.isPlaying, startSession, user?.id, user?.username]);
@@ -52,12 +59,34 @@ export function GameTrex() {
     }
   }, [gameState.isGameOver, user]);
 
-  // ── Save score and match history on game over ───────────────────
+  // ── Offer a coin continue before the run is final ───────────────
+  useEffect(() => {
+    if (!gameState.isGameOver) {
+      cont.reset();
+      return;
+    }
+    if (gameState.score <= 0) {
+      cont.decline();
+      return;
+    }
+    void cont.offer({
+      score: gameState.score,
+      getToken: () => getSessionToken(),
+      onRevive: () => {
+        revivingRef.current = true;
+        revive();
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameState.isGameOver]);
+
+  // ── Save score and match history once the run is final ──────────
   useEffect(() => {
     if (!gameState.isGameOver) {
       scoreSavedRef.current = false;
       return;
     }
+    if (!runEnded) return;
     if (scoreSavedRef.current) return;
     scoreSavedRef.current = true;
 
@@ -104,7 +133,7 @@ export function GameTrex() {
         })
         .catch((err) => console.error("Failed to save T-Rex score:", err));
     })();
-  }, [gameState.isGameOver, gameState.score, user, refreshUser, ensureSessionToken, getElapsedDuration]);
+  }, [gameState.isGameOver, runEnded, gameState.score, user, refreshUser, ensureSessionToken, getElapsedDuration]);
 
   const displayHighScore = user
     ? Math.max(user.bestScoreTrex || 0, gameState.highScore)
@@ -112,6 +141,7 @@ export function GameTrex() {
 
   return (
     <>
+      <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
           title="Save your score!"

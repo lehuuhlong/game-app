@@ -8,6 +8,7 @@ import { DIFFICULTY_PRESETS, type Difficulty } from './types';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
+import { ContinueOffer, useContinue } from '@/components/progress';
 
 // ── Helpers ───────────────────────────────────────────────────────
 
@@ -52,6 +53,7 @@ export function GameMinesweeper() {
     toggleFlag,
     chordReveal,
     restart: restartGame,
+    revive,
     changeDifficulty,
     isGameInProgress,
   } = useMinesweeper('beginner');
@@ -68,11 +70,36 @@ export function GameMinesweeper() {
 
   const config = DIFFICULTY_PRESETS[difficulty];
   const cellSize = useCellSize(config.cols);
-  const gameOver = gameStatus === 'won' || gameStatus === 'lost';
+  const revivingRef = useRef(false);
+
+  // Coin continue after hitting a mine; the price grows with the difficulty.
+  const cont = useContinue('minesweeper', Boolean(user));
+  const offerContinue = cont.offer;
+  const resetContinue = cont.reset;
+  const lost = gameStatus === 'lost';
+  useEffect(() => {
+    if (!lost) {
+      resetContinue();
+      return;
+    }
+    void offerContinue({
+      stage: difficulty === 'expert' ? 3 : difficulty === 'intermediate' ? 2 : 1,
+      getToken: () => ensureSessionToken(user?.id, user?.username),
+      onRevive: () => {
+        revivingRef.current = true;
+        revive();
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- offer once per loss
+  }, [lost]);
+  // A loss only ends the run once the continue offer is settled.
+  const gameOver = gameStatus === 'won' || (lost && cont.settled);
 
   // Auto-renew session when game restarts after game over
   useEffect(() => {
-    if (gameStatus === 'playing' && wasGameOverRef.current) {
+    if (gameStatus === 'playing' && revivingRef.current) {
+      revivingRef.current = false; // continued run keeps its session
+    } else if (gameStatus === 'playing' && wasGameOverRef.current) {
       startSession(user?.id, user?.username, true);
     }
     wasGameOverRef.current = gameOver;
@@ -227,6 +254,7 @@ export function GameMinesweeper() {
 
   return (
     <div className="flex flex-col items-center gap-6">
+      <ContinueOffer controller={cont} />
       {/* ── Title ─────────────────────────────────────────────── */}
       <div className="text-center">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">

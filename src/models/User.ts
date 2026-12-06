@@ -69,6 +69,10 @@ export interface IUser extends Document {
   nonogramBestEasy: number; // Neon Nonogram Easy: best time in seconds (0 = never won)
   nonogramBestMedium: number; // Neon Nonogram Medium: best time in seconds
   nonogramBestHard: number; // Neon Nonogram Hard: best time in seconds
+  pinHash?: string | null; // salted scrypt hash of the 4-digit PIN (null = legacy account without a PIN)
+  pinVersion?: number; // bumps on every PIN change; signs out cookies issued before it
+  pinFailCount?: number; // wrong PIN guesses since the last success
+  pinLockedUntil?: Date | null; // PIN check locked until this time after too many wrong guesses
   createdAt: Date;
   updatedAt: Date;
 }
@@ -149,6 +153,10 @@ const UserSchema = new Schema<IUser>(
     nonogramBestEasy: { type: Number, default: 0 },
     nonogramBestMedium: { type: Number, default: 0 },
     nonogramBestHard: { type: Number, default: 0 },
+    pinHash: { type: String, default: null, select: false },
+    pinVersion: { type: Number, default: 0 },
+    pinFailCount: { type: Number, default: 0, select: false },
+    pinLockedUntil: { type: Date, default: null, select: false },
   },
   { timestamps: true },
 );

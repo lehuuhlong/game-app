@@ -47,4 +47,6 @@ export interface MinesweeperState {
   revealedCount: number;
   /** Elapsed seconds since first click */
   elapsedTime: number;
+  /** The mine that ended the game (used by the coin continue to defuse it) */
+  lastHit?: { row: number; col: number } | null;
 }

@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CONFIG, V_HEIGHT, V_WIDTH } from './config';
 import { renderWorld } from './render';
-import { bossHud, createWorld, hostilesLeft, loadSector, stepWorld, updateFx } from './simulation';
+import { revivePlayer, bossHud, createWorld, hostilesLeft, loadSector, stepWorld, updateFx } from './simulation';
 import type { GameEvent, GameStatus, HudState, InputState, World } from './types';
 import * as Sfx from './sounds';
 
@@ -323,6 +323,17 @@ export function useTankBattleEngine(externalHighScore = 0, hotkeysEnabled = true
     syncHud();
   }, [clearInput, endGame, getWorld, syncHud]);
 
+  /** Coin continue: one more tank on the same sector, score and stats kept. */
+  const revive = useCallback(() => {
+    if (statusRef.current !== 'GAME_OVER') return;
+    revivePlayer(getWorld());
+    statusRef.current = 'PLAYING';
+    lastTsRef.current = 0;
+    clearInput();
+    Sfx.playStartSound();
+    syncHud();
+  }, [clearInput, getWorld, syncHud]);
+
   const nextSector = useCallback(() => {
     if (statusRef.current !== 'SECTOR_CLEAR') return;
     const w = getWorld();
@@ -541,6 +552,7 @@ export function useTankBattleEngine(externalHighScore = 0, hotkeysEnabled = true
     canvasRef,
     hud,
     startGame,
+    revive,
     nextSector,
     togglePause,
     toggleMute,

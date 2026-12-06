@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PortalDialog } from "@/components/shared/PortalDialog";
 import { useAuth } from "./AuthProvider";
+import { PinField } from "./PinField";
 
 export interface LoginModalProps {
   onSuccess?: () => void;
@@ -11,7 +12,11 @@ export interface LoginModalProps {
   allowClose?: boolean;
   title?: string;
   subtitle?: string;
+  /** Start at the PIN step for this account (re-sign-in after the cookie expired). */
+  initialUsername?: string;
 }
+
+type Step = "name" | "pin" | "create" | "confirm";
 
 const MIN_HANDLE_LENGTH = 2;
 const MAX_HANDLE_LENGTH = 20;
@@ -97,14 +102,19 @@ export function LoginModal({
   allowClose,
   title = "Enter your name",
   subtitle = "Choose a username to save your scores and appear on the leaderboard",
+  initialUsername,
 }: LoginModalProps) {
   const { login } = useAuth();
   const reduceMotion = useReducedMotion();
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(initialUsername ?? "");
+  const [step, setStep] = useState<Step>(initialUsername ? "pin" : "name");
+  const [pin, setPin] = useState("");
+  const [firstPin, setFirstPin] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const pinRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const subtitleId = useId();
   const inputId = useId();
@@ -113,37 +123,87 @@ export function LoginModal({
 
   const normalized = normalizeHandle(username);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const goTo = (next: Step) => {
+    setStep(next);
+    setPin("");
     setError("");
+    setTimeout(() => (next === "name" ? inputRef : pinRef).current?.focus(), 30);
+  };
 
+  const submitName = async () => {
     if (!normalized) {
       setError("Please enter a username.");
       inputRef.current?.focus();
       return;
     }
-    if (
-      normalized.length < MIN_HANDLE_LENGTH ||
-      normalized.length > MAX_HANDLE_LENGTH
-    ) {
-      setError(
-        `Username must be ${MIN_HANDLE_LENGTH}–${MAX_HANDLE_LENGTH} characters.`,
-      );
+    if (normalized.length < MIN_HANDLE_LENGTH || normalized.length > MAX_HANDLE_LENGTH) {
+      setError(`Username must be ${MIN_HANDLE_LENGTH}–${MAX_HANDLE_LENGTH} characters.`);
       inputRef.current?.focus();
       return;
     }
-
     setIsSubmitting(true);
     const result = await login(normalized);
     setIsSubmitting(false);
-
     if (result.error) {
       setError(result.error);
       inputRef.current?.focus();
+    } else if (result.step) {
+      goTo(result.step);
     } else {
       onSuccess?.();
     }
   };
+
+  const submitPin = async (value: string) => {
+    if (value.length !== 4) {
+      setError("Enter all 4 digits.");
+      pinRef.current?.focus();
+      return;
+    }
+    if (step === "create") {
+      setFirstPin(value);
+      goTo("confirm");
+      return;
+    }
+    if (step === "confirm" && value !== firstPin) {
+      setFirstPin("");
+      setStep("create");
+      setPin("");
+      setError("The PINs did not match. Choose your PIN again.");
+      pinRef.current?.focus();
+      return;
+    }
+    setIsSubmitting(true);
+    const result = await login(normalized, value);
+    setIsSubmitting(false);
+    if (result.error) {
+      setError(result.error);
+      setPin("");
+      pinRef.current?.focus();
+    } else {
+      onSuccess?.();
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (step === "name") await submitName();
+    else await submitPin(pin);
+  };
+
+  const heading =
+    step === "pin" ? "Enter your PIN" : step === "create" ? "Protect your account" : step === "confirm" ? "Confirm your PIN" : title;
+  const sub =
+    step === "pin"
+      ? `Welcome back, ${normalized}. Type your 4-digit PIN.`
+      : step === "create"
+      ? `New player "${normalized}": choose a 4-digit PIN so nobody else can use your name.`
+      : step === "confirm"
+      ? "Type the same 4 digits again."
+      : subtitle;
+  const cta =
+    step === "name" ? "Continue →" : step === "create" ? "Next →" : step === "confirm" ? "Create account →" : "Sign in →";
 
   return (
     <PortalDialog
@@ -152,7 +212,7 @@ export function LoginModal({
       allowClose={allowClose}
       labelledBy={titleId}
       describedBy={subtitleId}
-      initialFocusRef={inputRef}
+      initialFocusRef={step === "name" ? inputRef : pinRef}
       maxWidthClassName="max-w-sm"
       closeLabel="Close sign in dialog"
     >
@@ -164,16 +224,17 @@ export function LoginModal({
           id={titleId}
           className="text-center text-xl font-bold tracking-tight text-foreground"
         >
-          {title}
+          {heading}
         </h2>
         <p
           id={subtitleId}
           className="mt-1.5 mb-6 text-center text-sm text-foreground-secondary"
         >
-          {subtitle}
+          {sub}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {step === "name" ? (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label
@@ -208,6 +269,31 @@ export function LoginModal({
               className="min-h-11 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-foreground-muted transition-colors focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           </div>
+          ) : (
+            <div className="space-y-3">
+              <PinField
+                key={step}
+                ref={pinRef}
+                label={step === "confirm" ? "Repeat PIN" : step === "create" ? "New PIN" : "PIN"}
+                value={pin}
+                onChange={(v) => {
+                  setPin(v);
+                  if (error) setError("");
+                }}
+                onComplete={(v) => void submitPin(v)}
+                error={Boolean(error)}
+                describedBy={error ? errorId : hintId}
+                autoFocus
+              />
+              <button
+                type="button"
+                onClick={() => goTo("name")}
+                className="text-xs font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Use a different name
+              </button>
+            </div>
+          )}
 
           <AnimatePresence>
             {error && (
@@ -243,7 +329,7 @@ export function LoginModal({
                 Saving...
               </span>
             ) : (
-              "Let's Play →"
+              cta
             )}
           </button>
         </form>
@@ -252,7 +338,9 @@ export function LoginModal({
           id={hintId}
           className="mt-4 text-center text-xs leading-relaxed text-foreground-muted"
         >
-          2–20 characters, case-sensitive (e.g. &quot;long&quot; and &quot;Long&quot; are separate accounts). No password needed.
+          {step === "name"
+            ? "2–20 characters, case-sensitive (e.g. \"long\" and \"Long\" are separate accounts). New players pick a 4-digit PIN."
+            : "Five wrong PINs lock the account for 15 minutes."}
         </p>
       </div>
     </PortalDialog>

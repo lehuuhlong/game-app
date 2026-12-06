@@ -1,5 +1,5 @@
 /**
- * POST /api/auth/login — username-only login/register
+ * POST /api/auth/login — sign in / register (4-digit PIN; legacy accounts without one sign in by name)
  * PATCH /api/auth/login — change username
  */
 
@@ -9,6 +9,17 @@ import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import Match from "@/models/Match";
 import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
+import {
+  PIN_LOCK_MS,
+  PIN_MAX_ATTEMPTS,
+  getAuthClaims,
+  hashPin,
+  isValidPin,
+  requireOwnerIfProtected,
+  setAuthCookie,
+  verifyPinHash,
+} from "@/lib/authSession";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 function escapeRegex(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -29,10 +40,11 @@ function validateUsername(username: string) {
   return null;
 }
 
-function toClientUser(user: InstanceType<typeof User>) {
+function toClientUser(user: InstanceType<typeof User>, hasPin: boolean) {
   return {
     id: user._id.toString(),
     username: user.username,
+    hasPin,
     avatarUrl: avatarSrc(user),
     bestScore2048: user.bestScore2048 ?? 0,
     highest2048Tile: user.highest2048Tile ?? 0,
@@ -103,18 +115,33 @@ export async function GET(request: Request) {
     await ensureAvatarVersions();
     let user = null;
     if (id && mongoose.Types.ObjectId.isValid(id)) {
-      user = await User.findById(id);
+      user = await User.findById(id).select("+pinHash");
     }
     if (!user && username) {
       const clean = sanitizeUsername(username);
-      user = await User.findOne({ username: clean });
+      user = await User.findOne({ username: clean }).select("+pinHash");
     }
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ user: toClientUser(user) });
+    const hasPin = Boolean(user.pinHash);
+    const claims = getAuthClaims(request);
+    const userId = user._id.toString();
+    const signedIn = claims?.userId === userId && claims.pinVersion === (user.pinVersion ?? 0);
+    if (hasPin && !signedIn) {
+      // A PIN-protected account is only refreshed for the device that entered the PIN.
+      return NextResponse.json(
+        { error: "Please enter your PIN to sign in again", requiresPin: true, username: user.username },
+        { status: 401 }
+      );
+    }
+
+    const res = NextResponse.json({ user: toClientUser(user, hasPin) });
+    // Rolling cookie: legacy accounts without a PIN get one on refresh, PIN accounts keep theirs fresh.
+    setAuthCookie(res, userId, user.pinVersion ?? 0);
+    return res;
   } catch (error) {
     console.error("GET /api/auth/login error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
@@ -123,31 +150,104 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { username } = await request.json();
-    const err = validateUsername(username);
+    const body = await request.json().catch(() => ({}));
+    const { username, pin } = body as { username?: string; pin?: unknown };
+    const err = validateUsername(username ?? "");
     if (err) return NextResponse.json({ error: err }, { status: 400 });
+
+    const ip = getClientIp(request);
+    const rate = checkRateLimit(`login:${ip}`, 30, 60_000);
+    if (!rate.success) {
+      return NextResponse.json({ error: "Too many sign-in attempts. Please wait a minute." }, { status: 429 });
+    }
 
     await dbConnect();
 
     await ensureAvatarVersions();
 
-    const cleanUsername = sanitizeUsername(username);
+    const cleanUsername = sanitizeUsername(username ?? "");
     // Find user with exact username (case-sensitive)
-    let user = await User.findOne({ username: cleanUsername });
+    let user = await User.findOne({ username: cleanUsername }).select("+pinHash +pinFailCount +pinLockedUntil");
 
     if (!user) {
+      // New account: a 4-digit PIN is required from the start.
+      if (pin === undefined || pin === null || pin === "") {
+        return NextResponse.json({ step: "create", username: cleanUsername });
+      }
+      if (!isValidPin(pin)) {
+        return NextResponse.json({ error: "PIN must be exactly 4 digits" }, { status: 400 });
+      }
       try {
-        user = await User.create({ username: cleanUsername });
+        user = await User.create({ username: cleanUsername, pinHash: hashPin(pin), pinVersion: 1 });
       } catch (createErr: unknown) {
         const mongoErr = createErr as { code?: number };
         if (mongoErr && mongoErr.code === 11000) {
-          user = await User.findOne({ username: cleanUsername });
+          return NextResponse.json({ error: "That username was just taken. Please sign in instead." }, { status: 409 });
         }
-        if (!user) throw createErr;
+        throw createErr;
       }
+      const res = NextResponse.json({ user: toClientUser(user, true), created: true });
+      setAuthCookie(res, user._id.toString(), user.pinVersion ?? 1);
+      return res;
     }
 
-    return NextResponse.json({ user: toClientUser(user) });
+    if (user.pinHash) {
+      if (pin === undefined || pin === null || pin === "") {
+        return NextResponse.json({ step: "pin", username: user.username });
+      }
+      // Reserve one attempt atomically before checking the PIN, so parallel guesses can never
+      // exceed PIN_MAX_ATTEMPTS per lock window.
+      const now = new Date();
+      const reserved = await User.findOneAndUpdate(
+        {
+          _id: user._id,
+          pinFailCount: { $not: { $gte: PIN_MAX_ATTEMPTS } },
+          $or: [{ pinLockedUntil: null }, { pinLockedUntil: { $lte: now } }],
+        },
+        { $inc: { pinFailCount: 1 } },
+        { new: true }
+      ).select("+pinFailCount +pinLockedUntil");
+      if (!reserved) {
+        const locked = await User.findById(user._id).select("+pinLockedUntil +pinFailCount").lean();
+        let until = locked?.pinLockedUntil ? new Date(locked.pinLockedUntil).getTime() : 0;
+        if (until <= Date.now()) {
+          // Attempts used up but the lock was not written yet (a parallel request is doing it).
+          until = Date.now() + PIN_LOCK_MS;
+          await User.updateOne({ _id: user._id }, { $set: { pinFailCount: 0, pinLockedUntil: new Date(until) } });
+        }
+        const mins = Math.max(1, Math.ceil((until - Date.now()) / 60_000));
+        return NextResponse.json(
+          { error: `Too many wrong PINs. Try again in ${mins} minute${mins > 1 ? "s" : ""}.` },
+          { status: 423 }
+        );
+      }
+
+      if (!isValidPin(pin) || !verifyPinHash(pin, user.pinHash)) {
+        const fails = reserved.pinFailCount ?? PIN_MAX_ATTEMPTS;
+        const lock = fails >= PIN_MAX_ATTEMPTS;
+        if (lock) {
+          await User.updateOne(
+            { _id: user._id },
+            { $set: { pinFailCount: 0, pinLockedUntil: new Date(Date.now() + PIN_LOCK_MS) } }
+          );
+        }
+        return NextResponse.json(
+          {
+            error: lock
+              ? "Too many wrong PINs. This account is locked for 15 minutes."
+              : `Wrong PIN. ${PIN_MAX_ATTEMPTS - fails} attempt${PIN_MAX_ATTEMPTS - fails > 1 ? "s" : ""} left.`,
+          },
+          { status: lock ? 423 : 401 }
+        );
+      }
+      // Correct PIN: give the reserved attempt back and clear any old lock.
+      await User.updateOne({ _id: user._id }, { $set: { pinFailCount: 0, pinLockedUntil: null } });
+    }
+
+    // Legacy accounts without a PIN sign in by name as before (and are offered a PIN).
+    const res = NextResponse.json({ user: toClientUser(user, Boolean(user.pinHash)) });
+    setAuthCookie(res, user._id.toString(), user.pinVersion ?? 0);
+    return res;
   } catch (error) {
     console.error("POST /api/auth/login error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
@@ -163,6 +263,12 @@ export async function PATCH(request: Request) {
     await dbConnect();
 
     await ensureAvatarVersions();
+
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+    }
+    const auth = await requireOwnerIfProtected(request, id);
+    if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const cleanUsername = sanitizeUsername(newUsername);
     // Exact match: check if another account already has this exact username
@@ -202,7 +308,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    return NextResponse.json({ user: toClientUser(user) });
+    return NextResponse.json({ user: toClientUser(user, auth.hasPin) });
   } catch (error) {
     console.error("PATCH /api/auth/login error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

@@ -5,6 +5,7 @@ import { useSpaceInvadersEngine, CANVAS_WIDTH, CANVAS_HEIGHT } from './useSpaceI
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
+import { ContinueOffer, useContinue } from '@/components/progress';
 import Link from 'next/link';
 
 const STORAGE_KEY = 'cyber-space-invaders-high-score';
@@ -50,7 +51,7 @@ function getHighScoreServerSnapshot(): number {
 
 export function GameSpaceInvaders() {
   const { user, refreshUser } = useAuth();
-  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession('spaceinvaders');
+  const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession('spaceinvaders');
 
   const localHighScore = useSyncExternalStore(
     subscribeHighScore,
@@ -112,12 +113,34 @@ export function GameSpaceInvaders() {
     actions.startGame();
   }, [actions, startSession, user?.id, user?.username]);
 
-  // Submit score on Game Over or Campaign Victory
+  // Offer a coin continue before a lost run is final
+  const cont = useContinue('spaceinvaders', Boolean(user));
+  const isOver = hudState.status === 'GAME_OVER';
+  useEffect(() => {
+    if (!isOver) {
+      cont.reset();
+      return;
+    }
+    if (hudState.score <= 0) {
+      cont.decline();
+      return;
+    }
+    void cont.offer({
+      stage: hudState.wave,
+      score: hudState.score,
+      getToken: () => getSessionToken(),
+      onRevive: actions.revive,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOver]);
+
+  // Submit score on Game Over (once no continue is pending) or Campaign Victory
   useEffect(() => {
     if (hudState.status !== 'GAME_OVER' && hudState.status !== 'VICTORY') {
       userScoreSavedRef.current = false;
       return;
     }
+    if (hudState.status === 'GAME_OVER' && !cont.settled) return;
 
     if (userScoreSavedRef.current) return;
     userScoreSavedRef.current = true;
@@ -209,6 +232,7 @@ export function GameSpaceInvaders() {
     })();
   }, [
     hudState.status,
+    cont.settled,
     hudState.score,
     hudState.kills,
     hudState.wave,
@@ -238,6 +262,7 @@ export function GameSpaceInvaders() {
 
   return (
     <div className="flex flex-col items-center gap-5 w-full mx-auto p-2 sm:p-4 select-none">
+      <ContinueOffer controller={cont} />
       {/* ── 1. Game Header (Spacious, Clean & Professional) ── */}
       <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>

@@ -169,6 +169,14 @@ export function loadSector(world: World, sector: number): void {
 
 // ── Player ────────────────────────────────────────────────────────────────────
 
+/** Coin continue after the last life: one more tank at the sector spawn, run stats kept. */
+export function revivePlayer(world: World): void {
+  world.lives = 1;
+  world.finished = false;
+  world.gameOverTimer = 0;
+  respawnPlayer(world);
+}
+
 function respawnPlayer(world: World): void {
   const p = world.player;
   p.x = world.spawn.x;

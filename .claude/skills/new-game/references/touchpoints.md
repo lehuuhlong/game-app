@@ -77,10 +77,10 @@ export function <Pascal>Icon({ className = '', size = 20 }: IconProps) {
       )}
 ```
 
-**`src/components/landing/observatory/dailyChallenges.ts`** — `DAILY_CHALLENGES`:
+**`src/config/progression/quests.ts`** — `SCORE_TARGETS` (score-ranked games only): one-run score thresholds `[easy, medium, hard]` used by daily/weekly quests and the home page's daily challenge. Also consider an achievement set in `src/config/progression/achievements.ts` (`SCORE_SETS` or `WIN_SETS`) and, if runs can be revived, a `CONTINUE_RULES` entry in `src/config/progression/continues.ts`.
 
 ```ts
-  '<id>': { goal: 'Reach Stage 3 and score 2,500+ points in one run', reward: '+250 Arcade XP', difficulty: 'Reflex' },
+  '<id>': [1000, 3000, 6000],
 ```
 
 ## 3. Session & anti-cheat — A B ★ (C only if the client uses sessions)
