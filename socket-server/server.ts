@@ -4,13 +4,18 @@ import { Server as SocketIOServer } from "socket.io";
 import cors from "cors";
 import { registerSocketHandlers } from "./handlers";
 import { getActiveLobbies } from "./core/lobbies";
+import { installShutdownHandlers } from "./core/shutdown";
 
 const app = express();
 const port = parseInt(process.env.PORT || "4000", 10);
 
 // ── CORS ────────────────────────────────────────────────────────────
-// Allow the Vercel frontend + local dev
-const ALLOWED_ORIGINS = [process.env.CLIENT_ORIGIN || "http://localhost:3000"];
+// CLIENT_ORIGIN: the web app's origin, or several separated by commas (production plus a
+// preview or staging domain). Each must be an exact origin: scheme + host, no trailing slash.
+const ALLOWED_ORIGINS = (process.env.CLIENT_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
 app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 
@@ -45,6 +50,7 @@ app.get("/lobbies", (_req, res) => {
 });
 
 registerSocketHandlers(io as any);
+installShutdownHandlers(io as any, httpServer);
 
 // ── Start ────────────────────────────────────────────────────────────
 httpServer.listen(port, () => {

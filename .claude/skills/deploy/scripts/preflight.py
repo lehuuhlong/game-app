@@ -6,7 +6,7 @@ Usage:
 
 Checks (read-only; secret values are never printed):
   1. env vars: every process.env.X used in src/ and socket-server/ is documented
-     (.env.example or the deploy skill), and .env.local defines the web app's required names
+     (.env.example, socket-server/.env.example or the deploy skill), and .env.local defines the web app's required names
   2. socket types mirrored: socket-server/types.ts vs src/types/socket.ts (ignoring `export` and comments)
   3. git: branch, uncommitted files, commits ahead/behind the base ref
   4. which deployables the diff against the base touches (web app / socket server / both)
@@ -30,7 +30,7 @@ ENV_LINE = re.compile(r"^\s*([A-Z][A-Z0-9_]*)\s*=")
 LOCALHOST = re.compile(r"https?://(?:localhost|127\.0\.0\.1)(?::\d+)?")
 # `process.env.X || 'http://localhost:…'` fallbacks and the dev CORS default are expected.
 FALLBACK = re.compile(r"process\.env\.[A-Z_]+\s*(?:\|\||\?\?)\s*['\"]https?://localhost")
-AUTO_VARS = {"NODE_ENV", "PORT", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "NEXT_RUNTIME"}
+AUTO_VARS = {"NODE_ENV", "PORT", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_GIT_COMMIT_SHA", "NEXT_RUNTIME"}
 WEB_REQUIRED = ("MONGODB_URI", "NEXT_PUBLIC_SOCKET_URL", "GAME_SESSION_SECRET")
 CODE_EXT = (".ts", ".tsx", ".js", ".mjs")
 SKIP_DIRS = {"node_modules", ".next", "dist", ".git"}
@@ -125,18 +125,18 @@ def main() -> int:
         for f in code_files(root / sub):
             for name in ENV_USE.findall(f.read_text(encoding="utf-8", errors="replace")):
                 used.setdefault(name, set()).add(sub)
-    example = env_names(root / ".env.example")
+    example = env_names(root / ".env.example") | env_names(root / "socket-server" / ".env.example")
     skill_text = (Path(__file__).resolve().parents[1] / "SKILL.md").read_text(encoding="utf-8", errors="replace")
     for name in sorted(used):
         where = "+".join(sorted(used[name]))
         if name in AUTO_VARS:
             r.info(f"{name} ({where}) — set by the platform")
         elif name in example:
-            r.ok(f"{name} ({where}) — in .env.example")
+            r.ok(f"{name} ({where}) — in an .env.example")
         elif f"`{name}`" in skill_text:
             r.warn(f"{name} ({where}) — documented in the deploy skill but missing from .env.example")
         else:
-            r.bad(f"{name} ({where}) — undocumented: add it to .env.example and the deploy skill")
+            r.bad(f"{name} ({where}) — undocumented: add it to .env.example (socket-server/.env.example for the socket server) and the deploy skill")
     local = env_names(root / ".env.local")
     if not (root / ".env.local").is_file():
         r.warn(".env.local not found (needed for `npm run build` locally)")
@@ -149,6 +149,7 @@ def main() -> int:
             else:
                 r.bad(f".env.local lacks {name}")
     r.info("production values live in Vercel / Railway — confirm GAME_SESSION_SECRET (fail-closed: missing = every session/score/match API returns 500) and CLIENT_ORIGIN there")
+    r.info("Upstash Redis (UPSTASH_REDIS_REST_URL/TOKEN or KV_REST_API_URL/TOKEN) must be set on Vercel: without it /api/health reports `degraded` and rate limits are per instance")
     r.info("REPLAY_MODE: ship in shadow (default), read `[replay] mismatch` runtime logs, then set enforce")
     r.info("Online matches (all multiplayer games + Keystroke Comet duels): MATCH_RESULT_SECRET must be set to the SAME value on Vercel and Railway")
 
@@ -202,7 +203,7 @@ def main() -> int:
     web_changed = [c for c in changed if not c.startswith(("socket-server/", ".claude/")) and not c.endswith(".md")]
     protocol = any(c in ("socket-server/types.ts", "src/types/socket.ts") for c in changed)
     if socket_changed:
-        r.info(f"socket server: {len(socket_changed)} file(s) → Railway deploy (restart drops live rooms)")
+        r.info(f"socket server: {len(socket_changed)} file(s) → Railway deploy (the old server drains for SHUTDOWN_GRACE_MS, then drops rooms still running)")
     if web_changed:
         r.info(f"web app: {len(web_changed)} file(s) → Vercel deploy")
     if protocol:

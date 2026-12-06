@@ -34,6 +34,8 @@ CHANGED=$( { git diff --name-only --diff-filter=ACMR HEAD; git ls-files --others
 [ -n "$CHANGED" ] && npx eslint $CHANGED
 ```
 
+CI runs the same rule as a gate: `python3 .claude/skills/verify-game/scripts/lint_delta.py [--base origin/main]` lints the `src/` files changed against the base ref and fails only when a file has more errors than its base version (pre-existing errors pass). Run it locally before pushing to see what CI will say.
+
 - **Never `npm run lint`** — Next 16 removed `next lint` (it fails with "Invalid project directory … /lint").
 - **Never `npx eslint src`** — runs out of memory. Folder-level is fine (`npx eslint src/games/<id>`).
 - `src/games/spaceinvaders/useSpaceInvadersEngine.ts` alone needs `NODE_OPTIONS=--max-old-space-size=8192` and ~7 min; lint it only if you changed it.

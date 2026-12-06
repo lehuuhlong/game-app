@@ -21,22 +21,22 @@ A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-
 ## Operating Context
 
 - Cross-platform web browsers (Desktop Chrome/Firefox/Safari/Edge and mobile touch browsers down to 375px).
-- Fast casual and competitive sessions (1 to 45 minutes) with instant restarts, responsive touch/keyboard controls, and global `⌘K` Quick-Jump discovery.
+- Fast casual and competitive sessions (1 to 45 minutes) with instant restarts and responsive touch/keyboard controls.
 - Real-time multiplayer rooms with `?room=CODE` invite URLs, 6-character room codes, live room expiry countdowns, head-to-head rivalry records, and mutual rematch ready-checks.
 
 ## Capabilities and Constraints
 
-- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Three.js, Matter.js, `chess.js`.
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Matter.js, `chess.js`.
 - **Backend / Real-time**: Standalone Node.js Express server running Socket.io (`socket-server/`) for multiplayer rooms, turn timers, and live lobby metrics.
 - **Database**: MongoDB with Mongoose for persistent user profiles, score/time/duel records, match history, and global leaderboards.
-- **Authentication**: Frictionless, passwordless username-only identification (2–20 chars, case-sensitive) with client-side persistence, live orbital monogram preview, and backend synchronization.
+- **Authentication**: Username accounts (2–20 chars; look-alike and case variants count as the same name) protected by a PIN and a signed `gp_auth` cookie. Accounts without a PIN may still sign in by name until 2027-06-04 (UTC+7), after which every account needs a PIN.
 - **Single-Player & Arcade Games (18 dedicated + dual-mode)**: `2048`, `Minesweeper` (Beginner/Intermediate/Expert), `Wordle`, `Sudoku` (Easy/Medium/Hard), `T-Rex Runner`, `Flappy Bird`, `Aim Trainer`, `Pikachu`, `Line 98`, `Neon Snake`, `Retro Block Drop`, `Dino Egg Pop`, `Neon Nonogram` (5×5/10×10/15×15), `Cyber Space Invaders`, `Neon Brick Breaker`, `Cyber Tank`, `Neon Maze Muncher`, `Lattice Burst`, plus `Keystroke Comet` solo mode.
 - **Multiplayer Games (7 with live rooms)**: `Caro` (online + bot practice), `Chess` (online + bot practice), `Battleship` (online), `Word Chain` (English & Vietnamese online), `Monopoly` (2–4 players online), `8 Ball Pool` (online duel + local 2P), and `Keystroke Comet` (EN/JA/ZH solo + 1v1 online duel).
 
 ## Brand Commitments
 
 - **Name**: Game Portal.
-- **Visual Feel**: Unified **Observatory + Arena** dark aesthetic — deep-space Observatory (`#03050b` ground, hairline rings, Saira extralight display, Instrument Gold wayfinding) for portal discovery (`/`, `/games`, `/leaderboard`, `/players/*`, `⌘K` QuickJump) paired with the Abyssal Navy Arena (`#050a18` canvas, `#111827` slate surfaces, `GameStage` & `MatchLobby`, Inter UI) for gameplay, anchored by a single steel-blue CTA (`#5070b8`).
+- **Visual Feel**: Unified **Observatory + Arena** dark aesthetic — deep-space Observatory (`#03050b` ground, hairline rings, Saira extralight display, Instrument Gold wayfinding) for portal discovery (`/`, `/players/*`), the Wall (`/games`, `/leaderboard`, `/rewards`) for browsing and ranking, and the Abyssal Navy Arena (`#050a18` canvas, `#111827` slate surfaces, `GameStage` & `MatchLobby`, Inter UI) for gameplay, anchored by a single steel-blue CTA (`#5070b8`).
 - **Tone**: Calm, crisp, tactile, instrument-grade, and distraction-free.
 
 ## Evidence on Hand

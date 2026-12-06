@@ -83,6 +83,8 @@ coverage/
 
 # ==========================================
 # Local / Custom Scripts (Contains private migration/credentials)
+# The migrate-*.mjs scripts npm runs are tracked (added with `git add -f`);
+# anything else dropped in scripts/ stays local. Never put credentials in a tracked script.
 # ==========================================
 /scripts/
 .agents/teamwork
