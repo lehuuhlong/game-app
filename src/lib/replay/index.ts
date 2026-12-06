@@ -22,6 +22,7 @@ import { verifyLine98 } from './verifiers/line98';
 import { verifySudoku } from './verifiers/sudoku';
 import { verifyNonogram } from './verifiers/nonogram';
 import { verifyMinesweeper } from './verifiers/minesweeper';
+import { verifyWordle } from './verifiers/wordle';
 
 const VERIFIERS: Record<string, ReplayVerifier> = {
   '2048': verify2048,
@@ -29,6 +30,7 @@ const VERIFIERS: Record<string, ReplayVerifier> = {
   sudoku: verifySudoku,
   nonogram: verifyNonogram,
   minesweeper: verifyMinesweeper,
+  wordle: verifyWordle,
 };
 
 export type ReplayMode = 'off' | 'shadow' | 'enforce';
@@ -59,7 +61,7 @@ export function checkReplay(
 
   let result: ReplayResult;
   try {
-    result = verifier(claims.seed, data);
+    result = verifier(claims.seed, data, claims);
   } catch (err) {
     result = { ok: false, reason: `Replay failed: ${(err as Error).message}` };
   }

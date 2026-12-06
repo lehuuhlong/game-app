@@ -28,8 +28,8 @@ export interface WordleState {
   currentGuess: string;
   /** Overall game state */
   gameStatus: GameStatus;
-  /** The secret target word */
-  solution: string;
+  /** The answer, once the game is over (saved games keep it on the server until then) */
+  solution: string | null;
   /** Per-key feedback for the on-screen keyboard */
   keyboardStatus: KeyboardStatus;
   /** Toast message to show (e.g. "Not in word list") */

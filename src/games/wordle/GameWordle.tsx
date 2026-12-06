@@ -10,6 +10,18 @@ import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 
 export function GameWordle() {
+  const { user, refreshUser } = useAuth();
+  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession("wordle");
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+  // The run token: its run keeps this game's answer on the server.
+  const getToken = useCallback(
+    () => ensureSessionToken(userRef.current?.id, userRef.current?.username),
+    [ensureSessionToken]
+  );
+
   const {
     guesses,
     currentRow,
@@ -19,10 +31,8 @@ export function GameWordle() {
     toast,
     handleKeyPress,
     restart,
-  } = useWordle();
-
-  const { user, refreshUser } = useAuth();
-  const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession("wordle");
+    getProof,
+  } = useWordle({ getToken });
   const scoreSavedRef = useRef(false);
   const [showLogin, setShowLogin] = useState(false);
 
@@ -81,7 +91,7 @@ export function GameWordle() {
             },
           ],
           duration: elapsed,
-          gameData: { won: gameStatus === "won", solution, guessesCount: finalGuessesCount },
+          gameData: { won: gameStatus === "won", solution, guessesCount: finalGuessesCount, ...getProof() },
         }),
       }).catch((err) => console.error("Failed to save wordle match:", err));
 
@@ -94,6 +104,7 @@ export function GameWordle() {
           game: "wordle",
           won: gameStatus === "won",
           guessesCount: gameStatus === "won" ? finalGuessesCount : undefined,
+          ...getProof(),
           sessionToken,
           duration: elapsed,
         }),
@@ -127,7 +138,7 @@ export function GameWordle() {
         })
         .catch((err) => console.error("Failed to save wordle score:", err));
     })();
-  }, [gameOver, gameStatus, user, solution, currentRow, refreshUser, ensureSessionToken, getElapsedDuration]);
+  }, [gameOver, gameStatus, user, solution, currentRow, refreshUser, ensureSessionToken, getElapsedDuration, getProof]);
 
   const isRestartingRef = useRef(false);
 
@@ -141,8 +152,9 @@ export function GameWordle() {
 
     // Wait for the exit animation to finish before resetting the game state
     setTimeout(() => {
-      restart();
+      // A new game is a new run (and a new answer on the server)
       startSession(user?.id, user?.username, true);
+      restart();
       isRestartingRef.current = false;
     }, 500);
   }, [restart, startSession, user?.id, user?.username]);
