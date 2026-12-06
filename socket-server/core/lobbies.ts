@@ -1,5 +1,6 @@
 import { rooms } from "./rooms";
 import { getGameModule, getMaxPlayers } from "../games";
+import { spectatorCount } from "./spectators";
 
 // ── Active lobbies (GET /lobbies + "active_lobbies" broadcasts) ──
 
@@ -14,6 +15,11 @@ export interface ActiveLobbyInfo {
   route: string;
   status: "waiting" | "playing" | "finished";
   createdAt: string;
+  /** Seated players' names, in seat order. */
+  playerNames: string[];
+  /** Whether the match can be watched (/watch), and by how many right now. */
+  spectatable: boolean;
+  spectators: number;
 }
 
 export function getActiveLobbies(): ActiveLobbyInfo[] {
@@ -32,6 +38,9 @@ export function getActiveLobbies(): ActiveLobbyInfo[] {
         route: `/games/${room.gameType}`,
         status: room.status,
         createdAt: room.createdAt ? new Date(room.createdAt).toISOString() : new Date().toISOString(),
+        playerNames: room.players.map((p) => p.username),
+        spectatable: getGameModule(room.gameType)?.spectatable === true,
+        spectators: spectatorCount(room.id),
       });
     }
   }

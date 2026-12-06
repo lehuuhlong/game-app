@@ -18,6 +18,11 @@ export interface GameModule {
   maxPlayers: number;
   /** true: the match starts as soon as 2 players are in. false: the host starts it (Monopoly). */
   autoStart: boolean;
+  /**
+   * true: anyone may watch the room (core/spectators.ts). Only for games whose room broadcasts
+   * carry no hidden information; resync() is what a new spectator receives.
+   */
+  spectatable?: boolean;
   /** true: a player leaving mid-match does not finish the room for the others (Monopoly). */
   continuesWithoutLeaver?: boolean;
   /** Optional: read room-creation options from the host's join_room payload (e.g. a word list). */

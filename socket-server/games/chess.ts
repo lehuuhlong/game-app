@@ -56,13 +56,10 @@ export function handleChessMove(
   const gameState = chessStates.get(move.roomId);
   if (!gameState) return;
 
-  let player = room.players.find((p) => p.socketId === socket.id);
-  if (!player && socket.data.username) {
-    player = room.players.find((p) => p.username === socket.data.username);
-    if (player) {
-      player.socketId = socket.id;
-    }
-  }
+  // A seat moves to a new socket only through join_room (by its owner identity, see
+  // core/rooms.ts seatOwners): matching by name here would let any socket using a player's
+  // name, a spectator included, take that seat.
+  const player = room.players.find((p) => p.socketId === socket.id);
   if (!player) return;
 
   // Verify it is this player's turn
@@ -318,6 +315,7 @@ export const chessModule: GameModule = {
   title: "Chess",
   maxPlayers: 2,
   autoStart: true,
+  spectatable: true,
   start(room, io) {
     const p1 = room.players[0];
     const p2 = room.players[1];

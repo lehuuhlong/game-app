@@ -412,6 +412,9 @@ export interface ClientToServerEvents {
   }) => void;
   leave_room: (data: { roomId: string }) => void;
   restart_game: (data: { roomId: string }) => void;
+  /** Watch a room without a seat (spectatable games only, socket-server/core/spectators.ts). */
+  spectate_room: (data: { roomId: string; gameType: GameType }) => void;
+  stop_spectating: (data: Record<string, never>) => void;
 
   // Caro
   make_move: (data: CaroMove | ChessMove | any) => void;
@@ -468,6 +471,12 @@ export interface ServerToClientEvents {
   player_left: (data: { playerId: string; room: Room }) => void;
   room_expired: (data: { roomId: string; message: string }) => void;
   match_saved: (data: { users: any[]; round?: number }) => void;
+  /** Spectators: the room being watched (no socket ids) and how many are watching. */
+  spectate_joined: (data: { room: Omit<Room, "players"> & { players: Omit<Player, "socketId">[] }; spectators: number }) => void;
+  spectate_error: (data: { message: string }) => void;
+  spectators_count: (data: { roomId: string; count: number }) => void;
+  /** The watched room closed (every player left). */
+  spectate_ended: (data: { roomId: string; reason: "closed" }) => void;
   error: (data: { message: string }) => void;
   online_players_count: (count: number) => void;
 
@@ -557,4 +566,6 @@ export interface SocketData {
   account?: { userId: string; username: string } | null;
   /** Who owns this socket's seat: `u:<userId>` or `g:<clientId>`. Never sent to clients. */
   identity?: string;
+  /** The room this socket is watching as a spectator (not a seat). */
+  spectating?: string | null;
 }
