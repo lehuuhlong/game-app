@@ -19,14 +19,16 @@ export async function GET(request: Request) {
     const board = kind === 'event' ? (getActiveEvent() ? `event:${getActiveEvent()!.id}` : null) : `season:${currentSeason().id}`;
     if (!board) return NextResponse.json({ board: null, rows: [] });
     await dbConnect();
-    const rows = await BoardScore.find({ board, value: { $gt: 0 } })
+    const ranked = await BoardScore.find({ board, value: { $gt: 0 } })
       .sort({ value: -1, updatedAt: 1 })
       .limit(50)
       .lean();
-    const users = await User.find({ _id: { $in: rows.map((r) => r.userId) } })
-      .select('_id username avatarVersion')
+    const users = await User.find({ _id: { $in: ranked.map((r) => r.userId) } })
+      .select('_id username avatarVersion banned')
       .lean();
     const byId = new Map(users.map((u) => [u._id.toString(), u]));
+    // Suspended accounts (admin page) never rank.
+    const rows = ranked.filter((r) => !byId.get(r.userId.toString())?.banned);
     return NextResponse.json({
       board,
       rows: rows.map((r, i) => {
