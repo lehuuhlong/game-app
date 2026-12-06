@@ -185,10 +185,12 @@ export interface Replay2048 {
 }
 
 /** Replay a run from its seed and move log. */
-export function replay2048(rng: Rng, moves: string): Replay2048 {
+/** `onStep` (replay viewer) sees the board after the deal and after every move. */
+export function replay2048(rng: Rng, moves: string, onStep?: (grid: Grid, score: number) => void): Replay2048 {
   let grid = initialGrid(rng);
   let score = 0;
   let moveCount = 0;
+  onStep?.(grid, score);
   for (const code of moves) {
     const direction = CODE_TO_DIRECTION[code];
     if (!direction) return { ok: false, reason: "Unknown move in log", score, maxTile: getMaxTile(grid), moveCount, over: false };
@@ -199,6 +201,7 @@ export function replay2048(rng: Rng, moves: string): Replay2048 {
     grid = newGrid;
     score += scoreGained;
     moveCount++;
+    onStep?.(grid, score);
   }
   return { ok: true, score, maxTile: getMaxTile(grid), moveCount, over: !canMove(grid) };
 }

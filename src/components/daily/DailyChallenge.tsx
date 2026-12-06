@@ -45,6 +45,16 @@ function formatDay(day: string): string {
   });
 }
 
+const replayHref = (day: string, username: string) => `/daily/replay/${day}/${encodeURIComponent(username)}`;
+
+function PlayIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+    </svg>
+  );
+}
+
 function CalendarIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -181,6 +191,8 @@ export function DailyChallenge() {
   const Game = DAILY_GAME_COMPONENTS[state.game];
   const me = state.me;
   const canPractise = finished && Boolean(state.seed) && state.metric !== "guesses";
+  // Today's replays show today's board: open once the player has finished.
+  const canWatch = finished;
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:py-12">
@@ -300,6 +312,11 @@ export function DailyChallenge() {
                     Practise this board
                   </button>
                 )}
+                {me.outcome !== "unverified" && user && (
+                  <Link href={replayHref(state.day, user.username)} className={BTN_SECONDARY}>
+                    Watch your run
+                  </Link>
+                )}
                 <Link href={`/games/${state.game}`} className={BTN_SECONDARY}>
                   Play {state.title}
                 </Link>
@@ -336,6 +353,16 @@ export function DailyChallenge() {
                     {mine && <span className="ml-2 text-xs text-accent">You</span>}
                   </Link>
                   <span className="font-mono tabular-nums text-foreground">{formatResult(state.metric, r)}</span>
+                  {canWatch && (
+                    <Link
+                      href={replayHref(state.day, r.username)}
+                      aria-label={`Watch ${r.username}’s run`}
+                      title="Watch replay"
+                      className="-my-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-foreground-muted transition-colors duration-200 hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    >
+                      <PlayIcon />
+                    </Link>
+                  )}
                 </li>
               );
             })}

@@ -146,10 +146,12 @@ export function clearTopRows(board: Board): Board {
 }
 
 /** Replay a run from its seed and lock log. */
+/** `onStep` (replay viewer) sees the board after every lock and continue. */
 export function replayBlockDrop(
   seed: string,
   locks: unknown[],
-  maxRevives: number
+  maxRevives: number,
+  onStep?: (board: Board, score: number, lines: number, next: BlockType | null) => void
 ): { ok: boolean; reason?: string; score: number; lines: number; level: number; over: boolean } {
   const queue = new PieceQueue(seed);
   let board = createEmptyBoard();
@@ -167,6 +169,7 @@ export function replayBlockDrop(
       board = clearTopRows(board);
       current = next;
       next = queue.next();
+      onStep?.(board, score, lines, current);
       continue;
     }
     if (!Array.isArray(raw) || raw.length !== 5 || !raw.every((n) => Number.isInteger(n))) {
@@ -186,6 +189,7 @@ export function replayBlockDrop(
     const lock = lockPiece(board, { type: current, matrix, x, y, rot, id: 0 }, levelFor(lines));
     if (lock.toppedOut) {
       current = null;
+      onStep?.(board, score, lines, null);
       continue;
     }
     board = lock.board;
@@ -194,10 +198,12 @@ export function replayBlockDrop(
     const spawn = createPiece(next);
     if (!isValidMove(board, spawn.matrix, spawn.x, spawn.y)) {
       current = null;
+      onStep?.(board, score, lines, null);
       continue;
     }
     current = next;
     next = queue.next();
+    onStep?.(board, score, lines, current);
   }
   return result(true);
 }
