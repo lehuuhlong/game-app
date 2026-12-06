@@ -157,6 +157,7 @@ export async function GET(request: Request) {
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
+import { checkReplay } from "@/lib/replay";
 import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
 import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
 import { awardMatchRewards } from "@/lib/progression/matchRewards";
@@ -351,6 +352,19 @@ export async function POST(request: Request) {
       matchDuration = sessionVerification.elapsedSeconds || matchDuration;
       sessionConsumed = true;
       tokenOwner = sessionVerification.claims?.userSegment ?? "guest";
+      // Seeded solo games: the run's input log must replay to the posted result
+      const soloPlayer = players.length === 1 ? players[0] : null;
+      if (soloPlayer && gameData && typeof gameData === "object") {
+        const replayRejection = checkReplay(
+          gameType,
+          sessionVerification.claims,
+          { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
+          "match"
+        );
+        if (replayRejection) {
+          return NextResponse.json({ error: replayRejection }, { status: 400 });
+        }
+      }
     }
 
     // Auto-link user IDs if not provided & load full user models to update stats

@@ -16,6 +16,7 @@ import { requireOwnerIfProtected } from '@/lib/authSession';
 import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
 import { isProgressiveGame, isResumableGame, isScoreGame, runMaxAgeMs } from '@/config/gameRules';
+import { checkReplay } from '@/lib/replay';
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
   beginner: 'msBestBeginner',
@@ -106,6 +107,12 @@ export async function PATCH(
         { error: sessionVerification.error || 'Invalid game session' },
         { status: sessionVerification.status || 400 }
       );
+    }
+
+    // 2.5 Seeded games: the input log must replay, from the run's seed, to the reported result
+    const replayRejection = checkReplay(game, sessionVerification.claims, body, 'score');
+    if (replayRejection) {
+      return NextResponse.json({ error: replayRejection }, { status: 400 });
     }
 
     const reportedDuration =

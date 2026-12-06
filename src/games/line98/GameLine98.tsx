@@ -20,6 +20,7 @@ import { BallColor, BOARD_SIZE, Coord, Cell } from "./types";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
+import { localSeed } from "@/lib/seededRandom";
 
 // ─── Ball Color Config ───────────────────────────────────────────────
 
@@ -332,7 +333,7 @@ export function GameLine98() {
     moveCount,
     isGameOver,
     handleCellClick,
-    resetGame,
+    startRun,
     onAnimationComplete,
     onRemovalComplete,
     onSpawnComplete,
@@ -341,23 +342,33 @@ export function GameLine98() {
   } = game;
 
   const { user, refreshUser } = useAuth();
-  const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession("line98");
+  const { startSession, ensureSessionToken, getElapsedDuration, getSeed } = useGameSession("line98");
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
   const [showLogin, setShowLogin] = useState(false);
-  const wasGameOverRef = useRef(false);
+  const startedRef = useRef(false);
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  /** A new run: a new run token, then a board dealt from its seed. */
+  const newRun = useCallback(async () => {
+    const u = userRef.current;
+    await startSession(u?.id, u?.username, true);
+    startRun(getSeed() ?? localSeed());
+  }, [startSession, startRun, getSeed]);
 
   useEffect(() => {
-    startSession(user?.id, user?.username);
+    if (startedRef.current) return;
+    startedRef.current = true;
+    void newRun();
+  }, [newRun]);
+
+  // Signing in mid-run moves the run's token to the account (same run and seed).
+  useEffect(() => {
+    if (startedRef.current && user?.id) startSession(user.id, user.username);
   }, [startSession, user?.id, user?.username]);
-
-  // Auto-renew session when game restarts after game over
-  useEffect(() => {
-    if (!isGameOver && wasGameOverRef.current) {
-      startSession(user?.id, user?.username, true);
-    }
-    wasGameOverRef.current = isGameOver;
-  }, [isGameOver, startSession, user?.id, user?.username]);
 
   const displayHighScore = Math.max(user?.bestScoreLine98 || 0, highScore);
 
@@ -476,9 +487,8 @@ export function GameLine98() {
     matchSavedRef.current = false;
     userScoreSavedRef.current = false;
     setShowLogin(false);
-    resetGame();
-    startSession(user?.id, user?.username, true);
-  }, [resetGame, startSession, user?.id, user?.username]);
+    void newRun();
+  }, [newRun]);
 
   // ── Helper: Check if a cell is in the removing set ─────────────────
   const isCellRemoving = useCallback(
