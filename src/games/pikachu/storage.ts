@@ -7,7 +7,9 @@ export function getPikachuSaveKey(userId?: string | null): string {
 }
 
 /**
- * Persists Pikachu checkpoint progress to localStorage and syncs to MongoDB if logged in.
+ * Persists Pikachu checkpoint progress to localStorage. The cloud copy is written by the
+ * checkpoint score save (PATCH /api/users/[id]/score with `savedGame`), which carries the
+ * run token the server needs to vouch for its play time.
  */
 export function savePikachuProgress(data: PikachuSaveData): boolean {
   if (typeof window === 'undefined') return false;
@@ -15,10 +17,6 @@ export function savePikachuProgress(data: PikachuSaveData): boolean {
     const serialized = JSON.stringify(data);
     if (data.userId) {
       localStorage.setItem(getPikachuSaveKey(data.userId), serialized);
-      // Asynchronously sync to MongoDB for cross-device resume
-      savePikachuDbProgress(data.userId, data).catch((err) =>
-        console.error('Failed to sync save to DB:', err)
-      );
     }
     localStorage.setItem(STORAGE_KEY_PREFIX, serialized);
     return true;
@@ -87,34 +85,6 @@ export function clearPikachuProgress(userId?: string | null): void {
     localStorage.removeItem(getPikachuSaveKey(null));
   } catch (e) {
     console.error('Failed to clear Pikachu progress:', e);
-  }
-}
-
-/**
- * Asynchronously persists the save directly to MongoDB for cross-device play.
- */
-export async function savePikachuDbProgress(userId: string, data: PikachuSaveData): Promise<boolean> {
-  try {
-    const res = await fetch(`/api/users/${userId}/save`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        game: 'pikachu',
-        action: 'save',
-        savedGame: {
-          nextLevelIdx: data.nextLevelIdx,
-          currentLevel: data.currentLevel,
-          score: data.score,
-          hintsLeft: data.hintsLeft,
-          accumulatedDuration: data.accumulatedDuration,
-          savedAt: data.savedAt,
-        },
-      }),
-    });
-    return res.ok;
-  } catch (err) {
-    console.error('savePikachuDbProgress error:', err);
-    return false;
   }
 }
 

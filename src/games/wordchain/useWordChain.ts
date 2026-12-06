@@ -16,7 +16,8 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { io, type Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
+import { connectGameSocket } from "@/lib/gameSocket";
 import type {
   WordChainLanguage,
   WordChainEntry,
@@ -112,7 +113,7 @@ export function useWordChain(userId?: string) {
     if (!socketRef.current) {
       const socketUrl =
         process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:4000";
-      socketRef.current = io(socketUrl, {
+      socketRef.current = connectGameSocket(socketUrl, {
         transports: ["websocket", "polling"],
       });
     }

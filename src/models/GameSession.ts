@@ -33,7 +33,6 @@ const GameSessionSchema = new Schema<IGameSession>(
       type: String,
       required: true,
       unique: true,
-      index: true,
     },
     runId: {
       type: String,
@@ -52,7 +51,6 @@ const GameSessionSchema = new Schema<IGameSession>(
     gameType: {
       type: String,
       required: true,
-      index: true,
     },
     startTime: {
       type: Date,
@@ -62,7 +60,6 @@ const GameSessionSchema = new Schema<IGameSession>(
     completed: {
       type: Boolean,
       default: false,
-      index: true,
     },
     scoreSubmitted: {
       type: Boolean,
@@ -87,7 +84,10 @@ const GameSessionSchema = new Schema<IGameSession>(
   }
 );
 
-GameSessionSchema.index({ sessionId: 1, completed: 1 });
+// Every query is by sessionId (unique index above) or by runId; the TTL index removes records
+// once no token of their run can be presented. Older databases also carry gameType_1,
+// completed_1 and sessionId_1_completed_1, which nothing reads: scripts/migrate-audit-2026-12.mjs
+// drops them (each one costs a write on every recorded score and match).
 GameSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 if (process.env.NODE_ENV === "development" && mongoose.models.GameSession) {

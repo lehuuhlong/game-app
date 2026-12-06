@@ -40,8 +40,14 @@ export const SESSION_GAMES = [
   'latticeburst',
 ] as const;
 
-/** Games whose results `PATCH /api/users/[id]/score` accepts (Billiards only records matches). */
-export const SCORE_GAMES = SESSION_GAMES.filter((g) => g !== 'billiards');
+/**
+ * Online 1v1 games: their win/total stats come only from results the socket server signed
+ * (`POST /api/matches`), never from a client-reported `won` flag.
+ */
+export const SIGNED_RESULT_GAMES = ['caro', 'chess', 'battleship', 'monopoly', 'wordchain', 'billiards'] as const;
+
+/** Games whose results `PATCH /api/users/[id]/score` accepts (solo scores, times and Wordle). */
+export const SCORE_GAMES = SESSION_GAMES.filter((g) => !(SIGNED_RESULT_GAMES as readonly string[]).includes(g));
 
 /** Short restart-heavy arcade runs: raised session (120/min) and match (60/min) rate limits. */
 export const FAST_ARCADE_GAMES = [

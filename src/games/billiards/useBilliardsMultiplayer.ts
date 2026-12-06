@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
+import { connectGameSocket } from "@/lib/gameSocket";
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -71,7 +72,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
   // ── Get or create socket ──────────────────────────────────────────────
   const getSocket = useCallback(() => {
     if (!socketRef.current) {
-      socketRef.current = io(SOCKET_URL, {
+      socketRef.current = connectGameSocket(SOCKET_URL, {
         transports: ["websocket", "polling"],
         autoConnect: true,
       });

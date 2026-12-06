@@ -13,7 +13,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { io, type Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
+import { connectGameSocket } from '@/lib/gameSocket';
 import type { AuthUser } from '@/components/auth';
 import type { Room, TypeCometGameOver, TypeCometMatchInfo, TypeCometProgress, TypeCometWords } from '@/types/socket';
 
@@ -201,7 +202,7 @@ export function useTypeCometDuel(
 
   const getSocket = useCallback((): Socket => {
     if (socketRef.current) return socketRef.current;
-    const socket = io(SOCKET_URL, { transports: ['websocket', 'polling'] });
+    const socket = connectGameSocket(SOCKET_URL, { transports: ['websocket', 'polling'] });
     socketRef.current = socket;
 
     const applyRoom = (room: Room) => {

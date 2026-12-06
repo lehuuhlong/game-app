@@ -82,8 +82,12 @@ export function ActiveRoomsBar() {
       setIsConnected(false);
     }
 
-    // Polling interval as resilient fallback
-    const interval = setInterval(fetchLobbiesREST, 5000);
+    // Polling fallback, only while the socket is down and the tab is visible (the socket
+    // pushes every lobby change itself).
+    const interval = setInterval(() => {
+      if (document.hidden || socket?.connected) return;
+      fetchLobbiesREST();
+    }, 5000);
 
     return () => {
       clearInterval(interval);

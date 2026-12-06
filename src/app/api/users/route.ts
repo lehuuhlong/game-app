@@ -1,47 +1,51 @@
 /**
- * Users API route — full CRUD implementation.
+ * GET /api/users?username=name   → one player's public profile (exact name, then same-name key)
+ * GET /api/users?q=prefix        → players whose name starts with the prefix (search box)
+ * GET /api/users                 → newest players (paginated)
  *
- * GET  /api/users          → List users (paginated)
- * GET  /api/users?q=name   → Search by username
- * POST /api/users          → Create a new user
+ * Accounts are created only by POST /api/auth/login (which requires a PIN).
  */
 
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
-import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
+import { avatarSrc } from '@/lib/avatar';
+import { escapeRegex, sanitizeUsername, usernameKey } from '@/lib/username';
 
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const PUBLIC_FIELDS = '-__v -pikachuSavedGame -pinVersion -usernameKey';
+
+function intParam(value: string | null, fallback: number, min: number, max: number): number {
+  const n = parseInt(value ?? '', 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 }
 
 export async function GET(request: Request) {
   try {
     await dbConnect();
-    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q');
     const usernameParam = searchParams.get('username');
-    const limit = Math.min(parseInt(searchParams.get('limit') || '20', 10), 100);
-    const page = Math.max(parseInt(searchParams.get('page') || '1', 10), 1);
+    const limit = intParam(searchParams.get('limit'), 20, 1, 100);
+    const page = intParam(searchParams.get('page'), 1, 1, 10_000);
     const skip = (page - 1) * limit;
 
-    // Build query filter
+    // Build query filter (every branch is an index lookup: username or usernameKey)
     let filter: Record<string, unknown> = {};
     if (usernameParam) {
-      // Exact match first (unique index hit); fall back to a case-insensitive scan.
-      const exact = await User.exists({ username: usernameParam.trim() });
-      filter = exact
-        ? { username: usernameParam.trim() }
-        : { username: { $regex: `^${escapeRegex(usernameParam.trim())}$`, $options: 'i' } };
+      const name = sanitizeUsername(usernameParam);
+      const exact = await User.exists({ username: name });
+      filter = exact ? { username: name } : { usernameKey: usernameKey(name) };
     } else if (q) {
-      filter = { username: { $regex: escapeRegex(q.trim()), $options: 'i' } };
+      const key = usernameKey(q).slice(0, 30);
+      if (!key) return NextResponse.json({ users: [], pagination: { page, limit, total: 0, totalPages: 0 } });
+      // Anchored, case-sensitive prefix on the folded key: served by the usernameKey index.
+      filter = { usernameKey: { $regex: `^${escapeRegex(key)}` } };
     }
 
     const [users, total] = await Promise.all([
       // Public fields only: no stored image (see avatarSrc) and no private Pikachu checkpoint.
-      User.find(filter).select('-__v -pikachuSavedGame -pinVersion').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      User.find(filter).select(PUBLIC_FIELDS).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       User.countDocuments(filter),
     ]);
 
@@ -57,38 +61,5 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error('GET /api/users error:', error);
     return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
-  }
-}
-
-export async function POST(request: Request) {
-  try {
-    await dbConnect();
-    await ensureAvatarVersions();
-
-    const body = await request.json();
-    const { username, email } = body;
-
-    if (!username || !email) {
-      return NextResponse.json({ error: 'username and email are required' }, { status: 400 });
-    }
-
-    // Check for existing user
-    const existing = await User.findOne({
-      $or: [{ username }, { email }],
-    });
-
-    if (existing) {
-      return NextResponse.json({ error: 'Username or email already exists' }, { status: 409 });
-    }
-
-    const user = await User.create({
-      username,
-      avatarUrl: body.avatarUrl || null,
-    });
-
-    return NextResponse.json({ user }, { status: 201 });
-  } catch (error) {
-    console.error('POST /api/users error:', error);
-    return NextResponse.json({ error: 'Failed to create user' }, { status: 500 });
   }
 }

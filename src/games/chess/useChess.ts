@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { io, Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
+import { connectGameSocket } from "@/lib/gameSocket";
 import { Chess, Square } from "chess.js";
 import type {
   ClientToServerEvents,
@@ -152,7 +153,7 @@ export function useChess(username: string) {
 
   const getSocket = useCallback((): Socket<ServerToClientEvents, ClientToServerEvents> => {
     if (!socketRef.current) {
-      socketRef.current = io(SOCKET_URL, {
+      socketRef.current = connectGameSocket(SOCKET_URL, {
         transports: ["websocket", "polling"],
         withCredentials: true,
       });

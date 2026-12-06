@@ -7,9 +7,21 @@ import { PinField } from "./PinField";
 
 type Stage = "current" | "new" | "confirm";
 
-/** Set a PIN (legacy accounts) or change it (asks for the current one first). */
-export function PinDialog({ onClose, onDone }: { onClose: () => void; onDone?: () => void }) {
-  const { user, setPin } = useAuth();
+/**
+ * Set a PIN (legacy accounts) or change it (asks for the current one first). `required`: an
+ * account without a PIN cannot save anything, so the dialog cannot be dismissed; the player
+ * sets a PIN or signs out.
+ */
+export function PinDialog({
+  onClose,
+  onDone,
+  required = false,
+}: {
+  onClose: () => void;
+  onDone?: () => void;
+  required?: boolean;
+}) {
+  const { user, setPin, logout } = useAuth();
   const hasPin = Boolean(user?.hasPin);
   const [stage, setStage] = useState<Stage>(hasPin ? "current" : "new");
   const [value, setValue] = useState("");
@@ -70,11 +82,13 @@ export function PinDialog({ onClose, onDone }: { onClose: () => void; onDone?: (
     : stage === "new"
     ? hasPin
       ? "Choose a new 4-digit PIN."
+      : required
+      ? "Your account has no PIN yet, so nothing can be saved to it. Choose a 4-digit PIN to keep playing as yourself."
       : "Anyone who types your username can play as you. Add a 4-digit PIN so only you can."
     : "Type the same 4 digits again.";
 
   return (
-    <PortalDialog open onClose={onClose} allowClose labelledBy={titleId} describedBy={descId} initialFocusRef={pinRef} maxWidthClassName="max-w-sm" closeLabel="Close PIN dialog">
+    <PortalDialog open onClose={onClose} allowClose={!required || done} labelledBy={titleId} describedBy={descId} initialFocusRef={pinRef} maxWidthClassName="max-w-sm" closeLabel="Close PIN dialog">
       <div className="h-0.5 w-full bg-cta" aria-hidden="true" />
       <div className="p-6 pt-8 sm:p-8">
         <h2 id={titleId} className="text-center text-xl font-bold tracking-tight text-foreground">
@@ -122,6 +136,15 @@ export function PinDialog({ onClose, onDone }: { onClose: () => void; onDone?: (
             >
               {busy ? "Saving..." : stage === "confirm" ? "Save PIN" : "Next →"}
             </button>
+            {required && (
+              <button
+                type="button"
+                onClick={logout}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-foreground-secondary hover:text-foreground"
+              >
+                Sign out
+              </button>
+            )}
           </form>
         )}
       </div>

@@ -1,665 +1,204 @@
 /**
- * Leaderboard API route.
+ * Leaderboard API route: top 10 players of one board.
  *
- * GET /api/leaderboard?game=2048                       → Top 10 by bestScore2048 (score > 0)
- * GET /api/leaderboard?game=caro                       → Top 10 by caroTotal (total > 0)
- * GET /api/leaderboard?game=minesweeper&level=beginner → Top 10 fastest times
- * GET /api/leaderboard?game=minesweeper&level=intermediate
- * GET /api/leaderboard?game=minesweeper&level=expert
- * GET /api/leaderboard?game=wordle                     → Top 10 by wordleWins (wins > 0)
- * GET /api/leaderboard?game=wordchain                  → Top 10 by wordchainTotal (total > 0)
- * GET /api/leaderboard?game=trex                       → Top 10 by bestScoreTrex (score > 0)
- * GET /api/leaderboard?game=sudoku&level=easy          → Top 10 fastest times for Sudoku Easy
- * GET /api/leaderboard?game=sudoku&level=medium
- * GET /api/leaderboard?game=sudoku&level=hard
+ * GET /api/leaderboard?game=<id>                    → best score boards (score > 0)
+ * GET /api/leaderboard?game=caro                    → 1v1 boards: wins, then games played
+ * GET /api/leaderboard?game=minesweeper&level=…     → fastest times (beginner | intermediate | expert)
+ * GET /api/leaderboard?game=sudoku&level=…          → fastest times (easy | medium | hard)
+ * GET /api/leaderboard?game=nonogram&level=…        → fastest times (easy | medium | hard)
+ * GET /api/leaderboard?game=wordle[&level=1…6]      → wins overall, or wins in N guesses
+ * GET /api/leaderboard?game=typecomet&level=duel    → Keystroke Comet online duels
+ *
+ * Every board is one indexed query on User (see the indexes in src/models/User.ts). Responses
+ * are cached briefly at the edge: a board is read far more often than it changes.
  */
 
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
-import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
+import { avatarSrc } from "@/lib/avatar";
 
-const MS_FIELD_MAP: Record<string, string> = {
-  beginner:     "msBestBeginner",
-  intermediate: "msBestIntermediate",
-  expert:       "msBestExpert",
+type Row = Record<string, unknown> & { _id: unknown; username: string; avatarVersion?: number };
+type Board = {
+  /** User fields read besides username and avatar. */
+  fields: string[];
+  filter: Record<string, unknown>;
+  sort: Record<string, 1 | -1>;
+  /** Board-specific columns of one row. */
+  row: (u: Row) => Record<string, unknown>;
+  /** `level` echoed in the response (time, Wordle and duel boards). */
+  level?: string;
 };
 
-const SUDOKU_FIELD_MAP: Record<string, string> = {
-  easy:   "sudokuBestEasy",
-  medium: "sudokuBestMedium",
-  hard:   "sudokuBestHard",
+const LIMIT = 10;
+const CACHE_HEADERS = { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=30" };
+
+const num = (u: Row, f: string) => (typeof u[f] === "number" ? (u[f] as number) : 0);
+
+/** Highest score first. */
+function scoreBoard(field: string, extra: Record<string, (u: Row) => unknown> = {}, extraFields: string[] = []): Board {
+  return {
+    fields: [field, ...extraFields],
+    filter: { [field]: { $gt: 0 } },
+    sort: { [field]: -1 },
+    row: (u) => ({ score: num(u, field), ...Object.fromEntries(Object.entries(extra).map(([k, f]) => [k, f(u)])) }),
+  };
+}
+
+/** 1v1 boards: most wins, then most games. */
+function duelBoard(wins: string, total: string, level?: string): Board {
+  return {
+    fields: [wins, total],
+    filter: { [total]: { $gt: 0 } },
+    sort: { [wins]: -1, [total]: -1 },
+    level,
+    row: (u) => {
+      const w = num(u, wins);
+      const t = num(u, total);
+      return { wins: w, total: t, winRate: t > 0 ? Math.round((w / t) * 100) : 0 };
+    },
+  };
+}
+
+/** Fastest time first (0 = never cleared, left out). */
+function timeBoard(field: string, level: string): Board {
+  return {
+    fields: [field],
+    filter: { [field]: { $gt: 0 } },
+    sort: { [field]: 1 },
+    level,
+    row: (u) => ({ time: num(u, field) }),
+  };
+}
+
+const SCORE_BOARDS: Record<string, Board> = {
+  "2048": scoreBoard("bestScore2048", { highestTile: (u) => num(u, "highest2048Tile") }, ["highest2048Tile"]),
+  trex: scoreBoard("bestScoreTrex"),
+  flappybird: scoreBoard("bestScoreFlappy"),
+  neonsnake: scoreBoard("bestScoreNeonSnake"),
+  blockdrop: scoreBoard("bestScoreBlockDrop"),
+  line98: scoreBoard("bestScoreLine98"),
+  eggpop: scoreBoard("bestScoreEggPop"),
+  brickbreaker: scoreBoard("bestScoreBrickBreaker"),
+  spaceinvaders: scoreBoard("bestScoreSpaceInvaders"),
+  typecomet: scoreBoard("bestScoreTypeComet"),
+  tankbattle: scoreBoard("bestScoreTankBattle"),
+  mazemuncher: scoreBoard("bestScoreMazeMuncher"),
+  latticeburst: scoreBoard("bestScoreLatticeBurst"),
+  pikachu: scoreBoard("pikachuBestScore", { highestLevel: (u) => num(u, "pikachuHighestLevel") || 1 }, ["pikachuHighestLevel"]),
+  aimtrainer: {
+    ...scoreBoard("aimTrainerBestScore", { accuracy: (u) => num(u, "aimTrainerBestAccuracy") }, ["aimTrainerBestAccuracy"]),
+    sort: { aimTrainerBestScore: -1, aimTrainerBestAccuracy: -1 },
+  },
+  caro: duelBoard("caroWins", "caroTotal"),
+  chess: duelBoard("chessWins", "chessTotal"),
+  battleship: duelBoard("battleshipWins", "battleshipTotal"),
+  monopoly: duelBoard("monopolyWins", "monopolyTotal"),
+  billiards: duelBoard("billiardsWins", "billiardsTotal"),
+  wordchain: duelBoard("wordchainWins", "wordchainTotal"),
 };
 
-const NONOGRAM_FIELD_MAP: Record<string, string> = {
-  easy:   "nonogramBestEasy",
-  medium: "nonogramBestMedium",
-  hard:   "nonogramBestHard",
+const TIME_FIELDS: Record<string, { fallback: string; levels: Record<string, string> }> = {
+  minesweeper: {
+    fallback: "beginner",
+    levels: { beginner: "msBestBeginner", intermediate: "msBestIntermediate", expert: "msBestExpert" },
+  },
+  sudoku: {
+    fallback: "easy",
+    levels: { easy: "sudokuBestEasy", medium: "sudokuBestMedium", hard: "sudokuBestHard" },
+  },
+  nonogram: {
+    fallback: "easy",
+    levels: { easy: "nonogramBestEasy", medium: "nonogramBestMedium", hard: "nonogramBestHard" },
+  },
 };
+
+const WORDLE_GUESS_FIELDS = [1, 2, 3, 4, 5, 6].map((n) => `wordleGuesses${n}`);
+
+function wordleBoard(level: string): Board | null {
+  if (level === "overall") {
+    return {
+      fields: ["wordleWins", "wordleTotal", ...WORDLE_GUESS_FIELDS],
+      filter: { $or: [{ wordleTotal: { $gt: 0 } }, { wordleWins: { $gt: 0 } }] },
+      sort: { wordleWins: -1, wordleTotal: -1 },
+      level,
+      row: (u) => {
+        const wins = num(u, "wordleWins");
+        const total = Math.max(num(u, "wordleTotal"), wins);
+        return {
+          wins,
+          total,
+          winRate: total > 0 ? Math.round((wins / total) * 100) : 0,
+          ...Object.fromEntries(WORDLE_GUESS_FIELDS.map((f, i) => [`guesses${i + 1}`, num(u, f)])),
+        };
+      },
+    };
+  }
+  // Specific guess count levels: "1" … "6"
+  const n = Number(level);
+  if (!Number.isInteger(n) || n < 1 || n > 6) return null;
+  const field = `wordleGuesses${n}`;
+  return {
+    fields: ["wordleWins", "wordleTotal", field],
+    filter: { [field]: { $gt: 0 } },
+    sort: { [field]: -1, wordleWins: -1 },
+    level,
+    row: (u) => {
+      const count = num(u, field);
+      const wins = num(u, "wordleWins");
+      const total = Math.max(num(u, "wordleTotal"), wins);
+      return { count, wins, total, share: wins > 0 ? Math.round((count / wins) * 100) : 0 };
+    },
+  };
+}
+
+/** The board a request names, an "invalid level" marker, or null for an unknown game. */
+function resolveBoard(game: string, levelParam: string | null): Board | "invalid-level" | null {
+  if (game === "typecomet" && levelParam === "duel") return duelBoard("typecometWins", "typecometTotal", "duel");
+  if (game === "wordle") return wordleBoard(levelParam || "overall") ?? "invalid-level";
+  const timed = TIME_FIELDS[game];
+  if (timed) {
+    const level = levelParam || timed.fallback;
+    const field = timed.levels[level];
+    return field ? timeBoard(field, level) : "invalid-level";
+  }
+  return SCORE_BOARDS[game] ?? null;
+}
 
 export async function GET(request: Request) {
   try {
-    await dbConnect();
-    await ensureAvatarVersions();
-
     const { searchParams } = new URL(request.url);
-    const game = searchParams.get("game");
+    const game = searchParams.get("game") ?? "";
+    const board = resolveBoard(game, searchParams.get("level"));
+    if (board === "invalid-level") {
+      return NextResponse.json({ error: "Invalid level" }, { status: 400 });
+    }
+    if (!board) {
+      return NextResponse.json({ error: "Missing or invalid ?game= parameter" }, { status: 400 });
+    }
 
-    if (game === "2048") {
-      const leaderboard = await User.find({ bestScore2048: { $gt: 0 } })
-        .select("username avatarVersion bestScore2048 highest2048Tile")
-        .sort({ bestScore2048: -1 })
-        .limit(10)
-        .lean();
+    await dbConnect();
+    const rows = (await User.find(board.filter)
+      .select(["username", "avatarVersion", ...board.fields].join(" "))
+      .sort(board.sort)
+      .limit(LIMIT)
+      .lean()) as unknown as Row[];
 
-      return NextResponse.json({
-        game: "2048",
-        leaderboard: leaderboard.map((u, i) => ({
+    return NextResponse.json(
+      {
+        game,
+        ...(board.level !== undefined ? { level: board.level } : {}),
+        leaderboard: rows.map((u, i) => ({
           rank: i + 1,
           username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScore2048,
-          highestTile: (u as any).highest2048Tile || 0,
+          avatarUrl: avatarSrc(u as { _id: unknown; avatarVersion?: number }),
+          ...board.row(u),
         })),
-      });
-    }
-
-    if (game === "caro") {
-      const leaderboard = await User.find({ caroTotal: { $gt: 0 } })
-        .select("username avatarVersion caroWins caroTotal")
-        .sort({ caroWins: -1, caroTotal: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "caro",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          wins: u.caroWins,
-          total: u.caroTotal,
-          winRate: u.caroTotal > 0 ? Math.round((u.caroWins / u.caroTotal) * 100) : 0,
-        })),
-      });
-    }
-
-    if (game === "minesweeper") {
-      const level = searchParams.get("level") || "beginner";
-      const field = MS_FIELD_MAP[level];
-      if (!field) {
-        return NextResponse.json({ error: "Invalid level" }, { status: 400 });
-      }
-
-      const leaderboard = await User.find({ [field]: { $gt: 0 } })
-        .select(`username avatarVersion ${field}`)
-        .sort({ [field]: 1 }) // ascending = fastest time first
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "minesweeper",
-        level,
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          time: (u as unknown as Record<string, number>)[field] ?? 0,
-        })),
-      });
-    }
-
-    if (game === "wordle") {
-      const level = searchParams.get("level") || "overall";
-
-      if (level === "overall") {
-        const leaderboard = await User.find({
-          $or: [{ wordleTotal: { $gt: 0 } }, { wordleWins: { $gt: 0 } }],
-        })
-          .select("username avatarVersion wordleWins wordleTotal wordleGuesses1 wordleGuesses2 wordleGuesses3 wordleGuesses4 wordleGuesses5 wordleGuesses6")
-          .sort({ wordleWins: -1, wordleTotal: -1 })
-          .limit(10)
-          .lean();
-
-        return NextResponse.json({
-          game: "wordle",
-          level: "overall",
-          leaderboard: leaderboard.map((u, i) => {
-            const wins = u.wordleWins || 0;
-            const total = Math.max(u.wordleTotal || 0, wins);
-            const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
-            return {
-              rank: i + 1,
-              username: u.username,
-              avatarUrl: avatarSrc(u),
-              wins,
-              total,
-              winRate,
-              guesses1: u.wordleGuesses1 || 0,
-              guesses2: u.wordleGuesses2 || 0,
-              guesses3: u.wordleGuesses3 || 0,
-              guesses4: u.wordleGuesses4 || 0,
-              guesses5: u.wordleGuesses5 || 0,
-              guesses6: u.wordleGuesses6 || 0,
-            };
-          }),
-        });
-      }
-
-      // Specific guess count levels: "1", "2", "3", "4", "5", "6"
-      const guessNum = parseInt(level, 10);
-      if (isNaN(guessNum) || guessNum < 1 || guessNum > 6) {
-        return NextResponse.json({ error: "Invalid level" }, { status: 400 });
-      }
-
-      const field = `wordleGuesses${guessNum}` as "wordleGuesses1" | "wordleGuesses2" | "wordleGuesses3" | "wordleGuesses4" | "wordleGuesses5" | "wordleGuesses6";
-      const leaderboard = await User.find({ [field]: { $gt: 0 } })
-        .select(`username avatarVersion wordleWins wordleTotal ${field}`)
-        .sort({ [field]: -1, wordleWins: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "wordle",
-        level,
-        leaderboard: leaderboard.map((u, i) => {
-          const count = ((u as any)[field] as number) || 0;
-          const wins = u.wordleWins || 0;
-          const total = Math.max(u.wordleTotal || 0, wins);
-          const share = wins > 0 ? Math.round((count / wins) * 100) : 0;
-          return {
-            rank: i + 1,
-            username: u.username,
-            avatarUrl: avatarSrc(u),
-            count,
-            wins,
-            total,
-            share,
-          };
-        }),
-      });
-    }
-
-    if (game === "trex") {
-      const leaderboard = await User.find({ bestScoreTrex: { $gt: 0 } })
-        .select("username avatarVersion bestScoreTrex")
-        .sort({ bestScoreTrex: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "trex",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreTrex,
-        })),
-      });
-    }
-
-    if (game === "flappybird") {
-      const leaderboard = await User.find({ bestScoreFlappy: { $gt: 0 } })
-        .select("username avatarVersion bestScoreFlappy")
-        .sort({ bestScoreFlappy: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "flappybird",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreFlappy,
-        })),
-      });
-    }
-
-    if (game === "neonsnake") {
-      const leaderboard = await User.find({ bestScoreNeonSnake: { $gt: 0 } })
-        .select("username avatarVersion bestScoreNeonSnake")
-        .sort({ bestScoreNeonSnake: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "neonsnake",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreNeonSnake,
-        })),
-      });
-    }
-
-    if (game === "blockdrop") {
-      const leaderboard = await User.find({ bestScoreBlockDrop: { $gt: 0 } })
-        .select("username avatarVersion bestScoreBlockDrop")
-        .sort({ bestScoreBlockDrop: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "blockdrop",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreBlockDrop,
-        })),
-      });
-    }
-
-    if (game === "wordchain") {
-      const leaderboard = await User.find({ wordchainTotal: { $gt: 0 } })
-        .select("username avatarVersion wordchainWins wordchainTotal")
-        .sort({ wordchainWins: -1, wordchainTotal: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "wordchain",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          wins: u.wordchainWins,
-          total: u.wordchainTotal,
-          winRate: u.wordchainTotal > 0 ? Math.round((u.wordchainWins / u.wordchainTotal) * 100) : 0,
-        })),
-      });
-    }
-
-    if (game === "sudoku") {
-      const level = searchParams.get("level") || "easy";
-      const field = SUDOKU_FIELD_MAP[level];
-      if (!field) {
-        return NextResponse.json({ error: "Invalid level" }, { status: 400 });
-      }
-
-      const leaderboard = await User.find({ [field]: { $gt: 0 } })
-        .select(`username avatarVersion ${field}`)
-        .sort({ [field]: 1 }) // ascending = fastest time first
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "sudoku",
-        level,
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          time: (u as unknown as Record<string, number>)[field] ?? 0,
-        })),
-      });
-    }
-
-    if (game === "chess") {
-      const leaderboard = await User.find({ chessTotal: { $gt: 0 } })
-        .select("username avatarVersion chessWins chessTotal")
-        .sort({ chessWins: -1, chessTotal: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "chess",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          wins: u.chessWins || 0,
-          total: u.chessTotal || 0,
-          winRate:
-            (u.chessTotal || 0) > 0
-              ? Math.round(((u.chessWins || 0) / u.chessTotal!) * 100)
-              : 0,
-        })),
-      });
-    }
-
-    if (game === "aimtrainer") {
-      const leaderboard = await User.find({ aimTrainerBestScore: { $gt: 0 } })
-        .select("username avatarVersion aimTrainerBestScore aimTrainerBestAccuracy")
-        .sort({ aimTrainerBestScore: -1, aimTrainerBestAccuracy: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "aimtrainer",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.aimTrainerBestScore || 0,
-          accuracy: u.aimTrainerBestAccuracy || 0,
-        })),
-      });
-    }
-
-    if (game === "battleship") {
-      const leaderboard = await User.find({ battleshipTotal: { $gt: 0 } })
-        .select("username avatarVersion battleshipWins battleshipTotal")
-        .sort({ battleshipWins: -1, battleshipTotal: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "battleship",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          wins: u.battleshipWins || 0,
-          total: u.battleshipTotal || 0,
-          winRate:
-            (u.battleshipTotal || 0) > 0
-              ? Math.round(((u.battleshipWins || 0) / u.battleshipTotal!) * 100)
-              : 0,
-        })),
-      });
-    }
-
-    if (game === "monopoly") {
-      const leaderboard = await User.find({ monopolyTotal: { $gt: 0 } })
-        .select("username avatarVersion monopolyWins monopolyTotal")
-        .sort({ monopolyWins: -1, monopolyTotal: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "monopoly",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          wins: u.monopolyWins || 0,
-          total: u.monopolyTotal || 0,
-          winRate:
-            (u.monopolyTotal || 0) > 0
-              ? Math.round(((u.monopolyWins || 0) / u.monopolyTotal!) * 100)
-              : 0,
-        })),
-      });
-    }
-
-    if (game === "pikachu") {
-      const leaderboard = await User.find({ pikachuBestScore: { $gt: 0 } })
-        .select("username avatarVersion pikachuBestScore pikachuHighestLevel")
-        .sort({ pikachuBestScore: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "pikachu",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.pikachuBestScore,
-          highestLevel: (u as any).pikachuHighestLevel || 1,
-        })),
-      });
-    }
-
-    if (game === "billiards") {
-      const leaderboard = await User.find({ billiardsTotal: { $gt: 0 } })
-        .select("username avatarVersion billiardsWins billiardsTotal")
-        .sort({ billiardsWins: -1, billiardsTotal: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "billiards",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          wins: u.billiardsWins || 0,
-          total: u.billiardsTotal || 0,
-          winRate:
-            (u.billiardsTotal || 0) > 0
-              ? Math.round(((u.billiardsWins || 0) / u.billiardsTotal!) * 100)
-              : 0,
-        })),
-      });
-    }
-
-    if (game === "line98") {
-      const leaderboard = await User.find({ bestScoreLine98: { $gt: 0 } })
-        .select("username avatarVersion bestScoreLine98")
-        .sort({ bestScoreLine98: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "line98",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreLine98,
-        })),
-      });
-    }
-
-    if (game === "neonsnake") {
-      const leaderboard = await User.find({ bestScoreNeonSnake: { $gt: 0 } })
-        .select("username avatarVersion bestScoreNeonSnake")
-        .sort({ bestScoreNeonSnake: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "neonsnake",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreNeonSnake,
-        })),
-      });
-    }
-
-    if (game === "blockdrop") {
-      const leaderboard = await User.find({ bestScoreBlockDrop: { $gt: 0 } })
-        .select("username avatarVersion bestScoreBlockDrop")
-        .sort({ bestScoreBlockDrop: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "blockdrop",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreBlockDrop,
-        })),
-      });
-    }
-
-    if (game === "eggpop") {
-      const leaderboard = await User.find({ bestScoreEggPop: { $gt: 0 } })
-        .select("username avatarVersion bestScoreEggPop")
-        .sort({ bestScoreEggPop: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "eggpop",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreEggPop,
-        })),
-      });
-    }
-
-    if (game === "nonogram") {
-      const level = searchParams.get("level") || "easy";
-      const field = NONOGRAM_FIELD_MAP[level];
-      if (!field) {
-        return NextResponse.json({ error: "Invalid level" }, { status: 400 });
-      }
-
-      const leaderboard = await User.find({ [field]: { $gt: 0 } })
-        .select(`username avatarVersion ${field}`)
-        .sort({ [field]: 1 }) // ascending = fastest time first
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "nonogram",
-        level,
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          time: (u as unknown as Record<string, number>)[field] ?? 0,
-        })),
-      });
-    }
-
-    if (game === "brickbreaker") {
-      const leaderboard = await User.find({ bestScoreBrickBreaker: { $gt: 0 } })
-        .select("username avatarVersion bestScoreBrickBreaker")
-        .sort({ bestScoreBrickBreaker: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "brickbreaker",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreBrickBreaker,
-        })),
-      });
-    }
-
-    if (game === "spaceinvaders") {
-      const leaderboard = await User.find({ bestScoreSpaceInvaders: { $gt: 0 } })
-        .select("username avatarVersion bestScoreSpaceInvaders")
-        .sort({ bestScoreSpaceInvaders: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "spaceinvaders",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreSpaceInvaders,
-        })),
-      });
-    }
-
-    if (game === "typecomet" && searchParams.get("level") === "duel") {
-      // Keystroke Comet online duels: ranked like the other 1v1 boards (wins, then games played)
-      const leaderboard = await User.find({ typecometTotal: { $gt: 0 } })
-        .select("username avatarVersion typecometWins typecometTotal")
-        .sort({ typecometWins: -1, typecometTotal: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "typecomet",
-        level: "duel",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          wins: u.typecometWins,
-          total: u.typecometTotal,
-          winRate: u.typecometTotal > 0 ? Math.round((u.typecometWins / u.typecometTotal) * 100) : 0,
-        })),
-      });
-    }
-
-    if (game === "typecomet") {
-      const leaderboard = await User.find({ bestScoreTypeComet: { $gt: 0 } })
-        .select("username avatarVersion bestScoreTypeComet")
-        .sort({ bestScoreTypeComet: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "typecomet",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreTypeComet,
-        })),
-      });
-    }
-
-    if (game === "tankbattle") {
-      const leaderboard = await User.find({ bestScoreTankBattle: { $gt: 0 } })
-        .select("username avatarVersion bestScoreTankBattle")
-        .sort({ bestScoreTankBattle: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "tankbattle",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreTankBattle,
-        })),
-      });
-    }
-
-    if (game === "mazemuncher") {
-      const leaderboard = await User.find({ bestScoreMazeMuncher: { $gt: 0 } })
-        .select("username avatarVersion bestScoreMazeMuncher")
-        .sort({ bestScoreMazeMuncher: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "mazemuncher",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreMazeMuncher,
-        })),
-      });
-    }
-
-    if (game === "latticeburst") {
-      const leaderboard = await User.find({ bestScoreLatticeBurst: { $gt: 0 } })
-        .select("username avatarVersion bestScoreLatticeBurst")
-        .sort({ bestScoreLatticeBurst: -1 })
-        .limit(10)
-        .lean();
-
-      return NextResponse.json({
-        game: "latticeburst",
-        leaderboard: leaderboard.map((u, i) => ({
-          rank: i + 1,
-          username: u.username,
-          avatarUrl: avatarSrc(u),
-          score: u.bestScoreLatticeBurst,
-        })),
-      });
-    }
-
-    return NextResponse.json({ error: "Missing or invalid ?game= parameter" }, { status: 400 });
+      },
+      { headers: CACHE_HEADERS }
+    );
   } catch (error) {
     console.error("GET /api/leaderboard error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch leaderboard" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch leaderboard" }, { status: 500 });
   }
 }

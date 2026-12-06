@@ -13,16 +13,13 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
-import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
+import { avatarSrc } from "@/lib/avatar";
 
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+const MAX_MATCHES = 2000;
 
 export async function GET(request: Request) {
   try {
     await dbConnect();
-    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const username = searchParams.get("username")?.trim();
@@ -58,6 +55,7 @@ export async function GET(request: Request) {
     const matches = await Match.find(matchQuery)
       .select("players gameType createdAt")
       .sort({ createdAt: -1 })
+      .limit(MAX_MATCHES) // rivalries from the most recent games; bounds the work per request
       .lean();
 
     const isMe = (p: any) =>
@@ -129,7 +127,7 @@ export async function GET(request: Request) {
     if (rivalUsernames.length > 0) {
       queryOr.push({
         username: {
-          $in: rivalUsernames.map((name) => new RegExp(`^${escapeRegex(name)}$`, "i")),
+          $in: rivalUsernames, // exact names (index), the same lookup userByName does below
         },
       });
     }

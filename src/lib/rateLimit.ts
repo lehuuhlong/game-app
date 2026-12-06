@@ -36,8 +36,15 @@ if (typeof setInterval !== 'undefined') {
  */
 export type RateLimitResult = { success: boolean; remaining: number; retryAfter?: number };
 
+let memoryWarned = false;
+
 export async function checkRateLimit(key: string, limit = 15, windowMs = 60_000): Promise<RateLimitResult> {
   const shared = await checkRedisRateLimit(key, limit, windowMs);
+  if (!shared && !memoryWarned && process.env.NODE_ENV === 'production' && !redisConfig()) {
+    // Serverless instances each count on their own: limits are only a fraction as strict.
+    memoryWarned = true;
+    console.warn('[rateLimit] No Upstash Redis configured: using per-instance in-memory limits in production.');
+  }
   return shared ?? checkMemoryRateLimit(key, limit, windowMs);
 }
 
@@ -114,12 +121,14 @@ function checkMemoryRateLimit(key: string, limit: number, windowMs: number): Rat
 }
 
 /**
- * Extract client IP from Next.js Request
+ * Client IP of a request. Vercel sets `x-vercel-forwarded-for` and `x-real-ip` itself (a
+ * client cannot forge them there), so those come first; `x-forwarded-for` is the fallback
+ * for local development.
  */
 export function getClientIp(request: Request): string {
+  const trusted = request.headers.get('x-vercel-forwarded-for') || request.headers.get('x-real-ip');
+  if (trusted) return trusted.split(',')[0].trim();
   const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    return forwarded.split(',')[0].trim();
-  }
-  return request.headers.get('x-real-ip') || '127.0.0.1';
+  if (forwarded) return forwarded.split(',')[0].trim();
+  return '127.0.0.1';
 }

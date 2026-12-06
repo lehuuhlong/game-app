@@ -13,12 +13,11 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
-import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
+import { avatarSrc } from "@/lib/avatar";
 
 export async function GET(request: Request) {
   try {
     await dbConnect();
-    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const p1 = searchParams.get("player1")?.trim();
@@ -66,9 +65,11 @@ export async function GET(request: Request) {
       query.gameType = gameType;
     }
 
+    // Line 98's audit log is never shown; the most recent games bound the work per request.
     const matches = await Match.find(query)
-      .select("-__v")
+      .select("-__v -gameData.actionLog")
       .sort({ createdAt: -1 })
+      .limit(2000)
       .lean();
 
     const isP1 = (p: any) =>
