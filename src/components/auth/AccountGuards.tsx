@@ -56,7 +56,9 @@ export function AccountGuards() {
   }, []);
 
   const inArena = /^\/games\/.+/.test(pathname);
-  const nudge = user && user.hasPin === false && !snoozed && !inArena && !showPin;
+  // /rewards shows its own PIN note and button, so the floating nudge would only cover content there.
+  const onRewards = pathname === "/rewards";
+  const nudge = user && user.hasPin === false && !snoozed && !inArena && !onRewards && !showPin;
 
   return (
     <>

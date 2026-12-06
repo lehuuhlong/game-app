@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, LoginModal } from "@/components/auth";
-import { useProgress, FramedAvatar, LockIcon } from "@/components/progress";
+import { useProgress, FramedAvatar, LockIcon, eventNeedsAttention } from "@/components/progress";
 import { useSeasonal } from "@/components/seasonal";
 import { TodayTab } from "@/components/rewards/TodayTab";
 import { AchievementsTab, EventTab, SeasonTab, ShopTab } from "@/components/rewards/OtherTabs";
@@ -111,7 +111,7 @@ function RewardsInner() {
               {tab === t.id && <SegmentPill id="rewards-tab" />}
               <span className="relative">
                 {t.label}
-                {t.id === "event" && progress.event && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ backgroundColor: "var(--event-accent, #8fb3d9)" }} aria-hidden="true" />}
+                {t.id === "event" && eventNeedsAttention(progress) && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ backgroundColor: "var(--event-accent, #8fb3d9)" }} aria-hidden="true" />}
               </span>
             </button>
           ))}

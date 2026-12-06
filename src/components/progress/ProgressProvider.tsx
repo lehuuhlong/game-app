@@ -49,7 +49,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const pushToast = useCallback((t: Omit<Toast, "id">) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    setToasts((list) => [...list.slice(-4), { ...t, id }]);
+    // Up to 8 waiting or shown; ToastStack reveals them a few at a time.
+    setToasts((list) => [...list.slice(-7), { ...t, id }]);
   }, []);
 
   const dismiss = useCallback((id: string) => setToasts((list) => list.filter((t) => t.id !== id)), []);

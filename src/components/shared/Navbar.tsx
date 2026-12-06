@@ -8,7 +8,7 @@ import { useAuth, LoginModal } from "@/components/auth";
 import { playerHref } from "@/components/profile/records";
 import { getNewGames } from "@/config/games";
 import { BrandMark } from "./BrandMark";
-import { useProgress, CoinIcon, FlameIcon, FramedAvatar } from "@/components/progress";
+import { useProgress, CoinIcon, FlameIcon, FramedAvatar, eventNeedsAttention } from "@/components/progress";
 import { useSeasonal, EventStrip } from "@/components/seasonal";
 
 const navLinks = [
@@ -280,7 +280,7 @@ function useClaimable() {
     progress.checkIn.canCheckIn ||
     progress.daily.items.some((q) => !q.claimed && q.progress >= q.target) ||
     progress.weekly.items.some((q) => !q.claimed && q.progress >= q.target) ||
-    (progress.event !== null && !progress.event.giftsOpened.includes(progress.event.day)) ||
+    eventNeedsAttention(progress) ||
     progress.season.tier > progress.season.tiers.filter((t) => t.claimed).length
   );
 }
