@@ -427,6 +427,37 @@ Soft instrument geometry: large nested radii stepping down from panel to tile, e
 - **Controls & Ergonomics:** All interactive targets enforce a `>= 44px` (`min-h-11`) touch floor, including the `Jump · ⌘K` quick-launch trigger (`QuickJumpModal`), sign-in/profile action, and mobile menu toggle. Modals (`LoginModal`, `QuickJumpModal`) render into `document.body` via `PortalDialog`.
 - **Active State:** Gold hairline underline anchored cleanly at `bottom-0` with spring layout transition (`layoutId="nav-indicator"`).
 
+### Sliding indicators (tabs, segmented controls, view toggles)
+Every control that marks one current item among siblings (tab bar, segmented control, view or difficulty toggle, nav link) marks it with an indicator that **slides** from the old item to the new one. Swapping a background colour from item to item is not enough.
+
+- **How:** a Framer Motion `motion.span` with a shared `layoutId`, rendered **only inside the active item**. When the active item changes, Framer animates it from the old item's box to the new one.
+- **Structure:** the item is `relative`; the indicator is `absolute` (`inset-0` for a pill, `inset-x-* bottom-0 h-px`/`h-[2px]` for an underline) and `aria-hidden="true"`; the label sits in a `relative` span so it stays above the pill. The item keeps `transition-colors` for its text colour, and its `role="tab"` / `aria-selected` (or `radio` / `aria-checked`).
+- **Springs** (keep these numbers so every slide feels the same):
+  - Pills: `{ type: "spring", stiffness: 520, damping: 40, mass: 0.9 }`.
+  - Underlines and hairlines: `{ type: "spring", stiffness: 380, damping: 32 }`.
+  - `prefers-reduced-motion`: `{ duration: 0 }` (read it with `useReducedMotion()`); the indicator then jumps.
+- **`layoutId`:** unique per control on the page, named `<area>-<control>` (`rewards-tab-pill`, `nav-indicator`). A component rendered twice at once (two copies of the same toggle) wraps each copy in `<LayoutGroup id="…">` so the pill never flies between them.
+- **Colour per surface:**
+  - Sanctuary pages (`/rewards`, game pages): a `bg-cta` pill with `text-cta-foreground` on the active label.
+  - Wall (`/games`, `/leaderboard`, profile records): the ink `SegmentPill` (`src/components/wall/Segment.tsx`).
+  - Observatory (landing, navbar): a gold hairline underline or gold-edged pill.
+  - In-game toggles: an `accent` underline.
+- **Only the indicator slides:** the panel content switches instantly (or with a fade of 200 ms or less). Never animate layout of whole panels with the same `layoutId`.
+
+Current sliding indicators (keep this list up to date):
+
+| Control | File | Indicator | `layoutId` | Spring |
+|---|---|---|---|---|
+| Rewards tabs (Today / Achievements / Season / Event / Shop) | `src/app/rewards/page.tsx` | `bg-cta` pill, `rounded-full` | `rewards-tab-pill` | 520 / 40 / 0.9 |
+| Wall segmented controls (leaderboard views, levels, history filters, players filter, genre list) | `src/components/wall/Segment.tsx` (`SegmentPill`) | ink pill | per control (`id` prop) | 520 / 40 / 0.9 |
+| Navbar links | `src/components/shared/Navbar.tsx` | gold hairline underline | `nav-indicator` | 380 / 32 |
+| Landing mode strip | `src/components/landing/observatory/ObservatoryHero.tsx` | gold-edged pill | `mode-active` | 380 / 34 |
+| Minesweeper difficulty tabs | `src/games/minesweeper/GameMinesweeper.tsx` | `accent` 2px underline | `ms-tab` | 400 / 30 |
+| Landing "Featured games" cover rail (the gold countdown tick under the selected cover) | `src/components/landing/observatory/Launcher.tsx` | gold 2px tick; the rail is a `motion.div` with `layoutScroll` because it scrolls on phones | `launcher-cover-tick` | 380 / 32 |
+| Bot setup pickers (level, side) | `src/components/shared/BotSetupCard.tsx` (`RovingRadioGroup`) | `accent` edge + `bg-accent/15` pill, `rounded-xl` | `bot-option-pill-${useId()}` (one per group: the card renders two) | 520 / 40 / 0.9 |
+
+A control inside a scrolling container needs `layoutScroll` on that container (as a `motion.div`), or the indicator starts from the wrong place after the container scrolls.
+
 ### Shared Arena Infrastructure (`GameStage` & `MatchLobby`)
 - **GameStage:** Canonical `<div>` wrapper (never nested `<main>`) with unified top utility row (`← Games`, `Leaderboard`, `?` Rules drawer via `PortalDialog`, Mute/Pause/Restart buttons with auto-`.blur()` and `min-h-11 min-w-11`), aligned title/subtitle/mode badge, and optional stats strip.
 - **MatchLobby & RematchBar:** Unified multiplayer create/join flow across all 7 live-room games (`caro`, `chess`, `battleship`, `wordchain`, `monopoly`, `billiards`, `typecomet`), featuring `?room=` / `?mode=multiplayer` deep-linking, 1-click invite URL copy, `3:00` countdown, honest Socket-offline notice, `HeadToHeadBadge` with Crossed-Orbit SVG, and two-player rematch ready-check.
@@ -469,6 +500,7 @@ Components live in `src/components/wall/` (`ui.ts` recipes, `Genre.tsx`, `GameCa
 - **Do** preserve high contrast (`#f1f5f9` text on `#111827` surfaces, `>= 4.5:1` on buttons and body text).
 - **Do** use monospace tabular digits (`font-mono tabular-nums`) for timers, scores, and turn counters.
 - **Do** respect `prefers-reduced-motion` and test mobile responsiveness down to `375px`.
+- **Do** slide the active indicator of every tab bar and segmented control (shared `layoutId`, the springs in "Sliding indicators"); don't just swap the active background.
 
 ### Don't:
 - **Don't** use multi-stop gradients, rainbow badges, or garish neon blur halos in UI chrome.

@@ -94,6 +94,31 @@ Drag steering: `setPointerCapture` on pointer down, map `clientX` through `getBo
 
 **Responsive arena**: `ResizeObserver` on the container → `width = min(480, containerWidth)`, `height = width × V_HEIGHT / V_WIDTH`; never let the arena exceed the viewport width.
 
+## Sliding tab / segment indicator
+
+Every tab bar, segmented control or view toggle slides its active marker between items (DESIGN.md "Sliding indicators": structure, springs, colours per surface, and the registry table to update). On the Wall use `SegmentPill`; elsewhere:
+
+```tsx
+const reduce = useReducedMotion();
+<div role="tablist" className="flex gap-1 rounded-full border border-white/[0.08] p-1">
+  {TABS.map((t) => (
+    <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+      className={`relative min-h-10 rounded-full px-4 text-xs transition-colors ${tab === t.id ? 'text-cta-foreground' : 'text-slate-400 hover:text-white'}`}>
+      {tab === t.id && (
+        <motion.span layoutId="<area>-tab-pill" aria-hidden="true"
+          transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40, mass: 0.9 }}
+          className="absolute inset-0 rounded-full bg-cta" />
+      )}
+      <span className="relative">{t.label}</span>
+    </button>
+  ))}
+</div>
+```
+
+- Underline variant: `absolute inset-x-3 bottom-0 h-[2px] bg-accent`, spring `380 / 32`.
+- One unique `layoutId` per control; two live copies of one component → wrap each in `<LayoutGroup id>`.
+- Forgetting `relative` on the label span hides the text under the pill.
+
 ## Juice (subtle, single accent)
 
 - Score pop: floating `+100` in the accent color drifting up ~30 px over 0.8 s.

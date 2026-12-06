@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { BOT_LEVELS, type BotLevel } from "@/lib/botMatch";
 
 interface SideOption<S extends string> {
@@ -35,6 +36,10 @@ function RovingRadioGroup<T extends string>({
   columns?: number;
 }) {
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // One id per group: the card renders two groups (level, side), and a shared layoutId would
+  // fly the pill from one group to the other.
+  const pillId = `bot-option-pill-${useId()}`;
+  const reduce = useReducedMotion();
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
@@ -78,13 +83,22 @@ function RovingRadioGroup<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(opt.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`relative min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               active
-                ? "border-accent bg-accent/15 text-foreground"
-                : "border-border bg-background text-foreground-secondary hover:border-border-hover hover:text-foreground"
+                ? "text-foreground"
+                : "text-foreground-secondary hover:border-border-hover hover:text-foreground"
             }`}
           >
-            {opt.label}
+            {/* The selected pill slides between options (DESIGN.md "Sliding indicators") */}
+            {active && (
+              <motion.span
+                layoutId={pillId}
+                aria-hidden="true"
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40, mass: 0.9 }}
+                className="absolute -inset-px rounded-xl border border-accent bg-accent/15"
+              />
+            )}
+            <span className="relative">{opt.label}</span>
           </button>
         );
       })}

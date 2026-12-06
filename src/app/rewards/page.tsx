@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { useAuth, LoginModal } from "@/components/auth";
 import { useProgress, FramedAvatar, LockIcon } from "@/components/progress";
 import { useSeasonal } from "@/components/seasonal";
@@ -25,6 +26,7 @@ function RewardsInner() {
   const params = useSearchParams();
   const router = useRouter();
   const [showLogin, setShowLogin] = useState(false);
+  const reduceMotion = useReducedMotion();
   const tabParam = params.get("tab");
   const tab: TabId = TABS.some((t) => t.id === tabParam) ? (tabParam as TabId) : "today";
 
@@ -116,12 +118,23 @@ function RewardsInner() {
               type="button"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`min-h-10 shrink-0 rounded-full px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
-                tab === t.id ? "bg-cta text-cta-foreground" : "text-slate-400 hover:text-white"
+              className={`relative min-h-10 shrink-0 rounded-full px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                tab === t.id ? "text-cta-foreground" : "text-slate-400 hover:text-white"
               }`}
             >
-              {t.label}
-              {t.id === "event" && progress.event && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ backgroundColor: "var(--event-accent, #8fb3d9)" }} aria-hidden="true" />}
+              {/* The active pill slides between tabs (shared layoutId; see DESIGN.md "Sliding indicators") */}
+              {tab === t.id && (
+                <motion.span
+                  layoutId="rewards-tab-pill"
+                  aria-hidden="true"
+                  transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40, mass: 0.9 }}
+                  className="absolute inset-0 rounded-full bg-cta"
+                />
+              )}
+              <span className="relative">
+                {t.label}
+                {t.id === "event" && progress.event && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ backgroundColor: "var(--event-accent, #8fb3d9)" }} aria-hidden="true" />}
+              </span>
             </button>
           ))}
         </div>

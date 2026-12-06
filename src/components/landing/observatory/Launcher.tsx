@@ -324,7 +324,9 @@ export function Launcher({ games, durations, focus = {} }: LauncherProps) {
               )}
             </button>
           )}
-          <div
+          {/* layoutScroll: the rail scrolls on phones, so the sliding tick measures with its offset */}
+          <motion.div
+            layoutScroll
             ref={railRef}
             role="radiogroup"
             aria-label="Featured games"
@@ -364,7 +366,10 @@ export function Launcher({ games, durations, focus = {} }: LauncherProps) {
                 >
                   <CoverArt id={g.id} active={active} />
                   {active && (
-                    <span
+                    // The gold tick slides from the old cover to the new one (DESIGN.md "Sliding indicators")
+                    <motion.span
+                      layoutId="launcher-cover-tick"
+                      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
                       className="absolute -bottom-3 left-1/2 h-[2px] w-8 -translate-x-1/2 overflow-hidden rounded-full bg-amber-300/25"
                       aria-hidden="true"
                     >
@@ -372,12 +377,12 @@ export function Launcher({ games, durations, focus = {} }: LauncherProps) {
                         ref={progressRef}
                         className="block h-full w-full origin-left bg-amber-300"
                       />
-                    </span>
+                    </motion.span>
                   )}
                 </button>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
