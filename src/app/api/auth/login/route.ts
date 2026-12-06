@@ -12,7 +12,6 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
-import Match from "@/models/Match";
 import { avatarSrc } from "@/lib/avatar";
 import {
   PIN_LOCK_MS,
@@ -28,6 +27,7 @@ import {
 } from "@/lib/authSession";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { sanitizeUsername, usernameKey, validateUsername } from "@/lib/username";
+import { renameUser } from "@/lib/renameUser";
 
 /** PIN guesses one network may make per hour, across all accounts (guessing one PIN on many accounts). */
 const PIN_TRIES_PER_IP_PER_HOUR = 40;
@@ -309,53 +309,10 @@ export async function PATCH(request: Request) {
     const auth = await requireOwner(request, id);
     if (!auth.ok) return NextResponse.json({ error: auth.error, needsPin: auth.needsPin }, { status: auth.status });
 
-    const cleanUsername = sanitizeUsername(newUsername);
-    const key = usernameKey(cleanUsername);
-    // Another account with this name, in any case or look-alike spelling, already has it
-    const existing = await User.findOne({ $or: [{ username: cleanUsername }, { usernameKey: key }] }).select("_id");
-    if (existing && existing._id.toString() !== id) {
-      return NextResponse.json({ error: "Username already taken" }, { status: 409 });
-    }
+    const renamed = await renameUser(id, newUsername);
+    if (!renamed.ok) return NextResponse.json({ error: renamed.error }, { status: renamed.status });
 
-    const user = await User.findById(id);
-    if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
-
-    const oldUsername = user.username;
-    user.username = cleanUsername;
-    try {
-      await user.save();
-    } catch (saveErr) {
-      // Another account took the name between the check and the save (unique indexes)
-      if ((saveErr as { code?: number })?.code === 11000) {
-        return NextResponse.json({ error: "Username already taken" }, { status: 409 });
-      }
-      throw saveErr;
-    }
-
-    // 1. Update all matches where this user played by userId
-    await Match.updateMany(
-      { "players.userId": user._id },
-      { $set: { "players.$[elem].username": cleanUsername } },
-      { arrayFilters: [{ "elem.userId": user._id }] }
-    );
-
-    // 2. Old matches stored only the name: claim the ones under the old name that no account
-    //    owns yet (never rows already linked to another player).
-    if (oldUsername && oldUsername !== cleanUsername) {
-      const unowned = { username: oldUsername, isBot: { $ne: true }, userId: null };
-      await Match.updateMany(
-        { players: { $elemMatch: unowned } },
-        {
-          $set: {
-            "players.$[elem].username": cleanUsername,
-            "players.$[elem].userId": user._id,
-          },
-        },
-        { arrayFilters: [{ "elem.username": oldUsername, "elem.isBot": { $ne: true }, "elem.userId": null }] }
-      );
-    }
-
-    return NextResponse.json({ user: toClientUser(user, auth.hasPin) });
+    return NextResponse.json({ user: toClientUser(renamed.user, auth.hasPin) });
   } catch (error) {
     console.error("PATCH /api/auth/login error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
