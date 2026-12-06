@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useGameSession } from '@/hooks/useGameSession';
 
 export type GameState = 'menu' | 'playing' | 'finished';
 
@@ -25,32 +26,23 @@ export function useAimTrainer() {
   }, []);
 
   const scoreSavedRef = useRef(false);
-  const sessionTokenRef = useRef<string | null>(null);
+  const { startSession, ensureSessionToken } = useGameSession('aimtrainer');
 
   const startGame = useCallback(() => {
     scoreSavedRef.current = false;
-    sessionTokenRef.current = null;
     setGameState('playing');
     setScore(0);
     setMisses(0);
     setTimeLeft(60);
     spawnTarget();
 
+    let u: { id?: string; username?: string } | null = null;
     try {
       const stored = localStorage.getItem("game-portal-user");
-      const u = stored ? JSON.parse(stored) : null;
-      fetch('/api/games/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gameType: 'aimtrainer', userId: u?.id, username: u?.username }),
-      })
-        .then((r) => r.json())
-        .then((d) => {
-          if (d.sessionToken) sessionTokenRef.current = d.sessionToken;
-        })
-        .catch(() => {});
+      u = stored ? JSON.parse(stored) : null;
     } catch {}
-  }, [spawnTarget]);
+    void startSession(u?.id, u?.username, true);
+  }, [spawnTarget, startSession]);
 
   const scoreRef = useRef(score);
   scoreRef.current = score;
@@ -69,7 +61,8 @@ export function useAimTrainer() {
 
       const totalShots = finalScore + finalMisses;
       const accuracy = totalShots > 0 ? Math.round((finalScore / totalShots) * 100) : 0;
-      const sessionToken = sessionTokenRef.current;
+      void (async () => {
+      const sessionToken = await ensureSessionToken(u.id, u.username);
 
       // Update user score
       fetch(`/api/users/${u.id}/score`, {
@@ -107,10 +100,11 @@ export function useAimTrainer() {
           gameData: { accuracy, misses: finalMisses },
         }),
       }).catch(() => {});
+      })();
     } catch {
       // ignore
     }
-  }, []);
+  }, [ensureSessionToken]);
 
   const endGame = useCallback(() => {
     if (timerRef.current) {

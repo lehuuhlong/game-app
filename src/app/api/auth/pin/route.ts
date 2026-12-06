@@ -12,7 +12,7 @@ import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
-    const rate = checkRateLimit(`pin:${getClientIp(request)}`, 10, 60_000);
+    const rate = await checkRateLimit(`pin:${getClientIp(request)}`, 10, 60_000);
     if (!rate.success) return NextResponse.json({ error: 'Too many attempts. Please wait a minute.' }, { status: 429 });
 
     const { newPin, currentPin, userId } = await request.json().catch(() => ({}));

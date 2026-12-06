@@ -1,68 +1,29 @@
 /**
- * POST /api/games/session
+ * POST /api/games/session — start a run.
+ * Body: { gameType, userId? }
  *
- * Issues a cryptographic HMAC-signed Game Session token when a player starts a game.
- * Rate limited to prevent session generation flooding.
+ * Returns a signed run token (src/lib/gameSession.ts) bound to the signed-in player (from the
+ * `gp_auth` cookie; `userId` is used only when there is no cookie), plus the run's seed and
+ * the token's expiry. No database access. Rate limited per IP.
  */
 
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
-import { issueGameSession } from "@/lib/gameSession";
-
-const VALID_GAMES = [
-  "2048",
-  "caro",
-  "minesweeper",
-  "wordle",
-  "trex",
-  "flappybird",
-  "wordchain",
-  "sudoku",
-  "chess",
-  "aimtrainer",
-  "battleship",
-  "monopoly",
-  "pikachu",
-  "line98",
-  "billiards",
-  "neonsnake",
-  "blockdrop",
-  "eggpop",
-  "nonogram",
-  "brickbreaker",
-  "spaceinvaders",
-  "typecomet",
-  "tankbattle",
-  "mazemuncher",
-  "latticeburst",
-];
+import { issueGameSession, sessionOwner } from "@/lib/gameSession";
+import { getAuthClaims } from "@/lib/authSession";
+import { isFastArcade, isSessionGame } from "@/config/gameRules";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { gameType, userId, username } = body;
+    const gameType = typeof body?.gameType === "string" ? body.gameType : "";
 
-    if (!gameType || !VALID_GAMES.includes(gameType)) {
-      return NextResponse.json(
-        { error: "Invalid or missing gameType" },
-        { status: 400 }
-      );
+    if (!isSessionGame(gameType)) {
+      return NextResponse.json({ error: "Invalid or missing gameType" }, { status: 400 });
     }
 
-    const clientIp = getClientIp(request);
-    const isFastArcade =
-      gameType === "flappybird" ||
-      gameType === "trex" ||
-      gameType === "neonsnake" ||
-      gameType === "blockdrop" ||
-      gameType === "eggpop" ||
-      gameType === "brickbreaker" ||
-      gameType === "spaceinvaders" ||
-      gameType === "typecomet" ||
-      gameType === "tankbattle" ||
-      gameType === "mazemuncher";
-    const limit = isFastArcade ? 120 : 60;
-    const rateCheck = checkRateLimit(`session_start:${clientIp}`, limit, 60_000);
+    const limit = isFastArcade(gameType) ? 120 : 60;
+    const rateCheck = await checkRateLimit(`session_start:${getClientIp(request)}`, limit, 60_000);
     if (!rateCheck.success) {
       return NextResponse.json(
         { error: "Too many game sessions started. Please slow down." },
@@ -70,14 +31,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const sessionData = await issueGameSession(gameType, userId, username);
-
-    return NextResponse.json(sessionData, { status: 201 });
+    const owner = sessionOwner(getAuthClaims(request)?.userId, body?.userId);
+    return NextResponse.json(issueGameSession(gameType, owner), { status: 201 });
   } catch (error) {
     console.error("POST /api/games/session error:", error);
-    return NextResponse.json(
-      { error: "Failed to initialize game session" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to initialize game session" }, { status: 500 });
   }
 }

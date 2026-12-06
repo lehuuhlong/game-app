@@ -156,7 +156,7 @@ export async function POST(request: Request) {
     if (err) return NextResponse.json({ error: err }, { status: 400 });
 
     const ip = getClientIp(request);
-    const rate = checkRateLimit(`login:${ip}`, 30, 60_000);
+    const rate = await checkRateLimit(`login:${ip}`, 30, 60_000);
     if (!rate.success) {
       return NextResponse.json({ error: "Too many sign-in attempts. Please wait a minute." }, { status: 429 });
     }

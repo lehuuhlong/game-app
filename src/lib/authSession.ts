@@ -15,16 +15,13 @@ import crypto from 'crypto';
 import type { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import User from '@/models/User';
+import { currentKey, legacyRawSecrets, verificationKeys } from '@/lib/serverKeys';
 
 export const AUTH_COOKIE = 'gp_auth';
 const COOKIE_MAX_AGE_S = 180 * 24 * 60 * 60; // 180 days
 export const PIN_MAX_ATTEMPTS = 5;
 export const PIN_LOCK_MS = 15 * 60 * 1000;
 
-const SECRET =
-  process.env.AUTH_SECRET ||
-  process.env.GAME_SESSION_SECRET ||
-  'game-portal-auth-cookie-secret-2026';
 
 export function isValidPin(pin: unknown): pin is string {
   return typeof pin === 'string' && /^\d{4}$/.test(pin);
@@ -44,8 +41,25 @@ export function verifyPinHash(pin: string, stored: string | null | undefined): b
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
 
-function sign(payload: string): string {
-  return crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+function sign(payload: string, key: Buffer | string = currentKey('auth').key): string {
+  return crypto.createHmac('sha256', key).update(payload).digest('base64url');
+}
+
+/**
+ * Cookies are signed with the derived auth key; ones signed before it existed (with the raw
+ * secret) still verify, so nobody is signed out by the key change. Rotated keys verify too.
+ */
+function verifySignature(payload: string, sig: string): boolean {
+  const actual = Buffer.from(sig);
+  const keys: (Buffer | string)[] = [
+    ...verificationKeys('auth').map((k) => k.key),
+    ...legacyRawSecrets('auth'),
+  ];
+  for (const key of keys) {
+    const expected = Buffer.from(sign(payload, key));
+    if (actual.length === expected.length && crypto.timingSafeEqual(actual, expected)) return true;
+  }
+  return false;
 }
 
 export function createAuthToken(userId: string, pinVersion: number): string {
@@ -64,10 +78,7 @@ export function readAuthToken(token: string | null | undefined): AuthClaims | nu
   const parts = token.split('.');
   if (parts.length !== 4) return null;
   const [userId, pv, exp, sig] = parts;
-  const expected = sign(`${userId}.${pv}.${exp}`);
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  if (!sig || !verifySignature(`${userId}.${pv}.${exp}`, sig)) return null;
   if (!mongoose.Types.ObjectId.isValid(userId)) return null;
   if (!(Number(exp) > Date.now())) return null;
   return { userId, pinVersion: Number(pv) || 0 };

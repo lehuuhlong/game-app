@@ -11,37 +11,11 @@ import mongoose from 'mongoose';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
-import { readGameSessionToken, verifyAndConsumeGameSession } from '@/lib/gameSession';
+import { verifyAndConsumeGameSession } from '@/lib/gameSession';
 import { requireOwnerIfProtected } from '@/lib/authSession';
 import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
-
-const VALID_GAMES = [
-  '2048',
-  'caro',
-  'minesweeper',
-  'wordle',
-  'trex',
-  'flappybird',
-  'wordchain',
-  'sudoku',
-  'chess',
-  'aimtrainer',
-  'battleship',
-  'monopoly',
-  'pikachu',
-  'line98',
-  'neonsnake',
-  'blockdrop',
-  'eggpop',
-  'nonogram',
-  'brickbreaker',
-  'spaceinvaders',
-  'typecomet',
-  'tankbattle',
-  'mazemuncher',
-  'latticeburst',
-];
+import { isProgressiveGame, isResumableGame, isScoreGame, runMaxAgeMs } from '@/config/gameRules';
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
   beginner: 'msBestBeginner',
@@ -91,7 +65,7 @@ export async function PATCH(
 
     // 1. Rate limiting check
     const clientIp = getClientIp(request);
-    const rateCheck = checkRateLimit(`score_update:${id}:${clientIp}`, 15, 60_000);
+    const rateCheck = await checkRateLimit(`score_update:${id}:${clientIp}`, 15, 60_000);
     if (!rateCheck.success) {
       return NextResponse.json(
         { error: 'Too many score update requests. Please slow down.' },
@@ -102,7 +76,7 @@ export async function PATCH(
     const body = await request.json().catch(() => ({}));
     const { game, sessionToken } = body;
 
-    if (!game || !VALID_GAMES.includes(game)) {
+    if (typeof game !== 'string' || !isScoreGame(game)) {
       return NextResponse.json({ error: 'Invalid game type' }, { status: 400 });
     }
 
@@ -139,28 +113,23 @@ export async function PATCH(
         ? body.duration
         : typeof body.time === 'number' && body.time >= 0
         ? body.time
-        : sessionVerification.elapsedSeconds || 0;
+        : 0;
+    const serverElapsed = sessionVerification.elapsedSeconds || 0;
 
-    const isProgressiveGame =
-      game === 'pikachu' ||
-      game === '2048' ||
-      game === 'brickbreaker' ||
-      game === 'tankbattle' ||
-      game === 'mazemuncher' ||
-      game === 'latticeburst';
-    const isPuzzleOrLongGame =
-      isProgressiveGame ||
-      game === 'minesweeper' ||
-      game === 'sudoku' ||
-      game === 'line98' ||
-      game === 'blockdrop' ||
-      game === 'spaceinvaders' ||
-      game === 'typecomet' || // runs > 45 min renew the token (75 % of the 60 min TTL)
-      game === 'brickbreaker';
-
-    const elapsedSeconds = isPuzzleOrLongGame
-      ? Math.max(sessionVerification.elapsedSeconds || 0, reportedDuration)
-      : (sessionVerification.elapsedSeconds || reportedDuration);
+    // The run's duration is the server's clock from its first token (renewals keep it).
+    // - Resumable games (a saved run continued later with a new run) may report more, up to
+    //   the longest a run may last.
+    // - Version 1 tokens lost the run start on renewal, so long games trusted the larger of
+    //   the two; kept for runs that started before the upgrade.
+    let elapsedSeconds = serverElapsed;
+    if (isResumableGame(game)) {
+      elapsedSeconds = Math.max(serverElapsed, Math.min(reportedDuration, runMaxAgeMs(game) / 1000));
+    } else if (sessionVerification.claims?.version === 1) {
+      const isPuzzleOrLongGame =
+        isProgressiveGame(game) ||
+        ['minesweeper', 'sudoku', 'line98', 'blockdrop', 'spaceinvaders', 'typecomet'].includes(game);
+      elapsedSeconds = isPuzzleOrLongGame ? Math.max(serverElapsed, reportedDuration) : serverElapsed || reportedDuration;
+    }
 
     // 3. Proportional Rate of Score & Sanity Checks
     const reportedScore =
@@ -343,9 +312,8 @@ export async function PATCH(
     }
 
     // Rewards: bonus XP for a new personal best (once per session, never blocks the save)
-    const sessionInfo = readGameSessionToken(sessionToken, game);
-    if (sessionInfo && body.isFinal !== false) {
-      await recordPersonalBest(id, sessionInfo.sessionId, game);
+    if (body.isFinal !== false && sessionVerification.claims) {
+      await recordPersonalBest(id, sessionVerification.claims.sessionId, game);
     }
 
     return NextResponse.json({

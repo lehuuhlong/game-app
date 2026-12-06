@@ -89,7 +89,7 @@ export async function awardMatchRewards(opts: {
     }
     await recordPlay({
       userId,
-      key: `run:${session.sessionId}`,
+      key: `run:${session.runId}`,
       game: gameType,
       durationSec: duration,
       mode: 'solo',

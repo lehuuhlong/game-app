@@ -2,7 +2,7 @@
  * POST /api/progress/continue — spend coins to keep a lost run going.
  * Body: { game, sessionToken, stage?, score?, quote?: true }
  * The session token ties the continue to a real run of this player (continues per run are
- * capped); `quote: true` only returns the price.
+ * capped by run id, which renewed tokens keep); `quote: true` only returns the price.
  */
 
 import { NextResponse } from 'next/server';
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     await dbConnect();
     const auth = await requireSignedIn(request);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-    const rate = checkRateLimit(`continue:${auth.userId}:${getClientIp(request)}`, 20, 60_000);
+    const rate = await checkRateLimit(`continue:${auth.userId}:${getClientIp(request)}`, 20, 60_000);
     if (!rate.success) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
 
     const body = await request.json().catch(() => ({}));
@@ -40,12 +40,12 @@ export async function POST(request: Request) {
     if (body?.quote === true) {
       const p = await PlayerProgress.findOne({ userId: auth.userId });
       const coins = p?.coins ?? 0;
-      const q = p ? quoteContinue(p, session.sessionId, game, body.stage, body.score, elapsedSec) : null;
+      const q = p ? quoteContinue(p, session.runId, game, body.stage, body.score, elapsedSec) : null;
       const rule = CONTINUE_RULES[game];
       return NextResponse.json({ quote: q ?? { cost: rule.base, used: 0, max: rule.max, stage: 1, stageLabel: rule.stageLabel, coins } });
     }
 
-    const { result } = await spendContinue(auth.userId, session.sessionId, game, body.stage, body.score, elapsedSec);
+    const { result } = await spendContinue(auth.userId, session.runId, game, body.stage, body.score, elapsedSec);
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     if (err instanceof ProgressError) return NextResponse.json({ error: err.message }, { status: err.status });
