@@ -354,6 +354,23 @@ body:has(> header[data-surface="arena"]) {
 }
 
 /* Pulse ring animation for "LIVE" indicators */
+/* Landing hero copy entrance (ObservatoryHero): CSS rather than Framer so it starts at first
+   paint and the server-rendered headline is never hidden until hydration (LCP). */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 14px));
+  }
+}
+.hero-rise {
+  animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise {
+    animation: none;
+  }
+}
+
 @keyframes pulse-ring {
   0% {
     transform: scale(0.8);

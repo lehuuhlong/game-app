@@ -96,6 +96,7 @@ def main() -> int:
         ("component.tsx.tmpl", game_dir / f"Game{args.name}.tsx"),
         ("index.ts.tmpl", game_dir / "index.ts"),
         ("page.tsx.tmpl", route_dir / "page.tsx"),
+        ("opengraph-image.tsx.tmpl", route_dir / "opengraph-image.tsx"),
     ]
 
     existing = [dst for _, dst in plan if dst.exists()]

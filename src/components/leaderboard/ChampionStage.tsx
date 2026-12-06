@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/components/auth';
 import { GAMES } from '@/config/games';
@@ -356,11 +356,17 @@ function Table({ game, rows, me, onOpenPlayer, accent }: PodiumProps & { accent:
   );
 }
 
-export function ChampionStage({ onOpenPlayer }: { onOpenPlayer: (username: string) => void }) {
+export function ChampionStage({
+  onOpenPlayer,
+  params,
+}: {
+  onOpenPlayer: (username: string) => void;
+  /** The page's search params (the page reads them once, so its static fallback renders too). */
+  params: Pick<URLSearchParams, 'get' | 'toString'>;
+}) {
   const { user } = useAuth();
   const me = user?.username;
   const reduce = useReducedMotion();
-  const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
 

@@ -30,7 +30,7 @@ ENV_LINE = re.compile(r"^\s*([A-Z][A-Z0-9_]*)\s*=")
 LOCALHOST = re.compile(r"https?://(?:localhost|127\.0\.0\.1)(?::\d+)?")
 # `process.env.X || 'http://localhost:…'` fallbacks and the dev CORS default are expected.
 FALLBACK = re.compile(r"process\.env\.[A-Z_]+\s*(?:\|\||\?\?)\s*['\"]https?://localhost")
-AUTO_VARS = {"NODE_ENV", "PORT", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_GIT_COMMIT_SHA", "NEXT_RUNTIME"}
+AUTO_VARS = {"NODE_ENV", "PORT", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_GIT_COMMIT_SHA", "VERCEL_PROJECT_PRODUCTION_URL", "NEXT_RUNTIME"}
 WEB_REQUIRED = ("MONGODB_URI", "NEXT_PUBLIC_SOCKET_URL", "GAME_SESSION_SECRET")
 CODE_EXT = (".ts", ".tsx", ".js", ".mjs")
 SKIP_DIRS = {"node_modules", ".next", "dist", ".git"}
