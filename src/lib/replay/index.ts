@@ -81,6 +81,20 @@ export function isReplayedGame(game: string): boolean {
 }
 
 /**
+ * Whether a run replays to its reported result, whatever `REPLAY_MODE` says: the Daily
+ * Challenge ranks only verified runs. No logging (checkReplay reports mismatches).
+ */
+export function replayPasses(game: string, claims: SessionClaims, data: Record<string, unknown>): boolean {
+  const verifier = VERIFIERS[game];
+  if (!verifier || !claims.seed) return false;
+  try {
+    return verifier(claims.seed, data, claims).ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Replay a submission. Returns a reason to reject it (enforce mode only), or null.
  * `data` holds the reported result and the input log: the score body, or a match's player
  * score merged with its gameData.

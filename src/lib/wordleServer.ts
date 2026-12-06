@@ -2,7 +2,8 @@
  * Server-kept Wordle answers.
  *
  * A saved Wordle game never sends its answer to the browser before the game ends. The answer
- * is derived from the run id with a server key (the run's public seed is not used), every
+ * is derived from the run id with a server key (the run's public seed is not used; a Daily
+ * Challenge run uses the day's seed instead, so every player gets the same word), every
  * guess is checked by POST /api/games/wordle/guess, and each answer carries a signature of
  * the guesses so far. The score and match routes verify that signature, so a win can only be
  * recorded with the guesses the server actually checked. Stateless: no database.
@@ -16,8 +17,13 @@ import { currentKey, hmac, safeEqual, verificationKeys } from '@/lib/serverKeys'
 /** Answers the player can type (five letters, in the guess list). */
 const ANSWER_POOL = SOLUTION_WORDS.filter((w) => w.length === WORD_LENGTH && VALID_GUESSES.has(w));
 
-export function wordleAnswer(runId: string): string {
-  const digest = hmac(currentKey('seed').key, `wordle-answer:${runId}`);
+/** What a run's answer is derived from: its run id, or the day's seed for a Daily Challenge run. */
+export function wordleAnswerKey(claims: { runId: string; day: string | null; seed: string | null }): string {
+  return claims.day && claims.seed ? `daily:${claims.seed}` : claims.runId;
+}
+
+export function wordleAnswer(answerKey: string): string {
+  const digest = hmac(currentKey('seed').key, `wordle-answer:${answerKey}`);
   return ANSWER_POOL[digest.readUInt32BE(0) % ANSWER_POOL.length];
 }
 
@@ -48,8 +54,8 @@ export type GuessCheck =
   | { ok: false; error: string };
 
 /** Check one more guess of a run whose earlier guesses are `previous` (already verified). */
-export function checkGuess(runId: string, previous: string[], guess: string): GuessCheck {
-  const answer = wordleAnswer(runId);
+export function checkGuess(runId: string, previous: string[], guess: string, answerKey = runId): GuessCheck {
+  const answer = wordleAnswer(answerKey);
   if (previous.includes(answer)) return { ok: false, error: 'This game is already won' };
   if (previous.length >= MAX_GUESSES) return { ok: false, error: 'No guesses left' };
   if (!isValidGuess(guess)) return { ok: false, error: 'Word not in list' };
@@ -67,8 +73,8 @@ export function checkGuess(runId: string, previous: string[], guess: string): Gu
 }
 
 /** Outcome of a finished run from its verified guesses. */
-export function wordleOutcome(runId: string, guesses: string[]): { won: boolean; guessesCount: number; finished: boolean } {
-  const answer = wordleAnswer(runId);
+export function wordleOutcome(answerKey: string, guesses: string[]): { won: boolean; guessesCount: number; finished: boolean } {
+  const answer = wordleAnswer(answerKey);
   const index = guesses.indexOf(answer);
   const won = index !== -1;
   return {

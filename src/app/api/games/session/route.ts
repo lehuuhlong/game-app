@@ -1,16 +1,22 @@
 /**
  * POST /api/games/session — start a run.
- * Body: { gameType, userId? }
+ * Body: { gameType, userId?, daily? }
  *
  * Returns a signed run token (src/lib/gameSession.ts) bound to the signed-in player (from the
  * `gp_auth` cookie; `userId` is used only when there is no cookie), plus the run's seed and
  * the token's expiry. No database access. Rate limited per IP.
+ *
+ * `daily: true` starts today's Daily Challenge run instead (src/lib/daily.ts): signed-in
+ * players with a PIN only, today's game only, once a day (409 after that). The token carries
+ * the day's shared seed.
  */
 
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { issueGameSession, sessionOwner } from "@/lib/gameSession";
-import { getAuthClaims } from "@/lib/authSession";
+import { getAuthClaims, NEEDS_PIN_ERROR, requireSignedIn } from "@/lib/authSession";
+import { startDailyRun } from "@/lib/daily";
+import dbConnect from "@/lib/mongodb";
 import { isFastArcade, isSessionGame } from "@/config/gameRules";
 
 export async function POST(request: Request) {
@@ -29,6 +35,16 @@ export async function POST(request: Request) {
         { error: "Too many game sessions started. Please slow down." },
         { status: 429, headers: { "Retry-After": String(rateCheck.retryAfter) } }
       );
+    }
+
+    if (body?.daily === true) {
+      await dbConnect();
+      const auth = await requireSignedIn(request);
+      if (!auth.ok) return NextResponse.json({ error: "Sign in to play the Daily Challenge" }, { status: auth.status });
+      if (!auth.hasPin) return NextResponse.json({ error: NEEDS_PIN_ERROR, needsPin: true }, { status: 403 });
+      const daily = await startDailyRun(auth.userId, gameType);
+      if (!daily.ok) return NextResponse.json({ error: daily.error }, { status: daily.status });
+      return NextResponse.json({ ...daily.session, daily: { difficulty: daily.difficulty } }, { status: 201 });
     }
 
     const owner = sessionOwner(getAuthClaims(request)?.userId, body?.userId);

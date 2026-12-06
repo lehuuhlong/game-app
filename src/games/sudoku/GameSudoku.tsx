@@ -10,6 +10,7 @@ import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { localSeed } from '@/lib/seededRandom';
+import { useDailyMode } from '@/components/daily/DailyContext';
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -195,6 +196,20 @@ export function GameSudoku() {
     [startSession, startNewGame, getSeed]
   );
 
+  // Daily Challenge: deal the day's puzzle at its fixed difficulty, skipping the level select.
+  const daily = useDailyMode();
+  const dailyStartedRef = useRef(false);
+  const [menuOpened, setMenuOpened] = useState(false);
+  useEffect(() => {
+    if (!daily || dailyStartedRef.current) return;
+    dailyStartedRef.current = true;
+    void beginGame((daily.difficulty ?? 'medium') as Difficulty);
+  }, [daily, beginGame]);
+  const openMenu = useCallback(() => {
+    setMenuOpened(true);
+    goToMenu();
+  }, [goToMenu]);
+
   // Reset flags when a game starts
   useEffect(() => {
     if (gameState === 'playing') {
@@ -372,6 +387,9 @@ export function GameSudoku() {
 
   // ── Menu screen ────────────────────────────────────────────────────
   if (gameState === 'menu') {
+    if (daily && !menuOpened) {
+      return <p className="py-24 text-center text-sm text-foreground-secondary">Dealing today’s puzzle…</p>;
+    }
     return (
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
         <LevelSelectScreen onStart={beginGame} />
@@ -387,7 +405,7 @@ export function GameSudoku() {
       {/* Header bar */}
       <div className="w-full flex items-center justify-between gap-4">
         {/* Back button */}
-        <button onClick={goToMenu} className="flex items-center gap-1.5 text-sm text-foreground-secondary hover:text-foreground transition-colors">
+        <button onClick={openMenu} className="flex items-center gap-1.5 text-sm text-foreground-secondary hover:text-foreground transition-colors">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="16"
@@ -497,7 +515,7 @@ export function GameSudoku() {
               )}
               <div className="flex gap-3">
                 <button
-                  onClick={goToMenu}
+                  onClick={openMenu}
                   className="rounded-xl border border-white/20 bg-white/[0.08] px-5 py-2.5 text-sm font-bold text-foreground hover:bg-white/[0.14] transition-all"
                 >
                   Menu
@@ -534,7 +552,7 @@ export function GameSudoku() {
               <p className="text-foreground-secondary text-sm mb-6">You made {MAX_ERRORS} mistakes. Better luck next time!</p>
               <div className="flex gap-3">
                 <button
-                  onClick={goToMenu}
+                  onClick={openMenu}
                   className="rounded-xl border border-white/20 bg-white/[0.08] px-5 py-2.5 text-sm font-bold text-foreground hover:bg-white/[0.14] transition-all"
                 >
                   Menu

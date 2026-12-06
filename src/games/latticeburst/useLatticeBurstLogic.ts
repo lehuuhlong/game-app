@@ -58,7 +58,12 @@ function summarise(saved: RunState | null): SavedSummary | null {
   };
 }
 
-export function useLatticeBurstLogic() {
+/**
+ * `persistRuns: false` (Daily Challenge) plays without the save slot: the run is never written,
+ * and the player's saved ordinary run is neither offered, cleared nor overwritten.
+ */
+export function useLatticeBurstLogic({ persistRuns = true }: { persistRuns?: boolean } = {}) {
+  const persistRunsRef = useRef(persistRuns);
   const [status, setStatus] = useState<GameStatus>('IDLE');
   const [run, setRun] = useState<RunState>(blankRun);
   const [runId, setRunId] = useState(0);
@@ -88,7 +93,7 @@ export function useLatticeBurstLogic() {
       highScoreRef.current = best;
       setHighScore(best);
       setIsMuted(sfx.isMuted());
-      setSavedSummary(summarise(loadSavedRun()));
+      if (persistRunsRef.current) setSavedSummary(summarise(loadSavedRun()));
       setHydrated(true);
     });
     return () => cancelAnimationFrame(id);
@@ -97,6 +102,7 @@ export function useLatticeBurstLogic() {
   // ── Another tab wrote or removed the save: our in-memory run is stale ──
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
+      if (!persistRunsRef.current) return;
       if (e.key !== SAVE_KEY && e.key !== null) return;
       const owner = saveOwnerOf(e.newValue);
       if (owner !== null && owner === tabIdRef.current) return;
@@ -116,6 +122,7 @@ export function useLatticeBurstLogic() {
   }, []);
 
   const persist = useCallback((state: RunState) => {
+    if (!persistRunsRef.current) return;
     saveRun({ ...state, playSeconds: Math.floor(playSecondsRef.current) }, tabIdRef.current);
   }, []);
 
@@ -148,7 +155,7 @@ export function useLatticeBurstLogic() {
 
   const finishRun = useCallback(
     (state: RunState) => {
-      clearSavedRun();
+      if (persistRunsRef.current) clearSavedRun();
       setSavedSummary(null);
       if (state.score > highScoreRef.current) {
         highScoreRef.current = state.score;
@@ -164,7 +171,7 @@ export function useLatticeBurstLogic() {
   /** A new run dealt from the run token's seed; `origin` is that token (kept with the save). */
   const startNew = useCallback((seed: string, origin: string | null) => {
     sfx.unlockAudio();
-    clearSavedRun();
+    if (persistRunsRef.current) clearSavedRun();
     setSavedSummary(null);
     const fresh = newRun(seed, origin);
     playSecondsRef.current = 0;
@@ -179,7 +186,7 @@ export function useLatticeBurstLogic() {
   /** Continue the saved run. Returns it (null when there was none to resume). */
   const resume = useCallback((): RunState | null => {
     sfx.unlockAudio();
-    const saved = loadSavedRun();
+    const saved = persistRunsRef.current ? loadSavedRun() : null;
     if (!saved) return null;
     playSecondsRef.current = saved.playSeconds;
     commitRun(saved);

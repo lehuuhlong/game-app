@@ -8,6 +8,7 @@ import { buildRecords, type ProfileData } from '@/components/profile/records';
 import { MODES } from '@/components/landing/observatory/modes';
 import { useArcadeLive } from '@/components/landing/observatory/useArcadeLive';
 import { FeaturedCard } from '@/components/wall/FeaturedCard';
+import { DailyBanner } from '@/components/wall/DailyBanner';
 import { GameCard } from '@/components/wall/GameCard';
 import { WallBackdrop } from '@/components/wall/Backdrop';
 import { SegmentPill } from '@/components/wall/Segment';
@@ -157,6 +158,8 @@ function GamesCatalogContent({ params }: { params: Params }) {
             {GAMES.length} games · {MULTIPLAYER_GAMES.length} with live rooms
           </p>
         </div>
+
+        <DailyBanner />
 
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
           <aside aria-label="Filters" className="min-w-0 lg:sticky lg:top-24 lg:self-start">

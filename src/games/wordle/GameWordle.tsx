@@ -8,6 +8,7 @@ import { WordleKeyboard } from "./WordleKeyboard";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
+import { useDailyMode } from "@/components/daily/DailyContext";
 
 export function GameWordle() {
   const { user, refreshUser } = useAuth();
@@ -36,9 +37,19 @@ export function GameWordle() {
   const scoreSavedRef = useRef(false);
   const [showLogin, setShowLogin] = useState(false);
 
+  // Daily Challenge: the first game is the ranked run, so it starts as a new run (a restart then
+  // ends the ranked attempt instead of replaying the same word).
+  const daily = useDailyMode();
+  const dailyStartedRef = useRef(false);
   useEffect(() => {
+    if (daily) {
+      if (dailyStartedRef.current) return;
+      dailyStartedRef.current = true;
+      void startSession(user?.id, user?.username, true);
+      return;
+    }
     startSession(user?.id, user?.username);
-  }, [startSession, user?.id, user?.username]);
+  }, [daily, startSession, user?.id, user?.username]);
 
   const gameOver = gameStatus === "won" || gameStatus === "lost";
 

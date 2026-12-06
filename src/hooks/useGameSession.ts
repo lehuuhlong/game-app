@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useCallback, useEffect } from 'react';
+import { useDailyMode } from '@/components/daily/DailyContext';
 
 /**
  * Client side of the run tokens (src/lib/gameSession.ts).
@@ -16,6 +17,13 @@ import { useRef, useCallback, useEffect } from 'react';
  * - `resumeSession(token)`: continue a saved run from the token it started with.
  * - `getSeed()` is the run's seed for seeded games; `getElapsedDuration()` counts from the
  *   run's start on the server clock (corrected to this device's clock).
+ *
+ * Inside the Daily Challenge (src/components/daily/DailyContext.tsx):
+ * - ranked: the first token is the day's ranked run (`daily: true`), asked for once. The first
+ *   new-run call keeps it (a game may pre-warm with a plain call, then start with `force`); any
+ *   later new run ends the ranked attempt: the token is dropped and the seed kept, so the game
+ *   restarts the same board as unsaved practice. No ordinary token is ever issued.
+ * - practice: no server at all; `getSeed()` is the day's seed and every token is null.
  */
 
 interface SessionResponse {
@@ -32,6 +40,15 @@ interface SessionResponse {
 const RENEW_AT = 0.75;
 
 export function useGameSession(gameType: string) {
+  const daily = useDailyMode();
+  const dailyRef = useRef(daily);
+  useEffect(() => {
+    dailyRef.current = daily;
+  }, [daily]);
+  /** Ranked daily: the day's token was asked for (once per page). */
+  const dailyIssuedRef = useRef(false);
+  /** Ranked daily: a run has started with the day's token (a second start ends the attempt). */
+  const dailyBegunRef = useRef(false);
   const sessionTokenRef = useRef<string | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const runIdRef = useRef<string | null>(null);
@@ -77,7 +94,7 @@ export function useGameSession(gameType: string) {
   }, []);
 
   const request = useCallback(
-    async (path: string, body: Record<string, unknown>): Promise<SessionResponse | null> => {
+    async (path: string, body: Record<string, unknown>, onError?: (message: string) => void): Promise<SessionResponse | null> => {
       try {
         const res = await fetch(path, {
           method: 'POST',
@@ -85,8 +102,13 @@ export function useGameSession(gameType: string) {
           body: JSON.stringify({ gameType, ...body }),
         });
         if (res.ok) return (await res.json()) as SessionResponse;
+        if (onError) {
+          const data = await res.json().catch(() => ({}));
+          onError(typeof data?.error === 'string' ? data.error : 'The game could not start');
+        }
       } catch (err) {
         console.error(`Game session request failed for ${gameType}:`, err);
+        onError?.('Network error, please try again');
       }
       return null;
     },
@@ -96,10 +118,21 @@ export function useGameSession(gameType: string) {
   /** A new run. */
   const issue = useCallback(
     (userId?: string | null, keepClientStart = false): Promise<string | null> => {
+      const mode = dailyRef.current;
+      if (mode?.kind === 'practice') {
+        seedRef.current = mode.seed ?? null;
+        startTimeRef.current = Date.now();
+        return Promise.resolve(null);
+      }
+      // Ranked daily: the day's token is asked for once; never an ordinary one.
+      if (mode && dailyIssuedRef.current) return Promise.resolve(null);
+      if (mode) dailyIssuedRef.current = true;
       const generation = ++generationRef.current;
       const keepStart = keepClientStart && startTimeRef.current ? startTimeRef.current : null;
       const promise = (async () => {
-        const data = await request('/api/games/session', { userId: userId ?? undefined });
+        const data = mode
+          ? await request('/api/games/session', { daily: true }, mode.onStartError)
+          : await request('/api/games/session', { userId: userId ?? undefined });
         if (data && adopt(data, generation, keepStart)) return data.sessionToken;
         return generation === generationRef.current ? null : sessionTokenRef.current;
       })();
@@ -150,6 +183,23 @@ export function useGameSession(gameType: string) {
   const startSession = useCallback(
     async (userId?: string | null, username?: string | null, force = false, preserveStartTime = false): Promise<string | null> => {
       lastUserRef.current = { id: userId, name: username };
+      const mode = dailyRef.current;
+      if (mode?.kind === 'ranked' && force && !preserveStartTime) {
+        if (!dailyBegunRef.current) {
+          dailyBegunRef.current = true;
+          if (inFlightPromiseRef.current) return inFlightPromiseRef.current;
+          return sessionTokenRef.current ?? issue(userId);
+        }
+        // A second run on this page: the ranked attempt ends, the board stays for practice.
+        if (sessionTokenRef.current || inFlightPromiseRef.current) {
+          generationRef.current++;
+          clearTimer();
+          sessionTokenRef.current = null;
+          inFlightPromiseRef.current = null;
+          mode.onForfeit?.();
+        }
+        return null;
+      }
       if (force && !preserveStartTime) {
         clearTimer();
         return issue(userId);

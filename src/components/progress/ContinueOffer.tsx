@@ -19,6 +19,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CONTINUE_RULES, continueCost, normalizeStage } from "@/config/progression/continues";
 import { useProgress } from "./ProgressProvider";
 import { CoinIcon } from "./icons";
+import { useDailyMode } from "@/components/daily/DailyContext";
 
 const OFFER_SECONDS = 10;
 /** Keys held or mashed when the run ended (Space to jump, Enter to restart) never pay. */
@@ -46,7 +47,10 @@ type Phase = "idle" | "checking" | "offering" | "paying" | "settled";
 const GUARD_KEY = "gpContinueGuard";
 let guardMounted = false;
 
-export function useContinue(game: string, enabled: boolean) {
+export function useContinue(game: string, enabledByGame: boolean) {
+  // No coin continues in the Daily Challenge: everyone gets the same single run.
+  const daily = useDailyMode();
+  const enabled = enabledByGame && !daily;
   const [phase, setPhase] = useState<Phase>("idle");
   const [quote, setQuote] = useState<Quote | null>(null);
   const [error, setError] = useState<string | null>(null);

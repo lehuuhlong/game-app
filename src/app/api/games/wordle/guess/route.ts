@@ -8,7 +8,7 @@
 
 import { NextResponse } from 'next/server';
 import { checkUsableToken } from '@/lib/gameSession';
-import { checkGuess, verifyProgress } from '@/lib/wordleServer';
+import { checkGuess, verifyProgress, wordleAnswerKey } from '@/lib/wordleServer';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Guess history does not match this game' }, { status: 403 });
     }
     const guess = typeof body?.guess === 'string' ? body.guess.toUpperCase() : '';
-    const result = checkGuess(runId, body.guesses, guess);
+    const result = checkGuess(runId, body.guesses, guess, wordleAnswerKey(token.claims));
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
     return NextResponse.json({
       statuses: result.statuses,
