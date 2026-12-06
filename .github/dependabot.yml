@@ -1,6 +1,8 @@
 # Weekly dependency updates for the web app, the socket server and the CI actions.
-# Minor and patch bumps are grouped into one pull request per package so CI runs once;
-# major versions arrive alone, to be read before merging. Security updates are not grouped.
+# npm: minor and patch bumps are grouped into one pull request per directory so CI runs once.
+# Major npm versions are skipped (upgrade those by hand, after reading the release notes);
+# the ignore rule covers version updates only, so security fixes still arrive.
+# Actions only publish major tags, so their majors are kept.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -12,6 +14,9 @@ updates:
     groups:
       web-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "chore(deps)"
 
@@ -24,6 +29,9 @@ updates:
     groups:
       socket-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "chore(deps-socket)"
 
