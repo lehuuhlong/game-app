@@ -178,7 +178,8 @@ export async function GET(request: Request) {
     }
 
     await dbConnect();
-    const rows = (await User.find(board.filter)
+    // Suspended accounts (admin page) never rank.
+    const rows = (await User.find({ ...board.filter, banned: { $ne: true } })
       .select(["username", "avatarVersion", ...board.fields].join(" "))
       .sort(board.sort)
       .limit(LIMIT)

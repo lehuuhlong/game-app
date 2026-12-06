@@ -87,6 +87,8 @@ export interface IUser extends Document {
   pinVersion?: number; // bumps on every PIN change; signs out cookies issued before it
   pinFailCount?: number; // wrong PIN guesses since the last success
   pinLockedUntil?: Date | null; // PIN check locked until this time after too many wrong guesses
+  banned?: boolean; // set from the admin page: hidden from leaderboards, scores refused
+  bannedReason?: string | null; // admin note, never sent to clients
   createdAt: Date;
   updatedAt: Date;
 }
@@ -180,6 +182,9 @@ const UserSchema = new Schema<IUser>(
     pinVersion: { type: Number, default: 0 },
     pinFailCount: { type: Number, default: 0, select: false },
     pinLockedUntil: { type: Date, default: null, select: false },
+    // No default: only suspended accounts carry the field (queries use `banned: { $ne: true }`).
+    banned: { type: Boolean },
+    bannedReason: { type: String, default: undefined, select: false },
   },
   { timestamps: true },
 );

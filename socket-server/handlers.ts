@@ -14,7 +14,7 @@ import { forgetSignedMatch } from "./core/matchSignature";
 import { ALL_GAME_MODULES, getGameModule, getMaxPlayers } from "./games";
 import type { GameEventContext } from "./games/types";
 import { authenticateSocket, guestName } from "./core/socketAuth";
-import { isDraining, DRAINING_MESSAGE } from "./core/shutdown";
+import { isDraining, isClosing, DRAINING_MESSAGE } from "./core/shutdown";
 
 /** Per-socket event budget: a burst of EVENT_BURST, refilled at EVENTS_PER_SECOND. */
 const EVENT_BURST = 120;
@@ -310,7 +310,8 @@ export function registerSocketHandlers(io: GameIO): void {
       console.log(`🔌 Client disconnected: ${socket.id}`);
       io.emit("online_players_count", io.engine.clientsCount);
       const roomId = socket.data.currentRoom;
-      if (roomId) handleLeaveRoom(socket, roomId, io);
+      // Shutting down: the server dropped the connection, the player did not leave (no forfeit).
+      if (roomId && !isClosing()) handleLeaveRoom(socket, roomId, io);
     });
   });
 

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import "./globals.css";
 import { StatusScreen, AlertIcon } from "@/components/shared/StatusScreen";
+import { reportClientError } from "@/lib/reportClientError";
 
 /**
  * Last-resort boundary: replaces the root layout when it fails itself, so it brings its own
@@ -14,6 +15,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
 
   useEffect(() => {
     console.error("[global error]", digest ?? "", error);
+    reportClientError(error, digest);
   }, [error, digest]);
 
   return (
