@@ -1,0 +1,106 @@
+# Checks every pull request and every push to main runs through.
+# The same gates as the verify-game and deploy skills: type-check, ESLint (no new errors),
+# game registration audit, production build, socket server build, release preflight and
+# a dependency audit. Nothing here deploys: Vercel and Railway build from their own hooks.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    # Linting useSpaceInvadersEngine.ts alone takes ~7 min and a large heap (verify-game skill).
+    timeout-minutes: 35
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Type-check
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: ESLint (changed files, no new errors)
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        # Pull requests compare with their base branch; a push to main with the commit before it.
+        run: python3 .claude/skills/verify-game/scripts/lint_delta.py --base "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^1' }}"
+
+      - name: Game registration audit (every game)
+        run: |
+          failed=0
+          for dir in src/games/*/; do
+            id=$(basename "$dir")
+            if ! python3 .claude/skills/verify-game/scripts/check_registration.py "$id" --no-rules > "/tmp/reg-$id.txt"; then
+              echo "::error::$id is not fully wired"
+              cat "/tmp/reg-$id.txt"
+              failed=1
+            fi
+          done
+          exit $failed
+
+      - name: Production build
+        # A placeholder database: pages that read MongoDB at build time fall back to empty data.
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/ci
+          NEXT_PUBLIC_SOCKET_URL: http://localhost:4000
+        run: npm run build
+
+  socket:
+    name: Socket server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: socket-server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: socket-server/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npm run build
+
+  release:
+    name: Preflight and dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Release preflight
+        run: python3 .claude/skills/deploy/scripts/preflight.py --base "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^1' }}"
+
+      - name: npm audit (production dependencies, high and above)
+        run: |
+          npm audit --omit=dev --audit-level=high
+          cd socket-server && npm audit --omit=dev --audit-level=high

@@ -272,7 +272,12 @@ def main() -> int:
     r.need("src/components/landing/GameIcons.tsx", f"case '{gid}':", "getGameSvgIcon case (landing/GameIcons.tsx)")
     r.need("src/components/landing/GameVisualGraphic.tsx", f"id === '{gid}'", "preview graphic block (landing/GameVisualGraphic.tsx)")
     if mode == "score":
-        r.need("src/config/progression/quests.ts", f"{gid}:", "SCORE_TARGETS quest thresholds (config/progression/quests.ts)")
+        # A key that is not a valid identifier ('2048') is quoted.
+        r.check(
+            r.matches("src/config/progression/quests.ts", rf"^[^\S\n]*'?{re.escape(gid)}'?:"),
+            "SCORE_TARGETS quest thresholds (config/progression/quests.ts)",
+            f"SCORE_TARGETS quest thresholds  →  src/config/progression/quests.ts (expected: {gid}: or '{gid}':)",
+        )
 
     print("── Session & anti-cheat")
     r.check(
@@ -297,11 +302,13 @@ def main() -> int:
         r.info("resumable game (a saved run continues with a renewed token)")
     if r.has(REPLAY_INDEX, f"  {key}: verify") or r.has(REPLAY_INDEX, f"  '{gid}': verify"):
         r.info("seeded replay verifier (lib/replay): deal from getSeed() and send the input log")
-        r.check(
-            r.has(REPLAY_INDEX, f"  {key}: [") or r.has(REPLAY_INDEX, f"  '{gid}': ["),
-            "replay log fields in LOG_FIELDS (kept out of stored matches)",
-            "LOG_FIELDS (lib/replay/index.ts): list the replay-only gameData fields",
-        )
+        if r.has(REPLAY_INDEX, f"  {key}: [") or r.has(REPLAY_INDEX, f"  '{gid}': ["):
+            r.ok("replay log fields in LOG_FIELDS (kept out of stored matches)")
+        elif any("actionLog" in f.read_text(encoding="utf-8", errors="replace") for f in source_files(root, gid)):
+            # Line 98's `actionLog` doubles as a capped audit log that POST /api/matches keeps on purpose.
+            r.info("replay input is the `actionLog` audit log (stored capped by POST /api/matches, not in LOG_FIELDS)")
+        else:
+            r.bad("LOG_FIELDS (lib/replay/index.ts): list the replay-only gameData fields")
 
     print("── Database & APIs")
     r.check(

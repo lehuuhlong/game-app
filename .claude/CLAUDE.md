@@ -1,6 +1,6 @@
 # Game Portal — Claude Code guide
 
-Browser game portal (24 games): Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 + Framer Motion, MongoDB/Mongoose, and a standalone Express + Socket.io server in `socket-server/` (room core in `handlers.ts`, one `GameModule` per multiplayer game in `socket-server/games/`). Games live in `src/games/<id>/`, routes in `src/app/games/<id>/page.tsx`, the registry in `src/config/games.ts`, design tokens in `DESIGN.md` + `src/app/globals.css`.
+Browser game portal (25 games): Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 + Framer Motion, MongoDB/Mongoose, and a standalone Express + Socket.io server in `socket-server/` (room core in `handlers.ts`, one `GameModule` per multiplayer game in `socket-server/games/`). Games live in `src/games/<id>/`, routes in `src/app/games/<id>/page.tsx`, the registry in `src/config/games.ts`, design tokens in `DESIGN.md` + `src/app/globals.css`.
 
 ## Hard rules
 
@@ -18,11 +18,12 @@ Browser game portal (24 games): Next.js 16 App Router + React 19 + TypeScript + 
 | Dev app (:3000) | `npm run dev` |
 | Socket server (:4000) | `cd socket-server && npm run dev` |
 | Type-check | `npx tsc --noEmit` (if it fails in `.next/types/validator.ts` → stale route types: `npx next typegen`) |
-| Lint | `npx eslint <changed files or one folder>` — **not** `npm run lint` (broken on Next 16) and **not** `npx eslint src` (out of memory). Many files have pre-existing errors: add none. |
+| Lint | `npx eslint <changed files or one folder>` — **not** `npm run lint` (broken on Next 16) and **not** `npx eslint src` (out of memory). Many files have pre-existing errors: add none. CI gate: `python3 .claude/skills/verify-game/scripts/lint_delta.py` (fails only on errors the base branch did not have) |
 | Build | `npm run build` (not while the dev server runs; needs `MONGODB_URI` in `.env.local`) |
 | Socket types | `cd socket-server && npx tsc --noEmit` |
 | Wiring + code-rule audit | `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>` (`--strict` for new games) |
 | Release preflight | `python3 .claude/skills/deploy/scripts/preflight.py` |
+| CI | `.github/workflows/ci.yml` on every PR and push to main: tsc (web + socket), `lint_delta.py`, registration audit of every game, `npm run build` with a placeholder DB, socket build, preflight, `npm audit` (high+) |
 
 Skills use the Agent Skills layout: `SKILL.md`, plus `scripts/` (Python 3.9+, standard library only — on Windows run with `py -3` instead of `python3`; never bash), `references/` (docs loaded on demand) and `assets/` (templates). Keep new skills and files in the same layout.
 
