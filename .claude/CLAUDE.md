@@ -18,7 +18,7 @@ Browser game portal (25 games): Next.js 16 App Router + React 19 + TypeScript + 
 | Dev app (:3000) | `npm run dev` |
 | Socket server (:4000) | `cd socket-server && npm run dev` |
 | Type-check | `npx tsc --noEmit` (if it fails in `.next/types/validator.ts` → stale route types: `npx next typegen`) |
-| Lint | `npx eslint <changed files or one folder>` — **not** `npm run lint` (broken on Next 16) and **not** `npx eslint src` (out of memory). Many files have pre-existing errors: add none. CI gate: `python3 .claude/skills/verify-game/scripts/lint_delta.py` (fails only on errors the base branch did not have) |
+| Lint | `npx eslint <changed files or one folder>` — **not** `npm run lint` (broken on Next 16) and **not** `npx eslint src` (out of memory). Many files have pre-existing errors: add none. CI gate: `python3 .claude/skills/verify-game/scripts/lint_delta.py` (fails only on errors the base branch did not have; files over 3,000 lines — the Space Invaders engine — are linted without the React Compiler rules, which need over 6 GB on them) |
 | Build | `npm run build` (not while the dev server runs; needs `MONGODB_URI` in `.env.local`) |
 | Socket types | `cd socket-server && npx tsc --noEmit` |
 | Wiring + code-rule audit | `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>` (`--strict` for new games) |

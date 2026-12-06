@@ -28,6 +28,16 @@ from pathlib import Path
 
 LINTED = (".ts", ".tsx", ".js", ".jsx", ".mjs")
 CHUNK = 40
+# The React Compiler rules of eslint-plugin-react-hooks cannot analyse the 5,400-line Space
+# Invaders engine hook: over 6 GB of memory and 7 minutes, more than a CI runner has. Files this
+# long are linted on their own with those rules off (rules-of-hooks and exhaustive-deps stay on).
+HUGE_LINES = 3000
+COMPILER_RULES = (
+    "static-components", "use-memo", "void-use-memo", "preserve-manual-memoization",
+    "incompatible-library", "immutability", "globals", "refs", "set-state-in-effect",
+    "error-boundaries", "purity", "set-state-in-render", "unsupported-syntax", "config", "gating",
+)
+NO_COMPILER = [arg for rule in COMPILER_RULES for arg in ("--rule", f"react-hooks/{rule}: off")]
 
 
 def use_utf8_output() -> None:
@@ -73,11 +83,23 @@ def parse(stdout: bytes) -> list[dict]:
         return []
 
 
+def is_huge(path: Path) -> bool:
+    with open(path, "rb") as f:
+        return sum(1 for _ in f) > HUGE_LINES
+
+
+def extra_rules(root: Path, path: str) -> list[str]:
+    return NO_COMPILER if is_huge(root / path) else []
+
+
 def lint_head(root: Path, files: list[str]) -> dict[str, dict]:
     results: dict[str, dict] = {}
-    for i in range(0, len(files), CHUNK):
-        chunk = files[i : i + CHUNK]
-        proc = subprocess.run([*eslint_cmd(), "--", *chunk], cwd=root, capture_output=True)
+    huge = [f for f in files if is_huge(root / f)]
+    normal = [f for f in files if f not in huge]
+    batches = [(NO_COMPILER, [f]) for f in huge]
+    batches += [([], normal[i : i + CHUNK]) for i in range(0, len(normal), CHUNK)]
+    for extra, chunk in batches:
+        proc = subprocess.run([*eslint_cmd(), *extra, "--", *chunk], cwd=root, capture_output=True)
         reports = parse(proc.stdout)
         if not reports and proc.returncode not in (0, 1):
             sys.exit(f"error: eslint failed:\n{proc.stderr.decode(errors='replace')[-2000:]}")
@@ -92,7 +114,7 @@ def base_errors(root: Path, base: str, path: str) -> int:
     if shown.returncode != 0:
         return 0  # new file
     proc = subprocess.run(
-        [*eslint_cmd(), "--stdin", "--stdin-filename", path],
+        [*eslint_cmd(), *extra_rules(root, path), "--stdin", "--stdin-filename", path],
         cwd=root,
         capture_output=True,
         input=shown.stdout,
@@ -121,6 +143,8 @@ def main() -> int:
         if report is None:
             print(f"  • {path}: ignored by the ESLint config")
             continue
+        if is_huge(root / path):
+            print(f"  • {path}: over {HUGE_LINES} lines, linted without the React Compiler rules")
         now = report.get("errorCount", 0)
         warnings = report.get("warningCount", 0)
         before = base_errors(root, args.base, path) if now else 0
