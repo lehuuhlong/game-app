@@ -7,7 +7,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
-import { getAuthClaims, hashPin, isValidPin, setAuthCookie, verifyPinHash } from '@/lib/authSession';
+import { getAuthClaims, hashPin, isValidPin, isWeakPin, setAuthCookie, verifyPinHash } from '@/lib/authSession';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
@@ -17,6 +17,9 @@ export async function POST(request: Request) {
 
     const { newPin, currentPin, userId } = await request.json().catch(() => ({}));
     if (!isValidPin(newPin)) return NextResponse.json({ error: 'PIN must be exactly 4 digits' }, { status: 400 });
+    if (isWeakPin(newPin)) {
+      return NextResponse.json({ error: 'That PIN is too easy to guess. Please choose another.' }, { status: 400 });
+    }
 
     await dbConnect();
     const claims = getAuthClaims(request);
@@ -28,14 +31,14 @@ export async function POST(request: Request) {
     if ((user.pinVersion ?? 0) !== claims.pinVersion) {
       return NextResponse.json({ error: 'Please sign in again' }, { status: 401 });
     }
-    if (user.pinHash && !(isValidPin(currentPin) && verifyPinHash(currentPin, user.pinHash))) {
+    if (user.pinHash && !(isValidPin(currentPin) && (await verifyPinHash(currentPin, user.pinHash)))) {
       return NextResponse.json({ error: 'Current PIN is wrong' }, { status: 401 });
     }
 
     const pinVersion = (user.pinVersion ?? 0) + 1;
     await User.updateOne(
       { _id: user._id },
-      { $set: { pinHash: hashPin(newPin), pinVersion, pinFailCount: 0, pinLockedUntil: null } },
+      { $set: { pinHash: await hashPin(newPin), pinVersion, pinFailCount: 0, pinLockedUntil: null } },
     );
     const res = NextResponse.json({ ok: true, hasPin: true });
     setAuthCookie(res, user._id.toString(), pinVersion);

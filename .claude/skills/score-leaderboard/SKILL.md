@@ -123,4 +123,3 @@ When scoring or speed is rebalanced, recalibrate the rule in the same change (`b
 
 - Passwordless auth: the score route trusts the `:id` path param plus a valid (possibly guest) token.
 - `GameSession` docs expire after 2 h (`createdAt` TTL) while some sessions may live 4–24 h, so a consumed long-lived token could be replayed after 2 h. Impact is low (bests only rise) but don't extend TTLs casually.
-- `src/app/api/leaderboard/route.ts` has duplicate (dead) `neonsnake`/`blockdrop` branches.

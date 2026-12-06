@@ -8,7 +8,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import PlayerProgress from '@/models/PlayerProgress';
-import { requireSignedIn } from '@/lib/authSession';
+import { NEEDS_PIN_ERROR, requireSignedIn } from '@/lib/authSession';
 import { readGameSessionToken } from '@/lib/gameSession';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { CONTINUE_RULES } from '@/config/progression/continues';
@@ -24,6 +24,7 @@ export async function POST(request: Request) {
     await dbConnect();
     const auth = await requireSignedIn(request);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+    if (!auth.hasPin) return NextResponse.json({ error: NEEDS_PIN_ERROR, needsPin: true }, { status: 403 });
     const rate = await checkRateLimit(`continue:${auth.userId}:${getClientIp(request)}`, 20, 60_000);
     if (!rate.success) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
 

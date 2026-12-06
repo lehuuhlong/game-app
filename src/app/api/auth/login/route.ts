@@ -1,6 +1,11 @@
 /**
- * POST /api/auth/login — sign in / register (4-digit PIN; legacy accounts without one sign in by name)
- * PATCH /api/auth/login — change username
+ * GET   /api/auth/login?id=…  — refresh the signed-in player (rolls the sign-in cookie)
+ * POST  /api/auth/login       — sign in / register with a 4-digit PIN
+ * PATCH /api/auth/login       — change username
+ *
+ * Accounts created before PINs existed (no `pinHash`) can be reached by name only until
+ * LEGACY_CLAIM_UNTIL, and are read-only until a PIN is set; after that date only a device
+ * that already holds their cookie can reach them (see src/lib/authSession.ts).
  */
 
 import { NextResponse } from "next/server";
@@ -8,35 +13,53 @@ import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import Match from "@/models/Match";
-import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
+import { avatarSrc } from "@/lib/avatar";
 import {
   PIN_LOCK_MS,
   PIN_MAX_ATTEMPTS,
   getAuthClaims,
   hashPin,
   isValidPin,
-  requireOwnerIfProtected,
+  isWeakPin,
+  legacyClaimOpen,
+  requireOwner,
   setAuthCookie,
   verifyPinHash,
 } from "@/lib/authSession";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { sanitizeUsername, usernameKey, validateUsername } from "@/lib/username";
 
-function escapeRegex(s: string) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** PIN guesses one network may make per hour, across all accounts (guessing one PIN on many accounts). */
+const PIN_TRIES_PER_IP_PER_HOUR = 40;
+
+const LEGACY_CLOSED_ERROR =
+  "This account has no PIN and can only be opened from a device that signed in to it before.";
+
+type UserDoc = InstanceType<typeof User>;
+
+/** Exact stored name first (also finds old accounts without a key), then the same-name key. */
+async function findByName(name: string, select: string): Promise<UserDoc | null> {
+  const exact = await User.findOne({ username: name }).select(select);
+  if (exact) return exact;
+  const key = usernameKey(name);
+  return key ? User.findOne({ usernameKey: key }).select(select) : null;
 }
 
-function sanitizeUsername(username: string): string {
-  if (typeof username !== "string") return "";
-  return username
-    .normalize("NFC")
-    .trim()
-    .replace(/\s+/g, " ");
+/** Whether this request may sign in to `user`, an account without a PIN. */
+function canOpenLegacy(request: Request, user: UserDoc): boolean {
+  const claims = getAuthClaims(request);
+  const signedIn = claims?.userId === user._id.toString() && claims.pinVersion === (user.pinVersion ?? 0);
+  return signedIn || legacyClaimOpen();
 }
 
-function validateUsername(username: string) {
+/**
+ * Names typed to sign in: only the length is checked here, so accounts whose old names
+ * predate today's character rules can still sign in. New names use validateUsername.
+ */
+function validateLoginName(username: unknown): string | null {
   const u = sanitizeUsername(username);
   if (!u) return "Username is required";
-  if (u.length < 2 || u.length > 30) return "Username must be 2–30 characters";
+  if (u.length > 30) return "Username must be 2–30 characters";
   return null;
 }
 
@@ -112,14 +135,12 @@ export async function GET(request: Request) {
 
     await dbConnect();
 
-    await ensureAvatarVersions();
-    let user = null;
+    let user: UserDoc | null = null;
     if (id && mongoose.Types.ObjectId.isValid(id)) {
       user = await User.findById(id).select("+pinHash");
     }
     if (!user && username) {
-      const clean = sanitizeUsername(username);
-      user = await User.findOne({ username: clean }).select("+pinHash");
+      user = await findByName(sanitizeUsername(username), "+pinHash");
     }
 
     if (!user) {
@@ -130,16 +151,21 @@ export async function GET(request: Request) {
     const claims = getAuthClaims(request);
     const userId = user._id.toString();
     const signedIn = claims?.userId === userId && claims.pinVersion === (user.pinVersion ?? 0);
-    if (hasPin && !signedIn) {
-      // A PIN-protected account is only refreshed for the device that entered the PIN.
+    if (hasPin ? !signedIn : !canOpenLegacy(request, user)) {
+      // Only the device that entered the PIN (or, for an old account, already holds its
+      // cookie) is refreshed.
       return NextResponse.json(
-        { error: "Please enter your PIN to sign in again", requiresPin: true, username: user.username },
+        {
+          error: hasPin ? "Please enter your PIN to sign in again" : LEGACY_CLOSED_ERROR,
+          requiresPin: hasPin,
+          username: user.username,
+        },
         { status: 401 }
       );
     }
 
     const res = NextResponse.json({ user: toClientUser(user, hasPin) });
-    // Rolling cookie: legacy accounts without a PIN get one on refresh, PIN accounts keep theirs fresh.
+    // Rolling cookie: keeps a signed-in device signed in.
     setAuthCookie(res, userId, user.pinVersion ?? 0);
     return res;
   } catch (error) {
@@ -152,7 +178,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
     const { username, pin } = body as { username?: string; pin?: unknown };
-    const err = validateUsername(username ?? "");
+    const err = validateLoginName(username);
     if (err) return NextResponse.json({ error: err }, { status: 400 });
 
     const ip = getClientIp(request);
@@ -163,22 +189,24 @@ export async function POST(request: Request) {
 
     await dbConnect();
 
-    await ensureAvatarVersions();
-
-    const cleanUsername = sanitizeUsername(username ?? "");
-    // Find user with exact username (case-sensitive)
-    let user = await User.findOne({ username: cleanUsername }).select("+pinHash +pinFailCount +pinLockedUntil");
+    const cleanUsername = sanitizeUsername(username);
+    let user = await findByName(cleanUsername, "+pinHash +pinFailCount +pinLockedUntil");
 
     if (!user) {
-      // New account: a 4-digit PIN is required from the start.
+      // New account: the name must pass today's rules, and a 4-digit PIN is required from the start.
+      const nameErr = validateUsername(cleanUsername);
+      if (nameErr) return NextResponse.json({ error: nameErr }, { status: 400 });
       if (pin === undefined || pin === null || pin === "") {
         return NextResponse.json({ step: "create", username: cleanUsername });
       }
       if (!isValidPin(pin)) {
         return NextResponse.json({ error: "PIN must be exactly 4 digits" }, { status: 400 });
       }
+      if (isWeakPin(pin)) {
+        return NextResponse.json({ error: "That PIN is too easy to guess. Please choose another." }, { status: 400 });
+      }
       try {
-        user = await User.create({ username: cleanUsername, pinHash: hashPin(pin), pinVersion: 1 });
+        user = await User.create({ username: cleanUsername, pinHash: await hashPin(pin), pinVersion: 1 });
       } catch (createErr: unknown) {
         const mongoErr = createErr as { code?: number };
         if (mongoErr && mongoErr.code === 11000) {
@@ -194,6 +222,15 @@ export async function POST(request: Request) {
     if (user.pinHash) {
       if (pin === undefined || pin === null || pin === "") {
         return NextResponse.json({ step: "pin", username: user.username });
+      }
+      // Guessing one common PIN across many accounts is capped per network, on top of the
+      // per-account lock below.
+      const tries = await checkRateLimit(`pin_try:${ip}`, PIN_TRIES_PER_IP_PER_HOUR, 60 * 60_000);
+      if (!tries.success) {
+        return NextResponse.json(
+          { error: "Too many PIN attempts from this network. Please try again later." },
+          { status: 429, headers: { "Retry-After": String(tries.retryAfter ?? 3600) } }
+        );
       }
       // Reserve one attempt atomically before checking the PIN, so parallel guesses can never
       // exceed PIN_MAX_ATTEMPTS per lock window.
@@ -222,7 +259,7 @@ export async function POST(request: Request) {
         );
       }
 
-      if (!isValidPin(pin) || !verifyPinHash(pin, user.pinHash)) {
+      if (!isValidPin(pin) || !(await verifyPinHash(pin, user.pinHash))) {
         const fails = reserved.pinFailCount ?? PIN_MAX_ATTEMPTS;
         const lock = fails >= PIN_MAX_ATTEMPTS;
         if (lock) {
@@ -242,9 +279,12 @@ export async function POST(request: Request) {
       }
       // Correct PIN: give the reserved attempt back and clear any old lock.
       await User.updateOne({ _id: user._id }, { $set: { pinFailCount: 0, pinLockedUntil: null } });
+    } else if (!canOpenLegacy(request, user)) {
+      return NextResponse.json({ error: LEGACY_CLOSED_ERROR, legacyClosed: true }, { status: 403 });
     }
 
-    // Legacy accounts without a PIN sign in by name as before (and are offered a PIN).
+    // Old accounts without a PIN: signed in, but read-only until a PIN is set (the client
+    // asks for one at once).
     const res = NextResponse.json({ user: toClientUser(user, Boolean(user.pinHash)) });
     setAuthCookie(res, user._id.toString(), user.pinVersion ?? 0);
     return res;
@@ -256,28 +296,25 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const { id, newUsername } = await request.json();
+    const body = await request.json().catch(() => ({}));
+    const { id, newUsername } = body as { id?: unknown; newUsername?: unknown };
     const err = validateUsername(newUsername);
     if (err) return NextResponse.json({ error: err }, { status: 400 });
 
-    await dbConnect();
-
-    await ensureAvatarVersions();
-
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
     }
-    const auth = await requireOwnerIfProtected(request, id);
-    if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
+    await dbConnect();
+    const auth = await requireOwner(request, id);
+    if (!auth.ok) return NextResponse.json({ error: auth.error, needsPin: auth.needsPin }, { status: auth.status });
 
     const cleanUsername = sanitizeUsername(newUsername);
-    // Exact match: check if another account already has this exact username
-    const existing = await User.findOne({ username: cleanUsername });
+    const key = usernameKey(cleanUsername);
+    // Another account with this name, in any case or look-alike spelling, already has it
+    const existing = await User.findOne({ $or: [{ username: cleanUsername }, { usernameKey: key }] }).select("_id");
     if (existing && existing._id.toString() !== id) {
-      return NextResponse.json(
-        { error: "Username already taken" },
-        { status: 409 }
-      );
+      return NextResponse.json({ error: "Username already taken" }, { status: 409 });
     }
 
     const user = await User.findById(id);
@@ -285,7 +322,15 @@ export async function PATCH(request: Request) {
 
     const oldUsername = user.username;
     user.username = cleanUsername;
-    await user.save();
+    try {
+      await user.save();
+    } catch (saveErr) {
+      // Another account took the name between the check and the save (unique indexes)
+      if ((saveErr as { code?: number })?.code === 11000) {
+        return NextResponse.json({ error: "Username already taken" }, { status: 409 });
+      }
+      throw saveErr;
+    }
 
     // 1. Update all matches where this user played by userId
     await Match.updateMany(
@@ -294,17 +339,19 @@ export async function PATCH(request: Request) {
       { arrayFilters: [{ "elem.userId": user._id }] }
     );
 
-    // 2. Also update any legacy matches where players.username was exact oldUsername
+    // 2. Old matches stored only the name: claim the ones under the old name that no account
+    //    owns yet (never rows already linked to another player).
     if (oldUsername && oldUsername !== cleanUsername) {
+      const unowned = { username: oldUsername, isBot: { $ne: true }, userId: null };
       await Match.updateMany(
-        { "players.username": oldUsername },
+        { players: { $elemMatch: unowned } },
         {
           $set: {
             "players.$[elem].username": cleanUsername,
             "players.$[elem].userId": user._id,
           },
         },
-        { arrayFilters: [{ "elem.username": oldUsername }] }
+        { arrayFilters: [{ "elem.username": oldUsername, "elem.isBot": { $ne: true }, "elem.userId": null }] }
       );
     }
 

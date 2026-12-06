@@ -12,10 +12,8 @@ import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
 import { verifyDuelResult, verifyMatchResult } from "@/lib/duelSignature";
+import { sanitizeUsername, usernameKey } from "@/lib/username";
 
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 // Mutex map to deduplicate concurrent match requests in flight
 const inFlightMatchSubmissions = new Map<string, Promise<{ status: number; data: any }>>();
@@ -23,13 +21,12 @@ const inFlightMatchSubmissions = new Map<string, Promise<{ status: number; data:
 export async function GET(request: Request) {
   try {
     await dbConnect();
-    await ensureAvatarVersions();
 
     const { searchParams } = new URL(request.url);
     const gameType = searchParams.get("gameType");
     const username = searchParams.get("username");
-    const limit = Math.min(parseInt(searchParams.get("limit") || "20", 10), 100);
-    const page = Math.max(parseInt(searchParams.get("page") || "1", 10), 1);
+    const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "20", 10) || 20, 1), 100);
+    const page = Math.min(Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1), 10_000);
     const skip = (page - 1) * limit;
 
     const filter: Record<string, unknown> = {};
@@ -37,32 +34,19 @@ export async function GET(request: Request) {
       filter.gameType = gameType;
     }
     if (username) {
-      // Find the user by username to match matches by both their userId and username
-      const safeUsername = escapeRegex(username.trim());
-      // Exact match first (hits the unique username index); the case-insensitive
-      // regex scans the whole index, so it is only the fallback.
+      // Index lookups only: the player's account (exact name, then the same-name key), and
+      // their rows by userId. Rows stored before userIds existed are linked by
+      // scripts/migrate-audit-2026-12.mjs; a name without an account matches its exact rows.
+      const name = sanitizeUsername(username);
       const targetUser =
-        (await User.findOne({ username: username.trim() }).select("_id").lean()) ??
-        (await User.findOne({
-          username: { $regex: `^${safeUsername}$`, $options: "i" },
-        })
-          .select("_id")
-          .lean());
-
-      // Name matches ignore bot players, so a user whose name equals a bot's
-      // display name ("Hard Bot") doesn't inherit every bot game.
-      const humanNameMatch = {
-        players: {
-          $elemMatch: {
-            username: { $regex: `^${safeUsername}$`, $options: "i" },
-            isBot: { $ne: true },
-          },
-        },
-      };
+        (await User.findOne({ username: name }).select("_id").lean()) ??
+        (await User.findOne({ usernameKey: usernameKey(name) }).select("_id").lean());
       if (targetUser) {
-        filter.$or = [{ "players.userId": targetUser._id }, humanNameMatch];
+        filter["players.userId"] = targetUser._id;
       } else {
-        Object.assign(filter, humanNameMatch);
+        // Name matches ignore bot players, so a name equal to a bot's ("Hard Bot") doesn't
+        // inherit every bot game.
+        filter.players = { $elemMatch: { username: name, isBot: { $ne: true } } };
       }
     }
 
@@ -159,8 +143,16 @@ import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
 import { checkReplay, withoutReplayLog } from "@/lib/replay";
 import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
-import { avatarSrc, ensureAvatarVersions } from "@/lib/avatar";
+import { avatarSrc } from "@/lib/avatar";
 import { awardMatchRewards } from "@/lib/progression/matchRewards";
+import { getAuthClaims } from "@/lib/authSession";
+
+/** Largest table any game seats (Monopoly). */
+const MAX_PLAYERS = 6;
+/** Largest stored gameData (serialized, without the audit log), after replay logs are stripped. */
+const MAX_GAME_DATA_CHARS = 32_000;
+/** Most entries in a stored audit log (Line 98 `actionLog`). */
+const MAX_ACTION_LOG = 20_000;
 
 const MULTIPLAYER_GAMES = [
   "caro",
@@ -190,13 +182,26 @@ export async function POST(request: Request) {
 
     await dbConnect();
 
-    await ensureAvatarVersions();
 
     if (!gameType || !players || !Array.isArray(players) || players.length === 0) {
       return NextResponse.json(
         { error: "gameType and players[] are required" },
         { status: 400 }
       );
+    }
+    // Bounded shapes: no game seats more than MAX_PLAYERS, names are short, and the stored
+    // gameData stays small (replay logs are stripped before storing, see withoutReplayLog).
+    if (
+      players.length > MAX_PLAYERS ||
+      players.some((p: unknown) => {
+        const name = (p as { username?: unknown } | null)?.username;
+        return !p || typeof p !== "object" || (name !== undefined && (typeof name !== "string" || name.length > 40));
+      })
+    ) {
+      return NextResponse.json({ error: "Invalid players" }, { status: 400 });
+    }
+    if (gameData !== undefined && gameData !== null && (typeof gameData !== "object" || Array.isArray(gameData))) {
+      return NextResponse.json({ error: "Invalid gameData" }, { status: 400 });
     }
 
     // Practice games against the built-in bot: recorded for match history only,
@@ -222,6 +227,11 @@ export async function POST(request: Request) {
         !validResults
       ) {
         return NextResponse.json({ error: "Invalid bot match" }, { status: 400 });
+      }
+      // Bot games are recorded only for the signed-in player who played them.
+      const humanId = (human as { userId?: unknown }).userId;
+      if (typeof humanId !== "string" || getAuthClaims(request)?.userId !== humanId) {
+        return NextResponse.json({ error: "Please sign in to record bot games" }, { status: 401 });
       }
       botLevel = gameData.botLevel;
     }
@@ -328,7 +338,21 @@ export async function POST(request: Request) {
       }
     }
 
-    // Optional cryptographic session verification (if passed by client)
+    // Every other record (solo runs) needs the run's session token: nothing is stored from a
+    // bare request, so nobody can write made-up runs into another player's history.
+    if (!isBotMatch && !isSignedMultiplayer && !isTypeCometDuel && (typeof sessionToken !== "string" || !sessionToken)) {
+      return NextResponse.json({ error: "A game session is required to record this match" }, { status: 403 });
+    }
+    if (gameData) {
+      // Line 98's audit log is stored too: bounded by entries, the rest by size.
+      const { actionLog, ...rest } = withoutReplayLog(gameType, gameData) as Record<string, unknown>;
+      const logTooLong = actionLog !== undefined && (!Array.isArray(actionLog) || actionLog.length > MAX_ACTION_LOG);
+      if (logTooLong || JSON.stringify(rest).length > MAX_GAME_DATA_CHARS) {
+        return NextResponse.json({ error: "Match data is too large" }, { status: 413 });
+      }
+    }
+
+    // Cryptographic session verification (solo runs)
     let matchDuration = isBotMatch
       ? Math.min(Math.max(0, Math.floor(Number(duration) || 0)), 24 * 60 * 60)
       : duration || 0;
@@ -375,8 +399,10 @@ export async function POST(request: Request) {
     const usernames = humanPlayers
       .map((p: any) => p.username?.toString())
       .filter(Boolean);
-
-    const escapeRegex = (s: string) => s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+    // Signed online results name their accounts by userId (the socket server takes it from the
+    // player's sign-in); a player without one was a guest and is never matched to an account
+    // by name.
+    const resolveByName = !isSignedMultiplayer && !isTypeCometDuel;
 
     const queryOr: Record<string, unknown>[] = [];
     if (validUserIds.length > 0) queryOr.push({ _id: { $in: validUserIds } });
@@ -415,7 +441,7 @@ export async function POST(request: Request) {
         (p.userId && mongoose.Types.ObjectId.isValid(p.userId.toString())
           ? userById.get(p.userId.toString())
           : null) ||
-        (p.username ? userByName.get(p.username) : null);
+        (p.username && resolveByName ? userByName.get(p.username) : null);
       return {
         userId: u ? u._id : (p.userId && mongoose.Types.ObjectId.isValid(p.userId.toString()) ? p.userId : null),
         username: u ? u.username : p.username,
@@ -578,7 +604,7 @@ export async function POST(request: Request) {
             (p.userId && mongoose.Types.ObjectId.isValid(p.userId.toString())
               ? userById.get(p.userId.toString())
               : null) ||
-            (p.username ? userByName.get(p.username) : null);
+            (p.username && resolveByName ? userByName.get(p.username) : null);
           if (!u) continue;
           await User.updateOne(
             { _id: u._id },

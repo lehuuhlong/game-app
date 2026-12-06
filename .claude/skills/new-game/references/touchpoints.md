@@ -117,7 +117,7 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 1. the write (the client sends `game: '<id>'`, never `gameType`). Writes are atomic MongoDB operators, never read-modify-`save()`:
    - plain best score: one line in the `SCORE_FIELD` map, `<id>: '<field>',` (applied with `$max`);
    - extra "higher is better" values: a `case '<id>':` calling `bestScore('<field>', body.<value>)`;
-   - counters (wins/totals): `duel('<id>Wins', '<id>Total', body.won)` (`$inc`);
+   - wins/totals of an online 1v1 game never go here: add the id to `SIGNED_RESULT_GAMES` (`gameRules.ts`) and count them from signed results in `POST /api/matches` (`STAT_FIELDS`);
    - time-trial: copy the `nonogram` case (`fasterTimes.push([field, time])`, a conditional `$set` that only lowers a time; `0` = never won).
 
 2. response JSON: `<field>: user.<field>,`
@@ -127,7 +127,7 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 
 ## 5. Leaderboard UI — A B C ★
 
-**`src/app/api/leaderboard/route.ts`** — copy the `spaceinvaders` block (`.find({ <field>: { $gt: 0 } }).select('username avatarVersion <field>').sort({ <field>: -1 }).limit(10).lean()` → `{ game, leaderboard: [{ rank, username, avatarUrl: avatarSrc(u), score }] }`; never select `avatarUrl` itself, it is the stored image). Time-trial: copy `nonogram` (`level` param, ascending sort). Multiplayer: copy `billiards` (wins/total/winRate). Note: `neonsnake`/`blockdrop` branches appear twice — the second copies are dead code, don't copy them.
+**`src/app/api/leaderboard/route.ts`** — one line in the board table: best score → `<id>: scoreBoard("<field>"),` in `SCORE_BOARDS` (extra columns: `scoreBoard("<field>", { col: (u) => num(u, "<other>") }, ["<other>"])`); 1v1 wins → `<id>: duelBoard("<id>Wins", "<id>Total"),`; time-trial → a `TIME_FIELDS` entry (`fallback` level + `levels` map, fastest first). Each board is one indexed `User.find` returning `{ game, level?, leaderboard: [{ rank, username, avatarUrl, ... }] }`; never select `avatarUrl` itself, it is the stored image.
 
 **`src/components/leaderboard/board.ts`** — add `'<id>'` to `BOARD_IDS` (duels with the other duels, solo games with the solo ones; this is the rail order on /leaderboard). Duel boards read wins / win % automatically. A score game needs nothing more (it shows `<score> pts`); add a `case '<id>':` in `toRow` for a time trial (copy `nonogram`, and add its levels to `LEVELS`) or to show an extra detail (copy `aimtrainer`).
 

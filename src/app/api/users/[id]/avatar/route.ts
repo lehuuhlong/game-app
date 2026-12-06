@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
-import { requireOwnerIfProtected } from "@/lib/authSession";
+import { requireOwner } from "@/lib/authSession";
 import { MAX_AVATAR_CHARS, avatarSrc } from "@/lib/avatar";
 
 const DATA_URL = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/;
@@ -82,8 +82,8 @@ export async function PATCH(
     }
 
     await dbConnect();
-    const owner = await requireOwnerIfProtected(request, id);
-    if (!owner.ok) return NextResponse.json({ error: owner.error }, { status: owner.status });
+    const owner = await requireOwner(request, id);
+    if (!owner.ok) return NextResponse.json({ error: owner.error, needsPin: owner.needsPin }, { status: owner.status });
     const user = await User.findByIdAndUpdate(
       id,
       { $set: { avatarUrl, avatarVersion: Date.now() } },

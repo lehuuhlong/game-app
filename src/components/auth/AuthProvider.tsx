@@ -130,13 +130,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .then(async (r) => {
           if (r.status === 401) {
             const body = await r.json().catch(() => null);
+            // No valid sign-in on this device for the account: sign out locally. A PIN account
+            // is asked for its PIN again; an old account without one can no longer be opened here.
+            setUser(null);
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+            } catch {}
             if (body?.requiresPin) {
-              // PIN-protected account without a valid sign-in on this device: sign out locally
-              // and ask for the PIN again.
-              setUser(null);
-              try {
-                localStorage.removeItem(STORAGE_KEY);
-              } catch {}
               setReauthUsername(typeof body.username === "string" ? body.username : u.username);
             }
             return null;

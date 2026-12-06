@@ -4,6 +4,7 @@
 import type { GameIO, GameSocket } from "./core/types";
 import {
   rooms,
+  seatOwners,
   ROOM_START_TIMEOUT_MS,
   startRoomStartTimer,
   clearRoomStartTimer,
@@ -12,6 +13,14 @@ import { getActiveLobbies } from "./core/lobbies";
 import { forgetSignedMatch } from "./core/matchSignature";
 import { ALL_GAME_MODULES, getGameModule, getMaxPlayers } from "./games";
 import type { GameEventContext } from "./games/types";
+import { authenticateSocket, guestName } from "./core/socketAuth";
+
+/** Per-socket event budget: a burst of EVENT_BURST, refilled at EVENTS_PER_SECOND. */
+const EVENT_BURST = 120;
+const EVENTS_PER_SECOND = 40;
+/** Rooms one socket may create per minute. */
+const ROOMS_PER_MINUTE = 6;
+const ROOM_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** Drop a room together with every game's per-room state and timers. */
 function destroyRoom(roomId: string) {
@@ -66,6 +75,9 @@ export function registerSocketHandlers(io: GameIO): void {
     broadcastLobbies: () => io.emit("active_lobbies" as any, getActiveLobbies()),
   };
 
+  // Every socket carries its identity (signed-in account or guest) from the handshake.
+  io.use(authenticateSocket);
+
   io.on("connection", (socket) => {
     console.log(`🔌 Client connected: ${socket.id}`);
     io.emit("online_players_count", io.engine.clientsCount);
@@ -74,7 +86,24 @@ export function registerSocketHandlers(io: GameIO): void {
     // Every event except get_active_lobbies carries an object payload. Handlers destructure it, and a
     // throw inside a socket.io listener is uncaught (it would take the whole server down), so drop
     // malformed packets here, before any game handler sees them.
+    // Token bucket per socket: a flood of events (or rooms) from one client is dropped.
+    let tokens = EVENT_BURST;
+    let refilledAt = Date.now();
+    let warned = false;
+    const roomsCreatedAt: number[] = [];
     socket.use(([event, payload], next) => {
+      const now = Date.now();
+      tokens = Math.min(EVENT_BURST, tokens + ((now - refilledAt) / 1000) * EVENTS_PER_SECOND);
+      refilledAt = now;
+      if (tokens < 1) {
+        if (!warned) {
+          warned = true;
+          console.log(`⚠️ Rate limited ${socket.id}: too many events`);
+        }
+        return;
+      }
+      tokens -= 1;
+      warned = false;
       if (event === "get_active_lobbies") return next();
       if (!payload || typeof payload !== "object") {
         console.log(`⚠️ Dropped "${event}" from ${socket.id}: missing or invalid payload`);
@@ -88,10 +117,18 @@ export function registerSocketHandlers(io: GameIO): void {
     });
 
     // ── Join Room ────────────────────────────────────────────────
-    socket.on("join_room", ({ roomId, gameType, username, action, language, userId, words }: any) => {
-      socket.data.username = username;
-      socket.data.userId = userId;
-      socket.data.currentRoom = roomId;
+    socket.on("join_room", ({ roomId, gameType, username: requestedName, action, language, words }: any) => {
+      if (typeof roomId !== "string" || !ROOM_ID.test(roomId) || !getGameModule(gameType)) {
+        socket.emit("error", { message: "Room not found." });
+        return;
+      }
+      // Signed-in players are their account (name and id from the handshake token); guests
+      // choose a name but never carry a userId, so no result is ever credited to an account
+      // for them. Any userId in the payload is ignored.
+      const account = socket.data.account ?? null;
+      const username = account ? account.username : guestName(requestedName);
+      const userId = account?.userId;
+      const identity = socket.data.identity ?? `g:socket:${socket.id}`;
 
       let room = rooms.get(roomId);
 
@@ -101,6 +138,13 @@ export function registerSocketHandlers(io: GameIO): void {
           console.log(`⚠️ Join failed: Room ${roomId} does not exist (user: ${username}, game: ${gameType})`);
           return;
         }
+        const now = Date.now();
+        while (roomsCreatedAt.length && now - roomsCreatedAt[0] > 60_000) roomsCreatedAt.shift();
+        if (roomsCreatedAt.length >= ROOMS_PER_MINUTE) {
+          socket.emit("error", { message: "Too many rooms created. Please wait a minute." });
+          return;
+        }
+        roomsCreatedAt.push(now);
 
         room = {
           id: roomId,
@@ -126,14 +170,24 @@ export function registerSocketHandlers(io: GameIO): void {
 
       const mod = getGameModule(room.gameType);
 
-      // Check if existing player is reconnecting with new socket
+      // A seat is reclaimed (same socket, or a new socket of the same account / guest browser)
+      // only by its owner: knowing a player's name is not enough to take their place.
       const existingPlayer = room.players.find(
-        (p) => p.socketId === socket.id || p.username === username
+        (p) => p.socketId === socket.id || seatOwners.get(p) === identity
       );
+
+      if (!existingPlayer && room.players.some((p) => p.username === username)) {
+        socket.emit("error", { message: "A player with this name is already in the room." });
+        console.log(`⚠️ Join failed: name ${username} already in room ${roomId}`);
+        return;
+      }
+
+      socket.data.username = username;
+      socket.data.userId = userId;
+      socket.data.currentRoom = roomId;
 
       if (existingPlayer) {
         existingPlayer.socketId = socket.id;
-        if (userId) existingPlayer.userId = userId;
         socket.join(roomId);
         socket.emit("room_joined", { room, playerId: existingPlayer.id });
 
@@ -167,6 +221,7 @@ export function registerSocketHandlers(io: GameIO): void {
         socketId: socket.id,
       };
 
+      seatOwners.set(player, identity);
       room.players.push(player);
       socket.join(roomId);
 

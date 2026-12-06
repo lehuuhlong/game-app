@@ -8,7 +8,7 @@
 
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
-import { requireSignedIn } from '@/lib/authSession';
+import { NEEDS_PIN_ERROR, requireSignedIn } from '@/lib/authSession';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { loadProgress, runAction } from '@/lib/progression/actions';
 import { ProgressError } from '@/lib/progression/core';
@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     await dbConnect();
     const auth = await requireSignedIn(request);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+    if (!auth.hasPin) return NextResponse.json({ error: NEEDS_PIN_ERROR, needsPin: true }, { status: 403 });
     const rate = await checkRateLimit(`progress:${auth.userId}:${getClientIp(request)}`, 40, 60_000);
     if (!rate.success) return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
     const body = await request.json().catch(() => ({}));

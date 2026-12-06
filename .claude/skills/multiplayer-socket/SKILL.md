@@ -11,7 +11,7 @@ Request: $ARGUMENTS
 ## Topology
 
 - `socket-server/` — Express + Socket.io (port `4000`, CORS `CLIENT_ORIGIN`, `GET /health`, `/stats`, `/lobbies`). Dev: `cd socket-server && npm run dev` (tsx watch). Type-check: `cd socket-server && npx tsc --noEmit`. Deployed separately (Railway). Layout: `handlers.ts` = room lifecycle core (`join_room`, `restart_game`, leave/disconnect, expiry, 60 s sweep); `core/` = `rooms` store + start timers (`rooms.ts`), `GameIO`/`GameSocket` types (`types.ts`), `getActiveLobbies` (`lobbies.ts`); `games/<id>.ts` (Monopoly: `games/monopoly/`) = one `GameModule` per game (state `Map`, helpers, events, hooks), registered in `games/index.ts`; contract in `games/types.ts`; board/dictionary data in `src/data/`.
-- Next client connects with `io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:4000', { transports: ['websocket', 'polling'] })`.
+- Next game clients connect with `connectGameSocket()` from `src/lib/gameSocket.ts` (never a bare `io()`): the handshake carries a fresh identity token (`GET /api/auth/socket-token`) and a per-tab `clientId`, checked by `socket-server/core/socketAuth.ts` (`io.use(authenticateSocket)`). Read-only lobby watchers (landing) may use a plain `io()`.
 - Types are **duplicated**: `socket-server/types.ts` ⇄ `src/types/socket.ts`. Change both in the same edit.
 - State is in memory (`rooms` + one module-private `Map` per game). A server restart drops every room.
 
@@ -19,7 +19,8 @@ Request: $ARGUMENTS
 
 1. `join_room { roomId, gameType, username, userId, action: 'create' | 'join', language? }`
    - `join` on a missing room → `error: "Room not found."`; mismatched `gameType` → same error.
-   - Same `username` (or socket) re-joining = **reconnect**: update `socketId`, then re-emit the current game state (`*_game_started`) to that socket only.
+   - The server ignores the payload's `userId`, and its `username` for signed-in players: both come from the handshake token (`socket.data.account`); guests keep their chosen name but never get a userId.
+   - Same socket, or a new socket of the same identity (`seatOwners`: `u:<userId>` / `g:<clientId>`), re-joining = **reconnect**: update `socketId`, then re-emit the current game state (`*_game_started`) to that socket only. A different identity with a name already in the room is refused — a name never reclaims a seat.
    - Capacity 2 (Monopoly 4). Joining a started room → `"Game has already started in this room."`
    - Waiting rooms expire after 3 min (`room_expired`); empty rooms are swept every 60 s.
 2. Auto-start when the 2nd player joins (`autoStart: true`; Monopoly: host sends `mp_start_game`) → `module.start(room, io)` creates state → `io.to(roomId).emit('<prefix>_game_started', …)`. Reconnect → `module.resync()`.

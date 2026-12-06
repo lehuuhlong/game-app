@@ -553,4 +553,8 @@ export interface SocketData {
   username: string;
   userId?: string;
   currentRoom: string | null;
+  /** The signed-in account from the handshake token, or null for a guest (core/socketAuth.ts). */
+  account?: { userId: string; username: string } | null;
+  /** Who owns this socket's seat: `u:<userId>` or `g:<clientId>`. Never sent to clients. */
+  identity?: string;
 }

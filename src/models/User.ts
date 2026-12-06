@@ -4,6 +4,7 @@
  */
 
 import mongoose, { Schema, type Document, type Model } from 'mongoose';
+import { usernameKey } from '@/lib/username';
 
 export interface IPikachuSavedGame {
   nextLevelIdx: number;
@@ -16,6 +17,9 @@ export interface IPikachuSavedGame {
 
 export interface IUser extends Document {
   username: string;
+  /** Case- and look-alike-folded username (src/lib/username.ts); unique. Unset on the rare old
+   *  accounts whose name collided with an earlier one when the key was introduced. */
+  usernameKey?: string | null;
   avatarUrl?: string | null;
   avatarVersion?: number; // bumps on every avatar upload; cache key of /api/users/<id>/avatar
   bestScore2048: number; // 2048: best score only
@@ -85,6 +89,7 @@ const UserSchema = new Schema<IUser>(
       unique: true,
       trim: true,
     },
+    usernameKey: { type: String },
     avatarUrl: {
       type: String,
       default: null,
@@ -160,6 +165,17 @@ const UserSchema = new Schema<IUser>(
   },
   { timestamps: true },
 );
+
+// Same-name check and name lookups. Partial: accounts without a key (see IUser) are skipped.
+UserSchema.index(
+  { usernameKey: 1 },
+  { name: 'uniq_username_key', unique: true, partialFilterExpression: { usernameKey: { $type: 'string' } } }
+);
+
+// Keep the key in step with every username written through a document save.
+UserSchema.pre('validate', function () {
+  if (this.isNew || this.isModified('username')) this.usernameKey = usernameKey(this.username);
+});
 
 // Indexes for Leaderboard & Stats queries
 UserSchema.index({ bestScore2048: -1 });

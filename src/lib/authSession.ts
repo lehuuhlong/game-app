@@ -7,11 +7,14 @@
  * - Signing in (or refreshing an account that has no PIN yet) sets an httpOnly cookie
  *   `gp_auth` = userId.pinVersion.expiresAt.hmac. Changing the PIN bumps pinVersion, which
  *   signs out every other device.
- * - Accounts created before PINs existed keep working without one (they are offered a
- *   PIN); once a PIN is set, writes for that account need the cookie.
+ * - Accounts created before PINs existed have no proof of ownership. Until
+ *   `LEGACY_CLAIM_UNTIL` they may still sign in by name, and must then set a PIN before
+ *   anything is written for them; afterwards only a device that already holds their cookie
+ *   can reach them. Every write needs a PIN-protected account and its current cookie.
  */
 
 import crypto from 'crypto';
+import { promisify } from 'util';
 import type { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import User from '@/models/User';
@@ -21,23 +24,49 @@ export const AUTH_COOKIE = 'gp_auth';
 const COOKIE_MAX_AGE_S = 180 * 24 * 60 * 60; // 180 days
 export const PIN_MAX_ATTEMPTS = 5;
 export const PIN_LOCK_MS = 15 * 60 * 1000;
+/**
+ * End of the 180-day grace period for accounts without a PIN (PINs launched 2026-12-06; ends
+ * 2027-06-04 24:00, UTC+7). Until then anyone may sign in to one by name (and must set a PIN
+ * before anything is saved); afterwards only a device that already holds the account's
+ * cookie can.
+ */
+export const LEGACY_CLAIM_UNTIL = Date.UTC(2027, 5, 4, 17, 0, 0);
+
+export function legacyClaimOpen(now = Date.now()): boolean {
+  return now < LEGACY_CLAIM_UNTIL;
+}
+
+const scrypt = promisify(crypto.scrypt) as (pw: string, salt: string, keylen: number) => Promise<Buffer>;
 
 
 export function isValidPin(pin: unknown): pin is string {
   return typeof pin === 'string' && /^\d{4}$/.test(pin);
 }
 
-export function hashPin(pin: string): string {
+const COMMON_PINS = new Set(['1212', '1004', '2000', '2580', '6969', '4321', '1122', '1313', '7777', '0007', '1010', '2020', '0101', '6789']);
+
+/** PINs a guesser tries first: one digit repeated, runs up or down, and the most common picks. */
+export function isWeakPin(pin: string): boolean {
+  if (/^(\d)\1{3}$/.test(pin)) return true;
+  const d = pin.split('').map(Number);
+  const steps = d.slice(1).map((n, i) => n - d[i]);
+  if (steps.every((s) => s === 1) || steps.every((s) => s === -1)) return true;
+  return COMMON_PINS.has(pin);
+}
+
+/** Salted scrypt hash (async: hashing never blocks the event loop for other requests). */
+export async function hashPin(pin: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(pin, salt, 32).toString('hex');
+  const hash = (await scrypt(pin, salt, 32)).toString('hex');
   return `${salt}:${hash}`;
 }
 
-export function verifyPinHash(pin: string, stored: string | null | undefined): boolean {
+export async function verifyPinHash(pin: string, stored: string | null | undefined): Promise<boolean> {
   if (!stored || !stored.includes(':')) return false;
   const [salt, hash] = stored.split(':');
   const expected = Buffer.from(hash, 'hex');
-  const actual = crypto.scryptSync(pin, salt, expected.length);
+  if (!expected.length) return false;
+  const actual = await scrypt(pin, salt, expected.length);
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
 
@@ -116,11 +145,15 @@ export function clearAuthCookie(res: NextResponse) {
 
 export type AuthCheck =
   | { ok: true; userId: string; hasPin: boolean }
-  | { ok: false; status: number; error: string };
+  | { ok: false; status: number; error: string; needsPin?: boolean };
+
+export const NEEDS_PIN_ERROR = 'Set a 4-digit PIN for this account before saving progress';
+const NEEDS_PIN: AuthCheck = { ok: false, status: 403, error: NEEDS_PIN_ERROR, needsPin: true };
 
 /**
  * Strict check: the request carries a valid cookie for `userId` whose pinVersion is current.
- * Used for everything that spends or claims rewards.
+ * Used for reward reads and actions; `hasPin` tells callers that write whether the account
+ * is protected yet (use `requireOwner` for writes).
  */
 export async function requireSignedIn(request: Request, userId?: string | null): Promise<AuthCheck> {
   const claims = getAuthClaims(request);
@@ -135,17 +168,18 @@ export async function requireSignedIn(request: Request, userId?: string | null):
 }
 
 /**
- * Lenient check for legacy writes (scores, avatar, username): accounts without a PIN stay
- * open as before; a PIN-protected account needs a current cookie for itself.
+ * Check for every write to an account (scores, saves, avatar, username, rewards): the
+ * account has a PIN and the request carries its current cookie. Accounts without a PIN are
+ * read-only until their owner sets one (see LEGACY_CLAIM_UNTIL).
  */
-export async function requireOwnerIfProtected(request: Request, userId: string): Promise<AuthCheck> {
+export async function requireOwner(request: Request, userId: string): Promise<AuthCheck> {
   if (!mongoose.Types.ObjectId.isValid(userId)) return { ok: false, status: 404, error: 'User not found' };
   const user = await User.findById(userId).select('+pinHash pinVersion').lean();
   if (!user) return { ok: false, status: 404, error: 'User not found' };
-  if (!user.pinHash) return { ok: true, userId, hasPin: false };
   const claims = getAuthClaims(request);
   if (!claims || claims.userId !== userId || claims.pinVersion !== (user.pinVersion ?? 0)) {
-    return { ok: false, status: 401, error: 'This account is protected by a PIN. Please sign in again' };
+    return { ok: false, status: 401, error: 'Please sign in to this account again' };
   }
+  if (!user.pinHash) return NEEDS_PIN;
   return { ok: true, userId, hasPin: true };
 }

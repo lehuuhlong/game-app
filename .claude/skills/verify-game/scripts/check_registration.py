@@ -318,7 +318,14 @@ def main() -> int:
             "atomic write (score route SCORE_FIELD entry or case)",
             f"score route: add '{gid}' to SCORE_FIELD (best score) or a `case '{gid}':` (counters, times)",
         )
-    r.need("src/app/api/leaderboard/route.ts", f'game === "{gid}"', "leaderboard query (api/leaderboard/route.ts)")
+    lb = "src/app/api/leaderboard/route.ts"
+    r.check(
+        r.matches(lb, rf'^\s*["\']?{re.escape(gid)}["\']?\s*:\s*(scoreBoard|duelBoard|\{{)')
+        or r.in_block(lb, "const TIME_FIELDS", f"{gid}:")
+        or r.has(lb, f'game === "{gid}"'),
+        "leaderboard board (api/leaderboard/route.ts)",
+        f"leaderboard board  →  {lb} (expected: a `{gid}: scoreBoard(...)` / `duelBoard(...)` entry in SCORE_BOARDS or a TIME_FIELDS entry)",
+    )
 
     if field:
         found = r.count("src/models/User.ts", field)

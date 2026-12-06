@@ -12,11 +12,12 @@ import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { verifyAndConsumeGameSession } from '@/lib/gameSession';
-import { requireOwnerIfProtected } from '@/lib/authSession';
+import { requireOwner } from '@/lib/authSession';
 import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
 import { isProgressiveGame, isResumableGame, isScoreGame, runMaxAgeMs } from '@/config/gameRules';
 import { checkReplay } from '@/lib/replay';
+import { PIKACHU_DURATION_SLACK_S, carriedPikachuSeconds, sanitizePikachuSave } from '@/lib/pikachuSave';
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
   beginner: 'msBestBeginner',
@@ -83,9 +84,9 @@ export async function PATCH(
 
     // 1.5 PIN-protected accounts only accept scores from a device signed in to them
     await dbConnect();
-    const owner = await requireOwnerIfProtected(request, id);
+    const owner = await requireOwner(request, id);
     if (!owner.ok) {
-      return NextResponse.json({ error: owner.error }, { status: owner.status });
+      return NextResponse.json({ error: owner.error, needsPin: owner.needsPin }, { status: owner.status });
     }
 
     // 2. Cryptographic Game Session Verification
@@ -136,6 +137,13 @@ export async function PATCH(
         isProgressiveGame(game) ||
         ['minesweeper', 'sudoku', 'line98', 'blockdrop', 'spaceinvaders', 'typecomet'].includes(game);
       elapsedSeconds = isPuzzleOrLongGame ? Math.max(serverElapsed, reportedDuration) : serverElapsed || reportedDuration;
+    }
+    // Pikachu has no replay: a resumed run may claim only the play time its stored checkpoint
+    // vouches for plus this run's server clock (see src/lib/pikachuSave.ts).
+    if (game === 'pikachu') {
+      const prev = await User.findById(id).select('pikachuSavedGame').lean();
+      const vouched = carriedPikachuSeconds(prev?.pikachuSavedGame) + serverElapsed + PIKACHU_DURATION_SLACK_S;
+      elapsedSeconds = Math.max(serverElapsed, Math.min(elapsedSeconds, vouched));
     }
 
     // 3. Proportional Rate of Score & Sanity Checks
@@ -211,31 +219,14 @@ export async function PATCH(
       const n = num(v);
       if (n !== null && n > 0) max[field] = n;
     };
-    const duel = (wins: string, total: string, won: unknown) => {
-      inc[total] = 1;
-      if (won === true) inc[wins] = 1;
-    };
 
     switch (game) {
       case '2048':
         bestScore('bestScore2048', body.score);
         bestScore('highest2048Tile', body.highestTile);
         break;
-      case 'caro':
-        duel('caroWins', 'caroTotal', body.won);
-        break;
-      case 'chess':
-        duel('chessWins', 'chessTotal', body.won);
-        break;
-      case 'battleship':
-        duel('battleshipWins', 'battleshipTotal', body.won);
-        break;
-      case 'monopoly':
-        duel('monopolyWins', 'monopolyTotal', body.won);
-        break;
-      case 'wordchain':
-        duel('wordchainWins', 'wordchainTotal', body.won);
-        break;
+      // Online 1v1 games (caro, chess, …) are not score games: their wins come only from
+      // signed results in POST /api/matches (SIGNED_RESULT_GAMES in config/gameRules.ts).
       case 'minesweeper':
       case 'sudoku': {
         const field = (game === 'minesweeper' ? MS_FIELD_MAP : SUDOKU_FIELD_MAP)[body.difficulty];
@@ -265,8 +256,13 @@ export async function PATCH(
       case 'pikachu':
         bestScore('pikachuBestScore', body.score);
         bestScore('pikachuHighestLevel', body.level);
-        if (body.savedGame !== undefined) set.pikachuSavedGame = body.savedGame;
-        else if (body.isFinal === true) set.pikachuSavedGame = null;
+        if (body.savedGame !== undefined && body.savedGame !== null) {
+          const clean = sanitizePikachuSave(body.savedGame, { score: reportedScore, maxDurationS: elapsedSeconds });
+          if (!clean) return NextResponse.json({ error: 'Invalid save payload' }, { status: 400 });
+          set.pikachuSavedGame = clean;
+        } else if (body.savedGame === null || body.isFinal === true) {
+          set.pikachuSavedGame = null;
+        }
         break;
       case 'aimtrainer':
         // Handled below: score and accuracy are one record, so they move together.

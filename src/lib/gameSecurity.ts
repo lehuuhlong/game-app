@@ -61,10 +61,20 @@ export function validateGameScore(
     case 'pikachu': {
       // Pikachu: Progressive multi-level board clearing. Rate of score is constrained
       // by board size (48 pairs per board) and matching animation speed (~30-60s per board).
-      const levelNum = Number(extraData.level || 1);
-      // For resumed progressive games on level 2+, account for minimum duration of completed prior boards
-      const minPriorDuration = levelNum > 1 ? (levelNum - 1) * 20 : 0;
-      const effectiveDuration = Math.max(durationSeconds, minPriorDuration);
+      // The level is client-reported, so it may only tighten the checks: reaching level N
+      // takes at least 20 s per cleared board of real (server-vouched) play time, and one board
+      // pays at most ~25,000 points (pairs + combo + time bonus).
+      const levelNum = Number(extraData.level ?? 1);
+      if (!Number.isInteger(levelNum) || levelNum < 1 || levelNum > 10_000) {
+        return { valid: false, reason: 'Invalid Pikachu level' };
+      }
+      if (levelNum > 1 && durationSeconds < (levelNum - 1) * 20) {
+        return { valid: false, reason: 'Duration too short for the reported Pikachu level' };
+      }
+      if (score > levelNum * 25000) {
+        return { valid: false, reason: 'Pikachu score exceeds the maximum for the reported level' };
+      }
+      const effectiveDuration = durationSeconds;
 
       if (score > 2000 && effectiveDuration < 10) {
         return { valid: false, reason: 'Duration too short for Pikachu score' };
@@ -272,7 +282,26 @@ export function validateGameScore(
     }
 
     case 'brickbreaker': {
-      // Skip strict rate/duration validation so players keep their exact earned score across all stages
+      // Neon Brick Breaker (src/games/brickbreaker/useBrickBreakerEngine.ts): every broken brick
+      // counts once in `bricksBroken` and pays at most 100 × combo (≤ ×5) × stage; clearing
+      // stage s pays 1000 × s. So score ≤ 500 · L · bricks + 1000 · L(L+1)/2 for stage L.
+      const level = Number(extraData.level);
+      const bricks = Number(extraData.bricksBroken);
+      if (score === 0) return { valid: true };
+      if (!Number.isInteger(level) || level < 1 || !Number.isInteger(bricks) || bricks < 0) {
+        return { valid: false, reason: 'Brick Breaker score reported without valid run statistics' };
+      }
+      if (score > 500 * level * bricks + 500 * level * (level + 1)) {
+        return { valid: false, reason: 'Brick Breaker score is inconsistent with bricks broken and stage' };
+      }
+      // A stage takes more than a few seconds; explosive chains break many bricks at once,
+      // but not dozens per second over a whole run.
+      if (level > 1 && durationSeconds < (level - 1) * 5) {
+        return { valid: false, reason: 'Duration too short for the reported Brick Breaker stage' };
+      }
+      if (bricks > 30 && durationSeconds > 0 && bricks / durationSeconds > 20) {
+        return { valid: false, reason: 'Brick Breaker break rate is too fast' };
+      }
       return { valid: true };
     }
 

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { io, Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
+import { connectGameSocket } from '@/lib/gameSocket';
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -57,7 +58,7 @@ export function useMonopoly(username: string, userId?: string) {
 
   const getSocket = useCallback((): Socket<ServerToClientEvents, ClientToServerEvents> => {
     if (!socketRef.current) {
-      socketRef.current = io(SOCKET_URL, {
+      socketRef.current = connectGameSocket(SOCKET_URL, {
         transports: ['websocket', 'polling'],
         withCredentials: true,
       });

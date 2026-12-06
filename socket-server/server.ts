@@ -29,6 +29,8 @@ const io = new SocketIOServer(httpServer, {
     credentials: true,
   },
   transports: ["websocket", "polling"],
+  // Game events are small JSON objects; the default (1 MB) only helps a flood.
+  maxHttpBufferSize: 64 * 1024,
 });
 
 // Stats endpoint for the frontend
