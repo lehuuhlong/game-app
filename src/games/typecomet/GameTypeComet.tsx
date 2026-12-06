@@ -13,7 +13,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
@@ -126,7 +127,7 @@ export function GameTypeComet() {
   const { user, refreshUser } = useAuth();
   const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreTypeComet ?? 0;
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
 
   const {
     canvasRef,
