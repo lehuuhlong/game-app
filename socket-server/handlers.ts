@@ -14,6 +14,7 @@ import { forgetSignedMatch } from "./core/matchSignature";
 import { ALL_GAME_MODULES, getGameModule, getMaxPlayers } from "./games";
 import type { GameEventContext } from "./games/types";
 import { authenticateSocket, guestName } from "./core/socketAuth";
+import { isDraining, DRAINING_MESSAGE } from "./core/shutdown";
 
 /** Per-socket event budget: a burst of EVENT_BURST, refilled at EVENTS_PER_SECOND. */
 const EVENT_BURST = 120;
@@ -136,6 +137,11 @@ export function registerSocketHandlers(io: GameIO): void {
         if (action === "join") {
           socket.emit("error", { message: "Room not found." });
           console.log(`⚠️ Join failed: Room ${roomId} does not exist (user: ${username}, game: ${gameType})`);
+          return;
+        }
+        // Shutting down: new rooms belong on the next server, which takes the next connection.
+        if (isDraining()) {
+          socket.emit("error", { message: DRAINING_MESSAGE });
           return;
         }
         const now = Date.now();
