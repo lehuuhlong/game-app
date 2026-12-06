@@ -187,9 +187,11 @@ export interface LoggedMove {
 const inBoard = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < BOARD_SIZE;
 
 /** Replay a run from its seed and move list. */
+/** `onStep` (replay viewer) sees the board after the deal and after every move. */
 export function replayLine98(
   rng: Rng,
-  moves: unknown[]
+  moves: unknown[],
+  onStep?: (board: Cell[][], previews: PreviewBall[], score: number, move: Coord[] | null) => void
 ): { ok: boolean; reason?: string; score: number; moveCount: number; over: boolean } {
   const setup = initialSetup(rng);
   let board = setup.board;
@@ -197,6 +199,7 @@ export function replayLine98(
   let score = 0;
   let moveCount = 0;
   let over = false;
+  onStep?.(board, previews, score, null);
   for (const raw of moves) {
     const m = raw as LoggedMove;
     if (!m || !m.from || !m.to || ![m.from.r, m.from.c, m.to.r, m.to.c].every(inBoard)) {
@@ -217,6 +220,7 @@ export function replayLine98(
       previews = turn.previews;
       over = turn.gameOver;
     }
+    onStep?.(board, previews, score, [from, to]);
   }
   return { ok: true, score, moveCount, over };
 }

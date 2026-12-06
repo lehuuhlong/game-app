@@ -32,6 +32,9 @@ export interface IDailyEntry extends Document {
   coins: number;
   startedAt: Date;
   finishedAt: Date | null;
+  /** The verified run's input log, for the replay viewer (src/lib/replay/stored.ts). Not
+   *  selected by default: board queries never need it. */
+  replay?: Record<string, unknown> | null;
 }
 
 const DailyEntrySchema = new Schema<IDailyEntry>(
@@ -51,6 +54,7 @@ const DailyEntrySchema = new Schema<IDailyEntry>(
     coins: { type: Number, default: 0 },
     startedAt: { type: Date, default: Date.now },
     finishedAt: { type: Date, default: null },
+    replay: { type: Schema.Types.Mixed, default: undefined, select: false },
   },
   { versionKey: false },
 );

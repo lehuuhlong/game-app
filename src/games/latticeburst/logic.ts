@@ -235,11 +235,14 @@ export function encodeMove(slot: number, row: number, col: number): string {
 }
 
 /** Replay a run from its seed and placement log. */
+/** `onStep` (replay viewer) sees the run after the deal and after every placement. */
 export function replayRun(
   seed: string,
-  log: string
+  log: string,
+  onStep?: (state: RunState) => void
 ): { ok: boolean; reason?: string; score: number; lines: number; moves: number; bestHeat: number } {
   let state = newRun(seed);
+  onStep?.(state);
   let over = !hasAnyMove(state.board, state.tray);
   if (log.length % 3 !== 0 || !/^[0-9]*$/.test(log)) {
     return { ok: false, reason: 'Malformed placement log', score: 0, lines: 0, moves: 0, bestHeat: 0 };
@@ -251,6 +254,7 @@ export function replayRun(
     if (!outcome) return fail('Illegal placement');
     state = outcome.state;
     over = outcome.gameOver;
+    onStep?.(state);
   }
   return { ok: true, score: state.score, lines: state.lines, moves: state.moves, bestHeat: state.bestHeat };
 }

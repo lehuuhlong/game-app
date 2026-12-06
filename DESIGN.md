@@ -456,6 +456,7 @@ Current sliding indicators (keep this list up to date):
 | Minesweeper difficulty tabs | `src/games/minesweeper/GameMinesweeper.tsx` | `accent` 2px underline | `ms-tab` | 400 / 30 |
 | Landing "Featured games" cover rail (the gold countdown tick under the selected cover) | `src/components/landing/observatory/Launcher.tsx` | gold 2px tick; the rail is a `motion.div` with `layoutScroll` because it scrolls on phones | `launcher-cover-tick` | 380 / 32 |
 | Bot setup pickers (level, side) | `src/components/shared/BotSetupCard.tsx` (`RovingRadioGroup`) | `accent` edge + `bg-accent/15` pill, `rounded-xl` | `bot-option-pill-${useId()}` (one per group: the card renders two) | 520 / 40 / 0.9 |
+| Replay speed (1× / 2× / 4× / 8×) | `src/components/replay/ReplayViewer.tsx` | `bg-cta` pill | `replay-speed` | 520 / 40 / 0.9 |
 
 A control inside a scrolling container needs `layoutScroll` on that container (as a `motion.div`), or the indicator starts from the wrong place after the container scrolls.
 

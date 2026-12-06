@@ -25,6 +25,7 @@ import { getGameDisplayTitle } from '@/config/games';
 import { dayIndexFromKey, nextVnMidnight, vnDayKey } from '@/lib/vnTime';
 import { issueDailySession, type IssueSessionResult, type SessionClaims } from '@/lib/gameSession';
 import { replayPasses } from '@/lib/replay';
+import { storedReplayOf } from '@/lib/replay/stored';
 import { validateGameScore } from '@/lib/gameSecurity';
 import { grant, withProgress } from '@/lib/progression/core';
 import { recordOpsEvent } from '@/lib/opsLog';
@@ -175,9 +176,11 @@ export async function finishDailyRun(
     const streak = verified ? (prev?.streak ?? 0) + 1 : 0;
     const coins = verified ? dailyCoins(streak) : 0;
 
+    // Verified runs keep their input log for the replay viewer.
+    const replay = verified ? storedReplayOf(rule.id, data) : null;
     const entry = await DailyEntry.findOneAndUpdate(
       { day: claims.day, userId, runId: claims.runId, status: 'started' },
-      { $set: { ...scored, status: 'finished', streak, coins, finishedAt: new Date() } },
+      { $set: { ...scored, status: 'finished', streak, coins, finishedAt: new Date(), ...(replay ? { replay } : {}) } },
       { returnDocument: 'after' }
     );
     if (!entry) return null; // already finished, or not this player's ranked run

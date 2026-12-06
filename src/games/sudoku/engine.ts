@@ -35,10 +35,12 @@ function isFull(board: number[][]): boolean {
  * Replay a game's entries with the game's rules: a digit that differs from the solution is a
  * mistake (MAX_ERRORS ends the game); the game is won when the board is full without conflicts.
  */
+/** `onStep` (replay viewer) sees the board after every entry (the board is reused: copy it). */
 export function replaySudoku(
   seed: string,
   difficulty: Difficulty,
-  entries: unknown[]
+  entries: unknown[],
+  onStep?: (board: number[][], errors: number, entry: SudokuEntry) => void
 ): { ok: boolean; reason?: string; won: boolean; errors: number } {
   const { solved, puzzle } = dealSudoku(seed, difficulty);
   const board = cloneBoard(puzzle);
@@ -55,9 +57,11 @@ export function replaySudoku(
     if (won || errors >= MAX_ERRORS) return { ok: false, reason: "Entries logged after the game ended", won, errors };
     if (puzzle[r][c] !== EMPTY_CELL) return { ok: false, reason: "Entry on a given cell", won, errors };
     board[r][c] = v;
-    if (v === EMPTY_CELL) continue;
-    if (solved[r][c] !== v) errors++;
-    if (errors < MAX_ERRORS && getConflicts(board).length === 0 && isFull(board)) won = true;
+    if (v !== EMPTY_CELL) {
+      if (solved[r][c] !== v) errors++;
+      if (errors < MAX_ERRORS && getConflicts(board).length === 0 && isFull(board)) won = true;
+    }
+    onStep?.(board, errors, [r, c, v]);
   }
   return { ok: true, won, errors };
 }

@@ -262,14 +262,17 @@ export function applyAction(state: MinesweeperState, action: MinesweeperAction):
 }
 
 /** Replay a game from its seed and actions. */
+/** `onStep` (replay viewer) sees the state before the first action and after every action. */
 export function replayMinesweeper(
   seed: string,
   difficulty: Difficulty,
   actions: unknown[],
-  maxRevives: number
+  maxRevives: number,
+  onStep?: (state: MinesweeperState, action: MinesweeperAction | null) => void
 ): { ok: boolean; reason?: string; status: GameStatus; revives: number } {
   let state = createInitialState(difficulty, seed);
   let revives = 0;
+  onStep?.(state, null);
   for (const raw of actions) {
     if (
       !Array.isArray(raw) ||
@@ -285,6 +288,7 @@ export function replayMinesweeper(
       if (++revives > maxRevives) return { ok: false, reason: "Too many continues", status: state.gameStatus, revives };
     }
     state = applyAction(state, raw as MinesweeperAction);
+    onStep?.(state, raw as MinesweeperAction);
   }
   return { ok: true, status: state.gameStatus, revives };
 }
