@@ -18,7 +18,7 @@ import { useDailyMode } from '@/components/daily/DailyContext';
  * - `getSeed()` is the run's seed for seeded games; `getElapsedDuration()` counts from the
  *   run's start on the server clock (corrected to this device's clock).
  *
- * Inside the Daily Challenge (src/components/daily/DailyContext.tsx):
+ * Inside the Daily Challenge or a Weekly Tournament attempt (src/components/daily/DailyContext.tsx):
  * - ranked: the first token is the day's ranked run (`daily: true`), asked for once. The first
  *   new-run call keeps it (a game may pre-warm with a plain call, then start with `force`); any
  *   later new run ends the ranked attempt: the token is dropped and the seed kept, so the game
@@ -131,7 +131,7 @@ export function useGameSession(gameType: string) {
       const keepStart = keepClientStart && startTimeRef.current ? startTimeRef.current : null;
       const promise = (async () => {
         const data = mode
-          ? await request('/api/games/session', { daily: true }, mode.onStartError)
+          ? await request('/api/games/session', mode.startBody ?? { daily: true }, mode.onStartError)
           : await request('/api/games/session', { userId: userId ?? undefined });
         if (data && adopt(data, generation, keepStart)) return data.sessionToken;
         return generation === generationRef.current ? null : sessionTokenRef.current;

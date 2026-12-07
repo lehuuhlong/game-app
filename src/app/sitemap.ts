@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/games`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/leaderboard`, changeFrequency: 'hourly', priority: 0.7 },
     { url: `${base}/daily`, changeFrequency: 'daily', priority: 0.7 },
+    { url: `${base}/weekly`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${base}/watch`, changeFrequency: 'hourly', priority: 0.5 },
   ];
   for (const game of GAMES) {

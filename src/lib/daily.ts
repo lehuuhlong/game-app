@@ -96,7 +96,7 @@ export async function startDailyRun(userId: string, gameType: string): Promise<S
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-interface Scored {
+export interface Scored {
   outcome: DailyOutcome;
   rankValue: number | null;
   score: number | null;
@@ -104,8 +104,11 @@ interface Scored {
   guesses: number | null;
 }
 
-/** Turn a finished run into its ranked value. `data` is the match gameData + score + result. */
-function scoreRun(rule: DailyGameRule, claims: SessionClaims, data: Record<string, unknown>, elapsedSec: number): Scored {
+/**
+ * Turn a finished run into its ranked value. `data` is the match gameData + score + result.
+ * Shared with the Weekly Tournament (src/lib/weekly.ts), which ranks by the same rules.
+ */
+export function scoreRun(rule: DailyGameRule, claims: SessionClaims, data: Record<string, unknown>, elapsedSec: number): Scored {
   const timeSec = Math.max(1, Math.round(elapsedSec));
   const base: Scored = { outcome: 'unverified', rankValue: null, score: null, timeSec, guesses: null };
   if (rule.difficulty) {
