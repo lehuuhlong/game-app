@@ -16,6 +16,8 @@ export interface BotSetupCardProps<S extends string> {
   /** Whether the player is signed in (bot games are only saved for signed-in players). */
   signedIn: boolean;
   onStart: (level: BotLevel, side: S) => void;
+  /** Render as one section of a lobby sheet instead of a card of its own. */
+  section?: boolean;
 }
 
 interface RadioOption<T extends string> {
@@ -106,12 +108,13 @@ export function BotSetupCard<S extends string>({
   defaultSide,
   signedIn,
   onStart,
+  section = false,
 }: BotSetupCardProps<S>) {
   const [level, setLevel] = useState<BotLevel>("medium");
   const [side, setSide] = useState<S>(defaultSide);
 
   return (
-    <div className="sheet taped relative space-y-4 rounded-[6px] p-5 [--tape-rot:2deg] [--tape-x:30%] sm:p-6">
+    <div className={section ? "relative space-y-4 p-5 sm:p-6" : "sheet taped relative space-y-4 rounded-[6px] p-5 [--tape-rot:2deg] [--tape-x:30%] sm:p-6"}>
       <div className="flex items-center gap-2.5">
         <svg
           width="20"

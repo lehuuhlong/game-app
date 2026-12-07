@@ -192,7 +192,7 @@ export function validateGameScore(
 
       // 2. Proportional duration check:
       // In Block Drop, rapid hard-drops can yield high points, especially at higher levels
-      // where Tetris clears award 800 * level points.
+      // where 4-line clears award 800 * level points.
       // High-speed players at high levels can achieve 4,000 - 8,000 pts/sec during bursts.
       if (score > 1500) {
         const maxPtsPerSecond = Math.max(4000, calculatedLevel * 3000);
@@ -220,7 +220,7 @@ export function validateGameScore(
           return { valid: false, reason: 'Reported level does not match cleared lines' };
         }
         // Maximum theoretical score for cleared lines:
-        // Optimal play (all 4-line Tetrises at corresponding levels) + hard-drop bonus
+        // Optimal play (all 4-line clears at corresponding levels) + hard-drop bonus
         const effectiveLevel = Math.max(1, Math.floor(lines / 10) + 1);
         const maxLineClearPts = 1000 * effectiveLevel * (effectiveLevel + 1);
         const maxHardDropPts = (lines * 3 + 30) * 40;

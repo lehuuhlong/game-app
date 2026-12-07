@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PortalDialog } from "@/components/shared/PortalDialog";
 import { useAuth } from "./AuthProvider";
 import { PinField } from "./PinField";
+import { PenArrow } from "@/components/notebook/doodles";
 
 export interface LoginModalProps {
   onSuccess?: () => void;
@@ -159,7 +160,7 @@ export function LoginModal({
       ? "Type the same 4 digits again."
       : subtitle;
   const cta =
-    step === "name" ? "Continue →" : step === "create" ? "Next →" : step === "confirm" ? "Create account →" : "Sign in →";
+    step === "name" ? "Continue" : step === "create" ? "Next" : step === "confirm" ? "Create account" : "Sign in";
 
   return (
     <PortalDialog
@@ -284,7 +285,10 @@ export function LoginModal({
                 Saving...
               </span>
             ) : (
-              cta
+              <>
+                {cta}
+                <PenArrow className="h-3 w-6" draw={false} />
+              </>
             )}
           </button>
         </form>

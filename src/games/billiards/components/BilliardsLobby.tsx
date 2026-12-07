@@ -74,10 +74,10 @@ export function BilliardsLobby({
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-4"
+          className="sheet taped relative divide-y divide-dashed divide-border-hover [--tape-rot:2deg] [--tape-x:30%]"
         >
-          {/* Create Room Card */}
-          <div className="sheet relative space-y-4 rounded-[6px] p-5 sm:p-6">
+          {/* Create a room */}
+          <div className="relative space-y-4 p-5 sm:p-6">
             <div>
               <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
               <p className="mt-2 text-sm text-foreground-secondary">
@@ -93,8 +93,8 @@ export function BilliardsLobby({
             </button>
           </div>
 
-          {/* Join Room Card */}
-          <div className="sheet relative space-y-3 rounded-[6px] p-5 sm:p-6">
+          {/* Join a room */}
+          <div className="relative space-y-3 p-5 sm:p-6">
             <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
             <form onSubmit={handleJoinSubmit} className="flex gap-2">
               <input

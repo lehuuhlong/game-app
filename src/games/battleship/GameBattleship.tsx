@@ -209,9 +209,9 @@ export function GameBattleship() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-md mx-auto space-y-4"
+            className="sheet taped relative divide-y divide-dashed divide-border-hover [--tape-rot:2deg] [--tape-x:30%] w-full max-w-md mx-auto"
           >
-            <div className="sheet relative space-y-4 rounded-[6px] p-5 sm:p-6">
+            <div className="relative space-y-4 p-5 sm:p-6">
               <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
               <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>
               <button
@@ -222,7 +222,7 @@ export function GameBattleship() {
               </button>
             </div>
 
-            <div className="sheet relative space-y-3 rounded-[6px] p-5 sm:p-6">
+            <div className="relative space-y-3 p-5 sm:p-6">
               <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
               <div className="flex gap-2">
                 <input

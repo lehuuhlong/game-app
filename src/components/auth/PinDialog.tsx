@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { PortalDialog } from "@/components/shared/PortalDialog";
 import { useAuth } from "./AuthProvider";
 import { PinField } from "./PinField";
+import { PenArrow } from "@/components/notebook/doodles";
 
 type Stage = "current" | "new" | "confirm";
 
@@ -133,7 +134,16 @@ export function PinDialog({
               disabled={busy}
               className="btn-ink h-11 w-full px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              {busy ? "Saving..." : stage === "confirm" ? "Save PIN" : "Next →"}
+              {busy ? (
+                "Saving..."
+              ) : stage === "confirm" ? (
+                "Save PIN"
+              ) : (
+                <>
+                  Next
+                  <PenArrow className="h-3 w-6" draw={false} />
+                </>
+              )}
             </button>
             {required && (
               <button

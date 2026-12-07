@@ -415,12 +415,12 @@ export function GameNeonSnake() {
             {/* ── Overlay: Paused ─────────────────────────────────────────── */}
             {gameState.status === "PAUSED" && (
               <div className="absolute inset-0 bg-[#050a18]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">
-                  System Paused
-                </span>
-                <h2 className="text-2xl font-black text-foreground mb-4">
+                <h2 className="text-2xl font-black text-foreground">
                   Run Suspended
                 </h2>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mt-1 mb-4">
+                  System Paused
+                </span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
