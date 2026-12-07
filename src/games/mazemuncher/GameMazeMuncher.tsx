@@ -177,6 +177,8 @@ export function GameMazeMuncher() {
               level: stats.level,
               bits: stats.bits,
               takedowns: stats.takedowns,
+              cores: stats.cores,
+              shards: stats.shards,
               stagesCleared: stats.stagesCleared,
             },
           }),

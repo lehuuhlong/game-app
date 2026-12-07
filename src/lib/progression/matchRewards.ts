@@ -7,13 +7,16 @@
  *   server decided the result;
  * - bot practice games and solo runs: the player, only when the request comes from a device
  *   signed in to them, or (solo) when the run's HMAC session token was issued to them.
- * Solo scores count toward score quests only if they pass the anti-cheat rules.
+ * Solo scores count toward score quests only if they pass the anti-cheat rules, checked
+ * against the same play time as the score route (src/lib/scoreDuration.ts).
  */
 
 import mongoose from 'mongoose';
 import { getAuthClaims } from '@/lib/authSession';
 import { readGameSessionToken } from '@/lib/gameSession';
 import { validateGameScore } from '@/lib/gameSecurity';
+import { scoreCheckSeconds } from '@/lib/scoreDuration';
+import { recordOpsEvent } from '@/lib/opsLog';
 import { MIN_PLAY_SECONDS } from '@/config/progression/rewards';
 import { recordPlay } from './actions';
 
@@ -37,6 +40,8 @@ export async function awardMatchRewards(opts: {
   isBotMatch: boolean;
   sessionToken?: unknown;
   durationSec: number;
+  /** Play time the client reported for a solo run (resumed runs may report more than the server clock). */
+  reportedDurationSec?: number;
   gameData?: Record<string, unknown> | null;
 }) {
   try {
@@ -84,8 +89,16 @@ export async function awardMatchRewards(opts: {
     let score: number | null = null;
     const raw = Number(player.score);
     if (Number.isFinite(raw) && raw > 0) {
-      const check = validateGameScore(gameType, raw, duration, { ...(opts.gameData ?? {}), elapsedSeconds: duration });
+      const checkSeconds = await scoreCheckSeconds({
+        game: gameType,
+        claims: session,
+        serverElapsed: duration,
+        reportedDuration: Number(opts.reportedDurationSec) || 0,
+        userId,
+      });
+      const check = validateGameScore(gameType, raw, checkSeconds, { ...(opts.gameData ?? {}), elapsedSeconds: checkSeconds });
       if (check.valid) score = raw;
+      else recordOpsEvent({ kind: 'score_rejected', game: gameType, userId, reason: check.reason || 'validation failed', where: 'quest' });
     }
     await recordPlay({
       userId,

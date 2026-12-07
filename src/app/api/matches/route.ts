@@ -648,6 +648,7 @@ export async function POST(request: Request) {
         isBotMatch,
         sessionToken,
         durationSec: Number(matchDuration) || 0,
+        reportedDurationSec: Number(duration) || 0,
         gameData: storedGameData,
       });
 

@@ -15,10 +15,11 @@ import { verifyAndConsumeGameSession } from '@/lib/gameSession';
 import { requireOwner } from '@/lib/authSession';
 import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
-import { isProgressiveGame, isResumableGame, isScoreGame, runMaxAgeMs } from '@/config/gameRules';
+import { isScoreGame } from '@/config/gameRules';
 import { checkReplay } from '@/lib/replay';
 import { recordOpsEvent } from '@/lib/opsLog';
-import { PIKACHU_DURATION_SLACK_S, pikachuSecondsBeforeRun, sanitizePikachuSave } from '@/lib/pikachuSave';
+import { sanitizePikachuSave } from '@/lib/pikachuSave';
+import { scoreCheckSeconds } from '@/lib/scoreDuration';
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
   beginner: 'msBestBeginner',
@@ -126,30 +127,15 @@ export async function PATCH(
         : typeof body.time === 'number' && body.time >= 0
         ? body.time
         : 0;
-    const serverElapsed = sessionVerification.elapsedSeconds || 0;
-
-    // The run's duration is the server's clock from its first token (renewals keep it).
-    // - Resumable games (a saved run continued later with a new run) may report more, up to
-    //   the longest a run may last.
-    // - Version 1 tokens lost the run start on renewal, so long games trusted the larger of
-    //   the two; kept for runs that started before the upgrade.
-    let elapsedSeconds = serverElapsed;
-    if (isResumableGame(game)) {
-      elapsedSeconds = Math.max(serverElapsed, Math.min(reportedDuration, runMaxAgeMs(game) / 1000));
-    } else if (sessionVerification.claims?.version === 1) {
-      const isPuzzleOrLongGame =
-        isProgressiveGame(game) ||
-        ['minesweeper', 'sudoku', 'line98', 'blockdrop', 'spaceinvaders', 'typecomet'].includes(game);
-      elapsedSeconds = isPuzzleOrLongGame ? Math.max(serverElapsed, reportedDuration) : serverElapsed || reportedDuration;
-    }
-    // Pikachu has no replay: a resumed run may claim only the play time its stored checkpoint
-    // vouches for plus this run's server clock (see src/lib/pikachuSave.ts).
-    if (game === 'pikachu') {
-      const prev = await User.findById(id).select('pikachuSavedGame pikachuCarry').lean();
-      const vouched =
-        pikachuSecondsBeforeRun(prev, sessionVerification.claims?.runId) + serverElapsed + PIKACHU_DURATION_SLACK_S;
-      elapsedSeconds = Math.max(serverElapsed, Math.min(elapsedSeconds, vouched));
-    }
+    // The play time the score is checked against (src/lib/scoreDuration.ts, shared with the
+    // quest credit of POST /api/matches).
+    const elapsedSeconds = await scoreCheckSeconds({
+      game,
+      claims: sessionVerification.claims,
+      serverElapsed: sessionVerification.elapsedSeconds || 0,
+      reportedDuration,
+      userId: id,
+    });
 
     // 3. Proportional Rate of Score & Sanity Checks
     const reportedScore =
