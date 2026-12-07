@@ -135,7 +135,7 @@ function QuestCard({ q, scope, canReroll }: { q: Quest; scope: "daily" | "weekly
       <div className="mt-4 flex items-center gap-3">
         <Bar value={q.progress} max={q.target} />
         <span className="shrink-0 font-mono text-xs tabular-nums text-chalk-3">
-          {q.kind === "score" ? (done ? "Done" : `${q.progress.toLocaleString("en-US")}`) : `${q.progress}/${q.target}`}
+          {q.progress.toLocaleString("en-US")}/{q.target.toLocaleString("en-US")}
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">

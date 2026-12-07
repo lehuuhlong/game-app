@@ -24,6 +24,8 @@ import { useDailyMode } from "@/components/daily/DailyContext";
 const OFFER_SECONDS = 10;
 /** Keys held or mashed when the run ended (Space to jump, Enter to restart) never pay. */
 const KEY_GRACE_MS = 700;
+/** Longest taps and clicks are held back while a continue price is checked (stalled network). */
+const POINTER_HOLD_MAX_MS = 4_000;
 
 interface Quote {
   cost: number | null;
@@ -211,8 +213,9 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
     };
   }, [open, decline]);
 
-  // While the price is checked, swallow keys so a mashed restart key can't start a new run
-  // before this one is saved.
+  // While the price is checked, swallow keys, taps and clicks so a mashed restart key or the
+  // next flap/jump tap can't start a new run before this one is saved (the game would drop
+  // the finished run: no score, no match, no quest progress).
   useEffect(() => {
     if (!checking) return;
     const onKey = (e: KeyboardEvent) => {
@@ -220,8 +223,23 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
       e.preventDefault();
       e.stopImmediatePropagation();
     };
+    const onPointer = (e: Event) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const pointerEvents = ["pointerdown", "mousedown", "touchstart", "click"] as const;
+    const releasePointer = () => {
+      for (const type of pointerEvents) window.removeEventListener(type, onPointer, { capture: true });
+    };
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    for (const type of pointerEvents) window.addEventListener(type, onPointer, { capture: true, passive: false });
+    // A stalled price check must not leave the page unclickable.
+    const release = setTimeout(releasePointer, POINTER_HOLD_MAX_MS);
+    return () => {
+      clearTimeout(release);
+      window.removeEventListener("keydown", onKey, true);
+      releasePointer();
+    };
   }, [checking]);
 
   // Keys go to the offer, not to the game underneath. Only Enter pays, and only after a short

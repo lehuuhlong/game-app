@@ -10,6 +10,7 @@ import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import type { Direction } from "./types";
 import { localSeed } from "@/lib/seededRandom";
+import { useDailyMode } from "@/components/daily/DailyContext";
 
 export function Game2048() {
   const {
@@ -27,6 +28,7 @@ export function Game2048() {
   } = use2048Logic();
 
   const { user, refreshUser } = useAuth();
+  const daily = useDailyMode();
   const { startSession, ensureSessionToken, getElapsedDuration, getSeed } = useGameSession("2048");
   const boardRef = useRef<HTMLDivElement>(null);
   const scoreSavedRef = useRef(false);
@@ -37,12 +39,54 @@ export function Game2048() {
     userRef.current = user;
   }, [user]);
 
+  /** The current run's match is recorded (once per run). */
+  const matchSavedRef = useRef(false);
+
   /** A new run: a new run token, then a board dealt from its seed. */
   const newRun = useCallback(async () => {
     const u = userRef.current;
+    matchSavedRef.current = false;
     await startSession(u?.id, u?.username, true);
     start(getSeed() ?? localSeed());
   }, [startSession, start, getSeed]);
+
+  /**
+   * Record the run in match history (and towards quests) once: on game over, or when the player
+   * leaves a run that already reached 2048 for a new game. The board is read now; `tokenPromise`
+   * must be taken before a new run can replace the token.
+   */
+  const recordMatch = useCallback(
+    (tokenPromise: Promise<string | null>) => {
+      if (matchSavedRef.current) return;
+      matchSavedRef.current = true;
+      const u = userRef.current;
+      const highestTile = Math.max(...tiles.map((t) => t.value), 0);
+      const gameData = { score, highestTile, moveCount, moves: getMoveLog() };
+      const elapsed = getElapsedDuration();
+      void (async () => {
+        const sessionToken = await tokenPromise;
+        fetch("/api/matches", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            gameType: "2048",
+            sessionToken,
+            players: [
+              {
+                userId: u?.id,
+                username: u ? u.username : "Guest",
+                score,
+                result: highestTile >= 2048 ? "win" : "loss",
+              },
+            ],
+            duration: elapsed,
+            gameData,
+          }),
+        }).catch((err) => console.error("Failed to save 2048 match:", err));
+      })();
+    },
+    [tiles, score, moveCount, getMoveLog, getElapsedDuration]
+  );
 
   useEffect(() => {
     if (startedRef.current) return;
@@ -82,26 +126,7 @@ export function Game2048() {
       const isGameOver = gameStatus === "lost";
 
       // Save to global matches history on final game over (lost)
-      if (isGameOver) {
-        fetch("/api/matches", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            gameType: "2048",
-            sessionToken,
-            players: [
-              {
-                userId: user?.id,
-                username: user ? user.username : "Guest",
-                score,
-                result: highestTile >= 2048 ? "win" : "loss",
-              },
-            ],
-            duration: elapsed,
-            gameData: { score, highestTile, moveCount, moves: getMoveLog() },
-          }),
-        }).catch((err) => console.error("Failed to save 2048 match:", err));
-      }
+      if (isGameOver) recordMatch(Promise.resolve(sessionToken));
 
       if (!user) return;
 
@@ -127,15 +152,22 @@ export function Game2048() {
         })
         .catch((err) => console.error("Failed to save score:", err));
     })();
-  }, [gameStatus, score, tiles, user, refreshUser, moveCount, ensureSessionToken, getElapsedDuration, getMoveLog]);
+  }, [gameStatus, score, tiles, user, refreshUser, ensureSessionToken, getElapsedDuration, getMoveLog, recordMatch]);
 
   const displayBestScore = user ? Math.max(user.bestScore2048 || 0, score) : bestScore;
 
   const handleRestart = useCallback(() => {
+    // A run that reached 2048 is a finished result even when the player starts over instead of
+    // playing on to game over: record it with this run's token before the new run replaces it.
+    // (In the Daily Challenge a restart ends the ranked attempt instead.)
+    if (!daily && gameStatus !== "lost" && Math.max(...tiles.map((t) => t.value), 0) >= 2048) {
+      const u = userRef.current;
+      recordMatch(ensureSessionToken(u?.id, u?.username));
+    }
     scoreSavedRef.current = false;
     setShowLogin(false);
     void newRun();
-  }, [newRun]);
+  }, [newRun, daily, gameStatus, tiles, recordMatch, ensureSessionToken]);
 
   // ── Keyboard Controls ──────────────────────────────────────────
   const handleKeyDown = useCallback(
