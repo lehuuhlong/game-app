@@ -6,6 +6,7 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { ContinueOffer, useContinue } from "@/components/progress";
+import { Glyph } from "@/components/notebook/Glyph";
 
 /** Sticky-note colors of the strategy tips, in order. */
 const TIP_NOTES = ["var(--sticky)", "var(--sticky-blue)", "var(--sticky-green)"];
@@ -184,10 +185,10 @@ export function GameFlappyBird() {
 
   // Medal for score milestones
   const getMedalBadge = (score: number) => {
-    if (score >= 50) return { name: "Platinum Medal", icon: "💎", color: "text-cyan-400 border-cyan-400/40 bg-cyan-500/10" };
-    if (score >= 30) return { name: "Gold Medal", icon: "🥇", color: "text-amber-400 border-amber-400/40 bg-amber-500/10" };
-    if (score >= 15) return { name: "Silver Medal", icon: "🥈", color: "text-slate-300 border-slate-300/40 bg-slate-500/10" };
-    if (score >= 5) return { name: "Bronze Medal", icon: "🥉", color: "text-amber-600 border-amber-600/40 bg-amber-700/10" };
+    if (score >= 50) return { name: "Platinum Medal", icon: "gem" as const, color: "text-cyan-400 border-cyan-400/40 bg-cyan-500/10" };
+    if (score >= 30) return { name: "Gold Medal", icon: "medal" as const, color: "text-amber-400 border-amber-400/40 bg-amber-500/10" };
+    if (score >= 15) return { name: "Silver Medal", icon: "medal" as const, color: "text-slate-300 border-slate-300/40 bg-slate-500/10" };
+    if (score >= 5) return { name: "Bronze Medal", icon: "medal" as const, color: "text-amber-600 border-amber-600/40 bg-amber-700/10" };
     return null;
   };
 
@@ -309,8 +310,8 @@ export function GameFlappyBird() {
             {!gameState.isPlaying && !gameState.isGameOver && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/20 backdrop-blur-[2px] p-6">
                 <div className="pointer-events-auto w-full max-w-[300px] rounded-3xl border border-white/20 bg-slate-950/85 p-6 text-center text-white shadow-2xl backdrop-blur-md">
-                  <div className="text-5xl animate-bounce" aria-hidden="true">
-                    🐤
+                  <div className="flex justify-center text-amber-300 motion-safe:animate-bounce">
+                    <Glyph name="bird" size={48} />
                   </div>
                   <h2 className="mt-2 text-2xl font-black tracking-tight">Ready to Fly?</h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
@@ -340,7 +341,7 @@ export function GameFlappyBird() {
 
                   {gameState.isNewHighScore && (
                     <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-xs font-black text-amber-300 animate-pulse">
-                      <span>✨</span> New High Score! <span>✨</span>
+                      <Glyph name="sparkle" size={13} /> New High Score! <Glyph name="sparkle" size={13} />
                     </div>
                   )}
 
@@ -350,7 +351,7 @@ export function GameFlappyBird() {
 
                   {currentMedal && (
                     <div className={`mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${currentMedal.color}`}>
-                      <span>{currentMedal.icon}</span>
+                      <Glyph name={currentMedal.icon} size={14} />
                       <span>{currentMedal.name}</span>
                     </div>
                   )}

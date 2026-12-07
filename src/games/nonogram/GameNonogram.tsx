@@ -13,6 +13,7 @@ import * as Sounds from './sounds';
 import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, LABEL } from '@/components/wall/ui';
 import { PenArrow } from '@/components/notebook/doodles';
+import { Glyph } from '@/components/notebook/Glyph';
 
 // ── Difficulty Configurations (Unified Gentle Solid Palette, No Gradients) ───
 
@@ -255,7 +256,7 @@ function LevelSelectScreen({
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
           <span className="font-semibold text-pen">Right click:</span>
-          <span className="text-foreground">Mark ✕</span>
+          <span className="text-foreground">Cross out</span>
         </div>
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
@@ -619,10 +620,10 @@ export function GameNonogram() {
                   <p>
                     <strong>3. Controls:</strong>
                     <br />• <strong>Left Click / Drag:</strong> Fill cell with lively icon.
-                    <br />• <strong>Right Click / Drag:</strong> Mark cell with an ✕ (cross out empty cells).
+                    <br />• <strong>Right Click / Drag:</strong> Mark a cell with a cross (rule out empty cells).
                   </p>
                   <p>
-                    <strong>4. Mistakes & Hearts:</strong> You start with 3 lives (❤️ ❤️ ❤️). An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
+                    <strong>4. Mistakes & Hearts:</strong> You start with 3 hearts. An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
                   </p>
                 </div>
 
@@ -705,7 +706,7 @@ export function GameNonogram() {
           <div className="hidden sm:flex items-center gap-2 text-[11px] text-foreground-muted">
             <span className="text-accent font-semibold">Left click: fill</span>
             <span aria-hidden="true">·</span>
-            <span className="text-pen font-semibold">Right click: mark ✕</span>
+            <span className="text-pen font-semibold">Right click: cross out</span>
           </div>
 
           {/* Right Stats & Hearts */}
@@ -956,7 +957,7 @@ export function GameNonogram() {
                             transition={{ duration: 0.12 }}
                             className={`${cellSizeConfig.crossSize} text-rose-400 font-black select-none pointer-events-none drop-shadow-sm`}
                           >
-                            ✕
+                            <Glyph name="close" strokeWidth={3} className="h-[0.8em] w-[0.8em]" />
                           </motion.span>
                         )}
                       </div>
@@ -974,7 +975,7 @@ export function GameNonogram() {
         <div className="flex items-center gap-2">
           <span>Left Click: <strong className="text-foreground-secondary">Fill Icon</strong></span>
           <span>•</span>
-          <span>Right Click: <strong className="text-foreground-secondary">Mark ✕</strong></span>
+          <span>Right Click: <strong className="text-foreground-secondary">Cross Out</strong></span>
           <span>•</span>
           <span>Drag: <strong className="text-foreground-secondary">Continuous Paint</strong></span>
         </div>
@@ -1177,10 +1178,10 @@ export function GameNonogram() {
                 <p>
                   <strong>3. Controls:</strong>
                   <br />• <strong>Left Click / Drag:</strong> Fill cell with lively icon.
-                  <br />• <strong>Right Click / Drag:</strong> Mark cell with an ✕ (cross out empty cells).
+                  <br />• <strong>Right Click / Drag:</strong> Mark a cell with a cross (rule out empty cells).
                 </p>
                 <p>
-                  <strong>4. Mistakes & Hearts:</strong> You start with 3 lives (❤️ ❤️ ❤️). An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
+                  <strong>4. Mistakes & Hearts:</strong> You start with 3 hearts. An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
                 </p>
               </div>
 

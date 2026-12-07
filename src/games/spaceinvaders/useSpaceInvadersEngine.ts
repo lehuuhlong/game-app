@@ -1267,7 +1267,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
       localStorage.setItem('spaceinvaders-eco', String(next));
     } catch {}
     setHudState((prev) => ({ ...prev, isEcoMode: next }));
-    addFloatingText(next ? '⚡ ECO MODE (60 FPS)' : '🚀 HQ GRAPHICS', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, next ? '#22c55e' : '#38bdf8', 1.2);
+    addFloatingText(next ? 'ECO MODE (60 FPS)' : 'HQ GRAPHICS', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, next ? '#22c55e' : '#38bdf8', 1.2);
   }, [addFloatingText]);
 
   // Trigger Purple [E] Hyper Plasma Laser Beam (3.0s piercing beam)
@@ -1695,7 +1695,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           if (lowFpsCountRef.current > 50) {
             isEcoModeRef.current = true;
             hudStateDirtyRef.current = true;
-            addFloatingText('⚡ ECO MODE (60 FPS)', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#22c55e', 1.3);
+            addFloatingText('ECO MODE (60 FPS)', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, '#22c55e', 1.3);
           }
         } else {
           lowFpsCountRef.current = Math.max(0, lowFpsCountRef.current - 1);

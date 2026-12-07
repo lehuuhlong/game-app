@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, memo } from "react";
 import type { Cell } from "./types";
+import { Glyph } from "@/components/notebook/Glyph";
 
 interface CellProps {
   cell: Cell;
@@ -82,7 +83,7 @@ export const MinesweeperCell = memo(function MinesweeperCell({
   if (cell.isRevealed) {
     if (cell.isMine) {
       // Revealed mine (game over)
-      content = <span className="text-base">💣</span>;
+      content = <Glyph name="mine" size={16} className="text-slate-800 dark:text-slate-100" title="Mine" />;
       cellClasses =
         "bg-red-200 dark:bg-red-900/60 border-red-300 dark:border-red-700";
     } else if (cell.adjacentMines > 0) {
@@ -100,7 +101,7 @@ export const MinesweeperCell = memo(function MinesweeperCell({
         "bg-slate-50 dark:bg-slate-800/50 border-slate-200/60 dark:border-slate-700/50";
     }
   } else if (cell.isFlagged) {
-    content = <span className="text-base select-none">🚩</span>;
+    content = <Glyph name="flag" size={16} className="text-pen" title="Flag" />;
     cellClasses =
       "bg-amber-50 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 cursor-pointer hover:brightness-95";
   } else {
@@ -111,14 +112,19 @@ export const MinesweeperCell = memo(function MinesweeperCell({
 
   // When game is lost and this unrevealed mine wasn't flagged, highlight it
   if (gameOver && cell.isMine && !cell.isRevealed && !cell.isFlagged) {
-    content = <span className="text-base opacity-60">💣</span>;
+    content = <Glyph name="mine" size={16} className="text-slate-800 opacity-60 dark:text-slate-100" title="Mine" />;
     cellClasses =
       "bg-red-100 dark:bg-red-950/40 border-red-300 dark:border-red-800";
   }
 
   // Wrongly placed flag (game over, flagged but not a mine)
   if (gameOver && cell.isFlagged && !cell.isMine) {
-    content = <span className="text-base line-through opacity-60">🚩</span>;
+    content = (
+      <span className="relative inline-flex" role="img" aria-label="Wrong flag">
+        <Glyph name="flag" size={16} className="text-pen opacity-60" />
+        <Glyph name="close" size={16} strokeWidth={2.6} className="absolute inset-0 text-slate-800 dark:text-slate-100" />
+      </span>
+    );
     cellClasses =
       "bg-red-100 dark:bg-red-950/40 border-red-300 dark:border-red-800";
   }

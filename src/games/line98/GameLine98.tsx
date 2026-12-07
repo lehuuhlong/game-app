@@ -21,6 +21,7 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { localSeed } from "@/lib/seededRandom";
+import { Glyph } from "@/components/notebook/Glyph";
 
 /** Sticky-note colors of the strategy tips, in order. */
 const TIP_NOTES = ["var(--sticky)", "var(--sticky-blue)", "var(--sticky-green)"];
@@ -267,7 +268,7 @@ function GameOverOverlay({
 
         {isNewHigh && (
           <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-xs font-black text-amber-300 animate-pulse">
-            <span>✨</span> New High Score! <span>✨</span>
+            <Glyph name="sparkle" size={13} /> New High Score! <Glyph name="sparkle" size={13} />
           </div>
         )}
 
@@ -311,7 +312,7 @@ function GameOverOverlay({
           href="/leaderboard?game=line98"
           className="w-full mt-2.5 py-2.5 rounded-xl border border-white/20 bg-white/5 text-white/80 hover:text-white hover:bg-white/10 font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
         >
-          🏆 View Leaderboard
+          <Glyph name="trophy" size={13} /> View Leaderboard
         </Link>
       </div>
     </div>
@@ -559,7 +560,7 @@ export function GameLine98() {
               <span className="hl font-bold text-foreground">
                 5+ same-color balls
               </span>{" "}
-              horizontally (↔), vertically (↕), or diagonally (⤢ ⤡) to score!
+              horizontally, vertically or diagonally to score!
             </p>
           </div>
 
@@ -584,7 +585,7 @@ export function GameLine98() {
             <span>empty cell</span>
             <span className="mx-1 text-border hidden sm:inline">|</span>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-foreground-secondary font-medium">
-              <span className="text-pen">↔ ↕ ⤢ ⤡</span>
+              <span className="inline-flex items-center gap-0.5 text-pen"><Glyph name="arrows-h" size={13} /><Glyph name="arrows-v" size={13} /><Glyph name="arrows-d1" size={13} /><Glyph name="arrows-d2" size={13} /></span>
               <span>5+ in line</span>
             </span>
           </div>
@@ -723,7 +724,7 @@ export function GameLine98() {
             [
               "01",
               "Straight & Diagonal",
-              "Align 5+ same-color balls horizontally (↔), vertically (↕), or diagonally (⤢ ⤡) to clear lines.",
+              "Align 5+ same-color balls horizontally, vertically or diagonally to clear lines.",
             ],
             [
               "02",

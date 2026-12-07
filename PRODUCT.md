@@ -49,7 +49,7 @@ A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-
 
 1. **Zero-Friction Access**: Players launch any game or join a room within seconds—no lengthy forms, passwords, or blocking guest traps.
 2. **Instant & Responsive**: Viewport-fitted boards/canvases (`useViewportArena`), HiDPI rendering, zero-asset Web Audio (`useArcadeAudio`), and responsive socket sync.
-3. **Cohesive Polish**: Every game shares unified `GameStage` ergonomics while preserving its signature gameplay character.
+3. **Cohesive Polish**: Every game shares one notebook shell (Mali title, red-pen HUD boxes, a dark `.screen` for video games, sticky-note results, one-sheet lobbies) while preserving its signature gameplay character.
 4. **Touch & Desktop Parity**: `>= 44px` interactive targets, keyboard/arrow navigation, roving focus, and touch-ready controls across every view.
 5. **Fair & Transparent Play**: Honest server/socket status notices, anti-cheat session verification, clear rules drawers, and transparent leaderboard & head-to-head tracking.
 
