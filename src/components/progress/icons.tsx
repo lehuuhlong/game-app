@@ -100,6 +100,17 @@ export function TargetIcon({ size = 16, className }: P) {
   );
 }
 
+/** Two people: friends, requests and invitations. */
+export function FriendsIcon({ size = 16, className }: P) {
+  return (
+    <svg {...base(size)} className={className}>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+      <path d="M15.5 5.2a3.2 3.2 0 0 1 0 5.9M17.5 19a5.5 5.5 0 0 0-2.6-4.7" />
+    </svg>
+  );
+}
+
 export function NoticeIcon({ kind, size = 16 }: { kind: string; size?: number }) {
   switch (kind) {
     case "achievement":
@@ -118,6 +129,8 @@ export function NoticeIcon({ kind, size = 16 }: { kind: string; size?: number })
       return <TrophyIcon size={size} />;
     case "quest":
       return <TargetIcon size={size} />;
+    case "friends":
+      return <FriendsIcon size={size} />;
     default:
       return <CoinIcon size={size} />;
   }

@@ -16,6 +16,15 @@ import type { GameEventContext } from "./games/types";
 import { authenticateSocket, guestName } from "./core/socketAuth";
 import { isDraining, isClosing, DRAINING_MESSAGE } from "./core/shutdown";
 import { dropSpectators, startSpectating, stopSpectating } from "./core/spectators";
+import {
+  declineInvite,
+  playerSocketCount,
+  schedulePresence,
+  sendInvite,
+  trackConnect,
+  trackDisconnect,
+  watchFriends,
+} from "./core/presence";
 
 /** Per-socket event budget: a burst of EVENT_BURST, refilled at EVENTS_PER_SECOND. */
 const EVENT_BURST = 120;
@@ -23,6 +32,12 @@ const EVENTS_PER_SECOND = 40;
 /** Rooms one socket may create per minute. */
 const ROOMS_PER_MINUTE = 6;
 const ROOM_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** The open-room list changed: send it to everyone, and push friends' presence changes. */
+function broadcastLobbies(io: GameIO) {
+  io.emit("active_lobbies" as any, getActiveLobbies());
+  schedulePresence(io);
+}
 
 /** Drop a room together with every game's per-room state and timers. */
 function destroyRoom(roomId: string, io: GameIO) {
@@ -68,14 +83,14 @@ function handleRoomExpired(roomId: string, io: GameIO) {
   destroyRoom(roomId, io);
 
   // Broadcast updated active lobbies
-  io.emit("active_lobbies" as any, getActiveLobbies());
+  broadcastLobbies(io);
 }
 
 // ── Main handler registration ────────────────────────────────────
 
 export function registerSocketHandlers(io: GameIO): void {
   const ctx: GameEventContext = {
-    broadcastLobbies: () => io.emit("active_lobbies" as any, getActiveLobbies()),
+    broadcastLobbies: () => broadcastLobbies(io),
   };
 
   // Every socket carries its identity (signed-in account or guest) from the handshake.
@@ -83,7 +98,8 @@ export function registerSocketHandlers(io: GameIO): void {
 
   io.on("connection", (socket) => {
     console.log(`🔌 Client connected: ${socket.id}`);
-    io.emit("online_players_count", io.engine.clientsCount);
+    trackConnect(socket, io);
+    io.emit("online_players_count", playerSocketCount(io));
     socket.emit("active_lobbies" as any, getActiveLobbies());
 
     // Every event except get_active_lobbies carries an object payload. Handlers destructure it, and a
@@ -121,6 +137,7 @@ export function registerSocketHandlers(io: GameIO): void {
 
     // ── Join Room ────────────────────────────────────────────────
     socket.on("join_room", ({ roomId, gameType, username: requestedName, action, language, words }: any) => {
+      if (socket.data.presenceSocket) return;
       if (typeof roomId !== "string" || !ROOM_ID.test(roomId) || !getGameModule(gameType)) {
         socket.emit("error", { message: "Room not found." });
         return;
@@ -248,7 +265,7 @@ export function registerSocketHandlers(io: GameIO): void {
         console.log(`🎮 Game started in room ${roomId}`);
       }
 
-      io.emit("active_lobbies" as any, getActiveLobbies());
+      broadcastLobbies(io);
     });
 
     // ── Spectators ───────────────────────────────────────────────
@@ -264,13 +281,34 @@ export function registerSocketHandlers(io: GameIO): void {
       }
       const error = startSpectating(socket, io, roomId, gameType);
       if (error) socket.emit("spectate_error", { message: error });
-      else io.emit("active_lobbies" as any, getActiveLobbies());
+      else broadcastLobbies(io);
     });
 
     socket.on("stop_spectating", () => {
       if (!socket.data.spectating) return;
       stopSpectating(socket, io);
-      io.emit("active_lobbies" as any, getActiveLobbies());
+      broadcastLobbies(io);
+    });
+
+    // ── Friends: presence and invitations ────────────────────────
+    socket.on("presence_watch", ({ token }) => {
+      if (!socket.data.presenceSocket) return;
+      watchFriends(socket, io, token);
+    });
+
+    socket.on("room_invite", ({ toUserId, roomId }) => {
+      if (!socket.data.presenceSocket) return;
+      const error = sendInvite(socket, io, toUserId, roomId);
+      socket.emit("room_invite_result", {
+        toUserId: typeof toUserId === "string" ? toUserId : "",
+        ok: !error,
+        ...(error ? { message: error } : {}),
+      });
+    });
+
+    socket.on("room_invite_decline", ({ inviteId }) => {
+      if (!socket.data.presenceSocket) return;
+      declineInvite(socket, io, inviteId);
     });
 
     // ── Per-game events ──────────────────────────────────────────
@@ -334,10 +372,11 @@ export function registerSocketHandlers(io: GameIO): void {
 
     socket.on("disconnect", () => {
       console.log(`🔌 Client disconnected: ${socket.id}`);
-      io.emit("online_players_count", io.engine.clientsCount);
+      trackDisconnect(socket, io);
+      io.emit("online_players_count", playerSocketCount(io));
       if (socket.data.spectating) {
         stopSpectating(socket, io);
-        io.emit("active_lobbies" as any, getActiveLobbies());
+        broadcastLobbies(io);
       }
       const roomId = socket.data.currentRoom;
       // Shutting down: the server dropped the connection, the player did not leave (no forfeit).
@@ -365,8 +404,11 @@ export function registerSocketHandlers(io: GameIO): void {
         console.log(`🧹 Cleaned up stale room: ${id}`);
       }
     }
-    io.emit("active_lobbies" as any, getActiveLobbies());
+    broadcastLobbies(io);
   }, 60_000);
+
+  // Matches end inside the game modules (no lobby broadcast): catch those presence changes too.
+  setInterval(() => schedulePresence(io), 5_000);
 }
 
 function handleLeaveRoom(socket: GameSocket, roomId: string, io: GameIO) {
@@ -396,5 +438,5 @@ function handleLeaveRoom(socket: GameSocket, roomId: string, io: GameIO) {
     socket.to(roomId).emit("player_left", { playerId: socket.id, room });
   }
 
-  io.emit("active_lobbies" as any, getActiveLobbies());
+  broadcastLobbies(io);
 }

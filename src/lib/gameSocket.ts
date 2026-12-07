@@ -36,16 +36,21 @@ async function fetchToken(): Promise<string | null> {
   }
 }
 
-/** A Socket.io client for an online game, authenticated as described above. */
+/**
+ * A Socket.io client for an online game, authenticated as described above. `purpose: "presence"`
+ * marks the tab's friends connection (src/components/friends/FriendsProvider.tsx), which never
+ * takes a seat and is not counted as a player online.
+ */
 export function connectGameSocket(
   url: string = SOCKET_URL,
-  opts: Partial<ManagerOptions & SocketOptions> = {}
+  opts: Partial<ManagerOptions & SocketOptions> = {},
+  purpose?: 'presence'
 ): Socket {
   return io(url, {
     transports: ['websocket', 'polling'],
     ...opts,
     auth: (cb) => {
-      void fetchToken().then((token) => cb({ token, clientId: clientId() }));
+      void fetchToken().then((token) => cb({ token, clientId: clientId(), ...(purpose ? { purpose } : {}) }));
     },
   });
 }

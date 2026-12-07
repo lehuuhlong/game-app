@@ -28,6 +28,30 @@ export interface Room {
 
 export type GameType = "2048" | "caro" | "wordchain" | "battleship" | "monopoly" | "chess" | "billiards" | "typecomet";
 
+/** What a friend is doing (socket-server/core/presence.ts). */
+export interface FriendPresence {
+  online: boolean;
+  /** The room the account sits in, if any (a waiting room can be joined, a spectatable match watched). */
+  room: {
+    id: string;
+    gameType: GameType;
+    status: "waiting" | "playing" | "finished";
+    spectatable: boolean;
+    players: number;
+    maxPlayers: number;
+  } | null;
+}
+
+/** A friend's invitation into their waiting room. */
+export interface RoomInvite {
+  inviteId: string;
+  from: { userId: string; username: string };
+  roomId: string;
+  gameType: GameType;
+  /** Server clock (ms): the invitation lapses after this. */
+  expiresAt: number;
+}
+
 export type WordChainLanguage = "en" | "vi";
 
 // ── Keystroke Comet duel ──────────────────────────────────────────
@@ -422,6 +446,11 @@ export interface ClientToServerEvents {
   /** Watch a room without a seat (spectatable games only, socket-server/core/spectators.ts). */
   spectate_room: (data: { roomId: string; gameType: GameType }) => void;
   stop_spectating: (data: Record<string, never>) => void;
+  /** Friends (socket-server/core/presence.ts): watch the signed friend list from GET /api/friends. */
+  presence_watch: (data: { token: string }) => void;
+  /** Invite a friend into the waiting room you sit in. */
+  room_invite: (data: { toUserId: string; roomId: string }) => void;
+  room_invite_decline: (data: { inviteId: string }) => void;
 
   // Caro
   make_move: (data: CaroMove | ChessMove | any) => void;
@@ -485,6 +514,15 @@ export interface ServerToClientEvents {
   spectators_count: (data: { roomId: string; count: number }) => void;
   /** The watched room closed (every player left). */
   spectate_ended: (data: { roomId: string; reason: "closed" }) => void;
+  /** Friends: presence of every friend (and of the watcher, `self`) on presence_watch. */
+  presence_snapshot: (data: { self: FriendPresence; friends: Record<string, FriendPresence> }) => void;
+  /** One watched account changed (the watcher's own account included). */
+  presence_update: (data: { userId: string; presence: FriendPresence }) => void;
+  /** The friend list token was refused; `expired` asks the client to fetch a new one. */
+  presence_error: (data: { message: string; expired?: boolean }) => void;
+  room_invite_received: (data: RoomInvite) => void;
+  room_invite_result: (data: { toUserId: string; ok: boolean; message?: string }) => void;
+  room_invite_declined: (data: { username: string; roomId: string }) => void;
   error: (data: { message: string }) => void;
   online_players_count: (count: number) => void;
 
@@ -578,5 +616,9 @@ export interface SocketData {
   identity?: string;
   /** The room this socket is watching as a spectator (not a seat). */
   spectating?: string | null;
+  /** Opened as the tab's friends/presence connection (handshake `purpose: "presence"`). */
+  presenceSocket?: boolean;
+  /** Friend ids from the verified friend list token, once presence_watch succeeded. */
+  presenceFriends?: string[] | null;
 }
 

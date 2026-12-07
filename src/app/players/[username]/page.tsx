@@ -10,6 +10,7 @@ import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileRewards, usePublicProgress } from '@/components/profile/ProfileRewards';
 import { DuelLedger, Overview, PROFILE_PANEL, RecordGrid, WordleChart } from '@/components/profile/ProfileRecords';
 import { MatchHistory } from '@/components/profile/MatchHistory';
+import { FriendButton } from '@/components/friends';
 import {
   buildRecords,
   formatNumber,
@@ -154,6 +155,11 @@ export default function PlayerPage() {
                   user && !isOwner
                     ? `/leaderboard?view=h2h&p1=${encodeURIComponent(user.username)}&p2=${encodeURIComponent(profile.username)}`
                     : undefined
+                }
+                friendSlot={
+                  user && !isOwner && (profile._id ?? profile.id) ? (
+                    <FriendButton userId={String(profile._id ?? profile.id)} username={profile.username} />
+                  ) : undefined
                 }
                 onRenamed={(name) => router.replace(playerHref(name))}
                 onAvatar={() => window.dispatchEvent(new Event('userProfileUpdated'))}
