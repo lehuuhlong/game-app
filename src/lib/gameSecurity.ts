@@ -11,11 +11,11 @@ export interface GameValidationResult {
 }
 
 /**
- * Extra seconds the idle-session checks allow for coin continues: each continue pauses the
- * run behind an offer dialog (up to 10 s plus the payment) and a run can have up to 3
+ * Extra seconds the idle-session checks allow for a coin continue: it pauses the run behind
+ * an offer dialog (price check, up to 10 s, then the payment) and a run has at most one
  * (src/config/progression/continues.ts).
  */
-const CONTINUE_SLACK_SECONDS = 45;
+const CONTINUE_SLACK_SECONDS = 25;
 
 export function validateGameScore(
   game: string,
