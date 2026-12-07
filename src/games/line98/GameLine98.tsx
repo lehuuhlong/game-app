@@ -141,7 +141,7 @@ function ScoreBoard({
 }) {
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+      <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
           Score
         </span>
@@ -156,7 +156,7 @@ function ScoreBoard({
         </motion.span>
       </div>
 
-      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+      <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
           Best
         </span>
@@ -171,7 +171,7 @@ function ScoreBoard({
         </motion.span>
       </div>
 
-      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+      <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
           Moves
         </span>

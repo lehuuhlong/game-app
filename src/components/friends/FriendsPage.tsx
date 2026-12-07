@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAuth, LoginModal } from "@/components/auth";
 import { Squiggle } from "@/components/notebook/doodles";
-import { BTN_PRIMARY, HEADING, LABEL } from "@/components/wall/ui";
+import { BTN_PRIMARY, HEADING } from "@/components/wall/ui";
 import { FriendsPanel } from "./FriendsPanel";
 
 /** /friends: the full friends list (the navbar popover is the compact one). */
@@ -14,8 +14,7 @@ export function FriendsPage() {
   return (
     <div className="relative overflow-x-clip">
       <div className="mx-auto w-full max-w-2xl px-4 pb-20 pt-8 sm:pt-12">
-        <p className={`${LABEL} text-pen`}>Classmates</p>
-        <h1 className={`${HEADING} relative mt-1 inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
+        <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
           Friends
           <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
         </h1>

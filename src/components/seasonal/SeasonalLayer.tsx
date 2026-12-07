@@ -189,8 +189,10 @@ function makeParticles(kind: ParticleKind, colors: string[]): Particle[] {
     const radPerSecond = Math.abs(vr) * 60;
     // Phone ~10, tablet ~24, laptop ~36, desktop 42 (lanterns: 4 / 9 / 14).
     const tier = lantern ? (i < 4 ? 0 : i < 9 ? 1 : 2) : i < 10 ? 0 : i < 24 ? 1 : i < 36 ? 2 : 3;
+    // Particles fall in the page margins only, never across the text column.
+    const marginX = rand() * 7;
     list.push({
-      left: rand() * 100,
+      left: i % 2 ? marginX : 100 - marginX,
       r,
       color: colors[Math.floor(rand() * colors.length)],
       travel,

@@ -226,8 +226,8 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
             return (
               <div
                 key={p.symbol}
-                className={`flex items-center gap-3 rounded-[4px] border-l-[3px] px-3 py-2 transition-colors ${
-                  active ? "border-pen bg-[rgb(255_219_51/0.3)]" : "border-transparent"
+                className={`flex items-center gap-3 rounded-[4px] border px-3 py-2 transition-colors ${
+                  active ? "border-pen/45 bg-[rgb(255_219_51/0.3)]" : "border-transparent"
                 }`}
               >
                 <span

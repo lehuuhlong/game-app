@@ -428,7 +428,7 @@ export function GameBlockDrop() {
           {/* Left Panel: Score, Level, Lines */}
           <div className="w-full md:w-44 flex flex-row md:flex-col gap-3 justify-center">
             {/* Score Card */}
-            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm">
+            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5">
               <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
                 <TrophyIcon size={13} />
                 <span>Score</span>
@@ -445,7 +445,7 @@ export function GameBlockDrop() {
             </div>
 
             {/* Level Card */}
-            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm">
+            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5">
               <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
                 <ZapIcon size={13} />
                 <span>Level</span>
@@ -459,7 +459,7 @@ export function GameBlockDrop() {
             </div>
 
             {/* Lines Card */}
-            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm">
+            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5">
               <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
                 <LayersIcon size={13} />
                 <span>Lines</span>
@@ -708,7 +708,7 @@ export function GameBlockDrop() {
           {/* Right Panel: Next Piece Preview & Hotkeys */}
           <div className="w-full md:w-44 flex flex-row md:flex-col gap-3 justify-center">
             {/* Next Piece Card */}
-            <div className="flex-1 md:flex-none flex flex-col items-center rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm">
+            <div className="flex-1 md:flex-none flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-2">
                 Next Block
               </span>
@@ -750,7 +750,7 @@ export function GameBlockDrop() {
             </div>
 
             {/* Quick Keyboard Reference Card */}
-            <div className="hidden md:flex flex-col gap-2 rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm text-xs text-foreground-muted">
+            <div className="hidden md:flex flex-col gap-2 rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5 text-xs text-foreground-muted">
               <div className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Controls
               </div>

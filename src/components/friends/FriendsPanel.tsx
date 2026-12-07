@@ -279,7 +279,7 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
       <AddFriend />
 
       {live && myRoom?.status === "waiting" && (
-        <p className="rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-3 py-2 font-hand text-[14px] leading-snug text-foreground">
+        <p className="rounded-[4px] bg-[rgb(255_219_51/0.34)] px-3 py-2 font-hand text-[14px] leading-snug text-foreground">
           Your {getGameDisplayTitle(myRoom.gameType)} room <span className="font-mono font-bold tracking-wider text-accent">{myRoom.id}</span> is open.
           Invite an online friend below.
         </p>

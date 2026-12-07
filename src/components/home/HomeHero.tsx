@@ -12,19 +12,6 @@ import { clockLabel, useNow } from "./useNow";
 
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** The date line every notebook page starts with, written in the browser's own day. */
-function DateLine() {
-  const now = useNow();
-  const label = now
-    ? new Date(now).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
-    : " ";
-  return (
-    <p className="write-in font-hand text-lg font-semibold text-pen">
-      {label}
-    </p>
-  );
-}
-
 /** Players online as tally marks (the count is printed too). */
 function OnlineTally({ live }: { live: ArcadeLive }) {
   const rooms = live.lobbies.length;
@@ -36,11 +23,15 @@ function OnlineTally({ live }: { live: ArcadeLive }) {
         <p className="font-hand text-lg text-foreground-muted">Counting who&apos;s online…</p>
       ) : (
         <>
-          <p className="font-hand text-lg font-semibold text-foreground-secondary">Online now</p>
-          <span className="text-accent">
-            <Tally count={live.online} />
-          </span>
-          <p className="font-hand text-2xl font-bold tabular-nums text-accent">{live.online}</p>
+          <p className="font-hand text-lg font-semibold text-foreground-secondary">
+            <span className="text-2xl font-bold tabular-nums text-accent">{live.online}</span>{" "}
+            {live.online === 1 ? "player" : "players"} online
+          </p>
+          {live.online >= 5 && (
+            <span className="text-accent">
+              <Tally count={live.online} />
+            </span>
+          )}
           {rooms > 0 && (
             <a href="#rooms" className={`scribble-link font-hand text-lg font-semibold text-pen ${FOCUS}`}>
               {rooms} {rooms === 1 ? "room" : "rooms"} open
@@ -57,15 +48,18 @@ function DailyNote({ className = "" }: { className?: string }) {
   const now = useNow();
   const rule = now ? dailyRuleFor(vnDayKey(now)) : null;
   const left = now ? clockLabel(nextVnMidnight(now) - now) : "--:--:--";
+  const day = now
+    ? new Date(now).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
+    : "Today";
   return (
     <aside
       aria-label="Daily challenge"
       className={`sticky-note taped drop-in relative px-5 pb-4 pt-6 [--drop-delay:0.45s] [--note-rot:2.5deg] [--tape-rot:-4deg] ${className}`}
     >
-      <p className="font-hand text-sm font-bold uppercase tracking-[0.12em] text-pen">Daily challenge</p>
-      <p className="mt-1 font-hand text-[26px] font-bold leading-tight">
-        {rule ? getGameDisplayTitle(rule.id) : "Today's board"}
-      </p>
+      <h2 className="text-balance font-hand text-[24px] font-bold leading-tight">
+        Daily <span className="whitespace-nowrap">{rule ? getGameDisplayTitle(rule.id) : "board"}</span>
+      </h2>
+      <p className="mt-0.5 font-hand text-[15px] font-bold text-pen">{day}</p>
       <p className="mt-1.5 text-sm leading-snug">
         {rule ? rule.goal : "One shared board a day."} Same board for everyone, one ranked try.
       </p>
@@ -157,8 +151,7 @@ export function HomeHero({ live }: { live: ArcadeLive }) {
     <section className="relative mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8 lg:pb-20">
       <div className="grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_620px]">
         <div className="max-w-[36rem] xl:pt-6">
-          <DateLine />
-          <h1 className="write-in mt-3 text-balance font-hand text-[clamp(2.35rem,5.2vw,4.1rem)] font-bold leading-[1.08] tracking-[-0.01em] text-accent [--write-delay:0.05s]">
+          <h1 className="write-in text-balance font-hand text-[clamp(2.35rem,5.2vw,4.1rem)] font-bold leading-[1.08] tracking-[-0.01em] text-accent [--write-delay:0.05s]">
             The games from the back of your{" "}
             <span className="whitespace-nowrap">
               <span className="hl swipe-in text-pen">notebook</span>,

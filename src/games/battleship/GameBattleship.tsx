@@ -507,7 +507,7 @@ export function GameBattleship() {
                     className="sheet taped relative space-y-4 rounded-[6px] p-5 [--tape-x:70%]"
                   >
                     {/* Orientation & Tips */}
-                    <div className="mb-2 rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.22)] p-3.5">
+                    <div className="mb-2 rounded-[4px] bg-[rgb(255_219_51/0.3)] p-3.5">
                       <div className="mb-2 flex items-center justify-between">
                         <span className="font-hand text-[15px] font-bold text-foreground">Direction</span>
                         <span className="rounded-[6px] border-[1.5px] border-accent/40 bg-surface px-2 py-0.5 font-hand text-[14px] font-bold text-accent">
@@ -538,7 +538,7 @@ export function GameBattleship() {
                                 e.dataTransfer.setData('offsetX', '0');
                                 e.dataTransfer.setData('offsetY', '0');
                               }}
-                              className={`flex items-center justify-between rounded-[6px] border border-border bg-surface px-4 py-3 shadow-surface-sm ${!myState?.ready ? 'lift cursor-grab active:cursor-grabbing' : ''}`}
+                              className={`flex items-center justify-between rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-3 ${!myState?.ready ? 'lift cursor-grab active:cursor-grabbing' : ''}`}
                             >
                               <div className="flex flex-col">
                                 <span className="text-sm font-bold text-foreground">{ship.label}</span>

@@ -30,7 +30,11 @@ export function LiveMatches() {
     <div className="relative overflow-x-clip">
       <div className="mx-auto flex max-w-4xl flex-col gap-10 px-4 pb-20 pt-8 sm:pt-12">
         <header>
-          <p className={`${LABEL} flex items-center gap-2 text-pen`}>
+          <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
+            Live matches
+            <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
+          </h1>
+          <p className="mt-6 flex items-center gap-2 font-hand text-[17px] font-bold text-pen">
             <span
               className={`h-2 w-2 rounded-full ${
                 live.status === "live" ? "bg-pen motion-safe:animate-pulse" : live.status === "offline" ? "bg-border-hover" : "bg-border-hover motion-safe:animate-pulse"
@@ -39,11 +43,7 @@ export function LiveMatches() {
             />
             {live.status === "live" ? "On air" : live.status === "offline" ? "Game server offline" : "Connecting…"}
           </p>
-          <h1 className={`${HEADING} relative mt-1 inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
-            Live matches
-            <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
-          </h1>
-          <p className="mt-7 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">
+          <p className="mt-2 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">
             Watch Caro, Chess and Word Chain matches as they are played.
           </p>
         </header>

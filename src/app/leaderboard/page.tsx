@@ -55,7 +55,6 @@ function LeaderboardContent({ params }: { params: Params }) {
     <div className="relative min-h-screen overflow-x-clip">
       <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-x-6 gap-y-6 px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
         <div>
-          <p className="font-hand text-base font-bold uppercase tracking-[0.14em] text-pen">Hall of fame</p>
           <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
             Leaderboard
             <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />

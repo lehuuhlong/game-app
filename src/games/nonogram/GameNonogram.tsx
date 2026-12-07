@@ -12,6 +12,7 @@ import { useNonogramEngine } from './useNonogramEngine';
 import * as Sounds from './sounds';
 import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, LABEL } from '@/components/wall/ui';
+import { PenArrow } from '@/components/notebook/doodles';
 
 // ── Difficulty Configurations (Unified Gentle Solid Palette, No Gradients) ───
 
@@ -124,6 +125,22 @@ function HeartGlyph({ lost }: { lost: boolean }) {
   );
 }
 
+function CloseGlyph() {
+  return (
+    <svg {...SVG} width={16} height={16} strokeWidth={2.2} aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+function StarGlyph() {
+  return (
+    <svg {...SVG} width={30} height={30} strokeWidth={1.4} aria-hidden="true">
+      <path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3.2Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 function LevelSelectScreen({
   selectedDifficulty,
   onSelectDifficulty,
@@ -230,7 +247,7 @@ function LevelSelectScreen({
       </button>
 
       {/* Mouse Guide Pill */}
-      <div className="mb-6 flex flex-wrap items-center justify-center gap-3 rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.22)] px-4 py-2.5 text-xs text-foreground-secondary">
+      <div className="mb-6 flex flex-wrap items-center justify-center gap-3 rounded-[4px] bg-[rgb(255_219_51/0.3)] px-4 py-2.5 text-xs text-foreground-secondary">
         <div className="flex items-center gap-1.5 font-medium">
           <span className="font-semibold text-accent">Left click:</span>
           <span className="text-foreground">Fill Icon</span>
@@ -588,7 +605,7 @@ export function GameNonogram() {
                     aria-label="Close"
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
                   >
-                    ✕
+                    <CloseGlyph />
                   </button>
                 </div>
 
@@ -694,7 +711,7 @@ export function GameNonogram() {
           {/* Right Stats & Hearts */}
           <div className="flex items-center gap-2.5 ml-auto">
             {/* Timer */}
-            <div className="flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-2.5 py-1 shadow-surface-sm">
+            <div className="flex items-center gap-1.5 rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-2.5 py-1">
               <span className="text-accent">
                 <ClockGlyph />
               </span>
@@ -707,7 +724,7 @@ export function GameNonogram() {
             {/* Best Time */}
             {currentBestTime > 0 && (
               <div
-                className="flex items-center gap-1 rounded-[6px] border border-border bg-surface px-2.5 py-1 shadow-surface-sm"
+                className="flex items-center gap-1 rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-2.5 py-1"
                 title="Your best clear time for this grid size"
               >
                 <span className="text-[#c48a0c]">
@@ -1021,7 +1038,7 @@ export function GameNonogram() {
                       starIdx <= stars ? 'text-[#c48a0c] scale-110' : 'text-[#5b5230]/25'
                     }`}
                   >
-                    ★
+                    <StarGlyph />
                   </span>
                 ))}
               </div>
@@ -1064,7 +1081,7 @@ export function GameNonogram() {
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>Play Next Puzzle</span>
-                  <span aria-hidden="true">&rarr;</span>
+                  <PenArrow className="h-3 w-6" draw={false} />
                 </button>
                 <button
                   type="button"
@@ -1110,7 +1127,7 @@ export function GameNonogram() {
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>Play Again</span>
-                  <span aria-hidden="true">&rarr;</span>
+                  <PenArrow className="h-3 w-6" draw={false} />
                 </button>
                 <button
                   type="button"
@@ -1146,7 +1163,7 @@ export function GameNonogram() {
                   aria-label="Close"
                   className={`flex h-9 w-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
                 >
-                  ✕
+                  <CloseGlyph />
                 </button>
               </div>
 

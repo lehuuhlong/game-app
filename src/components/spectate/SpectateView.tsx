@@ -212,11 +212,7 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
 
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className={`${LABEL} flex flex-wrap items-center gap-x-2 text-pen`}>
-            {phase === "live" && <span className="h-2 w-2 rounded-full bg-pen motion-safe:animate-pulse" aria-hidden="true" />}
-            {phase === "live" ? "On air" : "Spectating"} · {title} · Room <span className="font-mono tracking-wider">{roomId}</span>
-          </p>
-          <h1 className={`${HEADING} mt-2 truncate text-[clamp(2rem,4.4vw,3rem)] leading-tight`}>
+          <h1 className={`${HEADING} truncate text-[clamp(2rem,4.4vw,3rem)] leading-tight`}>
             {names.length >= 2 ? (
               <>
                 <span className="text-pen">{names[0]}</span> <span className="text-[0.55em] text-foreground-muted">vs</span> {names[1]}
@@ -225,6 +221,10 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
               names[0] ?? title
             )}
           </h1>
+          <p className={`${LABEL} mt-2 flex flex-wrap items-center gap-x-2 text-pen`}>
+            {phase === "live" && <span className="h-2 w-2 rounded-full bg-pen motion-safe:animate-pulse" aria-hidden="true" />}
+            {phase === "live" ? "On air" : "Spectating"} · {title} · Room <span className="font-mono tracking-wider">{roomId}</span>
+          </p>
         </div>
         <p className="flex shrink-0 items-center gap-2 font-hand text-[16px] text-foreground-muted" title="People watching">
           <EyeIcon />
@@ -234,7 +234,7 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
 
       {status && (
         <p
-          className="rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-4 py-3 font-hand text-[16px] leading-snug text-foreground"
+          className="rounded-[4px] bg-[rgb(255_219_51/0.32)] px-4 py-3 font-hand text-[16px] leading-snug text-foreground"
           role="status"
           aria-live="polite"
         >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { TileComponent } from "./Tile";
 import type { Tile } from "./types";
 
@@ -34,9 +34,13 @@ export function Board({ tiles, gridSize }: BoardProps) {
 
   return (
     <div className="flex items-center justify-center">
-      {/* Single board — CSS scales it down on small screens */}
+      {/* A video game sits in a dark screen; the board inside scales down on small screens */}
       <div
-        className="relative rounded-xl bg-[#bbada0] dark:bg-[#4a4458] origin-top scale-[0.75] sm:scale-100"
+        className="screen dark relative h-[calc(var(--board)*0.75+24px)] w-[calc(var(--board)*0.75+24px)] sm:h-[calc(var(--board)+32px)] sm:w-[calc(var(--board)+32px)]"
+        style={{ ["--board" as string]: `${totalSize}px` } as CSSProperties}
+      >
+      <div
+        className="absolute left-3 top-3 rounded-xl bg-[#bbada0] dark:bg-[#4a4458] origin-top-left scale-[0.75] sm:left-4 sm:top-4 sm:scale-100"
         style={{ width: totalSize, height: totalSize }}
       >
         {/* Empty cell placeholders */}
@@ -61,6 +65,7 @@ export function Board({ tiles, gridSize }: BoardProps) {
             gap={gap}
           />
         ))}
+      </div>
       </div>
     </div>
   );

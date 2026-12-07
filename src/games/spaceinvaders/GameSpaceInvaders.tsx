@@ -298,7 +298,7 @@ export function GameSpaceInvaders() {
 
         {/* Scoreboard Cards */}
         <div className="flex items-center gap-2.5 sm:gap-3 self-end sm:self-auto shrink-0">
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Score
             </span>
@@ -307,7 +307,7 @@ export function GameSpaceInvaders() {
             </span>
           </div>
 
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Level
             </span>
@@ -316,7 +316,7 @@ export function GameSpaceInvaders() {
             </span>
           </div>
 
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Best
             </span>

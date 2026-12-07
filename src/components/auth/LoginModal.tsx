@@ -262,7 +262,7 @@ export function LoginModal({
                 <div
                   id={errorId}
                   role="alert"
-                  className="rounded-[4px] border-l-[3px] border-pen bg-pen-light px-4 py-2.5 font-hand text-[15px] font-bold text-pen"
+                  className="rounded-[4px] border border-pen/40 bg-pen-light px-4 py-2.5 font-hand text-[15px] font-bold text-pen"
                 >
                   {error}
                 </div>

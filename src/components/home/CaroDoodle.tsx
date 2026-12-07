@@ -34,10 +34,16 @@ const useBoardSize = () =>
 
 const emptyBoard = (n: number): CellValue[][] => Array.from({ length: n }, () => Array<CellValue>(n).fill(null));
 
-/** The bot opens near the middle, so the page reads as a game in progress at first sight. */
+/** A few inked moves around the middle (no threats yet), so the page reads as a game in progress. */
+const OPENING: [number, number, CellValue][] = [
+  [0, 0, "O"], [0, -1, "X"], [1, -1, "O"], [-1, 1, "X"], [-1, 0, "O"], [1, 1, "X"], [2, 0, "O"],
+];
+
 function openingBoard(n: number): CellValue[][] {
   const b = emptyBoard(n);
-  b[Math.floor((n - 1) / 2)][Math.floor(n / 2)] = "O";
+  const row = Math.floor((n - 1) / 2);
+  const col = Math.floor(n / 2);
+  for (const [dr, dc, v] of OPENING) b[row + dr][col + dc] = v;
   return b;
 }
 
@@ -225,10 +231,10 @@ function CaroBoard({ size }: { size: number }) {
             className="absolute left-0 top-0"
             style={{ transform: `translate(${offset.x}px, ${offset.y}px)`, width: px, height: px }}
           >
-            {/* Pencil outline of the play area */}
+            {/* Pencil corner ticks mark the play area on the page squares */}
             <svg className="pointer-events-none absolute -inset-[3px] overflow-visible" width={px + 6} height={px + 6} aria-hidden="true">
               <path
-                d={`M3 4c${px * 0.3} -1.5 ${px * 0.7} 1 ${px} -1 M${px + 3} 3c1 ${px * 0.4} -1 ${px * 0.7} 1 ${px} M${px + 2} ${px + 3}c-${px * 0.35} 1.5 -${px * 0.7} -1 -${px} 0.5 M3 ${px + 3}c-1 -${px * 0.35} 1 -${px * 0.7} -0.5 -${px}`}
+                d={`M3 19V3h16 M${px - 13} 3h16v16 M${px + 3} ${px - 13}v16h-16 M19 ${px + 3}H3v-16`}
                 stroke="var(--accent)"
                 strokeOpacity="0.6"
                 strokeWidth="2"

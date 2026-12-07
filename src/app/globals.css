@@ -55,6 +55,9 @@
   --rule-major: rgb(122 98 196 / 0.2);
   --rule-minor: rgb(122 98 196 / 0.08);
   --margin-rule: rgb(224 96 122 / 0.8);
+  --card-rule: rgb(80 112 184 / 0.11);
+  --card-margin: rgb(224 96 122 / 0.45);
+  --shadow-paper: 1px 2px 0 rgb(52 44 20 / 0.07), 0 10px 18px -12px rgb(52 44 20 / 0.32);
 
   /* Washi tape */
   --tape: rgb(222 212 180 / 0.8);
@@ -214,6 +217,9 @@
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
   --shadow-glow: 0 0 48px rgb(80 112 184 / 0.2);
+  --card-rule: rgb(130 163 255 / 0.07);
+  --card-margin: rgb(255 115 135 / 0.3);
+  --shadow-paper: var(--shadow-md);
   --font-num: var(--font-geist-mono);
   background: var(--background);
   color: var(--foreground);
@@ -339,12 +345,17 @@
     background-size: 32px 32px, 32px 32px, 100% 8px;
   }
 
-  /* An index card or cut sheet resting on the page. */
+  /* A ruled index card resting on the page: faint blue lines every 28px, a pink margin
+     line down the left edge, nearly square corners and a paper shadow. */
   .sheet {
     background-color: var(--surface);
+    background-image:
+      linear-gradient(to right, transparent 9px, var(--card-margin) 9px, var(--card-margin) 10.5px, transparent 10.5px),
+      repeating-linear-gradient(to bottom, transparent 0 27px, var(--card-rule) 27px 28px);
+    background-position: 0 0, 0 6px;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
+    border-radius: 3px;
+    box-shadow: var(--shadow-paper);
   }
 
   /* Lifts like a card picked up off the desk. */

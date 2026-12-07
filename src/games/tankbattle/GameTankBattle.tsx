@@ -1000,7 +1000,7 @@ function StatCard({
 }) {
   return (
     <div
-      className={`flex flex-col items-center whitespace-nowrap rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:px-4 ${
+      className={`flex flex-col items-center whitespace-nowrap rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5 sm:px-4 ${
         wide ? 'min-w-[100px] sm:min-w-[112px]' : 'min-w-[72px] sm:min-w-[80px]'
       }`}
     >

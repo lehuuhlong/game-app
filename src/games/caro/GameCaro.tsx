@@ -693,7 +693,7 @@ export function GameCaro() {
                   const isMySymbol = symbol === mySymbolRef.current;
                   const isTurn = currentTurn === symbol && screen === "playing";
                   return (
-                    <div key={p.id} className={`flex items-center gap-3 rounded-[4px] border-l-[3px] px-3 py-2 transition-colors ${isTurn ? "border-pen bg-[rgb(255_219_51/0.3)]" : "border-transparent"}`}>
+                    <div key={p.id} className={`flex items-center gap-3 rounded-[4px] border px-3 py-2 transition-colors ${isTurn ? "border-pen/45 bg-[rgb(255_219_51/0.3)]" : "border-transparent"}`}>
                       <span className={`font-hand text-[22px] font-bold leading-none ${symbol === "X" ? "text-accent" : "text-pen"}`}>{symbol}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">

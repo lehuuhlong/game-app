@@ -130,7 +130,7 @@ function NamePicker({ value, side, onPick }: { value: string; side: 'left' | 'ri
         type="button"
         onClick={() => setOpen(true)}
         aria-label={value ? `${value}, change player` : 'Choose a player'}
-        className={`group flex max-w-full items-center justify-center gap-2 rounded-t-[6px] border-b-2 border-dashed border-border-hover px-1 pb-1 transition-colors hover:border-current ${SIDE[side].text} ${align} ${FOCUS}`}
+        className={`group flex max-w-full items-center justify-center gap-2 border-b-2 border-dashed border-border-hover px-1 pb-1 transition-colors hover:border-current ${SIDE[side].text} ${align} ${FOCUS}`}
       >
         <span className={`min-w-0 truncate font-hand text-[clamp(1.4rem,2.8vw,2.4rem)] font-bold leading-tight ${value ? '' : 'text-foreground-muted'}`}>{value || 'Choose a player'}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 opacity-60 group-hover:opacity-100" aria-hidden="true">

@@ -40,22 +40,25 @@ export function EventBanner() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-labelledby="event-banner-title">
-      {/* A postcard from the event, taped onto the page; the event colour only draws its edge. */}
+      {/* A postcard from the event, taped onto the page; the event colour rides on the tape. */}
       <div
         className="sheet taped relative px-6 py-7 sm:px-10 sm:py-8"
-        style={{ borderLeft: "6px solid var(--event-accent)", ["--tape-color" as string]: "var(--tape-pink)", ["--tape-x" as string]: "22%" } as React.CSSProperties}
+        style={{ ["--tape-color" as string]: "color-mix(in srgb, var(--event-accent) 55%, transparent)", ["--tape-x" as string]: "22%" } as React.CSSProperties}
       >
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
-          <div className="screen shrink-0 rounded-full p-2">
+          {/* An ink sticker: the emblem on a white paper disc with a pen outline. */}
+          <div className="shrink-0 rotate-[-4deg] rounded-full border-2 border-foreground/70 bg-white p-2 shadow-[2px_3px_0_rgb(43_38_20/0.18)]">
             <EventEmblem theme={ev.theme} size={132} />
           </div>
           <div className="min-w-0 flex-1 text-center sm:text-left">
-            <p className="font-hand text-base font-bold uppercase tracking-[0.12em] text-pen">
-              {live ? `Seasonal event · ${left} day${left === 1 ? "" : "s"} left` : `Preview · starts ${fmt(ev.start)}`}
-            </p>
-            <h2 id="event-banner-title" className="mt-1 font-hand text-[clamp(1.8rem,3.2vw,2.5rem)] font-bold leading-tight text-accent">
+            <h2 id="event-banner-title" className="font-hand text-[clamp(1.8rem,3.2vw,2.5rem)] font-bold leading-tight text-accent">
               {ev.name}
             </h2>
+            <p className="mt-2">
+              <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-3deg]">
+                {live ? `${left} day${left === 1 ? "" : "s"} left` : `Starts ${fmt(ev.start)}`}
+              </span>
+            </p>
             <p className="mt-2 max-w-xl text-base leading-relaxed text-foreground-secondary">{ev.tagline}</p>
             <dl className="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-3 sm:justify-start">
               <div>

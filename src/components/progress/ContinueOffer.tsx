@@ -296,7 +296,7 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
               <CoinIcon size={12} /> You have {quote.coins.toLocaleString("en-US")}
             </p>
             {error && (
-              <p role="alert" className="mt-3 rounded-[4px] border-l-[3px] border-pen bg-paper/70 px-3 py-2 font-hand text-[14px] font-bold text-pen">
+              <p role="alert" className="mt-3 rounded-[4px] border border-pen/40 bg-paper/70 px-3 py-2 font-hand text-[14px] font-bold text-pen">
                 {error}
               </p>
             )}
