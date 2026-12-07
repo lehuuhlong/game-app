@@ -208,19 +208,16 @@ export function PortalDialog({
 
   if (!open || !isClient) return null;
 
-  const surfaceClass =
-    surface === "observatory"
-      ? "observatory-tokens"
-      : surface === "arena"
-        ? "bg-transparent"
-        : "";
+  // Dialogs are sheets of paper; `arena` keeps a dialog on the dark game-screen tokens (and
+  // its `dark:` variants) for content drawn for a screen. `observatory` is a legacy alias.
+  const surfaceClass = surface === "arena" ? "dark" : "";
 
   return createPortal(
     <div
       ref={backdropRef}
       data-lenis-prevent
-      data-surface={surface}
-      className={`fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm ${surfaceClass} ${backdropClassName}`}
+      data-surface={surface === "arena" ? "arena" : undefined}
+      className={`fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto !bg-[rgb(36_32_22/0.5)] p-4 backdrop-blur-[2px] webkit:backdrop-blur-none ${surfaceClass} ${backdropClassName}`}
       onPointerDown={(e) => {
         pointerDownOnBackdropRef.current = e.target === backdropRef.current;
       }}
@@ -244,15 +241,15 @@ export function PortalDialog({
         aria-label={!labelledBy ? ariaLabel : undefined}
         tabIndex={-1}
         data-lenis-prevent
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
-        animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -14, rotate: -1.2 }}
+        animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0, rotate: 0 }}
+        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 10, rotate: 0.8 }}
         transition={
           reduceMotion
             ? { duration: 0.01 }
             : { type: "spring", stiffness: 400, damping: 32 }
         }
-        className={`relative my-auto w-full ${maxWidthClassName} overflow-hidden rounded-2xl border border-border bg-surface text-foreground shadow-surface-xl focus:outline-none ${panelClassName}`}
+        className={`relative my-auto w-full ${maxWidthClassName} overflow-hidden rounded-[14px] border border-border bg-surface text-foreground shadow-surface-xl focus:outline-none ${panelClassName}`}
         onClick={(e) => e.stopPropagation()}
       >
         {renderCloseButton && (
@@ -261,7 +258,7 @@ export function PortalDialog({
             data-dialog-close="true"
             onClick={() => onCloseRef.current?.()}
             aria-label={closeLabel}
-            className="absolute right-2.5 top-2.5 z-20 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-foreground-secondary transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="absolute right-2.5 top-2.5 z-20 inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] text-foreground-secondary transition-colors hover:bg-surface-hover hover:text-pen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <svg
               width="16"
@@ -273,8 +270,8 @@ export function PortalDialog({
               strokeLinecap="round"
               aria-hidden="true"
             >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
+              <path d="M6.5 6.2c3.6 3.7 7.4 7.6 11.2 11.4" />
+              <path d="M17.6 6.4c-3.9 3.6-7.6 7.4-11.3 11.2" />
             </svg>
           </button>
         )}

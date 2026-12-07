@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { BOT_LEVELS, type BotLevel } from "@/lib/botMatch";
+import { SegmentPill } from "@/components/wall/Segment";
+import { BTN_PRIMARY, FOCUS, HEADING, LABEL } from "@/components/wall/ui";
 
 interface SideOption<S extends string> {
   id: S;
@@ -37,9 +38,8 @@ function RovingRadioGroup<T extends string>({
 }) {
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   // One id per group: the card renders two groups (level, side), and a shared layoutId would
-  // fly the pill from one group to the other.
+  // fly the highlighter from one group to the other.
   const pillId = `bot-option-pill-${useId()}`;
-  const reduce = useReducedMotion();
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
@@ -64,7 +64,7 @@ function RovingRadioGroup<T extends string>({
 
   return (
     <div
-      className="grid gap-2"
+      className="grid gap-1 rounded-[10px] border border-border bg-surface p-1 shadow-surface-sm"
       style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
       role="radiogroup"
       aria-label={label}
@@ -83,21 +83,12 @@ function RovingRadioGroup<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(opt.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-              active
-                ? "text-foreground"
-                : "text-foreground-secondary hover:border-border-hover hover:text-foreground"
+            className={`relative min-h-10 rounded-[7px] px-3 py-1.5 text-sm font-semibold transition-colors duration-200 ${FOCUS} ${
+              active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
             }`}
           >
-            {/* The selected pill slides between options (DESIGN.md "Sliding indicators") */}
-            {active && (
-              <motion.span
-                layoutId={pillId}
-                aria-hidden="true"
-                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40, mass: 0.9 }}
-                className="absolute -inset-px rounded-xl border border-accent bg-accent/15"
-              />
-            )}
+            {/* The highlighter swipe slides between options (DESIGN.md "Sliding indicators") */}
+            {active && <SegmentPill id={pillId} />}
             <span className="relative">{opt.label}</span>
           </button>
         );
@@ -120,7 +111,7 @@ export function BotSetupCard<S extends string>({
   const [side, setSide] = useState<S>(defaultSide);
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-surface p-6">
+    <div className="sheet taped relative space-y-4 rounded-[6px] p-5 [--tape-rot:2deg] [--tape-x:30%] sm:p-6">
       <div className="flex items-center gap-2.5">
         <svg
           width="20"
@@ -128,10 +119,10 @@ export function BotSetupCard<S extends string>({
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="shrink-0 text-accent"
+          className="shrink-0 text-pen"
           aria-hidden="true"
         >
           <rect x="4" y="8" width="16" height="12" rx="3" />
@@ -141,7 +132,7 @@ export function BotSetupCard<S extends string>({
           <circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none" />
           <path d="M2 13v3M22 13v3" />
         </svg>
-        <h2 className="text-lg font-bold text-foreground">Play vs Bot</h2>
+        <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Play vs Bot</h2>
       </div>
       <p className="text-sm text-foreground-secondary">
         Practice against the computer. Games are saved to your match history but never count
@@ -149,7 +140,7 @@ export function BotSetupCard<S extends string>({
       </p>
 
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-foreground-secondary">
+        <legend className={`mb-2 ${LABEL} text-pen`}>
           Difficulty
         </legend>
         <RovingRadioGroup
@@ -159,13 +150,13 @@ export function BotSetupCard<S extends string>({
           label="Difficulty"
           columns={3}
         />
-        <p className="text-xs text-foreground-muted">
+        <p className="font-hand text-[14px] text-foreground-muted">
           {BOT_LEVELS.find((l) => l.id === level)?.hint}
         </p>
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-foreground-secondary">
+        <legend className={`mb-2 ${LABEL} text-pen`}>
           You play
         </legend>
         <RovingRadioGroup
@@ -179,12 +170,12 @@ export function BotSetupCard<S extends string>({
       <button
         type="button"
         onClick={() => onStart(level, side)}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-cta py-3 text-sm font-bold text-cta-foreground shadow-surface-sm transition-colors hover:bg-cta-hover active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className={`${BTN_PRIMARY} w-full`}
       >
         Start Practice Game
       </button>
       {!signedIn && (
-        <p className="text-center text-xs text-foreground-muted">
+        <p className="text-center font-hand text-[14px] text-foreground-muted">
           Sign in to keep your bot games in your match history.
         </p>
       )}
@@ -209,7 +200,7 @@ export function BotSaveNote({ state }: { state: BotSaveState }) {
   if (!text) return null;
   return (
     <p
-      className={`text-xs ${state === "failed" ? "text-red-400" : "text-foreground-muted"}`}
+      className={`font-hand text-[14px] ${state === "failed" ? "font-bold text-pen" : "text-foreground-muted"}`}
       role={state === "failed" ? "alert" : undefined}
     >
       {text}

@@ -221,10 +221,10 @@ export function Game2048() {
       <div className="flex flex-col items-center gap-6">
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">2048</h1>
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">2048</h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
               Join the tiles, get to{" "}
-              <span className="font-bold text-amber-600 dark:text-amber-400">2048!</span>
+              <span className="hl font-bold text-foreground">2048!</span>
             </p>
           </div>
           <ScoreBoard score={score} bestScore={displayBestScore} moveCount={moveCount} />
@@ -239,7 +239,7 @@ export function Game2048() {
           </div>
           <button
             onClick={handleRestart}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all hover:-translate-y-0.5"
+            className="btn-pencil h-9 min-h-9 gap-2 border-[1.5px] px-3.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <polyline points="1 4 1 10 7 10" />

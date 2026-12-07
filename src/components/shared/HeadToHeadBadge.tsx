@@ -163,9 +163,9 @@ export function HeadToHeadBadge({
     >
       <CrossedOrbitIcon className="text-accent" />
       <span className="text-foreground-secondary">H2H</span>
-      <span className="font-semibold text-foreground">{data.player1.wins}W</span>
+      <span className="font-bold text-accent">{data.player1.wins}W</span>
       <span className="text-foreground-muted">–</span>
-      <span className="font-medium text-foreground-secondary">{data.player2.wins}L</span>
+      <span className="font-bold text-pen">{data.player2.wins}L</span>
       {data.draws > 0 && (
         <>
           <span className="text-foreground-muted">–</span>

@@ -7,6 +7,9 @@ import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { ContinueOffer, useContinue } from "@/components/progress";
 
+/** Sticky-note colors of the strategy tips, in order. */
+const TIP_NOTES = ["var(--sticky)", "var(--sticky-blue)", "var(--sticky-green)"];
+
 export function GameFlappyBird() {
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession("flappybird");
@@ -208,7 +211,7 @@ export function GameFlappyBird() {
         {/* ── Header ──────────────────────────────────────────────── */}
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
               Flappy Bird
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
@@ -218,16 +221,16 @@ export function GameFlappyBird() {
 
           {/* Scoreboard */}
           <div className="flex items-center gap-3">
-            <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
-              <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+            <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Score
               </span>
               <span className="text-lg font-bold text-foreground tabular-nums">
                 {gameState.score}
               </span>
             </div>
-            <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
-              <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+            <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Best
               </span>
               <span className="text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
@@ -414,16 +417,17 @@ export function GameFlappyBird() {
               "Dynamic Challenge",
               "Speed accelerates and pipe gaps narrow gradually as your score climbs.",
             ],
-          ].map(([number, title, copy]) => (
+          ].map(([number, title, copy], i) => (
             <div
               key={number}
-              className="rounded-2xl border border-border bg-surface p-4 shadow-sm"
+              className="sticky-note relative p-4 pt-5"
+              style={{ "--note-color": TIP_NOTES[i % TIP_NOTES.length], "--note-rot": `${i % 2 ? 0.9 : -1.1}deg` } as React.CSSProperties}
             >
-              <div className="font-mono text-xs font-black text-sky-500">
+              <div className="font-hand text-[22px] font-bold leading-none text-pen">
                 {number}
               </div>
-              <h3 className="mt-1 text-sm font-bold text-foreground">{title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-foreground-muted">
+              <h3 className="mt-1 font-hand text-[17px] font-bold leading-snug">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#5b5230]">
                 {copy}
               </p>
             </div>

@@ -394,8 +394,8 @@ export function GameBlockDrop() {
         {/* ── Title & Header ───────────────────────────────── */}
         <div className="w-full relative flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-0">
           <div className="text-center px-4">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-              Retro Block <span className="text-accent">Drop</span>
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+              Retro Block <span className="text-pen">Drop</span>
             </h1>
             <p className="text-foreground-secondary text-xs sm:text-sm mt-1">
               Stack blocks, clear lines, and conquer escalating speeds
@@ -428,47 +428,47 @@ export function GameBlockDrop() {
           {/* Left Panel: Score, Level, Lines */}
           <div className="w-full md:w-44 flex flex-row md:flex-col gap-3 justify-center">
             {/* Score Card */}
-            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-2xl border border-border bg-surface/90 backdrop-blur-md p-3.5 shadow-sm">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-foreground-muted mb-1">
-                <TrophyIcon size={13} className="text-amber-500" />
+            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm">
+              <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
+                <TrophyIcon size={13} />
                 <span>Score</span>
               </div>
-              <span className="text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
+              <span className="font-mono text-2xl sm:text-3xl font-bold text-foreground tabular-nums">
                 {score.toLocaleString()}
               </span>
-              <div className="text-[10px] text-foreground-muted mt-1">
+              <div className="font-hand text-[13px] text-foreground-muted mt-1">
                 Best:{' '}
-                <span className="font-bold text-accent tabular-nums">
+                <span className="font-mono font-bold text-accent tabular-nums">
                   {displayHighScore.toLocaleString()}
                 </span>
               </div>
             </div>
 
             {/* Level Card */}
-            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-2xl border border-border bg-surface/90 backdrop-blur-md p-3.5 shadow-sm">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-foreground-muted mb-1">
-                <ZapIcon size={13} className="text-cyan-500" />
+            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm">
+              <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
+                <ZapIcon size={13} />
                 <span>Level</span>
               </div>
-              <span className="text-2xl sm:text-3xl font-black text-cyan-400 tabular-nums tracking-tight">
+              <span className="font-mono text-2xl sm:text-3xl font-bold text-accent tabular-nums">
                 {level}
               </span>
-              <div className="text-[10px] text-foreground-muted mt-1">
+              <div className="font-hand text-[13px] text-foreground-muted mt-1">
                 Speed: {Math.max(1, Math.min(15, level))}x
               </div>
             </div>
 
             {/* Lines Card */}
-            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-2xl border border-border bg-surface/90 backdrop-blur-md p-3.5 shadow-sm">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-foreground-muted mb-1">
-                <LayersIcon size={13} className="text-emerald-500" />
+            <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm">
+              <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
+                <LayersIcon size={13} />
                 <span>Lines</span>
               </div>
-              <span className="text-2xl sm:text-3xl font-black text-emerald-400 tabular-nums tracking-tight">
+              <span className="font-mono text-2xl sm:text-3xl font-bold text-foreground tabular-nums">
                 {lines}
               </span>
-              <div className="text-[10px] text-foreground-muted mt-1">
-                To Next: {10 - (lines % 10)}
+              <div className="font-hand text-[13px] text-foreground-muted mt-1">
+                To next: {10 - (lines % 10)}
               </div>
             </div>
           </div>
@@ -708,13 +708,13 @@ export function GameBlockDrop() {
           {/* Right Panel: Next Piece Preview & Hotkeys */}
           <div className="w-full md:w-44 flex flex-row md:flex-col gap-3 justify-center">
             {/* Next Piece Card */}
-            <div className="flex-1 md:flex-none flex flex-col items-center rounded-2xl border border-border bg-surface/90 backdrop-blur-md p-3.5 shadow-sm">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-muted mb-2">
+            <div className="flex-1 md:flex-none flex flex-col items-center rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm">
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-2">
                 Next Block
               </span>
 
               {/* 4x4 Mini Preview Matrix */}
-              <div className="w-24 h-24 rounded-xl border border-border/80 bg-slate-950/80 p-2 flex items-center justify-center">
+              <div className="dark w-24 h-24 rounded-[6px] border border-border bg-slate-950 p-2 flex items-center justify-center">
                 <div
                   className="grid gap-[2px]"
                   style={{
@@ -744,14 +744,14 @@ export function GameBlockDrop() {
                   )}
                 </div>
               </div>
-              <span className="text-[11px] font-medium text-foreground-secondary mt-2">
+              <span className="font-hand text-[13px] font-bold text-foreground-secondary mt-2">
                 {nextPieceDef.name}
               </span>
             </div>
 
             {/* Quick Keyboard Reference Card */}
-            <div className="hidden md:flex flex-col gap-2 rounded-2xl border border-border bg-surface/90 backdrop-blur-md p-3.5 shadow-sm text-xs text-foreground-muted">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">
+            <div className="hidden md:flex flex-col gap-2 rounded-[6px] border border-border bg-surface p-3.5 shadow-surface-sm text-xs text-foreground-muted">
+              <div className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Controls
               </div>
               <div className="flex items-center justify-between">

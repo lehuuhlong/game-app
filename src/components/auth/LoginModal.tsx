@@ -25,72 +25,28 @@ function normalizeHandle(raw: string): string {
   return raw.normalize("NFC").trim().replace(/\s+/g, " ");
 }
 
-function OrbitalMonogramPreview({ handle }: { handle: string }) {
+/** A "Hello, I'm …" name tag that fills in as the player types their name. */
+function NameTagPreview({ handle }: { handle: string }) {
   const clean = normalizeHandle(handle);
-  const initial = Array.from(clean)[0]?.toUpperCase() ?? "";
-  // Deterministic subtle orbital angle shift as the handle is typed
-  const angleDeg = -35 + (clean.length % 12) * 14;
-  const rad = (angleDeg * Math.PI) / 180;
-  const satX = 32 + Math.cos(rad) * 26;
-  const satY = 32 + Math.sin(rad) * 26;
-
   return (
-    <div className="mx-auto mb-4 flex flex-col items-center gap-2">
-      <div className="relative flex h-16 w-16 items-center justify-center">
-        <svg
-          width="64"
-          height="64"
-          viewBox="0 0 64 64"
-          fill="none"
-          aria-hidden="true"
-          className="absolute inset-0"
-        >
-          <circle
-            cx="32"
-            cy="32"
-            r="26"
-            stroke="rgba(226,232,240,0.45)"
-            strokeWidth="1.2"
-          />
-          <circle
-            cx="32"
-            cy="32"
-            r="19"
-            stroke="rgba(80,112,184,0.45)"
-            strokeWidth="1"
-            strokeDasharray="2 4"
-          />
-          <circle cx={satX} cy={satY} r="4" fill="#05070d" />
-          <circle cx={satX} cy={satY} r="2.6" fill="#93c5fd" />
-        </svg>
-        {initial ? (
-          <span className="relative z-10 font-[family-name:var(--font-display)] text-xl font-light text-foreground">
-            {initial}
-          </span>
-        ) : (
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            className="relative z-10 text-accent"
-            aria-hidden="true"
-          >
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-        )}
-      </div>
-      <div className="inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-0.5">
+    <div className="mx-auto mb-5 flex justify-center">
+      <div className="sticky-note relative w-56 max-w-full px-4 pb-3 pt-2.5 text-center [--note-color:var(--sticky-blue)] [--note-rot:-2deg]">
+        <span className="block font-hand text-[13px] font-bold uppercase tracking-[0.14em] text-pen">
+          Hello, I&apos;m
+        </span>
         <span
-          className={`h-1.5 w-1.5 rounded-full ${clean.length >= MIN_HANDLE_LENGTH ? "bg-accent" : "bg-foreground-muted"}`}
-          aria-hidden="true"
-        />
-        <span className="max-w-[13rem] truncate font-mono text-xs tabular-nums text-foreground-secondary">
+          className={`mt-0.5 block truncate font-hand text-[24px] font-bold leading-tight ${
+            clean ? "text-accent" : "text-[#5b5230]/60"
+          }`}
+        >
           {clean || "New player"}
         </span>
+        <span
+          className={`absolute right-2.5 top-2.5 h-2 w-2 rounded-full ${
+            clean.length >= MIN_HANDLE_LENGTH ? "bg-accent" : "bg-[#5b5230]/30"
+          }`}
+          aria-hidden="true"
+        />
       </div>
     </div>
   );
@@ -216,13 +172,12 @@ export function LoginModal({
       maxWidthClassName="max-w-sm"
       closeLabel="Close sign in dialog"
     >
-      <div className="h-0.5 w-full bg-cta" aria-hidden="true" />
       <div className="p-6 pt-8 sm:p-8">
-        <OrbitalMonogramPreview handle={username} />
+        <NameTagPreview handle={username} />
 
         <h2
           id={titleId}
-          className="text-center text-xl font-bold tracking-tight text-foreground"
+          className="text-center font-hand text-[1.75rem] font-bold leading-tight text-accent"
         >
           {heading}
         </h2>
@@ -239,7 +194,7 @@ export function LoginModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor={inputId}
-                className="text-xs font-semibold uppercase tracking-wider text-foreground-secondary"
+                className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen"
               >
                 Username
               </label>
@@ -266,7 +221,7 @@ export function LoginModal({
               maxLength={MAX_HANDLE_LENGTH}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? `${errorId} ${hintId}` : hintId}
-              className="min-h-11 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-foreground-muted transition-colors focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="min-h-11 w-full rounded-[10px] border border-border bg-surface px-3.5 py-2.5 text-[15px] text-foreground shadow-surface-sm placeholder:text-foreground-muted transition-colors hover:border-border-hover focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           </div>
           ) : (
@@ -288,7 +243,7 @@ export function LoginModal({
               <button
                 type="button"
                 onClick={() => goTo("name")}
-                className="text-xs font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
+                className="font-hand text-[15px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 hover:text-accent"
               >
                 Use a different name
               </button>
@@ -307,7 +262,7 @@ export function LoginModal({
                 <div
                   id={errorId}
                   role="alert"
-                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-400"
+                  className="rounded-[4px] border-l-[3px] border-pen bg-pen-light px-4 py-2.5 font-hand text-[15px] font-bold text-pen"
                 >
                   {error}
                 </div>
@@ -318,7 +273,7 @@ export function LoginModal({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-cta px-4 py-2.5 text-sm font-bold text-cta-foreground shadow-surface-sm transition-colors hover:bg-cta-hover active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60"
+            className="btn-ink h-11 w-full px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {isSubmitting ? (
               <span className="flex items-center justify-center gap-2">

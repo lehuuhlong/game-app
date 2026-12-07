@@ -1,7 +1,11 @@
 import Link from "next/link";
 
+/**
+ * The logo: one ô-li square from the notebook with a Caro move inked in it, the visitor's
+ * blue X and the red O that answers it. Strokes draw themselves on when the page loads.
+ */
 export function BrandOrb({
-  size = 30,
+  size = 32,
   className = "",
 }: {
   size?: number;
@@ -16,48 +20,39 @@ export function BrandOrb({
       aria-hidden="true"
       className={className}
     >
-      <circle
-        cx="16"
-        cy="16"
-        r="12.5"
-        stroke="rgba(226,232,240,0.85)"
-        strokeWidth="1.2"
+      <rect x="1.5" y="1.5" width="29" height="29" rx="4" fill="#fff" stroke="#26379a" strokeWidth="1.6" />
+      <path d="M16 2v28M2 16h28" stroke="rgb(122 98 196 / 0.35)" strokeWidth="1" />
+      <path
+        d="M5.4 5.6c1.9 2 3.8 4.1 5.7 6.1M11 5.3c-1.9 2.2-3.9 4.3-5.8 6.4"
+        stroke="#26379a"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        pathLength={1}
+        className="ink-draw"
       />
-      <circle
-        cx="16"
-        cy="16"
-        r="8"
-        stroke="rgba(148,163,184,0.45)"
-        strokeWidth="1"
-      />
-      <circle
-        cx="27.5"
-        cy="11"
-        r="2.2"
-        fill="#93c5fd"
-        className="origin-center transition-transform duration-500 group-hover:rotate-[60deg] motion-reduce:transition-none"
-        style={{ transformOrigin: "16px 16px" }}
+      <path
+        d="M23.8 19.2c2.6.2 3.9 2.1 3.4 4.3-.5 2.1-2.6 3.3-4.6 2.8-2-.5-3-2.6-2.4-4.5.4-1.5 1.6-2.4 3.2-2.6"
+        stroke="#cf2f46"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        pathLength={1}
+        className="ink-draw [--draw-delay:0.3s]"
       />
     </svg>
   );
 }
 
-/** Ring-and-satellite logo with the stacked wordmark, shared by the header and footer. */
+/** Logo square with the hand-lettered wordmark, shared by the header and footer. */
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/"
       aria-label="Game Portal home"
-      className={`group inline-flex min-h-11 items-center gap-3 rounded-lg py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 ${className}`}
+      className={`group inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${className}`}
     >
-      <BrandOrb />
-      <span className="flex flex-col leading-none">
-        <span className="font-[family-name:var(--font-display)] text-[15px] font-light uppercase tracking-[0.42em] text-white [font-stretch:118%]">
-          Game
-        </span>
-        <span className="mt-1 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.3em] text-blue-300 [font-stretch:112%]">
-          Portal
-        </span>
+      <BrandOrb className="transition-transform duration-300 group-hover:-rotate-6" />
+      <span className="font-hand text-[21px] font-bold leading-none tracking-tight text-accent sm:text-[23px]">
+        Game Portal
       </span>
     </Link>
   );

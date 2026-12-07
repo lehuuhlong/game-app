@@ -11,6 +11,8 @@ import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { localSeed } from '@/lib/seededRandom';
 import { useDailyMode } from '@/components/daily/DailyContext';
+import { SegmentPill } from '@/components/wall/Segment';
+import { FOCUS, LABEL } from '@/components/wall/ui';
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -81,19 +83,19 @@ const DIFFICULTY_CONFIG: Record<
 > = {
   easy: {
     label: 'Easy',
-    textColor: 'text-emerald-400',
+    textColor: 'text-accent',
     description: '35 cells filled. Perfect for beginners.',
     time: '~10 min',
   },
   medium: {
     label: 'Medium',
-    textColor: 'text-amber-400',
+    textColor: 'text-foreground',
     description: '45 cells filled. A satisfying challenge.',
     time: '~20 min',
   },
   hard: {
     label: 'Hard',
-    textColor: 'text-rose-400',
+    textColor: 'text-pen',
     description: '55 cells filled. For experienced players.',
     time: '~40 min',
   },
@@ -108,15 +110,15 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void | 
     <div className="flex flex-col items-center gap-8 max-w-2xl mx-auto py-4">
       {/* Title */}
       <div className="text-center">
-        <h1 className="text-4xl sm:text-5xl font-black text-foreground tracking-tight">
-          Sud<span className="text-accent">oku</span>
+        <h1 className="font-hand text-[clamp(2.4rem,5vw,3.25rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+          Sud<span className="text-pen">oku</span>
         </h1>
         <p className="text-foreground-secondary mt-2 text-sm">Fill every row, column and 3×3 box with digits 1–9</p>
       </div>
 
       {/* Difficulty selection */}
       <div className="w-full space-y-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-foreground-muted text-center">Choose Difficulty</p>
+        <p className={`${LABEL} text-center text-pen`}>Choose difficulty</p>
         <div className="grid grid-cols-3 gap-3">
           {(['easy', 'medium', 'hard'] as Difficulty[]).map((diff) => {
             const c = DIFFICULTY_CONFIG[diff];
@@ -125,15 +127,18 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void | 
               <button
                 key={diff}
                 onClick={() => setSelected(diff)}
-                className={`relative flex flex-col items-center gap-2 rounded-2xl border p-4 transition-all duration-200 focus:outline-none ${
+                aria-pressed={isActive}
+                className={`relative flex flex-col items-center gap-2 rounded-[6px] border bg-surface p-4 shadow-surface-sm transition-[border-color,translate,rotate] duration-200 ${FOCUS} ${
                   isActive
-                    ? 'border-accent bg-accent/10 text-foreground shadow-sm scale-[1.03]'
-                    : 'border-border bg-surface text-foreground-secondary hover:bg-surface-hover hover:border-foreground-muted'
+                    ? 'border-border-hover text-foreground -translate-y-0.5 -rotate-1'
+                    : 'border-border text-foreground-secondary hover:border-border-hover'
                 }`}
               >
-                <span className="text-lg font-black">{c.label}</span>
-                <span className="text-[11px] opacity-80 text-center leading-tight">{c.description}</span>
-                <span className={`text-[11px] font-medium opacity-70`}>⏱ {c.time}</span>
+                {/* The highlighter swipe slides to the chosen level (DESIGN.md "Sliding indicators") */}
+                {isActive && <SegmentPill id="sudoku-level" className="rounded-[6px] opacity-60" />}
+                <span className={`relative font-hand text-[22px] font-bold leading-none ${c.textColor}`}>{c.label}</span>
+                <span className="relative text-center text-[11px] leading-tight opacity-80">{c.description}</span>
+                <span className="relative font-hand text-[13px] font-bold opacity-80">{c.time}</span>
               </button>
             );
           })}
@@ -143,7 +148,7 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void | 
       {/* Start button */}
       <button
         onClick={() => onStart(selected)}
-        className={`w-full max-w-xs h-12 rounded-2xl bg-cta text-cta-foreground font-bold text-lg shadow-lg hover:bg-cta-hover hover:-translate-y-0.5 active:translate-y-0 transition-all focus:outline-none focus:ring-2 focus:ring-white/30`}
+        className={`btn-ink h-12 w-full max-w-xs text-[17px] ${FOCUS}`}
       >
         Start Game
       </button>
@@ -423,7 +428,7 @@ export function GameSudoku() {
         </button>
 
         {/* Difficulty badge */}
-        <span className={`text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-border bg-surface ${cfg.textColor}`}>
+        <span className={`stamp h-auto w-auto rounded-[6px] border-2 px-2.5 py-0.5 text-[14px] [--stamp-rot:-3deg] ${cfg.textColor}`}>
           {cfg.label}
         </span>
 

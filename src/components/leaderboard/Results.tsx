@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAMES, MULTIPLAYER_GAMES, getGameDisplayTitle } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
-import { BTN_SECONDARY, FOCUS, SEGMENTS, segment } from '@/components/wall/ui';
+import { BTN_SECONDARY, FOCUS, GENRES, HEADING, SEGMENTS, genreOf, segment } from '@/components/wall/ui';
 import { SegmentPill } from '@/components/wall/Segment';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
 import { initialOf } from './board';
@@ -50,31 +50,38 @@ function dayLabel(iso: string, now: Date) {
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
-function Thumb({ id }: { id: string }) {
+/** The game's doodle on its sticky-note color, stuck on a little crooked. */
+function Thumb({ id, tilt }: { id: string; tilt: number }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   usePausedSvg(ref, true);
+  const info = GAMES.find((g) => g.id === id);
   // Retired games keep their history but have no preview art.
-  if (!GAMES.some((g) => g.id === id)) {
+  if (!info) {
     return (
-      <span aria-hidden="true" className="flex aspect-[16/10] w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-wall-line text-sm font-bold text-chalk-3 sm:w-20">
+      <span aria-hidden="true" className="flex aspect-[16/10] w-16 shrink-0 items-center justify-center rounded-[3px] border-[1.5px] border-dashed border-border-hover font-hand text-base font-bold text-foreground-muted sm:w-20">
         {getGameDisplayTitle(id).charAt(0)}
       </span>
     );
   }
   return (
-    <span ref={ref} aria-hidden="true" className="relative block aspect-[16/10] w-16 shrink-0 overflow-hidden rounded-lg bg-wall-well sm:w-20">
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className="relative block aspect-[16/10] w-16 shrink-0 overflow-hidden rounded-[2px] shadow-[0_1px_2px_rgb(80_64_0/0.16),0_6px_10px_-6px_rgb(80_64_0/0.35)] sm:w-20"
+      style={{ backgroundColor: GENRES[genreOf(info)].note, rotate: `${tilt}deg` }}
+    >
       <GameVisualGraphic id={id} />
     </span>
   );
 }
 
 function Name({ player, bright, onOpen }: { player: MatchPlayer; bright: boolean; onOpen: (u: string) => void }) {
-  const tone = bright ? 'text-chalk' : 'text-chalk-3';
+  const tone = bright ? 'font-semibold text-foreground' : 'text-foreground-muted';
   if (player.isBot) return <span className={tone}>{player.username} (bot)</span>;
   // Guests have no account, so there is no profile to open.
   if (!player.userId) return <span className={`truncate ${tone}`}>{player.username}</span>;
   return (
-    <button type="button" onClick={() => onOpen(player.username)} className={`max-w-full truncate rounded text-left transition-colors hover:text-chalk ${tone} ${FOCUS}`}>
+    <button type="button" onClick={() => onOpen(player.username)} className={`max-w-full truncate rounded text-left transition-colors hover:text-accent ${tone} ${FOCUS}`}>
       {player.username}
     </button>
   );
@@ -92,19 +99,23 @@ function Duel({ m, onOpen, onCompare }: { m: Match; onOpen: (u: string) => void;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
       <span className="flex items-center" aria-hidden="true">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-chalk-3 text-[11px] text-chalk">{initialOf(left.username)}</span>
-        <span className="-ml-2 flex h-7 w-7 items-center justify-center rounded-full border border-wall-line bg-wall-card text-[11px] text-chalk-3">{initialOf(right.username)}</span>
+        <span className={`relative z-[1] flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-accent font-hand text-[13px] font-bold text-accent ${draw ? 'bg-surface' : 'bg-highlighter'}`}>
+          {initialOf(left.username)}
+        </span>
+        <span className="-ml-2 flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface font-hand text-[13px] font-bold text-foreground-muted">
+          {initialOf(right.username)}
+        </span>
       </span>
-      <span className="flex min-w-0 items-center gap-1.5 text-sm">
+      <span className="flex min-w-0 items-center gap-1.5 text-[14px]">
         <Name player={left} bright onOpen={onOpen} />
-        <span className="text-chalk-3">{draw ? 'drew with' : 'beat'}</span>
+        <span className="font-hand text-[15px] text-foreground-muted">{draw ? 'drew with' : 'beat'}</span>
         <Name player={right} bright={draw} onOpen={onOpen} />
       </span>
       {humans && (
         <button
           type="button"
           onClick={() => onCompare(left.username, right.username)}
-          className={`rounded text-xs text-chalk-3 underline decoration-wall-line-strong underline-offset-4 transition-colors hover:text-chalk ${FOCUS}`}
+          className={`rounded font-hand text-[14px] font-bold text-foreground-muted underline decoration-border-hover decoration-dotted decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent ${FOCUS}`}
         >
           Head-to-head
         </button>
@@ -205,49 +216,55 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
       </div>
 
       {status === 'loading' && matches.length === 0 && (
-        <p className="mt-10 text-sm text-chalk-3" aria-busy="true">
+        <p className="mt-10 font-hand text-[17px] text-foreground-muted" aria-busy="true">
           Loading results…
         </p>
       )}
       {status === 'error' && matches.length === 0 && (
-        <p className="mt-10 text-sm text-chalk-3">Match history is unavailable right now. Games still work, so try again in a moment.</p>
+        <p className="mt-10 font-hand text-[17px] text-foreground-secondary">Match history is unavailable right now. Games still work, so try again in a moment.</p>
       )}
       {status === 'ready' && groups.length === 0 && (
-        <p className="mt-10 text-sm text-chalk-3">No {filter === 'all' ? '' : filter === 'duels' ? 'duel ' : 'solo '}results yet.</p>
+        <p className="mt-10 font-hand text-[17px] text-foreground-muted">No {filter === 'all' ? '' : filter === 'duels' ? 'duel ' : 'solo '}results yet.</p>
       )}
 
-      <div className="mt-8 space-y-10">
+      <div className="mt-9 space-y-12">
         {groups.map((g) => (
           <div key={g.day}>
-            <h2 className="text-[15px] font-bold text-chalk">{g.day}</h2>
-            <ol className="mt-3 overflow-hidden wall-glass rounded-2xl border px-4 shadow-wall-card sm:px-5">
-              {g.entries.map(({ id, match: m, runs, best }) => {
+            <h2 className={`${HEADING} text-[22px] leading-tight`}>{g.day}</h2>
+            <ol className="sheet relative mt-4 rounded-[4px]">
+              {/* The red double margin line, with the time written in the margin */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-[5.6rem] hidden w-[1.5px] sm:block"
+                style={{ background: 'var(--margin-rule)', boxShadow: '3px 0 0 rgb(224 96 122 / 0.35)' }}
+              />
+              {g.entries.map(({ id, match: m, runs, best }, i) => {
                 const solo = m.players.length === 1;
                 const p = m.players[0];
                 return (
                   <li
                     key={id}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-wall-line py-3 last:border-b-0 [contain-intrinsic-size:auto_76px] [content-visibility:auto] sm:grid-cols-[4.5rem_auto_minmax(0,1fr)_auto] sm:gap-5"
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-[color:var(--rule-major)] py-3 pl-4 pr-4 last:border-b-0 [contain-intrinsic-size:auto_76px] [content-visibility:auto] sm:grid-cols-[4.5rem_auto_minmax(0,1fr)_auto] sm:gap-5 sm:pl-3 sm:pr-5"
                   >
-                    <span className="hidden font-mono text-xs tabular-nums text-chalk-3 sm:block">{timeOf(m.createdAt)}</span>
-                    <Thumb id={m.gameType} />
+                    <span className="hidden text-right font-hand text-[14px] font-bold tabular-nums text-foreground-muted sm:block">{timeOf(m.createdAt)}</span>
+                    <Thumb id={m.gameType} tilt={i % 2 ? 1.5 : -1.5} />
                     <div className="min-w-0">
-                      <p className="truncate text-[14px] font-bold text-chalk">
+                      <p className="truncate font-hand text-[16px] font-bold text-foreground">
                         {getGameDisplayTitle(m.gameType)}
-                        <span className="ml-2 font-mono text-[11px] normal-case tracking-normal text-chalk-3 sm:hidden">{timeOf(m.createdAt)}</span>
+                        <span className="ml-2 font-hand text-[13px] font-bold tabular-nums text-foreground-muted sm:hidden">{timeOf(m.createdAt)}</span>
                       </p>
                       <div className="mt-1">
                         {solo ? (
-                          <span className="flex min-w-0 items-center gap-1.5 text-sm">
+                          <span className="flex min-w-0 items-center gap-1.5 text-[14px]">
                             <Name player={p} bright onOpen={onOpenPlayer} />
-                            {runs > 1 && <span className="text-chalk-3">· {runs} runs</span>}
+                            {runs > 1 && <span className="font-hand text-[15px] text-foreground-muted">· {runs} runs</span>}
                           </span>
                         ) : (
                           <Duel m={m} onOpen={onOpenPlayer} onCompare={onCompare} />
                         )}
                       </div>
                     </div>
-                    <span className="text-right font-mono text-sm tabular-nums text-chalk-2">
+                    <span className="text-right font-mono text-[15px] font-bold tabular-nums text-accent">
                       {solo && typeof (runs > 1 ? best : p.score) === 'number'
                         ? `${runs > 1 ? 'best ' : ''}${(runs > 1 ? best! : p.score!).toLocaleString('en-US')}`
                         : null}
@@ -261,13 +278,9 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
       </div>
 
       {status === 'error' && matches.length > 0 && (
-        <p className="mt-8 text-sm text-chalk-2">
+        <p className="mt-8 font-hand text-[17px] text-foreground-secondary">
           Older results didn&apos;t load.{' '}
-          <button
-            type="button"
-            onClick={() => setAttempt((n) => n + 1)}
-            className={`rounded underline decoration-wall-line-strong underline-offset-4 hover:text-chalk ${FOCUS}`}
-          >
+          <button type="button" onClick={() => setAttempt((n) => n + 1)} className={`scribble-link font-bold text-accent ${FOCUS}`}>
             Try again
           </button>
         </p>

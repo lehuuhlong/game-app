@@ -8,6 +8,7 @@ import { useBattleship, SHIPS_CONFIG } from './useBattleship';
 import { Grid } from './Grid';
 import { SHIP_COLORS } from './types';
 import { HeadToHeadBadge } from '@/components/shared/HeadToHeadBadge';
+import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 
 type Screen = 'lobby' | 'waiting' | 'playing' | 'finished';
 
@@ -181,8 +182,8 @@ export function GameBattleship() {
       <div className="flex flex-col items-center gap-6 mx-auto max-w-6xl px-4 pb-12">
         {/* Header */}
         <div className="w-full text-center sm:text-left">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-            Battle<span className="text-sky-500">ship</span>
+          <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+            Battle<span className="text-pen">ship</span>
           </h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
             Strategic naval warfare — sink all enemy ships to win
@@ -196,19 +197,19 @@ export function GameBattleship() {
             animate={{ opacity: 1, y: 0 }}
             className="w-full max-w-md mx-auto space-y-4"
           >
-            <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
-              <h2 className="text-lg font-bold text-foreground">Create a Room</h2>
+            <div className="sheet relative space-y-4 rounded-[6px] p-5 sm:p-6">
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
               <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>
               <button
                 onClick={handleCreateRoom}
-                className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg"
+                className={`${BTN_PRIMARY} w-full`}
               >
                 🚢 Create Room
               </button>
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-6 space-y-3">
-              <h2 className="text-lg font-bold text-foreground">Join a Room</h2>
+            <div className="sheet relative space-y-3 rounded-[6px] p-5 sm:p-6">
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -217,16 +218,16 @@ export function GameBattleship() {
                   onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
                   placeholder="Room code..."
                   maxLength={6}
-                  className="flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-foreground-muted focus:border-accent focus:outline-none uppercase font-mono tracking-widest"
+                  className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
                 />
                 <button
                   onClick={handleJoinRoom}
-                  className="rounded-xl bg-surface-hover border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-accent hover:text-white hover:border-accent transition-all"
+                  className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                 >
                   Join
                 </button>
               </div>
-              {(joinError || hookJoinError) && <p className="text-sm text-red-500">{joinError || hookJoinError}</p>}
+              {(joinError || hookJoinError) && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{joinError || hookJoinError}</p>}
             </div>
           </motion.div>
         )}
@@ -238,45 +239,46 @@ export function GameBattleship() {
             animate={{ opacity: 1, scale: 1 }}
             className="w-full max-w-md mx-auto text-center"
           >
-            <div className="rounded-2xl border border-border bg-surface p-8 space-y-5">
-              <div className="h-12 w-12 rounded-full border-4 border-sky-500 border-t-transparent animate-spin mx-auto" />
-              <h2 className="text-xl font-bold text-foreground">{statusMsg}</h2>
+            <div className="sheet taped relative space-y-5 rounded-[6px] p-8">
+              <div className="mx-auto h-12 w-12 rounded-full border-[3px] border-accent border-t-transparent motion-safe:animate-spin" />
+              <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>{statusMsg}</h2>
 
-              <div className="rounded-xl bg-background border border-border p-5 relative">
-                <p className="text-xs text-foreground-muted mb-1">Room Code</p>
+              <div className="sticky-note relative mx-auto max-w-xs p-5 [--note-rot:-1.5deg]">
+                <p className={`${LABEL} mb-1 text-[#5b5230]`}>Room code</p>
                 <div className="flex items-center justify-center gap-3">
-                  <p className="text-4xl font-extrabold text-sky-500 font-mono tracking-widest">{roomId}</p>
+                  <p className="text-4xl font-extrabold text-accent font-mono tracking-widest">{roomId}</p>
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(roomId);
                       setCopied(true);
                       setTimeout(() => setCopied(false), 2000);
                     }}
-                    className="p-2 rounded-lg bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-colors border border-border"
+                    className={`rounded-[8px] border-[1.5px] border-accent/40 bg-paper/70 p-2 text-accent transition-colors hover:bg-paper ${FOCUS}`}
                     title="Copy Room Code"
+                    aria-label="Copy room code"
                   >
                     {copied ? (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-500"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     ) : (
                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                     )}
                   </button>
                 </div>
-                <p className="text-xs text-foreground-muted mt-2">Share with your friend</p>
-                <p className="text-xs text-amber-500/90 font-medium mt-1">⏳ Room will automatically close in 3 minutes if not started</p>
+                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">Share it with your friend</p>
+                <p className="mt-1 font-hand text-[14px] font-bold text-pen">The room closes in 3 minutes if the match does not start</p>
               </div>
 
               <div className="space-y-1 text-sm text-foreground-secondary">
                 {room?.players.map((p) => (
                   <div key={p.id} className="flex items-center justify-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-green-500" />
+                    <div className="h-2 w-2 rounded-full bg-accent" />
                     <span>{p.username}</span>
                     {p.id === playerId && <span className="text-xs text-foreground-muted">(you)</span>}
                   </div>
                 ))}
               </div>
 
-              <button onClick={handleLeaveRoom} className="text-sm text-foreground-muted hover:text-red-500 transition-colors underline">
+              <button onClick={handleLeaveRoom} className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}>
                 Cancel
               </button>
             </div>
@@ -287,13 +289,18 @@ export function GameBattleship() {
         {(screen === 'playing' || screen === 'finished') && (
           <div className="w-full flex flex-col items-center gap-8">
             {/* Top Bar */}
-            <div className="w-full flex flex-col md:flex-row items-center justify-between gap-4 bg-surface/50 border border-border p-4 rounded-2xl backdrop-blur-sm">
+            <div className="sheet relative flex w-full flex-col items-center justify-between gap-4 rounded-[6px] p-4 md:flex-row">
               <div className="flex items-center gap-4">
-                <div className="h-10 w-10 bg-sky-500/10 rounded-xl flex items-center justify-center text-xl">⚓</div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-accent text-accent" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="5" r="2" />
+                    <path d="M12 7v14M8 11h8M5 14a7 7 0 0 0 14 0" />
+                  </svg>
+                </div>
                 <div>
-                  <h2 className="font-bold text-foreground">Battleship</h2>
+                  <h2 className="font-hand text-[22px] font-bold leading-none text-accent">Battleship</h2>
                   <div className="flex items-center gap-2">
-                    <p className="text-xs text-foreground-secondary font-mono uppercase tracking-wider">Room: {roomId}</p>
+                    <p className={`${LABEL} text-foreground-muted`}>Room <span className="font-mono text-accent">{roomId}</span></p>
                     {user?.username && opponent?.username && (
                       <HeadToHeadBadge
                         player1={user.username}
@@ -308,37 +315,37 @@ export function GameBattleship() {
 
               <div className="flex items-center gap-8">
                 {room?.players.map(p => (
-                  <div key={p.id} className={`flex flex-col items-center px-4 py-2 rounded-xl transition-all ${
-                    currentTurnPlayerId === p.id && phase === 'battle' 
+                  <div key={p.id} className={`flex flex-col items-center rounded-[4px] px-4 py-2 transition-colors ${
+                    currentTurnPlayerId === p.id && phase === 'battle'
                       ? p.id === playerId
-                        ? 'bg-emerald-500/10 border border-emerald-500/30'
-                        : 'bg-red-500/10 border border-red-500/30' 
+                        ? 'bg-[rgb(255_219_51/0.32)]'
+                        : 'bg-pen-light'
                       : ''
                   }`}>
-                    <span className={`text-xs uppercase tracking-widest font-bold ${
+                    <span className={`font-hand text-[13px] font-bold uppercase tracking-[0.12em] ${
                       currentTurnPlayerId === p.id && phase === 'battle'
                         ? p.id === playerId
-                          ? 'text-emerald-400'
-                          : 'text-red-400'
+                          ? 'text-accent'
+                          : 'text-pen'
                         : 'text-foreground-muted'
                     }`}>
-                      {p.id === playerId ? 'YOU' : 'ENEMY'}
+                      {p.id === playerId ? 'You' : 'Enemy'}
                     </span>
-                    <span className="text-sm font-black">{p.username}</span>
+                    <span className="text-sm font-bold text-foreground">{p.username}</span>
                   </div>
                 ))}
               </div>
 
-              <div className={`px-4 py-2 rounded-xl text-sm font-bold uppercase tracking-widest border transition-all ${
-                phase === 'placement' 
-                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-500'
+              <div aria-live="polite" className={`rounded-[8px] border-[1.5px] px-4 py-1.5 font-hand text-[17px] font-bold transition-colors ${
+                phase === 'placement'
+                  ? 'border-tape-gold/70 bg-[rgb(255_219_51/0.3)] text-foreground'
                   : phase === 'battle'
-                    ? isMyTurn 
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.3)] animate-pulse'
-                      : 'bg-red-500/10 border-red-500/30 text-red-400'
-                    : 'bg-surface border-border text-foreground-muted'
+                    ? isMyTurn
+                      ? 'border-accent bg-accent text-white'
+                      : 'border-pen/40 bg-pen-light text-pen'
+                    : 'border-border bg-surface text-foreground-muted'
               }`}>
-                {phase === 'placement' ? '🔧 Placement' : phase === 'battle' ? (isMyTurn ? '🎯 Your Turn' : '💣 Enemy Turn') : '🏁 Game Over'}
+                {phase === 'placement' ? 'Place your fleet' : phase === 'battle' ? (isMyTurn ? 'Your turn — fire!' : 'Enemy turn') : 'Game over'}
               </div>
             </div>
 
@@ -349,46 +356,40 @@ export function GameBattleship() {
                   initial={{ opacity: 0, height: 0, y: -20 }}
                   animate={{ opacity: 1, height: 'auto', y: 0 }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="w-full overflow-hidden"
+                  className="w-full overflow-hidden px-2 pt-3"
                 >
-                  <div className={`w-full flex flex-col md:flex-row items-center justify-between p-6 rounded-2xl border shadow-xl relative mt-2 mb-6 ${
-                    winner.id === playerId
-                      ? 'bg-green-500/10 border-green-500/30'
-                      : 'bg-red-500/10 border-red-500/30'
-                  }`}>
-                    <div className="flex items-center gap-6 relative z-10">
-                      <div className="text-5xl">{winner.id === playerId ? '🏆' : '💥'}</div>
+                  <div
+                    role="status"
+                    className="sticky-note taped relative mb-6 flex w-full flex-col items-center justify-between gap-5 p-6 md:flex-row [--note-rot:-0.4deg]"
+                    style={{ '--note-color': winner.id === playerId ? 'var(--sticky-green)' : 'var(--sticky-pink)' } as React.CSSProperties}
+                  >
+                    <div className="flex items-center gap-5">
+                      <span aria-hidden="true" className="stamp stamp-in h-16 w-16 shrink-0 bg-paper/85 text-[17px] [--stamp-delay:0.2s] [--stamp-rot:-12deg]">
+                        {winner.id === playerId ? 'Win' : 'Loss'}
+                      </span>
                       <div>
-                        <h2 className={`text-3xl font-black tracking-tighter ${
-                          winner.id === playerId ? 'text-green-500' : 'text-red-500'
-                        }`}>
-                          {winner.id === playerId ? 'VICTORY!' : 'DEFEAT!'}
+                        <h2 className="font-hand text-[2.2rem] font-bold leading-none">
+                          {winner.id === playerId ? 'Victory!' : 'Defeat!'}
                         </h2>
-                        <p className="text-foreground-secondary mt-1 font-medium">
+                        <p className="mt-1.5 font-medium text-[#5b5230]">
                           {winner.id === playerId
                             ? endReason === 'disconnect'
-                              ? '🏃 Opponent left the match — You win!'
-                              : '🏆 You have obliterated the entire enemy fleet!'
+                              ? 'Opponent left the match — you win!'
+                              : 'You sank the entire enemy fleet!'
                             : endReason === 'disconnect'
-                            ? '🚪 You left the match.'
-                            : `💥 ${winner.name} has sunken your entire fleet.`}
+                            ? 'You left the match.'
+                            : `${winner.name} sank your entire fleet.`}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex gap-3 mt-6 md:mt-0 relative z-10 w-full md:w-auto">
-                      <button
-                        onClick={handleRematch}
-                        disabled={!room || room.players.length < 2}
-                        className={`px-8 py-3 font-bold rounded-xl shadow-lg transition-all flex-1 md:flex-none ${
-                          room && room.players.length >= 2
-                            ? 'bg-cta hover:bg-cta-hover text-cta-foreground hover:-translate-y-0.5'
-                            : 'bg-surface-hover text-foreground-muted cursor-not-allowed'
-                        }`}
-                      >
-                        {room && room.players.length >= 2 ? 'PLAY AGAIN' : 'Waiting for opponent...'}
-                      </button>
-                    </div>
+                    <button
+                      onClick={handleRematch}
+                      disabled={!room || room.players.length < 2}
+                      className={`${BTN_PRIMARY} w-full px-8 md:w-auto`}
+                    >
+                      {room && room.players.length >= 2 ? 'Play Again' : 'Waiting for opponent...'}
+                    </button>
                   </div>
                 </motion.div>
               )}
@@ -398,8 +399,8 @@ export function GameBattleship() {
             <div className="w-full flex flex-col lg:flex-row items-center lg:items-start justify-center gap-12">
               {/* LEFT: Your Fleet */}
               <div className="flex flex-col gap-4 w-full max-w-[390px]">
-                <h3 className="text-center font-bold text-foreground-muted uppercase tracking-widest text-xs flex items-center justify-center gap-2">
-                  <span>🛡️</span> Your Fleet
+                <h3 className={`${LABEL} text-center text-pen`}>
+                  Your fleet
                 </h3>
                 <Grid
                   ships={phase === 'placement' ? placedShips : (myState?.ships || [])}
@@ -438,10 +439,10 @@ export function GameBattleship() {
                   });
 
                   return (
-                    <div className="bg-surface border border-border p-4 rounded-2xl space-y-3 shadow-sm">
+                    <div className="sheet relative space-y-3 rounded-[6px] p-4">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">Fleet Status</p>
-                        <span className="text-xs font-bold text-sky-400">
+                        <p className={`${LABEL} text-pen`}>Fleet status</p>
+                        <span className="font-hand text-[14px] font-bold text-accent">
                           {shipsWithLiveHits.filter(s => s.liveHits < s.length).length}/{shipsWithLiveHits.length} afloat
                         </span>
                       </div>
@@ -452,13 +453,11 @@ export function GameBattleship() {
                           return (
                             <div
                               key={ship.type}
-                              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all ${
-                                isSunk
-                                  ? 'bg-red-500/10 border border-red-500/20 text-red-400'
-                                  : 'bg-background border border-border text-foreground'
+                              className={`flex items-center justify-between border-b border-[color:var(--rule-major)] px-2 py-2 text-xs transition-colors last:border-b-0 ${
+                                isSunk ? 'text-pen' : 'text-foreground'
                               }`}
                             >
-                              <span className="font-bold">
+                              <span className={`font-bold ${isSunk ? 'line-through decoration-2' : ''}`}>
                                 {label}
                               </span>
                               <div className="flex items-center gap-1.5">
@@ -468,13 +467,13 @@ export function GameBattleship() {
                                       key={i}
                                       className={`w-3 h-3 rounded-full border transition-all ${
                                         i < ship.liveHits
-                                          ? 'bg-red-500 border-red-600 shadow-[0_0_4px_rgba(239,68,68,0.4)]'
-                                          : 'bg-emerald-500/30 border-emerald-500/40'
+                                          ? 'border-pen bg-pen'
+                                          : 'border-accent/50 bg-accent/15'
                                       }`}
                                     />
                                   ))}
                                 </div>
-                                {isSunk && <span className="text-xs ml-1">💀</span>}
+                                {isSunk && <span className="ml-1 font-hand text-[13px] font-bold">sunk</span>}
                               </div>
                             </div>
                           );
@@ -491,26 +490,26 @@ export function GameBattleship() {
                   <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="bg-surface border border-border p-5 rounded-2xl space-y-4 shadow-xl"
+                    className="sheet taped relative space-y-4 rounded-[6px] p-5 [--tape-x:70%]"
                   >
                     {/* Orientation & Tips */}
-                    <div className="bg-sky-500/5 border border-sky-500/20 rounded-xl p-3.5 mb-2">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-bold text-foreground">Placement Direction:</span>
-                        <span className={`px-2 py-1 rounded-md border text-[10px] font-bold uppercase tracking-wider ${isVertical ? 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400' : 'bg-amber-500/10 border-amber-500/20 text-amber-400'}`}>
-                          {isVertical ? '↕️ Vertical' : '↔️ Horizontal'}
+                    <div className="mb-2 rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.22)] p-3.5">
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="font-hand text-[15px] font-bold text-foreground">Direction</span>
+                        <span className="rounded-[6px] border-[1.5px] border-accent/40 bg-surface px-2 py-0.5 font-hand text-[14px] font-bold text-accent">
+                          {isVertical ? 'Vertical' : 'Horizontal'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-foreground-muted leading-relaxed">
-                        💡 <strong className="text-foreground">Tip:</strong> Press <kbd className="px-1.5 py-0.5 bg-surface border border-border rounded font-mono shadow-sm mx-0.5">Space</kbd> or <strong className="text-foreground">Right-Click</strong> on the board to rotate ship orientation.
+                      <p className="text-[12px] leading-relaxed text-foreground-secondary">
+                        <strong className="text-foreground">Tip:</strong> Press <kbd className="px-1.5 py-0.5 bg-surface border border-border rounded font-mono shadow-sm mx-0.5">Space</kbd> or <strong className="text-foreground">Right-Click</strong> on the board to rotate ship orientation.
                       </p>
                     </div>
 
                     {/* Unplaced Ships List */}
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">Unplaced Ships</p>
-                        <span className="text-[10px] text-foreground-muted">Drag to board or click board</span>
+                        <p className={`${LABEL} text-pen`}>Unplaced ships</p>
+                        <span className="font-hand text-[13px] text-foreground-muted">Drag or click the board</span>
                       </div>
                       
                       <div className="flex flex-col gap-3 min-h-[160px]">
@@ -525,7 +524,7 @@ export function GameBattleship() {
                                 e.dataTransfer.setData('offsetX', '0');
                                 e.dataTransfer.setData('offsetY', '0');
                               }}
-                              className={`flex items-center justify-between bg-surface border border-border rounded-xl px-4 py-3 ${!myState?.ready ? 'cursor-grab active:cursor-grabbing hover:bg-surface-hover hover:-translate-y-0.5' : ''} transition-all shadow-sm`}
+                              className={`flex items-center justify-between rounded-[6px] border border-border bg-surface px-4 py-3 shadow-surface-sm ${!myState?.ready ? 'lift cursor-grab active:cursor-grabbing' : ''}`}
                             >
                               <div className="flex flex-col">
                                 <span className="text-sm font-bold text-foreground">{ship.label}</span>
@@ -541,9 +540,9 @@ export function GameBattleship() {
                           );
                         })}
                         {allShipsPlaced && (
-                          <div className="flex-1 flex flex-col items-center justify-center text-center p-4 border border-dashed border-border rounded-xl text-foreground-muted bg-green-500/5">
-                            <span className="text-2xl mb-2">✅</span>
-                            <span className="text-sm font-bold text-green-500">All ships placed!</span>
+                          <div className="flex flex-1 flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-border p-4 text-center">
+                            <span className="stamp stamp-in h-12 w-12 bg-paper/80 text-[13px] [--stamp-rot:-10deg]" aria-hidden="true">OK</span>
+                            <span className="mt-2 font-hand text-[17px] font-bold text-accent">All ships placed!</span>
                           </div>
                         )}
                       </div>
@@ -553,31 +552,27 @@ export function GameBattleship() {
                       <button
                         onClick={rotateShip}
                         disabled={allShipsPlaced}
-                        className="py-2.5 bg-background border border-border rounded-xl text-xs font-bold hover:bg-surface-hover transition-all disabled:opacity-40 flex items-center justify-center gap-1.5 shadow-sm"
+                        className={`btn-pencil h-10 min-h-10 px-3 text-[13px] ${FOCUS}`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-                        ROTATE ({isVertical ? 'V' : 'H'})
+                        Rotate ({isVertical ? 'V' : 'H'})
                       </button>
                       <button
                         onClick={resetPlacement}
                         disabled={myState?.ready}
-                        className="py-2.5 bg-background border border-border rounded-xl text-xs font-bold hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/30 transition-all flex items-center justify-center gap-1.5 disabled:opacity-40 shadow-sm"
+                        className={`inline-flex h-10 min-h-10 items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-border bg-surface px-3 text-[13px] font-bold text-foreground-secondary transition-colors hover:border-pen hover:text-pen disabled:pointer-events-none disabled:opacity-40 ${FOCUS}`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path></svg>
-                        RESET
+                        Reset
                       </button>
                     </div>
 
                     <button
                       onClick={readyUp}
                       disabled={!allShipsPlaced || myState?.ready}
-                      className={`w-full py-3.5 font-bold rounded-xl shadow-lg transition-all mt-2 ${
-                        allShipsPlaced && !myState?.ready
-                          ? 'bg-cta hover:bg-cta-hover text-cta-foreground hover:-translate-y-0.5 ring-2 ring-cta/30 ring-offset-2 ring-offset-background'
-                          : 'bg-surface-hover text-foreground-muted border border-border'
-                      }`}
+                      className={`${BTN_PRIMARY} mt-2 w-full`}
                     >
-                      {myState?.ready ? '⏳ WAITING FOR ENEMY...' : allShipsPlaced ? '✅ LOCK FLEET & READY' : `Place ${SHIPS_CONFIG.length - placedShips.length} more ship(s)`}
+                      {myState?.ready ? 'Waiting for the enemy…' : allShipsPlaced ? 'Lock fleet & ready' : `Place ${SHIPS_CONFIG.length - placedShips.length} more ship(s)`}
                     </button>
                   </motion.div>
                 </div>
@@ -587,8 +582,8 @@ export function GameBattleship() {
                   animate={{ opacity: 1, x: 0 }}
                   className="flex flex-col gap-4 w-full max-w-[390px]"
                 >
-                  <h3 className="text-center font-bold text-foreground-muted uppercase tracking-widest text-xs flex items-center justify-center gap-2">
-                    <span>🎯</span> Enemy Waters
+                  <h3 className={`${LABEL} text-center text-pen`}>
+                    Enemy waters
                   </h3>
                   <Grid
                     shots={localShots}
@@ -600,10 +595,10 @@ export function GameBattleship() {
                   />
 
                   {/* Enemy Fleet Tracker */}
-                  <div className="bg-surface border border-border p-4 rounded-2xl space-y-3 shadow-sm">
+                  <div className="sheet relative space-y-3 rounded-[6px] p-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold text-foreground-muted uppercase tracking-wider">Enemy Fleet</p>
-                      <span className="text-xs font-bold text-sky-400">
+                      <p className={`${LABEL} text-pen`}>Enemy fleet</p>
+                      <span className="font-hand text-[14px] font-bold text-accent">
                         {SHIPS_CONFIG.length - enemySunkTypes.length}/{SHIPS_CONFIG.length} remaining
                       </span>
                     </div>
@@ -613,13 +608,11 @@ export function GameBattleship() {
                         return (
                           <div
                             key={ship.type}
-                            className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all ${
-                              isSunk
-                                ? 'bg-red-500/10 border border-red-500/20 text-red-400'
-                                : 'bg-background border border-border text-foreground'
+                            className={`flex items-center justify-between border-b border-[color:var(--rule-major)] px-2 py-2 text-xs transition-colors last:border-b-0 ${
+                              isSunk ? 'text-pen' : 'text-foreground'
                             }`}
                           >
-                            <span className="font-bold">
+                            <span className={`font-bold ${isSunk ? 'line-through decoration-2' : ''}`}>
                               {ship.label}
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -629,13 +622,13 @@ export function GameBattleship() {
                                     key={i}
                                     className={`w-3 h-3 rounded-full border transition-all ${
                                       isSunk
-                                        ? 'bg-red-500/60 border-red-600/50 shadow-[0_0_4px_rgba(239,68,68,0.4)]'
-                                        : 'bg-slate-500/30 border-slate-500/40'
+                                        ? 'border-pen bg-pen/70'
+                                        : 'border-foreground-muted/50 bg-foreground-muted/20'
                                     }`}
                                   />
                                 ))}
                               </div>
-                              {isSunk && <span className="text-xs ml-1">💀</span>}
+                              {isSunk && <span className="ml-1 font-hand text-[13px] font-bold">sunk</span>}
                             </div>
                           </div>
                         );
@@ -649,7 +642,7 @@ export function GameBattleship() {
             {/* Leave button */}
             <button
               onClick={handleLeaveRoom}
-              className="rounded-xl border border-border px-6 py-2 text-sm text-foreground-muted hover:border-red-400 hover:text-red-400 transition-all"
+              className={`rounded-[10px] border-[1.5px] border-border bg-surface px-6 py-2 text-sm font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
             >
               Leave Room
             </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWordle } from "./useWordle";
 import { WordleTile } from "./WordleTile";
@@ -174,8 +174,8 @@ export function GameWordle() {
     <div className="flex flex-col items-center gap-6">
       {/* ── Title ─────────────────────────────────────────────── */}
       <div className="text-center">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-          Wor<span className="text-accent">dle</span>
+        <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+          Wor<span className="text-pen">dle</span>
         </h1>
         <p className="text-foreground-secondary text-sm mt-1">
           Guess the 5-letter word in 6 tries
@@ -206,35 +206,39 @@ export function GameWordle() {
             animate={{ opacity: 1, height: "auto", scale: 1 }}
             exit={{ opacity: 0, height: 0, scale: 0.95 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="overflow-hidden w-full flex justify-center"
+            className="flex w-full justify-center overflow-hidden px-3 pt-4"
           >
-            <div className="flex flex-col items-center gap-3 p-4 mb-4 rounded-xl bg-surface border border-border shadow-md">
+            <div
+              role="status"
+              className="sticky-note taped relative mb-4 flex flex-col items-center gap-3 px-6 pb-5 pt-7 text-center [--note-rot:-1deg]"
+              style={{ "--note-color": gameStatus === "won" ? "var(--sticky-green)" : "var(--sticky-pink)" } as CSSProperties}
+            >
+              <span aria-hidden="true" className="stamp stamp-in absolute -right-3 -top-4 h-14 w-14 bg-paper/85 text-[14px] [--stamp-delay:0.2s] [--stamp-rot:12deg]">
+                {gameStatus === "won" ? "Got it" : "Oops"}
+              </span>
               <div className="flex items-center gap-3">
-                <span className="text-3xl">
-                  {gameStatus === "won" ? "🎉" : "😔"}
-                </span>
                 <div>
-                  <h3 className="text-lg font-bold text-foreground">
+                  <h3 className="font-hand text-[1.6rem] font-bold leading-none">
                     {gameStatus === "won" ? "Congratulations!" : "Better luck next time!"}
                   </h3>
-                  <p className="text-sm text-foreground-secondary">
+                  <p className="mt-1.5 text-sm text-[#5b5230]">
                     {gameStatus === "won"
                       ? `You got it in ${currentRow} ${currentRow === 1 ? "guess" : "guesses"}!`
                       : (
                         <>
                           The word was{" "}
-                          <span className="font-bold text-foreground">{solution}</span>
+                          <span className="hl font-bold uppercase tracking-wider text-[#2b2614]">{solution}</span>
                         </>
                       )}
                   </p>
                   {gameStatus === "won" && user && (
-                    <p className="text-xs text-emerald-500 mt-1">✓ Win saved to leaderboard</p>
+                    <p className="mt-1 font-hand text-[14px] font-bold text-accent">Win saved to the leaderboard</p>
                   )}
                 </div>
               </div>
               <button
                 onClick={handleRestart}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-6 text-sm font-semibold text-cta-foreground shadow-lg transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5"
+                className="btn-ink h-10 min-h-10 gap-2 px-6 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <svg
                   width="16"

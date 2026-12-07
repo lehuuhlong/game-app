@@ -31,8 +31,8 @@ export const Cell = memo(function Cell({
         border border-border/50
         transition-colors duration-150
         ${value === null && !disabled ? "hover:bg-accent/10 cursor-pointer" : "cursor-default"}
-        ${isWinning ? "bg-emerald-100 dark:bg-emerald-900/40" : ""}
-        ${isLastMove && !isWinning ? "bg-amber-50 dark:bg-amber-900/20" : ""}
+        ${isWinning ? "bg-[rgb(255_219_51/0.55)]" : ""}
+        ${isLastMove && !isWinning ? "bg-[rgb(255_219_51/0.22)]" : ""}
       `}
     >
       {value && (
@@ -59,9 +59,7 @@ function XMark({ isWinning }: { isWinning: boolean }) {
     <svg
       viewBox="0 0 24 24"
       className={`w-[60%] h-[60%] ${
-        isWinning
-          ? "text-emerald-600 dark:text-emerald-400"
-          : "text-rose-500 dark:text-rose-400"
+        isWinning ? "text-accent drop-shadow-[0_0_1px_rgb(38_55_154/0.5)]" : "text-accent"
       }`}
       fill="none"
       stroke="currentColor"
@@ -89,9 +87,7 @@ function OMark({ isWinning }: { isWinning: boolean }) {
     <svg
       viewBox="0 0 24 24"
       className={`w-[60%] h-[60%] ${
-        isWinning
-          ? "text-emerald-600 dark:text-emerald-400"
-          : "text-blue-500 dark:text-blue-400"
+        isWinning ? "text-pen drop-shadow-[0_0_1px_rgb(207_47_70/0.5)]" : "text-pen"
       }`}
       fill="none"
       stroke="currentColor"

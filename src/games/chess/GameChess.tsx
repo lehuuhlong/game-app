@@ -13,6 +13,8 @@ import { BotSetupCard } from "@/components/shared/BotSetupCard";
 import { ChessBotGame } from "./ChessBotGame";
 import type { BotLevel } from "@/lib/botMatch";
 import type { ChessColor } from "@/types/socket";
+import { ResultNote } from "@/components/notebook/ResultNote";
+import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from "@/components/wall/ui";
 
 function formatEndReason(
   reason: string | null,
@@ -147,7 +149,7 @@ export function GameChess() {
       <div className="flex flex-col items-center gap-6 mx-auto max-w-5xl">
         {/* Header */}
         <div className="w-full text-center sm:text-left">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">Chess</h1>
+          <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Chess</h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
             {botGame
               ? "Standard rules • Practice vs bot • Untimed"
@@ -182,21 +184,21 @@ export function GameChess() {
               onStart={(level, color) => setBotGame({ level, color })}
             />
 
-            <div className="rounded-2xl border border-border bg-surface p-6 space-y-4 shadow-sm">
-              <h2 className="text-lg font-bold text-foreground">Create a Room</h2>
+            <div className="sheet relative space-y-4 rounded-[6px] p-5 sm:p-6">
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
               <p className="text-sm text-foreground-secondary">
                 Start a new game and share the room code with your friend.
               </p>
               <button
                 onClick={handleCreateRoom}
-                className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg"
+                className={`${BTN_PRIMARY} w-full`}
               >
                 Create Room
               </button>
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-6 space-y-3 shadow-sm">
-              <h2 className="text-lg font-bold text-foreground">Join a Room</h2>
+            <div className="sheet relative space-y-3 rounded-[6px] p-5 sm:p-6">
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -205,16 +207,16 @@ export function GameChess() {
                   onKeyDown={(e) => e.key === "Enter" && handleJoinRoom()}
                   placeholder="Room code..."
                   maxLength={6}
-                  className="flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-foreground-muted focus:border-accent focus:outline-none uppercase font-mono tracking-widest"
+                  className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
                 />
                 <button
                   onClick={handleJoinRoom}
-                  className="rounded-xl bg-surface-hover border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-accent hover:text-white hover:border-accent transition-all"
+                  className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                 >
                   Join
                 </button>
               </div>
-              {joinError && <p className="text-sm text-red-500">{joinError}</p>}
+              {joinError && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{joinError}</p>}
             </div>
           </motion.div>
         )}
@@ -226,22 +228,23 @@ export function GameChess() {
             animate={{ opacity: 1, scale: 1 }}
             className="w-full max-w-md mx-auto text-center"
           >
-            <div className="rounded-2xl border border-border bg-surface p-8 space-y-5 shadow-sm">
-              <div className="h-12 w-12 rounded-full border-4 border-accent border-t-transparent animate-spin mx-auto" />
-              <h2 className="text-xl font-bold text-foreground">
+            <div className="sheet taped relative space-y-5 rounded-[6px] p-8">
+              <div className="mx-auto h-12 w-12 rounded-full border-[3px] border-accent border-t-transparent motion-safe:animate-spin" />
+              <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>
                 {statusMsg || "Waiting for opponent..."}
               </h2>
 
-              <div className="rounded-xl bg-background border border-border p-5 relative">
-                <p className="text-xs text-foreground-muted mb-1">Room Code</p>
+              <div className="sticky-note relative mx-auto max-w-xs p-5 [--note-rot:-1.5deg]">
+                <p className={`${LABEL} mb-1 text-[#5b5230]`}>Room code</p>
                 <div className="flex items-center justify-center gap-3">
                   <p className="text-4xl font-extrabold text-accent font-mono tracking-widest">
                     {roomId}
                   </p>
                   <button
                     onClick={handleCopyCode}
-                    className="p-2 rounded-lg bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-colors border border-border shadow-sm"
+                    className={`rounded-[8px] border-[1.5px] border-accent/40 bg-paper/70 p-2 text-accent transition-colors hover:bg-paper ${FOCUS}`}
                     title="Copy Room Code"
+                    aria-label="Copy room code"
                   >
                     {copied ? (
                       <svg
@@ -254,7 +257,6 @@ export function GameChess() {
                         strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="text-green-500"
                       >
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
@@ -276,25 +278,17 @@ export function GameChess() {
                     )}
                   </button>
                 </div>
-                <p className="text-xs text-foreground-muted mt-2">
-                  Share with your friend
-                </p>
-                <p className="text-xs text-amber-500/90 font-medium mt-1">
-                  ⏳ Room will automatically close in 3 minutes if not started
-                </p>
+                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">Share it with your friend</p>
+                <p className="mt-1 font-hand text-[14px] font-bold text-pen">The room closes in 3 minutes if the match does not start</p>
               </div>
 
               <div className="space-y-1 text-sm text-foreground-secondary">
                 {room?.players.map((p, i) => (
                   <div key={p.id} className="flex items-center justify-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-green-500" />
+                    <div className="h-2 w-2 rounded-full bg-accent" />
                     <span className="font-semibold text-foreground">{p.username}</span>
-                    <span
-                      className={`text-xs font-bold ${
-                        i === 0 ? "text-amber-500" : "text-slate-500"
-                      }`}
-                    >
-                      ({i === 0 ? "White ⚪" : "Black ⚫"})
+                    <span className="font-hand text-[15px] font-bold text-foreground-muted">
+                      ({i === 0 ? "White" : "Black"})
                     </span>
                   </div>
                 ))}
@@ -312,7 +306,7 @@ export function GameChess() {
 
               <button
                 onClick={leaveRoom}
-                className="text-sm text-foreground-muted hover:text-red-500 transition-colors underline"
+                className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}
               >
                 Cancel
               </button>
@@ -328,7 +322,7 @@ export function GameChess() {
               {/* Rival Badge if 2 players */}
               {user?.username && (
                 <div className="w-full max-w-[540px] flex justify-between items-center px-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-foreground-muted">Room: {roomId}</span>
+                  <span className={`${LABEL} text-foreground-muted`}>Room <span className="font-mono text-accent">{roomId}</span></span>
                   <HeadToHeadBadge
                     player1={user.username}
                     player2={
@@ -398,112 +392,49 @@ export function GameChess() {
             <div className="lg:col-span-4 flex flex-col space-y-4 w-full max-w-[540px] lg:max-w-none mx-auto self-stretch">
               {/* Turn Status Banner / Game Over Result Card */}
               {screen === "finished" ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`p-5 rounded-2xl border text-center space-y-4 shadow-md ${
-                    isWinner
-                      ? "border-emerald-500/40 bg-emerald-500/10 dark:bg-emerald-950/30"
-                      : isDrawGame
-                      ? "border-border bg-surface"
-                      : "border-rose-500/40 bg-rose-500/10 dark:bg-rose-950/30"
-                  }`}
+                <ResultNote
+                  outcome={isWinner ? "win" : isDrawGame ? "draw" : "loss"}
+                  title={isWinner ? "Victory!" : isDrawGame ? "Draw Game" : "Defeat"}
+                  detail={formatEndReason(endReason, !!isWinner, !!isDrawGame)}
                 >
-                  <div className="text-4xl">
-                    {isWinner ? "🏆" : isDrawGame ? "🤝" : "💔"}
-                  </div>
-                  <div>
-                    <h2
-                      className={`text-2xl font-extrabold ${
-                        isWinner
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : isDrawGame
-                          ? "text-foreground"
-                          : "text-rose-600 dark:text-rose-400"
-                      }`}
-                    >
-                      {isWinner ? "Victory!" : isDrawGame ? "Draw Game" : "Defeat"}
-                    </h2>
-                    <p className="text-xs text-foreground-secondary font-medium mt-1.5 leading-relaxed">
-                      {formatEndReason(endReason, !!isWinner, !!isDrawGame)}
-                    </p>
-                  </div>
-
-                  {/* Match Result Details Card */}
-                  <div className="p-3 bg-surface/80 dark:bg-black/20 border border-border rounded-xl text-xs space-y-1.5 text-foreground-secondary text-left">
-                    <div className="flex justify-between">
-                      <span>White Player:</span>
-                      <span className="font-semibold text-foreground">
-                        {whitePlayer?.username || "Player 1"}
-                      </span>
+                  <dl className="space-y-1.5 rounded-[4px] border border-[#2b2614]/15 bg-paper/60 p-3 text-left text-xs text-[#5b5230]">
+                    <div className="flex justify-between gap-3">
+                      <dt>White</dt>
+                      <dd className="truncate font-semibold text-[#2b2614]">{whitePlayer?.username || "Player 1"}</dd>
                     </div>
-                    <div className="flex justify-between">
-                      <span>Black Player:</span>
-                      <span className="font-semibold text-foreground">
-                        {blackPlayer?.username || "Player 2"}
-                      </span>
+                    <div className="flex justify-between gap-3">
+                      <dt>Black</dt>
+                      <dd className="truncate font-semibold text-[#2b2614]">{blackPlayer?.username || "Player 2"}</dd>
                     </div>
-                    <div className="flex justify-between">
-                      <span>Total Moves:</span>
-                      <span className="font-semibold text-foreground">
-                        {gameState?.moveHistory.length || 0}
-                      </span>
+                    <div className="flex justify-between gap-3">
+                      <dt>Total moves</dt>
+                      <dd className="font-mono font-semibold tabular-nums text-[#2b2614]">{gameState?.moveHistory.length || 0}</dd>
                     </div>
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="space-y-2 pt-1">
-                    <button
-                      onClick={rematch}
-                      className="w-full py-3 px-4 bg-cta hover:bg-cta-hover text-cta-foreground font-bold rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] text-xs flex items-center justify-center gap-2"
-                    >
-                      <span>🔄</span>
-                      <span>Rematch (Switch Colors)</span>
-                    </button>
-
-                    <button
-                      onClick={leaveRoom}
-                      className="w-full py-2.5 px-4 bg-surface hover:bg-surface-hover text-foreground font-semibold rounded-xl border border-border transition-all text-xs flex items-center justify-center gap-1.5"
-                    >
-                      <span>🚪</span>
-                      <span>Back to Lobby</span>
-                    </button>
-                  </div>
-                </motion.div>
+                  </dl>
+                  <button onClick={rematch} className={`${BTN_PRIMARY} w-full`}>
+                    Rematch (switch colors)
+                  </button>
+                  <button onClick={leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
+                    Back to Lobby
+                  </button>
+                </ResultNote>
               ) : (
-                <div
-                  className={`p-4 rounded-2xl border text-center transition-all ${
-                    gameState?.isCheck && !gameState?.isCheckmate && isMyTurn
-                      ? "bg-red-500/10 border-red-500/40 text-red-600 dark:text-red-400 shadow-sm"
-                      : isMyTurn
-                      ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-sm"
-                      : "bg-surface border-border text-foreground-secondary"
-                  }`}
-                >
-                  <div className="text-xs uppercase tracking-wider font-semibold text-foreground-muted">
-                    Current Status
-                  </div>
-                  <div className="text-base font-bold mt-1">
+                <div className="sheet relative rounded-[6px] p-4 text-center" aria-live="polite">
+                  <div className={`${LABEL} text-foreground-muted`}>Current status</div>
+                  <div className="mt-1 font-hand text-[18px] font-bold leading-snug">
                     {isMyTurn ? (
                       gameState?.isCheck && !gameState?.isCheckmate ? (
-                        <span className="flex items-center justify-center gap-2 text-red-600 dark:text-red-400">
-                          <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
-                          Your Turn — In Check! ⚠️
+                        <span className="inline-flex items-center justify-center gap-2 text-pen">
+                          <span className="inline-block h-2.5 w-2.5 rounded-full bg-pen motion-safe:animate-ping" />
+                          Your turn — you are in check!
                         </span>
                       ) : (
-                        <span className="flex items-center justify-center gap-2 text-emerald-600 dark:text-emerald-400">
-                          <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-                          Your Turn — Make a Move
-                        </span>
+                        <span className="hl text-accent">Your turn — make a move</span>
                       )
                     ) : gameState?.isCheck && !gameState?.isCheckmate ? (
-                      <span className="text-foreground-secondary flex items-center justify-center gap-1.5">
-                        Waiting for Opponent (In Check ⚠️)
-                      </span>
+                      <span className="text-foreground-secondary">Waiting for opponent (in check)</span>
                     ) : (
-                      <span className="text-foreground-secondary">
-                        Waiting for Opponent...
-                      </span>
+                      <span className="text-foreground-secondary">Waiting for opponent…</span>
                     )}
                   </div>
                 </div>
@@ -519,18 +450,16 @@ export function GameChess() {
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <button
                     onClick={() => setShowResignConfirm(true)}
-                    className="py-2.5 px-4 bg-surface hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 hover:border-red-500/40 text-foreground-secondary font-semibold rounded-xl border border-border transition-all text-xs flex items-center justify-center gap-1.5 shadow-sm"
+                    className={`min-h-10 rounded-[10px] border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground-secondary transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
                   >
-                    <span>🏳️</span>
-                    <span>Resign</span>
+                    Resign
                   </button>
 
                   <button
                     onClick={leaveRoom}
-                    className="py-2.5 px-4 bg-surface hover:bg-surface-hover text-foreground font-semibold rounded-xl border border-border transition-all text-xs flex items-center justify-center gap-1.5 shadow-sm"
+                    className={`min-h-10 rounded-[10px] border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground ${FOCUS}`}
                   >
-                    <span>🚪</span>
-                    <span>Leave Game</span>
+                    Leave Game
                   </button>
                 </div>
               )}
@@ -545,31 +474,33 @@ export function GameChess() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(30_26_20/0.45)] p-4 backdrop-blur-[2px]"
             >
               <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
-                className="bg-surface border border-border rounded-2xl p-6 max-w-sm w-full space-y-4 text-center shadow-2xl"
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="chess-resign-title"
+                className="sheet taped relative w-full max-w-sm space-y-4 rounded-[6px] p-6 pt-8 text-center"
               >
-                <div className="text-4xl">🏳️</div>
-                <h3 className="text-lg font-bold text-foreground">
+                <h3 id="chess-resign-title" className={`${HEADING} text-[1.7rem] leading-none`}>
                   Resign the match?
                 </h3>
-                <p className="text-xs text-foreground-secondary">
+                <p className="text-sm text-foreground-secondary">
                   Resigning will concede the victory to your opponent immediately.
                 </p>
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <button
                     onClick={() => setShowResignConfirm(false)}
-                    className="py-2.5 px-4 bg-surface hover:bg-surface-hover border border-border text-foreground text-xs font-semibold rounded-xl transition-colors"
+                    className={`btn-pencil h-11 text-[14px] ${FOCUS}`}
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleConfirmResign}
-                    className="py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl shadow-lg shadow-red-600/30 transition-all"
+                    className={`btn-pen h-11 text-[14px] ${FOCUS}`}
                   >
                     Yes, Resign
                   </button>

@@ -22,6 +22,9 @@ import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { localSeed } from "@/lib/seededRandom";
 
+/** Sticky-note colors of the strategy tips, in order. */
+const TIP_NOTES = ["var(--sticky)", "var(--sticky-blue)", "var(--sticky-green)"];
+
 // ─── Ball Color Config ───────────────────────────────────────────────
 
 interface BallStyle {
@@ -138,46 +141,46 @@ function ScoreBoard({
 }) {
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      <div className="flex flex-col items-center rounded-xl bg-cta text-cta-foreground px-3 sm:px-4 py-2 min-w-[74px] sm:min-w-[84px] shadow-lg">
-        <span className="text-[10px] font-bold tracking-widest uppercase opacity-80">
-          SCORE
+      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+        <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
+          Score
         </span>
         <motion.span
           key={score}
           initial={{ scale: 1.25, opacity: 0.7 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="text-lg sm:text-xl font-extrabold tabular-nums"
+          className="font-mono text-lg sm:text-xl font-bold text-foreground tabular-nums"
         >
           {score.toLocaleString()}
         </motion.span>
       </div>
 
-      <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-3 sm:px-4 py-2 min-w-[74px] sm:min-w-[84px] shadow-sm">
-        <span className="text-[10px] font-bold tracking-widest uppercase text-foreground-muted">
-          BEST
+      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+        <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
+          Best
         </span>
         <motion.span
           key={bestScore}
           initial={{ scale: 1.2, opacity: 0.7 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="text-lg sm:text-xl font-extrabold text-amber-500 dark:text-amber-400 tabular-nums"
+          className="font-mono text-lg sm:text-xl font-bold text-accent tabular-nums"
         >
           {bestScore.toLocaleString()}
         </motion.span>
       </div>
 
-      <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-3 sm:px-4 py-2 min-w-[74px] sm:min-w-[84px] shadow-sm">
-        <span className="text-[10px] font-bold tracking-widest uppercase text-foreground-muted">
-          MOVES
+      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+        <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
+          Moves
         </span>
         <motion.span
           key={moveCount}
           initial={{ scale: 1.15, opacity: 0.7 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="text-lg sm:text-xl font-extrabold text-foreground tabular-nums"
+          className="font-mono text-lg sm:text-xl font-bold text-foreground tabular-nums"
         >
           {moveCount}
         </motion.span>
@@ -548,12 +551,12 @@ export function GameLine98() {
         {/* ── Header (2048 & Flappy Bird style) ── */}
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
               Line 98
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
               Align{" "}
-              <span className="font-bold text-violet-500 dark:text-violet-400">
+              <span className="hl font-bold text-foreground">
                 5+ same-color balls
               </span>{" "}
               horizontally (↔), vertically (↕), or diagonally (⤢ ⤡) to score!
@@ -581,7 +584,7 @@ export function GameLine98() {
             <span>empty cell</span>
             <span className="mx-1 text-border hidden sm:inline">|</span>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-foreground-secondary font-medium">
-              <span className="text-violet-400">↔ ↕ ⤢ ⤡</span>
+              <span className="text-pen">↔ ↕ ⤢ ⤡</span>
               <span>5+ in line</span>
             </span>
           </div>
@@ -589,7 +592,7 @@ export function GameLine98() {
           <button
             type="button"
             onClick={handleRestart}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-surface text-sm font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all hover:-translate-y-0.5 shadow-sm"
+            className="btn-pencil h-9 min-h-9 gap-2 border-[1.5px] px-3.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <svg
               width="14"
@@ -732,16 +735,17 @@ export function GameLine98() {
               "Combos & Bonuses",
               "Clearing intersecting lines (e.g. cross or X) multiplies your score and grants free moves.",
             ],
-          ].map(([number, title, copy]) => (
+          ].map(([number, title, copy], i) => (
             <div
               key={number}
-              className="rounded-2xl border border-border bg-surface p-4 shadow-sm"
+              className="sticky-note relative p-4 pt-5"
+              style={{ "--note-color": TIP_NOTES[i % TIP_NOTES.length], "--note-rot": `${i % 2 ? 0.9 : -1.1}deg` } as React.CSSProperties}
             >
-              <div className="font-mono text-xs font-black text-violet-500">
+              <div className="font-hand text-[22px] font-bold leading-none text-pen">
                 {number}
               </div>
-              <h3 className="mt-1 text-sm font-bold text-foreground">{title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-foreground-muted">
+              <h3 className="mt-1 font-hand text-[17px] font-bold leading-snug">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#5b5230]">
                 {copy}
               </p>
             </div>

@@ -6,6 +6,7 @@ import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useMonopoly } from './useMonopoly';
 import { MonopolyBoard } from './MonopolyBoard';
+import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 
 type Screen = 'lobby' | 'waiting' | 'playing' | 'finished';
 
@@ -176,10 +177,10 @@ export function GameMonopoly() {
         {/* Main Header (Shown on lobby/waiting) */}
         {screen !== 'playing' && screen !== 'finished' && (
           <div className="w-full text-center sm:text-left">
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              Mono<span className="text-accent">poly</span>
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+              Mono<span className="text-pen">poly</span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 font-medium">
+            <p className="mt-0.5 text-sm text-foreground-secondary">
               Real-time multiplayer property trading — 2 to 4 players
             </p>
           </div>
@@ -195,19 +196,19 @@ export function GameMonopoly() {
               exit={{ opacity: 0, y: -16 }}
               className="w-full max-w-md mx-auto space-y-4"
             >
-              <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
-                <h2 className="text-lg font-bold text-foreground">Create a Room</h2>
+              <div className="sheet relative space-y-4 rounded-[6px] p-5 sm:p-6">
+                <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
                 <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friends.</p>
                 <button
                   onClick={handleCreateRoom}
-                  className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
+                  className={`${BTN_PRIMARY} w-full`}
                 >
                   Create Room
                 </button>
               </div>
 
-              <div className="rounded-2xl border border-border bg-surface p-6 space-y-3">
-                <h2 className="text-lg font-bold text-foreground">Join a Room</h2>
+              <div className="sheet relative space-y-3 rounded-[6px] p-5 sm:p-6">
+                <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -216,17 +217,17 @@ export function GameMonopoly() {
                     onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
                     placeholder="Room code..."
                     maxLength={6}
-                    className="flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-foreground-muted focus:border-accent focus:outline-none uppercase font-mono tracking-widest"
+                    className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
                   />
                   <button
                     onClick={handleJoinRoom}
-                    className="rounded-xl bg-surface-hover border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-accent hover:text-white hover:border-accent transition-all cursor-pointer"
+                    className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                   >
                     Join
                   </button>
                 </div>
                 {(joinError || hookJoinError) && (
-                  <p className="text-sm text-red-500">{joinError || hookJoinError}</p>
+                  <p role="alert" className="font-hand text-[15px] font-bold text-pen">{joinError || hookJoinError}</p>
                 )}
               </div>
             </motion.div>
@@ -241,37 +242,38 @@ export function GameMonopoly() {
               exit={{ opacity: 0, scale: 0.95 }}
               className="w-full max-w-md mx-auto text-center"
             >
-              <div className="rounded-2xl border border-border bg-surface p-8 space-y-5 shadow-sm">
-                <div className="h-12 w-12 rounded-full border-4 border-sky-500 border-t-transparent animate-spin mx-auto" />
-                <h2 className="text-xl font-bold text-foreground">{statusMsg}</h2>
+              <div className="sheet taped relative space-y-5 rounded-[6px] p-8">
+                <div className="mx-auto h-12 w-12 rounded-full border-[3px] border-accent border-t-transparent motion-safe:animate-spin" />
+                <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>{statusMsg}</h2>
 
-                <div className="rounded-xl bg-background border border-border p-5 relative">
-                  <p className="text-xs text-foreground-muted mb-1">Room Code</p>
+                <div className="sticky-note relative mx-auto max-w-xs p-5 [--note-rot:-1.5deg]">
+                  <p className={`${LABEL} mb-1 text-[#5b5230]`}>Room code</p>
                   <div className="flex items-center justify-center gap-3">
-                    <p className="text-4xl font-extrabold text-sky-500 font-mono tracking-widest">{roomId}</p>
+                    <p className="text-4xl font-extrabold text-accent font-mono tracking-widest">{roomId}</p>
                     <button
                       onClick={handleCopyCode}
-                      className="p-2 rounded-lg bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-colors border border-border cursor-pointer"
+                      className={`rounded-[8px] border-[1.5px] border-accent/40 bg-paper/70 p-2 text-accent transition-colors hover:bg-paper ${FOCUS}`}
                       title="Copy Room Code"
+                      aria-label="Copy room code"
                     >
                       {copied ? (
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-500"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                       ) : (
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                       )}
                     </button>
                   </div>
-                  <p className="text-xs text-foreground-muted mt-2">Share with your friend</p>
-                  <p className="text-xs text-amber-500/90 font-medium mt-1">⏳ Room will automatically close in 3 minutes if not started</p>
+                  <p className="mt-2 font-hand text-[15px] text-[#5b5230]">Share it with your friends</p>
+                  <p className="mt-1 font-hand text-[14px] font-bold text-pen">The room closes in 3 minutes if the match does not start</p>
                 </div>
 
                 <div className="space-y-1.5 text-sm text-foreground-secondary">
                   {room?.players.map((p, i) => (
                     <div key={p.id} className="flex items-center justify-center gap-2">
-                      <div className="h-2 w-2 rounded-full bg-green-500" />
+                      <div className="h-2 w-2 rounded-full bg-accent" />
                       <span className="font-medium text-foreground">{p.username}</span>
                       {p.id === playerId && <span className="text-xs text-foreground-muted">(you)</span>}
-                      {i === 0 && <span className="text-xs text-amber-500 font-bold">(host)</span>}
+                      {i === 0 && <span className="font-hand text-[14px] font-bold text-pen">(host)</span>}
                     </div>
                   ))}
                 </div>
@@ -281,7 +283,7 @@ export function GameMonopoly() {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={startGame}
-                    className="w-full rounded-xl bg-cta hover:bg-cta-hover py-3 text-sm font-bold text-cta-foreground hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
+                    className={`${BTN_PRIMARY} w-full`}
                   >
                     Start Game ({room?.players.length}/4)
                   </motion.button>
@@ -290,7 +292,7 @@ export function GameMonopoly() {
                 <div>
                   <button
                     onClick={handleLeaveRoom}
-                    className="text-sm text-foreground-muted hover:text-red-500 transition-colors underline cursor-pointer"
+                    className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}
                   >
                     Cancel
                   </button>

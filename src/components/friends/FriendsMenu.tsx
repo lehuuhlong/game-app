@@ -16,7 +16,7 @@ import { useFriends } from "./FriendsProvider";
 import { FriendsPanel } from "./FriendsPanel";
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Opens the popover from anywhere (the invite chip). */
 const OPEN_EVENT = "gp:open-friends";
@@ -71,13 +71,13 @@ export function FriendsMenu() {
         aria-controls={panelId}
         aria-label={`Friends${waiting ? `, ${waiting} ${waiting === 1 ? "request" : "requests"} waiting` : ""}`}
         title="Friends"
-        className={`relative flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-colors hover:border-white/35 hover:text-white ${FOCUS}`}
+        className={`relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-accent shadow-surface-sm transition-colors hover:border-accent ${FOCUS}`}
       >
         <FriendsIcon size={18} />
         {waiting > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-cta px-1 font-mono text-[10px] tabular-nums text-cta-foreground"
+            className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-pen px-1 text-[10px] font-bold tabular-nums text-white"
           >
             {waiting > 9 ? "9+" : waiting}
           </span>
@@ -94,14 +94,14 @@ export function FriendsMenu() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: reduce ? 0.01 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-3 top-[4.5rem] z-[60] rounded-2xl border border-border bg-surface p-4 text-left shadow-surface-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-[23rem]"
+            className="fixed inset-x-3 top-[4.5rem] z-[60] rounded-[12px] border border-border bg-surface p-4 text-left shadow-surface-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-[23rem]"
           >
             <FriendsPanel compact />
             <div className="mt-3 border-t border-border pt-3">
               <Link
                 href="/friends"
                 onClick={() => setOpenPath(null)}
-                className={`inline-flex items-center gap-1.5 rounded text-xs font-semibold text-foreground-secondary hover:text-foreground ${FOCUS}`}
+                className={`inline-flex items-center gap-1.5 rounded font-hand text-[14px] font-bold text-accent hover:text-accent-hover ${FOCUS}`}
               >
                 Manage friends and sent requests
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -138,11 +138,11 @@ export function InviteFriendsChip() {
             window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
             window.dispatchEvent(new Event(OPEN_EVENT));
           }}
-          className={`fixed bottom-4 left-1/2 z-[80] inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground shadow-surface-lg transition-colors hover:border-foreground-muted sm:left-4 sm:translate-x-0 ${FOCUS}`}
+          className={`fixed bottom-4 left-1/2 z-[80] inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full border-2 border-accent bg-surface px-4 text-sm font-bold text-accent shadow-surface-lg transition-colors hover:bg-[var(--accent-light)] sm:left-4 sm:translate-x-0 ${FOCUS}`}
         >
-          <FriendsIcon className="text-accent" />
+          <FriendsIcon />
           Invite friends
-          <span className="font-mono text-xs tabular-nums text-foreground-secondary">{online} online</span>
+          <span className="font-hand text-[14px] tabular-nums text-pen">{online} online</span>
         </motion.button>
       )}
     </AnimatePresence>

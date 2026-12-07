@@ -6,7 +6,7 @@ import { GAMES } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
 import { GenreDot } from '@/components/wall/Genre';
-import { FOCUS, genreOf, type GenreId } from '@/components/wall/ui';
+import { FOCUS, GENRES, INPUT, genreOf, type GenreId } from '@/components/wall/ui';
 import type { BoardGame } from './board';
 
 type Champion = { username: string; avatarUrl: string | null } | null;
@@ -24,9 +24,9 @@ interface GamePickerProps {
 }
 
 /**
- * The board's title doubles as its game picker: a glass panel with a filter field, the duel
- * and solo groups, each game's art and its reigning #1. Arrow keys move, Enter picks, Escape
- * closes and returns focus to the title.
+ * The board's title doubles as its game picker: a paper panel with a filter field, the duel
+ * and solo groups, each game's doodle on its sticky-note color and its reigning #1. Arrow
+ * keys move, Enter picks, Escape closes and returns focus to the title.
  */
 export function GamePicker({ games, value, champions, onChange }: GamePickerProps) {
   const [open, setOpen] = useState(false);
@@ -108,7 +108,7 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
   const renderGroup = (label: string, list: BoardGame[], offset: number) =>
     list.length > 0 && (
       <li role="presentation">
-        <p className="px-3 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-chalk-3">{label}</p>
+        <p className="px-3 pb-1.5 pt-3 font-hand text-[12px] font-bold uppercase tracking-[0.12em] text-pen">{label}</p>
         <ul role="group" aria-label={label}>
           {list.map((g, j) => {
             const i = offset + j;
@@ -125,22 +125,26 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
                 onPointerMove={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(g.id)}
-                className={`flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 transition-colors duration-150 ${
-                  highlighted ? 'bg-white/[0.07]' : ''
+                className={`flex cursor-pointer items-center gap-3 rounded-[8px] px-2.5 py-2 transition-colors duration-150 ${
+                  highlighted ? 'bg-[rgb(255_219_51/0.3)]' : ''
                 }`}
               >
-                <span className="relative block aspect-[16/10] w-12 shrink-0 overflow-hidden rounded-md bg-wall-well" aria-hidden="true">
+                <span
+                  className="relative block aspect-[16/10] w-14 shrink-0 overflow-hidden rounded-[2px] shadow-[0_1px_2px_rgb(80_64_0/0.16)]"
+                  style={{ backgroundColor: GENRES[genreFor(g)].note }}
+                  aria-hidden="true"
+                >
                   <GameVisualGraphic id={g.id} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <GenreDot genre={genreFor(g)} size={7} />
-                    <span className={`truncate text-[14px] font-semibold ${selected ? 'text-chalk' : 'text-chalk-2'}`}>{g.title}</span>
+                    <span className={`truncate font-hand text-[15px] font-bold ${selected ? 'text-accent' : 'text-foreground'}`}>{g.title}</span>
                   </span>
-                  <span className="mt-0.5 block truncate text-[12px] text-chalk-3">
+                  <span className="mt-0.5 block truncate text-[12px] text-foreground-muted">
                     {holder ? (
                       <>
-                        #1 <span className="text-chalk-2">{holder.username}</span>
+                        #1 <span className="font-semibold text-foreground-secondary">{holder.username}</span>
                       </>
                     ) : champions ? (
                       'Vacant'
@@ -150,8 +154,8 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
                   </span>
                 </span>
                 {selected && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fb0ff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  <svg width="18" height="16" viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-pen" aria-hidden="true">
+                    <path d="M1.5 6.5 5 10l7.5-8.5" />
                   </svg>
                 )}
               </li>
@@ -170,12 +174,12 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
         aria-expanded={open}
         aria-label={`Game: ${current.title}. Change game`}
         onClick={() => (open ? close(false) : openPanel())}
-        className={`group -ml-2 flex max-w-full items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors duration-200 hover:bg-white/[0.05] ${FOCUS} ${open ? 'bg-white/[0.05]' : ''}`}
+        className={`group -ml-2 flex max-w-full items-center gap-2.5 rounded-[10px] px-2 py-1 text-left transition-colors duration-200 hover:bg-[var(--accent-light)] ${FOCUS} ${open ? 'bg-[var(--accent-light)]' : ''}`}
       >
         <GenreDot genre={genreFor(current)} size={10} />
-        <span className="truncate text-[clamp(1.75rem,3.4vw,2.5rem)] font-extrabold leading-tight tracking-[-0.02em] text-chalk">{current.title}</span>
+        <span className="truncate font-hand text-[clamp(1.9rem,3.6vw,2.75rem)] font-bold leading-tight text-accent">{current.title}</span>
         <span
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 text-chalk-2 transition-[transform,border-color] duration-200 group-hover:border-white/25 ${open ? 'rotate-180' : ''}`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border-[1.5px] border-border-hover bg-surface text-accent shadow-surface-sm transition-[transform,border-color] duration-200 group-hover:border-accent ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -193,9 +197,9 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: reduce ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: 'top left' }}
-            className="absolute left-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-[#141a28] shadow-[0_24px_48px_-12px_rgb(0_0_0/0.8)]"
+            className="absolute left-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-[10px] border border-border bg-surface shadow-surface-xl"
           >
-            <div className="border-b border-white/[0.08] p-2">
+            <div className="border-b border-border p-2">
               <label className="relative block">
                 <span className="sr-only">Find a game</span>
                 <svg
@@ -207,7 +211,7 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
                   strokeWidth="2"
                   strokeLinecap="round"
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-chalk-3"
+                  className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-foreground-muted"
                 >
                   <circle cx="11" cy="11" r="7" />
                   <path d="M20 20l-3.5-3.5" />
@@ -226,14 +230,14 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
                   }}
                   onKeyDown={onKey}
                   placeholder="Find a game"
-                  className="h-10 w-full rounded-xl border border-white/10 bg-black/25 pl-9 pr-3 text-[14px] text-chalk placeholder:text-chalk-3 focus:border-white/25 focus:outline-none"
+                  className={`${INPUT} h-10 pl-9 text-[14px]`}
                 />
               </label>
             </div>
             <ul ref={listRef} id={listId} role="listbox" aria-label="Games" className="max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin]">
               {renderGroup('Duels', duels, 0)}
               {renderGroup('Solo', solo, duels.length)}
-              {ordered.length === 0 && <li className="px-3 py-6 text-center text-[13px] text-chalk-3">No game matches “{query}”.</li>}
+              {ordered.length === 0 && <li className="px-3 py-6 text-center font-hand text-[15px] text-foreground-muted">No game matches “{query}”.</li>}
             </ul>
           </motion.div>
         )}

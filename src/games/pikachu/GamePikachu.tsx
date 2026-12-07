@@ -494,10 +494,10 @@ export function GamePikachu() {
       <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
               Pikachu
             </h1>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-4deg]">
               Level {levelConfig.level}
             </span>
           </div>
@@ -509,8 +509,8 @@ export function GamePikachu() {
         {/* Scoreboard & Audio */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           {/* Score */}
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Score
             </span>
             <span className="text-sm sm:text-base font-bold text-foreground tabular-nums">
@@ -519,8 +519,8 @@ export function GamePikachu() {
           </div>
 
           {/* Best Score */}
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Best
             </span>
             <span className="text-sm sm:text-base font-bold text-accent tabular-nums" suppressHydrationWarning>
@@ -534,7 +534,7 @@ export function GamePikachu() {
             onClick={toggleMute}
             className={`p-2 rounded-xl border transition-colors shadow-xs ${
               isMuted
-                ? 'bg-red-500/10 text-red-500 border-red-500/30'
+                ? 'bg-pen-light text-pen border-pen/30'
                 : 'bg-surface text-foreground-secondary border-border hover:text-foreground hover:bg-surface-hover'
             }`}
             title={isMuted ? 'Unmute sound' : 'Mute sound'}
@@ -577,11 +577,11 @@ export function GamePikachu() {
           {/* Reserved slot for Combo Multiplier - zero layout shift */}
           <div className="w-[62px] h-6 flex items-center justify-center shrink-0">
             <span
-              className={`inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold font-mono transition-all duration-150 ${
+              className={`inline-flex items-center justify-center gap-1 rounded-full bg-highlighter px-2 py-0.5 font-mono text-xs font-bold text-foreground transition-all duration-150 ${
                 combo > 1 ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'
               }`}
             >
-              🔥 x{combo > 1 ? combo : 2}
+              x{combo > 1 ? combo : 2}
             </span>
           </div>
         </div>
@@ -668,8 +668,8 @@ export function GamePikachu() {
                     <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
                       Hints Available
                     </span>
-                    <span className="text-xs sm:text-sm font-bold text-amber-500 block">
-                      💡 {savedProgress.hintsLeft} / 3
+                    <span className="block font-mono text-xs font-bold tabular-nums text-accent sm:text-sm">
+                      {savedProgress.hintsLeft} / 3
                     </span>
                   </div>
                   <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
@@ -839,11 +839,11 @@ export function GamePikachu() {
                     disabled={isSaved}
                     className={`py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm border transition-all flex items-center justify-center gap-1.5 shadow-xs ${
                       isSaved
-                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 cursor-default'
+                        ? 'bg-accent-light border-accent/40 text-accent cursor-default'
                         : 'bg-surface-hover/80 border-border hover:bg-surface-hover hover:text-foreground text-foreground-secondary active:scale-95'
                     }`}
                   >
-                    <span>{isSaved ? '✓ Saved!' : '💾 Save Progress'}</span>
+                    <span>{isSaved ? 'Saved!' : 'Save Progress'}</span>
                   </button>
 
                   <Link

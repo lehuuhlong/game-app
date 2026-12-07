@@ -10,6 +10,8 @@ import { localSeed } from '@/lib/seededRandom';
 import { useDailyMode } from '@/components/daily/DailyContext';
 import { useNonogramEngine } from './useNonogramEngine';
 import * as Sounds from './sounds';
+import { SegmentPill } from '@/components/wall/Segment';
+import { FOCUS, LABEL } from '@/components/wall/ui';
 
 // ── Difficulty Configurations (Unified Gentle Solid Palette, No Gradients) ───
 
@@ -86,8 +88,8 @@ function LevelSelectScreen({
     >
       {/* Title (Badge removed as requested) */}
       <div className="text-center mb-8">
-        <h1 className="text-4xl sm:text-5xl font-black text-foreground tracking-tight">
-          Neon <span className="text-accent">Nonogram</span>
+        <h1 className="font-hand text-[clamp(2.4rem,5vw,3.25rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+          Neon <span className="text-pen">Nonogram</span>
         </h1>
         <p className="text-foreground-secondary mt-2 text-sm sm:text-base max-w-md mx-auto">
           Deduce numerical clues to illuminate the matrix & reveal lively pixel art
@@ -97,10 +99,10 @@ function LevelSelectScreen({
       {/* Difficulty Selection Cards (Unified Gentle Theme, No Gradients) */}
       <div className="w-full space-y-3 mb-8">
         <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-bold uppercase tracking-widest text-foreground-muted">
-            Select Difficulty
+          <span className={`${LABEL} text-pen`}>
+            Select difficulty
           </span>
-          <span className="text-xs text-foreground-muted font-medium">3 Lives Per Game</span>
+          <span className="font-hand text-[14px] font-bold text-foreground-muted">3 lives per game</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -114,20 +116,23 @@ function LevelSelectScreen({
                 key={diff}
                 type="button"
                 onClick={() => onSelectDifficulty(diff)}
-                className={`relative flex flex-col text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer focus:outline-none ${
+                aria-pressed={isSelected}
+                className={`relative flex flex-col rounded-[6px] border bg-surface p-4 text-left shadow-surface-sm transition-[border-color,translate,rotate] duration-200 ${FOCUS} ${
                   isSelected
-                    ? 'border-accent bg-accent/15 text-foreground ring-1 ring-accent/40 shadow-lg shadow-accent/10 scale-[1.02]'
-                    : 'border-border/80 bg-surface/90 text-foreground-secondary hover:bg-surface-hover hover:text-foreground hover:border-foreground-muted'
+                    ? 'border-border-hover text-foreground -translate-y-0.5 -rotate-1'
+                    : 'border-border text-foreground-secondary hover:border-border-hover hover:text-foreground'
                 }`}
               >
+                {/* The highlighter swipe slides to the chosen level (DESIGN.md "Sliding indicators") */}
+                {isSelected && <SegmentPill id="nonogram-level" className="rounded-[6px] opacity-60" />}
                 {/* Header: Label + Size badge */}
-                <div className="flex items-center justify-between w-full mb-2">
-                  <span className="text-lg font-black tracking-tight text-foreground">{cfg.label}</span>
+                <div className="relative mb-2 flex w-full items-center justify-between">
+                  <span className="font-hand text-[22px] font-bold leading-none text-accent">{cfg.label}</span>
                   <span
-                    className={`text-xs px-2 py-0.5 rounded-md font-mono font-bold border transition-colors ${
+                    className={`rounded-md border px-2 py-0.5 font-mono text-xs font-bold transition-colors ${
                       isSelected
-                        ? 'bg-accent text-white border-accent'
-                        : 'bg-surface-hover text-foreground-secondary border-border/80'
+                        ? 'border-accent bg-accent text-white'
+                        : 'border-border bg-surface text-foreground-secondary'
                     }`}
                   >
                     {cfg.size}
@@ -135,18 +140,17 @@ function LevelSelectScreen({
                 </div>
 
                 {/* Description */}
-                <p className="text-xs leading-relaxed mb-4 min-h-[36px] text-foreground-secondary">
+                <p className="relative mb-4 min-h-[36px] text-xs leading-relaxed text-foreground-secondary">
                   {cfg.description}
                 </p>
 
                 {/* Footer: Time Estimate + Best Time */}
-                <div className="flex items-center justify-between text-[11px] pt-2.5 border-t border-border/60 text-foreground-muted">
-                  <span className="flex items-center gap-1 font-medium">
-                    <span>⏱️</span>
-                    <span>{cfg.estTime}</span>
+                <div className="relative flex items-center justify-between border-t border-dashed border-border pt-2.5 text-[11px] text-foreground-muted">
+                  <span className="font-hand text-[13px] font-bold">
+                    {cfg.estTime}
                   </span>
                   <span className="flex items-center gap-1 font-mono font-bold text-foreground-secondary">
-                    <span>🏆</span>
+                    <span className="font-hand text-[13px] font-bold text-pen">Best</span>
                     <span>{bestTime > 0 ? formatTime(bestTime) : '--:--'}</span>
                   </span>
                 </div>
@@ -160,26 +164,28 @@ function LevelSelectScreen({
       <button
         type="button"
         onClick={onStart}
-        className="w-full max-w-sm h-14 rounded-2xl bg-accent hover:bg-accent-hover text-white font-extrabold text-base shadow-lg shadow-accent/25 hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 mb-6"
+        className={`btn-ink mb-6 h-14 w-full max-w-sm gap-2 text-[16px] ${FOCUS}`}
       >
         <span>Play {currentCfg.label} ({currentCfg.size})</span>
-        <span className="text-lg">➔</span>
+        <svg width="18" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M1.5 8.5C8 7.2 15 7 23 8M18.5 3.3l5 4.7-5 4.7" />
+        </svg>
       </button>
 
       {/* Mouse Guide Pill */}
-      <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-foreground-secondary bg-surface/70 border border-border/80 rounded-2xl py-2.5 px-4 shadow-sm mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-center gap-3 rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.22)] px-4 py-2.5 text-xs text-foreground-secondary">
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="text-accent font-semibold">🖱️ Left Click:</span>
+          <span className="font-semibold text-accent">Left click:</span>
           <span className="text-foreground">Fill Icon</span>
         </div>
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="text-rose-400 font-semibold">🖱️ Right Click:</span>
+          <span className="font-semibold text-pen">Right click:</span>
           <span className="text-foreground">Mark ✕</span>
         </div>
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="text-amber-400 font-semibold">❤️ 3 Lives:</span>
+          <span className="font-semibold text-foreground">3 lives:</span>
           <span className="text-foreground">Mistakes Shake</span>
         </div>
       </div>
@@ -189,18 +195,16 @@ function LevelSelectScreen({
         <button
           type="button"
           onClick={onShowRules}
-          className="px-3.5 py-2 rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:bg-surface-hover text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+          className={`btn-pencil h-9 min-h-9 gap-1.5 border-[1.5px] px-3.5 text-[13px] ${FOCUS}`}
         >
-          <span>📖</span>
           <span>How to Play</span>
         </button>
 
         <button
           type="button"
           onClick={onToggleSound}
-          className="px-3.5 py-2 rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:bg-surface-hover text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+          className={`btn-pencil h-9 min-h-9 gap-1.5 border-[1.5px] px-3.5 text-[13px] ${FOCUS}`}
         >
-          <span>{isMuted ? '🔇' : '🔊'}</span>
           <span>Sound: {isMuted ? 'Off' : 'On'}</span>
         </button>
       </div>
@@ -582,7 +586,7 @@ export function GameNonogram() {
             </button>
 
             <div>
-              <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground flex items-center gap-2">
+              <h1 className="flex items-center gap-2 font-hand text-lg font-bold text-accent sm:text-xl">
                 Neon Nonogram
                 <span className="text-xs px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/30 font-bold">
                   {DIFFICULTY_CONFIG[selectedDifficulty].label} ({currentPuzzle.width}×{currentPuzzle.height})

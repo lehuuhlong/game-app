@@ -1,26 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { siteUrl } from "@/lib/siteUrl";
-import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { handFont, monoFont, sansFont } from "./fonts";
 import { Navbar, Footer } from "@/components/shared";
 import { AuthProvider, AccountGuards } from "@/components/auth";
 import { ProgressProvider } from "@/components/progress";
 import { FriendsProvider, InviteFriendsChip } from "@/components/friends";
 import { SeasonalProvider } from "@/components/seasonal";
-import { displayFont } from "@/components/landing/observatory/fonts";
 import { Analytics } from "@vercel/analytics/next";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -40,12 +27,12 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
   twitter: { card: "summary_large_image" },
-  appleWebApp: { capable: true, title: "Game Portal", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Game Portal", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050a18",
-  colorScheme: "dark",
+  themeColor: "#fbfbf7",
+  colorScheme: "light",
 };
 
 // Flags WebKit (Safari, and every iOS browser) before first paint so CSS (`webkit:` variant)
@@ -62,16 +49,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${inter.variable} ${geistMono.variable} ${displayFont.variable} h-full`}
+      className={`${handFont.variable} ${sansFont.variable} ${monoFont.variable} h-full`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: ENGINE_SCRIPT }} />
       </head>
       <body id="top" className="min-h-full flex flex-col antialiased">
+        <div className="margin-rule" aria-hidden="true" />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-cta focus:px-5 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.2em] focus:text-cta-foreground focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-[10px] focus:bg-cta focus:px-5 focus:text-sm focus:font-semibold focus:text-cta-foreground focus:shadow-lg"
         >
           Skip to main content
         </a>

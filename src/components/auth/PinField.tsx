@@ -24,7 +24,7 @@ export const PinField = forwardRef<HTMLInputElement, PinFieldProps>(function Pin
   const id = useId();
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider text-foreground-secondary">
+      <label htmlFor={id} className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
         {label}
       </label>
       <div className="relative">
@@ -35,11 +35,11 @@ export const PinField = forwardRef<HTMLInputElement, PinFieldProps>(function Pin
             return (
               <div
                 key={i}
-                className={`flex h-12 items-center justify-center rounded-xl border bg-background transition-colors ${
-                  error ? "border-red-500/50" : active ? "border-accent" : "border-border"
+                className={`flex h-12 items-center justify-center rounded-[8px] border-[1.5px] bg-surface shadow-surface-sm transition-colors ${
+                  error ? "border-pen/60" : active ? "border-accent" : "border-border"
                 }`}
               >
-                {filled && <span className="h-2.5 w-2.5 rounded-full bg-foreground" />}
+                {filled && <span className="h-3 w-3 rounded-full bg-accent" />}
               </div>
             );
           })}
@@ -62,7 +62,7 @@ export const PinField = forwardRef<HTMLInputElement, PinFieldProps>(function Pin
             onChange(digits);
             if (digits.length === 4) onComplete?.(digits);
           }}
-          className="absolute inset-0 h-full w-full cursor-text rounded-xl opacity-0 focus-visible:outline-none"
+          className="absolute inset-0 h-full w-full cursor-text rounded-[8px] opacity-0 focus-visible:outline-none"
         />
       </div>
     </div>

@@ -6,30 +6,19 @@ export function GenreDot({ genre, color, size = 8, className = '' }: { genre?: G
     <span
       aria-hidden="true"
       className={`inline-block shrink-0 rounded-full ${className}`}
-      style={{ width: size, height: size, backgroundColor: color ?? (genre ? GENRES[genre].color : 'var(--chalk-3)') }}
+      style={{ width: size, height: size, backgroundColor: color ?? (genre ? GENRES[genre].color : 'var(--foreground-muted)') }}
     />
   );
 }
 
-/** Tinted pill: the accent at low opacity behind the accent itself as text. */
+/** Pencil tag: the genre pencil as a light wash, with the same pencil darkened by ink as text
+ *  (the raw pencil colors are too light for small text on paper). */
 export function GenrePill({ genre, color, children, className = '' }: { genre?: GenreId; color?: string; children: React.ReactNode; className?: string }) {
-  const c = color ?? (genre ? GENRES[genre].color : 'var(--chalk-2)');
+  const c = color ?? (genre ? GENRES[genre].color : 'var(--foreground-secondary)');
   return (
     <span
-      className={`inline-flex h-[22px] shrink-0 items-center rounded-full px-2.5 text-[11px] font-bold leading-none ${className}`}
-      style={{ color: c, backgroundColor: `color-mix(in srgb, ${c} 17%, transparent)` }}
-    >
-      {children}
-    </span>
-  );
-}
-
-/** Solid podium/rank plate with dark ink. */
-export function PlacePlate({ color, children, className = '' }: { color: string; children: React.ReactNode; className?: string }) {
-  return (
-    <span
-      className={`inline-flex h-[22px] shrink-0 items-center justify-center rounded-md px-2 text-[11px] font-bold leading-none text-[#0f131c] ${className}`}
-      style={{ backgroundColor: color }}
+      className={`inline-flex h-[22px] shrink-0 items-center rounded-[6px] px-2.5 text-[11px] font-bold leading-none ${className}`}
+      style={{ color: `color-mix(in srgb, ${c} 55%, #23222a)`, backgroundColor: `color-mix(in srgb, ${c} 16%, transparent)` }}
     >
       {children}
     </span>

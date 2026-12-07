@@ -366,7 +366,7 @@ export function GameBrickBreaker() {
       {/* ── 1. Header (Standardized Portal Layout matching Flappy Bird) ── */}
       <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+          <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
             Brick Breaker
           </h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
@@ -376,24 +376,24 @@ export function GameBrickBreaker() {
 
         {/* Scoreboard Cards */}
         <div className="flex items-center gap-3">
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Score
             </span>
             <span className="text-lg font-bold text-foreground tabular-nums">
               {hudState.score.toLocaleString()}
             </span>
           </div>
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Stage
             </span>
             <span className="text-lg font-bold text-foreground tabular-nums">
               {hudState.level}
             </span>
           </div>
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Best
             </span>
             <span className="text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
@@ -507,7 +507,8 @@ export function GameBrickBreaker() {
 
         {/* Main Canvas Arena */}
         <div
-          className="relative rounded-2xl border border-border bg-[#060b18] overflow-hidden shadow-2xl"
+          data-surface="arena"
+          className="dark screen relative rounded-2xl border border-border bg-[#060b18] overflow-hidden shadow-2xl"
           style={{
             width: 480 * canvasScale,
             height: 600 * canvasScale,

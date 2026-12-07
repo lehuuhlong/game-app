@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
 import { CaroBoard } from "./CaroBoard";
 import { checkWin } from "./winDetection";
 import { chooseCaroMove } from "./caroBot";
 import type { CellValue, Player } from "./types";
 import { useAuth } from "@/components/auth";
 import { BotSaveNote, type BotSaveState } from "@/components/shared/BotSetupCard";
+import { ResultNote } from "@/components/notebook/ResultNote";
+import { BTN_PRIMARY, FOCUS, LABEL } from "@/components/wall/ui";
 import {
   botDisplayName,
   createBotGameId,
@@ -193,70 +194,30 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
 
       <div className="w-full lg:w-72 shrink-0 space-y-4">
         {outcome ? (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`rounded-2xl border p-5 text-center space-y-4 ${
-              outcome === "win"
-                ? "border-emerald-500/40 bg-emerald-500/10"
-                : outcome === "draw"
-                ? "border-border bg-surface"
-                : "border-rose-500/40 bg-rose-500/10"
-            }`}
-            role="status"
-          >
-            <div>
-              <h3
-                className={`text-xl font-extrabold ${
-                  outcome === "win"
-                    ? "text-emerald-400"
-                    : outcome === "draw"
-                    ? "text-foreground"
-                    : "text-rose-400"
-                }`}
-              >
-                {resultTitle}
-              </h3>
-              <p className="text-sm text-foreground-secondary mt-1">{resultDetail}</p>
-            </div>
+          <ResultNote outcome={outcome} title={resultTitle} detail={resultDetail}>
             <BotSaveNote state={saveState} />
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={handlePlayAgain}
-                className="w-full rounded-xl bg-cta py-3 text-sm font-bold text-cta-foreground hover:bg-cta-hover transition-colors"
-              >
-                Play Again
-              </button>
-              <button
-                type="button"
-                onClick={onExit}
-                className="w-full rounded-xl border border-border bg-surface hover:bg-surface-hover py-2.5 text-xs font-semibold text-foreground-secondary transition-colors"
-              >
-                Change Difficulty
-              </button>
-            </div>
-          </motion.div>
+            <button type="button" onClick={handlePlayAgain} className={`${BTN_PRIMARY} w-full`}>
+              Play Again
+            </button>
+            <button type="button" onClick={onExit} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
+              Change Difficulty
+            </button>
+          </ResultNote>
         ) : (
-          <div
-            className={`rounded-xl border p-4 text-center transition-colors ${
-              isMyTurn ? "border-accent/50 bg-accent/5" : "border-border bg-surface"
-            }`}
-            aria-live="polite"
-          >
-            <p className="text-xs text-foreground-muted uppercase tracking-wider mb-1">Status</p>
-            <p className="text-sm font-semibold text-foreground">
-              {isMyTurn ? "Your turn" : `${botName} is thinking...`}
+          <div className="sheet relative rounded-[6px] p-4 text-center" aria-live="polite">
+            <p className={`${LABEL} mb-1 text-foreground-muted`}>Status</p>
+            <p className={`font-hand text-[18px] font-bold ${isMyTurn ? "text-accent" : "text-pen"}`}>
+              {isMyTurn ? <span className="hl">Your turn</span> : `${botName} is thinking…`}
             </p>
           </div>
         )}
 
-        <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+        <div className="sheet relative space-y-3 rounded-[6px] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-foreground-muted uppercase tracking-wider">
+            <span className={`${LABEL} text-pen`}>
               Practice
             </span>
-            <span className="rounded-md border border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground-secondary">
+            <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[12px] uppercase tracking-[0.08em] [--stamp-rot:-4deg]">
               Unranked
             </span>
           </div>
@@ -265,12 +226,12 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
             return (
               <div
                 key={p.symbol}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
-                  active ? "bg-accent/10 border border-accent/30" : "bg-background border border-transparent"
+                className={`flex items-center gap-3 rounded-[4px] border-l-[3px] px-3 py-2 transition-colors ${
+                  active ? "border-pen bg-[rgb(255_219_51/0.3)]" : "border-transparent"
                 }`}
               >
                 <span
-                  className={`text-lg font-extrabold ${p.symbol === "X" ? "text-red-400" : "text-blue-400"}`}
+                  className={`font-hand text-[22px] font-bold leading-none ${p.symbol === "X" ? "text-accent" : "text-pen"}`}
                 >
                   {p.symbol}
                 </span>
@@ -283,29 +244,29 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
           })}
         </div>
 
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <p className="text-xs text-foreground-muted uppercase tracking-wider mb-1">Moves</p>
+        <div className="sheet relative rounded-[6px] p-4">
+          <p className={`${LABEL} mb-1 text-pen`}>Moves</p>
           <p className="text-2xl font-extrabold text-foreground font-mono tabular-nums">{moveCount}</p>
         </div>
 
         {!outcome &&
           (confirmResign ? (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/5 p-3 space-y-2">
-              <p className="text-xs text-foreground-secondary text-center">
+            <div className="sticky-note relative space-y-2 p-3 [--note-color:var(--sticky-pink)] [--note-rot:-0.6deg]">
+              <p className="text-center font-hand text-[16px] font-bold">
                 {moveCount === 0 ? "Leave this game?" : "Resign? This game is saved as a loss."}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmResign(false)}
-                  className="rounded-lg border border-border bg-surface py-2 text-xs font-semibold text-foreground hover:bg-surface-hover transition-colors"
+                  className={`btn-pencil h-10 min-h-10 px-2 text-[13px] ${FOCUS}`}
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleResign}
-                  className="rounded-lg bg-red-600 py-2 text-xs font-semibold text-white hover:bg-red-700 transition-colors"
+                  className={`btn-pen h-10 min-h-10 px-2 text-[13px] ${FOCUS}`}
                 >
                   {moveCount === 0 ? "Leave" : "Resign"}
                 </button>
@@ -315,7 +276,7 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
             <button
               type="button"
               onClick={() => setConfirmResign(true)}
-              className="w-full rounded-xl border border-border py-2 text-sm text-foreground-muted hover:border-red-400 hover:text-red-400 transition-colors"
+              className={`w-full rounded-[10px] border-[1.5px] border-border bg-surface py-2 text-sm font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
             >
               {moveCount === 0 ? "Leave Game" : "Resign"}
             </button>

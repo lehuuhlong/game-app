@@ -38,31 +38,31 @@ function InviteCard({
     <div
       role="alertdialog"
       aria-label={`Invitation from ${invite.from.username}`}
-      className="pointer-events-auto flex w-full items-start gap-3 rounded-2xl border border-border bg-surface/95 p-3.5 shadow-surface-lg backdrop-blur webkit:backdrop-blur-none"
+      className="sticky-note taped drop-in pointer-events-auto relative flex w-full items-start gap-3 px-4 pb-4 pt-5 [--note-rot:-1deg] [--tape-w:56px]"
     >
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-accent">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-accent bg-paper text-accent">
         <FriendsIcon />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-muted">Invitation</p>
-        <p className="text-sm font-semibold text-foreground">
+        <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">Invitation</p>
+        <p className="font-hand text-[17px] font-bold leading-snug">
           <span className="break-all">{invite.from.username}</span> invites you to {title}
         </p>
-        <p className="mt-0.5 text-xs text-foreground-secondary">
-          Room <span className="font-mono tracking-wider">{invite.roomId}</span>
+        <p className="mt-0.5 font-hand text-[14px] opacity-80">
+          Room <span className="font-mono font-bold tracking-wider">{invite.roomId}</span>
         </p>
-        <div className="mt-2.5 flex gap-2">
+        <div className="mt-3 flex gap-2">
           <Link
             href={inviteHref(invite.gameType, invite.roomId)}
             onClick={() => onAnswer(invite, true)}
-            className="inline-flex h-9 items-center rounded-lg bg-cta px-3.5 text-[13px] font-semibold text-cta-foreground transition-colors hover:bg-cta-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+            className="btn-ink h-9 min-h-9 rounded-[8px] px-3.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Join
           </Link>
           <button
             type="button"
             onClick={() => onAnswer(invite, false)}
-            className="inline-flex h-9 items-center rounded-lg border border-border px-3.5 text-[13px] font-semibold text-foreground-secondary transition-colors hover:border-foreground-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+            className="btn-pencil h-9 min-h-9 rounded-[8px] border-[1.5px] px-3.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Decline
           </button>

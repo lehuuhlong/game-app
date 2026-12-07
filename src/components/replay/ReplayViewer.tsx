@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { buildReplay, type StoredReplay } from '@/lib/replay/frames';
+import { SegmentPill } from '@/components/wall/Segment';
+import { FOCUS, HEADING, LABEL, SEGMENTS, segment } from '@/components/wall/ui';
 import { ReplayBoard } from './ReplayBoards';
 
 /**
@@ -38,9 +39,8 @@ const STEP_MS: Record<string, number> = {
 };
 const SPEEDS = [1, 2, 4, 8] as const;
 
-const BTN =
-  'inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border text-foreground transition-colors duration-200 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-40';
-const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-muted';
+/** Round pencil buttons for the transport; the play button is the ink one. */
+const BTN = `btn-pencil h-10 min-h-10 w-10 rounded-full border-[1.5px] px-0 ${FOCUS}`;
 
 async function fetchReplay(day: string, player: string): Promise<Loaded> {
   try {
@@ -92,7 +92,6 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
-  const reduce = useReducedMotion();
 
   useEffect(() => {
     let alive = true;
@@ -150,15 +149,20 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
   }, [frames.length, toggle, step, last]);
 
   const back = (
-    <Link href="/daily" className="inline-flex items-center gap-2 text-sm font-semibold text-foreground-secondary transition-colors hover:text-foreground">
-      <Icon d="M19 12H5M11 18l-6-6 6-6" />
+    <Link
+      href="/daily"
+      className={`-ml-1 inline-flex h-10 items-center gap-2 self-start rounded-lg px-1 font-hand text-[16px] font-bold text-foreground-secondary transition-colors duration-200 hover:text-accent ${FOCUS}`}
+    >
+      <svg width="18" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M24.5 8.5C18 7.2 11 7 3 8M7.5 3.3 2.5 8l5 4.7" />
+      </svg>
       Daily Challenge
     </Link>
   );
 
   if (!loaded) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-foreground-secondary" aria-busy="true">
+      <div className="mx-auto max-w-4xl px-4 py-20 text-center font-hand text-[18px] text-foreground-muted motion-safe:animate-pulse" aria-busy="true">
         Loading replay…
       </div>
     );
@@ -167,12 +171,12 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
   if (loaded.kind === 'error' || !data || !built) {
     const message = loaded.kind === 'error' ? loaded.message : 'Could not load the replay';
     return (
-      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:py-12">
+      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 pb-20 pt-6 sm:pt-10">
         {back}
-        <div className="rounded-2xl border border-border bg-surface p-6 text-sm text-foreground-secondary" role="alert">
-          <p className="text-foreground">{message}</p>
+        <div className="sticky-note relative max-w-xl px-6 py-5 [--note-color:var(--sticky-pink)] [--note-rot:-1deg]" role="alert">
+          <p className="font-hand text-[19px] font-bold leading-snug">{message}</p>
           {loaded.kind === 'error' && loaded.status === 404 && (
-            <p className="mt-2">Replays are kept for verified runs finished since replays were added.</p>
+            <p className="mt-1 font-hand text-[16px] leading-snug opacity-80">Replays are kept for verified runs finished since replays were added.</p>
           )}
         </div>
       </div>
@@ -180,36 +184,35 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:py-12">
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 pb-20 pt-6 sm:pt-10">
       {back}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className={LABEL}>Daily Challenge replay · {formatDay(data.day)}</p>
-          <h1 className="mt-2 text-3xl font-extrabold text-foreground sm:text-4xl">
-            <Link href={`/players/${encodeURIComponent(data.player)}`} className="hover:underline">
-              {data.player}
-            </Link>
-            <span className="text-foreground-secondary"> · {data.title}</span>
-          </h1>
-          <p className="mt-1 text-sm text-foreground-secondary">
-            <span className="font-mono tabular-nums text-foreground">{resultLine(data)}</span>
-            {data.difficulty ? ` · ${data.difficulty[0].toUpperCase()}${data.difficulty.slice(1)}` : ''}
-          </p>
-        </div>
+      <header>
+        <p className={`${LABEL} text-pen`}>Daily replay</p>
+        <p className="mt-1 font-hand text-[17px] text-foreground-secondary">{formatDay(data.day)}</p>
+        <h1 className={`${HEADING} mt-2 text-[clamp(2rem,4.4vw,3rem)] leading-tight`}>
+          <Link href={`/players/${encodeURIComponent(data.player)}`} className={`rounded underline-offset-[6px] hover:underline ${FOCUS}`}>
+            {data.player}
+          </Link>
+          <span className="text-[0.6em] text-foreground-muted"> · {data.title}</span>
+        </h1>
+        <p className="mt-2 font-hand text-[17px] text-foreground-secondary">
+          <span className="font-bold tabular-nums text-pen">{resultLine(data)}</span>
+          {data.difficulty ? ` · ${data.difficulty[0].toUpperCase()}${data.difficulty.slice(1)}` : ''}
+        </p>
       </header>
 
       {!built.ok ? (
-        <div className="rounded-2xl border border-border bg-surface p-6 text-sm text-foreground-secondary" role="alert">
-          This run can’t be played back ({built.reason}).
+        <div className="sticky-note relative max-w-xl px-6 py-5 [--note-color:var(--sticky-pink)] [--note-rot:-1deg]" role="alert">
+          <p className="font-hand text-[18px] font-bold leading-snug">This run can’t be played back ({built.reason}).</p>
         </div>
       ) : (
-        <section className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-surface p-4 sm:p-6" aria-label="Replay">
-          <div className="flex w-full items-baseline justify-between gap-4 text-sm">
-            <p className="min-w-0 truncate text-foreground-secondary" aria-live="polite">
+        <section className="sheet taped relative flex flex-col items-center gap-5 rounded-[4px] p-4 [--tape-rot:-2deg] [--tape-w:96px] sm:p-6" aria-label="Replay">
+          <div className="flex w-full items-baseline justify-between gap-4">
+            <p className="min-w-0 truncate font-hand text-[16px] text-foreground-secondary" aria-live="polite">
               {frame.caption}
             </p>
-            <p className="shrink-0 font-mono tabular-nums text-foreground">
-              {frame.score !== undefined && <span className="mr-3">{frame.score.toLocaleString('en-US')} pts</span>}
+            <p className="shrink-0 font-mono text-[14px] tabular-nums">
+              {frame.score !== undefined && <span className="mr-3 font-bold text-accent">{frame.score.toLocaleString('en-US')} pts</span>}
               {last > 0 && (
                 <span className="text-foreground-muted">
                   {at} / {last}
@@ -218,9 +221,12 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
             </p>
           </div>
 
-          <ReplayBoard frame={frame} meta={built.meta} />
+          {/* The board is a game screen taped onto the page, as in the games themselves. */}
+          <div data-surface="arena" className="dark screen flex w-full justify-center p-4 sm:p-6">
+            <ReplayBoard frame={frame} meta={built.meta} />
+          </div>
           {last === 0 && (
-            <p className="text-center text-xs text-foreground-muted">This game keeps only the finished grid, not each move.</p>
+            <p className="text-center font-hand text-[14px] text-foreground-muted">This game keeps only the finished grid, not each move.</p>
           )}
 
           {last > 0 && (
@@ -249,7 +255,7 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
                     type="button"
                     onClick={toggle}
                     aria-label={playing ? 'Pause' : 'Play'}
-                    className="inline-flex h-10 w-14 items-center justify-center rounded-xl bg-cta text-cta-foreground transition-colors duration-200 hover:bg-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    className={`btn-ink h-11 min-h-11 w-14 rounded-full px-0 ${FOCUS}`}
                   >
                     <Icon d={playing ? ICON.pause : ICON.play} />
                   </button>
@@ -260,7 +266,7 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
                     <Icon d={ICON.last} />
                   </button>
                 </div>
-                <div className="inline-flex rounded-xl border border-border p-1" role="radiogroup" aria-label="Playback speed">
+                <div className={SEGMENTS} role="radiogroup" aria-label="Playback speed">
                   {SPEEDS.map((s) => (
                     <button
                       key={s}
@@ -268,24 +274,15 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
                       role="radio"
                       aria-checked={s === speed}
                       onClick={() => setSpeed(s)}
-                      className={`relative inline-flex h-8 items-center rounded-lg px-3 font-mono text-[13px] tabular-nums transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
-                        s === speed ? 'text-cta-foreground' : 'text-foreground-secondary hover:text-foreground'
-                      }`}
+                      className={`${segment(s === speed)} font-mono tabular-nums`}
                     >
-                      {s === speed && (
-                        <motion.span
-                          layoutId="replay-speed"
-                          aria-hidden="true"
-                          transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40, mass: 0.9 }}
-                          className="absolute inset-0 rounded-lg bg-cta"
-                        />
-                      )}
+                      {s === speed && <SegmentPill id="replay-speed" />}
                       <span className="relative">{s}×</span>
                     </button>
                   ))}
                 </div>
               </div>
-              <p className="text-xs text-foreground-muted">Space plays or pauses · ← → step · Shift + ← → ten steps</p>
+              <p className="font-hand text-[14px] text-foreground-muted">Space plays or pauses · ← → step · Shift + ← → ten steps</p>
             </div>
           )}
         </section>

@@ -238,13 +238,13 @@ export function useWordChain(userId?: string) {
         setDidIWin(win);
         
         if (data.reason === "disconnect") {
-          setWinnerMsg(win ? "🏃 Opponent left the match — You win!" : "🚪 You left the match");
+          setWinnerMsg(win ? "Opponent left the match — you win!" : "You left the match.");
         } else if (data.reason === "timeout") {
-          setWinnerMsg(win ? "⌛ Opponent timed out — You win!" : "⌛ Turn time expired — You lose!");
+          setWinnerMsg(win ? "Opponent timed out — you win!" : "Your turn timed out — you lose.");
         } else if (data.reason === "invalid_word") {
-          setWinnerMsg(win ? "❌ Opponent used invalid word — You win!" : "❌ Invalid word — You lose!");
+          setWinnerMsg(win ? "Opponent played an invalid word — you win!" : "Invalid word — you lose.");
         } else {
-          setWinnerMsg(win ? "🏆 You win!" : "😔 You lose!");
+          setWinnerMsg(win ? "You win!" : "You lose.");
         }
 
         setChain(data.gameState.chain);
@@ -508,7 +508,7 @@ export function useWordChain(userId?: string) {
 
   const timerPercent = (timeLeft / TURN_DURATION) * 100;
   const timerColor =
-    timeLeft <= 3 ? "bg-red-500" : timeLeft <= 6 ? "bg-amber-500" : "bg-green-500";
+    timeLeft <= 3 ? "bg-pen" : timeLeft <= 6 ? "bg-tape-gold" : "bg-accent";
 
   // ── Cleanup on unmount ─────────────────────────────────────────
 

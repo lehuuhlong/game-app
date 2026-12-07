@@ -11,9 +11,9 @@ interface ScoreBoardProps {
 export function ScoreBoard({ score, bestScore, moveCount }: ScoreBoardProps) {
   return (
     <div className="flex items-center gap-3">
-      <ScoreBox label="SCORE" value={score} isMain />
-      <ScoreBox label="BEST" value={bestScore} />
-      <ScoreBox label="MOVES" value={moveCount} />
+      <ScoreBox label="Score" value={score} />
+      <ScoreBox label="Best" value={bestScore} accent />
+      <ScoreBox label="Moves" value={moveCount} />
     </div>
   );
 }
@@ -21,21 +21,15 @@ export function ScoreBoard({ score, bestScore, moveCount }: ScoreBoardProps) {
 function ScoreBox({
   label,
   value,
-  isMain = false,
+  accent = false,
 }: {
   label: string;
   value: number;
-  isMain?: boolean;
+  accent?: boolean;
 }) {
   return (
-    <div
-      className={`flex flex-col items-center rounded-lg px-4 py-2 min-w-[80px] ${
-        isMain
-          ? "bg-cta text-cta-foreground shadow-lg"
-          : "bg-[#bbada0] dark:bg-[#4a4458] text-white"
-      }`}
-    >
-      <span className="text-[10px] font-bold tracking-widest uppercase opacity-80">
+    <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+      <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
         {label}
       </span>
       <motion.span
@@ -43,7 +37,7 @@ function ScoreBox({
         initial={{ scale: 1.3, opacity: 0.7 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="text-lg sm:text-xl font-extrabold tabular-nums"
+        className={`font-mono text-lg sm:text-xl font-bold tabular-nums ${accent ? "text-accent" : "text-foreground"}`}
       >
         {value.toLocaleString()}
       </motion.span>

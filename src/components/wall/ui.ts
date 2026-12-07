@@ -1,17 +1,17 @@
-// Class recipes and genre accents for the "Warm Stone" surface (/games, /leaderboard, /rewards).
-// The five genre accents share one lightness and chroma so they sit together; they appear
-// on dots, pills, duration bars and the podium only, never as a fill behind running text.
+// Class recipes and genre pencils for the notebook pages (/games, /leaderboard, /rewards and
+// the player profile). Each genre has a colored pencil (dots, tags, bars, the podium) and a
+// sticky-note color for its game notes; neither is ever used as text on paper.
 
 import type { GameInfo } from '@/config/games';
 
 export type GenreId = 'arcade' | 'puzzle' | 'strategy' | 'duels' | 'words';
 
-export const GENRES: Record<GenreId, { label: string; color: string }> = {
-  arcade: { label: 'Arcade', color: 'var(--genre-arcade)' },
-  puzzle: { label: 'Puzzle', color: 'var(--genre-puzzle)' },
-  strategy: { label: 'Strategy', color: 'var(--genre-strategy)' },
-  duels: { label: 'Duel', color: 'var(--genre-duels)' },
-  words: { label: 'Words', color: 'var(--genre-words)' },
+export const GENRES: Record<GenreId, { label: string; color: string; note: string }> = {
+  arcade: { label: 'Arcade', color: 'var(--genre-arcade)', note: 'var(--sticky-peach)' },
+  puzzle: { label: 'Puzzle', color: 'var(--genre-puzzle)', note: 'var(--sticky-green)' },
+  strategy: { label: 'Strategy', color: 'var(--genre-strategy)', note: 'var(--sticky-blue)' },
+  duels: { label: 'Duel', color: 'var(--genre-duels)', note: 'var(--sticky-lilac)' },
+  words: { label: 'Words', color: 'var(--genre-words)', note: 'var(--sticky)' },
 };
 
 // A game's accent comes from its first genre tag (the registry lists the main one first).
@@ -41,26 +41,35 @@ export function durationMinutes(label: string | undefined): number {
 }
 
 export const FOCUS =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8fb0ff]';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
-export const HEADING = 'font-sans font-extrabold tracking-[-0.02em]';
+/** Hand-lettered heading in ballpoint ink (size and leading come from the caller). */
+export const HEADING = 'font-hand font-bold tracking-[-0.005em] text-accent';
 
-export const LABEL = 'text-[12px] font-semibold uppercase tracking-[0.08em]';
+/** Small hand-lettered caps label (the caller picks the color). */
+export const LABEL = 'font-hand text-[13px] font-bold uppercase tracking-[0.12em]';
 
-export const BTN_PRIMARY = `inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-[14px] font-bold text-cta-foreground transition-colors duration-200 hover:bg-cta-hover ${FOCUS}`;
+export const BTN_PRIMARY = `btn-ink h-11 px-5 text-[14px] ${FOCUS}`;
 
-export const BTN_SECONDARY = `inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-wall-line-strong bg-wall-raised px-5 text-[14px] font-semibold text-chalk transition-colors duration-200 hover:border-chalk-3 ${FOCUS}`;
+export const BTN_SECONDARY = `btn-pencil h-11 px-5 text-[14px] ${FOCUS}`;
 
-export const BTN_SMALL = `inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-wall-line-strong bg-wall-raised px-3.5 text-[13px] font-semibold text-chalk transition-colors duration-200 hover:border-chalk-3 ${FOCUS}`;
+export const BTN_SMALL = `btn-pencil h-9 min-h-9 border-[1.5px] px-3.5 text-[13px] ${FOCUS}`;
 
-/** Segmented control shell + item (view switchers, level chips, filters). */
-export const SEGMENTS = 'wall-glass inline-flex rounded-xl border p-1';
+/** Segmented control shell + item (view switchers, level chips, filters). The active item
+ *  carries a SegmentPill: a highlighter swipe that slides between items. */
+export const SEGMENTS = 'inline-flex rounded-[10px] border border-border bg-surface p-1 shadow-surface-sm';
 export const segment = (active: boolean) =>
-  `relative inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold transition-colors duration-200 ${FOCUS} ${
-    active ? 'text-[#0f131c]' : 'text-chalk-3 hover:text-chalk'
+  `relative inline-flex h-9 items-center whitespace-nowrap rounded-[7px] px-3.5 text-[13px] font-semibold transition-colors duration-200 ${FOCUS} ${
+    active ? 'text-foreground' : 'text-foreground-muted hover:text-foreground'
   }`;
 
-export const INPUT = `wall-glass h-10 w-full rounded-xl border px-3.5 text-[14px] text-chalk placeholder:text-chalk-3 transition-colors duration-200 hover:border-wall-line-strong focus:border-chalk-3 focus:outline-none ${FOCUS}`;
+export const INPUT = `h-11 w-full rounded-[10px] border border-border bg-surface px-3.5 text-[15px] text-foreground shadow-surface-sm placeholder:text-foreground-muted transition-colors duration-200 hover:border-border-hover focus:border-accent focus:outline-none ${FOCUS}`;
+
+/** "Solo", "2 players", "2–4 players". */
+export function playersText(min: number, max: number) {
+  if (max <= 1) return 'Solo';
+  return min === max ? `${max} players` : `${min}–${max} players`;
+}
 
 export function playersLabel(min: number, max: number) {
   return min === max ? `${min}P` : `${min}–${max}P`;

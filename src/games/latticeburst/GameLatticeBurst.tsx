@@ -568,7 +568,7 @@ export function GameLatticeBurst() {
         {/* 1. Header */}
         <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="text-center sm:text-left">
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Lattice Burst</h1>
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Lattice Burst</h1>
             <p className="mt-0.5 text-sm text-foreground-secondary">
               Fit the pieces, fill rows and columns, chain the bursts.
             </p>
@@ -613,7 +613,7 @@ export function GameLatticeBurst() {
 
         {/* 3. Board + tray */}
         <div ref={containerRef} className="flex w-full flex-col items-center">
-          <div className="relative" style={{ width: boardSize }}>
+          <div data-surface="arena" className="dark screen relative" style={{ width: boardSize }}>
             <Board
               ref={boardRef}
               board={run.board}
@@ -817,8 +817,8 @@ export function GameLatticeBurst() {
 
 function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="flex min-w-[80px] flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 shadow-sm">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>
+    <div className="flex min-w-[80px] flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 shadow-surface-sm">
+      <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">{label}</span>
       <span className={`font-mono text-lg font-bold tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}>{value}</span>
     </div>
   );

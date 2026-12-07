@@ -132,8 +132,9 @@ const SWAY_HALF_PERIOD_S = 3.93;
 function palette(theme: ThemeId): string[] {
   const t = THEMES[theme];
   switch (theme) {
+    // Pencil tones that read on the paper page (white snow vanished on it).
     case "christmas":
-      return ["#e8eef6", "#dbe8f5", "#c9d8ea"];
+      return ["#8fb0d6", "#a5bfdd", "#7d9fc8"];
     case "tet":
       return ["#e3c46e", "#e8b6b0", "#d9b56a"];
     case "midautumn":
@@ -141,7 +142,7 @@ function palette(theme: ThemeId): string[] {
     case "halloween":
       return ["#b8794a", "#9c6a3f", "#8a7aa8"];
     default:
-      return [t.accent, t.secondary, "#e8eef6"];
+      return [t.accent, t.secondary, "#9db4cf"];
   }
 }
 
@@ -214,8 +215,17 @@ function extent(kind: ParticleKind) {
 /** The particle's shape, centred on 0,0 — the same geometry the canvas version drew. */
 function Shape({ kind, r, color }: { kind: ParticleKind; r: number; color: string }) {
   switch (kind) {
-    case "snow":
-      return <circle r={r} fill={color} opacity={0.75} />;
+    case "snow": {
+      // A doodled snowflake: three crossed pencil strokes.
+      const a = r * 1.15;
+      return (
+        <g stroke={color} strokeWidth={Math.max(1, r * 0.32)} strokeLinecap="round" opacity={0.8}>
+          <path d={`M0 ${-a}V${a}`} />
+          <path d={`M${-a * 0.87} ${-a / 2}L${a * 0.87} ${a / 2}`} />
+          <path d={`M${-a * 0.87} ${a / 2}L${a * 0.87} ${-a / 2}`} />
+        </g>
+      );
+    }
     case "spark": {
       const a = r * 0.45;
       const b = r * 2;

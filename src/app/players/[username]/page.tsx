@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
 import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, HEADING } from '@/components/wall/ui';
-import { WallBackdrop } from '@/components/wall/Backdrop';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileRewards, usePublicProgress } from '@/components/profile/ProfileRewards';
 import { DuelLedger, Overview, PROFILE_PANEL, RecordGrid, WordleChart } from '@/components/profile/ProfileRecords';
@@ -92,43 +91,36 @@ export default function PlayerPage() {
     ];
   }, [records, matchTotal]);
 
-  // The backdrop is tinted by the art of the games this player actually plays.
-  const backdropIds = useMemo(() => {
-    const played = records.filter((r) => r.played).map((r) => r.id);
-    return played.length > 0 ? played : ['chess', 'wordle', 'typecomet'];
-  }, [records]);
-
   const wordle = records.find((r) => r.id === 'wordle');
   const wordlePlayed = profile ? Math.max(profile.wordleTotal ?? 0, profile.wordleWins ?? 0) : 0;
 
   return (
-    <div data-surface="wall" className="relative isolate min-h-screen">
-      {status === 'ready' && <WallBackdrop ids={backdropIds} />}
+    <div className="relative min-h-screen overflow-x-clip">
       <div className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 sm:pt-10 lg:px-8">
         <Link
           href="/leaderboard"
-          className={`-ml-1 inline-flex h-10 items-center gap-2 rounded-lg px-1 text-[14px] font-semibold text-chalk-3 transition-colors duration-200 hover:text-chalk ${FOCUS}`}
+          className={`-ml-1 inline-flex h-10 items-center gap-2 rounded-lg px-1 font-hand text-[16px] font-bold text-foreground-secondary transition-colors duration-200 hover:text-accent ${FOCUS}`}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M19 12H5M11 18l-6-6 6-6" />
+          <svg width="18" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M24.5 8.5C18 7.2 11 7 3 8M7.5 3.3 2.5 8l5 4.7" />
           </svg>
           Leaderboard
         </Link>
 
         {status === 'loading' ? (
-          <div className={`${PROFILE_PANEL} mt-4 flex items-center gap-6 p-5 sm:p-8`} aria-busy="true" aria-label="Loading player profile">
-            <span className="h-20 w-20 shrink-0 rounded-full bg-wall-raised/70 sm:h-28 sm:w-28" />
+          <div className={`${PROFILE_PANEL} mt-4 flex items-center gap-6 p-5 motion-safe:animate-pulse sm:p-8`} aria-busy="true" aria-label="Loading player profile">
+            <span className="h-20 w-20 shrink-0 rounded-full bg-border/70 sm:h-28 sm:w-28" />
             <div className="space-y-3">
-              <span className="block h-9 w-56 max-w-full rounded-lg bg-wall-raised/70" />
-              <span className="block h-3 w-32 rounded bg-wall-raised/70" />
+              <span className="block h-9 w-56 max-w-full rounded-lg bg-border/70" />
+              <span className="block h-3 w-32 rounded bg-border/70" />
             </div>
           </div>
         ) : status === 'missing' || status === 'error' || !profile ? (
           <div className="mt-12 max-w-xl">
-            <h1 className={`${HEADING} text-[clamp(2rem,4vw,2.75rem)] leading-tight text-chalk`}>
+            <h1 className={`${HEADING} text-[clamp(2rem,4vw,2.75rem)] leading-tight`}>
               {status === 'error' ? 'Profile unavailable' : 'Player not found'}
             </h1>
-            <p className="mt-3 text-pretty text-[16px] text-chalk-2">
+            <p className="mt-3 text-pretty font-hand text-[18px] text-foreground-secondary">
               {status === 'error'
                 ? 'The profile could not load right now. Check your connection and try again.'
                 : `No player is called “${username}”. They may have changed their name.`}
@@ -146,7 +138,7 @@ export default function PlayerPage() {
           </div>
         ) : (
           <>
-            <section aria-label="Player summary" className={`${PROFILE_PANEL} mt-4`}>
+            <section aria-label="Player summary" className={`${PROFILE_PANEL} taped-corners mt-6`}>
               <ProfileHeader
                 rewards={rewards}
                 profile={profile}

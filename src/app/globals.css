@@ -4,53 +4,116 @@
    layout. WebKit re-filters backdrop blurs on every scrolled or animated frame, so
    heavy glass falls back to solid surfaces there. */
 @custom-variant webkit (&:where([data-engine="webkit"], [data-engine="webkit"] *));
-@variant dark (&:where(.dark, .dark *));
-/* ── Design Token Layer (Permanent Dark Theme — Neon Arcade Sanctuary) ── */
+/* `dark:` follows the `dark` class, never the OS setting: the page is paper, and only game
+   screens (which carry `dark`) are dark. */
+@custom-variant dark (&:where(.dark, .dark *));
+/* ── Design token layer: "Vở ô li" (the squared school notebook) ─────
+   The whole portal is one ruled notebook sheet: bright paper with violet ô-li ruling and a
+   pink-red margin rule, ballpoint ink for headings and actions, the teacher's red pen for
+   scores, ranks and stamps, graphite for secondary text, a yellow highlighter for "you are
+   here", five colored pencils for the genres. Game play areas are dark screens taped onto
+   the page: they re-point these tokens with [data-surface="arena"] (see below). */
 
-:root,
-.dark {
-  /* Surfaces */
-  --background: #050a18;
-  --background-secondary: #0c1425;
-  --surface: #111827;
-  --surface-hover: #1e293b;
+:root {
+  color-scheme: light;
 
-  /* Text */
-  --foreground: #f1f5f9;
-  --foreground-secondary: #94a3b8;
-  --foreground-muted: #8b9cb3;
+  /* Paper */
+  --paper: #fbfbf7;
+  --background: #fbfbf7;
+  --background-secondary: #f2f1ea;
+  --surface: #ffffff;
+  --surface-hover: #f6f5ef;
 
-  /* Accents */
-  --accent: #60a5fa; /* blue-400 */
-  --accent-hover: #3b82f6; /* blue-500 */
-  --accent-light: rgb(59 130 246 / 0.12);
+  /* Ink and graphite (text) */
+  --foreground: #23222a;
+  --foreground-secondary: #4a4954;
+  --foreground-muted: #64636d;
 
-  /* Primary call-to-action: soft steel blue taken from the hero ring's cold side.
-     White text holds 4.8:1 at rest and 5.5:1 on the darker hover. */
-  --cta: #5070b8;
-  --cta-hover: #4a66b0;
+  /* Ballpoint ink: headings, links, focus and the primary action. 9.6:1 on paper. */
+  --accent: #26379a;
+  --accent-hover: #1b2a7e;
+  --accent-light: rgb(38 55 154 / 0.08);
+  --cta: #26379a;
+  --cta-hover: #1b2a7e;
   --cta-foreground: #ffffff;
 
-  /* Borders */
-  --border: #1e293b;
-  --border-hover: #334155;
+  /* Teacher's red pen: scores, ranks, stamps, errors. 4.9:1 on paper. */
+  --pen: #cf2f46;
+  --pen-hover: #b3263b;
+  --pen-light: rgb(207 47 70 / 0.08);
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
-  --shadow-glow: 0 0 48px rgb(80 112 184 / 0.2);
+  /* Highlighter (current state) and sticky notes */
+  --highlighter: rgb(255 219 51 / 0.66);
+  --sticky: #ffe56e;
+  --sticky-pink: #ffcfdb;
+  --sticky-blue: #cfe5ff;
+  --sticky-green: #d4f0c2;
+  --sticky-peach: #ffd9c4;
+  --sticky-lilac: #e6dcfa;
 
-  /* Glassmorphism */
-  --glass-bg: rgba(17, 24, 39, 0.7);
-  --glass-border: rgba(30, 41, 59, 0.5);
-  --glass-blur: 16px;
+  /* Ruling: big ô-li squares, thin writing lines, the margin rule */
+  --rule-major: rgb(122 98 196 / 0.2);
+  --rule-minor: rgb(122 98 196 / 0.08);
+  --margin-rule: rgb(224 96 122 / 0.8);
 
-  /* Misc */
-  --radius: 16px;
+  /* Washi tape */
+  --tape: rgb(222 212 180 / 0.8);
+  --tape-pink: rgb(244 172 190 / 0.75);
+  --tape-blue: rgb(160 196 238 / 0.75);
+  --tape-mint: rgb(168 220 190 / 0.75);
+
+  /* Pencil lines */
+  --border: #dcdbd2;
+  --border-hover: #b6b5ab;
+
+  /* Colored pencils, one per genre (dots, tags, bars) */
+  --genre-arcade: #e0653a;
+  --genre-puzzle: #3a9659;
+  --genre-strategy: #2d79b8;
+  --genre-duels: #a04ab3;
+  --genre-words: #c9890f;
+
+  /* Star stickers on the podium */
+  --tape-gold: #e9b425;
+  --tape-silver: #a3acb7;
+  --tape-bronze: #cc8150;
+
+  /* Paper resting on paper: short contact shadow plus a soft lift */
+  --shadow-sm: 0 1px 2px rgb(52 44 20 / 0.08);
+  --shadow-md: 0 1px 2px rgb(52 44 20 / 0.07), 0 6px 14px -6px rgb(52 44 20 / 0.2);
+  --shadow-lg: 0 2px 4px rgb(52 44 20 / 0.07), 0 14px 28px -10px rgb(52 44 20 / 0.26);
+  --shadow-xl: 0 4px 8px rgb(52 44 20 / 0.08), 0 26px 48px -14px rgb(52 44 20 / 0.34);
+  --shadow-glow: 0 0 0 4px rgb(255 219 51 / 0.5);
+  --shadow-card: var(--shadow-md);
+  --shadow-card-hover: var(--shadow-lg);
+
+  /* Former "wall" names, kept as aliases of the paper tokens */
+  --wall-well: var(--background-secondary);
+  --wall: var(--background);
+  --wall-card: var(--surface);
+  --wall-raised: var(--surface-hover);
+  --wall-line: var(--border);
+  --wall-line-strong: var(--border-hover);
+  --chalk: var(--foreground);
+  --chalk-2: var(--foreground-secondary);
+  --chalk-3: var(--foreground-muted);
+
+  /* "Glass" is plain paper in this world */
+  --glass-bg: rgb(255 255 255 / 0.96);
+  --glass-border: var(--border);
+  --glass-blur: 0px;
+
+  /* Numbers: tabular Be Vietnam Pro on paper, Geist Mono inside game screens */
+  --font-num: var(--font-be-vietnam);
+
+  /* Corners: cut paper, not pills */
+  --radius: 12px;
   --radius-sm: 10px;
-  --radius-lg: 24px;
+  --radius-lg: 16px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-stamp: cubic-bezier(0.3, 1.6, 0.45, 1);
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -72,6 +135,17 @@
   --color-cta: var(--cta);
   --color-cta-hover: var(--cta-hover);
   --color-cta-foreground: var(--cta-foreground);
+  --color-pen: var(--pen);
+  --color-pen-hover: var(--pen-hover);
+  --color-pen-light: var(--pen-light);
+  --color-highlighter: var(--highlighter);
+  --color-sticky: var(--sticky);
+  --color-sticky-pink: var(--sticky-pink);
+  --color-sticky-blue: var(--sticky-blue);
+  --color-sticky-green: var(--sticky-green);
+  --color-sticky-peach: var(--sticky-peach);
+  --color-sticky-lilac: var(--sticky-lilac);
+  --color-paper: var(--paper);
   --color-border: var(--border);
   --color-border-hover: var(--border-hover);
   --radius-control: var(--radius-sm);
@@ -82,7 +156,6 @@
   --shadow-surface-lg: var(--shadow-lg);
   --shadow-surface-xl: var(--shadow-xl);
   --shadow-glow: var(--shadow-glow);
-  /* Wall surface (/games, /leaderboard): warm grey ramp, ink, genre accents. */
   --color-wall-well: var(--wall-well);
   --color-wall: var(--wall);
   --color-wall-card: var(--wall-card);
@@ -102,178 +175,53 @@
   --color-tape-gold: var(--tape-gold);
   --color-tape-silver: var(--tape-silver);
   --color-tape-bronze: var(--tape-bronze);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-be-vietnam);
+  --font-hand: var(--font-mali);
+  --font-display: var(--font-mali);
+  --font-mono: var(--font-num);
+  --ease-ink: var(--ease-out);
 }
 
-/* ── Surface scopes (Observatory vs Arena) ───────────────────────
-   Re-points the shared tokens between the Observatory portal language
-   (near-black #03050b ground, hairline white borders) and the Arena
-   gameplay sanctuary (#050a18 canvas, #111827 surfaces). */
-[data-surface="observatory"],
-.observatory,
-.observatory-tokens {
-  --background: #03050b;
-  --background-secondary: #05070d;
-  --surface: #05070d;
-  --surface-hover: #0c111c;
-  --foreground: #f1f5f9;
-  --foreground-secondary: #cbd5e1;
-  --foreground-muted: #94a3b8;
-  --accent-light: rgb(59 130 246 / 0.1);
-  --shadow-glow: 0 0 48px rgb(80 112 184 / 0.16);
-  --border: rgb(255 255 255 / 0.09);
-  --border-hover: rgb(255 255 255 / 0.24);
-  --glass-bg: rgb(5 7 13 / 0.8);
-  --glass-border: rgb(255 255 255 / 0.09);
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: none;
-}
-
-[data-surface="observatory"],
-.observatory {
-  background: var(--background);
-  color: var(--foreground);
-}
-
-[data-surface="observatory"] ::selection,
-.observatory ::selection {
-  background: rgb(59 130 246 / 0.3);
-  color: #fff;
-}
-
+/* ── Game screens (Arena) ─────────────────────────────────────────
+   Play areas are dark screens taped onto the paper. Inside one, every token points back to
+   the dark screen ramp the 25 games were drawn for; `dark:` variants apply there too (the
+   element also carries the `dark` class). */
 [data-surface="arena"] {
-  --background: #050a18;
-  --background-secondary: #0c1425;
-  --surface: #111827;
-  --surface-hover: #1e293b;
+  color-scheme: dark;
+  --background: #0b1020;
+  --background-secondary: #10172a;
+  --surface: #151c31;
+  --surface-hover: #1e2740;
   --foreground: #f1f5f9;
-  --foreground-secondary: #94a3b8;
-  --foreground-muted: #8b9cb3;
-  --accent-light: rgb(59 130 246 / 0.12);
+  --foreground-secondary: #a6b2c8;
+  --foreground-muted: #8d9bb3;
+  --accent: #82a3ff;
+  --accent-hover: #a2bbff;
+  --accent-light: rgb(130 163 255 / 0.13);
+  --cta: #4b68d6;
+  --cta-hover: #3f5bc4;
+  --cta-foreground: #ffffff;
+  --pen: #ff7387;
+  --pen-hover: #ff8fa0;
+  --pen-light: rgb(255 115 135 / 0.14);
+  --border: #242d47;
+  --border-hover: #36415f;
+  --glass-bg: rgb(21 28 49 / 0.82);
+  --glass-border: rgb(54 65 95 / 0.6);
+  --glass-blur: 16px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
   --shadow-glow: 0 0 48px rgb(80 112 184 / 0.2);
-  --border: #1e293b;
-  --border-hover: #334155;
-  --glass-bg: rgba(17, 24, 39, 0.7);
-  --glass-border: rgba(30, 41, 59, 0.5);
+  --font-num: var(--font-geist-mono);
   background: var(--background);
   color: var(--foreground);
 }
 
-/* ── Wall surface (/games, /leaderboard) ─────────────────────────
-   "Ink": a blue-black ground and raised ink-navy cards with deep shadows,
-   sharing the navy of the game art; cool off-white ink and five muted
-   warm genre accents at matched lightness so they sit
-   together. Accents appear on genre dots, pills, duration bars and the
-   podium only; the primary action is a bright steel blue. */
-[data-surface="wall"] {
-  --wall-well: #0d1220;
-  --wall: #0a0c11;
-  --wall-card: #1b2130;
-  --wall-raised: #262e40;
-  --wall-line: #2c3446;
-  --wall-line-strong: #43506a;
-  --chalk: #f1f3f7;
-  --chalk-2: #cfd5e0;
-  --chalk-3: #a3acbf;
-  --genre-arcade: #e3967a;
-  --genre-puzzle: #a8c49a;
-  --genre-strategy: #8fbcb8;
-  --genre-duels: #c49ab5;
-  --genre-words: #dcc08a;
-  --tape-gold: #dcc08a;
-  --tape-silver: #cfd5e0;
-  --tape-bronze: #d4a383;
-  --shadow-card: 0 2px 4px rgb(0 0 0 / 0.6), 0 16px 36px -8px rgb(0 0 0 / 0.9);
-  --shadow-card-hover: 0 4px 8px rgb(0 0 0 / 0.6), 0 26px 48px -10px rgb(0 0 0 / 0.95);
-  --cta: #4a6fd4;
-  --cta-hover: #3f61c2;
-  --cta-foreground: #ffffff;
-  --background: #0a0c11;
-  --foreground: #f1f3f7;
-  --accent: #8fb0ff;
-  background: var(--wall);
-  color: var(--chalk);
-  scrollbar-color: #43506a #0a0c11;
-}
-
-[data-surface="wall"] ::selection {
-  background: rgb(74 111 212 / 0.45);
+[data-surface="arena"] ::selection {
+  background: rgb(130 163 255 / 0.4);
   color: #fff;
-}
-
-/* Frosted ink-navy glass: cards over the blurred game-art backdrop. The art
-   windows inside stay solid so the art keeps its contrast. */
-[data-surface="wall"] .wall-glass {
-  background-color: rgb(27 33 48 / 0.58);
-  border-color: rgb(255 255 255 / 0.09);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-}
-
-[data-surface="wall"] .wall-glass:hover {
-  border-color: rgb(255 255 255 / 0.16);
-}
-
-/* Browsers without backdrop-filter get the solid card colour. WebKit does too: a grid of
-   blurred cards over the art backdrop re-filters every card on every scrolled frame. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-surface="wall"] .wall-glass {
-    background-color: var(--wall-card);
-  }
-}
-
-[data-engine="webkit"] [data-surface="wall"] .wall-glass {
-  background-color: var(--wall-card);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/* Page background follows the navbar's surface. The child combinator keeps :has() cheap:
-   a descendant :has() on <body> is re-checked on DOM changes anywhere in the page, which
-   WebKit pays for on every route change. */
-body:has(> header[data-surface="wall"]) {
-  background: #0a0c11;
-}
-
-body:has(> header[data-surface="observatory"]) {
-  background: #03050b;
-}
-
-body:has(> header[data-surface="arena"]) {
-  background: #050a18;
-}
-
-/* ── Gold frame ──────────────────────────────────────────────────
-   Hairline border that picks up the black hole's light: warm gold at the
-   top-left corner, neutral along the sides, a cool blue trace at the
-   bottom-right, plus a faint warm wash inside the corner. The element must
-   be positioned (add `relative`); it replaces the element's own border. */
-.frame-gold {
-  border-color: transparent;
-  background-image: radial-gradient(90% 80% at 0% 0%, rgb(253 186 116 / 0.075), transparent 65%);
-}
-
-.frame-gold::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    115deg,
-    rgb(253 214 150 / 0.75) 0%,
-    rgb(253 196 128 / 0.42) 16%,
-    rgb(253 186 116 / 0.16) 36%,
-    rgb(255 255 255 / 0.08) 56%,
-    rgb(255 255 255 / 0.07) 78%,
-    rgb(147 197 253 / 0.34) 100%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 /* ── Base Styles ───────────────────────────────────────────────── */
@@ -283,12 +231,30 @@ body:has(> header[data-surface="arena"]) {
     box-sizing: border-box;
   }
 
+  html {
+    caret-color: var(--accent);
+    accent-color: var(--accent);
+    scrollbar-color: #c4c2b6 transparent;
+  }
+
+  /* The page is one ruled sheet: 32px ô-li squares with three thin writing lines inside
+     each, scrolling with the content. */
   body {
-    background: var(--background);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, var(--rule-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--rule-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--rule-minor) 1px, transparent 1px);
+    background-size: 32px 32px, 32px 32px, 100% 8px;
     color: var(--foreground);
-    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-be-vietnam), system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgb(255 219 51 / 0.7);
+    color: #23222a;
   }
 
   :focus-visible {
@@ -309,7 +275,8 @@ body:has(> header[data-surface="arena"]) {
 /* ── Scrollbar ─────────────────────────────────────────────────── */
 
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -317,21 +284,489 @@ body:has(> header[data-surface="arena"]) {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--foreground-muted);
+  background: #c4c2b6;
   border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--foreground-secondary);
+  background: #9c9a8e;
+  background-clip: padding-box;
 }
 
-/* ── Utility Classes ───────────────────────────────────────────── */
+[data-surface="arena"] ::-webkit-scrollbar-thumb {
+  background: #3a4566;
+  background-clip: padding-box;
+}
 
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
+/* ── Notebook vocabulary ───────────────────────────────────────────
+   Paper, ink, tape, stamps and highlighter as reusable classes. Rotations and colours are
+   CSS variables so a component can tilt or recolour one without new rules. */
+
+/* The red margin rule down the left of the sheet (one fixed element in the root layout,
+   painted under the content). */
+.margin-rule {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: max(6px, calc(50vw - 640px + 12px));
+  z-index: -1;
+  width: 1.5px;
+  background: var(--margin-rule);
+  box-shadow: 4px 0 0 rgb(224 96 122 / 0.45);
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .margin-rule {
+    left: 5px;
+    width: 1px;
+    box-shadow: 3px 0 0 rgb(224 96 122 / 0.35);
+  }
+}
+
+/* Component classes sit in the components layer so a utility on the same element (padding,
+   height, font size, colour) always wins over the class default. */
+@layer components {
+  /* Ruled paper on any element (cards that want their own ruling). */
+  .ruled {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, var(--rule-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--rule-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--rule-minor) 1px, transparent 1px);
+    background-size: 32px 32px, 32px 32px, 100% 8px;
+  }
+
+  /* An index card or cut sheet resting on the page. */
+  .sheet {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Lifts like a card picked up off the desk. */
+  .lift {
+    transition:
+      translate 0.28s var(--ease-out),
+      rotate 0.28s var(--ease-out),
+      box-shadow 0.28s var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .lift:hover {
+      translate: 0 -3px;
+      rotate: var(--lift-rot, -0.5deg);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  /* A strip of washi tape across the top edge (the element must be positioned). */
+  .taped::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: var(--tape-x, 50%);
+    z-index: 3;
+    width: var(--tape-w, 76px);
+    height: 20px;
+    translate: -50% 0;
+    rotate: var(--tape-rot, -3deg);
+    background: var(--tape-color, var(--tape));
+    box-shadow: 0 1px 1px rgb(60 50 20 / 0.08);
+    pointer-events: none;
+  }
+
+  /* Two tape strips over the top corners (the element must be positioned). */
+  .taped-corners::before,
+  .taped-corners::after {
+    content: "";
+    position: absolute;
+    top: -8px;
+    z-index: 3;
+    width: 64px;
+    height: 20px;
+    background: var(--tape-color, var(--tape));
+    box-shadow: 0 1px 1px rgb(60 50 20 / 0.08);
+    pointer-events: none;
+  }
+
+  .taped-corners::before {
+    left: -14px;
+    rotate: -32deg;
+  }
+
+  .taped-corners::after {
+    right: -14px;
+    rotate: 32deg;
+  }
+
+  /* A sticky note, slightly crooked. */
+  .sticky-note {
+    background-color: var(--note-color, var(--sticky));
+    color: #2b2614;
+    border-radius: 2px;
+    rotate: var(--note-rot, 1.5deg);
+    box-shadow:
+      0 1px 2px rgb(80 64 0 / 0.12),
+      0 14px 24px -12px rgb(80 64 0 / 0.4);
+  }
+
+  /* The teacher's red-pen circle stamp. */
+  .stamp {
+    display: inline-grid;
+    place-items: center;
+    border: 3px solid currentColor;
+    border-radius: 999px;
+    color: var(--pen);
+    font-family: var(--font-mali);
+    font-weight: 700;
+    line-height: 1.05;
+    text-align: center;
+    rotate: var(--stamp-rot, -10deg);
+  }
+
+  /* Highlighter swipe behind inline text. */
+  .hl {
+    background-image: linear-gradient(transparent 50%, var(--highlighter) 50%, var(--highlighter) 90%, transparent 90%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    padding-inline: 0.12em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Numbers that must line up. */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Ink button: the primary action. Soft paper shadow, squashes when pressed. */
+  .btn-ink,
+  .btn-pencil,
+  .btn-pen {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-sm);
+    padding-inline: 1.15rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease,
+      translate 0.15s var(--ease-out),
+      scale 0.15s var(--ease-out),
+      box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-ink {
+    background-color: var(--cta);
+    color: var(--cta-foreground);
+    box-shadow:
+      0 1px 2px rgb(20 26 80 / 0.25),
+      0 8px 16px -8px rgb(20 26 80 / 0.55);
+  }
+
+  .btn-ink:hover {
+    background-color: var(--cta-hover);
+  }
+
+  .btn-pen {
+    background-color: var(--pen);
+    color: #fff;
+    box-shadow:
+      0 1px 2px rgb(90 10 20 / 0.25),
+      0 8px 16px -8px rgb(90 10 20 / 0.5);
+  }
+
+  .btn-pen:hover {
+    background-color: var(--pen-hover);
+  }
+
+  .btn-pencil {
+    border: 2px solid var(--accent);
+    background-color: var(--surface);
+    color: var(--accent);
+  }
+
+  .btn-pencil:hover {
+    background-color: var(--accent-light);
+  }
+
+  .btn-ink:active,
+  .btn-pen:active,
+  .btn-pencil:active {
+    translate: 0 1px;
+    scale: 0.97;
+  }
+
+  .btn-ink:disabled,
+  .btn-pen:disabled,
+  .btn-pencil:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* A link with a hand-drawn underline that draws itself in on hover. */
+  .scribble-link {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.5C20 2.5 38 6.5 58 4s41-2.5 61 0.5' fill='none' stroke='%2326379a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 0.42em;
+    padding-bottom: 0.2em;
+    transition: background-size 0.3s var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .scribble-link:hover {
+      background-size: 100% 0.55em;
+    }
+  }
+
+  /* A dark game screen taped onto the page (pair it with data-surface="arena" and `dark` when
+     the content inside reads the tokens). */
+  .screen {
+    position: relative;
+    border-radius: 16px;
+    background-color: #0b1020;
+    box-shadow:
+      0 0 0 1px rgb(15 18 40 / 0.7),
+      0 3px 6px rgb(20 18 40 / 0.18),
+      0 26px 50px -18px rgb(20 18 40 / 0.5);
+  }
+
+  /* Glass (legacy name): paper on the page, frosted dark inside a screen. */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+  }
+
+  /* A game on a sticky note (GameNote.tsx): the doodle note lies on a loose ruled sheet and
+     a name tag is stuck across its lower edge. The three layers sit at different depths
+     (preserve-3d), so the pile tilts under the pointer (--rx/--ry, set by the component) and
+     fans out when hovered or focused. */
+  .note-link {
+    display: block;
+    perspective: 900px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .note-link:focus-visible {
+    outline: none;
+  }
+
+  .note-stack {
+    position: relative;
+    transform-style: preserve-3d;
+    rotate: var(--tilt, 0deg);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      transform 0.3s var(--ease-out),
+      rotate 0.45s var(--ease-out),
+      translate 0.45s var(--ease-out);
+  }
+
+  .note-under {
+    position: absolute;
+    inset: 3% -3% 12% 4%;
+    border-radius: 3px;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, var(--rule-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--rule-major) 1px, transparent 1px);
+    background-size: 16px 16px;
+    box-shadow: var(--shadow-md);
+    transform: translate3d(6px, 10px, -24px) rotate(var(--under-rot, 4deg));
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  @media (max-width: 639px) {
+    .note-under {
+      inset: 3% 1% 12% 3%;
+      transform: translate3d(4px, 8px, -24px) rotate(calc(var(--under-rot, 4deg) * 0.5));
+    }
+  }
+
+  .note-face {
+    position: relative;
+    border-radius: 3px;
+    background-color: var(--note-color, var(--sticky));
+    box-shadow:
+      0 1px 2px rgb(80 64 0 / 0.12),
+      0 14px 24px -12px rgb(80 64 0 / 0.38);
+    transform: translateZ(0);
+  }
+
+  .note-tag {
+    position: relative;
+    z-index: 2;
+    border-radius: 3px;
+    background-color: var(--surface);
+    box-shadow:
+      0 1px 2px rgb(52 44 20 / 0.1),
+      0 10px 18px -10px rgb(52 44 20 / 0.42);
+    transform: translateZ(26px) rotate(var(--tag-rot, -1.2deg));
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .note-pin {
+    position: absolute;
+    z-index: 3;
+    transform: translateZ(44px);
+  }
+
+  .note-link:focus-visible .note-face {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .note-link:hover .note-stack {
+      translate: 0 -5px;
+      rotate: calc(var(--tilt, 0deg) * 0.4);
+    }
+
+    .note-link:hover .note-under {
+      transform: translate3d(14px, 14px, -46px) rotate(calc(var(--under-rot, 4deg) + 3deg));
+    }
+
+    .note-link:hover .note-tag {
+      transform: translateZ(42px) rotate(calc(var(--tag-rot, -1.2deg) * 1.7));
+    }
+  }
+
+  .note-link:focus-visible .note-stack {
+    translate: 0 -5px;
+  }
+
+  /* Wall glass (legacy name): a plain index card now. */
+  .wall-glass {
+    background-color: var(--surface);
+    border-color: var(--border);
+  }
+}
+
+/* ── Motion ────────────────────────────────────────────────────────
+   Everything is drawn, stamped, stuck or swiped onto the page. Content is visible at rest:
+   each animation ends in the resting state and reduced motion jumps straight there. */
+
+/* Ink drawing itself on: give the SVG path pathLength="1". */
+@keyframes ink-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ink-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ink-draw var(--draw-dur, 0.45s) var(--ease-out) var(--draw-delay, 0s) forwards;
+}
+
+/* A rubber stamp pressed onto the page. */
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    scale: 1.8;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.92;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.stamp-in {
+  animation: stamp-in 0.5s var(--ease-out) var(--stamp-delay, 0s) both;
+}
+
+/* A highlighter swiped left to right. */
+@keyframes swipe-in {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.swipe-in {
+  animation: swipe-in 0.6s var(--ease-out) var(--swipe-delay, 0.25s) both;
+}
+
+/* A note or card dropped onto the page. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    translate: 0 -16px;
+    scale: 1.03;
+  }
+}
+
+.drop-in {
+  animation: drop-in 0.55s var(--ease-out) var(--drop-delay, 0s) both;
+}
+
+/* Copy written onto the page (first paint, never gated on hydration). */
+@keyframes write-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.write-in {
+  animation: write-in 0.7s var(--ease-out) var(--write-delay, 0s) both;
+}
+
+/* A quick wiggle for attention or on hover. */
+@keyframes wiggle {
+  0%,
+  100% {
+    rotate: var(--wiggle-base, 0deg);
+  }
+  30% {
+    rotate: calc(var(--wiggle-base, 0deg) - 3deg);
+  }
+  65% {
+    rotate: calc(var(--wiggle-base, 0deg) + 2deg);
+  }
+}
+
+@media (hover: hover) {
+  .wiggle-hover:hover {
+    animation: wiggle 0.45s ease-in-out;
+  }
+}
+
+/* A number that just changed. */
+@keyframes pop {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.22;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.pop {
+  animation: pop 0.35s var(--ease-stamp);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -343,6 +778,7 @@ body:has(> header[data-surface="arena"]) {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -411,23 +847,6 @@ body:has(> header[data-surface="arena"]) {
 }
 
 /* Pulse ring animation for "LIVE" indicators */
-/* Landing hero copy entrance (ObservatoryHero): CSS rather than Framer so it starts at first
-   paint and the server-rendered headline is never hidden until hydration (LCP). */
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--rise, 14px));
-  }
-}
-.hero-rise {
-  animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-rise {
-    animation: none;
-  }
-}
-
 @keyframes pulse-ring {
   0% {
     transform: scale(0.8);
@@ -443,20 +862,6 @@ body:has(> header[data-surface="arena"]) {
   animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
 
-/* Grid pattern background */
-.bg-grid {
-  background-image: linear-gradient(
-      var(--border) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      var(--border) 1px,
-      transparent 1px
-    );
-  background-size: 60px 60px;
-}
-
 /* Hide scrollbar for clean UI across all browsers */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -465,4 +870,3 @@ body:has(> header[data-surface="arena"]) {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-

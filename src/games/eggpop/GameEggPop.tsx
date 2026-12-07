@@ -296,7 +296,7 @@ export function GameEggPop() {
         />
       )}
 
-      <div className="flex flex-col items-center gap-4">
+      <div data-surface="arena" className="dark screen flex flex-col items-center gap-4 p-3 sm:p-5">
         {/* Top Header Bar */}
         <div className="flex w-full items-center justify-between">
           <Link

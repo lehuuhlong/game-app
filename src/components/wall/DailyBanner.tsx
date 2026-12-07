@@ -20,25 +20,22 @@ export function DailyBanner() {
   return (
     <section
       aria-label="Daily Challenge"
-      className="mt-6 flex flex-col gap-3 rounded-2xl border wall-glass p-4 shadow-wall-card sm:flex-row sm:items-center sm:justify-between sm:p-5"
+      className="sticky-note taped mt-9 flex flex-col gap-3 px-5 pb-4 pt-5 [--note-rot:-0.5deg] [--tape-w:96px] sm:flex-row sm:items-center sm:justify-between sm:px-6"
     >
       <div className="min-w-0">
-        <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-chalk-3">Daily Challenge</p>
-        <p className="mt-1 text-[15px] text-chalk">
+        <p className="font-hand text-sm font-bold uppercase tracking-[0.12em] text-pen">Daily challenge</p>
+        <p className="mt-1 text-[15px] leading-snug">
           {title ? (
             <>
-              Today: <span className="font-bold">{title}</span>. Same board for everyone, one ranked attempt.
+              Today: <span className="font-hand text-[19px] font-bold">{title}</span>. Same board for everyone, one ranked try.
             </>
           ) : (
-            <>One shared board a day, one ranked attempt, a streak to keep.</>
+            <>One shared board a day, one ranked try, a streak to keep.</>
           )}
         </p>
       </div>
-      <Link
-        href="/daily"
-        className={`inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-cta px-4 text-[14px] font-bold text-cta-foreground transition-colors duration-200 hover:bg-cta-hover ${FOCUS}`}
-      >
-        Play today’s board
+      <Link href="/daily" className={`btn-ink h-11 shrink-0 self-start px-5 text-[14px] sm:self-auto ${FOCUS}`}>
+        Play today&apos;s board
       </Link>
     </section>
   );

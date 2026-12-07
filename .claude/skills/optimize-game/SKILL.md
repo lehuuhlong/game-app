@@ -25,7 +25,7 @@ Rule zero: **measure → change one thing → measure again**. Report numbers, n
 3. **Canvas cost**: `shadowBlur` (very expensive — cache glows into sprites or drop them; the design system avoids heavy glows anyway), gradients created per frame, setting `font`/`fillStyle` per item instead of batching by style, `save/restore` per entity, drawing off-screen entities, fractional coordinates on sprite blits.
 4. **Collision complexity**: O(n²) pair checks → AABB early-out, squared distances (no `Math.hypot`/`sqrt` in tight loops), uniform grid buckets.
 5. **Unbounded collections**: cap particles/trails/floating texts (Space Invaders: 25 eco / 60 normal particles).
-6. **Work while invisible**: pause on `visibilitychange`; landing visuals pause via `IntersectionObserver` (`landing/observatory/OrbitCanvas.tsx`).
+6. **Work while invisible**: pause on `visibilitychange`; landing visuals pause via `IntersectionObserver` (`landing/observatory/usePausedSvg.ts` holds off-screen SVG previews still).
 7. **Timers**: `setInterval` game ticks drift and stack → rAF + fixed-step accumulator (`neonsnake`, `billiards/usePhysicsEngine.ts`).
 8. **DOM grid games**: `React.memo` cells with stable props/callbacks (Caro's 25×25 board), keys by id, CSS transforms instead of layout properties, avoid Framer Motion `layout` on hundreds of nodes.
 9. **Audio**: dozens of nodes per second → throttle repeated effects, reuse the noise buffer, disconnect on `ended`.

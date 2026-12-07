@@ -89,16 +89,15 @@ export function PinDialog({
 
   return (
     <PortalDialog open onClose={onClose} allowClose={!required || done} labelledBy={titleId} describedBy={descId} initialFocusRef={pinRef} maxWidthClassName="max-w-sm" closeLabel="Close PIN dialog">
-      <div className="h-0.5 w-full bg-cta" aria-hidden="true" />
       <div className="p-6 pt-8 sm:p-8">
-        <h2 id={titleId} className="text-center text-xl font-bold tracking-tight text-foreground">
+        <h2 id={titleId} className="text-center font-hand text-[1.75rem] font-bold leading-tight text-accent">
           {title}
         </h2>
         <p id={descId} className="mt-1.5 mb-6 text-center text-sm text-foreground-secondary">
           {desc}
         </p>
         {done ? (
-          <button type="button" onClick={onClose} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-cta px-4 text-sm font-bold text-cta-foreground hover:bg-cta-hover">
+          <button type="button" onClick={onClose} className="btn-ink h-11 w-full px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             Done
           </button>
         ) : (
@@ -125,14 +124,14 @@ export function PinDialog({
               autoFocus
             />
             {error && (
-              <p id={errorId} role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-400">
+              <p id={errorId} role="alert" className="rounded-[4px] border-l-[3px] border-pen bg-pen-light px-4 py-2.5 font-hand text-[15px] font-bold text-pen">
                 {error}
               </p>
             )}
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-cta px-4 text-sm font-bold text-cta-foreground hover:bg-cta-hover disabled:opacity-60"
+              className="btn-ink h-11 w-full px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {busy ? "Saving..." : stage === "confirm" ? "Save PIN" : "Next →"}
             </button>
@@ -140,7 +139,7 @@ export function PinDialog({
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-foreground-secondary hover:text-foreground"
+                className="btn-pencil h-11 w-full px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Sign out
               </button>

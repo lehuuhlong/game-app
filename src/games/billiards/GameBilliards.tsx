@@ -15,6 +15,8 @@ import { useBilliardsMultiplayer } from "./useBilliardsMultiplayer";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
+import { ResultNote } from "@/components/notebook/ResultNote";
+import { BTN_PRIMARY, FOCUS } from "@/components/wall/ui";
 import type { SignedMatchResult } from "@/types/socket";
 import { isSignedRecorder, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 
@@ -741,8 +743,8 @@ export function GameBilliards() {
 
         <div className="flex flex-col items-center gap-6 py-6 mx-auto max-w-5xl">
           <div className="w-full text-center sm:text-left">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-              🎱 8 Ball Pool
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+              8 Ball Pool
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
               Classic 8-ball billiards • Real-time 1vs1 online multiplayer
@@ -781,12 +783,12 @@ export function GameBilliards() {
       <div className="w-full flex items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-              🎱 8 Ball Pool
+            <h1 className="font-hand text-2xl font-bold leading-tight text-accent sm:text-[1.9rem]">
+              8 Ball Pool
             </h1>
-            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block" />
-              Room: {multiplayer.roomId}
+            <span className="flex items-center gap-1.5 rounded-full border-[1.5px] border-accent/40 bg-surface px-2.5 py-0.5 font-hand text-[14px] font-bold text-accent">
+              <span className="inline-block h-2 w-2 rounded-full bg-pen" aria-hidden="true" />
+              Room <span className="font-mono">{multiplayer.roomId}</span>
             </span>
           </div>
           <p className="text-xs sm:text-sm text-foreground-secondary mt-0.5">
@@ -807,15 +809,25 @@ export function GameBilliards() {
           <button
             type="button"
             onClick={handleCopyCode}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all cursor-pointer"
+            className={`btn-pencil h-9 min-h-9 gap-1.5 border-[1.5px] px-3 text-[13px] ${FOCUS}`}
             title="Copy room code"
           >
-            {copiedRoomCode ? "✓ Copied" : `📋 ${multiplayer.roomId}`}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {copiedRoomCode ? (
+                <polyline points="20 6 9 17 4 12" />
+              ) : (
+                <>
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </>
+              )}
+            </svg>
+            {copiedRoomCode ? "Copied" : <span className="font-mono">{multiplayer.roomId}</span>}
           </button>
           <button
             type="button"
             onClick={multiplayer.leaveRoom}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-red-400 hover:bg-red-500/10 hover:border-red-500/30 transition-all cursor-pointer"
+            className={`inline-flex h-9 items-center rounded-[10px] border-[1.5px] border-border bg-surface px-3 text-[13px] font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
           >
             Leave
           </button>
@@ -890,40 +902,37 @@ export function GameBilliards() {
 
           {/* Game Over Overlay */}
           {gameOver && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-[4px] p-6 z-20">
-              <div className="pointer-events-auto w-full max-w-[380px] rounded-3xl border border-white/20 bg-slate-950/95 p-8 text-center text-white shadow-2xl backdrop-blur-md">
-                <div className="text-6xl mb-3" aria-hidden="true">
-                  {winner === multiplayer.myPlayerNum ? "🏆" : "🏃"}
-                </div>
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
-                  {winReason?.includes("left") || winReason?.includes("Opponent") || winReason?.includes("disconnect")
-                    ? "Opponent Disconnected"
-                    : "Match Finished"}
-                </div>
-                <h2 className="mt-2 text-3xl font-black tracking-tight">
-                  {winner === multiplayer.myPlayerNum
+            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/45 p-6 backdrop-blur-[2px]">
+              <ResultNote
+                outcome={winner === multiplayer.myPlayerNum ? "win" : "loss"}
+                title={
+                  winner === multiplayer.myPlayerNum
                     ? "You Won!"
                     : `${winner === 1 ? player1DisplayName : player2DisplayName} Won!`
-                  }
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  {winReason}
-                </p>
-
+                }
+                detail={
+                  <>
+                    <span className="block font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
+                      {winReason?.includes("left") || winReason?.includes("Opponent") || winReason?.includes("disconnect")
+                        ? "Opponent disconnected"
+                        : "Match finished"}
+                    </span>
+                    {winReason}
+                  </>
+                }
+                className="pointer-events-auto w-full max-w-[340px]"
+              >
                 {/* Final score summary */}
-                <div className="mt-4 flex justify-center gap-4">
-                  <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-2">
-                    <div className="text-xs uppercase tracking-wider text-slate-400">
-                      {player1DisplayName}
+                <div className="flex justify-center gap-3">
+                  {[
+                    { name: player1DisplayName, potted: player1.pottedBalls.length },
+                    { name: player2DisplayName, potted: player2.pottedBalls.length },
+                  ].map((p) => (
+                    <div key={p.name} className="min-w-0 flex-1 rounded-[4px] border border-[#2b2614]/15 bg-paper/60 px-3 py-2">
+                      <div className="truncate font-hand text-[13px] font-bold text-[#5b5230]">{p.name}</div>
+                      <div className="font-mono text-xl font-extrabold tabular-nums text-[#2b2614]">{p.potted}</div>
                     </div>
-                    <div className="text-xl font-black">{player1.pottedBalls.length}</div>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-2">
-                    <div className="text-xs uppercase tracking-wider text-slate-400">
-                      {player2DisplayName}
-                    </div>
-                    <div className="text-xl font-black">{player2.pottedBalls.length}</div>
-                  </div>
+                  ))}
                 </div>
 
                 {/* Action buttons: if opponent left, only Back to Lobby is displayed */}
@@ -933,35 +942,23 @@ export function GameBilliards() {
                 !winReason?.includes("Opponent") &&
                 !winReason?.includes("disconnect") ? (
                   <>
-                    <button
-                      type="button"
-                      onClick={handleRestart}
-                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-black text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                    <button type="button" onClick={handleRestart} className={`${BTN_PRIMARY} w-full`}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                         <polyline points="1 4 1 10 7 10" />
                         <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                       </svg>
                       Play Again
                     </button>
-                    <button
-                      type="button"
-                      onClick={multiplayer.leaveRoom}
-                      className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 py-2.5 text-xs font-bold text-foreground hover:bg-surface-hover transition-all cursor-pointer"
-                    >
-                      🚪 Back to Lobby
+                    <button type="button" onClick={multiplayer.leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
+                      Back to Lobby
                     </button>
                   </>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={multiplayer.leaveRoom}
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-black text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                  >
-                    🚪 Back to Lobby
+                  <button type="button" onClick={multiplayer.leaveRoom} className={`${BTN_PRIMARY} w-full`}>
+                    Back to Lobby
                   </button>
                 )}
-              </div>
+              </ResultNote>
             </div>
           )}
         </div>
@@ -970,27 +967,22 @@ export function GameBilliards() {
       {/* ── Bottom Single Unified Status / Turn Banner (in English) ── */}
       <div className="w-full min-h-[44px] flex items-center justify-center">
         {rulesState.ballInHand && !rulesState.gameOver && (multiplayer.room?.players.length ?? 0) >= 2 ? (
-          <div className="w-full max-w-[820px] flex flex-wrap items-center justify-between gap-3 px-4 py-2 rounded-2xl border border-amber-500/40 bg-slate-900/90 backdrop-blur-md shadow-lg">
+          <div className="flex w-full max-w-[820px] flex-wrap items-center justify-between gap-3 rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-4 py-2">
             <div className="flex items-center gap-2.5">
-              <span className="text-xl select-none animate-bounce" aria-hidden="true">
-                🖐️
-              </span>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-300">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-hand text-[15px] font-bold text-foreground">
                     Ball in Hand — {isCurrentTurnMine ? "Your Turn" : `${currentPlayer === 1 ? player1DisplayName : player2DisplayName}'s Turn`}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                      isPlacementValid
-                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                        : "bg-red-500/20 text-red-400 border-red-500/40 animate-pulse"
+                    className={`rounded-full border-[1.5px] bg-surface px-2 py-0.5 text-[11px] font-bold ${
+                      isPlacementValid ? "border-accent/40 text-accent" : "border-pen/50 text-pen"
                     }`}
                   >
-                    {isPlacementValid ? "✓ Legal Position" : "✕ Overlapping Ball or Pocket"}
+                    {isPlacementValid ? "Legal position" : "Overlaps a ball or pocket"}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-foreground-secondary">
                   {isCurrentTurnMine
                     ? isPlacingBall
                       ? isPlacementValid
@@ -1007,11 +999,7 @@ export function GameBilliards() {
                 type="button"
                 onClick={confirmPlacement}
                 disabled={!isPlacementValid}
-                className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md ${
-                  isPlacementValid
-                    ? "bg-cta hover:bg-cta-hover text-cta-foreground active:scale-95 cursor-pointer ring-2 ring-cta/30"
-                    : "bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-60"
-                }`}
+                className={`btn-ink h-9 min-h-9 gap-2 px-4 text-[13px] ${FOCUS}`}
                 title={isPlacementValid ? "Confirm placement (Space or Enter)" : "Invalid placement position"}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -1022,29 +1010,29 @@ export function GameBilliards() {
             )}
           </div>
         ) : foulFlash && foulMessage ? (
-          <div className="px-4 py-1.5 rounded-full border border-red-500/30 bg-red-500/15 text-red-400 text-xs font-semibold text-center animate-pulse shadow-xs">
-            ⚠️ {foulMessage}
+          <div role="alert" className="rounded-[4px] border-l-[3px] border-pen bg-pen-light px-4 py-1.5 text-center font-hand text-[16px] font-bold text-pen">
+            {foulMessage}
           </div>
         ) : turnMessage && !gameOver && phase === "aiming" ? (
-          <div className="px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-medium text-center shadow-xs">
+          <div className="rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-4 py-1.5 text-center font-hand text-[16px] font-bold text-foreground">
             {isCurrentTurnMine
-              ? `👉 Your Turn (${turnMessage})`
-              : `⏳ Opponent's Turn (${turnMessage})`}
+              ? `Your turn (${turnMessage})`
+              : `Opponent's turn (${turnMessage})`}
           </div>
         ) : (
-          <div className="flex items-center gap-2 text-xs text-foreground-muted">
-            <span className={`inline-block w-2 h-2 rounded-full ${
+          <div className="flex items-center gap-2 font-hand text-[15px] text-foreground-secondary">
+            <span className={`inline-block h-2 w-2 rounded-full ${
               gameOver
-                ? "bg-emerald-400"
+                ? "bg-accent"
                 : phase === "shooting"
-                ? "bg-amber-400"
+                ? "bg-tape-gold"
                 : isCurrentTurnMine
-                ? "bg-emerald-400"
-                : "bg-blue-400"
-            } animate-pulse`} />
-            <span className="font-medium">
+                ? "bg-accent"
+                : "bg-pen"
+            } motion-safe:animate-pulse`} />
+            <span className="font-bold">
               {gameOver
-                ? `🏆 ${winner === multiplayer.myPlayerNum ? "You won!" : "Opponent won!"} — ${winReason}`
+                ? `${winner === multiplayer.myPlayerNum ? "You won!" : "Opponent won!"} — ${winReason}`
                 : phase === "shooting"
                 ? "Balls in motion..."
                 : isCurrentTurnMine

@@ -82,12 +82,12 @@ export function CueStickPowerGauge({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
-      className={`shrink-0 flex flex-col items-center justify-between rounded-2xl border border-border/80 bg-surface/95 dark:bg-slate-900/95 p-2.5 sm:p-3 shadow-xl backdrop-blur-md select-none transition-all w-16 sm:w-20 touch-none ${
+      className={`sheet flex w-16 shrink-0 touch-none select-none flex-col items-center justify-between rounded-[6px] p-2.5 transition-colors sm:w-20 sm:p-3 ${
         disabled
-          ? "opacity-60 cursor-not-allowed"
+          ? "cursor-not-allowed opacity-60"
           : isAiming
-          ? "cursor-grabbing ring-2 ring-emerald-400/40 shadow-emerald-500/20"
-          : "cursor-grab hover:border-emerald-500/50"
+          ? "cursor-grabbing border-accent"
+          : "cursor-grab hover:border-border-hover"
       }`}
       style={{ height }}
       aria-label="Cue stick shot power meter"
@@ -100,12 +100,12 @@ export function CueStickPowerGauge({
             className={`w-1.5 h-1.5 rounded-full ${
               isCharged
                 ? isNearMax
-                  ? "bg-rose-500 animate-ping"
-                  : "bg-amber-400 animate-pulse"
+                  ? "bg-pen motion-safe:animate-ping"
+                  : "bg-tape-gold motion-safe:animate-pulse"
                 : "bg-foreground-muted/40"
             }`}
           />
-          <span className="text-[10px] font-black uppercase tracking-widest text-foreground-muted">
+          <span className="font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
             Power
           </span>
         </div>
@@ -113,11 +113,11 @@ export function CueStickPowerGauge({
         <div
           className={`font-mono text-sm sm:text-base font-black tracking-tight mt-0.5 transition-all ${
             percentage >= 98
-              ? "text-rose-500 scale-105 drop-shadow-[0_0_10px_rgba(244,63,94,0.8)]"
+              ? "scale-105 text-pen"
               : isNearMax
-              ? "text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]"
+              ? "text-pen"
               : isCharged
-              ? "text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.5)]"
+              ? "text-accent"
               : "text-foreground-secondary"
           }`}
         >
@@ -137,10 +137,7 @@ export function CueStickPowerGauge({
             className="w-full rounded-full transition-all duration-75 ease-out"
             style={{
               height: `${Math.max(power > 0 ? 4 : 0, percentage)}%`,
-              background: power > 0.75 ? "#ef4444" : power > 0.4 ? "#f59e0b" : "#10b981",
-              boxShadow: isCharged
-                ? `0 0 10px ${power > 0.75 ? "rgba(239, 68, 68, 0.7)" : "rgba(16, 185, 129, 0.7)"}`
-                : "none",
+              background: power > 0.75 ? "var(--pen)" : power > 0.4 ? "var(--tape-gold)" : "var(--accent)",
             }}
           />
         </div>

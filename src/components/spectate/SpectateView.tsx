@@ -12,6 +12,13 @@ import { ChessBoard } from "@/games/chess/ChessBoard";
 import { PlayerCard } from "@/games/chess/PlayerCard";
 import { MoveHistory } from "@/games/chess/MoveHistory";
 import type { ChessGameState, WordChainGameState } from "@/types/socket";
+import { FOCUS, HEADING, LABEL } from "@/components/wall/ui";
+
+/** Seat chip: paper, with a highlighter wash on the player to move. */
+const seatChip = (onTurn: boolean) =>
+  `inline-flex items-center gap-2 rounded-[8px] border-[1.5px] px-3 py-1.5 font-semibold transition-colors duration-200 ${
+    onTurn ? "border-accent bg-[rgb(255_219_51/0.3)] text-foreground" : "border-border bg-surface text-foreground-secondary"
+  }`;
 
 /**
  * /watch/<game>/<room>: a read-only view of a live online match. The socket joins the room as a
@@ -192,32 +199,45 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
       : message ?? "This match can’t be watched.";
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8 sm:py-12">
-      <Link href="/watch" className="inline-flex items-center gap-2 self-start text-sm font-semibold text-foreground-secondary transition-colors hover:text-foreground">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M19 12H5M11 18l-6-6 6-6" />
+    <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pb-20 pt-6 sm:pt-10">
+      <Link
+        href="/watch"
+        className={`-ml-1 inline-flex h-10 items-center gap-2 self-start rounded-lg px-1 font-hand text-[16px] font-bold text-foreground-secondary transition-colors duration-200 hover:text-accent ${FOCUS}`}
+      >
+        <svg width="18" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M24.5 8.5C18 7.2 11 7 3 8M7.5 3.3 2.5 8l5 4.7" />
         </svg>
         Live matches
       </Link>
 
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-muted">
-            {phase === "live" && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />}
-            {phase === "live" ? "Live" : "Spectating"} · {title} · Room <span className="font-mono">{roomId}</span>
+          <p className={`${LABEL} flex flex-wrap items-center gap-x-2 text-pen`}>
+            {phase === "live" && <span className="h-2 w-2 rounded-full bg-pen motion-safe:animate-pulse" aria-hidden="true" />}
+            {phase === "live" ? "On air" : "Spectating"} · {title} · Room <span className="font-mono tracking-wider">{roomId}</span>
           </p>
-          <h1 className="mt-2 truncate text-3xl font-extrabold text-foreground sm:text-4xl">
-            {names.length >= 2 ? `${names[0]} vs ${names[1]}` : names[0] ?? title}
+          <h1 className={`${HEADING} mt-2 truncate text-[clamp(2rem,4.4vw,3rem)] leading-tight`}>
+            {names.length >= 2 ? (
+              <>
+                <span className="text-pen">{names[0]}</span> <span className="text-[0.55em] text-foreground-muted">vs</span> {names[1]}
+              </>
+            ) : (
+              names[0] ?? title
+            )}
           </h1>
         </div>
-        <p className="flex shrink-0 items-center gap-2 text-sm text-foreground-secondary" title="People watching">
+        <p className="flex shrink-0 items-center gap-2 font-hand text-[16px] text-foreground-muted" title="People watching">
           <EyeIcon />
-          <span className="font-mono tabular-nums text-foreground">{spectators}</span> watching
+          <span className="font-bold tabular-nums text-accent">{spectators}</span> watching
         </p>
       </header>
 
       {status && (
-        <p className="rounded-xl border border-border bg-background-secondary/40 px-4 py-3 text-sm text-foreground-secondary" role="status" aria-live="polite">
+        <p
+          className="rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-4 py-3 font-hand text-[16px] leading-snug text-foreground"
+          role="status"
+          aria-live="polite"
+        >
           {status}
         </p>
       )}
@@ -254,13 +274,10 @@ function CaroView({
     <section className="flex flex-col gap-4" aria-label="Board">
       <div className="flex flex-wrap gap-3 text-sm">
         {(["X", "O"] as const).map((s, i) => (
-          <span
-            key={s}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 ${live && turn === s ? "border-accent text-foreground" : "border-border text-foreground-secondary"}`}
-          >
-            <span className="font-mono font-bold">{s}</span>
+          <span key={s} className={seatChip(live && turn === s)}>
+            <span className={`font-hand text-[18px] font-bold leading-none ${s === "X" ? "text-accent" : "text-pen"}`}>{s}</span>
             {players[i] ?? "—"}
-            {live && turn === s && <span className="text-xs text-accent">to move</span>}
+            {live && turn === s && <span className="font-hand text-[14px] font-bold text-pen">to move</span>}
           </span>
         ))}
       </div>
@@ -324,29 +341,29 @@ function WordChainView({ state, players, now, live }: { state: WordChainGameStat
         {players.map((p) => {
           const onTurn = live && state.currentTurnPlayerId === p.id;
           return (
-            <span
-              key={p.id}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 ${onTurn ? "border-accent text-foreground" : "border-border text-foreground-secondary"}`}
-            >
+            <span key={p.id} className={seatChip(onTurn)}>
               {p.username}
               {onTurn && (
-                <span className="font-mono text-xs tabular-nums text-accent">{left === null ? "to start" : `${left}s`}</span>
+                <span className="font-mono text-xs font-bold tabular-nums text-pen">{left === null ? "to start" : `${left}s`}</span>
               )}
             </span>
           );
         })}
-        <span className="inline-flex items-center rounded-xl border border-border px-3 py-1.5 text-foreground-muted">
-          {state.language === "vi" ? "Vietnamese" : "English"} · <span className="ml-1 font-mono tabular-nums">{state.chain.length}</span>&nbsp;words
+        <span className="inline-flex items-center px-1 py-1.5 font-hand text-[15px] text-foreground-muted">
+          {state.language === "vi" ? "Vietnamese" : "English"} · <span className="ml-1 font-bold tabular-nums text-accent">{state.chain.length}</span>&nbsp;words
         </span>
       </div>
-      <ol className="divide-y divide-border rounded-2xl border border-border bg-surface">
+      <ol className="sheet relative divide-y divide-[color:var(--rule-major)] rounded-[4px]">
         {words.length === 0 ? (
-          <li className="px-4 py-3 text-sm text-foreground-secondary">No words yet.</li>
+          <li className="px-4 py-3 font-hand text-[16px] text-foreground-muted">No words yet.</li>
         ) : (
           words.slice(0, 40).map((w, i) => (
-            <li key={`${state.chain.length - i}-${w.word}`} className="flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm">
-              <span className={`font-semibold ${i === 0 ? "text-foreground" : "text-foreground-secondary"}`}>{w.word}</span>
-              <span className="truncate text-xs text-foreground-muted">{w.username}</span>
+            <li
+              key={`${state.chain.length - i}-${w.word}`}
+              className={`flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm ${i === 0 ? "bg-[rgb(255_219_51/0.24)]" : ""}`}
+            >
+              <span className={`font-semibold ${i === 0 ? "text-[16px] text-accent" : "text-foreground-secondary"}`}>{w.word}</span>
+              <span className="truncate font-hand text-[14px] text-foreground-muted">{w.username}</span>
             </li>
           ))
         )}

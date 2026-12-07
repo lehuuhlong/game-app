@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CoinIcon, NoticeIcon } from "./icons";
 
@@ -82,6 +82,25 @@ function kindLabel(kind: string): string {
   }
 }
 
+/** The sticky-note color each kind of notice is written on. */
+const KIND_NOTE: Record<string, string> = {
+  achievement: "var(--sticky)",
+  level: "var(--sticky-green)",
+  quest: "var(--sticky-blue)",
+  checkin: "var(--sticky-peach)",
+  event: "var(--sticky-lilac)",
+  trophy: "var(--sticky)",
+  season: "var(--sticky-lilac)",
+  friends: "var(--sticky-blue)",
+};
+
+/** A small tilt that stays the same for a toast, so a stack of them looks stuck on by hand. */
+function noteTilt(id: string): string {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  return `${[-1.2, 0.7, -0.5, 1][Math.abs(h) % 4]}deg`;
+}
+
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) {
   const played = useRef(false);
   const [paused, setPaused] = useState(false);
@@ -111,19 +130,20 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-auto flex w-full items-start gap-3 rounded-2xl border border-border bg-surface/95 p-3.5 shadow-surface-lg backdrop-blur webkit:backdrop-blur-none"
+      className="sticky-note taped pointer-events-auto relative flex w-full items-start gap-3 px-4 pb-3.5 pt-5 [--tape-w:56px]"
+      style={{ "--note-color": KIND_NOTE[toast.kind] ?? "var(--sticky)", "--note-rot": noteTilt(toast.id) } as CSSProperties}
     >
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-accent">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-accent bg-paper text-accent">
         <NoticeIcon kind={toast.kind} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-muted">{kindLabel(toast.kind)}</p>
-        <p className="truncate text-sm font-semibold text-foreground">{toast.title}</p>
-        {toast.detail && <p className="mt-0.5 line-clamp-2 text-xs text-foreground-secondary">{toast.detail}</p>}
+        <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">{kindLabel(toast.kind)}</p>
+        <p className="truncate font-hand text-[17px] font-bold leading-snug">{toast.title}</p>
+        {toast.detail && <p className="mt-0.5 line-clamp-2 text-xs text-[#5b5230]">{toast.detail}</p>}
         {(toast.coins || toast.xp) ? (
-          <p className="mt-1.5 flex items-center gap-3 font-mono text-xs tabular-nums text-foreground-secondary">
+          <p className="mt-1.5 flex items-center gap-3 font-mono text-xs font-bold tabular-nums text-[#5b5230]">
             {toast.coins ? (
-              <span className="inline-flex items-center gap-1 text-amber-200/90">
+              <span className="inline-flex items-center gap-1">
                 <CoinIcon size={12} /> +{toast.coins}
               </span>
             ) : null}
@@ -135,7 +155,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
-        className="-mr-1 -mt-1 flex h-8 w-8 items-center justify-center rounded-full text-foreground-muted hover:text-foreground"
+        className="-mr-2 -mt-2 flex h-8 w-8 items-center justify-center rounded-full text-[#5b5230] transition-colors hover:bg-pen-light hover:text-pen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
       >
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M18 6 6 18M6 6l12 12" />
@@ -184,7 +204,7 @@ export function ToastStack({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: 
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-3 bottom-3 z-[90] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-4 sm:top-20 sm:bottom-auto sm:w-[22rem]"
+      className="pointer-events-none fixed inset-x-3 bottom-3 z-[90] flex flex-col items-end gap-4 sm:inset-x-auto sm:right-4 sm:top-20 sm:bottom-auto sm:w-[22rem]"
     >
       <AnimatePresence initial={false} mode="popLayout">
         {visible.map((t) => (

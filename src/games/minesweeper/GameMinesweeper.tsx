@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useCallback, useState, useEffect, useRef } from 'react';
+import { useMemo, useCallback, useState, useEffect, useRef, type CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMinesweeper } from './useMinesweeper';
 import { MinesweeperCell } from './MinesweeperCell';
@@ -10,6 +10,8 @@ import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
 import { ContinueOffer, useContinue } from '@/components/progress';
 import { useDailyMode } from '@/components/daily/DailyContext';
+import { SegmentPill } from '@/components/wall/Segment';
+import { FOCUS, HEADING } from '@/components/wall/ui';
 
 // ── Helpers ───────────────────────────────────────────────────────
 
@@ -272,34 +274,30 @@ export function GameMinesweeper() {
       <ContinueOffer controller={cont} />
       {/* ── Title ─────────────────────────────────────────────── */}
       <div className="text-center">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground">
-          Mine<span className="text-accent">sweeper</span>
+        <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+          Mine<span className="text-pen">sweeper</span>
         </h1>
         <p className="text-foreground-secondary text-sm mt-1">Left-click to reveal · Right-click to flag · Click number to chord</p>
       </div>
 
       {/* ── Unified game card ──────────────────────────────────── */}
-      <div className="flex flex-col items-center rounded-2xl border border-border bg-surface shadow-sm overflow-hidden">
+      <div className="sheet flex flex-col items-center overflow-hidden rounded-[6px]">
         {/* Difficulty tabs (card header) */}
-        <div className="flex items-center self-stretch border-b border-border bg-background-secondary/40">
+        <div className="flex items-center self-stretch border-b border-border px-1.5 py-1.5">
           {(daily ? DIFFICULTIES.filter((d) => d.id === difficulty) : DIFFICULTIES).map((d) => (
             <button
               key={d.id}
               onClick={() => handleDifficultyClick(d.id)}
-              className={`relative flex-1 px-3 sm:px-5 py-3 text-sm font-medium transition-colors ${
-                difficulty === d.id ? 'text-accent' : 'text-foreground-muted hover:text-foreground-secondary'
+              aria-pressed={difficulty === d.id}
+              className={`relative flex-1 rounded-[7px] px-3 py-2 text-sm font-semibold transition-colors sm:px-5 ${FOCUS} ${
+                difficulty === d.id ? 'text-foreground' : 'text-foreground-muted hover:text-foreground'
               }`}
             >
-              {difficulty === d.id && (
-                <motion.div
-                  layoutId="ms-tab"
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                />
-              )}
+              {/* The highlighter swipe slides between levels (DESIGN.md "Sliding indicators") */}
+              {difficulty === d.id && <SegmentPill id="ms-tab" />}
               <span className="relative z-10 flex flex-col items-center gap-0.5">
                 <span>{d.label}</span>
-                <span className="text-[10px] opacity-60 hidden sm:block">{d.sub}</span>
+                <span className="hidden text-[10px] opacity-70 sm:block">{d.sub}</span>
               </span>
             </button>
           ))}
@@ -316,7 +314,7 @@ export function GameMinesweeper() {
           {/* Smiley restart button */}
           <button
             onClick={handleRestart}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/40 border border-emerald-300 dark:border-emerald-700/60 text-xl transition-transform hover:scale-110 active:scale-95 shadow-sm"
+            className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-tape-gold/70 bg-[rgb(255_219_51/0.4)] text-xl transition-transform hover:scale-110 active:scale-95 ${FOCUS}`}
             aria-label="Restart game"
           >
             {statusEmoji}
@@ -362,25 +360,31 @@ export function GameMinesweeper() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3, delay: 0.4 }}
-                className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl bg-black/50 backdrop-blur-sm"
+                className={`absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl backdrop-blur-[1px] ${
+                  gameStatus === 'won' ? 'bg-[rgb(255_219_51/0.35)]' : 'bg-[rgb(30_26_20/0.4)]'
+                }`}
               >
                 <motion.div
                   initial={{ scale: 0.8, y: 10 }}
                   animate={{ scale: 1, y: 0 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.5 }}
-                  className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-surface border border-border shadow-xl max-w-xs mx-4"
+                  role="status"
+                  className="sticky-note taped relative mx-4 flex max-w-xs flex-col items-center gap-4 px-6 pb-6 pt-8 [--note-rot:-1.2deg]"
+                  style={{ '--note-color': gameStatus === 'won' ? 'var(--sticky-green)' : 'var(--sticky-pink)' } as CSSProperties}
                 >
-                  <span className="text-5xl">{gameStatus === 'won' ? '🏆' : '💥'}</span>
+                  <span aria-hidden="true" className="stamp stamp-in absolute -right-3 -top-4 h-14 w-14 bg-paper/85 text-[14px] [--stamp-delay:0.2s] [--stamp-rot:12deg]">
+                    {gameStatus === 'won' ? 'Clear' : 'Boom'}
+                  </span>
                   <div className="text-center">
-                    <h2 className="text-xl font-bold text-foreground">{gameStatus === 'won' ? 'You Win!' : 'Game Over!'}</h2>
-                    <p className="text-sm text-foreground-secondary mt-1">
+                    <h2 className="font-hand text-[1.8rem] font-bold leading-none">{gameStatus === 'won' ? 'You Win!' : 'Game Over!'}</h2>
+                    <p className="mt-1.5 text-sm text-[#5b5230]">
                       {gameStatus === 'won' ? `Cleared in ${formatTime(elapsedTime)}` : 'You hit a mine!'}
                     </p>
-                    {gameStatus === 'won' && user && <p className="text-xs text-emerald-500 mt-1">✓ Score saved</p>}
+                    {gameStatus === 'won' && user && <p className="mt-1 font-hand text-[14px] font-bold text-accent">Score saved</p>}
                   </div>
                   <button
                     onClick={handleRestart}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-6 text-sm font-semibold text-cta-foreground shadow-lg transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5"
+                    className="btn-ink h-10 min-h-10 gap-2 px-6 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                       <polyline points="23 4 23 10 17 10" />
@@ -402,7 +406,7 @@ export function GameMinesweeper() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(30_26_20/0.45)] backdrop-blur-[2px]"
             onClick={cancelSwitch}
           >
             <motion.div
@@ -410,13 +414,15 @@ export function GameMinesweeper() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 10 }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-              className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-surface border border-border shadow-xl max-w-sm mx-4"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="ms-switch-title"
+              className="sheet taped relative mx-4 flex max-w-sm flex-col items-center gap-4 rounded-[6px] p-6 pt-8"
               onClick={(e) => e.stopPropagation()}
             >
-              <span className="text-4xl">⚠️</span>
               <div className="text-center">
-                <h3 className="text-lg font-bold text-foreground">Game in progress</h3>
-                <p className="text-sm text-foreground-secondary mt-1">
+                <h3 id="ms-switch-title" className={`${HEADING} text-[1.6rem] leading-none`}>Game in progress</h3>
+                <p className="mt-2 text-sm text-foreground-secondary">
                   Switching to <span className="font-semibold text-foreground">{DIFFICULTY_PRESETS[pendingDifficulty].label}</span> will end your
                   current game. Continue?
                 </p>
@@ -424,13 +430,13 @@ export function GameMinesweeper() {
               <div className="flex gap-3 w-full">
                 <button
                   onClick={cancelSwitch}
-                  className="flex-1 h-10 rounded-xl border border-border text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover"
+                  className={`btn-pencil h-10 min-h-10 flex-1 px-3 text-[14px] ${FOCUS}`}
                 >
                   Keep Playing
                 </button>
                 <button
                   onClick={confirmSwitch}
-                  className="flex-1 h-10 rounded-xl bg-cta hover:bg-cta-hover text-sm font-semibold text-cta-foreground shadow-lg transition-all hover:shadow-xl"
+                  className={`btn-ink h-10 min-h-10 flex-1 px-3 text-[14px] ${FOCUS}`}
                 >
                   Switch
                 </button>
