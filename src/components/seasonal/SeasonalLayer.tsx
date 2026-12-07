@@ -156,8 +156,10 @@ function seeded(seed: number) {
 }
 
 interface Particle {
-  /** Left edge, % of the viewport width. */
-  left: number;
+  /** Which gutter the particle falls in (-1 left, 1 right). */
+  side: -1 | 1;
+  /** How far into its gutter it starts, 0 (the screen edge) to 1 (the gutter's inner edge). */
+  inset: number;
   r: number;
   color: string;
   /** Seconds to cross the reference viewport height. */
@@ -189,14 +191,16 @@ function makeParticles(kind: ParticleKind, colors: string[]): Particle[] {
     const radPerSecond = Math.abs(vr) * 60;
     // Phone ~10, tablet ~24, laptop ~36, desktop 42 (lanterns: 4 / 9 / 14).
     const tier = lantern ? (i < 4 ? 0 : i < 9 ? 1 : 2) : i < 10 ? 0 : i < 24 ? 1 : i < 36 ? 2 : 3;
-    // Particles fall in the page margins only, never across the text column.
-    const marginX = rand() * 7;
+    // Particles fall in the page gutters only, never across the text column (see .fx-layer).
+    const side = i % 2 ? -1 : 1;
     list.push({
-      left: i % 2 ? marginX : 100 - marginX,
+      side,
+      inset: rand(),
       r,
       color: colors[Math.floor(rand() * colors.length)],
       travel,
-      drift: vx * 60 * travel,
+      // Drift only outward, toward the screen edge, and never far.
+      drift: side * Math.min(48, Math.abs(vx * 60 * travel)),
       spin: radPerSecond < 0.05 ? 0 : (Math.sign(vr) * (Math.PI * 2)) / radPerSecond,
       phase: rand(),
       swayPhase: rand(),
@@ -312,7 +316,11 @@ function Particles() {
             className={`absolute top-0 ${TIER_CLASS[p.tier]}`}
             style={
               {
-                left: `${p.left}%`,
+                left:
+                  // Offset by the half-size so the whole shape, not just its centre, stays in the gutter.
+                  p.side < 0
+                    ? `calc(var(--fx-gutter) * ${p.inset.toFixed(3)} - ${half}px)`
+                    : `calc(100% - var(--fx-gutter) * ${p.inset.toFixed(3)} + ${half}px)`,
                 width: size,
                 height: size,
                 marginLeft: -half,

@@ -821,10 +821,10 @@
 }
 @keyframes fx-sway {
   from {
-    transform: translateX(-19px);
+    transform: translateX(calc(-1 * var(--fx-sway, 19px)));
   }
   to {
-    transform: translateX(19px);
+    transform: translateX(var(--fx-sway, 19px));
   }
 }
 @keyframes fx-spin {
@@ -848,8 +848,23 @@
     opacity: 1;
   }
 }
+/* Particles fall only in the page gutters, never across the text column: --fx-gutter is how
+   far in from each edge a particle may start, --fx-sway how far it swings either side. */
 .fx-layer {
   contain: strict;
+  --fx-sway: 4px;
+  --fx-gutter: 8px;
+}
+@media (min-width: 640px) {
+  .fx-layer {
+    --fx-gutter: 14px;
+  }
+}
+@media (min-width: 1024px) {
+  .fx-layer {
+    --fx-sway: 10px;
+    --fx-gutter: max(14px, calc((100vw - 1280px) / 2 + 14px));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .fx-layer {
