@@ -35,6 +35,7 @@ export async function POST(request: Request) {
     if (!session) return NextResponse.json({ error: 'Invalid game session' }, { status: 403 });
     if (session.userSegment !== auth.userId) return NextResponse.json({ error: 'This run belongs to another player' }, { status: 403 });
     if (session.day) return NextResponse.json({ error: 'Continues are off in the Daily Challenge' }, { status: 403 });
+    if (session.week) return NextResponse.json({ error: 'Continues are off in the Weekly Tournament' }, { status: 403 });
     if (Date.now() - session.startTime > MAX_RUN_AGE_MS) return NextResponse.json({ error: 'This run has expired' }, { status: 403 });
     // The run's age (server clock) sets a floor under the client-reported stage.
     const elapsedSec = Math.max(0, (Date.now() - session.startTime) / 1000);

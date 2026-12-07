@@ -28,6 +28,9 @@ import { THEMES, eventDayNumber, eventGiftCoins, eventLength, getEventById } fro
 import { SHOP_PERMANENT, getCosmetic } from '@/config/progression/cosmetics';
 import { CONTINUE_RULES, continueCost, normalizeStage, stageFloorFromTime } from '@/config/progression/continues';
 import { WIN_STAT_FIELDS } from '@/config/progression/achievements';
+import { WEEKLY_CHAMPION_TITLE, WEEKLY_CLOSE_SLACK_MS, isWeekKey, weekEndMs, weeklyPrize, weeklyRuleFor } from '@/config/weekly';
+import { getGameDisplayTitle } from '@/config/games';
+import { weeklyRankOf } from '@/lib/weekly';
 import {
   ProgressError,
   bumpQuest,
@@ -428,6 +431,17 @@ export function quoteContinue(p: ProgressDoc, sessionId: string, game: string, r
 
 function boardInfo(board: string): { end: number; label: string; championTitle?: string } | null {
   const [kind, id] = board.split(':');
+  if (kind === 'weekly') {
+    if (!isWeekKey(id)) return null;
+    const [, m, d] = id.split('-').map(Number);
+    const date = new Date(Date.UTC(2000, m - 1, d)).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+    // Settled after the close slack, when no attempt can still change the ranks.
+    return {
+      end: weekEndMs(id) + WEEKLY_CLOSE_SLACK_MS,
+      label: `Weekly ${getGameDisplayTitle(weeklyRuleFor(id).id)} · week of ${date}`,
+      championTitle: WEEKLY_CHAMPION_TITLE,
+    };
+  }
   if (kind === 'season') {
     const n = Number(id?.slice(1));
     if (!Number.isInteger(n) || n < 1) return null;
@@ -442,6 +456,26 @@ function boardInfo(board: string): { end: number; label: string; championTitle?:
   return null;
 }
 
+/** Final place on a season or event board (BoardScore) and its reward. */
+async function boardPlace(board: string, userId: ProgressDoc['userId']) {
+  const mine = await BoardScore.findOne({ board, userId }).lean();
+  if (!mine || !(mine.value > 0)) return null;
+  const ahead = await BoardScore.countDocuments({
+    board,
+    $or: [{ value: { $gt: mine.value } }, { value: mine.value, updatedAt: { $lt: mine.updatedAt } }],
+  });
+  const rank = ahead + 1;
+  const reward = rankReward(rank);
+  return reward ? { rank, reward } : null;
+}
+
+/** Final place on a Weekly Tournament board (WeeklyEntry, src/lib/weekly.ts) and its prize. */
+async function weeklyPlace(board: string, userId: string) {
+  const rank = await weeklyRankOf(board.slice('weekly:'.length), userId);
+  const prize = rank ? weeklyPrize(rank) : null;
+  return rank && prize ? { rank, reward: { coins: prize.coins, trophy: prize.trophy } } : null;
+}
+
 /** Final ranks for boards that have ended: rewards, trophies, champion titles. */
 async function settleBoards(p: ProgressDoc, ctx: Ctx) {
   for (const board of p.boards) {
@@ -453,21 +487,19 @@ async function settleBoards(p: ProgressDoc, ctx: Ctx) {
     }
     if (info.end > ctx.now) continue;
     p.settled.push(board);
-    const mine = await BoardScore.findOne({ board, userId: p.userId }).lean();
-    if (!mine || !(mine.value > 0)) continue;
-    const ahead = await BoardScore.countDocuments({
-      board,
-      $or: [{ value: { $gt: mine.value } }, { value: mine.value, updatedAt: { $lt: mine.updatedAt } }],
-    });
-    const rank = ahead + 1;
-    const reward = rankReward(rank);
-    if (!reward) continue;
+    const placed = board.startsWith('weekly:') ? await weeklyPlace(board, String(p.userId)) : await boardPlace(board, p.userId);
+    if (!placed) continue;
+    const { rank, reward } = placed;
     if (reward.trophy) p.trophies.push({ board, label: info.label, rank, at: new Date() });
     grant(
       p,
       ctx,
       { coins: reward.coins, cosmetic: rank === 1 ? info.championTitle : undefined },
-      { kind: 'trophy', title: `${info.label} · #${rank}`, detail: 'Final leaderboard reward' },
+      {
+        kind: 'trophy',
+        title: `${info.label} · #${rank}`,
+        detail: board.startsWith('weekly:') ? 'Weekly Tournament prize' : 'Final leaderboard reward',
+      },
     );
   }
 }

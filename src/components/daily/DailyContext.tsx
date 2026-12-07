@@ -3,7 +3,9 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 /**
- * Daily Challenge mode for a game rendered by /daily. Games read it through their session hook
+ * Daily Challenge mode for a game rendered by /daily, also used by the Weekly Tournament
+ * (/weekly): a ranked attempt there behaves the same way, only its token comes from
+ * `startBody` (`{ weekly: true }`). Games read it through their session hook
  * (src/hooks/useGameSession.ts) and, for the few choices the day fixes (difficulty), directly.
  *
  * - `ranked`: the day's one attempt. The first run token comes from the server with the day's
@@ -16,6 +18,9 @@ export interface DailyMode {
   day: string;
   /** The day's fixed difficulty, for games that have one. */
   difficulty: string | null;
+  /** Ranked only: the body that asks POST /api/games/session for the ranked token
+   *  (default `{ daily: true }`). */
+  startBody?: Record<string, unknown>;
   /** Practice only: the day's seed. */
   seed?: string;
   /** The ranked attempt could not start (already played, signed out…). */
