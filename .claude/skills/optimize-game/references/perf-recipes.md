@@ -155,7 +155,7 @@ if (!ecoRef.current && statusRef.current === 'PLAYING') {
 // tab hidden → pause the game (engine template does this)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
-// decorative canvases off-screen → stop the loop (OrbitCanvas pattern)
+// decorative canvases off-screen → stop the loop (usePausedSvg does the same for SVG previews)
 const io = new IntersectionObserver(([entry]) => {
   if (entry.isIntersecting) start(); else stop();
 }, { threshold: 0 });

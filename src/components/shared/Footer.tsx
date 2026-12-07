@@ -6,43 +6,49 @@ import { GAMES, MULTIPLAYER_GAMES } from "@/config/games";
 import { BrandMark } from "./BrandMark";
 
 const LINK =
-  "inline-flex min-h-11 items-center font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.28em] [font-stretch:112%] text-slate-400 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+  "inline-flex min-h-11 items-center font-hand text-[17px] font-semibold text-foreground-secondary transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+const FOOTER_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/games", label: "Games" },
+  { href: "/daily", label: "Daily" },
+  { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/rewards", label: "Rewards" },
+  { href: "/watch", label: "Watch live" },
+];
 
 function isArenaRoute(pathname: string) {
   return /^\/games\/.+/.test(pathname);
 }
 
-function isWallRoute(pathname: string) {
-  return pathname === "/games" || pathname === "/leaderboard" || pathname.startsWith("/players/");
+function UpArrow() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 19.5c-.2-4.9 0-9.9.1-14.6M6.6 10.2c1.9-1.9 3.6-3.6 5.5-5.4 1.8 1.9 3.6 3.6 5.4 5.5" />
+    </svg>
+  );
 }
 
 export function Footer() {
   const pathname = usePathname() ?? "/";
-  const isArena = isArenaRoute(pathname);
-  const isWall = isWallRoute(pathname);
   const year = new Date().getUTCFullYear();
 
-  if (isArena) {
+  if (isArenaRoute(pathname)) {
     return (
-      <footer
-        data-surface="arena"
-        className="relative border-t border-border bg-[#050a18]"
-      >
+      <footer className="relative border-t border-border bg-paper">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-6">
             <Link href="/games" className={LINK}>
-              ← All Games
+              ← All games
             </Link>
             <Link href="/leaderboard" className={LINK}>
               Leaderboard
             </Link>
           </div>
           <div className="flex items-center gap-5">
-            <p className="font-mono text-xs tabular-nums text-foreground-muted">
-              © {year}
-            </p>
-            <a href="#top" className={LINK}>
-              Top ↑
+            <p className="text-xs tabular-nums text-foreground-muted">© {year}</p>
+            <a href="#top" className={`${LINK} gap-1.5`}>
+              Top <UpArrow />
             </a>
           </div>
         </div>
@@ -51,41 +57,30 @@ export function Footer() {
   }
 
   return (
-    <footer
-      data-surface={isWall ? "wall" : "observatory"}
-      className={`relative border-t ${isWall ? "border-wall-line bg-[#080a0f]" : "border-white/[0.08] bg-[#03050b]"}`}
-    >
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+    <footer className="relative border-t-2 border-double border-border bg-paper">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">
             <BrandMark />
-            <p className="mt-4 text-sm leading-relaxed text-slate-400">
-              {GAMES.length} browser games, {MULTIPLAYER_GAMES.length} with live rooms. No downloads, no passwords.
+            <p className="mt-3 text-sm leading-relaxed text-foreground-secondary">
+              {GAMES.length} games from the back of the notebook, {MULTIPLAYER_GAMES.length} with live rooms.
+              No downloads, no passwords.
             </p>
           </div>
 
-          <nav
-            aria-label="Footer"
-            className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-8"
-          >
-            <Link href="/" className={LINK}>
-              Home
-            </Link>
-            <Link href="/games" className={LINK}>
-              Games
-            </Link>
-            <Link href="/leaderboard" className={LINK}>
-              Leaderboard
-            </Link>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 sm:flex sm:flex-wrap sm:items-center sm:gap-x-7">
+            {FOOTER_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className={LINK}>
+                {l.label}
+              </Link>
+            ))}
           </nav>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/[0.06] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-xs tabular-nums text-slate-400">
-            © {year} Hoang Long
-          </p>
-          <a href="#top" className={LINK}>
-            Back to top
+        <div className="mt-8 flex flex-col gap-2 border-t border-dashed border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs tabular-nums text-foreground-muted">© {year} Hoang Long</p>
+          <a href="#top" className={`${LINK} gap-1.5`}>
+            Back to top <UpArrow />
           </a>
         </div>
       </div>

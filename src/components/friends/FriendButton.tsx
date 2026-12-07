@@ -55,7 +55,7 @@ export function FriendButton({ userId, username }: { userId: string; username: s
       <>
         <button
           type="button"
-          className={`${BTN_SMALL} hover:!border-genre-arcade/60 hover:!text-genre-arcade`}
+          className={`${BTN_SMALL} !border-pen !text-pen hover:!bg-pen-light`}
           disabled={busy}
           onClick={() => run(() => remove(userId))}
         >
@@ -81,7 +81,7 @@ export function FriendButton({ userId, username }: { userId: string; username: s
     <>
       {button}
       {error && (
-        <span role="alert" className="self-center text-[13px] text-genre-arcade">
+        <span role="alert" className="self-center font-hand text-[14px] font-bold text-pen">
           {error}
         </span>
       )}

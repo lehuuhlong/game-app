@@ -272,7 +272,7 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0.01 : 0.15 }}
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-[rgb(30_26_20/0.5)] p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
@@ -283,20 +283,20 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             ref={cardRef}
             tabIndex={-1}
-            className="w-full max-w-xs rounded-2xl border border-border bg-surface p-6 text-center shadow-surface-xl outline-none"
+            className="sticky-note taped relative w-full max-w-xs px-6 pb-6 pt-7 text-center outline-none [--note-rot:-1deg]"
           >
             <CountdownRing onDone={decline} reduce={Boolean(reduce)} />
-            <h2 id={titleId} className="text-lg font-bold text-foreground">
+            <h2 id={titleId} className="font-hand text-[1.75rem] font-bold leading-tight">
               Continue this run?
             </h2>
-            <p className="mt-1 text-sm text-foreground-secondary">
+            <p className="mt-1 text-sm text-[#5b5230]">
               {quote.stageLabel} <span className="font-mono tabular-nums">{quote.stage}</span> · one continue per run
             </p>
-            <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-foreground-muted">
+            <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#5b5230]">
               <CoinIcon size={12} /> You have {quote.coins.toLocaleString("en-US")}
             </p>
             {error && (
-              <p role="alert" className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              <p role="alert" className="mt-3 rounded-[4px] border-l-[3px] border-pen bg-paper/70 px-3 py-2 font-hand text-[14px] font-bold text-pen">
                 {error}
               </p>
             )}
@@ -305,7 +305,7 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
                 type="button"
                 onClick={() => void accept()}
                 disabled={!canAfford || phase === "paying"}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-4 text-sm font-bold text-cta-foreground hover:bg-cta-hover disabled:opacity-50"
+                className="btn-ink h-11 gap-2 px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {phase === "paying" ? (
                   "Continuing..."
@@ -317,14 +317,14 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
                 )}
               </button>
               {!canAfford && (
-                <Link href="/rewards" className="text-xs font-medium text-accent underline-offset-4 hover:underline">
+                <Link href="/rewards" className="font-hand text-[14px] font-bold text-accent underline decoration-dashed underline-offset-4 hover:decoration-solid">
                   Not enough coins: earn more in Rewards
                 </Link>
               )}
               <button
                 type="button"
                 onClick={decline}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-foreground-secondary hover:text-foreground"
+                className="btn-pencil h-11 px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 End run
               </button>
@@ -359,13 +359,13 @@ function CountdownRing({ onDone, reduce }: { onDone: () => void; reduce: boolean
   return (
     <div className="relative mx-auto mb-4 h-16 w-16" aria-hidden="true">
       <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
-        <circle cx="32" cy="32" r="28" fill="none" stroke="var(--border)" strokeWidth="4" />
+        <circle cx="32" cy="32" r="28" fill="none" stroke="rgb(43 38 20 / 0.15)" strokeWidth="4" />
         <circle
           cx="32"
           cy="32"
           r="28"
           fill="none"
-          stroke="var(--cta)"
+          stroke="var(--pen)"
           strokeWidth="4"
           strokeLinecap="round"
           strokeDasharray={2 * Math.PI * 28}
@@ -373,7 +373,7 @@ function CountdownRing({ onDone, reduce }: { onDone: () => void; reduce: boolean
           style={{ transition: reduce ? undefined : "stroke-dashoffset 250ms linear" }}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-mono text-xl tabular-nums text-foreground">{left}</span>
+      <span className="absolute inset-0 flex items-center justify-center font-hand text-2xl font-bold tabular-nums text-pen">{left}</span>
     </div>
   );
 }

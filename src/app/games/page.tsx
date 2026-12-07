@@ -8,13 +8,12 @@ import { buildRecords, type ProfileData } from '@/components/profile/records';
 import { MODES } from '@/components/landing/observatory/modes';
 import Link from 'next/link';
 import { useArcadeLive } from '@/components/landing/observatory/useArcadeLive';
-import { FeaturedCard } from '@/components/wall/FeaturedCard';
 import { DailyBanner } from '@/components/wall/DailyBanner';
-import { GameCard } from '@/components/wall/GameCard';
-import { WallBackdrop } from '@/components/wall/Backdrop';
 import { SegmentPill } from '@/components/wall/Segment';
 import { GenreDot } from '@/components/wall/Genre';
 import { BTN_SMALL, FOCUS, HEADING, INPUT, LABEL, SEGMENTS, segment, type GenreId } from '@/components/wall/ui';
+import { GameNote } from '@/components/notebook/GameNote';
+import { Squiggle } from '@/components/notebook/doodles';
 
 const GAME_DURATIONS: Record<string, string> = {
   '2048': '3–10m',
@@ -44,8 +43,11 @@ const GAME_DURATIONS: Record<string, string> = {
   'latticeburst': '5–20m',
 };
 
-// Featured strip shown above the unfiltered library.
+// Teacher's picks, shown above the unfiltered library.
 const FEATURED_IDS = ['pikachu', 'minesweeper', 'typecomet'];
+
+// Resting tilts for the library notes, so the grid reads as notes stuck on by hand.
+const TILTS = [-1.4, 1.1, -0.7, 1.5, -1.1, 0.8, -1.6, 1.3];
 
 // Older catalog links used tag filters; map them onto the genre filters.
 const LEGACY_FILTER: Record<string, string> = { arcade: 'arcade', puzzle: 'puzzle', strategy: 'strategy', word: 'words' };
@@ -156,14 +158,20 @@ function GamesCatalogContent({ params }: { params: Params }) {
   const activeLabel = TABS.find((t) => t.id === tab)?.label ?? 'All games';
 
   return (
-    <div data-surface="wall" className="relative isolate min-h-screen">
-      <WallBackdrop ids={FEATURED_IDS} />
+    <div className="relative overflow-x-clip">
       <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-          <h1 className={`${HEADING} text-[clamp(2.25rem,5vw,3.25rem)] leading-none text-chalk`}>Games</h1>
-          <p className="font-mono text-[13px] tabular-nums text-chalk-3">
-            {GAMES.length} games · {MULTIPLAYER_GAMES.length} with live rooms ·{' '}
-            <Link href="/watch" className={`rounded text-chalk-2 underline-offset-4 transition-colors hover:text-chalk hover:underline ${FOCUS}`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <p className="font-hand text-base font-bold uppercase tracking-[0.14em] text-pen">The library</p>
+            <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
+              Games
+              <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
+            </h1>
+          </div>
+          <p className="font-hand text-[17px] text-foreground-secondary">
+            <span className="font-bold tabular-nums text-pen">{GAMES.length}</span> games ·{' '}
+            <span className="font-bold tabular-nums text-pen">{MULTIPLAYER_GAMES.length}</span> with live rooms ·{' '}
+            <Link href="/watch" className={`scribble-link font-bold text-accent ${FOCUS}`}>
               {liveMatches > 0 ? `${liveMatches} live ${liveMatches === 1 ? 'match' : 'matches'} to watch` : 'Watch live matches'}
             </Link>
           </p>
@@ -171,11 +179,11 @@ function GamesCatalogContent({ params }: { params: Params }) {
 
         <DailyBanner />
 
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-10 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-10">
           <aside aria-label="Filters" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <label className="relative block">
               <span className="sr-only">Search games</span>
-              <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-chalk-3">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-foreground-muted">
                 <SearchIcon />
               </span>
               <input
@@ -183,18 +191,18 @@ function GamesCatalogContent({ params }: { params: Params }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search games"
-                className={`${INPUT} pl-9`}
+                className={`${INPUT} pl-10`}
               />
             </label>
 
-            <p className={`${LABEL} mt-6 hidden text-chalk-3 lg:block`} id="genre-label">
+            <p className={`${LABEL} mt-7 hidden text-pen lg:block`} id="genre-label">
               Genre
             </p>
             <div
               role="group"
               aria-labelledby="genre-label"
               aria-label="Genre"
-              className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+              className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
             >
               {TABS.map((t) => {
                 const active = t.id === tab;
@@ -204,29 +212,23 @@ function GamesCatalogContent({ params }: { params: Params }) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => chooseTab(t.id)}
-                    className={`relative flex h-10 shrink-0 items-center gap-2.5 rounded-xl px-3 text-left text-[14px] font-semibold transition-colors duration-200 max-lg:border lg:w-full ${FOCUS} ${
-                      active
-                        ? 'text-[#0f131c] max-lg:border-chalk'
-                        : 'text-chalk-2 hover:bg-wall-card hover:text-chalk max-lg:border-white/10 max-lg:bg-[#1b2130]/60 max-lg:backdrop-blur-md'
+                    className={`relative flex h-10 shrink-0 items-center gap-2.5 rounded-[8px] px-3 text-left font-hand text-[17px] font-bold transition-colors duration-200 max-lg:border max-lg:bg-surface max-lg:shadow-surface-sm lg:w-full ${FOCUS} ${
+                      active ? 'text-foreground max-lg:border-transparent' : 'text-foreground-secondary hover:text-accent max-lg:border-border'
                     }`}
                   >
-                    {active && <SegmentPill id="games-genre" className="rounded-xl" />}
-                    {t.genre ? (
-                      <GenreDot genre={t.genre} size={9} className="relative" />
-                    ) : (
-                      <GenreDot color={active ? '#0f131c' : 'var(--chalk-2)'} size={9} className="relative" />
-                    )}
+                    {active && <SegmentPill id="games-genre" className="rounded-[8px] lg:-rotate-[0.6deg]" />}
+                    <GenreDot genre={t.genre} color={t.genre ? undefined : 'var(--accent)'} size={9} className="relative" />
                     <span className="relative flex-1 whitespace-nowrap">{t.label}</span>
-                    <span className={`relative font-mono text-[12px] tabular-nums ${active ? 'text-[#55607a]' : 'text-chalk-3'}`}>{counts[t.id]}</span>
+                    <span className="relative font-sans text-[12px] font-semibold tabular-nums text-foreground-muted">{counts[t.id]}</span>
                   </button>
                 );
               })}
             </div>
 
-            <p className={`${LABEL} mt-6 hidden text-chalk-3 lg:block`} id="players-label">
+            <p className={`${LABEL} mt-7 hidden text-pen lg:block`} id="players-label">
               Players
             </p>
-            <div role="group" aria-label="Players" className={`${SEGMENTS} mt-3 w-full lg:mt-2`}>
+            <div role="group" aria-label="Players" className={`${SEGMENTS} mt-4 w-full lg:mt-2`}>
               {PLAYERS.map((p) => (
                 <button
                   key={p.id}
@@ -244,44 +246,57 @@ function GamesCatalogContent({ params }: { params: Params }) {
 
           <div className="min-w-0">
             {!filtered && (
-              <section aria-labelledby="featured-title" className="mb-10">
-                <h2 id="featured-title" className="text-[18px] font-bold text-chalk">
-                  Featured
+              <section aria-labelledby="featured-title" className="mb-14">
+                <h2 id="featured-title" className={`${HEADING} text-[26px] leading-tight`}>
+                  Teacher&apos;s picks
                 </h2>
-                <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-3 [&::-webkit-scrollbar]:hidden">
+                <ul className="-mx-4 mt-6 flex snap-x gap-5 overflow-x-auto scroll-px-4 px-4 pb-6 pt-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-3 [&::-webkit-scrollbar]:hidden">
                   {featured.map((g, i) => (
-                    <div key={g.id} className={`w-[78%] shrink-0 snap-start sm:w-auto ${i === 2 ? 'sm:max-xl:hidden' : ''}`}>
-                      <FeaturedCard game={g} duration={GAME_DURATIONS[g.id]} duel={MULTIPLAYER_GAMES.includes(g.id)} />
-                    </div>
+                    <li key={g.id} className={`relative w-[80%] shrink-0 snap-start hover:z-10 sm:w-auto ${i === 2 ? 'sm:max-xl:hidden' : ''}`}>
+                      <GameNote
+                        game={g}
+                        duration={GAME_DURATIONS[g.id]}
+                        tilt={i % 2 ? 1.6 : -1.3}
+                        index={i}
+                        size="lg"
+                        blurb={g.description.split(/(?<=\.)\s/)[0]}
+                        duel={MULTIPLAYER_GAMES.includes(g.id)}
+                        liveRooms={roomsByGame[g.id]}
+                        played={played.has(g.id)}
+                      />
+                    </li>
                   ))}
-                </div>
+                </ul>
               </section>
             )}
 
             <section aria-labelledby="library-title">
-              <div className="flex items-baseline justify-between gap-4">
-                <h2 id="library-title" className="text-[18px] font-bold text-chalk">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 id="library-title" className={`${HEADING} text-[26px] leading-tight`}>
                   {filtered ? activeLabel : 'All games'}
                 </h2>
-                <p className="font-mono text-[12px] tabular-nums text-chalk-3" aria-live="polite">
-                  {library.length} {library.length === 1 ? 'game' : 'games'} · {tab === 'new' ? 'newest first' : 'A–Z'}
+                <p className="font-hand text-[15px] text-foreground-secondary" aria-live="polite">
+                  <span className="font-bold tabular-nums text-pen">{library.length}</span> {library.length === 1 ? 'game' : 'games'} ·{' '}
+                  {tab === 'new' ? 'newest first' : 'A to Z'}
                 </p>
               </div>
 
               {library.length === 0 ? (
-                <div className="mt-4 rounded-2xl border border-dashed border-wall-line-strong px-6 py-12 text-center">
-                  <p className="text-[15px] text-chalk-2">No games match these filters.</p>
+                <div className="mt-6 rounded-[12px] border-2 border-dashed border-border-hover bg-paper/70 px-6 py-12 text-center">
+                  <p className="font-hand text-xl font-bold text-foreground-secondary">No games match these filters.</p>
                   <button type="button" onClick={clearFilters} className={`${BTN_SMALL} mt-4`}>
                     Clear filters
                   </button>
                 </div>
               ) : (
-                <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-                  {library.map((g) => (
-                    <li key={g.id}>
-                      <GameCard
+                <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-7 sm:gap-y-12 md:grid-cols-3 xl:grid-cols-4">
+                  {library.map((g, i) => (
+                    <li key={g.id} className="relative hover:z-10 focus-within:z-10">
+                      <GameNote
                         game={g}
                         duration={GAME_DURATIONS[g.id]}
+                        tilt={TILTS[i % TILTS.length]}
+                        index={i}
                         duel={MULTIPLAYER_GAMES.includes(g.id)}
                         isNew={isNewGame(g)}
                         liveRooms={roomsByGame[g.id]}

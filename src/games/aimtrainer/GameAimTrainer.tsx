@@ -24,25 +24,25 @@ export function GameAimTrainer() {
       {/* Header */}
       <div className="w-full flex items-center justify-between shrink-0">
         <div>
-          <h1 className="text-3xl font-extrabold text-foreground tracking-tight">
-            Aim <span className="text-accent">Trainer</span>
+          <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
+            Aim <span className="text-pen">Trainer</span>
           </h1>
           <p className="text-foreground-secondary text-sm">Improve your mouse precision and speed</p>
         </div>
         
         {gameState === 'playing' && (
-          <div className="flex items-center gap-4 sm:gap-8 text-lg font-bold">
-            <div className="flex flex-col items-center">
-              <span className="text-foreground-muted text-[10px] sm:text-xs uppercase tracking-wider">Score</span>
-              <span className="text-sky-400 tabular-nums">{score}</span>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:min-w-[76px] sm:px-4">
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Score</span>
+              <span className="font-mono text-lg font-bold tabular-nums text-foreground">{score}</span>
             </div>
-            <div className="flex flex-col items-center">
-              <span className="text-foreground-muted text-[10px] sm:text-xs uppercase tracking-wider">Acc</span>
-              <span className="text-emerald-400 tabular-nums">{accuracy}%</span>
+            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:min-w-[76px] sm:px-4">
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Acc</span>
+              <span className="font-mono text-lg font-bold tabular-nums text-accent">{accuracy}%</span>
             </div>
-            <div className="flex flex-col items-center">
-              <span className="text-foreground-muted text-[10px] sm:text-xs uppercase tracking-wider">Time</span>
-              <span className="text-rose-400 tabular-nums">{timeLeft}s</span>
+            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:min-w-[76px] sm:px-4">
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Time</span>
+              <span className={`font-mono text-lg font-bold tabular-nums ${timeLeft <= 5 ? 'text-pen' : 'text-foreground'}`}>{timeLeft}s</span>
             </div>
           </div>
         )}
@@ -50,7 +50,7 @@ export function GameAimTrainer() {
 
       {/* Play Area */}
       <div 
-        className="w-full flex-1 bg-surface border border-border shadow-sm rounded-2xl relative overflow-hidden cursor-crosshair select-none"
+        className="sheet relative w-full flex-1 cursor-crosshair select-none overflow-hidden rounded-[6px]"
         onMouseDown={handleMissClick}
       >
         <AnimatePresence mode="wait">
@@ -60,11 +60,11 @@ export function GameAimTrainer() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex flex-col items-center justify-center bg-background/50 backdrop-blur-sm z-10"
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-paper/50"
             >
               <button
                 onClick={startGame}
-                className="px-8 py-4 rounded-full bg-cta hover:bg-cta-hover text-cta-foreground font-bold text-xl shadow-lg hover:scale-105 active:scale-95 transition-all focus:outline-none"
+                className="btn-ink h-14 px-8 text-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Start Training
               </button>
@@ -76,33 +76,35 @@ export function GameAimTrainer() {
               key="finished"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-md z-10"
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-paper/70 backdrop-blur-[1px]"
             >
-              <div className="flex flex-col items-center gap-4 p-8 rounded-3xl bg-surface border border-border shadow-2xl max-w-sm w-full mx-4">
-                <span className="text-5xl">🎯</span>
-                <h2 className="text-2xl font-bold text-foreground">Time's Up!</h2>
-                
-                <div className="grid grid-cols-2 gap-4 w-full my-4">
-                  <div className="flex flex-col items-center p-4 bg-background-secondary rounded-xl">
-                    <span className="text-sm text-foreground-muted">Score</span>
-                    <span className="text-3xl font-black text-sky-400">{score}</span>
+              <div role="status" className="sticky-note taped relative mx-4 flex w-full max-w-sm flex-col items-center gap-3 px-8 pb-7 pt-9 [--note-rot:-1.2deg]">
+                <span aria-hidden="true" className="stamp stamp-in absolute -right-3 -top-4 h-14 w-14 bg-paper/85 text-[14px] [--stamp-delay:0.2s] [--stamp-rot:12deg]">
+                  Time!
+                </span>
+                <h2 className="font-hand text-[2rem] font-bold leading-none">Time&apos;s Up!</h2>
+
+                <div className="my-2 grid w-full grid-cols-2 gap-3">
+                  <div className="flex flex-col items-center rounded-[4px] border border-[#2b2614]/15 bg-paper/60 p-3">
+                    <span className="font-hand text-[14px] font-bold text-[#5b5230]">Score</span>
+                    <span className="font-mono text-3xl font-black tabular-nums text-[#2b2614]">{score}</span>
                   </div>
-                  <div className="flex flex-col items-center p-4 bg-background-secondary rounded-xl">
-                    <span className="text-sm text-foreground-muted">Accuracy</span>
-                    <span className="text-3xl font-black text-emerald-400">{accuracy}%</span>
+                  <div className="flex flex-col items-center rounded-[4px] border border-[#2b2614]/15 bg-paper/60 p-3">
+                    <span className="font-hand text-[14px] font-bold text-[#5b5230]">Accuracy</span>
+                    <span className="font-mono text-3xl font-black tabular-nums text-accent">{accuracy}%</span>
                   </div>
                 </div>
 
                 <div className="flex w-full gap-3">
                   <button
                     onClick={() => setGameState('menu')}
-                    className="flex-1 px-4 py-2.5 rounded-xl border border-border text-foreground hover:bg-surface-hover transition-colors font-semibold"
+                    className="btn-pencil h-11 flex-1 px-4 text-[14px]"
                   >
                     Main Menu
                   </button>
                   <button
                     onClick={startGame}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground shadow-lg font-semibold transition-all hover:-translate-y-0.5 active:translate-y-0"
+                    className="btn-ink h-11 flex-1 px-4 text-[14px]"
                   >
                     Play Again
                   </button>
@@ -122,11 +124,11 @@ export function GameAimTrainer() {
               exit={{ scale: 0, opacity: 0 }}
               transition={{ type: "spring", stiffness: 500, damping: 25 }}
               onMouseDown={handleTargetClick}
-              className="absolute w-10 h-10 sm:w-12 sm:h-12 -ml-5 -mt-5 sm:-ml-6 sm:-mt-6 rounded-full bg-sky-500 shadow-[0_0_15px_rgba(14,165,233,0.6)] border-2 border-white focus:outline-none z-0 hover:brightness-110 active:brightness-90"
+              className="absolute z-0 -ml-5 -mt-5 h-10 w-10 rounded-full border-[3px] border-pen bg-surface shadow-surface-sm focus:outline-none sm:-ml-6 sm:-mt-6 sm:h-12 sm:w-12"
               style={{ left: `${target.x}%`, top: `${target.y}%` }}
             >
-              <div className="absolute inset-2 rounded-full border border-white/50" />
-              <div className="absolute inset-4 rounded-full bg-white/30" />
+              <div className="absolute inset-[5px] rounded-full border-2 border-pen/80 sm:inset-[6px]" />
+              <div className="absolute inset-[11px] rounded-full bg-pen sm:inset-[14px]" />
             </motion.button>
           )}
         </AnimatePresence>

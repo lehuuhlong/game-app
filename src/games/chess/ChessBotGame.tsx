@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { useAuth } from "@/components/auth";
 import { BotSaveNote } from "@/components/shared/BotSetupCard";
+import { ResultNote } from "@/components/notebook/ResultNote";
+import { BTN_PRIMARY, FOCUS, LABEL } from "@/components/wall/ui";
 import { botDisplayName, type BotLevel } from "@/lib/botMatch";
 import type { ChessColor } from "@/types/socket";
 import { ChessBoard } from "./ChessBoard";
@@ -131,88 +132,50 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
 
       <div className="lg:col-span-4 flex flex-col space-y-4 w-full max-w-[540px] lg:max-w-none mx-auto self-stretch">
         {finished ? (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`p-5 rounded-2xl border text-center space-y-4 ${
-              won
-                ? "border-emerald-500/40 bg-emerald-500/10"
-                : draw
-                ? "border-border bg-surface"
-                : "border-rose-500/40 bg-rose-500/10"
-            }`}
-            role="status"
+          <ResultNote
+            outcome={won ? "win" : draw ? "draw" : "loss"}
+            title={won ? "Victory" : draw ? "Draw" : "Defeat"}
+            detail={describeEnd(endReason, won, botName)}
           >
-            <div>
-              <h2
-                className={`text-2xl font-extrabold ${
-                  won ? "text-emerald-400" : draw ? "text-foreground" : "text-rose-400"
-                }`}
-              >
-                {won ? "Victory" : draw ? "Draw" : "Defeat"}
-              </h2>
-              <p className="text-xs text-foreground-secondary font-medium mt-1.5">
-                {describeEnd(endReason, won, botName)}
-              </p>
-            </div>
-            <div className="p-3 bg-background/60 border border-border rounded-xl text-xs space-y-1.5 text-foreground-secondary text-left">
-              <div className="flex justify-between">
-                <span>Opponent</span>
-                <span className="font-semibold text-foreground">{botName}</span>
+            <dl className="space-y-1.5 rounded-[4px] border border-[#2b2614]/15 bg-paper/60 p-3 text-left text-xs text-[#5b5230]">
+              <div className="flex justify-between gap-3">
+                <dt>Opponent</dt>
+                <dd className="font-semibold text-[#2b2614]">{botName}</dd>
               </div>
-              <div className="flex justify-between">
-                <span>You played</span>
-                <span className="font-semibold text-foreground">{isWhite ? "White" : "Black"}</span>
+              <div className="flex justify-between gap-3">
+                <dt>You played</dt>
+                <dd className="font-semibold text-[#2b2614]">{isWhite ? "White" : "Black"}</dd>
               </div>
-              <div className="flex justify-between">
-                <span>Total moves</span>
-                <span className="font-semibold text-foreground font-mono tabular-nums">
-                  {moveHistory.length}
-                </span>
+              <div className="flex justify-between gap-3">
+                <dt>Total moves</dt>
+                <dd className="font-mono font-semibold tabular-nums text-[#2b2614]">{moveHistory.length}</dd>
               </div>
-            </div>
+            </dl>
             <BotSaveNote state={saveState} />
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={handleRestart}
-                className="w-full py-3 px-4 rounded-xl bg-cta text-cta-foreground hover:bg-cta-hover font-bold text-sm transition-colors"
-              >
-                Play Again
-              </button>
-              <button
-                type="button"
-                onClick={onExit}
-                className="w-full py-2.5 px-4 bg-surface hover:bg-surface-hover text-foreground font-semibold rounded-xl border border-border transition-colors text-xs"
-              >
-                Change Difficulty
-              </button>
-            </div>
-          </motion.div>
+            <button type="button" onClick={handleRestart} className={`${BTN_PRIMARY} w-full`}>
+              Play Again
+            </button>
+            <button type="button" onClick={onExit} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
+              Change Difficulty
+            </button>
+          </ResultNote>
         ) : (
-          <div
-            className={`p-4 rounded-2xl border text-center transition-colors ${
-              isMyTurn && isCheck
-                ? "bg-red-500/10 border-red-500/40"
-                : isMyTurn
-                ? "bg-emerald-500/10 border-emerald-500/40"
-                : "bg-surface border-border"
-            }`}
-            aria-live="polite"
-          >
-            <div className="text-xs uppercase tracking-wider font-semibold text-foreground-muted">
-              Current Status
-            </div>
+          <div className="sheet relative rounded-[6px] p-4 text-center" aria-live="polite">
+            <div className={`${LABEL} text-foreground-muted`}>Current status</div>
             <div
-              className={`text-base font-bold mt-1 ${
-                isMyTurn ? (isCheck ? "text-red-400" : "text-emerald-400") : "text-foreground-secondary"
+              className={`mt-1 font-hand text-[18px] font-bold leading-snug ${
+                isMyTurn ? (isCheck ? "text-pen" : "text-accent") : "text-foreground-secondary"
               }`}
             >
-              {isMyTurn
-                ? isCheck
-                  ? "Your turn — you are in check"
-                  : "Your turn — make a move"
-                : `${botName} is thinking...`}
+              {isMyTurn ? (
+                isCheck ? (
+                  "Your turn — you are in check!"
+                ) : (
+                  <span className="hl">Your turn — make a move</span>
+                )
+              ) : (
+                `${botName} is thinking…`
+              )}
             </div>
           </div>
         )}
@@ -223,8 +186,8 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
 
         {!finished &&
           (confirmResign ? (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/5 p-3 space-y-2">
-              <p className="text-xs text-foreground-secondary text-center">
+            <div className="sticky-note relative space-y-2 p-3 [--note-color:var(--sticky-pink)] [--note-rot:-0.6deg]">
+              <p className="text-center font-hand text-[16px] font-bold">
                 {moveHistory.length === 0
                   ? "Leave this game?"
                   : "Resign? This game is saved as a loss."}
@@ -233,14 +196,14 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
                 <button
                   type="button"
                   onClick={() => setConfirmResign(false)}
-                  className="rounded-lg border border-border bg-surface py-2 text-xs font-semibold text-foreground hover:bg-surface-hover transition-colors"
+                  className={`btn-pencil h-10 min-h-10 px-2 text-[13px] ${FOCUS}`}
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleResign}
-                  className="rounded-lg bg-red-600 py-2 text-xs font-semibold text-white hover:bg-red-700 transition-colors"
+                  className={`btn-pen h-10 min-h-10 px-2 text-[13px] ${FOCUS}`}
                 >
                   {moveHistory.length === 0 ? "Leave" : "Resign"}
                 </button>
@@ -250,7 +213,7 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
             <button
               type="button"
               onClick={() => setConfirmResign(true)}
-              className="py-2.5 px-4 bg-surface hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/40 text-foreground-secondary font-semibold rounded-xl border border-border transition-colors text-xs"
+              className={`min-h-10 rounded-[10px] border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground-secondary transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
             >
               {moveHistory.length === 0 ? "Leave Game" : "Resign"}
             </button>

@@ -3,7 +3,7 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth';
-import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FOCUS, HEADING } from '@/components/wall/ui';
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FOCUS, HEADING, INPUT } from '@/components/wall/ui';
 import { resizeAvatar } from '@/lib/resizeAvatar';
 import type { ProfileData } from './records';
 
@@ -96,11 +96,11 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
           {profile.avatarUrl ? (
             // User-uploaded data URL; next/image adds nothing for inline base64.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={profile.avatarUrl} alt="" className="h-full w-full rounded-full border border-wall-line-strong object-cover shadow-wall-card" />
+            <img src={profile.avatarUrl} alt="" className="h-full w-full rounded-full border-[2.5px] border-accent object-cover shadow-surface-md" />
           ) : (
             <div
               aria-hidden="true"
-              className="flex h-full w-full items-center justify-center rounded-full border border-wall-line-strong bg-wall-raised text-[34px] font-bold text-chalk shadow-wall-card sm:text-[46px]"
+              className="flex h-full w-full items-center justify-center rounded-full border-[2.5px] border-accent bg-paper font-hand text-[38px] font-bold text-accent shadow-surface-md sm:text-[52px]"
             >
               {profile.username[0]?.toUpperCase()}
             </div>
@@ -111,12 +111,12 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className={`absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border border-wall-line-strong bg-wall-card text-chalk-2 shadow-wall-card transition-colors duration-200 hover:border-chalk-3 hover:text-chalk disabled:opacity-60 sm:h-10 sm:w-10 ${FOCUS}`}
+                className={`absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface text-accent shadow-surface-md transition-colors duration-200 hover:border-accent disabled:opacity-60 sm:h-10 sm:w-10 ${FOCUS}`}
                 aria-label="Change avatar"
                 title="Change avatar"
               >
                 {uploading ? (
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-chalk border-t-transparent" aria-hidden="true" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden="true" />
                 ) : (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -153,7 +153,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
                     setError('');
                   }
                 }}
-                className={`h-11 w-full max-w-64 rounded-xl border border-wall-line-strong bg-wall-well px-4 text-[17px] font-semibold text-chalk transition-colors focus:border-chalk-3 focus:outline-none sm:w-64 ${FOCUS}`}
+                className={`${INPUT} max-w-64 font-hand text-[18px] font-bold sm:w-64`}
               />
               <button type="submit" disabled={saving} className={`${BTN_PRIMARY} disabled:opacity-60`}>
                 {saving ? 'Saving…' : 'Save'}
@@ -171,23 +171,21 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
             </form>
           ) : (
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className={`${HEADING} min-w-0 break-words text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.05] text-chalk`}>
+              <h1 className={`${HEADING} min-w-0 break-words text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.05]`}>
                 {profile.username}
               </h1>
-              {isOwner && (
-                <span className="inline-flex h-[22px] items-center rounded-full bg-chalk px-2.5 text-[11px] font-bold text-[#0f131c]">You</span>
-              )}
+              {isOwner && <span className="hl font-hand text-[16px] font-bold text-foreground">that&apos;s you</span>}
             </div>
           )}
           {rewards && !editing && (
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-[14px] text-chalk-2">
-              <span className="inline-flex h-[22px] items-center rounded-full border border-wall-line-strong px-2.5 font-mono text-[12px] tabular-nums">Lv {rewards.level}</span>
-              {rewards.title && <span className="text-[13px] uppercase tracking-[0.14em] text-chalk-3">{rewards.title}</span>}
+            <p className="mt-2.5 flex flex-wrap items-center gap-2.5">
+              <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-4deg]">Lv {rewards.level}</span>
+              {rewards.title && <span className="font-hand text-[14px] font-bold uppercase tracking-[0.12em] text-foreground-secondary">{rewards.title}</span>}
             </p>
           )}
-          {joined && !editing && <p className="mt-2 text-[14px] text-chalk-3">Joined {joined}</p>}
+          {joined && !editing && <p className="mt-2 font-hand text-[15px] text-foreground-muted">Joined {joined}</p>}
           {error && (
-            <p role="alert" className="mt-2 text-[14px] text-genre-arcade">
+            <p role="alert" className="mt-2 text-[14px] font-semibold text-pen">
               {error}
             </p>
           )}
@@ -196,7 +194,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
 
       <div className="flex flex-wrap gap-2">
         {compareHref && (
-          <Link href={compareHref} className={`${BTN_PRIMARY} !h-9 !rounded-lg !px-3.5 !text-[13px]`}>
+          <Link href={compareHref} className={`${BTN_PRIMARY} h-9 min-h-9 px-3.5 text-[13px]`}>
             Compare with me
           </Link>
         )}
@@ -225,7 +223,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
           <span aria-live="polite">{copied === 'ok' ? 'Copied' : copied === 'fail' ? 'Copy failed' : 'Copy link'}</span>
         </button>
         {isOwner && (
-          <button type="button" className={`${BTN_SMALL} hover:!border-genre-arcade/60 hover:!text-genre-arcade`} onClick={onLogout}>
+          <button type="button" className={`${BTN_SMALL} hover:border-pen hover:text-pen`} onClick={onLogout}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
               <polyline points="16 17 21 12 16 7" />

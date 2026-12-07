@@ -17,6 +17,7 @@ import {
 } from './storage';
 import { PikachuSaveData } from './types';
 import { getLevelConfig } from './constants';
+import { FOCUS } from '@/components/wall/ui';
 import { playSelectSound } from './sounds';
 
 export function GamePikachu() {
@@ -494,10 +495,10 @@ export function GamePikachu() {
       <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
               Pikachu
             </h1>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-4deg]">
               Level {levelConfig.level}
             </span>
           </div>
@@ -509,21 +510,21 @@ export function GamePikachu() {
         {/* Scoreboard & Audio */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           {/* Score */}
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Score
             </span>
-            <span className="text-sm sm:text-base font-bold text-foreground tabular-nums">
+            <span className="font-mono text-sm sm:text-base font-bold text-foreground tabular-nums">
               {score.toLocaleString()}
             </span>
           </div>
 
           {/* Best Score */}
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Best
             </span>
-            <span className="text-sm sm:text-base font-bold text-accent tabular-nums" suppressHydrationWarning>
+            <span className="font-mono text-sm sm:text-base font-bold text-accent tabular-nums" suppressHydrationWarning>
               {bestScore.toLocaleString()}
             </span>
           </div>
@@ -534,7 +535,7 @@ export function GamePikachu() {
             onClick={toggleMute}
             className={`p-2 rounded-xl border transition-colors shadow-xs ${
               isMuted
-                ? 'bg-red-500/10 text-red-500 border-red-500/30'
+                ? 'bg-pen-light text-pen border-pen/30'
                 : 'bg-surface text-foreground-secondary border-border hover:text-foreground hover:bg-surface-hover'
             }`}
             title={isMuted ? 'Unmute sound' : 'Mute sound'}
@@ -560,28 +561,33 @@ export function GamePikachu() {
           <motion.div
             className={`h-full rounded-full transition-all duration-300 ${
               timePercent > 40
-                ? 'bg-emerald-500'
+                ? 'bg-accent'
                 : timePercent > 15
-                  ? 'bg-amber-500'
-                  : 'bg-rose-500 animate-pulse'
+                  ? 'bg-tape-gold'
+                  : 'bg-pen animate-pulse'
             }`}
             style={{ width: `${timePercent}%` }}
           />
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-xs sm:text-sm font-mono font-bold text-foreground-secondary tabular-nums min-w-[55px] text-right">
-            ⏱️ {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
+          <span className="inline-flex min-w-[55px] items-center justify-end gap-1 text-xs sm:text-sm font-mono font-bold text-foreground-secondary tabular-nums">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="13.5" r="7.5" />
+              <path d="M10 3h4M12 3v3M12 13.5V10" />
+            </svg>
+            <span className="sr-only">Time left </span>
+            {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
           </span>
 
           {/* Reserved slot for Combo Multiplier - zero layout shift */}
           <div className="w-[62px] h-6 flex items-center justify-center shrink-0">
             <span
-              className={`inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold font-mono transition-all duration-150 ${
+              className={`inline-flex items-center justify-center gap-1 rounded-full bg-highlighter px-2 py-0.5 font-mono text-xs font-bold text-foreground transition-all duration-150 ${
                 combo > 1 ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'
               }`}
             >
-              🔥 x{combo > 1 ? combo : 2}
+              x{combo > 1 ? combo : 2}
             </span>
           </div>
         </div>
@@ -628,19 +634,22 @@ export function GamePikachu() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 z-40 bg-background/85 backdrop-blur-md flex flex-col items-center justify-center p-3.5 sm:p-6 text-center"
+              className="absolute inset-0 z-40 bg-paper/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-3.5 sm:p-6 text-center"
             >
               <motion.div
                 initial={{ scale: 0.95, y: 15 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="w-full max-w-md p-5 sm:p-7 rounded-2xl bg-surface/95 border border-accent/40 shadow-2xl text-center text-foreground backdrop-blur-xl"
+                className="sheet taped relative w-full max-w-md rounded-[6px] p-5 pt-7 text-center text-foreground sm:p-7 sm:pt-8 [--tape-rot:2deg]"
               >
-                <div className="w-13 h-13 sm:w-14 sm:h-14 mx-auto mb-3.5 rounded-full bg-accent/10 border border-accent/40 flex items-center justify-center text-2xl shadow-inner">
-                  ⚡
-                </div>
-                <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight uppercase mb-1">
-                  Resume Adventure
+                <span
+                  aria-hidden="true"
+                  className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.15s] [--stamp-rot:12deg]"
+                >
+                  Saved
+                </span>
+                <h2 className="font-hand text-[1.75rem] font-bold leading-none text-accent mb-2">
+                  Resume your run
                 </h2>
                 <p className="text-xs sm:text-sm text-foreground-secondary mb-4">
                   Welcome back! You conquered Level {savedProgress.currentLevel}. Continue where you left off?
@@ -648,36 +657,36 @@ export function GamePikachu() {
 
                 {/* Bento Stats */}
                 <div className="grid grid-cols-2 gap-2.5 mb-5 text-left">
-                  <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
-                    <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
+                  <div className="rounded-[6px] border border-border bg-surface p-3 shadow-surface-sm">
+                    <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
                       Next Stage
                     </span>
                     <span className="text-xs sm:text-sm font-bold text-accent truncate block">
                       Level {savedProgress.nextLevelIdx + 1}: {getLevelConfig(savedProgress.nextLevelIdx).name}
                     </span>
                   </div>
-                  <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
-                    <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
+                  <div className="rounded-[6px] border border-border bg-surface p-3 shadow-surface-sm">
+                    <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
                       Carried Score
                     </span>
                     <span className="text-xs sm:text-sm font-mono font-bold text-foreground block">
                       {savedProgress.score.toLocaleString()} pts
                     </span>
                   </div>
-                  <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
-                    <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
+                  <div className="rounded-[6px] border border-border bg-surface p-3 shadow-surface-sm">
+                    <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
                       Hints Available
                     </span>
-                    <span className="text-xs sm:text-sm font-bold text-amber-500 block">
-                      💡 {savedProgress.hintsLeft} / 3
+                    <span className="block font-mono text-xs font-bold tabular-nums text-accent sm:text-sm">
+                      {savedProgress.hintsLeft} / 3
                     </span>
                   </div>
-                  <div className="p-3 rounded-xl bg-surface-hover/70 border border-border/80">
-                    <span className="text-[10px] text-foreground-muted block font-semibold uppercase tracking-wider mb-0.5">
+                  <div className="rounded-[6px] border border-border bg-surface p-3 shadow-surface-sm">
+                    <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
                       Saved Time
                     </span>
                     <span className="text-xs sm:text-sm font-medium text-foreground-secondary block">
-                      🕒 {formatSavedTime(savedProgress.savedAt)}
+                      {formatSavedTime(savedProgress.savedAt)}
                     </span>
                   </div>
                 </div>
@@ -687,16 +696,16 @@ export function GamePikachu() {
                   <button
                     type="button"
                     onClick={handleResumeSavedGame}
-                    className="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-cta hover:bg-cta-hover text-cta-foreground shadow-md hover:opacity-95 hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
+                    className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                   >
-                    <span>▶️ Continue Game (Level {savedProgress.nextLevelIdx + 1})</span>
+                    <span>Continue at Level {savedProgress.nextLevelIdx + 1}</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleStartNewGame}
-                    className="w-full py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-surface-hover/60 border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all flex items-center justify-center gap-1.5"
+                    className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                   >
-                    <span>🔄 Start New Game (Level 1)</span>
+                    <span>Start a new game (Level 1)</span>
                   </button>
                 </div>
               </motion.div>
@@ -711,13 +720,15 @@ export function GamePikachu() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 z-40 bg-background/80 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center"
+              className="absolute inset-0 z-40 bg-paper/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center"
             >
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-4">GAME PAUSED</h2>
+              <h2 className="font-hand text-[2rem] font-bold leading-none text-accent mb-4">
+                <span className="hl">Paused</span>
+              </h2>
               <button
                 type="button"
                 onClick={togglePause}
-                className="px-6 py-2.5 rounded-xl font-bold bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
+                className={`btn-ink h-11 px-6 text-[14px] ${FOCUS}`}
               >
                 Resume Game
               </button>
@@ -747,7 +758,10 @@ export function GamePikachu() {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs sm:text-sm font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-colors disabled:opacity-40 disabled:pointer-events-none shadow-xs"
             title="Hint (Max 3 for the run)"
           >
-            <span>💡 Hint</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" />
+            </svg>
+            <span>Hint</span>
             <span className="px-1.5 py-0.2 rounded-full bg-accent/10 text-accent font-mono text-[11px] font-bold">
               {hintsLeft} / 3
             </span>
@@ -775,7 +789,7 @@ export function GamePikachu() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed bottom-6 z-50 px-5 py-2.5 rounded-full bg-surface border border-accent text-accent font-semibold text-sm shadow-xl backdrop-blur-sm"
+            className="sticky-note fixed bottom-6 z-50 px-5 py-2.5 font-hand text-[16px] font-bold [--note-rot:-1deg]"
           >
             {message}
           </motion.div>
@@ -789,18 +803,24 @@ export function GamePikachu() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[rgb(30_26_20/0.45)] backdrop-blur-[2px] flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
-              className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface border border-border shadow-xl text-center text-foreground"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Level ${levelConfig.level} cleared`}
+              className="sticky-note taped relative w-full max-w-md px-6 pb-6 pt-8 text-center sm:px-8 [--note-color:var(--sticky-green)] [--note-rot:-1deg]"
             >
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-3xl">
-                {levelConfig.level >= 6 ? '👑' : '✨'}
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">LEVEL {levelConfig.level} CLEARED!</h2>
-              <p className="text-sm text-foreground-secondary mb-6">
+              <span
+                aria-hidden="true"
+                className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.2s] [--stamp-rot:12deg]"
+              >
+                Clear
+              </span>
+              <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">Level {levelConfig.level} cleared!</h2>
+              <p className="text-sm text-[#5b5230] mb-5">
                 {levelConfig.level === 6
                   ? 'Congratulations! You conquered the main campaign! Ready for Endless Mode?'
                   : levelConfig.level > 6
@@ -809,13 +829,13 @@ export function GamePikachu() {
               </p>
 
               <div className="grid grid-cols-2 gap-3 mb-6">
-                <div className="p-3.5 rounded-xl bg-surface-hover/60 border border-border">
-                  <span className="text-xs text-foreground-muted block mb-1 font-medium">Time Bonus</span>
-                  <span className="text-lg font-mono font-bold text-accent">+{timeLeft * 10} pts</span>
+                <div className="rounded-[6px] bg-paper/80 p-3">
+                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">Time bonus</span>
+                  <span className="font-mono text-lg font-bold tabular-nums text-accent">+{timeLeft * 10} pts</span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-surface-hover/60 border border-border">
-                  <span className="text-xs text-foreground-muted block mb-1 font-medium">Total Score</span>
-                  <span className="text-lg font-mono font-bold text-foreground">{score.toLocaleString()}</span>
+                <div className="rounded-[6px] bg-paper/80 p-3">
+                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">Total score</span>
+                  <span className="font-mono text-lg font-bold tabular-nums text-[#2b2614]">{score.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -823,13 +843,14 @@ export function GamePikachu() {
                 <button
                   type="button"
                   onClick={() => void handleNextLevel()}
-                  className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base flex items-center justify-center gap-2"
+                  className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>
                     {levelConfig.level === 6
-                      ? 'Enter Endless Mode (Level 7) ➔'
-                      : `Next Level (Level ${levelConfig.level + 1}) ➔`}
+                      ? 'Enter Endless Mode (Level 7)'
+                      : `Next: Level ${levelConfig.level + 1}`}
                   </span>
+                  <span aria-hidden="true">&rarr;</span>
                 </button>
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -837,13 +858,9 @@ export function GamePikachu() {
                     type="button"
                     onClick={handleSaveProgress}
                     disabled={isSaved}
-                    className={`py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm border transition-all flex items-center justify-center gap-1.5 shadow-xs ${
-                      isSaved
-                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 cursor-default'
-                        : 'bg-surface-hover/80 border-border hover:bg-surface-hover hover:text-foreground text-foreground-secondary active:scale-95'
-                    }`}
+                    className={`btn-pencil h-11 px-3 text-[13px] ${FOCUS} ${isSaved ? 'cursor-default text-accent' : ''}`}
                   >
-                    <span>{isSaved ? '✓ Saved!' : '💾 Save Progress'}</span>
+                    <span>{isSaved ? 'Saved!' : 'Save Progress'}</span>
                   </button>
 
                   <Link
@@ -851,9 +868,9 @@ export function GamePikachu() {
                     onClick={() => {
                       if (!isSaved) handleSaveProgress();
                     }}
-                    className="py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-surface border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all text-center flex items-center justify-center gap-1.5 shadow-xs active:scale-95"
+                    className={`btn-pencil h-11 px-3 text-[13px] ${FOCUS}`}
                   >
-                    <span>🚪 Save & Exit</span>
+                    <span>Save &amp; Exit</span>
                   </Link>
                 </div>
               </div>
@@ -869,39 +886,45 @@ export function GamePikachu() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[rgb(30_26_20/0.45)] backdrop-blur-[2px] flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
-              className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface border border-border shadow-xl text-center text-foreground"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Time's up"
+              className="sticky-note taped relative w-full max-w-md px-6 pb-6 pt-8 text-center sm:px-8 [--note-color:var(--sticky-pink)] [--note-rot:1deg]"
             >
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center text-3xl">
-                ⌛
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">TIME&apos;S UP!</h2>
-              <p className="text-sm text-foreground-secondary mb-6">
+              <span
+                aria-hidden="true"
+                className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.2s] [--stamp-rot:12deg]"
+              >
+                Time!
+              </span>
+              <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">Time&apos;s up!</h2>
+              <p className="text-sm text-[#5b5230] mb-5">
                 You reached Level {levelConfig.level} ({levelConfig.name}).
               </p>
 
-              <div className="p-4 rounded-xl bg-surface-hover/60 border border-border mb-6">
-                <span className="text-xs text-foreground-muted block mb-1 font-medium">Final Score</span>
-                <span className="text-2xl font-mono font-bold text-foreground">{score.toLocaleString()}</span>
+              <div className="rounded-[6px] bg-paper/80 p-4 mb-5">
+                <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">Final score</span>
+                <span className="font-mono text-2xl font-bold tabular-nums text-[#2b2614]">{score.toLocaleString()}</span>
               </div>
 
               <div className="flex flex-col gap-3">
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base"
+                  className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  🔄 Play Again
+                  Play Again
                 </button>
                 <Link
                   href="/leaderboard?game=pikachu"
-                  className="w-full py-2.5 rounded-xl font-semibold bg-surface border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground text-sm transition-colors text-center shadow-xs"
+                  className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  🏆 View Leaderboard
+                  View Leaderboard
                 </Link>
               </div>
             </motion.div>
@@ -916,46 +939,53 @@ export function GamePikachu() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[rgb(30_26_20/0.45)] backdrop-blur-[2px] flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
-              className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface border border-border shadow-xl text-center text-foreground"
+              role="dialog"
+              aria-modal="true"
+              aria-label="All stages cleared"
+              className="sticky-note taped relative w-full max-w-md px-6 pb-6 pt-8 text-center sm:px-8 [--note-rot:-1deg]"
             >
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-3xl">
-                👑
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">
-                ONET MASTER!
+              <span
+                aria-hidden="true"
+                className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[15px] tabular-nums [--stamp-delay:0.2s] [--stamp-rot:12deg]"
+              >
+                6/6
+              </span>
+              <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">
+                <span className="hl">Onet master!</span>
               </h2>
-              <p className="text-sm text-foreground-secondary mb-6">Incredible! You have conquered all 6 stages of Pikachu!</p>
+              <p className="text-sm text-[#5b5230] mb-5">Incredible! You have conquered all 6 stages of Pikachu!</p>
 
-              <div className="p-4 rounded-xl bg-surface-hover/60 border border-border mb-6">
-                <span className="text-xs text-foreground-muted block mb-1 font-medium">Final High Score</span>
-                <span className="text-3xl font-mono font-black text-foreground">{score.toLocaleString()}</span>
+              <div className="rounded-[6px] bg-paper/80 p-4 mb-5">
+                <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">Final score</span>
+                <span className="font-mono text-3xl font-bold tabular-nums text-[#2b2614]">{score.toLocaleString()}</span>
               </div>
 
               <div className="flex flex-col gap-2.5">
                 <button
                   type="button"
                   onClick={() => void handleNextLevel()}
-                  className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 shadow-sm transition-opacity text-sm sm:text-base flex items-center justify-center gap-2"
+                  className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  <span>Enter Endless Mode (Level 7) ➔</span>
+                  <span>Enter Endless Mode (Level 7)</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="w-full py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-surface border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all text-center flex items-center justify-center gap-1.5 shadow-xs active:scale-95"
+                  className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  <span>🔄 Play Again from Level 1</span>
+                  <span>Play again from Level 1</span>
                 </button>
                 <Link
                   href="/leaderboard?game=pikachu"
-                  className="w-full py-2.5 rounded-xl font-semibold bg-surface border border-border hover:bg-surface-hover text-foreground-secondary hover:text-foreground text-sm transition-colors text-center shadow-xs"
+                  className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  🏆 View Leaderboard
+                  View Leaderboard
                 </Link>
               </div>
             </motion.div>

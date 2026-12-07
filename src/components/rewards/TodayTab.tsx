@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { ClientProgress } from "@/lib/progression/serialize";
 import { useProgress, CheckIcon, FlameIcon, GiftIcon, SnowflakeIcon, SwapIcon, TargetIcon } from "@/components/progress";
 import { getGameById } from "@/config/games";
-import { BTN, BTN_GHOST, Bar, CARD, Coins, Countdown, ErrorNote, LABEL, Section, TIER_COLOR, useAction } from "./ui";
+import { BTN, BTN_GHOST, Bar, CARD, Coins, Countdown, DoneStamp, ErrorNote, LABEL, Section, TIER_COLOR, TIER_NOTE, useAction } from "./ui";
 
 type Quest = ClientProgress["daily"]["items"][number];
+
+const TAPES = ["var(--tape)", "var(--tape-pink)", "var(--tape-blue)", "var(--tape-mint)"];
 
 function CheckIn({ p }: { p: ClientProgress }) {
   const { act } = useProgress();
@@ -15,18 +18,18 @@ function CheckIn({ p }: { p: ClientProgress }) {
   const doneThisCycle = ci.checkedInToday ? ci.cycleDay : ci.cycleDay - 1;
 
   return (
-    <div className={`${CARD} p-5 sm:p-6`}>
+    <div className={`${CARD} taped p-5 [--tape-rot:-2deg] [--tape-w:96px] sm:p-6`}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-wall-line-strong text-tape-bronze">
+          <span className="flex h-12 w-12 -rotate-6 items-center justify-center rounded-full border-2 border-pen bg-pen-light text-pen">
             <FlameIcon size={22} />
           </span>
           <div>
-            <p className="font-mono text-2xl tabular-nums text-chalk">
-              {ci.streak} <span className="text-sm text-chalk-3">day streak</span>
+            <p className="font-hand text-[30px] font-bold leading-none tabular-nums text-accent">
+              {ci.streak} <span className="text-[17px] text-foreground-secondary">day streak</span>
             </p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-chalk-3">
-              <SnowflakeIcon size={12} className="text-accent" />
+            <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-foreground-muted">
+              <SnowflakeIcon size={13} className="text-genre-strategy" />
               {ci.freezes} streak freeze{ci.freezes === 1 ? "" : "s"} · a freeze covers one missed day
             </p>
           </div>
@@ -48,35 +51,53 @@ function CheckIn({ p }: { p: ClientProgress }) {
               "Check in"
             )}
           </button>
-          {!ci.checkedInToday && !ci.canCheckIn && <span className="text-xs text-chalk-3">Finish one game today to unlock</span>}
+          {!ci.checkedInToday && !ci.canCheckIn && <span className="font-hand text-[14px] text-foreground-muted">Finish one game today to unlock</span>}
         </div>
       </div>
       <ErrorNote error={error} />
 
-      <ol className="mt-6 grid grid-cols-7 gap-1.5 sm:gap-2" aria-label="7-day check-in rewards">
+      {/* Seven stamp slots: each day's check-in presses a red stamp into its slot. */}
+      <ol className="mt-7 grid grid-cols-7 gap-1.5 sm:gap-2.5" aria-label="7-day check-in rewards">
         {ci.cycle.map((c, i) => {
           const day = i + 1;
           const done = day <= doneThisCycle;
           const next = !ci.checkedInToday && day === ci.cycleDay;
+          const chest = day === 7;
           return (
             <li
               key={day}
-              className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2.5 text-center ${
-                done ? "border-wall-line bg-wall-raised/50 opacity-60" : next ? "border-cta bg-cta/10" : "border-wall-line"
-              } ${day === 7 ? "bg-tape-gold/[0.05]" : ""}`}
+              aria-label={`Day ${day}: ${c.coins} coins${done ? ", collected" : next ? ", next" : ""}`}
+              className={`relative flex min-h-[5.5rem] flex-col items-center gap-1 rounded-[6px] border-[1.5px] px-1 pb-2 pt-2 text-center ${
+                done
+                  ? "border-solid border-border bg-surface"
+                  : next
+                    ? "border-solid border-accent bg-[rgb(255_219_51/0.35)]"
+                    : chest
+                      ? "border-dashed border-tape-gold bg-[color-mix(in_srgb,var(--tape-gold)_10%,transparent)]"
+                      : "border-dashed border-border-hover"
+              }`}
             >
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-chalk-3">Day {day}</span>
-              {day === 7 ? <GiftIcon size={16} className="text-tape-gold" /> : <span className="h-4" aria-hidden="true" />}
-              <Coins n={c.coins} className="text-[11px]" />
-              {done && <CheckIcon size={12} className="text-chalk-2" />}
+              <span className="font-hand text-[12px] font-bold text-foreground-muted sm:text-[13px]">Day {day}</span>
+              {chest ? <GiftIcon size={18} className="text-[#a77c0d]" /> : <span className="h-[18px]" aria-hidden="true" />}
+              <Coins n={c.coins} className="text-[11px] sm:text-[12px]" />
+              {done && (
+                <span
+                  aria-hidden="true"
+                  className="stamp absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 border-[2.5px] bg-paper/70 sm:h-12 sm:w-12"
+                  style={{ "--stamp-rot": `${i % 2 ? 12 : -12}deg` } as CSSProperties}
+                >
+                  <CheckIcon size={18} />
+                </span>
+              )}
             </li>
           );
         })}
       </ol>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div>
           <p className={LABEL}>This month</p>
+          {/* A wall calendar: checked-in days are circled in red pen, today is highlighted. */}
           <div className="mt-3 grid max-w-sm grid-cols-7 gap-1 sm:gap-1.5" aria-label="Days checked in this month">
             {Array.from({ length: ci.daysInMonth }, (_, i) => {
               const d = i + 1;
@@ -85,9 +106,16 @@ function CheckIn({ p }: { p: ClientProgress }) {
               return (
                 <span
                   key={d}
-                  className={`flex aspect-square items-center justify-center rounded-lg font-mono text-[11px] tabular-nums ${
-                    done ? "bg-cta/80 text-cta-foreground" : today ? "border border-cta text-chalk-2" : d < ci.dayOfMonth ? "text-chalk-3/50" : "text-chalk-3"
+                  className={`flex aspect-square items-center justify-center font-hand text-[14px] font-bold tabular-nums ${
+                    done
+                      ? "rounded-full border-2 border-pen text-pen"
+                      : today
+                        ? "rounded-[6px] bg-[rgb(255_219_51/0.7)] text-foreground"
+                        : d < ci.dayOfMonth
+                          ? "text-foreground-muted/45"
+                          : "text-foreground-muted"
                   }`}
+                  style={done ? { rotate: `${((d % 3) - 1) * 5}deg` } : undefined}
                   aria-label={`Day ${d}${done ? ", checked in" : ""}`}
                 >
                   {d}
@@ -98,13 +126,21 @@ function CheckIn({ p }: { p: ClientProgress }) {
         </div>
         <div>
           <p className={LABEL}>Monthly milestones</p>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3">
             {ci.milestones.map((m) => (
-              <li key={m.days} className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs ${m.reached ? "border-wall-line opacity-60" : "border-wall-line"}`}>
-                <span className="text-chalk-2">
-                  {m.days} days{m.cosmetic ? ` · ${m.cosmetic}` : ""}
+              <li key={m.days} className="flex items-center gap-3 border-b border-[color:var(--rule-major)] py-2.5 text-[14px]">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] ${m.reached ? "border-pen text-pen" : "border-border-hover"}`}
+                >
+                  {m.reached && <CheckIcon size={14} />}
                 </span>
-                {m.reached ? <CheckIcon size={13} className="text-chalk-2" /> : <Coins n={m.coins} />}
+                <span className={`min-w-0 flex-1 ${m.reached ? "text-foreground-muted line-through decoration-pen/60" : "text-foreground-secondary"}`}>
+                  <span className="font-hand text-[15px] font-bold">{m.days} days</span>
+                  {m.cosmetic ? ` · ${m.cosmetic}` : ""}
+                  <span className="sr-only">{m.reached ? ", reached" : ""}</span>
+                </span>
+                {!m.reached && <Coins n={m.coins} className="text-[13px]" />}
               </li>
             ))}
           </ul>
@@ -114,34 +150,45 @@ function CheckIn({ p }: { p: ClientProgress }) {
   );
 }
 
-function QuestCard({ q, scope, canReroll }: { q: Quest; scope: "daily" | "weekly"; canReroll: boolean }) {
+/**
+ * A quest written on a sticky note in its tier's color, taped to the page at a slight angle.
+ * Claiming it presses a red "Done!" stamp onto the note.
+ */
+function QuestCard({ q, scope, canReroll, index }: { q: Quest; scope: "daily" | "weekly"; canReroll: boolean; index: number }) {
   const { act } = useProgress();
   const { busy, error, run } = useAction();
   const done = q.progress >= q.target;
   const game = q.game ? getGameById(q.game) : null;
+  const tier = q.featured ? "featured" : q.tier;
+  const style = {
+    "--note-color": q.featured ? "var(--sticky)" : TIER_NOTE[q.tier] ?? "var(--sticky)",
+    "--note-rot": `${index % 2 ? 0.9 : -1.1}deg`,
+    "--tape-color": TAPES[index % TAPES.length],
+    "--tape-rot": `${index % 2 ? 3 : -3}deg`,
+  } as CSSProperties;
   return (
-    <li className={`${CARD} flex flex-col p-4 ${q.claimed ? "opacity-60" : ""}`}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: TIER_COLOR[q.tier] }}>
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: TIER_COLOR[q.tier] }} aria-hidden="true" />
-          {q.featured ? "Daily challenge" : q.tier}
+    <li className="sticky-note taped relative flex flex-col p-4 pt-5" style={style}>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <span className="inline-flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: q.featured ? "#b4542c" : TIER_COLOR[q.tier] }}>
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "currentColor" }} aria-hidden="true" />
+          {tier === "featured" ? "Daily challenge" : q.tier}
         </span>
-        <span className="flex items-center gap-2 text-xs">
+        <span className="flex items-center gap-2 text-[12px]">
           <Coins n={q.reward.coins} />
-          <span className="font-mono tabular-nums text-chalk-3">+{q.reward.xp} XP</span>
+          <span className="whitespace-nowrap font-mono font-semibold tabular-nums text-[#5b5230]">+{q.reward.xp} XP</span>
         </span>
       </div>
-      <p className="mt-3 flex-1 text-sm leading-snug text-chalk">{q.description}</p>
+      <p className={`mt-3 flex-1 font-hand text-[17px] font-bold leading-snug text-[#2b2614] ${q.claimed ? "line-through decoration-pen/70 decoration-2" : ""}`}>{q.description}</p>
       <div className="mt-4 flex items-center gap-3">
         <Bar value={q.progress} max={q.target} />
-        <span className="shrink-0 font-mono text-xs tabular-nums text-chalk-3">
+        <span className="shrink-0 font-mono text-[12px] font-semibold tabular-nums text-[#5b5230]">
           {q.progress.toLocaleString("en-US")}/{q.target.toLocaleString("en-US")}
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {q.claimed ? (
-          <span className="inline-flex min-h-10 items-center gap-1.5 text-xs text-chalk-2">
-            <CheckIcon size={14} /> Claimed
+          <span className="inline-flex min-h-10 items-center gap-1.5 font-hand text-[15px] font-bold text-pen">
+            <CheckIcon size={15} /> Claimed
           </span>
         ) : done ? (
           <button type="button" className={BTN} disabled={busy !== null} onClick={() => run("claim", () => act({ action: "claimQuest", scope, id: q.id }))}>
@@ -168,6 +215,7 @@ function QuestCard({ q, scope, canReroll }: { q: Quest; scope: "daily" | "weekly
           </>
         )}
       </div>
+      {q.claimed && <DoneStamp className="absolute -right-2 -top-3" />}
       <ErrorNote error={error} />
     </li>
   );
@@ -186,21 +234,25 @@ export function TodayTab({ p }: { p: ClientProgress }) {
         title="Daily quests"
         aside={
           <span className="flex items-center gap-4">
-            <span className="font-mono text-xs tabular-nums text-chalk-3">{dailyDone}/3 claimed</span>
+            <span className="font-hand text-[14px] text-foreground-muted">
+              <span className="font-bold tabular-nums text-pen">{dailyDone}/3</span> claimed
+            </span>
             <Countdown to={p.today.resetAt} />
           </span>
         }
       >
-        <ul className="grid gap-3 md:grid-cols-3">
-          {p.daily.items.map((q) => (
-            <QuestCard key={q.id} q={q} scope="daily" canReroll={!p.daily.rerolled} />
+        <ul className="grid gap-x-5 gap-y-7 md:grid-cols-3">
+          {p.daily.items.map((q, i) => (
+            <QuestCard key={q.id} q={q} scope="daily" canReroll={!p.daily.rerolled} index={i} />
           ))}
         </ul>
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-chalk-3">
-          <TargetIcon size={13} />
-          Claim all three for a bonus of <Coins n={p.daily.bonus.coins} /> and {p.daily.bonus.xp} XP
-          {p.daily.bonusClaimed && <CheckIcon size={13} className="text-chalk-2" />}
-          <span className="text-chalk-3">· Plays today: {p.today.plays} · Play rewards {p.today.xpFromPlays}/600 XP</span>
+        <p className="mt-5 flex flex-wrap items-center gap-2 font-hand text-[15px] text-foreground-secondary">
+          <TargetIcon size={14} className="text-pen" />
+          Claim all three for a bonus of <Coins n={p.daily.bonus.coins} className="font-sans text-[13px]" /> and {p.daily.bonus.xp} XP
+          {p.daily.bonusClaimed && <CheckIcon size={14} className="text-pen" />}
+          <span className="text-foreground-muted">
+            · Plays today: {p.today.plays} · Play rewards {p.today.xpFromPlays}/600 XP
+          </span>
         </p>
       </Section>
 
@@ -208,24 +260,26 @@ export function TodayTab({ p }: { p: ClientProgress }) {
         title="Weekly quests"
         aside={
           <span className="flex items-center gap-4">
-            <span className="font-mono text-xs tabular-nums text-chalk-3">{weeklyDone}/5 claimed</span>
+            <span className="font-hand text-[14px] text-foreground-muted">
+              <span className="font-bold tabular-nums text-pen">{weeklyDone}/5</span> claimed
+            </span>
             <Countdown to={p.weekly.resetAt} />
           </span>
         }
       >
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {p.weekly.items.map((q) => (
-            <QuestCard key={q.id} q={q} scope="weekly" canReroll={false} />
+        <ul className="grid gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-5">
+          {p.weekly.items.map((q, i) => (
+            <QuestCard key={q.id} q={q} scope="weekly" canReroll={false} index={i + 1} />
           ))}
         </ul>
-        <div className={`${CARD} mt-3 flex flex-wrap items-center justify-between gap-3 px-4 py-3`}>
-          <span className="flex items-center gap-2 text-sm text-chalk-2">
-            <GiftIcon size={16} className="text-tape-gold" /> Weekly chest: every weekly quest claimed
+        <div className={`${CARD} mt-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3`}>
+          <span className="flex items-center gap-2 font-hand text-[16px] font-bold text-foreground">
+            <GiftIcon size={18} className="text-[#a77c0d]" /> Weekly chest: every weekly quest claimed
           </span>
-          <span className="flex items-center gap-3 text-xs">
+          <span className="flex items-center gap-3 text-[13px]">
             <Coins n={p.weekly.chest.coins} />
-            <span className="font-mono tabular-nums text-chalk-3">+{p.weekly.chest.xp} XP · +1 freeze</span>
-            {p.weekly.chestClaimed && <CheckIcon size={14} className="text-chalk-2" />}
+            <span className="font-mono tabular-nums text-foreground-muted">+{p.weekly.chest.xp} XP · +1 freeze</span>
+            {p.weekly.chestClaimed && <CheckIcon size={15} className="text-pen" />}
           </span>
         </div>
       </Section>

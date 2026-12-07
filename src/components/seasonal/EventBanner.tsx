@@ -39,53 +39,48 @@ export function EventBanner() {
   const left = daysLeft(ev, now);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8" aria-labelledby="event-banner-title">
+    <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-labelledby="event-banner-title">
+      {/* A postcard from the event, taped onto the page; the event colour only draws its edge. */}
       <div
-        className="relative overflow-hidden rounded-[28px] border px-6 py-7 sm:px-10 sm:py-9"
-        style={{ borderColor: "color-mix(in srgb, var(--event-accent) 35%, transparent)", backgroundColor: "var(--event-accent-soft)" }}
+        className="sheet taped relative px-6 py-7 sm:px-10 sm:py-8"
+        style={{ borderLeft: "6px solid var(--event-accent)", ["--tape-color" as string]: "var(--tape-pink)", ["--tape-x" as string]: "22%" } as React.CSSProperties}
       >
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
-          <div className="shrink-0">
-            <EventEmblem theme={ev.theme} size={150} />
+          <div className="screen shrink-0 rounded-full p-2">
+            <EventEmblem theme={ev.theme} size={132} />
           </div>
           <div className="min-w-0 flex-1 text-center sm:text-left">
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em]" style={{ color: "var(--event-accent)" }}>
+            <p className="font-hand text-base font-bold uppercase tracking-[0.12em] text-pen">
               {live ? `Seasonal event · ${left} day${left === 1 ? "" : "s"} left` : `Preview · starts ${fmt(ev.start)}`}
             </p>
-            <h2 id="event-banner-title" className="mt-2 font-[family-name:var(--font-display)] text-[clamp(1.6rem,3vw,2.4rem)] font-light tracking-[0.06em] text-white">
+            <h2 id="event-banner-title" className="mt-1 font-hand text-[clamp(1.8rem,3.2vw,2.5rem)] font-bold leading-tight text-accent">
               {ev.name}
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">{ev.tagline}</p>
-            <dl className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3 sm:justify-start">
+            <p className="mt-2 max-w-xl text-base leading-relaxed text-foreground-secondary">{ev.tagline}</p>
+            <dl className="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-3 sm:justify-start">
               <div>
-                <dt className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Dates</dt>
-                <dd className="mt-1 font-mono text-sm tabular-nums text-slate-200">
+                <dt className="font-hand text-sm font-semibold text-foreground-muted">Dates</dt>
+                <dd className="text-sm font-semibold tabular-nums text-foreground">
                   {fmt(ev.start)} – {fmt(ev.end - 1)}
                 </dd>
               </div>
               {featured && (
                 <div>
-                  <dt className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Featured game</dt>
-                  <dd className="mt-1 text-sm text-slate-200">{featured.title}</dd>
+                  <dt className="font-hand text-sm font-semibold text-foreground-muted">Featured game</dt>
+                  <dd className="text-sm font-semibold text-foreground">{featured.title}</dd>
                 </div>
               )}
               <div>
-                <dt className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Rewards</dt>
-                <dd className="mt-1 text-sm text-slate-200">Daily gifts · limited cosmetics</dd>
+                <dt className="font-hand text-sm font-semibold text-foreground-muted">Rewards</dt>
+                <dd className="text-sm font-semibold text-foreground">Daily gifts · limited cosmetics</dd>
               </div>
             </dl>
             <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
-              <Link
-                href="/rewards?tab=event"
-                className="inline-flex min-h-11 items-center rounded-full bg-cta px-6 text-xs font-semibold uppercase tracking-[0.18em] text-cta-foreground hover:bg-cta-hover"
-              >
+              <Link href="/rewards?tab=event" className="btn-ink">
                 Open the event
               </Link>
               {featured && (
-                <Link
-                  href={featured.route}
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/25 px-6 text-xs font-semibold uppercase tracking-[0.18em] text-slate-200 hover:border-white/50"
-                >
+                <Link href={featured.route} className="btn-pencil">
                   Play {featured.title}
                 </Link>
               )}

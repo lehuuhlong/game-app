@@ -9,6 +9,7 @@ import { Rivalry } from '@/components/leaderboard/Rivalry';
 import { Results } from '@/components/leaderboard/Results';
 import { HEADING, SEGMENTS, segment } from '@/components/wall/ui';
 import { SegmentPill } from '@/components/wall/Segment';
+import { Squiggle } from '@/components/notebook/doodles';
 
 type View = 'rankings' | 'h2h' | 'history';
 
@@ -51,9 +52,15 @@ function LeaderboardContent({ params }: { params: Params }) {
   };
 
   return (
-    <div data-surface="wall" className="relative isolate min-h-screen">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-        <h1 className={`${HEADING} text-[clamp(2.25rem,5vw,3.25rem)] leading-none text-chalk`}>Leaderboard</h1>
+    <div className="relative min-h-screen overflow-x-clip">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-x-6 gap-y-6 px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+        <div>
+          <p className="font-hand text-base font-bold uppercase tracking-[0.14em] text-pen">Hall of fame</p>
+          <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
+            Leaderboard
+            <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
+          </h1>
+        </div>
         <nav aria-label="Leaderboard views" className={SEGMENTS}>
           {VIEWS.map((v) => {
             const active = v.id === view;

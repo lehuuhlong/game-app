@@ -811,7 +811,7 @@ export function GameTypeComet() {
         {/* 1. Header */}
         <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="text-center sm:text-left">
-            <h1 className="text-3xl font-extrabold tracking-tight text-balance text-foreground sm:text-4xl">Keystroke Comet</h1>
+            <h1 className="text-balance font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Keystroke Comet</h1>
             <p className="mt-1 text-sm text-foreground-secondary">Type the word on each comet before it reaches your station.</p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -944,7 +944,8 @@ export function GameTypeComet() {
         {/* 3. Arena */}
         <div ref={containerRef} className="flex w-full flex-col items-center">
           <div
-            className="relative flex items-center overflow-hidden rounded-2xl border border-border bg-background shadow-xl"
+            data-surface="arena"
+            className="dark screen relative flex items-center overflow-hidden rounded-2xl border border-border bg-background shadow-xl"
             style={{ width: arenaWidth, height: boxHeight }}
           >
             <canvas
@@ -1165,8 +1166,8 @@ export function GameTypeComet() {
 
 function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="flex min-w-[76px] flex-col items-center rounded-xl border border-border bg-surface px-3 py-2 shadow-sm sm:min-w-[84px] sm:px-4">
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">{label}</span>
+    <div className="flex min-w-[76px] flex-col items-center rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:min-w-[84px] sm:px-4">
+      <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">{label}</span>
       <span className={`font-mono text-lg font-bold tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}>{value}</span>
     </div>
   );

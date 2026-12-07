@@ -38,20 +38,18 @@ export function PlayerCard({
   const isWhite = color === "w";
   const initial = username ? username[0].toUpperCase() : "P";
 
-  // Dynamic timer badge styling when active
+  // The running clock: ink while there is time, highlighter when it runs low, red pen at the end
   const activeTimerStyle =
     timeLeft <= 30
-      ? "text-red-600 dark:text-red-400 border-red-500/50 bg-red-500/10 animate-pulse font-bold ring-1 ring-red-500/30"
+      ? "text-pen border-pen/50 bg-pen-light motion-safe:animate-pulse font-bold"
       : timeLeft <= 120
-      ? "text-amber-600 dark:text-amber-400 border-amber-500/50 bg-amber-500/10 font-bold"
-      : "text-emerald-600 dark:text-emerald-400 border-emerald-500/40 bg-emerald-500/10 font-bold";
+      ? "text-foreground border-tape-gold/70 bg-[rgb(255_219_51/0.3)] font-bold"
+      : "text-accent border-accent/40 bg-accent-light font-bold";
 
   return (
     <div
-      className={`relative flex items-center justify-between gap-3 p-3 rounded-2xl border transition-all duration-300 shadow-sm ${
-        isCurrentTurn
-          ? "bg-surface border-emerald-500 shadow-md ring-2 ring-emerald-500/20"
-          : "bg-surface border-border"
+      className={`sheet relative flex items-center justify-between gap-3 rounded-[6px] p-3 transition-colors duration-300 ${
+        isCurrentTurn ? "border-l-[3px] border-l-pen" : ""
       }`}
     >
       {/* Left: Avatar & Name & Badges */}
@@ -61,16 +59,16 @@ export function PlayerCard({
             <img
               src={avatarUrl}
               alt={username}
-              className={`h-11 w-11 rounded-full object-cover shadow-md ring-2 ${
-                isCurrentTurn ? "ring-emerald-500" : "ring-border"
+              className={`h-11 w-11 rounded-full object-cover ring-2 ${
+                isCurrentTurn ? "ring-pen" : "ring-border"
               }`}
             />
           ) : (
             <div
-              className={`h-11 w-11 rounded-full flex items-center justify-center font-bold text-white shadow-md text-base ${
+              className={`flex h-11 w-11 items-center justify-center rounded-full font-hand text-[19px] font-bold ${
                 isWhite
-                  ? "bg-amber-500"
-                  : "bg-slate-800"
+                  ? "border-2 border-foreground/70 bg-surface text-foreground"
+                  : "bg-foreground text-surface"
               }`}
             >
               {initial}
@@ -79,21 +77,17 @@ export function PlayerCard({
 
           {/* Piece Color Indicator Badge on Avatar */}
           <div
-            className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow-md border ${
-              isWhite
-                ? "bg-white text-slate-900 border-amber-300"
-                : "bg-slate-900 text-white border-slate-700"
+            className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 ${
+              isWhite ? "border-foreground/70 bg-surface" : "border-surface bg-foreground"
             }`}
             title={isWhite ? "White Pieces" : "Black Pieces"}
-          >
-            {isWhite ? "⚪" : "⚫"}
-          </div>
+          />
 
           {/* Active Turn Pulsing Indicator */}
           {isCurrentTurn && (
             <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 pointer-events-none">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-surface shadow-sm" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-pen opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-surface bg-pen" />
             </span>
           )}
         </div>
@@ -122,14 +116,17 @@ export function PlayerCard({
       {showClock && (
       <div className="flex items-center gap-2 shrink-0">
         <div
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-mono text-sm tabular-nums shadow-sm transition-all ${
+          className={`flex items-center gap-1.5 rounded-[8px] border-[1.5px] px-3 py-1.5 font-mono text-sm tabular-nums transition-colors ${
             isCurrentTurn
               ? activeTimerStyle
-              : "bg-surface-hover text-foreground-secondary border-border font-medium opacity-90"
+              : "border-border bg-surface text-foreground-secondary font-medium"
           }`}
           title={isCurrentTurn ? "Active clock" : "Remaining clock"}
         >
-          <span className="text-xs">⏱</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 2M10 2.5h4" />
+          </svg>
           <span>{formatChessClock(timeLeft)}</span>
         </div>
       </div>

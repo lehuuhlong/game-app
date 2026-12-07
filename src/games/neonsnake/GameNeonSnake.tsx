@@ -197,7 +197,7 @@ export function GameNeonSnake() {
         {/* ── Header ──────────────────────────────────────────────── */}
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+            <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
               Neon Snake
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
@@ -207,16 +207,16 @@ export function GameNeonSnake() {
 
           {/* Scoreboard */}
           <div className="flex items-center gap-3">
-            <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
-              <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+            <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Score
               </span>
-              <span className="text-lg font-bold text-foreground tabular-nums">
+              <span className="font-mono text-lg font-bold text-foreground tabular-nums">
                 {gameState.score}
               </span>
             </div>
-            <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[80px] shadow-sm">
-              <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+            <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Best
               </span>
               <span
@@ -343,7 +343,8 @@ export function GameNeonSnake() {
           className="w-full flex justify-center items-center relative"
         >
           <div
-            className={`relative rounded-2xl border border-cyan-500/30 bg-[#050a18] overflow-hidden shadow-xl transition-transform ${
+            data-surface="arena"
+            className={`dark screen relative rounded-2xl border border-cyan-500/30 bg-[#050a18] overflow-hidden shadow-xl transition-transform ${
               isShaking ? "animate-[shake_0.25s_ease-in-out]" : ""
             }`}
             style={{

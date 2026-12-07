@@ -19,7 +19,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   }, [error, digest]);
 
   return (
-    <html lang="en" className="dark h-full">
+    <html lang="en" className="h-full">
       <body className="flex min-h-full flex-col bg-background text-foreground antialiased">
         <title>Something went wrong — Game Portal</title>
         <main className="flex flex-1 items-center">

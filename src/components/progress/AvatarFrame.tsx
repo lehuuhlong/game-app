@@ -92,7 +92,7 @@ export function FrameRing({ frameId, size }: { frameId: string | null | undefine
       {frame.pattern === "double" && <circle cx="50" cy="50" r="42" fill="none" stroke={frame.accent} strokeWidth="1.4" strokeOpacity="0.7" />}
       {frame.ornament !== "none" && (
         <g transform="translate(84 16) scale(1.55)">
-          <circle r="8.2" fill="#05070d" />
+          <circle r="8.2" fill="#fffef9" stroke="#26379a" strokeWidth="1.1" />
           <Ornament frame={frame} />
         </g>
       )}
@@ -116,12 +116,12 @@ export function FramedAvatar({
   const initial = Array.from(username)[0]?.toUpperCase() || "?";
   return (
     <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
-      <span className="absolute overflow-hidden rounded-full border border-white/20 bg-surface" style={{ inset }}>
+      <span className="absolute overflow-hidden rounded-full border-[1.5px] border-accent bg-paper" style={{ inset }}>
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full w-full items-center justify-center font-[family-name:var(--font-display)] font-light text-slate-100" style={{ fontSize: size * 0.36 }}>
+          <span className="flex h-full w-full items-center justify-center font-hand font-bold text-accent" style={{ fontSize: size * 0.42 }}>
             {initial}
           </span>
         )}

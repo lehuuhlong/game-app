@@ -266,7 +266,7 @@ export function GameSpaceInvaders() {
       {/* ── 1. Game Header (Spacious, Clean & Professional) ── */}
       <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+          <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
             Cyber Space Invaders
           </h1>
           <p className="text-sm text-foreground-secondary mt-1">
@@ -298,8 +298,8 @@ export function GameSpaceInvaders() {
 
         {/* Scoreboard Cards */}
         <div className="flex items-center gap-2.5 sm:gap-3 self-end sm:self-auto shrink-0">
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] sm:min-w-[84px] shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Score
             </span>
             <span className="text-base sm:text-lg font-bold font-mono text-foreground tabular-nums">
@@ -307,17 +307,17 @@ export function GameSpaceInvaders() {
             </span>
           </div>
 
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] sm:min-w-[84px] shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Level
             </span>
-            <span className="text-base sm:text-lg font-bold font-mono text-cyan-400 tabular-nums">
+            <span className="text-base sm:text-lg font-bold font-mono text-pen tabular-nums">
               {hudState.wave}
             </span>
           </div>
 
-          <div className="flex flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 min-w-[76px] sm:min-w-[84px] shadow-xs">
-            <span className="text-[10px] uppercase tracking-wider text-foreground-muted font-semibold">
+          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+            <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Best
             </span>
             <span className="text-base sm:text-lg font-bold font-mono text-accent tabular-nums" suppressHydrationWarning>
@@ -328,7 +328,7 @@ export function GameSpaceInvaders() {
       </div>
 
       {/* ── 2. Tactical Cabinet Frame (Clean Solid Border, Zero Glow Halo) ── */}
-      <div className="relative w-full max-w-[600px] rounded-2xl overflow-hidden border border-border bg-surface shadow-xs">
+      <div data-surface="arena" className="dark screen relative w-full max-w-[600px] rounded-2xl overflow-hidden border border-border bg-surface shadow-xs">
         {/* Tactical In-Game Bar: Fleet Ships + Shield Status + Combo Indicator */}
         <div className="relative z-10 flex items-center justify-between px-3.5 sm:px-5 py-2.5 border-b border-border/70 bg-surface/95 backdrop-blur-md">
           {/* Fleet Lives (Mini Starfighters) */}

@@ -55,7 +55,7 @@ export function PottedBallsTray({
 
   return (
     <header
-      className="w-full flex items-center justify-between gap-2 sm:gap-4 rounded-2xl border border-border/80 bg-surface/95 dark:bg-slate-900/95 px-3 sm:px-5 py-2.5 shadow-xl backdrop-blur-md select-none transition-all"
+      className="sheet flex w-full select-none items-center justify-between gap-2 rounded-[6px] px-3 py-2.5 sm:gap-4 sm:px-5"
       style={{ maxWidth: width ? Math.max(width, 700) : "100%" }}
       aria-label="Player scoreboard and potted balls rack"
     >
@@ -63,10 +63,10 @@ export function PottedBallsTray({
       <div
         className={`flex items-center gap-2.5 sm:gap-3.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl border transition-all ${
           currentPlayer === 1 && !gameOver
-            ? "border-blue-500/60 bg-blue-500/10 shadow-md shadow-blue-500/10 ring-1 ring-blue-500/40"
+            ? "border-accent/50 bg-accent-light"
             : winner === 1
-            ? "border-emerald-500/60 bg-emerald-500/10"
-            : "border-transparent bg-background/40"
+            ? "border-tape-gold/70 bg-[rgb(255_219_51/0.3)]"
+            : "border-transparent"
         }`}
       >
         {/* Avatar badge */}
@@ -74,16 +74,16 @@ export function PottedBallsTray({
           <div
             className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs transition-transform ${
               currentPlayer === 1 && !gameOver
-                ? "bg-blue-500 text-white shadow-md scale-105"
-                : "bg-slate-800 text-slate-300 border border-slate-700"
+                ? "bg-accent text-white scale-105"
+                : "border-2 border-border-hover bg-surface text-foreground-muted"
             }`}
           >
             P1
           </div>
           {currentPlayer === 1 && !gameOver && (
             <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-500" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
             </span>
           )}
         </div>
@@ -94,7 +94,7 @@ export function PottedBallsTray({
             <span className="text-xs font-black tracking-tight text-foreground flex items-center gap-1">
               <span>{player1Name || "Player 1"}</span>
               {myPlayerNum === 1 && (
-                <span className="text-[9px] font-bold text-sky-400 bg-sky-500/15 px-1 py-0.2 rounded border border-sky-500/30">
+                <span className="rounded border border-accent/30 bg-accent-light px-1 text-[9px] font-bold text-accent">
                   You
                 </span>
               )}
@@ -102,16 +102,16 @@ export function PottedBallsTray({
             <span
               className={`px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider rounded border ${
                 player1.group === "solid"
-                  ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                  ? "border-tape-gold/60 bg-[rgb(255_219_51/0.25)] text-foreground"
                   : player1.group === "stripe"
-                  ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
-                  : "bg-slate-800 text-slate-400 border-slate-700"
+                  ? "border-accent/30 bg-accent-light text-accent"
+                  : "border-border bg-surface text-foreground-muted"
               }`}
             >
               {p1GroupText}
             </span>
             {currentPlayer === 1 && !gameOver && (
-              <span className="rounded bg-sky-500/20 px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider text-sky-300 border border-sky-500/30 animate-pulse">
+              <span className="rounded border border-accent/30 bg-accent-light px-1.5 font-hand text-[12px] font-bold text-accent motion-safe:animate-pulse">
                 Turn
               </span>
             )}
@@ -129,10 +129,10 @@ export function PottedBallsTray({
               ) : (
                 <div
                   key={num}
-                  className="w-[22px] h-[22px] rounded-full border border-slate-700/60 bg-slate-800/40 shadow-inner flex items-center justify-center opacity-40 transition-all hover:opacity-60"
+                  className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-dashed border-border-hover bg-surface opacity-70 transition-opacity hover:opacity-100"
                   title={`Ball ${num} (${player1.group || "target"})`}
                 >
-                  <span className="text-[8px] font-black text-slate-400 select-none">
+                  <span className="select-none text-[8px] font-black text-foreground-muted">
                     {player1.group ? num : "•"}
                   </span>
                 </div>
@@ -151,7 +151,7 @@ export function PottedBallsTray({
             glow={p1OnEight || p2OnEight || isEightPotted}
           />
           {(p1OnEight || p2OnEight) && !isEightPotted && !gameOver && (
-            <span className="absolute -top-1.5 -right-2 px-1 py-0.2 text-[7px] font-black uppercase rounded bg-amber-500 text-black animate-bounce shadow-xs">
+            <span className="absolute -right-2 -top-1.5 rounded bg-highlighter px-1 text-[8px] font-black uppercase text-foreground motion-safe:animate-bounce">
               Target
             </span>
           )}
@@ -168,10 +168,10 @@ export function PottedBallsTray({
       <div
         className={`flex items-center gap-2.5 sm:gap-3.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl border transition-all text-right ${
           currentPlayer === 2 && !gameOver
-            ? "border-rose-500/60 bg-rose-500/10 shadow-md shadow-rose-500/10 ring-1 ring-rose-500/40"
+            ? "border-pen/50 bg-pen-light"
             : winner === 2
-            ? "border-emerald-500/60 bg-emerald-500/10"
-            : "border-transparent bg-background/40"
+            ? "border-tape-gold/70 bg-[rgb(255_219_51/0.3)]"
+            : "border-transparent"
         }`}
       >
         {/* Player info & ball rack */}
@@ -181,24 +181,24 @@ export function PottedBallsTray({
               {p2Count}/7
             </span>
             {currentPlayer === 2 && !gameOver && (
-              <span className="rounded bg-rose-500/20 px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider text-rose-300 border border-rose-500/30 animate-pulse">
+              <span className="rounded border border-pen/30 bg-pen-light px-1.5 font-hand text-[12px] font-bold text-pen motion-safe:animate-pulse">
                 Turn
               </span>
             )}
             <span
               className={`px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider rounded border ${
                 player2.group === "solid"
-                  ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                  ? "border-tape-gold/60 bg-[rgb(255_219_51/0.25)] text-foreground"
                   : player2.group === "stripe"
-                  ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
-                  : "bg-slate-800 text-slate-400 border-slate-700"
+                  ? "border-accent/30 bg-accent-light text-accent"
+                  : "border-border bg-surface text-foreground-muted"
               }`}
             >
               {p2GroupText}
             </span>
             <span className="text-xs font-black tracking-tight text-foreground flex items-center gap-1">
               {myPlayerNum === 2 && (
-                <span className="text-[9px] font-bold text-rose-400 bg-rose-500/15 px-1 py-0.2 rounded border border-rose-500/30">
+                <span className="rounded border border-pen/30 bg-pen-light px-1 text-[9px] font-bold text-pen">
                   You
                 </span>
               )}
@@ -215,10 +215,10 @@ export function PottedBallsTray({
               ) : (
                 <div
                   key={num}
-                  className="w-[22px] h-[22px] rounded-full border border-slate-700/60 bg-slate-800/40 shadow-inner flex items-center justify-center opacity-40 transition-all hover:opacity-60"
+                  className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-dashed border-border-hover bg-surface opacity-70 transition-opacity hover:opacity-100"
                   title={`Ball ${num} (${player2.group || "target"})`}
                 >
-                  <span className="text-[8px] font-black text-slate-400 select-none">
+                  <span className="select-none text-[8px] font-black text-foreground-muted">
                     {player2.group ? num : "•"}
                   </span>
                 </div>
@@ -232,16 +232,16 @@ export function PottedBallsTray({
           <div
             className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs transition-transform ${
               currentPlayer === 2 && !gameOver
-                ? "bg-rose-500 text-white shadow-md scale-105"
-                : "bg-slate-800 text-slate-300 border border-slate-700"
+                ? "bg-pen text-white scale-105"
+                : "border-2 border-border-hover bg-surface text-foreground-muted"
             }`}
           >
             P2
           </div>
           {currentPlayer === 2 && !gameOver && (
             <span className="absolute -top-1 -left-1 flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-pen opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-pen" />
             </span>
           )}
         </div>

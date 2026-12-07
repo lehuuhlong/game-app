@@ -1,61 +1,23 @@
 'use client';
 
-import { GAMES } from '@/config/games';
-import { SmoothScroll } from '@/components/landing';
 import { useArcadeLive } from '@/components/landing/observatory/useArcadeLive';
-import { ObservatoryHero } from '@/components/landing/observatory/ObservatoryHero';
-import { LivePanel } from '@/components/landing/observatory/LivePanel';
 import { EventBanner } from '@/components/seasonal';
+import { HomeHero } from '@/components/home/HomeHero';
 import {
-  DailyTarget,
-  FeaturedGames,
+  ComingSoon,
+  Homework,
+  HotGames,
   NewArrivals,
-  Roadmap,
-  ClosingCall,
+  OpenRooms,
+  YourMove,
   type UpcomingGame,
-} from '@/components/landing/observatory/Sections';
+} from '@/components/home/HomeSections';
 
-// Top 6 Hot & Trending games showcased on Home Page (2 wide featured + 4 standard = balanced 2-row Bento grid)
-const HOT_GAME_IDS = [
-  'brickbreaker',
-  'blockdrop',
-  'pikachu',
-  'flappybird',
-  'neonsnake',
-  'aimtrainer',
-];
+// The six games passed around the class on the home page.
+const HOT_GAME_IDS = ['blockdrop', 'brickbreaker', 'pikachu', 'flappybird', 'neonsnake', 'chess'];
 
-// All completed browser games for the Arcade Bento Grid
-const COMPLETED_GAME_IDS = [
-  'brickbreaker',
-  'pikachu',
-  'chess',
-  'caro',
-  'monopoly',
-  'battleship',
-  '2048',
-  'wordle',
-  'aimtrainer',
-  'minesweeper',
-  'sudoku',
-  'trex',
-  'flappybird',
-  'wordchain',
-  'billiards',
-  'line98',
-  'neonsnake',
-  'blockdrop',
-  'eggpop',
-  'nonogram',
-  'spaceinvaders',
-  'typecomet',
-  'tankbattle',
-  'mazemuncher',
-  'latticeburst',
-];
-
-// Upcoming teaser game profiles (the Roadmap section hides itself while this is empty).
-// Remove an entry when the game graduates into GAMES; give a new id a schematic in Sections.tsx.
+// Upcoming teaser game profiles (the section hides itself while this is empty).
+// Remove an entry when the game graduates into GAMES.
 const COMING_SOON_GAMES: UpcomingGame[] = [
   {
     id: 'signalbastion',
@@ -88,22 +50,17 @@ const COMING_SOON_GAMES: UpcomingGame[] = [
 
 export default function HomePage() {
   const live = useArcadeLive();
-  const total = COMPLETED_GAME_IDS.filter((id) => GAMES.some((g) => g.id === id)).length;
 
   return (
-    <SmoothScroll>
-      <div
-        className={`relative min-h-screen overflow-hidden bg-[#03050b] text-slate-100 selection:bg-blue-500/30 selection:text-white`}
-      >
-        <ObservatoryHero live={live} totalGames={total} />
-        <EventBanner />
-        <NewArrivals />
-        <FeaturedGames ids={HOT_GAME_IDS} total={total} />
-        <DailyTarget />
-        <LivePanel live={live} />
-        <Roadmap games={COMING_SOON_GAMES} />
-        <ClosingCall total={total} />
-      </div>
-    </SmoothScroll>
+    <div className="relative overflow-x-clip">
+      <HomeHero live={live} />
+      <EventBanner />
+      <Homework />
+      <HotGames ids={HOT_GAME_IDS} />
+      <OpenRooms live={live} />
+      <NewArrivals />
+      <ComingSoon games={COMING_SOON_GAMES} />
+      <YourMove />
+    </div>
   );
 }

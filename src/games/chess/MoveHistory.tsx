@@ -31,13 +31,12 @@ export function MoveHistory({ moves }: MoveHistoryProps) {
   }, [moves.length]);
 
   return (
-    <div className="flex flex-col h-full bg-surface border border-border rounded-2xl overflow-hidden shadow-sm">
-      <div className="px-4 py-3 bg-surface-hover/70 border-b border-border flex items-center justify-between">
-        <h3 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-          <span>📜</span>
-          <span>Move History</span>
+    <div className="sheet relative flex h-full flex-col overflow-hidden rounded-[6px]">
+      <div className="flex items-center justify-between border-b-2 border-[color:var(--rule-major)] px-4 py-3">
+        <h3 className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
+          Move history
         </h3>
-        <span className="text-[11px] font-medium text-foreground-muted">
+        <span className="font-hand text-[14px] font-bold text-foreground-muted">
           {moves.length} {moves.length === 1 ? "move" : "moves"}
         </span>
       </div>
@@ -47,17 +46,17 @@ export function MoveHistory({ moves }: MoveHistoryProps) {
         className="flex-1 overflow-y-auto p-2 text-xs font-mono min-h-[120px] max-h-[220px] lg:max-h-none"
       >
         {pairedMoves.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-foreground-muted italic py-6">
+          <div className="flex h-full items-center justify-center py-6 font-hand text-[15px] text-foreground-muted">
             Moves will appear here
           </div>
         ) : (
-          <div className="space-y-0.5">
+          <div>
             {pairedMoves.map((pair) => (
               <div
                 key={pair.moveNumber}
-                className="flex items-center py-1 px-2.5 rounded-lg hover:bg-surface-hover text-foreground transition-colors"
+                className="flex items-center border-b border-[color:var(--rule-major)] px-2.5 py-1 text-foreground transition-colors last:border-b-0 hover:bg-[rgb(255_219_51/0.18)]"
               >
-                <span className="w-10 text-foreground-muted font-medium">
+                <span className="w-10 font-hand text-[14px] font-bold text-pen">
                   {pair.moveNumber}.
                 </span>
                 <span className="flex-1 font-semibold text-foreground">

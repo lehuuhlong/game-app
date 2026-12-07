@@ -12,23 +12,23 @@ import { getGameDisplayTitle } from "@/config/games";
 import { playerHref } from "@/components/profile/records";
 import type { FriendPresence } from "@/types/socket";
 import { useFriends, type FriendEntry } from "./FriendsProvider";
+import { FOCUS, INPUT, LABEL } from "@/components/wall/ui";
 import { inviteHref } from "./FriendInvites";
 
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
-const BTN_CTA = `inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-cta px-3 text-[12px] font-semibold text-cta-foreground transition-colors hover:bg-cta-hover disabled:opacity-60 ${FOCUS}`;
-const BTN_GHOST = `inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-border px-3 text-[12px] font-semibold text-foreground-secondary transition-colors hover:border-foreground-muted hover:text-foreground disabled:opacity-60 ${FOCUS}`;
-const SECTION_LABEL = "text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-muted";
+const BTN_CTA = `btn-ink h-8 min-h-8 shrink-0 rounded-[8px] px-3 text-[12px] ${FOCUS}`;
+const BTN_GHOST = `btn-pencil h-8 min-h-8 shrink-0 rounded-[8px] border-[1.5px] px-3 text-[12px] ${FOCUS}`;
+const SECTION_LABEL = `${LABEL} text-pen`;
 
+/** Paper avatar in ink; a dot in the corner says online (ink) or away (graphite). */
 function Avatar({ entry, presence }: { entry: FriendEntry; presence?: FriendPresence }) {
   const initial = Array.from(entry.username)[0]?.toUpperCase() ?? "?";
   return (
     <span className="relative shrink-0">
       {entry.avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- avatars are small data/API images
-        <img src={entry.avatarUrl} alt="" className="h-9 w-9 rounded-full border border-border object-cover" />
+        <img src={entry.avatarUrl} alt="" className="h-9 w-9 rounded-full border-[1.5px] border-accent object-cover" />
       ) : (
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-foreground-secondary">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-accent bg-paper font-hand text-[16px] font-bold text-accent">
           {initial}
         </span>
       )}
@@ -36,7 +36,7 @@ function Avatar({ entry, presence }: { entry: FriendEntry; presence?: FriendPres
         <span
           aria-hidden="true"
           className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface ${
-            presence.online ? "bg-accent" : "bg-foreground-muted/50"
+            presence.online ? "bg-accent" : "bg-border-hover"
           }`}
         />
       )}
@@ -87,11 +87,17 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
     <li className="flex items-center gap-3 py-2.5">
       <Avatar entry={entry} presence={live ? p : undefined} />
       <div className="min-w-0 flex-1">
-        <Link href={playerHref(entry.username)} className={`block truncate rounded text-sm font-semibold text-foreground hover:underline ${FOCUS}`}>
+        <Link
+          href={playerHref(entry.username)}
+          className={`block truncate rounded text-[14px] font-semibold text-foreground underline-offset-4 hover:text-accent hover:underline ${FOCUS}`}
+        >
           {entry.username}
         </Link>
         {status && (
-          <p className="truncate text-xs text-foreground-secondary" aria-live={note ? "polite" : undefined}>
+          <p
+            className={`truncate font-hand text-[13.5px] leading-snug ${p?.room?.status === "playing" && !note ? "font-bold text-accent" : "text-foreground-muted"}`}
+            aria-live={note ? "polite" : undefined}
+          >
             {status}
           </p>
         )}
@@ -117,7 +123,7 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
             <>
               <button
                 type="button"
-                className={`${BTN_GHOST} hover:!border-red-400/60 hover:!text-red-300`}
+                className={`${BTN_GHOST} !border-pen !text-pen hover:!bg-pen-light`}
                 disabled={busy}
                 onClick={async () => {
                   setBusy(true);
@@ -135,7 +141,7 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
           ) : (
             <button
               type="button"
-              className={`${BTN_GHOST} !w-8 !px-0`}
+              className={`${BTN_GHOST} !w-8 !border-border-hover !px-0 !text-foreground-muted hover:!border-pen hover:!bg-pen-light hover:!text-pen`}
               aria-label={`Remove ${entry.username} from friends`}
               title="Remove friend"
               onClick={() => setConfirming(true)}
@@ -164,10 +170,13 @@ function RequestRow({ entry, kind }: { entry: FriendEntry; kind: "incoming" | "o
     <li className="flex items-center gap-3 py-2.5">
       <Avatar entry={entry} />
       <div className="min-w-0 flex-1">
-        <Link href={playerHref(entry.username)} className={`block truncate rounded text-sm font-semibold text-foreground hover:underline ${FOCUS}`}>
+        <Link
+          href={playerHref(entry.username)}
+          className={`block truncate rounded text-[14px] font-semibold text-foreground underline-offset-4 hover:text-accent hover:underline ${FOCUS}`}
+        >
           {entry.username}
         </Link>
-        <p className="truncate text-xs text-foreground-secondary" aria-live="polite">
+        <p className={`truncate font-hand text-[13.5px] leading-snug ${error ? "font-bold text-pen" : "text-foreground-muted"}`} aria-live="polite">
           {error ?? (kind === "incoming" ? "Wants to be friends" : "Request sent")}
         </p>
       </div>
@@ -224,13 +233,13 @@ function AddFriend() {
           autoComplete="off"
           spellCheck={false}
           placeholder="Player name"
-          className={`h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-sm text-foreground placeholder:text-foreground-muted ${FOCUS}`}
+          className={`${INPUT} !h-10 min-w-0 flex-1 !text-[14px]`}
         />
-        <button type="submit" className={`${BTN_CTA} !h-9 !px-4`} disabled={busy || !name.trim()}>
+        <button type="submit" className={`${BTN_CTA} !h-10 !min-h-10 !px-4 !text-[13px]`} disabled={busy || !name.trim()}>
           Add
         </button>
       </div>
-      <p role="status" className={`min-h-4 text-xs ${msg?.ok ? "text-foreground-secondary" : "text-red-300"}`}>
+      <p role="status" className={`min-h-5 font-hand text-[14px] ${msg?.ok ? "text-foreground-secondary" : "font-bold text-pen"}`}>
         {msg?.text ?? ""}
       </p>
     </form>
@@ -251,14 +260,14 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
 
   if (!lists) {
     return loadError ? (
-      <div className="space-y-2 py-2 text-sm text-foreground-secondary">
-        <p>{loadError}</p>
+      <div className="space-y-2 py-2">
+        <p className="font-hand text-[16px] font-bold text-pen">{loadError}</p>
         <button type="button" className={BTN_GHOST} onClick={() => void refresh()}>
           Try again
         </button>
       </div>
     ) : (
-      <p className="py-4 text-sm text-foreground-muted" aria-busy="true">
+      <p className="py-4 font-hand text-[16px] text-foreground-muted motion-safe:animate-pulse" aria-busy="true">
         Loading friends…
       </p>
     );
@@ -270,8 +279,8 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
       <AddFriend />
 
       {live && myRoom?.status === "waiting" && (
-        <p className="rounded-xl border border-accent/30 bg-accent/10 px-3 py-2 text-xs text-foreground-secondary">
-          Your {getGameDisplayTitle(myRoom.gameType)} room <span className="font-mono text-foreground">{myRoom.id}</span> is open.
+        <p className="rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-3 py-2 font-hand text-[14px] leading-snug text-foreground">
+          Your {getGameDisplayTitle(myRoom.gameType)} room <span className="font-mono font-bold tracking-wider text-accent">{myRoom.id}</span> is open.
           Invite an online friend below.
         </p>
       )}
@@ -279,9 +288,9 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
       {lists.incoming.length > 0 && (
         <section aria-labelledby={`${uid}-requests`}>
           <h3 id={`${uid}-requests`} className={SECTION_LABEL}>
-            Requests <span className="font-mono tabular-nums">{lists.incoming.length}</span>
+            Requests <span className="tabular-nums">{lists.incoming.length}</span>
           </h3>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-[color:var(--rule-major)]">
             {lists.incoming.map((r) => (
               <RequestRow key={r.userId} entry={r} kind="incoming" />
             ))}
@@ -292,37 +301,37 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
       <section aria-labelledby={`${uid}-list`}>
         <h3 id={`${uid}-list`} className={`${SECTION_LABEL} flex items-baseline justify-between gap-3`}>
           <span>
-            Friends <span className="font-mono tabular-nums">{lists.friends.length}</span>
-            {!compact && <span className="font-mono tabular-nums"> / {lists.maxFriends}</span>}
+            Friends <span className="tabular-nums">{lists.friends.length}</span>
+            {!compact && <span className="tabular-nums text-pen/70"> / {lists.maxFriends}</span>}
           </span>
           {onlineCount !== null && lists.friends.length > 0 && (
-            <span className="normal-case tracking-normal">
-              <span className="font-mono tabular-nums">{onlineCount}</span> online
+            <span className="text-[14px] font-normal normal-case tracking-normal text-foreground-muted">
+              <span className="font-bold tabular-nums text-accent">{onlineCount}</span> online
             </span>
           )}
         </h3>
         {friends.length === 0 ? (
-          <p className="py-3 text-sm text-foreground-secondary">
+          <p className="py-3 font-hand text-[16px] text-foreground-muted">
             No friends yet. Add a player by name above, or from their profile.
           </p>
         ) : (
-          <ul className={`divide-y divide-border ${compact ? "max-h-[min(22rem,50vh)] overflow-y-auto pr-1" : ""}`}>
+          <ul className={`divide-y divide-[color:var(--rule-major)] ${compact ? "max-h-[min(22rem,50vh)] overflow-y-auto pr-1" : ""}`}>
             {friends.map((f) => (
               <FriendRow key={f.userId} entry={f} compact={compact} />
             ))}
           </ul>
         )}
         {!live && lists.friends.length > 0 && (
-          <p className="mt-1 text-xs text-foreground-muted">Live status appears when the game server is reachable.</p>
+          <p className="mt-1 font-hand text-[13.5px] text-foreground-muted">Live status appears when the game server is reachable.</p>
         )}
       </section>
 
       {!compact && lists.outgoing.length > 0 && (
         <section aria-labelledby={`${uid}-sent`}>
           <h3 id={`${uid}-sent`} className={SECTION_LABEL}>
-            Sent <span className="font-mono tabular-nums">{lists.outgoing.length}</span>
+            Sent <span className="tabular-nums">{lists.outgoing.length}</span>
           </h3>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-[color:var(--rule-major)]">
             {lists.outgoing.map((r) => (
               <RequestRow key={r.userId} entry={r} kind="outgoing" />
             ))}

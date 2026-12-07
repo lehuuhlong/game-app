@@ -15,23 +15,22 @@ import { FriendsMenu } from "@/components/friends";
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/games", label: "Games" },
+  { href: "/daily", label: "Daily" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/rewards", label: "Rewards" },
 ];
 
 const FOCUS =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
+/** Red-pen "+3" written next to Games while new games are fresh. */
 function NewMarker({ count, inline = false }: { count: number; inline?: boolean }) {
   if (count === 0) return null;
   return inline ? (
-    <span className="ml-auto mr-3 rounded-full bg-cta px-2.5 py-0.5 font-mono text-[11px] tabular-nums tracking-[0.12em] text-cta-foreground">
-      {count} new
-    </span>
+    <span className="ml-auto mr-1 font-hand text-sm font-bold text-pen">+{count} new</span>
   ) : (
-    <span className="relative ml-2 inline-flex h-1.5 w-1.5 align-middle" aria-hidden="true">
-      <span className="absolute inset-0 rounded-full bg-blue-300/70 motion-safe:animate-ping" />
-      <span className="relative h-1.5 w-1.5 rounded-full bg-blue-300" />
+    <span className="ml-1 -translate-y-1.5 font-hand text-xs font-bold text-pen" aria-hidden="true">
+      +{count}
     </span>
   );
 }
@@ -44,16 +43,9 @@ function isArenaRoute(pathname: string) {
   return /^\/games\/.+/.test(pathname);
 }
 
-// The catalog, the leaderboard, player profiles and rewards sit on the "wall" surface.
-function isWallRoute(pathname: string) {
-  return pathname === "/games" || pathname === "/leaderboard" || pathname === "/rewards" || pathname.startsWith("/players/");
-}
-
 export function Navbar() {
   const pathname = usePathname() ?? "/";
   const isArena = isArenaRoute(pathname);
-  const isWall = isWallRoute(pathname);
-  const surface = isArena ? "arena" : isWall ? "wall" : "observatory";
 
   // Tracking the pathname where the drawer was opened closes it automatically on navigation
   const [drawerPath, setDrawerPath] = useState<string | null>(null);
@@ -68,11 +60,6 @@ export function Navbar() {
 
   // Compute new games dynamically so it never freezes across UTC day boundaries
   const newCount = useMemo(() => getNewGames().length, []);
-
-  // Keep body data-surface synced so portal overlays & overscroll inherit the active surface tokens
-  useEffect(() => {
-    document.body.setAttribute("data-surface", surface);
-  }, [surface]);
 
   // Escape and outside-click close for mobile drawer
   useEffect(() => {
@@ -100,23 +87,13 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header
-      ref={headerRef}
-      data-surface={surface}
-      className={`sticky top-0 z-50 border-b backdrop-blur-lg webkit:backdrop-blur-none transition-colors duration-200 ${
-        isArena
-          ? "border-border bg-[#050a18]/85"
-          : isWall
-            ? "border-wall-line bg-[#080a0f]/90"
-            : "border-white/[0.08] bg-[#03050b]/85"
-      }`}
-    >
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-border bg-paper">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4 sm:gap-6">
+        <div className="flex h-16 items-center justify-between gap-3 sm:gap-6">
           <BrandMark />
 
-          {/* Desktop nav */}
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {/* Desktop nav: the active page sits on a highlighter swipe that slides between items */}
+          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
             {navLinks.map((link) => {
               const active = isActivePath(pathname, link.href);
               return (
@@ -124,10 +101,18 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative inline-flex h-16 min-h-11 items-center px-5 font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.32em] [font-stretch:112%] transition-colors duration-200 ${FOCUS} ${
-                    active ? "text-amber-200" : "text-slate-400 hover:text-slate-100"
+                  className={`relative isolate inline-flex min-h-11 items-center rounded-md px-3.5 font-hand text-[17px] font-semibold transition-colors duration-200 ${FOCUS} ${
+                    active ? "text-accent" : "text-foreground-secondary hover:text-accent"
                   }`}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="nav-indicator"
+                      aria-hidden="true"
+                      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-x-2 bottom-[13px] -z-10 h-[10px] -skew-x-12 rounded-[3px] bg-highlighter"
+                    />
+                  )}
                   <span>{link.label}</span>
                   {link.href === "/rewards" && <RewardsDot />}
                   {link.href === "/games" && newCount > 0 && (
@@ -136,23 +121,12 @@ export function Navbar() {
                       <NewMarker count={newCount} />
                     </>
                   )}
-                  {active && (
-                    <motion.span
-                      layoutId="nav-indicator"
-                      transition={
-                        reduce
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 380, damping: 32 }
-                      }
-                      className="absolute inset-x-5 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent"
-                    />
-                  )}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <RewardsChip />
 
             <FriendsMenu />
@@ -162,31 +136,32 @@ export function Navbar() {
             <button
               ref={menuButtonRef}
               type="button"
-              className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-colors hover:border-white/35 hover:text-white md:hidden ${FOCUS}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-accent shadow-surface-sm transition-colors hover:border-accent lg:hidden ${FOCUS}`}
               onClick={() => setDrawerPath(mobileOpen ? null : pathname)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               aria-controls={mobileMenuId}
             >
               <svg
-                width="18"
-                height="18"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.5"
+                strokeWidth="2"
                 strokeLinecap="round"
                 aria-hidden="true"
               >
                 {mobileOpen ? (
                   <>
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
+                    <path d="M6.5 6.2c3.6 3.7 7.4 7.6 11.2 11.4" />
+                    <path d="M17.6 6.4c-3.9 3.6-7.6 7.4-11.3 11.2" />
                   </>
                 ) : (
                   <>
-                    <line x1="4" y1="8" x2="20" y2="8" />
-                    <line x1="4" y1="16" x2="20" y2="16" />
+                    <path d="M4 7.5c5.4-.6 10.8-.4 16 .2" />
+                    <path d="M4 12.2c5.2.4 10.6-.3 16-.1" />
+                    <path d="M4 16.8c5.4-.4 10.8.3 16-.2" />
                   </>
                 )}
               </svg>
@@ -195,24 +170,17 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu: an overlay under the bar, animated with opacity + transform only, so
-          opening it never re-lays out or repaints the page beneath (animating the sticky
-          header's height did, every frame, which stuttered on iOS Safari). */}
+      {/* Mobile menu: a sheet torn off the pad under the bar, animated with opacity + transform
+          only, so opening it never re-lays out or repaints the page beneath. */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             id={mobileMenuId}
-            initial={reduce ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={reduce ? false : { opacity: 0, y: -10, rotate: -0.6 }}
+            animate={{ opacity: 1, y: 0, rotate: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: reduce ? 0.01 : 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute inset-x-0 top-full border-b shadow-[0_16px_32px_rgb(0_0_0/0.45)] md:hidden ${
-              isArena
-                ? "border-border bg-[#050a18]"
-                : isWall
-                  ? "border-wall-line bg-[#080a0f]"
-                  : "border-white/[0.08] bg-[#03050b]"
-            }`}
+            transition={{ duration: reduce ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-x-2 top-[calc(100%+6px)] rounded-[12px] border border-border bg-surface shadow-surface-xl lg:hidden"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col px-4 py-2">
               {navLinks.map((link) => {
@@ -223,23 +191,18 @@ export function Navbar() {
                     href={link.href}
                     onClick={() => setDrawerPath(null)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-11 items-center justify-between border-b border-white/[0.06] py-3 font-[family-name:var(--font-display)] text-xs uppercase tracking-[0.3em] [font-stretch:112%] last:border-b-0 ${FOCUS} ${
-                      active ? "text-amber-200" : "text-slate-400 hover:text-slate-100"
+                    className={`flex min-h-12 items-center border-b border-dashed border-border py-2 font-hand text-xl font-semibold last:border-b-0 ${FOCUS} ${
+                      active ? "text-accent" : "text-foreground-secondary"
                     }`}
                   >
-                    <span>{link.label}</span>
+                    <span className={active ? "hl" : undefined}>{link.label}</span>
                     {link.href === "/games" && <NewMarker count={newCount} inline />}
                     {link.href === "/rewards" && <RewardsDot />}
-                    {active && (
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-amber-300"
-                        aria-hidden="true"
-                      />
-                    )}
                   </Link>
                 );
               })}
             </nav>
+            <MobileRewardsRow onNavigate={() => setDrawerPath(null)} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -264,12 +227,12 @@ function UserAvatar({
       <img
         src={avatarUrl}
         alt={`${username} avatar`}
-        className="h-9 w-9 rounded-full border border-white/25 object-cover"
+        className="h-9 w-9 rounded-full border-2 border-accent object-cover"
       />
     );
   }
   return (
-    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 font-[family-name:var(--font-display)] text-sm font-light text-slate-100">
+    <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-accent bg-surface font-hand text-base font-bold text-accent">
       {initial}
     </div>
   );
@@ -294,9 +257,9 @@ function RewardsDot() {
   return (
     <>
       <span className="sr-only"> (rewards ready)</span>
-      <span className="relative ml-2 inline-flex h-1.5 w-1.5 align-middle" aria-hidden="true">
-        <span className="absolute inset-0 rounded-full bg-amber-300/70 motion-safe:animate-ping" />
-        <span className="relative h-1.5 w-1.5 rounded-full bg-amber-300" />
+      <span className="relative ml-1.5 inline-flex h-2 w-2 -translate-y-1.5" aria-hidden="true">
+        <span className="absolute inset-0 rounded-full bg-pen/60 motion-safe:animate-ping" />
+        <span className="relative h-2 w-2 rounded-full bg-pen" />
       </span>
     </>
   );
@@ -311,18 +274,43 @@ function RewardsChip() {
       href="/rewards"
       title={`${progress.coins} coins · ${progress.checkIn.streak}-day streak · level ${progress.level}`}
       aria-label={`Rewards: ${progress.coins} coins, ${progress.checkIn.streak}-day streak, level ${progress.level}${claimable ? ", rewards ready" : ""}`}
-      className={`relative hidden min-h-11 items-center gap-3 rounded-full border border-white/[0.14] px-3.5 font-mono text-xs tabular-nums text-slate-200 transition-colors hover:border-white/35 sm:inline-flex ${FOCUS}`}
+      className={`relative hidden min-h-11 items-center gap-3 rounded-[10px] border border-border bg-surface px-3 text-sm font-semibold tabular-nums text-foreground shadow-surface-sm transition-colors hover:border-accent sm:inline-flex ${FOCUS}`}
     >
-      <span className="inline-flex items-center gap-1 text-amber-200/90">
-        <CoinIcon size={13} />
+      <span className="inline-flex items-center gap-1">
+        <CoinIcon size={15} className="text-[#c48a0c]" />
         {progress.coins.toLocaleString("en-US")}
       </span>
-      <span className="inline-flex items-center gap-1 text-slate-300">
-        <FlameIcon size={13} className={progress.checkIn.checkedInToday ? "text-orange-300/90" : "text-slate-500"} />
+      <span className="inline-flex items-center gap-1">
+        <FlameIcon size={15} className={progress.checkIn.checkedInToday ? "text-pen" : "text-foreground-muted"} />
         {progress.checkIn.streak}
       </span>
-      <span className="hidden text-slate-400 lg:inline">Lv {progress.level}</span>
-      {claimable && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#03050b] bg-amber-300" aria-hidden="true" />}
+      <span className="hidden font-hand text-accent xl:inline">Lv {progress.level}</span>
+      {claimable && (
+        <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-paper bg-pen" aria-hidden="true" />
+      )}
+    </Link>
+  );
+}
+
+/** Coins, streak and level inside the mobile menu (the chip is hidden on small screens). */
+function MobileRewardsRow({ onNavigate }: { onNavigate: () => void }) {
+  const { progress } = useProgress();
+  if (!progress) return null;
+  return (
+    <Link
+      href="/rewards"
+      onClick={onNavigate}
+      className={`flex min-h-12 items-center gap-4 rounded-b-[12px] border-t border-border bg-background-secondary px-4 text-sm font-semibold tabular-nums text-foreground sm:hidden ${FOCUS}`}
+    >
+      <span className="inline-flex items-center gap-1.5">
+        <CoinIcon size={16} className="text-[#c48a0c]" />
+        {progress.coins.toLocaleString("en-US")} coins
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <FlameIcon size={16} className={progress.checkIn.checkedInToday ? "text-pen" : "text-foreground-muted"} />
+        {progress.checkIn.streak}-day streak
+      </span>
+      <span className="ml-auto font-hand text-accent">Lv {progress.level}</span>
     </Link>
   );
 }
@@ -340,29 +328,24 @@ function UserMenu() {
           type="button"
           onClick={() => setShowLoginModal(true)}
           aria-haspopup="dialog"
-          className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full border border-transparent px-1 text-slate-200 transition-colors duration-200 hover:text-white sm:border-white/20 sm:pl-4 sm:pr-2 sm:hover:border-white/45 ${FOCUS}`}
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] border-2 border-accent bg-surface px-2.5 font-hand text-base font-bold text-accent transition-colors hover:bg-accent-light sm:px-4 ${FOCUS}`}
           title="Log in or choose a username"
         >
-          <span className="hidden font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.28em] [font-stretch:112%] sm:inline">
-            Sign in
-          </span>
-          <span
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 sm:h-7 sm:w-7"
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
             aria-hidden="true"
+            className="sm:hidden"
           >
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </span>
-          <span className="sr-only sm:hidden">Sign in</span>
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span className="sr-only sm:not-sr-only">Sign in</span>
         </button>
 
         {showLoginModal && (
@@ -380,11 +363,11 @@ function UserMenu() {
   return (
     <Link
       href={playerHref(user.username)}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-full px-1 transition-colors duration-200 hover:text-white ${FOCUS}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-1 text-foreground-secondary transition-colors duration-200 hover:text-accent ${FOCUS}`}
       title={`${user.username} - View profile, stats & history`}
       aria-label={`${user.username} — View profile and stats`}
     >
-      <span className="hidden max-w-[10rem] truncate font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.24em] [font-stretch:112%] text-slate-300 sm:inline">
+      <span className="hidden max-w-[9rem] truncate font-hand text-base font-semibold md:inline">
         {user.username}
       </span>
       {progress?.cosmetics.frame ? (
