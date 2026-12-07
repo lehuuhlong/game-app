@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Coin continue: when a signed-in player loses a run in a supported game, offer to keep
- * going for coins. The price depends on the stage reached and on the continues already
- * used in this run (src/config/progression/continues.ts); the server charges it against
- * the run's session token.
+ * Coin continue: when a signed-in player loses a run in a supported single-player game,
+ * offer to keep going for coins, once per run. The price grows with the stage reached
+ * (src/config/progression/continues.ts); the server charges it against the run's session
+ * token and refuses a second continue for the same run.
  *
  * Integration (per game):
  *   const cont = useContinue("flappybird", Boolean(user));
@@ -57,6 +57,8 @@ export function useContinue(game: string, enabledByGame: boolean) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [error, setError] = useState<string | null>(null);
   const args = useRef<(OfferArgs & { token: string }) | null>(null);
+  /** Token of the run that already used its continue: its next game over ends the run at once. */
+  const usedTokenRef = useRef<string | null>(null);
   const phaseRef = useRef<Phase>("idle");
   // Bumped by reset(): a quote still in flight for an older game over must not touch the new run.
   const genRef = useRef(0);
@@ -95,7 +97,7 @@ export function useContinue(game: string, enabledByGame: boolean) {
       try {
         const token = await a.getToken();
         if (gen !== genRef.current) return;
-        if (!token) return settle();
+        if (!token || token === usedTokenRef.current) return settle();
         const res = await fetch("/api/progress/continue", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -133,6 +135,7 @@ export function useContinue(game: string, enabledByGame: boolean) {
         return;
       }
       if (typeof data?.coins === "number") setCoins(data.coins);
+      usedTokenRef.current = a.token;
       args.current = null;
       set("idle");
       a.onRevive();
@@ -287,10 +290,7 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
               Continue this run?
             </h2>
             <p className="mt-1 text-sm text-foreground-secondary">
-              {quote.stageLabel} <span className="font-mono tabular-nums">{quote.stage}</span> · continue{" "}
-              <span className="font-mono tabular-nums">
-                {quote.used + 1}/{quote.max}
-              </span>
+              {quote.stageLabel} <span className="font-mono tabular-nums">{quote.stage}</span> · one continue per run
             </p>
             <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-foreground-muted">
               <CoinIcon size={12} /> You have {quote.coins.toLocaleString("en-US")}

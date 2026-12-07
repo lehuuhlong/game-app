@@ -1,6 +1,7 @@
 /**
- * "Continue" prices: after losing a run, a player can spend coins to keep going.
- * The price climbs with the stage reached and with every continue already used in the run.
+ * "Continue" prices: after losing a run, a player can spend coins to keep going, once per run.
+ * The price grows with the stage reached. Single-player runs only: online and bot 1v1 games
+ * (and Keystroke Comet duels) never offer a continue, and neither does the Daily Challenge.
  */
 
 export interface ContinueRule {
@@ -8,8 +9,8 @@ export interface ContinueRule {
   base: number;
   /** Extra coins per stage above 1. */
   perStage: number;
-  /** Continues allowed per run. */
-  max: number;
+  /** Continues allowed per run (always 1: one second chance, never a bought win). */
+  max: 1;
   /** What a "stage" is called in this game (shown in the offer). */
   stageLabel: string;
   /** Games without stages derive one from the score: one stage per `scorePerStage` points. */
@@ -23,15 +24,15 @@ export interface ContinueRule {
 }
 
 export const CONTINUE_RULES: Record<string, ContinueRule> = {
-  flappybird: { base: 20, perStage: 10, max: 3, stageLabel: 'Tier', scorePerStage: 10, secondsPerStage: 50 },
-  trex: { base: 20, perStage: 10, max: 3, stageLabel: 'Tier', scorePerStage: 15, secondsPerStage: 60 },
-  neonsnake: { base: 25, perStage: 10, max: 3, stageLabel: 'Tier', scorePerStage: 100, secondsPerStage: 120 },
-  blockdrop: { base: 30, perStage: 12, max: 2, stageLabel: 'Level', secondsPerStage: 360 },
-  brickbreaker: { base: 30, perStage: 15, max: 3, stageLabel: 'Stage', secondsPerStage: 270 },
-  spaceinvaders: { base: 30, perStage: 15, max: 3, stageLabel: 'Wave', secondsPerStage: 180 },
-  tankbattle: { base: 35, perStage: 15, max: 3, stageLabel: 'Sector', secondsPerStage: 360 },
-  mazemuncher: { base: 30, perStage: 15, max: 3, stageLabel: 'Stage', secondsPerStage: 270 },
-  typecomet: { base: 30, perStage: 12, max: 3, stageLabel: 'Wave', secondsPerStage: 135 },
+  flappybird: { base: 20, perStage: 10, max: 1, stageLabel: 'Tier', scorePerStage: 10, secondsPerStage: 50 },
+  trex: { base: 20, perStage: 10, max: 1, stageLabel: 'Tier', scorePerStage: 15, secondsPerStage: 60 },
+  neonsnake: { base: 25, perStage: 10, max: 1, stageLabel: 'Tier', scorePerStage: 100, secondsPerStage: 120 },
+  blockdrop: { base: 30, perStage: 12, max: 1, stageLabel: 'Level', secondsPerStage: 360 },
+  brickbreaker: { base: 30, perStage: 15, max: 1, stageLabel: 'Stage', secondsPerStage: 270 },
+  spaceinvaders: { base: 30, perStage: 15, max: 1, stageLabel: 'Wave', secondsPerStage: 180 },
+  tankbattle: { base: 35, perStage: 15, max: 1, stageLabel: 'Sector', secondsPerStage: 360 },
+  mazemuncher: { base: 30, perStage: 15, max: 1, stageLabel: 'Stage', secondsPerStage: 270 },
+  typecomet: { base: 30, perStage: 12, max: 1, stageLabel: 'Wave', secondsPerStage: 135 },
   // Difficulty is chosen up front, not reached over time: no time floor.
   minesweeper: { base: 25, perStage: 25, max: 1, stageLabel: 'Difficulty' },
 };
@@ -55,10 +56,13 @@ export function stageFloorFromTime(rule: ContinueRule, elapsedSeconds: number): 
   return Math.min(99, Math.floor(elapsedSeconds / rule.secondsPerStage) + 1);
 }
 
-/** Price of the next continue: (base + perStage × (stage − 1)) × (1 + 0.5 × used). */
+/**
+ * Price of the run's continue: base + perStage × (stage − 1), rounded to 5 coins, so a deeper
+ * stage costs more. Null once the run has used its continue.
+ */
 export function continueCost(game: string, stage: number, used: number): number | null {
   const rule = CONTINUE_RULES[game];
   if (!rule || used >= rule.max) return null;
-  const raw = (rule.base + rule.perStage * (Math.max(1, stage) - 1)) * (1 + 0.5 * used);
+  const raw = rule.base + rule.perStage * (Math.max(1, stage) - 1);
   return Math.round(raw / 5) * 5;
 }
