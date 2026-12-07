@@ -19,6 +19,10 @@ export interface OpenLobby {
   route: string;
   status: 'waiting' | 'playing' | 'finished';
   createdAt?: string;
+  /** Seated players in seat order, and whether/how many people watch (socket-server/core/lobbies.ts). */
+  playerNames?: string[];
+  spectatable?: boolean;
+  spectators?: number;
 }
 
 const MULTIPLAYER_GAMES = [

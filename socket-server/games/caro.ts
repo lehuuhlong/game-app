@@ -218,6 +218,7 @@ export const caroModule: GameModule = {
   title: "Caro 5-in-a-Row",
   maxPlayers: 2,
   autoStart: true,
+  spectatable: true,
   start(room, io) {
     const gameState = createInitialCaroState();
     caroStates.set(room.id, gameState);

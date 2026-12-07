@@ -6,6 +6,7 @@ import { GAMES, MULTIPLAYER_GAMES, getNewGames, isNewGame, type GameInfo } from 
 import { useAuth } from '@/components/auth';
 import { buildRecords, type ProfileData } from '@/components/profile/records';
 import { MODES } from '@/components/landing/observatory/modes';
+import Link from 'next/link';
 import { useArcadeLive } from '@/components/landing/observatory/useArcadeLive';
 import { FeaturedCard } from '@/components/wall/FeaturedCard';
 import { DailyBanner } from '@/components/wall/DailyBanner';
@@ -136,6 +137,12 @@ function GamesCatalogContent({ params }: { params: Params }) {
     return map;
   }, [live.lobbies]);
 
+  // Online matches in progress that can be watched (/watch).
+  const liveMatches = useMemo(
+    () => live.lobbies.filter((l) => l.spectatable && l.status === 'playing').length,
+    [live.lobbies]
+  );
+
   const chooseTab = (id: string) => {
     router.replace(id === 'all' ? pathname : `${pathname}?genre=${id}`, { scroll: false });
   };
@@ -155,7 +162,10 @@ function GamesCatalogContent({ params }: { params: Params }) {
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <h1 className={`${HEADING} text-[clamp(2.25rem,5vw,3.25rem)] leading-none text-chalk`}>Games</h1>
           <p className="font-mono text-[13px] tabular-nums text-chalk-3">
-            {GAMES.length} games · {MULTIPLAYER_GAMES.length} with live rooms
+            {GAMES.length} games · {MULTIPLAYER_GAMES.length} with live rooms ·{' '}
+            <Link href="/watch" className={`rounded text-chalk-2 underline-offset-4 transition-colors hover:text-chalk hover:underline ${FOCUS}`}>
+              {liveMatches > 0 ? `${liveMatches} live ${liveMatches === 1 ? 'match' : 'matches'} to watch` : 'Watch live matches'}
+            </Link>
           </p>
         </div>
 

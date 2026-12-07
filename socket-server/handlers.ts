@@ -15,6 +15,7 @@ import { ALL_GAME_MODULES, getGameModule, getMaxPlayers } from "./games";
 import type { GameEventContext } from "./games/types";
 import { authenticateSocket, guestName } from "./core/socketAuth";
 import { isDraining, isClosing, DRAINING_MESSAGE } from "./core/shutdown";
+import { dropSpectators, startSpectating, stopSpectating } from "./core/spectators";
 
 /** Per-socket event budget: a burst of EVENT_BURST, refilled at EVENTS_PER_SECOND. */
 const EVENT_BURST = 120;
@@ -24,7 +25,8 @@ const ROOMS_PER_MINUTE = 6;
 const ROOM_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** Drop a room together with every game's per-room state and timers. */
-function destroyRoom(roomId: string) {
+function destroyRoom(roomId: string, io: GameIO) {
+  dropSpectators(roomId, io);
   rooms.delete(roomId);
   for (const mod of ALL_GAME_MODULES) mod.cleanup(roomId);
   forgetSignedMatch(roomId);
@@ -63,7 +65,7 @@ function handleRoomExpired(roomId: string, io: GameIO) {
   }
 
   // Cleanup room and game states
-  destroyRoom(roomId);
+  destroyRoom(roomId, io);
 
   // Broadcast updated active lobbies
   io.emit("active_lobbies" as any, getActiveLobbies());
@@ -126,6 +128,8 @@ export function registerSocketHandlers(io: GameIO): void {
       // Signed-in players are their account (name and id from the handshake token); guests
       // choose a name but never carry a userId, so no result is ever credited to an account
       // for them. Any userId in the payload is ignored.
+      // Taking a seat ends watching (a spectator who joins the room becomes a player).
+      if (socket.data.spectating) stopSpectating(socket, io);
       const account = socket.data.account ?? null;
       const username = account ? account.username : guestName(requestedName);
       const userId = account?.userId;
@@ -247,6 +251,28 @@ export function registerSocketHandlers(io: GameIO): void {
       io.emit("active_lobbies" as any, getActiveLobbies());
     });
 
+    // ── Spectators ───────────────────────────────────────────────
+    socket.on("spectate_room", ({ roomId, gameType }) => {
+      if (typeof roomId !== "string" || !ROOM_ID.test(roomId) || typeof gameType !== "string") {
+        socket.emit("spectate_error", { message: "Room not found." });
+        return;
+      }
+      // Already playing somewhere: a player's socket does not double as a spectator.
+      if (socket.data.currentRoom) {
+        socket.emit("spectate_error", { message: "Leave your own room to watch another match." });
+        return;
+      }
+      const error = startSpectating(socket, io, roomId, gameType);
+      if (error) socket.emit("spectate_error", { message: error });
+      else io.emit("active_lobbies" as any, getActiveLobbies());
+    });
+
+    socket.on("stop_spectating", () => {
+      if (!socket.data.spectating) return;
+      stopSpectating(socket, io);
+      io.emit("active_lobbies" as any, getActiveLobbies());
+    });
+
     // ── Per-game events ──────────────────────────────────────────
     for (const gameModule of ALL_GAME_MODULES) {
       gameModule.registerEvents(socket, io, ctx);
@@ -309,6 +335,10 @@ export function registerSocketHandlers(io: GameIO): void {
     socket.on("disconnect", () => {
       console.log(`🔌 Client disconnected: ${socket.id}`);
       io.emit("online_players_count", io.engine.clientsCount);
+      if (socket.data.spectating) {
+        stopSpectating(socket, io);
+        io.emit("active_lobbies" as any, getActiveLobbies());
+      }
       const roomId = socket.data.currentRoom;
       // Shutting down: the server dropped the connection, the player did not leave (no forfeit).
       if (roomId && !isClosing()) handleLeaveRoom(socket, roomId, io);
@@ -331,7 +361,7 @@ export function registerSocketHandlers(io: GameIO): void {
         room.players.length === 0 &&
         now - room.createdAt.getTime() > 5 * 60 * 1000
       ) {
-        destroyRoom(id);
+        destroyRoom(id, io);
         console.log(`🧹 Cleaned up stale room: ${id}`);
       }
     }
@@ -357,7 +387,7 @@ function handleLeaveRoom(socket: GameSocket, roomId: string, io: GameIO) {
   );
 
   if (room.players.length === 0) {
-    destroyRoom(roomId);
+    destroyRoom(roomId, io);
   } else {
     // Only mark the room finished if a match was in progress and the game does not continue without the leaver
     if (room.status === "playing" && !mod?.continuesWithoutLeaver) {

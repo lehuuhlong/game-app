@@ -366,6 +366,7 @@ export const wordChainModule: GameModule = {
   title: "Word Chain",
   maxPlayers: 2,
   autoStart: true,
+  spectatable: true,
   start(room, io) {
     const lang = room.language || "en";
     const firstPlayer = room.players[0];
