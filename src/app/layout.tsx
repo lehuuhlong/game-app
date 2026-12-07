@@ -5,6 +5,7 @@ import "./globals.css";
 import { Navbar, Footer } from "@/components/shared";
 import { AuthProvider, AccountGuards } from "@/components/auth";
 import { ProgressProvider } from "@/components/progress";
+import { FriendsProvider, InviteFriendsChip } from "@/components/friends";
 import { SeasonalProvider } from "@/components/seasonal";
 import { displayFont } from "@/components/landing/observatory/fonts";
 import { Analytics } from "@vercel/analytics/next";
@@ -77,12 +78,15 @@ export default function RootLayout({
         <AuthProvider>
           <SeasonalProvider>
             <ProgressProvider>
-              <Navbar />
-              <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-                {children}
-              </main>
-              <Footer />
-              <AccountGuards />
+              <FriendsProvider>
+                <Navbar />
+                <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+                  {children}
+                </main>
+                <Footer />
+                <AccountGuards />
+                <InviteFriendsChip />
+              </FriendsProvider>
             </ProgressProvider>
           </SeasonalProvider>
         </AuthProvider>

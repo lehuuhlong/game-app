@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth';
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FOCUS, HEADING } from '@/components/wall/ui';
@@ -17,12 +17,14 @@ interface ProfileHeaderProps {
   isOwner: boolean;
   /** Rivalry link when a signed-in visitor views someone else. */
   compareHref?: string;
+  /** Friend request / status button when a signed-in visitor views someone else. */
+  friendSlot?: ReactNode;
   onRenamed: (name: string) => void;
   onAvatar: (url: string) => void;
   onLogout: () => void;
 }
 
-export function ProfileHeader({ profile, isOwner, compareHref, onRenamed, onAvatar, onLogout, rewards }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRenamed, onAvatar, onLogout, rewards }: ProfileHeaderProps) {
   const { changeUsername, updateAvatar } = useAuth();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -198,6 +200,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, onRenamed, onAvat
             Compare with me
           </Link>
         )}
+        {friendSlot}
         {isOwner && !editing && (
           <button
             type="button"

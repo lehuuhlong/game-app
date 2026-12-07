@@ -20,3 +20,21 @@ export function signSocketToken(userId: string, username: string, now = Date.now
   const sig = crypto.createHmac('sha256', KEY).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
+
+// ── Friends token ─────────────────────────────────────────────────
+// GET /api/friends signs the account's friend list; the presence socket hands it to the socket
+// server (`presence_watch`), which then shows that socket the friends' presence and lets it
+// invite them, and nobody else. Its own key, so it can never pass as an identity token.
+//
+// Format: `fr1.<userId>.<expires ms>.<friend ids joined by "-">.<base64url HMAC-SHA256>`
+
+const FRIENDS_KEY = crypto.createHmac('sha256', SECRET).update('friends-v1').digest();
+
+/** The client refreshes its friend list (and this token) well within this window. */
+export const FRIENDS_TOKEN_TTL_MS = 30 * 60 * 1000;
+
+export function signFriendsToken(userId: string, friendIds: string[], now = Date.now()): string {
+  const payload = `fr1.${userId}.${now + FRIENDS_TOKEN_TTL_MS}.${friendIds.join('-')}`;
+  const sig = crypto.createHmac('sha256', FRIENDS_KEY).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}

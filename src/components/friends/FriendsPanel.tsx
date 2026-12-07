@@ -1,0 +1,334 @@
+"use client";
+
+/**
+ * The friends list: add by name, answer requests, see who is online and what they play, invite
+ * online friends into your waiting room, join a friend's open room or watch their match.
+ * `compact` is the navbar popover; the full version is the /friends page.
+ */
+
+import { useId, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { getGameDisplayTitle } from "@/config/games";
+import { playerHref } from "@/components/profile/records";
+import type { FriendPresence } from "@/types/socket";
+import { useFriends, type FriendEntry } from "./FriendsProvider";
+import { inviteHref } from "./FriendInvites";
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+const BTN_CTA = `inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-cta px-3 text-[12px] font-semibold text-cta-foreground transition-colors hover:bg-cta-hover disabled:opacity-60 ${FOCUS}`;
+const BTN_GHOST = `inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-border px-3 text-[12px] font-semibold text-foreground-secondary transition-colors hover:border-foreground-muted hover:text-foreground disabled:opacity-60 ${FOCUS}`;
+const SECTION_LABEL = "text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-muted";
+
+function Avatar({ entry, presence }: { entry: FriendEntry; presence?: FriendPresence }) {
+  const initial = Array.from(entry.username)[0]?.toUpperCase() ?? "?";
+  return (
+    <span className="relative shrink-0">
+      {entry.avatarUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- avatars are small data/API images
+        <img src={entry.avatarUrl} alt="" className="h-9 w-9 rounded-full border border-border object-cover" />
+      ) : (
+        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-foreground-secondary">
+          {initial}
+        </span>
+      )}
+      {presence && (
+        <span
+          aria-hidden="true"
+          className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface ${
+            presence.online ? "bg-accent" : "bg-foreground-muted/50"
+          }`}
+        />
+      )}
+    </span>
+  );
+}
+
+function statusLine(p: FriendPresence | undefined, live: boolean): string {
+  if (!live || !p) return "";
+  if (!p.online) return "Offline";
+  if (!p.room) return "Online";
+  const game = getGameDisplayTitle(p.room.gameType);
+  if (p.room.status === "playing") return `Playing ${game}`;
+  if (p.room.status === "waiting") return `Waiting in a ${game} room`;
+  return `In a ${game} room`;
+}
+
+/** Playing first, then waiting in a room, then online, then offline; names A–Z within. */
+function presenceRank(p: FriendPresence | undefined): number {
+  if (!p?.online) return 3;
+  if (p.room?.status === "playing") return 0;
+  if (p.room) return 1;
+  return 2;
+}
+
+function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean }) {
+  const { presence, self, live, invite, remove } = useFriends();
+  const p = presence[entry.userId];
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  const myRoom = self?.room;
+  const canInvite = live && myRoom?.status === "waiting" && p?.online && p.room?.id !== myRoom.id;
+  const canJoin =
+    live && p?.room?.status === "waiting" && p.room.players < p.room.maxPlayers && p.room.id !== myRoom?.id;
+  const canWatch = live && p?.room?.status === "playing" && p.room.spectatable && p.room.id !== myRoom?.id;
+  const status = note ?? statusLine(p, live);
+
+  const doInvite = async () => {
+    setBusy(true);
+    const r = await invite(entry.userId);
+    setBusy(false);
+    setNote(r.error ?? "Invitation sent");
+  };
+
+  return (
+    <li className="flex items-center gap-3 py-2.5">
+      <Avatar entry={entry} presence={live ? p : undefined} />
+      <div className="min-w-0 flex-1">
+        <Link href={playerHref(entry.username)} className={`block truncate rounded text-sm font-semibold text-foreground hover:underline ${FOCUS}`}>
+          {entry.username}
+        </Link>
+        {status && (
+          <p className="truncate text-xs text-foreground-secondary" aria-live={note ? "polite" : undefined}>
+            {status}
+          </p>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {canInvite && (
+          <button type="button" className={BTN_CTA} disabled={busy} onClick={doInvite}>
+            Invite<span className="sr-only"> {entry.username}</span>
+          </button>
+        )}
+        {!canInvite && canJoin && p?.room && (
+          <Link href={inviteHref(p.room.gameType, p.room.id)} className={BTN_CTA}>
+            Join<span className="sr-only"> {entry.username}&apos;s room</span>
+          </Link>
+        )}
+        {!canInvite && canWatch && p?.room && (
+          <Link href={`/watch/${p.room.gameType}/${encodeURIComponent(p.room.id)}`} className={BTN_GHOST}>
+            Watch<span className="sr-only"> {entry.username}</span>
+          </Link>
+        )}
+        {!compact &&
+          (confirming ? (
+            <>
+              <button
+                type="button"
+                className={`${BTN_GHOST} hover:!border-red-400/60 hover:!text-red-300`}
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  const r = await remove(entry.userId);
+                  setBusy(false);
+                  if (r.error) setNote(r.error);
+                }}
+              >
+                Remove {entry.username}?
+              </button>
+              <button type="button" className={BTN_GHOST} onClick={() => setConfirming(false)}>
+                Keep
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className={`${BTN_GHOST} !w-8 !px-0`}
+              aria-label={`Remove ${entry.username} from friends`}
+              title="Remove friend"
+              onClick={() => setConfirming(true)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          ))}
+      </div>
+    </li>
+  );
+}
+
+function RequestRow({ entry, kind }: { entry: FriendEntry; kind: "incoming" | "outgoing" }) {
+  const { accept, remove } = useFriends();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (fn: () => Promise<{ error?: string }>) => {
+    setBusy(true);
+    const r = await fn();
+    setBusy(false);
+    if (r.error) setError(r.error);
+  };
+  return (
+    <li className="flex items-center gap-3 py-2.5">
+      <Avatar entry={entry} />
+      <div className="min-w-0 flex-1">
+        <Link href={playerHref(entry.username)} className={`block truncate rounded text-sm font-semibold text-foreground hover:underline ${FOCUS}`}>
+          {entry.username}
+        </Link>
+        <p className="truncate text-xs text-foreground-secondary" aria-live="polite">
+          {error ?? (kind === "incoming" ? "Wants to be friends" : "Request sent")}
+        </p>
+      </div>
+      <div className="flex shrink-0 gap-1.5">
+        {kind === "incoming" ? (
+          <>
+            <button type="button" className={BTN_CTA} disabled={busy} onClick={() => run(() => accept(entry.userId))}>
+              Accept<span className="sr-only"> {entry.username}</span>
+            </button>
+            <button type="button" className={BTN_GHOST} disabled={busy} onClick={() => run(() => remove(entry.userId))}>
+              Decline<span className="sr-only"> {entry.username}</span>
+            </button>
+          </>
+        ) : (
+          <button type="button" className={BTN_GHOST} disabled={busy} onClick={() => run(() => remove(entry.userId))}>
+            Cancel<span className="sr-only"> request to {entry.username}</span>
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function AddFriend() {
+  const { request } = useFriends();
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const inputId = useId();
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setBusy(true);
+    const r = await request(trimmed);
+    setBusy(false);
+    if (r.error) setMsg({ ok: false, text: r.error });
+    else {
+      setMsg({ ok: true, text: r.state === "friends" ? `You and ${trimmed} are now friends.` : `Request sent to ${trimmed}.` });
+      setName("");
+    }
+  };
+  return (
+    <form onSubmit={submit} className="space-y-1.5">
+      <label htmlFor={inputId} className={SECTION_LABEL}>
+        Add a friend
+      </label>
+      <div className="flex gap-2">
+        <input
+          id={inputId}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={30}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Player name"
+          className={`h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-sm text-foreground placeholder:text-foreground-muted ${FOCUS}`}
+        />
+        <button type="submit" className={`${BTN_CTA} !h-9 !px-4`} disabled={busy || !name.trim()}>
+          Add
+        </button>
+      </div>
+      <p role="status" className={`min-h-4 text-xs ${msg?.ok ? "text-foreground-secondary" : "text-red-300"}`}>
+        {msg?.text ?? ""}
+      </p>
+    </form>
+  );
+}
+
+export function FriendsPanel({ compact = false }: { compact?: boolean }) {
+  const { lists, loadError, presence, self, live, refresh } = useFriends();
+
+  const friends = useMemo(() => {
+    if (!lists) return [];
+    return [...lists.friends].sort(
+      (a, b) => presenceRank(presence[a.userId]) - presenceRank(presence[b.userId]) || a.username.localeCompare(b.username),
+    );
+  }, [lists, presence]);
+  const uid = useId();
+  const onlineCount = live ? friends.filter((f) => presence[f.userId]?.online).length : null;
+
+  if (!lists) {
+    return loadError ? (
+      <div className="space-y-2 py-2 text-sm text-foreground-secondary">
+        <p>{loadError}</p>
+        <button type="button" className={BTN_GHOST} onClick={() => void refresh()}>
+          Try again
+        </button>
+      </div>
+    ) : (
+      <p className="py-4 text-sm text-foreground-muted" aria-busy="true">
+        Loading friends…
+      </p>
+    );
+  }
+
+  const myRoom = self?.room;
+  return (
+    <div className="space-y-4">
+      <AddFriend />
+
+      {live && myRoom?.status === "waiting" && (
+        <p className="rounded-xl border border-accent/30 bg-accent/10 px-3 py-2 text-xs text-foreground-secondary">
+          Your {getGameDisplayTitle(myRoom.gameType)} room <span className="font-mono text-foreground">{myRoom.id}</span> is open.
+          Invite an online friend below.
+        </p>
+      )}
+
+      {lists.incoming.length > 0 && (
+        <section aria-labelledby={`${uid}-requests`}>
+          <h3 id={`${uid}-requests`} className={SECTION_LABEL}>
+            Requests <span className="font-mono tabular-nums">{lists.incoming.length}</span>
+          </h3>
+          <ul className="divide-y divide-border">
+            {lists.incoming.map((r) => (
+              <RequestRow key={r.userId} entry={r} kind="incoming" />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby={`${uid}-list`}>
+        <h3 id={`${uid}-list`} className={`${SECTION_LABEL} flex items-baseline justify-between gap-3`}>
+          <span>
+            Friends <span className="font-mono tabular-nums">{lists.friends.length}</span>
+            {!compact && <span className="font-mono tabular-nums"> / {lists.maxFriends}</span>}
+          </span>
+          {onlineCount !== null && lists.friends.length > 0 && (
+            <span className="normal-case tracking-normal">
+              <span className="font-mono tabular-nums">{onlineCount}</span> online
+            </span>
+          )}
+        </h3>
+        {friends.length === 0 ? (
+          <p className="py-3 text-sm text-foreground-secondary">
+            No friends yet. Add a player by name above, or from their profile.
+          </p>
+        ) : (
+          <ul className={`divide-y divide-border ${compact ? "max-h-[min(22rem,50vh)] overflow-y-auto pr-1" : ""}`}>
+            {friends.map((f) => (
+              <FriendRow key={f.userId} entry={f} compact={compact} />
+            ))}
+          </ul>
+        )}
+        {!live && lists.friends.length > 0 && (
+          <p className="mt-1 text-xs text-foreground-muted">Live status appears when the game server is reachable.</p>
+        )}
+      </section>
+
+      {!compact && lists.outgoing.length > 0 && (
+        <section aria-labelledby={`${uid}-sent`}>
+          <h3 id={`${uid}-sent`} className={SECTION_LABEL}>
+            Sent <span className="font-mono tabular-nums">{lists.outgoing.length}</span>
+          </h3>
+          <ul className="divide-y divide-border">
+            {lists.outgoing.map((r) => (
+              <RequestRow key={r.userId} entry={r} kind="outgoing" />
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

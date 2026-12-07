@@ -450,7 +450,7 @@ Current sliding indicators (keep this list up to date):
 |---|---|---|---|---|
 | Rewards tabs (Today / Achievements / Season / Event / Shop) | `src/app/rewards/page.tsx` | ink `SegmentPill` | `rewards-tab` | 520 / 40 / 0.9 |
 | Rewards achievements filter (All / Games / Milestones / Secret) | `src/components/rewards/OtherTabs.tsx` | ink `SegmentPill` | `achievements-filter` | 520 / 40 / 0.9 |
-| Wall segmented controls (leaderboard views, levels, history filters, players filter, genre list) | `src/components/wall/Segment.tsx` (`SegmentPill`) | ink pill | per control (`id` prop) | 520 / 40 / 0.9 |
+| Wall segmented controls (leaderboard views, levels, Everyone / Friends scope (`board-scope`), history filters, players filter, genre list) | `src/components/wall/Segment.tsx` (`SegmentPill`) | ink pill | per control (`id` prop) | 520 / 40 / 0.9 |
 | Navbar links | `src/components/shared/Navbar.tsx` | gold hairline underline | `nav-indicator` | 380 / 32 |
 | Landing mode strip | `src/components/landing/observatory/ObservatoryHero.tsx` | gold-edged pill | `mode-active` | 380 / 34 |
 | Minesweeper difficulty tabs | `src/games/minesweeper/GameMinesweeper.tsx` | `accent` 2px underline | `ms-tab` | 400 / 30 |
