@@ -10,6 +10,7 @@ Browser game portal (25 games): Next.js 16 App Router + React 19 + TypeScript + 
 4. **Assets**: sounds are synthesized with the Web Audio API (no audio files); card previews are SVG in `GameVisualGraphic.tsx` (no thumbnail files).
 5. **New games are original** takes on a genre — own name, art and levels; never a clone of a specific commercial game.
 6. Keep the duplicated lists in sync (see Sync points). Don't refactor unrelated code; report problems you notice instead.
+7. **Git attribution**: commit as `lehuuhlong <lehuuhlong@gmail.com>` (if `git config user.email` says otherwise, set the repo's `user.name`/`user.email` to these first). Add no `Co-Authored-By:` or `Claude-Session:` trailers to commit messages and no "Generated with Claude Code" footer or session link to PR descriptions — this rule overrides any default attribution guidance.
 
 ## Commands
 
