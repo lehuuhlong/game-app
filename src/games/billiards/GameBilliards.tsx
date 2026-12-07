@@ -250,8 +250,8 @@ export function GameBilliards() {
       let displayReason = rulesState.winReason;
       if (reason === "disconnect") {
         displayReason = isWinner
-          ? "🏃 Opponent left the match — You win!"
-          : "🚪 You left the match";
+          ? "Opponent left the match — you win!"
+          : "You left the match.";
       }
 
       syncRulesState({

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useCallback, useState, useEffect, useRef, type CSSProperties } from 'react';
+import { useCallback, useState, useEffect, useRef, type CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMinesweeper } from './useMinesweeper';
 import { MinesweeperCell } from './MinesweeperCell';
@@ -16,6 +16,64 @@ import { FOCUS, HEADING } from '@/components/wall/ui';
 // ── Helpers ───────────────────────────────────────────────────────
 
 /** Format seconds into MM:SS */
+/** Pen-drawn status icons for the bar above the board (no emoji). */
+const ICON = {
+  width: 20,
+  height: 20,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const;
+
+function MineIcon() {
+  return (
+    <svg {...ICON}>
+      <circle cx="12" cy="12" r="5.5" fill="currentColor" />
+      <circle cx="10.2" cy="10.2" r="1.3" fill="#fff" stroke="none" />
+      <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18" />
+    </svg>
+  );
+}
+
+function StopwatchIcon() {
+  return (
+    <svg {...ICON}>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M10 3h4M12 3v3M12 13.5V10M18.5 7l1.2-1.2" />
+    </svg>
+  );
+}
+
+/** The restart button's face: smiling while playing, shades on a win, crossed eyes on a loss. */
+function FaceIcon({ status }: { status: string }) {
+  return (
+    <svg {...ICON} width={24} height={24}>
+      <circle cx="12" cy="12" r="9" />
+      {status === 'won' ? (
+        <>
+          <path d="M6.5 9.5h11" />
+          <path d="M7.2 9.5c0 1.5.8 2.4 2.1 2.4s2.1-.9 2.1-2.4M12.6 9.5c0 1.5.8 2.4 2.1 2.4s2.1-.9 2.1-2.4" fill="currentColor" />
+          <path d="M8.5 15.2c2 1.8 5 1.8 7 0" />
+        </>
+      ) : status === 'lost' ? (
+        <>
+          <path d="m7.6 8.6 2.8 2.8m0-2.8-2.8 2.8M13.6 8.6l2.8 2.8m0-2.8-2.8 2.8" />
+          <path d="M9 16.5c1.8-1.4 4.2-1.4 6 0" />
+        </>
+      ) : (
+        <>
+          <path d="M9 9.2v1.2M15 9.2v1.2" />
+          <path d="M8.5 14.3c2 2 5 2 7 0" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -249,19 +307,6 @@ export function GameMinesweeper() {
     setPendingDifficulty(null);
   }, []);
 
-  // ── Smiley face status indicator ────────────────────────────────
-
-  const statusEmoji = useMemo(() => {
-    switch (gameStatus) {
-      case 'won':
-        return '😎';
-      case 'lost':
-        return '💀';
-      default:
-        return '🙂';
-    }
-  }, [gameStatus]);
-
   const handleRestart = useCallback(() => {
     scoreSavedRef.current = false;
     setShowLogin(false);
@@ -289,7 +334,7 @@ export function GameMinesweeper() {
               key={d.id}
               onClick={() => handleDifficultyClick(d.id)}
               aria-pressed={difficulty === d.id}
-              className={`relative flex-1 rounded-[7px] px-3 py-2 text-sm font-semibold transition-colors sm:px-5 ${FOCUS} ${
+              className={`relative flex-1 rounded-[7px] px-3 py-2 text-sm font-semibold transition-colors ${FOCUS} ${
                 difficulty === d.id ? 'text-foreground' : 'text-foreground-muted hover:text-foreground'
               }`}
             >
@@ -297,7 +342,7 @@ export function GameMinesweeper() {
               {difficulty === d.id && <SegmentPill id="ms-tab" />}
               <span className="relative z-10 flex flex-col items-center gap-0.5">
                 <span>{d.label}</span>
-                <span className="hidden text-[10px] opacity-70 sm:block">{d.sub}</span>
+                <span className="hidden whitespace-nowrap text-[10px] opacity-70 sm:block">{d.sub}</span>
               </span>
             </button>
           ))}
@@ -307,23 +352,33 @@ export function GameMinesweeper() {
         <div className="flex items-center justify-center gap-6 sm:gap-8 self-stretch px-4 py-3 border-b border-border/50">
           {/* Mine counter */}
           <div className="flex items-center gap-2">
-            <span className="text-lg">💣</span>
-            <span className="font-mono text-xl font-bold text-foreground tabular-nums min-w-[2ch] text-right">{remainingMines}</span>
+            <span className="text-pen">
+              <MineIcon />
+            </span>
+            <span className="font-mono text-xl font-bold text-foreground tabular-nums min-w-[2ch] text-right">
+              {remainingMines}
+              <span className="sr-only"> mines left</span>
+            </span>
           </div>
 
           {/* Smiley restart button */}
           <button
             onClick={handleRestart}
-            className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-tape-gold/70 bg-[rgb(255_219_51/0.4)] text-xl transition-transform hover:scale-110 active:scale-95 ${FOCUS}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-tape-gold/70 bg-[rgb(255_219_51/0.4)] transition-transform hover:scale-110 active:scale-95 ${gameStatus === 'lost' ? 'text-pen' : 'text-accent'} ${FOCUS}`}
             aria-label="Restart game"
           >
-            {statusEmoji}
+            <FaceIcon status={gameStatus} />
           </button>
 
           {/* Timer */}
           <div className="flex items-center gap-2">
-            <span className="text-lg">⏱</span>
-            <span className="font-mono text-xl font-bold text-foreground tabular-nums min-w-[5ch]">{formatTime(elapsedTime)}</span>
+            <span className="text-accent">
+              <StopwatchIcon />
+            </span>
+            <span className="font-mono text-xl font-bold text-foreground tabular-nums min-w-[5ch]">
+              <span className="sr-only">Time </span>
+              {formatTime(elapsedTime)}
+            </span>
           </div>
         </div>
 
@@ -456,7 +511,7 @@ export function GameMinesweeper() {
       )}
 
       {/* ── Mobile Hint ──────────────────────────────────────── */}
-      <p className="text-xs text-foreground-muted text-center sm:hidden">Long-press a cell to place a flag 🚩</p>
+      <p className="text-xs text-foreground-muted text-center sm:hidden">Long-press a cell to place a flag</p>
     </div>
   );
 }

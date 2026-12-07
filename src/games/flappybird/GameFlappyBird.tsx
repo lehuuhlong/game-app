@@ -225,7 +225,7 @@ export function GameFlappyBird() {
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Score
               </span>
-              <span className="text-lg font-bold text-foreground tabular-nums">
+              <span className="font-mono text-lg font-bold text-foreground tabular-nums">
                 {gameState.score}
               </span>
             </div>
@@ -233,7 +233,7 @@ export function GameFlappyBird() {
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Best
               </span>
-              <span className="text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
+              <span className="font-mono text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
                 {displayHighScore}
               </span>
             </div>

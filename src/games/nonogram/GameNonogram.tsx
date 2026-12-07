@@ -67,6 +67,63 @@ interface LevelSelectScreenProps {
   bestTimes: Record<Difficulty, number>;
 }
 
+/** Pen-drawn HUD icons (no emoji in controls). */
+const SVG = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const;
+
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg {...SVG} width={16} height={16}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      {muted ? <path d="m16 9.5 5 5m0-5-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />}
+    </svg>
+  );
+}
+
+function HelpIcon() {
+  return (
+    <svg {...SVG} width={16} height={16}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17h.01" />
+    </svg>
+  );
+}
+
+function ClockGlyph() {
+  return (
+    <svg {...SVG} width={13} height={13}>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M10 3h4M12 3v3M12 13.5V10" />
+    </svg>
+  );
+}
+
+function TrophyGlyph() {
+  return (
+    <svg {...SVG} width={13} height={13}>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7" />
+    </svg>
+  );
+}
+
+function HeartGlyph({ lost }: { lost: boolean }) {
+  return (
+    <svg {...SVG} width={15} height={15} strokeWidth={1.8}>
+      <path
+        d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"
+        fill={lost ? 'none' : 'currentColor'}
+      />
+    </svg>
+  );
+}
+
 function LevelSelectScreen({
   selectedDifficulty,
   onSelectDifficulty,
@@ -511,21 +568,25 @@ export function GameNonogram() {
         {/* Rules Modal */}
         <AnimatePresence>
           {showRules && (
-            <div className="fixed inset-0 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+            <div className="fixed inset-0 bg-[rgb(30_26_20/0.45)] backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-md rounded-3xl border border-border bg-surface/95 backdrop-blur-xl p-6 sm:p-7 shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="How to play"
+                className="sheet taped relative w-full max-w-md rounded-[6px] p-6 pt-7 sm:p-7 sm:pt-8 [--tape-rot:2deg]"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-black text-foreground flex items-center gap-2">
-                    <span>📖</span> How to Play Neon Nonogram
+                  <h3 className="font-hand text-[1.5rem] font-bold leading-tight text-accent">
+                    How to play
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowRules(false)}
-                    className="p-1.5 rounded-xl hover:bg-surface-hover text-foreground-muted hover:text-foreground text-sm cursor-pointer"
+                    aria-label="Close"
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
                   >
                     ✕
                   </button>
@@ -601,10 +662,11 @@ export function GameNonogram() {
             <button
               type="button"
               onClick={toggleSound}
-              aria-label="Toggle Sound"
-              className="p-1.5 sm:p-2 rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:border-border-hover transition-colors cursor-pointer"
+              aria-label={isMuted ? 'Unmute sound' : 'Mute sound'}
+              aria-pressed={isMuted}
+              className={`flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground ${isMuted ? 'bg-pen-light text-pen' : ''} ${FOCUS}`}
             >
-              {isMuted ? '🔇' : '🔊'}
+              <SoundIcon muted={isMuted} />
             </button>
 
             {/* Rules */}
@@ -612,9 +674,10 @@ export function GameNonogram() {
               type="button"
               onClick={() => setShowRules(true)}
               title="How to Play"
-              className="p-1.5 sm:p-2 rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:border-border-hover transition-colors cursor-pointer"
+              aria-label="How to play"
+              className={`flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground ${FOCUS}`}
             >
-              ❓
+              <HelpIcon />
             </button>
           </div>
         </div>
@@ -623,17 +686,20 @@ export function GameNonogram() {
         <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-border/60">
           {/* Mouse Controls Indicator */}
           <div className="hidden sm:flex items-center gap-2 text-[11px] text-foreground-muted">
-            <span className="text-accent font-semibold">🖱️ Left: Fill Icon</span>
-            <span>•</span>
-            <span className="text-rose-400 font-semibold">🖱️ Right: Mark ✕</span>
+            <span className="text-accent font-semibold">Left click: fill</span>
+            <span aria-hidden="true">·</span>
+            <span className="text-pen font-semibold">Right click: mark ✕</span>
           </div>
 
           {/* Right Stats & Hearts */}
           <div className="flex items-center gap-2.5 ml-auto">
             {/* Timer */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-border/80 bg-background/60 px-2.5 py-1 shadow-xs">
-              <span className="text-[11px] text-foreground-muted font-bold">⏱️</span>
-              <span className="font-mono font-black text-xs text-foreground tabular-nums">
+            <div className="flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-2.5 py-1 shadow-surface-sm">
+              <span className="text-accent">
+                <ClockGlyph />
+              </span>
+              <span className="sr-only">Time </span>
+              <span className="font-mono font-bold text-xs text-foreground tabular-nums">
                 {formatTime(timer)}
               </span>
             </div>
@@ -641,10 +707,13 @@ export function GameNonogram() {
             {/* Best Time */}
             {currentBestTime > 0 && (
               <div
-                className="flex items-center gap-1 rounded-xl border border-border/80 bg-background/60 px-2.5 py-1 shadow-xs"
+                className="flex items-center gap-1 rounded-[6px] border border-border bg-surface px-2.5 py-1 shadow-surface-sm"
                 title="Your best clear time for this grid size"
               >
-                <span className="text-[11px] text-amber-400 font-bold">🏆</span>
+                <span className="text-[#c48a0c]">
+                  <TrophyGlyph />
+                </span>
+                <span className="sr-only">Best </span>
                 <span className="font-mono font-bold text-xs text-foreground-secondary tabular-nums">
                   {formatTime(currentBestTime)}
                 </span>
@@ -662,10 +731,10 @@ export function GameNonogram() {
                     }
                   : { scale: 1, x: 0 }
               }
-              className={`relative flex items-center gap-1.5 rounded-xl border px-3 py-1 shadow-xs transition-colors duration-200 ${
-                isShaking
-                  ? 'border-rose-500 bg-rose-500/20 shadow-[0_0_20px_rgba(244,63,94,0.35)]'
-                  : 'border-border/80 bg-background/60'
+              role="img"
+              aria-label={`${3 - mistakes} of 3 lives left`}
+              className={`relative flex items-center gap-1.5 rounded-[6px] border px-3 py-1 shadow-surface-sm transition-colors duration-200 ${
+                isShaking ? 'border-pen bg-pen-light' : 'border-border bg-surface'
               }`}
             >
               {[0, 1, 2].map((idx) => {
@@ -684,13 +753,11 @@ export function GameNonogram() {
                           }
                         : {}
                     }
-                    className={`text-sm transition-all duration-300 ${
-                      isLost
-                        ? 'opacity-20 scale-75 grayscale'
-                        : 'opacity-100 scale-100 drop-shadow-[0_0_6px_rgba(244,63,94,0.6)]'
+                    className={`flex text-pen transition-all duration-300 ${
+                      isLost ? 'opacity-30 scale-90' : 'opacity-100 scale-100'
                     }`}
                   >
-                    {isLost ? '🖤' : '❤️'}
+                    <HeartGlyph lost={isLost} />
                   </motion.span>
                 );
               })}
@@ -703,9 +770,9 @@ export function GameNonogram() {
                     animate={{ opacity: 1, y: -22, scale: 1 }}
                     exit={{ opacity: 0, y: -30 }}
                     transition={{ duration: 0.45 }}
-                    className="absolute -top-1 left-1/2 -translate-x-1/2 pointer-events-none px-2 py-0.5 rounded-full bg-rose-500 text-white font-black text-[10px] tracking-wide whitespace-nowrap shadow-lg shadow-rose-500/50"
+                    className="absolute -top-1 left-1/2 -translate-x-1/2 pointer-events-none rounded-[4px] bg-pen px-2 py-0.5 font-hand text-[12px] font-bold whitespace-nowrap text-white"
                   >
-                    -1 LIFE!
+                    −1 life
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -905,41 +972,53 @@ export function GameNonogram() {
       {/* ── Victory Modal ──────────────────────────────────────────────── */}
       <AnimatePresence>
         {status === 'WON' && (
-          <div className="fixed inset-0 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="fixed inset-0 bg-[rgb(30_26_20/0.45)] backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
             <motion.div
               initial={{ opacity: 0, scale: 0.88, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.88, y: 15 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="w-full max-w-md rounded-3xl border border-border/90 bg-surface/95 backdrop-blur-2xl p-7 shadow-2xl flex flex-col items-center text-center"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${currentPuzzle.title} solved`}
+              className="sticky-note taped relative flex w-full max-w-md flex-col items-center px-6 pb-6 pt-8 text-center sm:px-7 [--note-color:var(--sticky-green)] [--note-rot:-1deg]"
             >
-              {/* Glowing Pixel Art Avatar */}
-              <div className="w-20 h-20 rounded-3xl flex items-center justify-center text-4xl mb-3 shadow-2xl bg-accent/20 border border-accent/40 animate-pulse">
+              <span
+                aria-hidden="true"
+                className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.2s] [--stamp-rot:12deg]"
+              >
+                Solved
+              </span>
+              {/* The revealed picture's icon */}
+              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-paper/80 text-4xl">
                 {currentPuzzle.icon}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight mb-1">
-                {currentPuzzle.title} Solved!
+              <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">
+                {currentPuzzle.title} solved!
               </h2>
-              <p className="text-xs text-foreground-secondary mb-3 max-w-xs">
+              <p className="text-sm text-[#5b5230] mb-3 max-w-xs">
                 You have successfully revealed the hidden pixel art!
               </p>
 
               {/* New Record Banner */}
               {(currentBestTime === 0 || timer <= currentBestTime) && (
-                <div className="mb-4 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-400 font-black text-xs flex items-center gap-1.5 animate-pulse shadow-xs">
-                  <span>🏆</span>
-                  <span>NEW FASTEST TIME!</span>
-                </div>
+                <p className="mb-3 flex items-center gap-1.5 font-hand text-[16px] font-bold text-[#2b2614]">
+                  <span className="text-[#c48a0c]">
+                    <TrophyGlyph />
+                  </span>
+                  <span className="hl">New fastest time!</span>
+                </p>
               )}
 
-              {/* Stars Animation */}
-              <div className="flex items-center gap-2 text-3xl mb-5">
+              {/* Stars */}
+              <div className="flex items-center gap-2 text-3xl mb-4" role="img" aria-label={`${stars} of 3 stars`}>
                 {[1, 2, 3].map((starIdx) => (
                   <span
                     key={starIdx}
+                    aria-hidden="true"
                     className={`transition-transform duration-300 ${
-                      starIdx <= stars ? 'text-amber-400 scale-110 drop-shadow-md' : 'text-border/60'
+                      starIdx <= stars ? 'text-[#c48a0c] scale-110' : 'text-[#5b5230]/25'
                     }`}
                   >
                     ★
@@ -948,30 +1027,30 @@ export function GameNonogram() {
               </div>
 
               {/* Stats Card */}
-              <div className="w-full grid grid-cols-3 gap-2.5 mb-6">
-                <div className="rounded-2xl border border-border/80 bg-surface-hover/70 p-3">
-                  <span className="text-[10px] uppercase font-bold text-foreground-muted block mb-1">
+              <div className="w-full grid grid-cols-3 gap-2.5 mb-5">
+                <div className="rounded-[6px] bg-paper/80 p-3">
+                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">
                     Time
                   </span>
-                  <span className="text-base font-black text-foreground font-mono">
+                  <span className="font-mono text-base font-bold tabular-nums text-[#2b2614]">
                     {formatTime(timer)}
                   </span>
                 </div>
 
-                <div className="rounded-2xl border border-border/80 bg-surface-hover/70 p-3">
-                  <span className="text-[10px] uppercase font-bold text-foreground-muted block mb-1">
+                <div className="rounded-[6px] bg-paper/80 p-3">
+                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">
                     Mistakes
                   </span>
-                  <span className="text-base font-black text-foreground font-mono">
+                  <span className="font-mono text-base font-bold tabular-nums text-[#2b2614]">
                     {mistakes} / 3
                   </span>
                 </div>
 
-                <div className="rounded-2xl border border-border/80 bg-surface-hover/70 p-3">
-                  <span className="text-[10px] uppercase font-bold text-foreground-muted block mb-1">
+                <div className="rounded-[6px] bg-paper/80 p-3">
+                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">
                     Score
                   </span>
-                  <span className="text-base font-black text-accent tabular-nums">
+                  <span className="font-mono text-base font-bold tabular-nums text-accent">
                     {score}
                   </span>
                 </div>
@@ -982,15 +1061,15 @@ export function GameNonogram() {
                 <button
                   type="button"
                   onClick={handleNextPuzzle}
-                  className="w-full py-3 rounded-2xl bg-accent hover:bg-accent-hover text-white font-bold text-xs shadow-lg shadow-accent/20 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>Play Next Puzzle</span>
-                  <span>➔</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </button>
                 <button
                   type="button"
                   onClick={openMenu}
-                  className="w-full py-2.5 rounded-2xl border border-border/80 bg-surface/60 hover:bg-surface text-foreground-secondary hover:text-foreground text-xs font-semibold transition-all cursor-pointer"
+                  className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   Change Level
                 </button>
@@ -1001,18 +1080,26 @@ export function GameNonogram() {
 
         {/* ── Game Over Modal (Lost 3 Lives) ─────────────────────────────── */}
         {status === 'LOST' && (
-          <div className="fixed inset-0 bg-background/85 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="fixed inset-0 bg-[rgb(30_26_20/0.45)] backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="w-full max-w-sm rounded-3xl border border-border/90 bg-surface/95 backdrop-blur-2xl p-7 shadow-2xl flex flex-col items-center text-center"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Out of lives"
+              className="sticky-note taped relative flex w-full max-w-sm flex-col items-center px-6 pb-6 pt-8 text-center sm:px-7 [--note-color:var(--sticky-pink)] [--note-rot:1deg]"
             >
-              <span className="text-5xl mb-3 animate-bounce">💥</span>
-              <h3 className="text-2xl font-black text-foreground tracking-tight mb-1">
-                Out of Lives!
+              <span
+                aria-hidden="true"
+                className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[14px] tabular-nums [--stamp-delay:0.2s] [--stamp-rot:12deg]"
+              >
+                3/3
+              </span>
+              <h3 className="font-hand text-[1.9rem] font-bold leading-none mb-2">
+                Out of lives!
               </h3>
-              <p className="text-xs text-foreground-secondary mb-6 leading-relaxed">
+              <p className="text-sm text-[#5b5230] mb-5 leading-relaxed">
                 You made 3 mistakes in this puzzle. Review the board or start fresh with a new matrix!
               </p>
 
@@ -1020,15 +1107,15 @@ export function GameNonogram() {
                 <button
                   type="button"
                   onClick={handleNextPuzzle}
-                  className="w-full py-3 rounded-2xl bg-accent text-white font-bold text-xs hover:bg-accent-hover active:scale-95 transition-all cursor-pointer shadow-md flex items-center justify-center gap-1.5"
+                  className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>Play Again</span>
-                  <span>➔</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </button>
                 <button
                   type="button"
                   onClick={openMenu}
-                  className="w-full py-2.5 rounded-2xl border border-border/80 bg-surface/60 hover:bg-surface text-foreground-secondary hover:text-foreground text-xs font-semibold transition-all cursor-pointer"
+                  className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   Change Level
                 </button>
@@ -1039,21 +1126,25 @@ export function GameNonogram() {
 
         {/* ── How to Play Modal ──────────────────────────────────────────── */}
         {showRules && (
-          <div className="fixed inset-0 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+          <div className="fixed inset-0 bg-[rgb(30_26_20/0.45)] backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md rounded-3xl border border-border bg-surface/95 backdrop-blur-xl p-6 sm:p-7 shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="How to play"
+              className="sheet taped relative w-full max-w-md rounded-[6px] p-6 pt-7 sm:p-7 sm:pt-8 [--tape-rot:2deg]"
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-black text-foreground flex items-center gap-2">
-                  <span>📖</span> How to Play Neon Nonogram
+                <h3 className="font-hand text-[1.5rem] font-bold leading-tight text-accent">
+                  How to play
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowRules(false)}
-                  className="p-1.5 rounded-xl hover:bg-surface-hover text-foreground-muted hover:text-foreground text-sm cursor-pointer"
+                  aria-label="Close"
+                  className={`flex h-9 w-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
                 >
                   ✕
                 </button>

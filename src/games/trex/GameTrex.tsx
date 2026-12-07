@@ -138,6 +138,9 @@ export function GameTrex() {
   const displayHighScore = user
     ? Math.max(user.bestScoreTrex || 0, gameState.highScore)
     : gameState.highScore;
+  // A phone-sized canvas leaves too little room under its prompt for a full-height button;
+  // tapping the canvas starts the run there too.
+  const overlayButtonSize = canvasScale < 0.6 ? 'h-8 min-h-8 px-3.5 text-[13px]' : 'h-11 px-5 text-[14px]';
 
   return (
     <>
@@ -173,7 +176,7 @@ export function GameTrex() {
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Score
               </span>
-              <span className="text-lg font-bold text-foreground tabular-nums">
+              <span className="font-mono text-lg font-bold text-foreground tabular-nums">
                 {gameState.score}
               </span>
             </div>
@@ -181,7 +184,7 @@ export function GameTrex() {
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Best
               </span>
-              <span className="text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
+              <span className="font-mono text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
                 {displayHighScore}
               </span>
             </div>
@@ -255,10 +258,12 @@ export function GameTrex() {
 
             {/* Game-over overlay */}
             {gameState.isGameOver && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/10 backdrop-blur-[2px] rounded-2xl">
+              <div className="absolute inset-0 bg-black/10 backdrop-blur-[2px] rounded-2xl">
+                {/* Sits just under the canvas's "Press Space or Tap to restart" line at every scale */}
+                <div className="absolute inset-x-0 flex justify-center" style={{ top: Math.round(140 * canvasScale + 6) }}>
                 <button
                   onClick={startGame}
-                  className="mt-12 flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-accent/25 transition-all hover:bg-accent-hover hover:shadow-xl hover:-translate-y-0.5"
+                  className={`btn-ink ${overlayButtonSize} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
                 >
                   <svg
                     width="16"
@@ -274,15 +279,18 @@ export function GameTrex() {
                   </svg>
                   Play Again
                 </button>
+                </div>
               </div>
             )}
 
             {/* Pre-game overlay */}
             {!gameState.isPlaying && !gameState.isGameOver && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl">
+              <div className="absolute inset-0 rounded-2xl">
+                {/* Sits just under the canvas's "Press Space or Tap to start" line at every scale */}
+                <div className="absolute inset-x-0 flex justify-center" style={{ top: Math.round(132 * canvasScale + 6) }}>
                 <button
                   onClick={startGame}
-                  className="flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-accent/25 transition-all hover:bg-accent-hover hover:shadow-xl hover:-translate-y-0.5 animate-pulse"
+                  className={`btn-ink ${overlayButtonSize} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
                 >
                   <svg
                     width="18"
@@ -297,6 +305,7 @@ export function GameTrex() {
                   </svg>
                   Start Game
                 </button>
+                </div>
               </div>
             )}
           </div>

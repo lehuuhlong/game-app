@@ -204,7 +204,7 @@ export function GameBattleship() {
                 onClick={handleCreateRoom}
                 className={`${BTN_PRIMARY} w-full`}
               >
-                🚢 Create Room
+                Create Room
               </button>
             </div>
 

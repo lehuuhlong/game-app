@@ -176,7 +176,7 @@ export function GameMonopoly() {
       }`}>
         {/* Main Header (Shown on lobby/waiting) */}
         {screen !== 'playing' && screen !== 'finished' && (
-          <div className="w-full text-center sm:text-left">
+          <div className="w-full text-center sm:pl-6 sm:text-left">
             <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
               Mono<span className="text-pen">poly</span>
             </h1>
