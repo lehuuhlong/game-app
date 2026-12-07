@@ -7,11 +7,12 @@ import { LoginModal } from '@/components/auth/LoginModal';
 import { useMonopoly } from './useMonopoly';
 import { MonopolyBoard } from './MonopolyBoard';
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
+import { useRoomDeepLink } from '@/lib/roomDeepLink';
 
 type Screen = 'lobby' | 'waiting' | 'playing' | 'finished';
 
 export function GameMonopoly() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [screenState, setScreenState] = useState<Screen>('lobby');
   const screenRef = useRef<Screen>('lobby');
@@ -125,14 +126,24 @@ export function GameMonopoly() {
     hookJoinRoom(newId, 'create');
   };
 
-  const handleJoinRoom = () => {
+  const joinByCode = (code: string) => {
     if (!user) { setShowLogin(true); return; }
-    const id = joinInput.trim().toUpperCase();
+    const id = code.trim().toUpperCase();
     if (!id) { setJoinError('Please enter a room code.'); return; }
     setJoinError('');
     setRoomId(id);
     hookJoinRoom(id, 'join');
   };
+  const handleJoinRoom = () => joinByCode(joinInput);
+
+  // Invite links (/games/monopoly?room=CODE): fill the code in and join like the Join button
+  useRoomDeepLink({
+    active: !isLoading && screen === 'lobby',
+    canJoin: !!user,
+    onCode: setJoinInput,
+    onJoin: joinByCode,
+    onNeedIdentity: () => setShowLogin(true),
+  });
 
   const handleLeaveRoom = () => {
     leaveRoom(roomId);

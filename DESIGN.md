@@ -253,7 +253,7 @@ The visual interface prioritizes clarity: interactive cards lift smoothly on hov
 **Scope (Observatory + Wall + Arena).** Game Portal connects three dark surfaces under one blue action family and one tabular-numeric system across **25 browser games** (including **7 live online multiplayer titles**):
 - **Wall (`[data-surface="wall"]`)** governs the browse-and-rank pages `/games` and `/leaderboard` (user redesign, 2026-12-03/04) and `/rewards` (moved onto the Wall, 2026-12-06): a blue-black ground, raised ink-navy glass cards that share the navy of the game art, five muted genre accents and a bright steel-blue action. See the **Wall surface** subsections below.
 - **Observatory (`[data-surface="observatory"]` / `.observatory`)** governs the landing page and player profiles (`/`, `/players/*`): near-black space ground (`#03050b`), hairline 1px rings and panels, Saira extralight expanded uppercase display, wide-tracked HUD labels (11px floor), and Instrument Gold wayfinding.
-- **Arena (`[data-surface="arena"]`)** governs all 25 `/games/*` play routes: Abyssal Navy canvas (`#050a18`), Deep Slate surfaces (`#111827`), `Inter` UI typography, `GameStage` and `MatchLobby` shells, and `#5070b8` actions. `Navbar` and `Footer` adapt seamlessly between `#03050b` on Observatory routes, `#080a0f` on Wall routes and `#050a18` on Arena routes (with a slim single-row Arena utility footer on `/games/*`) so there is never a two-tone seam.
+- **Arena (`[data-surface="arena"]`)** governs all 25 `/games/*` play routes: Abyssal Navy canvas (`#050a18`), Deep Slate surfaces (`#111827`), `Inter` UI typography, `GameStage` shells, and `#5070b8` actions. `Navbar` and `Footer` adapt seamlessly between `#03050b` on Observatory routes, `#080a0f` on Wall routes and `#050a18` on Arena routes (with a slim single-row Arena utility footer on `/games/*`) so there is never a two-tone seam.
 
 ## Colors
 
@@ -460,9 +460,9 @@ Current sliding indicators (keep this list up to date):
 
 A control inside a scrolling container needs `layoutScroll` on that container (as a `motion.div`), or the indicator starts from the wrong place after the container scrolls.
 
-### Shared Arena Infrastructure (`GameStage` & `MatchLobby`)
+### Shared Arena Infrastructure (`GameStage` & room invite links)
 - **GameStage:** Canonical `<div>` wrapper (never nested `<main>`) with unified top utility row (`← Games`, `Leaderboard`, `?` Rules drawer via `PortalDialog`, Mute/Pause/Restart buttons with auto-`.blur()` and `min-h-11 min-w-11`), aligned title/subtitle/mode badge, and optional stats strip.
-- **MatchLobby & RematchBar:** Unified multiplayer create/join flow across all 7 live-room games (`caro`, `chess`, `battleship`, `wordchain`, `monopoly`, `billiards`, `typecomet`), featuring `?room=` / `?mode=multiplayer` deep-linking, 1-click invite URL copy, `3:00` countdown, honest Socket-offline notice, `HeadToHeadBadge` with Crossed-Orbit SVG, and two-player rematch ready-check.
+- **Room invite links:** each of the 7 live-room games (`caro`, `chess`, `battleship`, `wordchain`, `monopoly`, `billiards`, `typecomet`) keeps its own create/join lobby. A `/games/<id>?room=CODE` link (friend invites, "Rooms open now") goes through `useRoomDeepLink` (`src/lib/roomDeepLink.ts`): the code fills the join input and the game joins the room the way its Join button does, after the username prompt for a guest.
 
 ### Stat & Badge Chips
 - **Style:** Neutral background (`#050a18` or `#111827`) with subtle `1px` border (`#1e293b`) and crisp inline SVG icons (no structural emojis).

@@ -15,6 +15,7 @@ import type { BotLevel } from "@/lib/botMatch";
 import type { ChessColor } from "@/types/socket";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from "@/components/wall/ui";
+import { useRoomDeepLink } from "@/lib/roomDeepLink";
 
 function formatEndReason(
   reason: string | null,
@@ -56,7 +57,7 @@ function formatEndReason(
 }
 
 export function GameChess() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [joinInput, setJoinInput] = useState("");
   const [copied, setCopied] = useState(false);
@@ -112,6 +113,15 @@ export function GameChess() {
     }
     joinRoom(joinInput);
   }, [user, joinInput, joinRoom]);
+
+  // Invite links (/games/chess?room=CODE): fill the code in and join like the Join button
+  useRoomDeepLink({
+    active: !isLoading && !botGame && screen === "lobby",
+    canJoin: !!user,
+    onCode: setJoinInput,
+    onJoin: joinRoom,
+    onNeedIdentity: () => setShowLogin(true),
+  });
 
   const handleCopyCode = useCallback(() => {
     if (!roomId) return;

@@ -13,6 +13,9 @@ interface BilliardsLobbyProps {
   statusMsg: string;
   error: string | null;
   joinError: string | null;
+  /** The join input (kept by GameBilliards, which fills it from an invite link). */
+  joinInput: string;
+  onJoinInputChange: (code: string) => void;
   onCreateRoom: () => void;
   onJoinRoom: (code: string) => void;
   onLeaveRoom: () => void;
@@ -25,11 +28,12 @@ export function BilliardsLobby({
   statusMsg,
   error,
   joinError,
+  joinInput,
+  onJoinInputChange: setJoinInput,
   onCreateRoom,
   onJoinRoom,
   onLeaveRoom,
 }: BilliardsLobbyProps) {
-  const [joinInput, setJoinInput] = useState("");
   const [copied, setCopied] = useState(false);
 
   const handleCopyCode = async () => {

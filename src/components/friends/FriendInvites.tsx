@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Room invitations from friends: a card per invitation with Join (opens the game with the room
- * code, src/components/shared/MatchLobby.tsx reads `?room=`) and Decline (tells the friend).
+ * Room invitations from friends: a card per invitation with Join (opens the game with `?room=CODE`,
+ * which the game's lobby joins through useRoomDeepLink in src/lib/roomDeepLink.ts) and Decline
+ * (tells the friend).
  * Top of the screen on phones (reward toasts use the bottom), bottom-left on larger screens.
  */
 

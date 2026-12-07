@@ -17,6 +17,7 @@ import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from "@/components/wall/ui"
 import type { BotLevel } from "@/lib/botMatch";
 import type { SignedMatchResult } from "@/types/socket";
 import { isSignedRecorder, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
+import { useRoomDeepLink } from "@/lib/roomDeepLink";
 
 const GRID_SIZE = 25;
 const TURN_SECONDS = 30;
@@ -27,7 +28,7 @@ function makeEmptyBoard(): CellValue[][] {
 }
 
 export function GameCaro() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, isLoading } = useAuth();
   const userRef = useRef(user);
   userRef.current = user;
   const refreshUserRef = useRef(refreshUser);
@@ -398,12 +399,22 @@ export function GameCaro() {
     joinRoom(newId, "create");
   };
 
-  const handleJoinRoom = () => {
-    const id = joinInput.trim().toUpperCase();
+  const joinByCode = (code: string) => {
+    const id = code.trim().toUpperCase();
     if (!id) { setJoinError("Please enter a room code."); return; }
     setJoinError("");
     joinRoom(id, "join");
   };
+  const handleJoinRoom = () => joinByCode(joinInput);
+
+  // Invite links (/games/caro?room=CODE): fill the code in and join like the Join button
+  useRoomDeepLink({
+    active: !isLoading && !botGame && screen === "lobby",
+    canJoin: !!user,
+    onCode: setJoinInput,
+    onJoin: joinByCode,
+    onNeedIdentity: () => setShowLogin(true),
+  });
 
   const handleCellClick = (row: number, col: number) => {
     if (screen !== "playing") return;
