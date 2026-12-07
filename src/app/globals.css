@@ -353,6 +353,63 @@ body:has(> header[data-surface="arena"]) {
   }
 }
 
+/* Seasonal particles (SeasonalLayer.tsx): compositor-only properties, so the browser runs
+   them without main-thread work. The fall moves `translate` and the sway `transform` on the
+   same element; durations, delays and --fx-dx come from inline styles. */
+@keyframes fx-fall {
+  from {
+    translate: 0 -48px;
+  }
+  to {
+    translate: var(--fx-dx, 0px) calc(100vh + 48px);
+  }
+}
+@keyframes fx-rise {
+  from {
+    translate: 0 calc(100vh + 48px);
+  }
+  to {
+    translate: var(--fx-dx, 0px) -48px;
+  }
+}
+@keyframes fx-sway {
+  from {
+    transform: translateX(-19px);
+  }
+  to {
+    transform: translateX(19px);
+  }
+}
+@keyframes fx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fx-swing {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes fx-twinkle {
+  from {
+    opacity: 0.44;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fx-layer {
+  contain: strict;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer {
+    display: none;
+  }
+}
+
 /* Pulse ring animation for "LIVE" indicators */
 /* Landing hero copy entrance (ObservatoryHero): CSS rather than Framer so it starts at first
    paint and the server-rendered headline is never hidden until hydration (LCP). */

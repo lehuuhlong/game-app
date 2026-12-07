@@ -10,7 +10,7 @@
  * Preview any theme with `?event=<theme>` (e.g. /?event=tet); `?event=none` clears it.
  */
 
-import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { THEMES, getActiveEvent, type ParticleKind, type ThemeId } from "@/config/progression/events";
 
@@ -114,20 +114,20 @@ export function SeasonalProvider({ children }: { children: ReactNode }) {
 }
 
 // ── Particles ───────────────────────────────────────────────────────
-
-interface Particle {
-  x: number;
-  y: number;
-  r: number;
-  vx: number;
-  vy: number;
-  rot: number;
-  vr: number;
-  phase: number;
-  color: string;
-}
+//
+// Each particle is a tiny SVG moved by CSS transform/opacity animations (globals.css,
+// `fx-*`), which the browser runs on the compositor: the main thread does no per-frame
+// work, so page navigation and input never compete with the effect. (A full-screen
+// canvas redrawn every frame cost a phone ~40% of a core on every page.)
 
 const RISING: ParticleKind[] = ["heart", "bubble", "lantern", "spark"];
+/** Particles stop at this many for the viewport classes below (CSS hides the rest). */
+const MAX_PARTICLES = 42;
+const MAX_LANTERNS = 14;
+/** Viewport height the fall speeds are tuned for; taller screens fall proportionally faster. */
+const REF_HEIGHT = 900;
+/** Horizontal sway: ±19 px over a ~7.9 s cycle. */
+const SWAY_HALF_PERIOD_S = 3.93;
 
 function palette(theme: ThemeId): string[] {
   const t = THEMES[theme];
@@ -145,184 +145,195 @@ function palette(theme: ThemeId): string[] {
   }
 }
 
-function spawn(kind: ParticleKind, w: number, h: number, colors: string[], anywhere: boolean): Particle {
-  const rising = RISING.includes(kind);
-  const size = kind === "snow" ? 1.2 + Math.random() * 2.4 : kind === "lantern" ? 5 + Math.random() * 4 : kind === "spark" ? 1.5 + Math.random() * 2.5 : 3 + Math.random() * 3.5;
-  const speed = kind === "snow" ? 0.25 + Math.random() * 0.55 : kind === "lantern" ? 0.15 + Math.random() * 0.2 : 0.3 + Math.random() * 0.45;
-  return {
-    x: Math.random() * w,
-    y: anywhere ? Math.random() * h : rising ? h + 20 : -20,
-    r: size,
-    vx: (Math.random() - 0.5) * 0.3,
-    vy: rising ? -speed : speed,
-    rot: Math.random() * Math.PI * 2,
-    vr: (Math.random() - 0.5) * 0.02,
-    phase: Math.random() * Math.PI * 2,
-    color: colors[Math.floor(Math.random() * colors.length)],
+/** Deterministic random (Park–Miller) so the layout is stable and rendering stays pure. */
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
   };
 }
 
-function draw(ctx: CanvasRenderingContext2D, kind: ParticleKind, p: Particle, t: number) {
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.rotate(p.rot);
-  ctx.fillStyle = p.color;
-  ctx.strokeStyle = p.color;
-  const r = p.r;
+interface Particle {
+  /** Left edge, % of the viewport width. */
+  left: number;
+  r: number;
+  color: string;
+  /** Seconds to cross the reference viewport height. */
+  travel: number;
+  /** Total horizontal drift over one crossing, px. */
+  drift: number;
+  /** Seconds per full turn; negative turns counter-clockwise. 0 = no spin. */
+  spin: number;
+  /** 0..1 offsets of each loop, so particles start spread over the screen. */
+  phase: number;
+  swayPhase: number;
+  spinPhase: number;
+  /** Viewport class at which this particle appears (density grows with screen size). */
+  tier: 0 | 1 | 2 | 3;
+}
+
+function makeParticles(kind: ParticleKind, colors: string[]): Particle[] {
+  const rand = seeded(kind.length * 7919 + colors.length);
+  const lantern = kind === "lantern";
+  const count = lantern ? MAX_LANTERNS : MAX_PARTICLES;
+  const list: Particle[] = [];
+  for (let i = 0; i < count; i++) {
+    const r = kind === "snow" ? 1.2 + rand() * 2.4 : lantern ? 5 + rand() * 4 : kind === "spark" ? 1.5 + rand() * 2.5 : 3 + rand() * 3.5;
+    // px per 60 Hz frame, as the canvas version used.
+    const speed = kind === "snow" ? 0.25 + rand() * 0.55 : lantern ? 0.15 + rand() * 0.2 : 0.3 + rand() * 0.45;
+    const vx = (rand() - 0.5) * 0.3;
+    const vr = (rand() - 0.5) * 0.02;
+    const travel = (REF_HEIGHT + 96) / (speed * 60);
+    const radPerSecond = Math.abs(vr) * 60;
+    // Phone ~10, tablet ~24, laptop ~36, desktop 42 (lanterns: 4 / 9 / 14).
+    const tier = lantern ? (i < 4 ? 0 : i < 9 ? 1 : 2) : i < 10 ? 0 : i < 24 ? 1 : i < 36 ? 2 : 3;
+    list.push({
+      left: rand() * 100,
+      r,
+      color: colors[Math.floor(rand() * colors.length)],
+      travel,
+      drift: vx * 60 * travel,
+      spin: radPerSecond < 0.05 ? 0 : (Math.sign(vr) * (Math.PI * 2)) / radPerSecond,
+      phase: rand(),
+      swayPhase: rand(),
+      spinPhase: rand(),
+      tier,
+    });
+  }
+  return list;
+}
+
+const TIER_CLASS = ["block", "hidden md:block", "hidden lg:block", "hidden xl:block"] as const;
+
+/** Half-size of the SVG box per kind, in units of r. */
+function extent(kind: ParticleKind) {
+  return kind === "spark" ? 2.1 : kind === "lantern" || kind === "flower" ? 1.45 : 1.25;
+}
+
+/** The particle's shape, centred on 0,0 — the same geometry the canvas version drew. */
+function Shape({ kind, r, color }: { kind: ParticleKind; r: number; color: string }) {
   switch (kind) {
     case "snow":
-      ctx.globalAlpha = 0.75;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      break;
+      return <circle r={r} fill={color} opacity={0.75} />;
     case "spark": {
-      ctx.globalAlpha = 0.35 + 0.45 * Math.abs(Math.sin(t * 0.002 + p.phase));
-      ctx.beginPath();
-      ctx.moveTo(0, -r * 2);
-      ctx.lineTo(r * 0.45, -r * 0.45);
-      ctx.lineTo(r * 2, 0);
-      ctx.lineTo(r * 0.45, r * 0.45);
-      ctx.lineTo(0, r * 2);
-      ctx.lineTo(-r * 0.45, r * 0.45);
-      ctx.lineTo(-r * 2, 0);
-      ctx.lineTo(-r * 0.45, -r * 0.45);
-      ctx.closePath();
-      ctx.fill();
-      break;
+      const a = r * 0.45;
+      const b = r * 2;
+      return <polygon points={`0,${-b} ${a},${-a} ${b},0 ${a},${a} 0,${b} ${-a},${a} ${-b},0 ${-a},${-a}`} fill={color} opacity={0.8} />;
     }
     case "petal":
-      ctx.globalAlpha = 0.7;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r, r * 0.55, 0, 0, Math.PI * 2);
-      ctx.fill();
-      break;
+      return <ellipse rx={r} ry={r * 0.55} fill={color} opacity={0.7} />;
     case "flower":
-      ctx.globalAlpha = 0.65;
-      for (let i = 0; i < 5; i++) {
-        ctx.rotate((Math.PI * 2) / 5);
-        ctx.beginPath();
-        ctx.ellipse(0, -r * 0.6, r * 0.38, r * 0.62, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      break;
+      return (
+        <g fill={color}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <ellipse key={i} cy={-r * 0.6} rx={r * 0.38} ry={r * 0.62} opacity={0.65} transform={`rotate(${72 * (i + 1)})`} />
+          ))}
+        </g>
+      );
     case "heart":
-      ctx.globalAlpha = 0.55;
-      ctx.rotate(-p.rot);
-      ctx.beginPath();
-      ctx.moveTo(0, r * 0.9);
-      ctx.bezierCurveTo(-r * 1.4, -r * 0.1, -r * 0.6, -r * 1.2, 0, -r * 0.4);
-      ctx.bezierCurveTo(r * 0.6, -r * 1.2, r * 1.4, -r * 0.1, 0, r * 0.9);
-      ctx.fill();
-      break;
+      return (
+        <path
+          d={`M0 ${r * 0.9}C${-r * 1.4} ${-r * 0.1} ${-r * 0.6} ${-r * 1.2} 0 ${-r * 0.4}C${r * 0.6} ${-r * 1.2} ${r * 1.4} ${-r * 0.1} 0 ${r * 0.9}Z`}
+          fill={color}
+          opacity={0.55}
+        />
+      );
     case "star": {
-      ctx.globalAlpha = 0.3 + 0.4 * Math.abs(Math.sin(t * 0.0015 + p.phase));
-      ctx.beginPath();
+      const pts: string[] = [];
       for (let i = 0; i < 10; i++) {
         const rad = i % 2 === 0 ? r : r * 0.45;
         const a = (i * Math.PI) / 5 - Math.PI / 2;
-        ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        pts.push(`${(Math.cos(a) * rad).toFixed(2)},${(Math.sin(a) * rad).toFixed(2)}`);
       }
-      ctx.closePath();
-      ctx.fill();
-      break;
+      return <polygon points={pts.join(" ")} fill={color} opacity={0.7} />;
     }
     case "bubble":
-      ctx.globalAlpha = 0.45;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-      break;
+      return <circle r={r} fill="none" stroke={color} strokeWidth={1} opacity={0.45} />;
     case "lantern":
-      ctx.rotate(-p.rot + Math.sin(t * 0.001 + p.phase) * 0.12);
-      ctx.globalAlpha = 0.6;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * 0.8, r, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = "#f3dfae";
-      ctx.fillRect(-r * 0.35, -r * 1.15, r * 0.7, r * 0.22);
-      ctx.fillRect(-r * 0.35, r * 0.95, r * 0.7, r * 0.22);
-      break;
+      return (
+        <g>
+          <ellipse rx={r * 0.8} ry={r} fill={color} opacity={0.6} />
+          <rect x={-r * 0.35} y={-r * 1.15} width={r * 0.7} height={r * 0.22} fill="#f3dfae" opacity={0.5} />
+          <rect x={-r * 0.35} y={r * 0.95} width={r * 0.7} height={r * 0.22} fill="#f3dfae" opacity={0.5} />
+        </g>
+      );
     case "leaf":
-      ctx.globalAlpha = 0.6;
-      ctx.beginPath();
-      ctx.moveTo(-r, 0);
-      ctx.quadraticCurveTo(0, -r * 0.9, r, 0);
-      ctx.quadraticCurveTo(0, r * 0.9, -r, 0);
-      ctx.fill();
-      break;
+      return <path d={`M${-r} 0Q0 ${-r * 0.9} ${r} 0Q0 ${r * 0.9} ${-r} 0Z`} fill={color} opacity={0.6} />;
   }
-  ctx.restore();
 }
 
 function Particles() {
   const { theme, effects } = useSeasonal();
   const pathname = usePathname() ?? "/";
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const inArena = /^\/games\/.+/.test(pathname);
   const active = Boolean(theme) && effects && !inArena;
+  const kind = theme ? THEMES[theme].particle : null;
+  const particles = useMemo(() => (theme && kind ? makeParticles(kind, palette(theme)) : []), [theme, kind]);
 
-  useEffect(() => {
-    if (!active || !theme) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const kind = THEMES[theme].particle;
-    const colors = palette(theme);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w = 0;
-    let h = 0;
-    let parts: Particle[] = [];
-    const resize = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(kind === "lantern" ? 14 : 42, (w * h) / (kind === "lantern" ? 90000 : 32000)));
-      parts = Array.from({ length: count }, () => spawn(kind, w, h, colors, true));
-    };
-    resize();
-    window.addEventListener("resize", resize);
+  if (!active || !kind) return null;
+  const rising = RISING.includes(kind);
+  // Sparks and stars twinkle; lanterns sway instead of spinning; hearts stay upright.
+  const twinkle = kind === "spark" ? 0.79 : kind === "star" ? 1.05 : 0;
+  const ext = extent(kind);
 
-    let raf = 0;
-    let last = performance.now();
-    const loop = (now: number) => {
-      const dt = Math.min(3, (now - last) / 16.67);
-      last = now;
-      ctx.clearRect(0, 0, w, h);
-      for (let i = 0; i < parts.length; i++) {
-        const p = parts[i];
-        p.x += (p.vx + Math.sin(now * 0.0008 + p.phase) * 0.25) * dt;
-        p.y += p.vy * dt;
-        p.rot += p.vr * dt;
-        if (p.y > h + 24 || p.y < -24 || p.x < -24 || p.x > w + 24) parts[i] = spawn(kind, w, h, colors, false);
-        else draw(ctx, kind, p, now);
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    const onVisibility = () => {
-      cancelAnimationFrame(raf);
-      if (!document.hidden) {
-        last = performance.now();
-        raf = requestAnimationFrame(loop);
-      }
-    };
-    raf = requestAnimationFrame(loop);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", onVisibility);
-      ctx.clearRect(0, 0, w, h);
-    };
-  }, [active, theme]);
-
-  if (!active) return null;
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40" />;
+  return (
+    <div aria-hidden="true" className="fx-layer pointer-events-none fixed inset-0 z-40 overflow-hidden">
+      {particles.map((p, i) => {
+        const half = Math.ceil(p.r * ext) + 1;
+        const size = half * 2;
+        const spinning = kind !== "lantern" && kind !== "heart" && kind !== "snow" && kind !== "bubble" && p.spin !== 0;
+        // One element carries the fall (`translate`) and the sway (`transform`); a child only
+        // when the shape also turns or twinkles, so plain snow is one animated node.
+        const inner: string[][] = [];
+        if (kind === "lantern") inner.push(["fx-swing", "3.14s", `${(-p.spinPhase * 6.28).toFixed(2)}s`, "ease-in-out", "alternate"]);
+        if (spinning) inner.push(["fx-spin", `${Math.abs(p.spin).toFixed(1)}s`, `${(-p.spinPhase * Math.abs(p.spin)).toFixed(1)}s`, "linear", p.spin < 0 ? "reverse" : "normal"]);
+        if (twinkle) inner.push(["fx-twinkle", `${twinkle}s`, `${(-p.spinPhase * twinkle * 2).toFixed(2)}s`, "ease-in-out", "alternate"]);
+        const shape = (
+          <svg width={size} height={size} viewBox={`${-half} ${-half} ${size} ${size}`} className="block overflow-visible">
+            <Shape kind={kind} r={p.r} color={p.color} />
+          </svg>
+        );
+        return (
+          <div
+            key={i}
+            className={`absolute top-0 ${TIER_CLASS[p.tier]}`}
+            style={
+              {
+                left: `${p.left}%`,
+                width: size,
+                height: size,
+                marginLeft: -half,
+                marginTop: -half,
+                animationName: `${rising ? "fx-rise" : "fx-fall"}, fx-sway`,
+                animationDuration: `${p.travel.toFixed(2)}s, ${SWAY_HALF_PERIOD_S}s`,
+                animationDelay: `${(-p.phase * p.travel).toFixed(2)}s, ${(-p.swayPhase * SWAY_HALF_PERIOD_S * 2).toFixed(2)}s`,
+                animationTimingFunction: "linear, ease-in-out",
+                animationDirection: "normal, alternate",
+                animationIterationCount: "infinite",
+                "--fx-dx": `${p.drift.toFixed(1)}px`,
+              } as CSSProperties
+            }
+          >
+            {inner.length ? (
+              <div
+                style={{
+                  animationName: inner.map((a) => a[0]).join(", "),
+                  animationDuration: inner.map((a) => a[1]).join(", "),
+                  animationDelay: inner.map((a) => a[2]).join(", "),
+                  animationTimingFunction: inner.map((a) => a[3]).join(", "),
+                  animationDirection: inner.map((a) => a[4]).join(", "),
+                  animationIterationCount: "infinite",
+                }}
+              >
+                {shape}
+              </div>
+            ) : (
+              shape
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
