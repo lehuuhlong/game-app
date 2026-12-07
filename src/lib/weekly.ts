@@ -11,7 +11,7 @@
  *   replayed on the server whatever REPLAY_MODE says and ranked by the Daily Challenge rules
  *   (`scoreRun`); a better ranked attempt replaces the entry's best. The player is tracked on
  *   the `weekly:<week>` progression board, which pays prizes once the week has closed
- *   (`settleBoards` in src/lib/progression/actions.ts).
+ *   (claimed on /rewards: `claimWeekly` in src/lib/progression/actions.ts).
  * - Board (GET /api/weekly): entries by best result, then by who got there first; suspended
  *   accounts are left out.
  */
@@ -22,6 +22,7 @@ import dbConnect from '@/lib/mongodb';
 import WeeklyTournament, { type IWeeklyTournament } from '@/models/WeeklyTournament';
 import WeeklyEntry, { type IWeeklyAttempt, type WeeklyOutcome } from '@/models/WeeklyEntry';
 import User from '@/models/User';
+import PlayerProgress from '@/models/PlayerProgress';
 import {
   WEEKLY_ATTEMPTS,
   WEEKLY_BOARD_SIZE,
@@ -259,8 +260,9 @@ export interface WeeklyLast {
   metric: DailyGameRule['metric'];
   podium: WeeklyRow[];
   ranked: number;
-  /** The signed-in player's final place and prize, when they were ranked. */
-  me: { rank: number; coins: number; title: boolean; trophy: boolean } | null;
+  /** The signed-in player's final place and prize, when they were ranked; `claimed` once the
+   *  prize was claimed on /rewards. */
+  me: { rank: number; coins: number; title: boolean; trophy: boolean; claimed: boolean } | null;
 }
 
 export interface WeeklyState {
@@ -305,10 +307,11 @@ async function lastWeekOf(week: string, userId: string | null, banned: Ids): Pro
   const tournament = await WeeklyTournament.findOne({ week: prev }).select('game').lean();
   if (!tournament) return null;
   const rule = weeklyRuleFor(prev);
-  const [podium, ranked, rank] = await Promise.all([
+  const [podium, ranked, rank, claimed] = await Promise.all([
     topRows(prev, banned, 3),
     WeeklyEntry.countDocuments(rankedFilter(prev, banned)),
     userId ? weeklyRankOf(prev, userId) : null,
+    userId ? PlayerProgress.exists({ userId: new mongoose.Types.ObjectId(userId), settled: weeklyBoard(prev) }) : null,
   ]);
   const prize = rank ? weeklyPrize(rank) : null;
   return {
@@ -318,7 +321,7 @@ async function lastWeekOf(week: string, userId: string | null, banned: Ids): Pro
     metric: rule.metric,
     podium,
     ranked,
-    me: rank && prize ? { rank, coins: prize.coins, title: prize.title, trophy: prize.trophy } : null,
+    me: rank && prize ? { rank, coins: prize.coins, title: prize.title, trophy: prize.trophy, claimed: Boolean(claimed) } : null,
   };
 }
 
