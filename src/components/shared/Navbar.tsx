@@ -10,6 +10,7 @@ import { getNewGames } from "@/config/games";
 import { BrandMark } from "./BrandMark";
 import { useProgress, CoinIcon, FlameIcon, FramedAvatar, eventNeedsAttention } from "@/components/progress";
 import { useSeasonal, EventStrip } from "@/components/seasonal";
+import { FriendsMenu } from "@/components/friends";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -153,6 +154,8 @@ export function Navbar() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <RewardsChip />
+
+            <FriendsMenu />
 
             <UserMenu />
 

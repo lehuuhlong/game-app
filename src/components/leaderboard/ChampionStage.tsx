@@ -30,10 +30,11 @@ import {
 type Champion = { username: string; avatarUrl: string | null } | null;
 type Boards = Record<string, BoardRow[] | 'error' | undefined>;
 
-const keyOf = (game: BoardGame, level?: string) => `${game.id}:${level ?? ''}`;
+const keyOf = (game: BoardGame, level?: string, friends = false) => `${game.id}:${level ?? ''}${friends ? ':friends' : ''}`;
 
-async function loadBoard(game: BoardGame, level?: string): Promise<BoardRow[]> {
-  const res = await fetch(boardUrl(game.id, level));
+async function loadBoard(game: BoardGame, level?: string, friends = false): Promise<BoardRow[]> {
+  // Friends boards are per player: never reuse a cached copy across accounts.
+  const res = await fetch(boardUrl(game.id, level, friends), friends ? { cache: 'no-store' } : undefined);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   const list = Array.isArray(json.leaderboard) ? json.leaderboard : [];
@@ -378,7 +379,9 @@ export function ChampionStage({
   const game = BOARD_GAMES[index];
   const requestedLevel = params.get('level');
   const level = game.levels?.some((l) => l.id === requestedLevel) ? (requestedLevel as string) : defaultLevel(game);
-  const key = keyOf(game, level);
+  // Everyone, or the signed-in player and their friends (`?scope=friends`).
+  const friendsScope = Boolean(user) && params.get('scope') === 'friends';
+  const key = keyOf(game, level, friendsScope) + (friendsScope ? `:${user?.id}` : '');
   // Copy and calls to action follow the selected board (Keystroke Comet's Duel tab reads like a duel game)
   const shownGame = isDuelBoard(game, level) && !game.duel ? { ...game, duel: true } : game;
   const genre = boardGenre(game);
@@ -388,11 +391,13 @@ export function ChampionStage({
 
   const board = boards[key];
 
-  const navigate = (gameId: string, lv?: string) => {
+  const navigate = (gameId: string, lv?: string, scope: 'all' | 'friends' = friendsScope ? 'friends' : 'all') => {
     const next = new URLSearchParams(params.toString());
     next.set('game', gameId);
     if (lv) next.set('level', lv);
     else next.delete('level');
+    if (scope === 'friends') next.set('scope', 'friends');
+    else next.delete('scope');
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
 
@@ -412,13 +417,13 @@ export function ChampionStage({
   useEffect(() => {
     if (boards[key] !== undefined) return;
     let active = true;
-    loadBoard(game, level)
+    loadBoard(game, level, friendsScope)
       .then((rows) => active && setBoards((b) => ({ ...b, [key]: rows })))
       .catch(() => active && setBoards((b) => ({ ...b, [key]: 'error' })));
     return () => {
       active = false;
     };
-  }, [boards, game, key, level]);
+  }, [boards, game, key, level, friendsScope]);
 
   const retry = () =>
     setBoards((b) => {
@@ -491,14 +496,33 @@ export function ChampionStage({
         </Link>
       </div>
 
-      {game.levels && (
-        <div role="group" aria-label="Difficulty" className={`${SEGMENTS} mt-4 max-w-full overflow-x-auto [scrollbar-width:none]`}>
-          {game.levels.map((lv) => (
-            <button key={lv.id} type="button" aria-pressed={lv.id === level} onClick={() => navigate(game.id, lv.id)} className={segment(lv.id === level)}>
-              {lv.id === level && <SegmentPill id={`level-${game.id}`} />}
-              <span className="relative">{lv.label}</span>
-            </button>
-          ))}
+      {(game.levels || user) && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          {game.levels ? (
+            <div role="group" aria-label="Difficulty" className={`${SEGMENTS} max-w-full overflow-x-auto [scrollbar-width:none]`}>
+              {game.levels.map((lv) => (
+                <button key={lv.id} type="button" aria-pressed={lv.id === level} onClick={() => navigate(game.id, lv.id)} className={segment(lv.id === level)}>
+                  {lv.id === level && <SegmentPill id={`level-${game.id}`} />}
+                  <span className="relative">{lv.label}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span />
+          )}
+          {user && (
+            <div role="group" aria-label="Players shown" className={SEGMENTS}>
+              {(['all', 'friends'] as const).map((s) => {
+                const active = (s === 'friends') === friendsScope;
+                return (
+                  <button key={s} type="button" aria-pressed={active} onClick={() => navigate(game.id, level, s)} className={segment(active)}>
+                    {active && <SegmentPill id="board-scope" />}
+                    <span className="relative">{s === 'all' ? 'Everyone' : 'Friends'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -536,7 +560,7 @@ export function ChampionStage({
               <PlacePlate color="var(--tape-gold)">1st</PlacePlate>
               <p className={`${HEADING} text-[22px] text-chalk`}>Vacant</p>
               <p className="text-[14px] text-chalk-2">
-                Nobody holds this title yet.{' '}
+                {friendsScope ? 'Neither you nor your friends have a record here yet.' : 'Nobody holds this title yet.'}{' '}
                 <Link href={game.route} className={`rounded underline decoration-wall-line-strong underline-offset-4 hover:text-chalk ${FOCUS}`}>
                   {inviteText(shownGame, 1)}
                 </Link>

@@ -75,6 +75,8 @@ function kindLabel(kind: string): string {
       return "Leaderboard";
     case "season":
       return "Season pass";
+    case "friends":
+      return "Friends";
     default:
       return "Rewards";
   }

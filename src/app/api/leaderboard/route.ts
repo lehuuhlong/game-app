@@ -10,6 +10,8 @@
  * GET /api/leaderboard?game=wordle[&level=1…6]      → wins overall, or wins in N guesses
  * GET /api/leaderboard?game=typecomet&level=duel    → Keystroke Comet online duels
  * GET /api/leaderboard?game=typecomet&level=rating  → Keystroke Comet duel Elo
+ * …&scope=friends                                   → the same board over the signed-in player and
+ *                                                     their friends only (top 50, never cached)
  *
  * Every board is one indexed query on User (see the indexes in src/models/User.ts). Responses
  * are cached briefly at the edge: a board is read far more often than it changes.
@@ -20,6 +22,8 @@ import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import { avatarSrc } from "@/lib/avatar";
 import { ELO, isEloGame, type EloGame } from "@/config/elo";
+import { requireSignedIn } from "@/lib/authSession";
+import { friendIdsOf } from "@/lib/friends";
 
 type Row = Record<string, unknown> & { _id: unknown; username: string; avatarVersion?: number };
 type Board = {
@@ -34,7 +38,10 @@ type Board = {
 };
 
 const LIMIT = 10;
+/** A friends board lists the player and up to 200 friends: the top 50 of them. */
+const FRIENDS_LIMIT = 50;
 const CACHE_HEADERS = { "Cache-Control": "public, s-maxage=10, stale-while-revalidate=30" };
+const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" };
 
 const num = (u: Row, f: string) => (typeof u[f] === "number" ? (u[f] as number) : 0);
 
@@ -206,11 +213,18 @@ export async function GET(request: Request) {
     }
 
     await dbConnect();
+    const friendsScope = searchParams.get("scope") === "friends";
+    let scope: Record<string, unknown> = {};
+    if (friendsScope) {
+      const auth = await requireSignedIn(request);
+      if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status, headers: PRIVATE_HEADERS });
+      scope = { _id: { $in: [auth.userId, ...(await friendIdsOf(auth.userId))] } };
+    }
     // Suspended accounts (admin page) never rank.
-    const rows = (await User.find({ ...board.filter, banned: { $ne: true } })
+    const rows = (await User.find({ ...board.filter, ...scope, banned: { $ne: true } })
       .select(["username", "avatarVersion", ...board.fields].join(" "))
       .sort(board.sort)
-      .limit(LIMIT)
+      .limit(friendsScope ? FRIENDS_LIMIT : LIMIT)
       .lean()) as unknown as Row[];
 
     return NextResponse.json(
@@ -224,7 +238,7 @@ export async function GET(request: Request) {
           ...board.row(u),
         })),
       },
-      { headers: CACHE_HEADERS }
+      { headers: friendsScope ? PRIVATE_HEADERS : CACHE_HEADERS }
     );
   } catch (error) {
     console.error("GET /api/leaderboard error:", error);

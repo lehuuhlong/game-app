@@ -119,8 +119,8 @@ export function defaultLevel(game: BoardGame) {
   return game.levels?.[0]?.id;
 }
 
-export function boardUrl(gameId: string, level?: string) {
-  return `/api/leaderboard?game=${gameId}${level ? `&level=${level}` : ''}`;
+export function boardUrl(gameId: string, level?: string, friends = false) {
+  return `/api/leaderboard?game=${gameId}${level ? `&level=${level}` : ''}${friends ? '&scope=friends' : ''}`;
 }
 
 export function formatClock(seconds: number) {
