@@ -6,3 +6,8 @@ export function eventNeedsAttention(p: ClientProgress): boolean {
   if (!ev) return false;
   return !ev.giftsOpened.includes(ev.day) || ev.quests.some((q) => !q.claimed && q.progress >= q.target);
 }
+
+/** A closed Weekly Tournament prize is waiting to be claimed on /rewards. */
+export function weeklyPrizeWaiting(p: ClientProgress): boolean {
+  return (p.weeklyPrizes?.length ?? 0) > 0;
+}

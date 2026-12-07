@@ -42,6 +42,7 @@ import {
   trackBoard,
   withProgress,
   type Ctx,
+  type PendingWeeklyPrize,
   type ProgressDoc,
 } from './core';
 
@@ -473,13 +474,70 @@ async function boardPlace(board: string, userId: ProgressDoc['userId']) {
 async function weeklyPlace(board: string, userId: string) {
   const rank = await weeklyRankOf(board.slice('weekly:'.length), userId);
   const prize = rank ? weeklyPrize(rank) : null;
-  return rank && prize ? { rank, reward: { coins: prize.coins, trophy: prize.trophy } } : null;
+  return rank && prize ? { rank, reward: { coins: prize.coins, trophy: prize.trophy }, title: prize.title } : null;
 }
 
-/** Final ranks for boards that have ended: rewards, trophies, champion titles. */
+const isWeeklyBoard = (board: string) => board.startsWith('weekly:');
+
+/**
+ * Closed Weekly Tournament boards the player placed on, kept for them to claim on /rewards
+ * (`claimWeekly`). A closed board without a place (no ranked attempt, suspended) is settled
+ * with nothing to claim.
+ */
+async function collectWeeklyPrizes(p: ProgressDoc, ctx: Ctx) {
+  const pending: PendingWeeklyPrize[] = [];
+  for (const board of p.boards) {
+    if (!isWeeklyBoard(board) || p.settled.includes(board)) continue;
+    const info = boardInfo(board);
+    if (!info) {
+      p.settled.push(board);
+      continue;
+    }
+    if (info.end > ctx.now) continue;
+    const placed = await weeklyPlace(board, String(p.userId));
+    if (!placed) {
+      p.settled.push(board);
+      continue;
+    }
+    pending.push({
+      board,
+      week: board.slice('weekly:'.length),
+      label: info.label,
+      rank: placed.rank,
+      coins: placed.reward.coins,
+      title: Boolean(placed.title),
+      trophy: placed.reward.trophy,
+    });
+  }
+  ctx.weeklyPrizes = pending;
+}
+
+/** Claim a closed week's prize: coins, plus the trophy and the champion title when earned. */
+async function claimWeekly(p: ProgressDoc, ctx: Ctx, board: string) {
+  if (!isWeeklyBoard(board) || !p.boards.includes(board)) throw new ProgressError('No prize for that week', 404);
+  if (p.settled.includes(board)) throw new ProgressError('Prize already claimed');
+  const info = boardInfo(board);
+  if (!info) throw new ProgressError('No prize for that week', 404);
+  if (info.end > ctx.now) throw new ProgressError('This week has not closed yet');
+  const placed = await weeklyPlace(board, String(p.userId));
+  p.settled.push(board);
+  if (!placed) throw new ProgressError('No prize for that week', 404);
+  const { rank, reward } = placed;
+  if (reward.trophy) p.trophies.push({ board, label: info.label, rank, at: new Date() });
+  grant(
+    p,
+    ctx,
+    { coins: reward.coins, cosmetic: placed.title ? info.championTitle : undefined },
+    { kind: 'trophy', title: `${info.label} · #${rank}`, detail: 'Weekly Tournament prize' },
+  );
+  return { rank, coins: reward.coins };
+}
+
+/** Final ranks for season and event boards that have ended: rewards, trophies, champion titles.
+ *  Weekly boards are claimed instead (`claimWeekly`). */
 async function settleBoards(p: ProgressDoc, ctx: Ctx) {
   for (const board of p.boards) {
-    if (p.settled.includes(board)) continue;
+    if (p.settled.includes(board) || isWeeklyBoard(board)) continue;
     const info = boardInfo(board);
     if (!info) {
       p.settled.push(board);
@@ -487,7 +545,7 @@ async function settleBoards(p: ProgressDoc, ctx: Ctx) {
     }
     if (info.end > ctx.now) continue;
     p.settled.push(board);
-    const placed = board.startsWith('weekly:') ? await weeklyPlace(board, String(p.userId)) : await boardPlace(board, p.userId);
+    const placed = await boardPlace(board, p.userId);
     if (!placed) continue;
     const { rank, reward } = placed;
     if (reward.trophy) p.trophies.push({ board, label: info.label, rank, at: new Date() });
@@ -495,11 +553,7 @@ async function settleBoards(p: ProgressDoc, ctx: Ctx) {
       p,
       ctx,
       { coins: reward.coins, cosmetic: rank === 1 ? info.championTitle : undefined },
-      {
-        kind: 'trophy',
-        title: `${info.label} · #${rank}`,
-        detail: board.startsWith('weekly:') ? 'Weekly Tournament prize' : 'Final leaderboard reward',
-      },
+      { kind: 'trophy', title: `${info.label} · #${rank}`, detail: 'Final leaderboard reward' },
     );
   }
 }
@@ -513,40 +567,49 @@ export type ProgressAction =
   | { action: 'claimSeason'; tier?: number }
   | { action: 'claimEventQuest'; id: string }
   | { action: 'claimEventGift' }
+  | { action: 'claimWeekly'; board: string }
   | { action: 'buy'; id: string }
   | { action: 'equip'; slot: 'frame' | 'title'; id: string | null }
   | { action: 'ackNotices'; upTo?: number };
 
 export async function runAction(userId: string, body: Record<string, unknown>) {
+  const apply = async (p: ProgressDoc, ctx: Ctx) => {
+    switch (body.action) {
+      case 'checkin':
+        return checkIn(p, ctx);
+      case 'claimQuest':
+        return claimQuest(p, ctx, body.scope === 'weekly' ? 'weekly' : 'daily', String(body.id ?? ''));
+      case 'reroll':
+        return rerollDaily(p, ctx, String(body.id ?? ''));
+      case 'claimSeason':
+        return typeof body.tier === 'number' ? claimSeasonTier(p, ctx, body.tier) : claimAllSeasonTiers(p, ctx);
+      case 'claimEventQuest':
+        return claimEventQuest(p, ctx, String(body.id ?? ''));
+      case 'claimEventGift':
+        return claimEventGift(p, ctx);
+      case 'claimWeekly':
+        return claimWeekly(p, ctx, String(body.board ?? ''));
+      case 'buy':
+        return buy(p, ctx, String(body.id ?? ''));
+      case 'equip':
+        return equip(p, body.slot, body.id ?? null);
+      case 'ackNotices': {
+        const upTo = Number(body.upTo);
+        if (!Number.isFinite(upTo)) p.notices.splice(0, p.notices.length);
+        else p.notices = p.notices.filter((n) => new Date(n.at).getTime() > upTo);
+        return;
+      }
+      default:
+        throw new ProgressError('Unknown action');
+    }
+  };
   return withProgress(
     userId,
     async (p, ctx) => {
-      switch (body.action) {
-        case 'checkin':
-          return checkIn(p, ctx);
-        case 'claimQuest':
-          return claimQuest(p, ctx, body.scope === 'weekly' ? 'weekly' : 'daily', String(body.id ?? ''));
-        case 'reroll':
-          return rerollDaily(p, ctx, String(body.id ?? ''));
-        case 'claimSeason':
-          return typeof body.tier === 'number' ? claimSeasonTier(p, ctx, body.tier) : claimAllSeasonTiers(p, ctx);
-        case 'claimEventQuest':
-          return claimEventQuest(p, ctx, String(body.id ?? ''));
-        case 'claimEventGift':
-          return claimEventGift(p, ctx);
-        case 'buy':
-          return buy(p, ctx, String(body.id ?? ''));
-        case 'equip':
-          return equip(p, body.slot, body.id ?? null);
-        case 'ackNotices': {
-          const upTo = Number(body.upTo);
-          if (!Number.isFinite(upTo)) p.notices.splice(0, p.notices.length);
-          else p.notices = p.notices.filter((n) => new Date(n.at).getTime() > upTo);
-          return;
-        }
-        default:
-          throw new ProgressError('Unknown action');
-      }
+      const result = await apply(p, ctx);
+      // The reply carries the whole progress: keep the unclaimed weekly prizes in it.
+      await collectWeeklyPrizes(p, ctx);
+      return result;
     },
     { loadStats: true },
   );
@@ -561,6 +624,7 @@ export async function loadProgress(userId: string) {
     async (p, ctx) => {
       evaluateAchievements(p, ctx);
       await settleBoards(p, ctx);
+      await collectWeeklyPrizes(p, ctx);
     },
     { userStats: loaded.stats, username: loaded.username },
   );
