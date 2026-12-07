@@ -1,6 +1,6 @@
 ---
 name: game-ui-polish
-description: Game Portal visual & UX standards ("Restrained Dark Sanctuary" in DESIGN.md) with ready-to-paste Tailwind v4 recipes — HUD scoreboards, control bars, arena overlays, buttons, modals, mobile controls, motion/juice, accessibility, the Bento card preview graphic (GameVisualGraphic.tsx) and 24×24 icons (GameIcons.tsx), plus English copy rules. Use for any UI/UX, styling, layout, responsiveness or animation work, e.g. "làm đẹp UI", "sửa giao diện", "responsive mobile", "đồng bộ header", "bỏ gradient", "redesign HUD".
+description: Game Portal visual & UX standards ("Vở ô li" squared-notebook system in DESIGN.md) with ready-to-paste Tailwind v4 recipes — notebook page pieces (sheets, sticky notes, tape, stamps, highlighter), game title rows and HUD boxes, dark game screens and their overlays, buttons, segmented controls, dialogs, mobile controls, motion, accessibility, the notebook preview doodles (GameVisualGraphic.tsx) and 24×24 icons (GameIcons.tsx), plus English copy rules. Use for any UI/UX, styling, layout, responsiveness or animation work, e.g. "làm đẹp UI", "sửa giao diện", "responsive mobile", "đồng bộ header", "bỏ gradient", "redesign HUD".
 argument-hint: <game-id | component> [what to change]
 ---
 
@@ -8,79 +8,168 @@ argument-hint: <game-id | component> [what to change]
 
 Target: $ARGUMENTS
 
-Source of truth: `DESIGN.md` (tokens & rules) and `src/app/globals.css` (`@theme inline` tokens). This skill turns them into concrete classes and calls out where legacy code drifts.
+Source of truth: `DESIGN.md` for tokens and rules, and `src/app/globals.css` for the `:root` tokens, `@theme inline`, notebook classes and keyframes. Reusable pieces live in `src/components/notebook/` (`GameNote`, `ArtNote`, `ResultNote`, `Prize`, `doodles`) and the class recipes in `src/components/wall/ui.ts` (`HEADING`, `LABEL`, `BTN_PRIMARY`, `BTN_SECONDARY`, `BTN_SMALL`, `SEGMENTS`, `segment()`, `INPUT`, `FOCUS`, `GENRES`, `genreOf`). Import these; don't retype them.
 
 ## Rules
 
-1. **One accent.** Neutral dark surfaces + blue accent only. Tokens: `bg-background` `#050a18`, `bg-background-secondary` `#0c1425`, `bg-surface` `#111827`, `bg-surface-hover` `#1e293b`, `border-border` / `border-border-hover`, `text-foreground` / `-secondary` / `-muted`, `text-accent` `#60a5fa`.
-2. **No gradients, no neon halos** in new UI chrome (`bg-gradient-*`, `linearGradient`/`radialGradient` in UI, big colored `blur-3xl` glows, colored `shadow-*`). Semantic color is allowed sparingly *inside* the playfield (danger red for hazards, gold for rewards).
-3. **Primary CTA = `bg-cta hover:bg-cta-hover text-cta-foreground`** (soft steel blue `#5070b8`, white text 4.8:1; tokens in `globals.css`). Never a raw `bg-blue-600` (retired — legacy buttons move to `bg-cta` when touched) or `bg-accent text-white` (only 2.5:1).
-4. **SVG icons, not emojis,** for controls, badges and navigation (`stroke="currentColor"`, 24×24 viewBox).
-5. **Numbers**: `font-mono tabular-nums` for scores, timers, counters.
-6. **Interaction**: 150–250 ms transitions, `hover:-translate-y-0.5`/`-1` on cards, `active:scale-95` on buttons, visible `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`, touch targets ≥ 44 px (`min-h-11`).
-7. **Motion respects `prefers-reduced-motion`** (`useReducedMotion()` from framer-motion; screen shake off).
-8. **Radii**: 10 px (`rounded-xl`) inputs/buttons/tiles · 16 px (`rounded-2xl`) cards/panels/modals · 24 px (`rounded-3xl`) hero/leaderboard containers · `rounded-full` chips/avatars.
-9. **English copy**, short and verb-first: `Play Now`, `Resume`, `Play Again`, `Restart`, `How to Play`; HUD labels `Score`, `Best`, `Level`, `Lives`, `Time`, `Combo`.
-10. Mobile first: works at 375 px with no horizontal scroll; the arena scales to the container.
+1. **Paper with two writing colours.** Pages are paper (`bg-paper`, white `bg-surface` sheets, `border-border`, graphite `text-foreground` / `-secondary` / `-muted`).
+   - **Ink** (`text-accent`, `bg-cta`, `#26379a`) is for headings, links, focus and actions.
+   - **Pen** (`text-pen`, `#cf2f46`) is for scores, ranks, HUD labels, eyebrows, stamps and errors.
+   - **Highlighter** (`bg-highlighter`, `.hl`) means "you / here / now".
+2. **Game screens are the only dark thing.** A canvas or board drawn for a dark ground sits in `<div data-surface="arena" className="dark screen …">`. Inside, the tokens re-point to the dark ramp, so `bg-surface`, `text-foreground`, `bg-cta`, `text-accent` and `dark:` all work. Everything around the screen (title, HUD boxes, hints, rules, results) stays on paper.
+3. **Primary CTA = `BTN_PRIMARY` / `.btn-ink` / `bg-cta hover:bg-cta-hover text-cta-foreground`.**
+   - Secondary actions use `BTN_SECONDARY` / `BTN_SMALL` (`.btn-pencil`).
+   - `.btn-pen` is for a destructive or "give up" action only.
+   - Never use a raw `bg-blue-*`, `bg-accent text-white`, or ink text on a highlighter-filled button.
+4. **No UI gradients, glass or glows.** No `bg-gradient-*`, gradient text, `backdrop-blur` panels on paper, `blur-3xl` lights, coloured or black shadows on paper. Use `--shadow-*` / `shadow-surface-*`. The paper ruling, `.hl` and doodle hatching are the only gradients. Semantic colour is fine inside a playfield (danger red, gold reward).
+5. **Genre pencils and sticky colours** (`GENRES[genreOf(game)]`) go on dots, tag outlines, bars and note backgrounds only. Never use them as text colour on paper or on actions.
+6. **Type.**
+   - `font-hand` (Mali) for headings, labels, nav, stamps and note titles: a few words at a time. Never paragraphs, inputs or tables.
+   - Be Vietnam Pro (default sans) for everything else.
+   - `font-mono tabular-nums` for every figure: it renders Be Vietnam Pro on paper and Geist Mono inside a screen.
+7. **SVG icons, not emojis**, for controls, badges and navigation, and no emoji in shell copy. Icons are drawn like pen strokes: `stroke="currentColor"`, 24×24 viewBox, round caps and joins.
+8. **Contrast.** Graphite muted `#64636d` is the floor on paper (5.7:1). Pen on paper is 4.9:1, but on a yellow sticky note it is only 4.0:1. On notes, small text is `#5b5230` (6.2:1) or ink, and pen only for large text.
+9. **Interaction.**
+   - 44px touch targets (`min-h-11`; `.btn-*` already have them) and `FOCUS` rings (2px ink).
+   - `.lift` on clickable cards (hover devices only).
+   - Buttons squash on press (built into `.btn-*`).
+   - Transitions run 150–300ms on `--ease-out`.
+10. **Motion is drawn, stamped, stuck or swiped** (`.ink-draw`, `.stamp-in`, `.swipe-in`, `.drop-in`, `.write-in`, `.pop`, `.wiggle-hover`). Content is visible at rest. `useReducedMotion()` / `motion-safe:` jump to the end state; shake and particles turn off.
+11. **Shapes:**
+    - Notes 2px.
+    - Taped sheets `rounded-[4px]`.
+    - HUD boxes `rounded-[6px]`.
+    - Segment items 7px.
+    - Controls, inputs and trays `rounded-[10px]`.
+    - Sheets 12px (`.sheet`).
+    - Screens and large panels 16px.
+    - Avatars and stamps round.
+12. **Tilt like paper.** Notes and taped sheets turn ±0.5–2.5° (`[--note-rot:…]`, `[--tape-rot:…]`); alternate the sign across a row. Text, inputs and tables stay straight.
+13. **English copy**, short and verb-first: `Play`, `Play again`, `Resume`, `Restart`, `How to play`. HUD labels: `Score`, `Best`, `Level`, `Lives`, `Time`, `Combo`, `Moves`.
+14. **Mobile first:** works at 375px with no horizontal scroll (`overflow-x-clip` on wrappers that hold tilted notes), and the board or screen scales to the container.
 
-### Known drift (legacy — don't copy, fix only when asked or when touching that element)
+### Known drift (legacy: don't copy; fix only when asked or when touching that element)
 
-emoji controls (🔊 📖 ❤️) and multi-colored score text in leaderboard rows; `bg-accent text-white` buttons in game overlays. `check_registration.py <id>` lists the drift per game under “Code rules”.
+- Some screen games still hard-code the old dark values (`bg-[#050a18]`, `bg-slate-950`, `border-cyan-500/30`, `text-amber-400`, `rounded-3xl … backdrop-blur-md` overlay cards) instead of screen tokens (`bg-background`, `bg-surface`, `border-border`).
+- Flappy Bird's canvas frame is not yet a `.screen`.
+- Small `text-pen` labels on yellow toasts and notes fall below 4.5:1.
+- `GameStage.tsx` is unused, and its `data-surface="arena"` wrapper would turn a whole page dark: don't adopt it for new games.
+
+`check_registration.py <id>` lists the code-rule drift per game under "Code rules".
 
 ## Recipes
 
-**Page header + scoreboard** (portal standard, matches Flappy Bird / Brick Breaker):
+**Game title row + HUD boxes** (the current standard; see `GameFlappyBird.tsx`, `2048/ScoreBoard.tsx`):
 
 ```tsx
 <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
   <div className="text-center sm:text-left">
-    <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Title</h1>
+    <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Title</h1>
     <p className="mt-0.5 text-sm text-foreground-secondary">One-line pitch.</p>
   </div>
   <div className="flex items-center gap-3">
-    <div className="flex min-w-[80px] flex-col items-center rounded-xl border border-border bg-surface px-4 py-2 shadow-sm">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">Score</span>
+    <div className="flex min-w-[80px] flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 shadow-surface-sm">
+      <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Score</span>
       <span className="font-mono text-lg font-bold tabular-nums text-foreground">1,250</span>
     </div>
-    {/* …Level, Best (value in text-accent) */}
+    {/* …Best (value in text-accent), Level */}
   </div>
 </div>
 ```
 
-**Buttons**
+Bump a changing value with `<motion.span key={value} initial={{ scale: 1.3, opacity: 0.7 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>`, or the `.pop` class.
 
-```ts
-const BTN_PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:bg-cta-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-const BTN_SECONDARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-foreground-secondary transition-all duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-```
-
-Icon-only buttons need `aria-label` (+ `title` with the shortcut, e.g. `Mute (M)`).
-
-**Keyboard hint**: `<kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-foreground-secondary">Space</kbd>` — hide the hint row on mobile (`hidden sm:flex`) and show a touch hint instead.
-
-**Arena + overlays**
+**Page head (portal pages)**
 
 ```tsx
-<div className="relative overflow-hidden rounded-2xl border border-border bg-background shadow-2xl" style={{ width, height }}>
-  <canvas className="block touch-none select-none" style={{ width, height }} aria-label="Game arena" />
+import { HEADING, LABEL } from '@/components/wall/ui';
+import { Squiggle } from '@/components/notebook/doodles';
+
+<p className={`${LABEL} text-pen`}>Eyebrow</p>
+<h1 className={`${HEADING} relative mt-1 inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
+  Page
+  <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
+</h1>
+<p className="mt-7 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">One or two sentences.</p>
+```
+
+**Buttons**: `BTN_PRIMARY` (ink), `BTN_SECONDARY` (pencil outline), `BTN_SMALL` (36px pencil). Icon-only buttons are 44px squares with `aria-label` and a `title` naming the shortcut (`Mute (M)`):
+
+```ts
+const ICON_BTN = `inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-foreground-secondary shadow-surface-sm transition-colors hover:border-border-hover hover:text-accent ${FOCUS}`;
+```
+
+**Sheet / taped sheet / sticky note**
+
+```tsx
+<div className="sheet p-5 sm:p-7">…</div>
+<div className="sheet taped relative rounded-[4px] p-5 [--tape-rot:-2deg] [--tape-w:96px] sm:p-7">…</div>
+<div className="sticky-note taped relative px-6 pb-6 pt-7 [--note-rot:-1.5deg] [--tape-w:72px]">
+  <p className="font-hand text-[20px] font-bold leading-snug">Note title</p>
+  <p className="mt-1 text-sm leading-snug text-[#5b5230]">One line.</p>
+  <button type="button" className={`${BTN_PRIMARY} mt-5`}>Action</button>
+</div>
+```
+
+Colour a note with `[--note-color:var(--sticky-pink)]`, a tape with `[--tape-color:var(--tape-blue)]`.
+
+**Stamp** (one per view): `<span className="stamp stamp-in h-16 w-16 text-[15px]">New<br/>best</span>`; tilt with `[--stamp-rot:-8deg]`.
+
+**Keyboard hint**: `<kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-foreground-secondary">Space</kbd>`. Hide the hint row on mobile (`hidden sm:flex`) and show a touch hint instead.
+
+**Dark game screen + overlays**
+
+```tsx
+<div data-surface="arena" className="dark screen relative overflow-hidden" style={{ width, height }}>
+  <canvas className="block touch-none select-none" style={{ width, height }} aria-label="<Title> game arena" />
   <AnimatePresence>
     {status === 'PAUSED' && (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        className="absolute inset-0 z-10 flex items-center justify-center bg-background/75 p-4 backdrop-blur-[3px]">
-        <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-5 text-center shadow-2xl backdrop-blur-md">…</div>
+        className="absolute inset-0 z-10 flex items-center justify-center bg-background/75 p-4">
+        <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-5 text-center shadow-xl">
+          <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">Paused</p>
+          …<button type="button" className="btn-ink mt-4 w-full">Resume</button>
+        </div>
       </motion.div>
     )}
   </AnimatePresence>
 </div>
 ```
 
-Game Over card: small uppercase muted label, big `font-mono tabular-nums` score, `Best:` in `text-accent`, a 2-col grid of mini stats (`rounded-xl border border-border bg-background-secondary/60 p-2`), then `Play Again` (primary).
+The tokens inside are the screen's (ink becomes `#4b68d6`, pen `#ff7387`), so the same classes read correctly. Don't hard-code `#050a18` / `slate-950`.
 
-**Floating panels / modals**: `backdrop-blur-md bg-surface/80 border border-border/80 shadow-md rounded-2xl`; full-screen modal backdrop `fixed inset-0 z-50 bg-background/80 backdrop-blur-md`; close on Escape and backdrop click; lock body scroll like `LoginModal`.
+**Results.** Show a duel's end with `ResultNote` (`outcome="win" | "loss" | "draw"`, `title`, `detail`, actions as children). A solo run's end is a sticky note or taped sheet beside or under the board:
+- a pen label;
+- a big `font-hand` / `font-mono tabular-nums` score;
+- `Best` in ink;
+- a stamp when it is a new best;
+- `BTN_PRIMARY` "Play again".
 
-**Chips / badges**: `inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-foreground-secondary`; active state `border-accent/40 text-accent`.
+**How to play**: three tilted sticky notes under the board, each with a Mali pen step number, a Mali title and one `#5b5230` line (see the end of `GameFlappyBird.tsx`).
 
-**Mobile controls** (same input path as the keyboard via `pressKey(code, down)`):
+**Dialogs**: use `PortalDialog`, which supplies the paper sheet over the warm scrim, Escape and backdrop close, focus trap and restore. Use `surface="arena"` only for content drawn for a screen.
+
+**Segmented control**
+
+```tsx
+import { SEGMENTS, segment } from '@/components/wall/ui';
+import { SegmentPill } from '@/components/wall/Segment';
+
+<div role="tablist" aria-label="Level" className={SEGMENTS}>
+  {LEVELS.map((l) => (
+    <button key={l.id} role="tab" aria-selected={level === l.id} onClick={() => setLevel(l.id)} className={segment(level === l.id)}>
+      {level === l.id && <SegmentPill id="<area>-level" />}
+      <span className="relative">{l.label}</span>
+    </button>
+  ))}
+</div>
+```
+
+Give each control a unique `id`; when a component is rendered twice at once, derive it from `useId()`. Add the control to the registry table in DESIGN.md "Sliding indicators". Inside a screen, use a `bg-cta` pill instead (same springs: 520 / 40 / 0.9; underlines 380 / 32; `{ duration: 0 }` under reduced motion).
+
+**Chips / tags**: `inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-foreground-secondary`. A genre tag adds a pencil dot: `<span className="h-2 w-2 rounded-full" style={{ backgroundColor: GENRES[g].color }} />`.
+
+**Mobile controls** use the same input path as the keyboard, via `pressKey(code, down)`:
 
 ```tsx
 <div className="mt-4 flex w-full max-w-[480px] items-center gap-3 sm:hidden">
@@ -90,55 +179,34 @@ Game Over card: small uppercase muted label, big `font-mono tabular-nums` score,
 </div>
 ```
 
-Drag steering: `setPointerCapture` on pointer down, map `clientX` through `getBoundingClientRect()` to logical coordinates.
+Drag steering: `setPointerCapture` on pointer down, then map `clientX` through `getBoundingClientRect()` to logical coordinates.
 
-**Responsive arena**: `ResizeObserver` on the container → `width = min(480, containerWidth)`, `height = width × V_HEIGHT / V_WIDTH`; never let the arena exceed the viewport width.
+**Responsive board**: a `ResizeObserver` on the container sets `width = min(480, containerWidth)` and `height = width × V_HEIGHT / V_WIDTH`; never let the board exceed the viewport width.
 
-## Sliding tab / segment indicator
+## Juice (subtle, on-theme)
 
-Every tab bar, segmented control or view toggle slides its active marker between items (DESIGN.md "Sliding indicators": structure, springs, colours per surface, and the registry table to update). On the Wall use `SegmentPill`; elsewhere:
-
-```tsx
-const reduce = useReducedMotion();
-<div role="tablist" className="flex gap-1 rounded-full border border-white/[0.08] p-1">
-  {TABS.map((t) => (
-    <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-      className={`relative min-h-10 rounded-full px-4 text-xs transition-colors ${tab === t.id ? 'text-cta-foreground' : 'text-slate-400 hover:text-white'}`}>
-      {tab === t.id && (
-        <motion.span layoutId="<area>-tab-pill" aria-hidden="true"
-          transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40, mass: 0.9 }}
-          className="absolute inset-0 rounded-full bg-cta" />
-      )}
-      <span className="relative">{t.label}</span>
-    </button>
-  ))}
-</div>
-```
-
-- Underline variant: `absolute inset-x-3 bottom-0 h-[2px] bg-accent`, spring `380 / 32`.
-- One unique `layoutId` per control; two live copies of one component → wrap each in `<LayoutGroup id>`.
-- Forgetting `relative` on the label span hides the text under the pill.
-
-## Juice (subtle, single accent)
-
-- Score pop: floating `+100` in the accent color drifting up ~30 px over 0.8 s.
-- Screen shake: 4–8 px decaying over ~0.2 s; off with reduced motion.
-- Counters: `motion.span` with a short spring or a key change for a quick scale bump.
+- Score pop: a floating `+100` in pen (on paper) or the screen accent, drifting up ~30px over 0.8s.
+- New record: `.stamp-in` stamp plus a `.swipe-in` highlighter under the number.
+- Screen shake: 4–8px decaying over ~0.2s, inside screens only; off with reduced motion.
 - Particles: 6–14 per event, capped (see `optimize-game`).
 - Pair every visual event with a sound (`game-audio` skill).
 
-## Bento card preview (`src/components/landing/GameVisualGraphic.tsx`)
+## Preview doodle (`src/components/landing/GameVisualGraphic.tsx`)
 
-- One `{id === '<id>' && (…)}` block, numbered comment header; wrapper `relative h-full w-full overflow-hidden bg-[#050a18]`.
-- `<svg viewBox="0 0 192 112" preserveAspectRatio="xMidYMid slice" role="img" aria-label="<Title>">`.
-- Animate with SMIL (`<animateTransform … repeatCount="indefinite">`, `<animate>`), 2–4 s loops, no JS.
-- Show the core mechanic at a glance (player + threat + goal), mostly neutrals + the accent.
-- Prefix every `<defs>` id (`<id>-glow`, `<id>-grid`) — ids are page-global and several cards render together.
+- Write one `<Id>Art` component that returns a fragment of shapes (the shared `<svg viewBox="0 0 192 112">` wrapper is already there), add its name to `LABELS` (the svg's `aria-label`), and add an `{id === '<id>' && <IdArt />}` line to the switch.
+- Draw on the 192×112 plate with a **transparent ground**: the doodle sits on its genre's sticky note (`GameNote`, `ArtNote`). Keep the subject inside x 12–180 so a `slice` crop never cuts it.
+- Draw like a notebook doodle, using the file's constants: `INK` outlines, `PEN` for scores and hits, `LEAD`/`SOFT` graphite for quiet parts, coloured-pencil fills and `hatch()` shading. Use `box()` for freehand rectangles and round caps everywhere.
+- Animate with SMIL (`<animateTransform … repeatCount="indefinite">`, `<animate>`), 2–4s loops, no JS. `usePausedSvg` holds off-screen doodles still.
+- Show the core mechanic at a glance: player, threat and goal.
+- Prefix every `<defs>` id (`<id>-clip`): ids are page-global and many notes render together.
 
 ## Icon (`src/components/landing/GameIcons.tsx`)
 
-24×24, `fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"`, 3–8 primitives, readable at 15 px; fills only via `currentColor` + `fillOpacity`. Register it in `getGameSvgIcon()` — the leaderboard and profile modal reuse it at 14 px, so there is no second copy to maintain.
+24×24, `fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"`, 3–8 primitives, readable at 15px. Fills only via `currentColor` + `fillOpacity`. Register it in `getGameSvgIcon()`: the leaderboard and profile reuse it at 14px, so there is no second copy to maintain.
 
 ## Check before finishing
 
-375 px and desktop screenshots/pass; keyboard-only pass (Tab order, focus rings, Escape closes modals); no new `bg-gradient-` / emoji controls in your diff (`git diff | grep -nE "bg-gradient-|linearGradient|radialGradient"`); all copy English.
+- 375px and desktop pass, keyboard-only pass (Tab order, focus rings, Escape closes dialogs), reduced-motion pass.
+- No new gradients, glass, glows or emoji controls in your diff: `git diff -U0 | grep -nE '^\+.*(bg-gradient-|linearGradient|radialGradient|backdrop-blur-(md|lg|xl)|blur-3xl)'`. Hatching inside doodles is fine.
+- No hard-coded dark values outside a screen: `git diff -U0 | grep -nE '^\+.*(#050a18|slate-950|bg-slate-9)'`.
+- All copy English.
