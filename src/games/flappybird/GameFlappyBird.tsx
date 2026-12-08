@@ -32,7 +32,7 @@ export function GameFlappyBird() {
 
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
-  const lastScoreRef = useRef(0);
+  const [loginScore, setLoginScore] = useState(0);
   const [showLogin, setShowLogin] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const wasPlayingRef = useRef(false);
@@ -107,9 +107,12 @@ export function GameFlappyBird() {
   // ── Login prompt on game over if not logged in ──────────────────
   useEffect(() => {
     if (gameState.isGameOver) {
-      lastScoreRef.current = gameState.score;
       if (!user && gameState.score > 0) {
-        const t = setTimeout(() => setShowLogin(true), 650);
+        const score = gameState.score;
+        const t = setTimeout(() => {
+          setLoginScore(score);
+          setShowLogin(true);
+        }, 650);
         return () => clearTimeout(t);
       }
     } else {
@@ -202,7 +205,7 @@ export function GameFlappyBird() {
       {showLogin && (
         <LoginModal
           title={tc("saveTitle")}
-          subtitle={tc("saveSubtitle", { score: lastScoreRef.current || gameState.score })}
+          subtitle={tc("saveSubtitle", { score: loginScore || gameState.score })}
           onSuccess={() => {
             setShowLogin(false);
           }}
