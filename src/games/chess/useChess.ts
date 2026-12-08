@@ -89,7 +89,7 @@ export function useChess(username: string) {
   const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
-  const [statusMsg, setStatusMsg] = useState<string>("");
+  const [statusMsg, setStatusMsg] = useState<"" | "waitingJoin" | "opponentLeftWaiting">("");
   const [winner, setWinner] = useState<ChessColor | "draw" | null>(null);
   const [endReason, setEndReason] = useState<string | null>(null);
 
@@ -193,7 +193,7 @@ export function useChess(username: string) {
         if (r.players.length === 1) {
           setScreen("waiting");
           screenRef.current = "waiting";
-          setStatusMsg("Waiting for an opponent to join...");
+          setStatusMsg("waitingJoin");
         }
       });
 
@@ -204,7 +204,7 @@ export function useChess(username: string) {
       socket.on("player_left" as any, ({ room: r }: { room: Room }) => {
         setRoom(r);
         if (r.status === "waiting") {
-          setStatusMsg("Opponent left. Waiting for another player...");
+          setStatusMsg("opponentLeftWaiting");
         }
       });
 

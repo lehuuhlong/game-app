@@ -5,30 +5,20 @@ import { useAuth } from "@/components/auth";
 import { BotSaveNote } from "@/components/shared/BotSetupCard";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS, LABEL } from "@/components/wall/ui";
-import { botDisplayName, type BotLevel } from "@/lib/botMatch";
+import type { BotLevel } from "@/lib/botMatch";
 import type { ChessColor } from "@/types/socket";
 import { ChessBoard } from "./ChessBoard";
 import { PlayerCard } from "./PlayerCard";
 import { MoveHistory } from "./MoveHistory";
 import { useChessBot, type BotEndReason } from "./useChessBot";
+import { useTranslations } from "next-intl";
 
-function describeEnd(reason: BotEndReason | null, won: boolean, botName: string): string {
-  switch (reason) {
-    case "checkmate":
-      return won ? `You checkmated the ${botName}.` : `The ${botName} delivered checkmate.`;
-    case "resignation":
-      return "You resigned.";
-    case "stalemate":
-      return "Draw by stalemate: no legal moves left.";
-    case "threefold":
-      return "Draw by threefold repetition.";
-    case "insufficient":
-      return "Draw by insufficient material.";
-    case "draw":
-      return "Draw by the fifty-move rule.";
-    default:
-      return "";
-  }
+type BotEndKey = "checkmateWin" | "checkmateLoss" | "resignation" | "stalemate" | "threefold" | "insufficient" | "draw";
+
+function endKey(reason: BotEndReason | null, won: boolean): BotEndKey | null {
+  if (!reason) return null;
+  if (reason === "checkmate") return won ? "checkmateWin" : "checkmateLoss";
+  return reason;
 }
 
 interface ChessBotGameProps {
@@ -40,7 +30,9 @@ interface ChessBotGameProps {
 export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) {
   const { user } = useAuth();
   const [confirmResign, setConfirmResign] = useState(false);
-  const botName = botDisplayName(level);
+  const t = useTranslations("play.chess");
+  const tr = useTranslations("play.room");
+  const botName = tr(`botNames.${level}`);
 
   const {
     fen,
@@ -64,6 +56,8 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
   const finished = winner !== null;
   const won = winner === playerColor;
   const draw = winner === "draw";
+  const endK = endKey(endReason, won);
+  const endDetail = endK === "resignation" ? tr("resigned") : endK ? t(`bot.${endK}`, { bot: botName }) : "";
 
   const handleResign = () => {
     setConfirmResign(false);
@@ -84,10 +78,10 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
       <div className="lg:col-span-8 flex flex-col items-center space-y-3 w-full">
         <div className="w-full max-w-[540px] flex justify-between items-center px-1">
           <span className="text-xs font-bold uppercase tracking-wider text-foreground-muted">
-            Practice vs {botName}
+            {t("practiceVs", { bot: botName })}
           </span>
           <span className="rounded-md border border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground-secondary">
-            Unranked
+            {tr("unranked")}
           </span>
         </div>
 
@@ -117,7 +111,7 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
 
         <div className="w-full max-w-[540px]">
           <PlayerCard
-            username={user?.username || "You"}
+            username={user?.username || tr("youName")}
             avatarUrl={user?.avatarUrl || null}
             color={playerColor}
             isCurrentTurn={isMyTurn}
@@ -134,34 +128,34 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
         {finished ? (
           <ResultNote
             outcome={won ? "win" : draw ? "draw" : "loss"}
-            title={won ? "Victory" : draw ? "Draw" : "Defeat"}
-            detail={describeEnd(endReason, won, botName)}
+            title={won ? tr("victoryPlain") : draw ? tr("draw") : tr("defeat")}
+            detail={endDetail}
           >
             <dl className="space-y-1.5 rounded-[4px] border border-[#2b2614]/15 bg-paper/60 p-3 text-left text-xs text-[#5b5230]">
               <div className="flex justify-between gap-3">
-                <dt>Opponent</dt>
+                <dt>{t("opponent")}</dt>
                 <dd className="font-semibold text-[#2b2614]">{botName}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt>You played</dt>
-                <dd className="font-semibold text-[#2b2614]">{isWhite ? "White" : "Black"}</dd>
+                <dt>{t("youPlayed")}</dt>
+                <dd className="font-semibold text-[#2b2614]">{isWhite ? t("white") : t("black")}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt>Total moves</dt>
+                <dt>{t("totalMoves")}</dt>
                 <dd className="font-mono font-semibold tabular-nums text-[#2b2614]">{moveHistory.length}</dd>
               </div>
             </dl>
             <BotSaveNote state={saveState} />
             <button type="button" onClick={handleRestart} className={`${BTN_PRIMARY} w-full`}>
-              Play Again
+              {tr("playAgain")}
             </button>
             <button type="button" onClick={onExit} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
-              Change Difficulty
+              {tr("changeDifficulty")}
             </button>
           </ResultNote>
         ) : (
           <div className="sheet relative rounded-[6px] p-4 text-center" aria-live="polite">
-            <div className={`${LABEL} text-foreground-muted`}>Current status</div>
+            <div className={`${LABEL} text-foreground-muted`}>{t("currentStatus")}</div>
             <div
               className={`mt-1 font-hand text-[18px] font-bold leading-snug ${
                 isMyTurn ? (isCheck ? "text-pen" : "text-accent") : "text-foreground-secondary"
@@ -169,12 +163,12 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
             >
               {isMyTurn ? (
                 isCheck ? (
-                  "Your turn — you are in check!"
+                  t("yourTurnCheck")
                 ) : (
-                  <span className="hl">Your turn — make a move</span>
+                  <span className="hl">{t("yourTurnMove")}</span>
                 )
               ) : (
-                `${botName} is thinking…`
+                tr("botThinking", { bot: botName })
               )}
             </div>
           </div>
@@ -188,9 +182,7 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
           (confirmResign ? (
             <div className="sticky-note relative space-y-2 p-3 [--note-color:var(--sticky-pink)] [--note-rot:-0.6deg]">
               <p className="text-center font-hand text-[16px] font-bold">
-                {moveHistory.length === 0
-                  ? "Leave this game?"
-                  : "Resign? This game is saved as a loss."}
+                {moveHistory.length === 0 ? tr("confirmLeave") : tr("confirmResign")}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -198,14 +190,14 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
                   onClick={() => setConfirmResign(false)}
                   className={`btn-pencil h-10 min-h-10 px-2 text-[13px] ${FOCUS}`}
                 >
-                  Cancel
+                  {tr("cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={handleResign}
                   className={`btn-pen h-10 min-h-10 px-2 text-[13px] ${FOCUS}`}
                 >
-                  {moveHistory.length === 0 ? "Leave" : "Resign"}
+                  {moveHistory.length === 0 ? tr("leave") : tr("resign")}
                 </button>
               </div>
             </div>
@@ -215,7 +207,7 @@ export function ChessBotGame({ level, playerColor, onExit }: ChessBotGameProps) 
               onClick={() => setConfirmResign(true)}
               className={`min-h-10 rounded-[10px] border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground-secondary transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
             >
-              {moveHistory.length === 0 ? "Leave Game" : "Resign"}
+              {moveHistory.length === 0 ? tr("leaveGame") : tr("resign")}
             </button>
           ))}
       </div>

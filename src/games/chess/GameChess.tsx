@@ -16,47 +16,38 @@ import type { ChessColor } from "@/types/socket";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from "@/components/wall/ui";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
-function formatEndReason(
-  reason: string | null,
-  isWinner: boolean,
-  isDraw: boolean
-): string {
+type EndKey =
+  | "checkmateWin" | "checkmateLoss" | "stalemate" | "threefold" | "insufficient"
+  | "resignationWin" | "resignationLoss" | "timeoutWin" | "timeoutLoss"
+  | "disconnectWin" | "disconnectLoss" | "draw" | "won" | "drawn" | "lost";
+
+function endReasonKey(reason: string | null, isWinner: boolean, isDraw: boolean): EndKey {
   switch (reason) {
     case "checkmate":
-      return isWinner
-        ? "Victory by Checkmate! You delivered checkmate."
-        : "Defeat by Checkmate — Your King was checkmated.";
+      return isWinner ? "checkmateWin" : "checkmateLoss";
     case "stalemate":
-      return "Draw by Stalemate — No legal moves available.";
     case "threefold":
-      return "Draw by Threefold Repetition — Position repeated 3 times.";
     case "insufficient":
-      return "Draw by Insufficient Material — Neither side has mating material.";
-    case "resignation":
-      return isWinner
-        ? "Victory — Opponent resigned from the match."
-        : "Defeat — You resigned from the match.";
-    case "timeout":
-      return isWinner
-        ? "Victory on Time — Opponent ran out of time."
-        : "Defeat on Time — Turn timer expired.";
-    case "disconnect":
-      return isWinner
-        ? "Victory — Opponent disconnected from the match."
-        : "Defeat — You disconnected from the match.";
     case "draw":
-      return "The match ended in a draw.";
+      return reason;
+    case "resignation":
+      return isWinner ? "resignationWin" : "resignationLoss";
+    case "timeout":
+      return isWinner ? "timeoutWin" : "timeoutLoss";
+    case "disconnect":
+      return isWinner ? "disconnectWin" : "disconnectLoss";
     default:
-      return isWinner
-        ? "You won the game!"
-        : isDraw
-        ? "The game ended in a draw."
-        : "Opponent won the game.";
+      return isWinner ? "won" : isDraw ? "drawn" : "lost";
   }
 }
 
 export function GameChess() {
+  const t = useTranslations("play.chess");
+  const tr = useTranslations("play.room");
+  const errorText = useErrorText();
   const { user, isLoading } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [joinInput, setJoinInput] = useState("");
@@ -149,8 +140,8 @@ export function GameChess() {
     <>
       {showLogin && (
         <LoginModal
-          title="Enter your username"
-          subtitle="You need a username to play online Chess"
+          title={tr("loginTitle")}
+          subtitle={tr("loginSubtitleOnline", { game: "Chess" })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -162,8 +153,8 @@ export function GameChess() {
           <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Chess</h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
             {botGame
-              ? "Standard rules • Practice vs bot • Untimed"
-              : "Standard rules • Online 2-player or practice vs bot • 15:00 clock per player online"}
+              ? t("subtitleBot")
+              : t("subtitle")}
           </p>
         </div>
 
@@ -186,8 +177,8 @@ export function GameChess() {
           >
             <BotSetupCard<ChessColor>
               sides={[
-                { id: "w", label: "White" },
-                { id: "b", label: "Black" },
+                { id: "w", label: t("white") },
+                { id: "b", label: t("black") },
               ]}
               defaultSide="w"
               signedIn={!!user}
@@ -196,27 +187,27 @@ export function GameChess() {
             />
 
             <div className="relative space-y-4 p-5 sm:p-6">
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("createTitle")}</h2>
               <p className="text-sm text-foreground-secondary">
-                Start a new game and share the room code with your friend.
+                {tr("createBody")}
               </p>
               <button
                 onClick={handleCreateRoom}
                 className={`${BTN_PRIMARY} w-full`}
               >
-                Create Room
+                {tr("create")}
               </button>
             </div>
 
             <div className="relative space-y-3 p-5 sm:p-6">
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("joinTitle")}</h2>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={joinInput}
                   onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && handleJoinRoom()}
-                  placeholder="Room code..."
+                  placeholder={tr("codePlaceholder")}
                   maxLength={6}
                   className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
                 />
@@ -224,10 +215,10 @@ export function GameChess() {
                   onClick={handleJoinRoom}
                   className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                 >
-                  Join
+                  {tr("join")}
                 </button>
               </div>
-              {joinError && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{joinError}</p>}
+              {joinError && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{errorText(joinError)}</p>}
             </div>
           </motion.div>
         )}
@@ -242,11 +233,11 @@ export function GameChess() {
             <div className="sheet taped relative space-y-5 rounded-[6px] p-8">
               <div className="mx-auto h-12 w-12 rounded-full border-[3px] border-accent border-t-transparent motion-safe:animate-spin" />
               <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>
-                {statusMsg || "Waiting for opponent..."}
+                {statusMsg === "opponentLeftWaiting" ? tr("opponentLeftWaiting") : statusMsg === "waitingJoin" ? t("waitingJoin") : tr("waiting")}
               </h2>
 
               <div className="sticky-note relative mx-auto max-w-xs p-5 [--note-rot:-1.5deg]">
-                <p className={`${LABEL} mb-1 text-[#5b5230]`}>Room code</p>
+                <p className={`${LABEL} mb-1 text-[#5b5230]`}>{tr("code")}</p>
                 <div className="flex items-center justify-center gap-3">
                   <p className="text-4xl font-extrabold text-accent font-mono tracking-widest">
                     {roomId}
@@ -254,8 +245,8 @@ export function GameChess() {
                   <button
                     onClick={handleCopyCode}
                     className={`rounded-[8px] border-[1.5px] border-accent/40 bg-paper/70 p-2 text-accent transition-colors hover:bg-paper ${FOCUS}`}
-                    title="Copy Room Code"
-                    aria-label="Copy room code"
+                    title={tr("copy")}
+                    aria-label={tr("copy")}
                   >
                     {copied ? (
                       <svg
@@ -289,8 +280,8 @@ export function GameChess() {
                     )}
                   </button>
                 </div>
-                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">Share it with your friend</p>
-                <p className="mt-1 font-hand text-[14px] font-bold text-pen">The room closes in 3 minutes if the match does not start</p>
+                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">{tr("share")}</p>
+                <p className="mt-1 font-hand text-[14px] font-bold text-pen">{tr("closesSoon")}</p>
               </div>
 
               <div className="space-y-1 text-sm text-foreground-secondary">
@@ -299,7 +290,7 @@ export function GameChess() {
                     <div className="h-2 w-2 rounded-full bg-accent" />
                     <span className="font-semibold text-foreground">{p.username}</span>
                     <span className="font-hand text-[15px] font-bold text-foreground-muted">
-                      ({i === 0 ? "White" : "Black"})
+                      ({i === 0 ? t("white") : t("black")})
                     </span>
                   </div>
                 ))}
@@ -319,7 +310,7 @@ export function GameChess() {
                 onClick={leaveRoom}
                 className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}
               >
-                Cancel
+                {tr("cancel")}
               </button>
             </div>
           </motion.div>
@@ -333,7 +324,7 @@ export function GameChess() {
               {/* Rival Badge if 2 players */}
               {user?.username && (
                 <div className="w-full max-w-[540px] flex justify-between items-center px-1">
-                  <span className={`${LABEL} text-foreground-muted`}>Room <span className="font-mono text-accent">{roomId}</span></span>
+                  <span className={`${LABEL} text-foreground-muted`}>{tr("room")} <span className="font-mono text-accent">{roomId}</span></span>
                   <HeadToHeadBadge
                     player1={user.username}
                     player2={
@@ -352,8 +343,8 @@ export function GameChess() {
                 <PlayerCard
                   username={
                     isWhite
-                      ? blackPlayer?.username || opponentInfo?.username || "Opponent"
-                      : whitePlayer?.username || opponentInfo?.username || "Opponent"
+                      ? blackPlayer?.username || opponentInfo?.username || t("opponent")
+                      : whitePlayer?.username || opponentInfo?.username || t("opponent")
                   }
                   color={isWhite ? "b" : "w"}
                   isCurrentTurn={gameState?.currentTurn === (isWhite ? "b" : "w")}
@@ -383,7 +374,7 @@ export function GameChess() {
               {/* Bottom: Local Player Card */}
               <div className="w-full max-w-[540px]">
                 <PlayerCard
-                  username={myInfo?.username || user?.username || "You"}
+                  username={myInfo?.username || user?.username || tr("youName")}
                   avatarUrl={user?.avatarUrl || null}
                   color={myColor || "w"}
                   isCurrentTurn={isMyTurn}
@@ -405,47 +396,47 @@ export function GameChess() {
               {screen === "finished" ? (
                 <ResultNote
                   outcome={isWinner ? "win" : isDrawGame ? "draw" : "loss"}
-                  title={isWinner ? "Victory!" : isDrawGame ? "Draw Game" : "Defeat"}
-                  detail={formatEndReason(endReason, !!isWinner, !!isDrawGame)}
+                  title={isWinner ? tr("victory") : isDrawGame ? tr("drawGame") : tr("defeat")}
+                  detail={t(`end.${endReasonKey(endReason, !!isWinner, !!isDrawGame)}`)}
                 >
                   <dl className="space-y-1.5 rounded-[4px] border border-[#2b2614]/15 bg-paper/60 p-3 text-left text-xs text-[#5b5230]">
                     <div className="flex justify-between gap-3">
-                      <dt>White</dt>
-                      <dd className="truncate font-semibold text-[#2b2614]">{whitePlayer?.username || "Player 1"}</dd>
+                      <dt>{t("white")}</dt>
+                      <dd className="truncate font-semibold text-[#2b2614]">{whitePlayer?.username || t("player1")}</dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt>Black</dt>
-                      <dd className="truncate font-semibold text-[#2b2614]">{blackPlayer?.username || "Player 2"}</dd>
+                      <dt>{t("black")}</dt>
+                      <dd className="truncate font-semibold text-[#2b2614]">{blackPlayer?.username || t("player2")}</dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt>Total moves</dt>
+                      <dt>{t("totalMoves")}</dt>
                       <dd className="font-mono font-semibold tabular-nums text-[#2b2614]">{gameState?.moveHistory.length || 0}</dd>
                     </div>
                   </dl>
                   <button onClick={rematch} className={`${BTN_PRIMARY} w-full`}>
-                    Rematch (switch colors)
+                    {t("rematch")}
                   </button>
                   <button onClick={leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
-                    Back to Lobby
+                    {t("backToLobby")}
                   </button>
                 </ResultNote>
               ) : (
                 <div className="sheet relative rounded-[6px] p-4 text-center" aria-live="polite">
-                  <div className={`${LABEL} text-foreground-muted`}>Current status</div>
+                  <div className={`${LABEL} text-foreground-muted`}>{t("currentStatus")}</div>
                   <div className="mt-1 font-hand text-[18px] font-bold leading-snug">
                     {isMyTurn ? (
                       gameState?.isCheck && !gameState?.isCheckmate ? (
                         <span className="inline-flex items-center justify-center gap-2 text-pen">
                           <span className="inline-block h-2.5 w-2.5 rounded-full bg-pen motion-safe:animate-ping" />
-                          Your turn — you are in check!
+                          {t("yourTurnCheck")}
                         </span>
                       ) : (
-                        <span className="hl text-accent">Your turn — make a move</span>
+                        <span className="hl text-accent">{t("yourTurnMove")}</span>
                       )
                     ) : gameState?.isCheck && !gameState?.isCheckmate ? (
-                      <span className="text-foreground-secondary">Waiting for opponent (in check)</span>
+                      <span className="text-foreground-secondary">{t("waitingCheck")}</span>
                     ) : (
-                      <span className="text-foreground-secondary">Waiting for opponent…</span>
+                      <span className="text-foreground-secondary">{t("waitingMove")}</span>
                     )}
                   </div>
                 </div>
@@ -463,14 +454,14 @@ export function GameChess() {
                     onClick={() => setShowResignConfirm(true)}
                     className={`min-h-10 rounded-[10px] border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground-secondary transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
                   >
-                    Resign
+                    {tr("resign")}
                   </button>
 
                   <button
                     onClick={leaveRoom}
                     className={`min-h-10 rounded-[10px] border-[1.5px] border-border bg-surface px-4 text-sm font-semibold text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground ${FOCUS}`}
                   >
-                    Leave Game
+                    {tr("leaveGame")}
                   </button>
                 </div>
               )}
@@ -497,23 +488,23 @@ export function GameChess() {
                 className="sheet taped relative w-full max-w-sm space-y-4 rounded-[6px] p-6 pt-8 text-center"
               >
                 <h3 id="chess-resign-title" className={`${HEADING} text-[1.7rem] leading-none`}>
-                  Resign the match?
+                  {t("resignTitle")}
                 </h3>
                 <p className="text-sm text-foreground-secondary">
-                  Resigning will concede the victory to your opponent immediately.
+                  {t("resignBody")}
                 </p>
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <button
                     onClick={() => setShowResignConfirm(false)}
                     className={`btn-pencil h-11 text-[14px] ${FOCUS}`}
                   >
-                    Cancel
+                    {tr("cancel")}
                   </button>
                   <button
                     onClick={handleConfirmResign}
                     className={`btn-pen h-11 text-[14px] ${FOCUS}`}
                   >
-                    Yes, Resign
+                    {t("resignYes")}
                   </button>
                 </div>
               </motion.div>
