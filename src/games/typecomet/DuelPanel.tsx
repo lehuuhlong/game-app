@@ -44,6 +44,8 @@ interface DuelPanelProps {
   result: TypeCometGameOver | null;
   /** Usernames that asked for a rematch (it starts when both did). */
   rematchVotes: string[];
+  /** A create/join request is waiting for the server: the buttons stay locked. */
+  roomPending: boolean;
   onCreate(): void;
   onJoin(): void;
   onLeave(): void;
@@ -66,7 +68,13 @@ export function DuelPanel(props: DuelPanelProps) {
         <ModeTabs mode="duel" onChange={props.onModeChange} />
         <h2 className="text-lg font-bold tracking-tight text-foreground">{t('duelPanel.title')}</h2>
         <WordPicker language={props.language} levelId={props.levelId} onSelect={props.onSelectWords} />
-        <button type="button" onClick={props.onCreate} className={`${BTN_PRIMARY} mt-4 w-full`}>
+        <button
+          type="button"
+          onClick={props.onCreate}
+          disabled={props.roomPending}
+          aria-busy={props.roomPending}
+          className={`${BTN_PRIMARY} mt-4 w-full`}
+        >
           <IconPlus />
           <span>{t('duelPanel.create')}</span>
         </button>
@@ -92,7 +100,7 @@ export function DuelPanel(props: DuelPanelProps) {
             className={`min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-center font-mono text-sm font-bold uppercase tracking-[0.3em] text-foreground placeholder:tracking-[0.15em] placeholder:text-foreground-muted ${FOCUS_RING}`}
             style={{ fontSize: 16 }}
           />
-          <button type="submit" className={`${BTN_SECONDARY} shrink-0`} disabled={props.joinCode.length !== 6}>
+          <button type="submit" className={`${BTN_SECONDARY} shrink-0`} disabled={props.joinCode.length !== 6 || props.roomPending}>
             {t('duelPanel.join')}
           </button>
         </form>

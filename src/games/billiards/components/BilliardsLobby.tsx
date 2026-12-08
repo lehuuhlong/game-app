@@ -15,6 +15,8 @@ interface BilliardsLobbyProps {
   statusMsg: BilliardsStatus | null;
   error: string | null;
   joinError: string | null;
+  /** A create/join request is waiting for the server: the buttons stay locked. */
+  roomPending: boolean;
   /** The join input (kept by GameBilliards, which fills it from an invite link). */
   joinInput: string;
   onJoinInputChange: (code: string) => void;
@@ -30,6 +32,7 @@ export function BilliardsLobby({
   statusMsg,
   error,
   joinError,
+  roomPending,
   joinInput,
   onJoinInputChange: setJoinInput,
   onCreateRoom,
@@ -92,6 +95,8 @@ export function BilliardsLobby({
             <button
               type="button"
               onClick={onCreateRoom}
+              disabled={roomPending}
+              aria-busy={roomPending}
               className={`${BTN_PRIMARY} w-full`}
             >
               {tr("create")}
@@ -112,7 +117,8 @@ export function BilliardsLobby({
               />
               <button
                 type="submit"
-                disabled={!joinInput.trim()}
+                disabled={!joinInput.trim() || roomPending}
+                aria-busy={roomPending}
                 className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
               >
                 {tr("join")}

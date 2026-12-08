@@ -10,6 +10,7 @@ import { ResultNote } from "@/components/notebook/ResultNote";
 import { SegmentPill } from "@/components/wall/Segment";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL, SEGMENTS, segment } from "@/components/wall/ui";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { useWarmSocket } from "@/hooks/useRoomRequest";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
 
@@ -30,6 +31,8 @@ export function GameWordChain() {
     statusMsg,
     createRoom,
     joinRoom,
+    roomPending,
+    openSocket,
     copyRoomCode,
     chain,
     currentTurnPlayerId,
@@ -51,6 +54,9 @@ export function GameWordChain() {
     leaveRoom,
     requestRematch,
   } = useWordChain(user?.id || (user as any)?._id);
+
+  // Connect while the signed-in player reads the lobby, so a click only waits for the room.
+  useWarmSocket(!isLoading && !!user && screen === "lobby", openSocket);
 
   // Invite links (/games/wordchain?room=CODE): fill the code in and join like the Join button.
   // A guest already sees the username prompt (shown whenever nobody is signed in).
@@ -183,7 +189,8 @@ useEffect(() => {
               <p className="text-sm text-foreground-secondary">{tr("createBody")}</p>
               <button 
                 onClick={() => user && createRoom(user.username)} 
-                disabled={!user}
+                disabled={!user || roomPending}
+                aria-busy={roomPending}
                 className={`${BTN_PRIMARY} w-full`}
               >
                 {tr("create")}
@@ -204,7 +211,8 @@ useEffect(() => {
                 />
                 <button 
                   onClick={() => user && joinRoom(user.username)} 
-                  disabled={!user || !joinInput.trim()}
+                  disabled={!user || !joinInput.trim() || roomPending}
+                  aria-busy={roomPending}
                   className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                 >
                   {tr("join")}

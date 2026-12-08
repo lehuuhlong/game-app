@@ -18,6 +18,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import type { Socket } from "socket.io-client";
 import { connectGameSocket } from "@/lib/gameSocket";
+import { useRoomRequest } from "@/hooks/useRoomRequest";
 import type {
   WordChainLanguage,
   WordChainEntry,
@@ -45,6 +46,7 @@ export function useWordChain(userId?: string) {
   const [language, setLanguage] = useState<WordChainLanguage>("en");
   const [joinInput, setJoinInput] = useState("");
   const [joinError, setJoinError] = useState("");
+  const roomRequest = useRoomRequest();
   const [roomId, setRoomId] = useState("");
   const [copied, setCopied] = useState(false);
   const [statusMsg, setStatusMsg] = useState<"waiting" | "connected" | "connectedSoon" | "opponentLeftWaiting">("waiting");
@@ -378,6 +380,7 @@ export function useWordChain(userId?: string) {
 
   const createRoom = useCallback(
     (username: string) => {
+      if (roomRequest.busy()) return;
       const socket = getSocket();
       const id = Math.random().toString(36).slice(2, 8).toUpperCase();
       roomIdRef.current = id;
@@ -385,6 +388,7 @@ export function useWordChain(userId?: string) {
       setRoomId(id);
       setJoinError("");
       setupSocket(socket);
+      roomRequest.begin(socket);
       socket.emit("join_room", {
         roomId: id,
         gameType: "wordchain",
@@ -394,11 +398,12 @@ export function useWordChain(userId?: string) {
         language,
       });
     },
-    [getSocket, setupSocket, language]
+    [getSocket, setupSocket, language, roomRequest]
   );
 
   const joinRoom = useCallback(
     (username: string, code?: string) => {
+      if (roomRequest.busy()) return;
       const id = (code || joinInput).trim().toUpperCase();
       if (!id) {
         setJoinError("Please enter a room code.");
@@ -410,6 +415,7 @@ export function useWordChain(userId?: string) {
       setRoomId(id);
       setJoinError("");
       setupSocket(socket);
+      roomRequest.begin(socket);
       socket.emit("join_room", {
         roomId: id,
         gameType: "wordchain",
@@ -419,7 +425,7 @@ export function useWordChain(userId?: string) {
         language,
       });
     },
-    [getSocket, setupSocket, joinInput, language]
+    [getSocket, setupSocket, joinInput, language, roomRequest]
   );
 
   const leaveRoom = useCallback(() => {
@@ -538,6 +544,8 @@ export function useWordChain(userId?: string) {
     statusMsg,
     createRoom,
     joinRoom,
+    roomPending: roomRequest.pending,
+    openSocket: getSocket,
     copyRoomCode,
 
     // Game

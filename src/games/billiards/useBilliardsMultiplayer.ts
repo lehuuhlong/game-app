@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Socket } from "socket.io-client";
 import { connectGameSocket } from "@/lib/gameSocket";
+import { useRoomRequest } from "@/hooks/useRoomRequest";
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -56,6 +57,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
   const [statusMsg, setStatusMsg] = useState<BilliardsStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const roomRequest = useRoomRequest();
 
   const socketRef = useRef<GameSocket | null>(null);
   const roomIdRef = useRef<string>("");
@@ -211,6 +213,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
 
   // ── Actions ───────────────────────────────────────────────────────────
   const createRoom = useCallback((explicitUsername?: string) => {
+    if (roomRequest.busy()) return;
     setError(null);
     setJoinError(null);
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -220,6 +223,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
 
     const socket = getSocket();
     setupSocket(socket);
+    roomRequest.begin(socket);
 
     socket.emit("join_room", {
       roomId: code,
@@ -228,10 +232,11 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
       userId: user?.id || (user as any)?._id,
       action: "create",
     });
-  }, [username, user, getSocket, setupSocket]);
+  }, [username, user, getSocket, setupSocket, roomRequest]);
 
   const joinRoom = useCallback(
     (code: string, explicitUsername?: string) => {
+      if (roomRequest.busy()) return;
       setError(null);
       setJoinError(null);
       const cleanCode = code.trim().toUpperCase();
@@ -246,6 +251,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
 
       const socket = getSocket();
       setupSocket(socket);
+      roomRequest.begin(socket);
 
       socket.emit("join_room", {
         roomId: cleanCode,
@@ -255,7 +261,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
         action: "join",
       });
     },
-    [username, user, getSocket, setupSocket]
+    [username, user, getSocket, setupSocket, roomRequest]
   );
 
   const leaveRoom = useCallback(() => {
@@ -382,6 +388,8 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     joinError,
     createRoom,
     joinRoom,
+    roomPending: roomRequest.pending,
+    openSocket: getSocket,
     leaveRoom,
     restartOnlineGame,
     sendAim,

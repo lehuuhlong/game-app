@@ -19,6 +19,7 @@ import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { useRoomDeepLink } from '@/lib/roomDeepLink';
+import { useWarmSocket } from '@/hooks/useRoomRequest';
 import { ContinueOffer, useContinue } from '@/components/progress';
 import { useTypeCometEngine, V_HEIGHT, V_WIDTH } from './useTypeCometEngine';
 import type { DuelHooks, WordSource } from './useTypeCometEngine';
@@ -718,6 +719,9 @@ export function GameTypeComet() {
   };
   const handleJoinRoom = () => joinByCode(joinCode);
 
+  // Connect while the signed-in player reads the lobby, so a click only waits for the room.
+  useWarmSocket(!isLoading && !!user && mode === 'duel' && duel.screen === 'lobby', duel.openSocket);
+
   // Invite links (/games/typecomet?room=CODE): open the duel lobby with the code filled in and
   // join like the Join button (a guest is asked to sign in first)
   useRoomDeepLink({
@@ -1108,6 +1112,7 @@ export function GameTypeComet() {
                       countdown={countdown}
                       result={duel.result}
                       rematchVotes={duel.rematchVotes}
+                      roomPending={duel.roomPending}
                       onCreate={handleCreateRoom}
                       onJoin={handleJoinRoom}
                       onLeave={handleLeaveDuel}

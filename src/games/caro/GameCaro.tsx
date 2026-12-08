@@ -18,6 +18,7 @@ import type { BotLevel } from "@/lib/botMatch";
 import type { SignedMatchResult } from "@/types/socket";
 import { isSignedRecorder, relayedStats, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { useRoomRequest, useWarmSocket } from "@/hooks/useRoomRequest";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
 
@@ -54,6 +55,7 @@ export function GameCaro() {
   const [joinError, setJoinError] = useState("");
   const [statusMsg, setStatusMsg] = useState<StatusKey>("waiting");
   const [copied, setCopied] = useState(false);
+  const roomRequest = useRoomRequest();
 
   // Room info
   const roomIdRef = useRef("");
@@ -384,10 +386,12 @@ export function GameCaro() {
 
   const joinRoom = useCallback((id: string, action: "create" | "join" = "join") => {
     if (!user) { setShowLogin(true); return; }
+    if (roomRequest.busy()) return;
     const socket = getSocket();
     roomIdRef.current = id;
     setRoomId(id);
     setupSocket(socket);
+    roomRequest.begin(socket);
     socket.emit("join_room", {
       roomId: id,
       gameType: "caro",
@@ -395,7 +399,7 @@ export function GameCaro() {
       userId: user.id,
       action,
     });
-  }, [user, getSocket, setupSocket]);
+  }, [user, getSocket, setupSocket, roomRequest]);
 
   const handleCreateRoom = () => {
     const newId = Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -409,6 +413,9 @@ export function GameCaro() {
     joinRoom(id, "join");
   };
   const handleJoinRoom = () => joinByCode(joinInput);
+
+  // Connect while the signed-in player reads the lobby, so a click only waits for the room.
+  useWarmSocket(!isLoading && !!user && !botGame && screen === "lobby", getSocket);
 
   // Invite links (/games/caro?room=CODE): fill the code in and join like the Join button
   useRoomDeepLink({
@@ -536,7 +543,7 @@ export function GameCaro() {
             <div className="relative space-y-4 p-5 sm:p-6">
               <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("createTitle")}</h2>
               <p className="text-sm text-foreground-secondary">{tr("createBody")}</p>
-              <button onClick={handleCreateRoom} className={`${BTN_PRIMARY} w-full`}>
+              <button onClick={handleCreateRoom} disabled={roomRequest.pending} aria-busy={roomRequest.pending} className={`${BTN_PRIMARY} w-full`}>
                 {tr("create")}
               </button>
             </div>
@@ -553,7 +560,7 @@ export function GameCaro() {
                   maxLength={6}
                   className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
                 />
-                <button onClick={handleJoinRoom} className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}>
+                <button onClick={handleJoinRoom} disabled={roomRequest.pending} aria-busy={roomRequest.pending} className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}>
                   {tr("join")}
                 </button>
               </div>

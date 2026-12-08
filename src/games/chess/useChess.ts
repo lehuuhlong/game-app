@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import type { Socket } from "socket.io-client";
 import { connectGameSocket } from "@/lib/gameSocket";
+import { useRoomRequest } from "@/hooks/useRoomRequest";
 import { Chess, Square } from "chess.js";
 import type {
   ClientToServerEvents,
@@ -89,6 +90,7 @@ export function useChess(username: string) {
   const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const roomRequest = useRoomRequest();
   const [statusMsg, setStatusMsg] = useState<"" | "waitingJoin" | "opponentLeftWaiting">("");
   const [winner, setWinner] = useState<ChessColor | "draw" | null>(null);
   const [endReason, setEndReason] = useState<string | null>(null);
@@ -423,6 +425,7 @@ export function useChess(username: string) {
   );
 
   const createRoom = useCallback(() => {
+    if (roomRequest.busy()) return;
     setError(null);
     setJoinError(null);
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -431,6 +434,7 @@ export function useChess(username: string) {
 
     const socket = getSocket();
     setupSocket(socket);
+    roomRequest.begin(socket);
 
     socket.emit("join_room", {
       roomId: code,
@@ -438,10 +442,11 @@ export function useChess(username: string) {
       username: username || "Guest",
       action: "create",
     });
-  }, [username, getSocket, setupSocket]);
+  }, [username, getSocket, setupSocket, roomRequest]);
 
   const joinRoom = useCallback(
     (code: string) => {
+      if (roomRequest.busy()) return;
       setError(null);
       setJoinError(null);
       const cleanCode = code.trim().toUpperCase();
@@ -454,6 +459,7 @@ export function useChess(username: string) {
       setRoomId(cleanCode);
       const socket = getSocket();
       setupSocket(socket);
+      roomRequest.begin(socket);
 
       socket.emit("join_room", {
         roomId: cleanCode,
@@ -462,7 +468,7 @@ export function useChess(username: string) {
         action: "join",
       });
     },
-    [username, getSocket, setupSocket]
+    [username, getSocket, setupSocket, roomRequest]
   );
 
   const leaveRoom = useCallback(() => {
@@ -647,6 +653,8 @@ export function useChess(username: string) {
     timerActive,
     createRoom,
     joinRoom,
+    roomPending: roomRequest.pending,
+    openSocket: getSocket,
     leaveRoom,
     onPieceDrop,
     getPossibleMoves,

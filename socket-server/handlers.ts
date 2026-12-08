@@ -155,6 +155,11 @@ export function registerSocketHandlers(io: GameIO): void {
       const userId = account?.userId;
       const identity = socket.data.identity ?? `g:socket:${socket.id}`;
 
+      // One seat per socket: asking for another room leaves the current one first. Otherwise
+      // repeated "Create room" clicks queued during a slow connect each left a ghost room behind.
+      const previousRoom = socket.data.currentRoom;
+      if (previousRoom && previousRoom !== roomId) handleLeaveRoom(socket, previousRoom, io);
+
       let room = rooms.get(roomId);
 
       if (!room) {

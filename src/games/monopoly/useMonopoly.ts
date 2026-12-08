@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Socket } from 'socket.io-client';
 import { connectGameSocket } from '@/lib/gameSocket';
+import { useRoomRequest } from '@/hooks/useRoomRequest';
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -28,6 +29,7 @@ export function useMonopoly(username: string, userId?: string) {
   const [gameState, setGameState] = useState<MonopolyGameState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const roomRequest = useRoomRequest();
   const [buyOffer, setBuyOffer] = useState<{
     spaceIndex: number;
     spaceName: string;
@@ -292,13 +294,16 @@ export function useMonopoly(username: string, userId?: string) {
   // ── Actions ───────────────────────────────────────────────────
 
   const joinRoom = useCallback(
-    (roomId: string, action: 'create' | 'join' = 'join', onSuccess?: () => void) => {
+    /** False when an earlier create/join is still waiting for the server (nothing was sent). */
+    (roomId: string, action: 'create' | 'join' = 'join', onSuccess?: () => void): boolean => {
+      if (roomRequest.busy()) return false;
       const socket = getSocket();
       roomIdRef.current = roomId;
       setupSocket(socket);
       if (onSuccess) {
         onJoinSuccessRef.current = onSuccess;
       }
+      roomRequest.begin(socket);
       socket.emit('join_room', {
         roomId,
         gameType: 'monopoly',
@@ -306,8 +311,9 @@ export function useMonopoly(username: string, userId?: string) {
         userId,
         action,
       });
+      return true;
     },
-    [username, userId, getSocket, setupSocket]
+    [username, userId, getSocket, setupSocket, roomRequest]
   );
 
   const resetAllState = useCallback(() => {
@@ -442,6 +448,8 @@ export function useMonopoly(username: string, userId?: string) {
 
     // Actions
     joinRoom,
+    roomPending: roomRequest.pending,
+    openSocket: getSocket,
     leaveRoom,
     startGame,
     rollDice,

@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { connectGameSocket } from '@/lib/gameSocket';
+import { useRoomRequest } from '@/hooks/useRoomRequest';
 import { normalizeRoomCode } from '@/lib/roomDeepLink';
 import type { AuthUser } from '@/components/auth';
 import type { Room, TypeCometGameOver, TypeCometMatchInfo, TypeCometProgress, TypeCometWords } from '@/types/socket';
@@ -65,6 +66,7 @@ export function useTypeCometDuel(
   const [rematchVotes, setRematchVotes] = useState<string[]>([]);
 
   const socketRef = useRef<Socket | null>(null);
+  const roomRequest = useRoomRequest();
   const screenRef = useRef<DuelScreen>('lobby');
   const roomIdRef = useRef('');
   const meRef = useRef(me);
@@ -322,8 +324,9 @@ export function useTypeCometDuel(
   const join = useCallback(
     (code: string, action: 'create' | 'join', words?: TypeCometWords) => {
       const who = meRef.current;
-      if (!who) return;
+      if (!who || roomRequest.busy()) return;
       const socket = getSocket();
+      roomRequest.begin(socket);
       roomIdRef.current = code;
       setRoomId(code);
       setError('');
@@ -338,7 +341,7 @@ export function useTypeCometDuel(
         words,
       });
     },
-    [getSocket, setScreen],
+    [getSocket, setScreen, roomRequest],
   );
 
   const createRoom = useCallback((words: TypeCometWords) => join(makeRoomCode(), 'create', words), [join]);
@@ -433,6 +436,8 @@ export function useTypeCometDuel(
     rematchVotes,
     createRoom,
     joinRoom,
+    roomPending: roomRequest.pending,
+    openSocket: getSocket,
     leaveRoom,
     rematch,
     reportProgress,

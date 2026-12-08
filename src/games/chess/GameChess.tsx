@@ -16,6 +16,7 @@ import type { ChessColor } from "@/types/socket";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from "@/components/wall/ui";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { useWarmSocket } from "@/hooks/useRoomRequest";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
 
@@ -82,6 +83,8 @@ export function GameChess() {
     timerActive,
     createRoom,
     joinRoom,
+    roomPending,
+    openSocket,
     leaveRoom,
     onPieceDrop,
     getPossibleMoves,
@@ -104,6 +107,9 @@ export function GameChess() {
     }
     joinRoom(joinInput);
   }, [user, joinInput, joinRoom]);
+
+  // Connect while the signed-in player reads the lobby, so a click only waits for the room.
+  useWarmSocket(!isLoading && !!user && !botGame && screen === "lobby", openSocket);
 
   // Invite links (/games/chess?room=CODE): fill the code in and join like the Join button
   useRoomDeepLink({
@@ -193,6 +199,8 @@ export function GameChess() {
               </p>
               <button
                 onClick={handleCreateRoom}
+                disabled={roomPending}
+                aria-busy={roomPending}
                 className={`${BTN_PRIMARY} w-full`}
               >
                 {tr("create")}
@@ -213,6 +221,8 @@ export function GameChess() {
                 />
                 <button
                   onClick={handleJoinRoom}
+                  disabled={roomPending}
+                  aria-busy={roomPending}
                   className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                 >
                   {tr("join")}

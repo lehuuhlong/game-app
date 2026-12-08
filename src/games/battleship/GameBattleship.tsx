@@ -10,6 +10,7 @@ import { SHIP_COLORS } from './types';
 import { HeadToHeadBadge } from '@/components/shared/HeadToHeadBadge';
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 import { useRoomDeepLink } from '@/lib/roomDeepLink';
+import { useWarmSocket } from '@/hooks/useRoomRequest';
 import { isTypingTarget } from '@/lib/keyTargets';
 import { useTranslations } from 'next-intl';
 import { useErrorText } from '@/i18n/errorText';
@@ -58,6 +59,8 @@ export function GameBattleship() {
     restart,
     leaveRoom,
     joinRoom: hookJoinRoom,
+    roomPending,
+    openSocket,
     sunkEnemyShips,
     enemySunkTypes,
     revealedEnemyShips,
@@ -143,20 +146,23 @@ export function GameBattleship() {
   const handleCreateRoom = () => {
     if (!user) { setShowLogin(true); return; }
     const newId = Math.random().toString(36).slice(2, 8).toUpperCase();
+    if (!hookJoinRoom(newId, 'create')) return;
     setRoomId(newId);
     setJoinError('');
-    hookJoinRoom(newId, 'create');
   };
 
   const joinByCode = (code: string) => {
     if (!user) { setShowLogin(true); return; }
     const id = code.trim().toUpperCase();
     if (!id) { setJoinError('Please enter a room code.'); return; }
+    if (!hookJoinRoom(id, 'join')) return;
     setJoinError('');
     setRoomId(id);
-    hookJoinRoom(id, 'join');
   };
   const handleJoinRoom = () => joinByCode(joinInput);
+
+  // Connect while the signed-in player reads the lobby, so a click only waits for the room.
+  useWarmSocket(!isLoading && !!user && screen === 'lobby', openSocket);
 
   // Invite links (/games/battleship?room=CODE): fill the code in and join like the Join button
   useRoomDeepLink({
@@ -221,6 +227,8 @@ export function GameBattleship() {
               <p className="text-sm text-foreground-secondary">{tr("createBody")}</p>
               <button
                 onClick={handleCreateRoom}
+                disabled={roomPending}
+                aria-busy={roomPending}
                 className={`${BTN_PRIMARY} w-full`}
               >
                 {tr("create")}
@@ -241,6 +249,8 @@ export function GameBattleship() {
                 />
                 <button
                   onClick={handleJoinRoom}
+                  disabled={roomPending}
+                  aria-busy={roomPending}
                   className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                 >
                   {tr("join")}

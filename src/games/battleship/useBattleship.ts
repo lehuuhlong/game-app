@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { Socket } from 'socket.io-client';
 import { connectGameSocket } from '@/lib/gameSocket';
+import { useRoomRequest } from '@/hooks/useRoomRequest';
 import { 
   ClientToServerEvents, 
   ServerToClientEvents, 
@@ -39,6 +40,7 @@ export function useBattleship(username: string, userId?: string) {
   const [endReason, setEndReason] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const roomRequest = useRoomRequest();
   const [enemySunkTypes, setEnemySunkTypes] = useState<ShipType[]>([]);
   const [revealedEnemyShips, setRevealedEnemyShips] = useState<ShipPlacement[]>([]);
 
@@ -356,15 +358,19 @@ export function useBattleship(username: string, userId?: string) {
     };
   }, []);
 
-  const joinRoom = useCallback((roomId: string, action: 'create' | 'join' = 'join', onSuccess?: () => void) => {
+  /** False when an earlier create/join is still waiting for the server (nothing was sent). */
+  const joinRoom = useCallback((roomId: string, action: 'create' | 'join' = 'join', onSuccess?: () => void): boolean => {
+    if (roomRequest.busy()) return false;
     const socket = getSocket();
     roomIdRef.current = roomId;
     setupSocket(socket);
     if (onSuccess) {
       onJoinSuccessRef.current = onSuccess;
     }
+    roomRequest.begin(socket);
     socket.emit('join_room', { roomId, gameType: 'battleship', username, userId, action } as any);
-  }, [username, userId, getSocket, setupSocket]);
+    return true;
+  }, [username, userId, getSocket, setupSocket, roomRequest]);
 
   const resetAllState = useCallback(() => {
     if (fallbackTimerRef.current) {
@@ -589,6 +595,8 @@ export function useBattleship(username: string, userId?: string) {
     fire,
     restart,
     joinRoom,
+    roomPending: roomRequest.pending,
+    openSocket: getSocket,
     leaveRoom,
     sunkEnemyShips,
     enemySunkTypes,

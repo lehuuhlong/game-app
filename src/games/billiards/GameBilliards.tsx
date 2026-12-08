@@ -15,6 +15,7 @@ import { useBilliardsMultiplayer } from "./useBilliardsMultiplayer";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { useWarmSocket } from "@/hooks/useRoomRequest";
 import { isActivationTarget, isTypingTarget } from "@/lib/keyTargets";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
 import { ResultNote } from "@/components/notebook/ResultNote";
@@ -722,6 +723,9 @@ export function GameBilliards() {
     [user, multiplayer]
   );
 
+  // Connect while the signed-in player reads the lobby, so a click only waits for the room.
+  useWarmSocket(!isLoading && !!user && multiplayer.screen === "lobby", multiplayer.openSocket);
+
   // Invite links (/games/billiards?room=CODE): fill the code in and join like the Join button
   useRoomDeepLink({
     active: !isLoading && multiplayer.screen === "lobby",
@@ -771,6 +775,7 @@ export function GameBilliards() {
             statusMsg={multiplayer.statusMsg}
             error={multiplayer.error}
             joinError={multiplayer.joinError}
+            roomPending={multiplayer.roomPending}
             joinInput={joinInput}
             onJoinInputChange={setJoinInput}
             onCreateRoom={handleCreateRoom}

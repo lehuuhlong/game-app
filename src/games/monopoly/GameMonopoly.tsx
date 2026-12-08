@@ -8,6 +8,7 @@ import { useMonopoly } from './useMonopoly';
 import { MonopolyBoard } from './MonopolyBoard';
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 import { useRoomDeepLink } from '@/lib/roomDeepLink';
+import { useWarmSocket } from '@/hooks/useRoomRequest';
 import { useTranslations } from 'next-intl';
 import { useErrorText } from '@/i18n/errorText';
 
@@ -44,6 +45,8 @@ export function GameMonopoly() {
     endReason,
     monopolyCelebration,
     joinRoom: hookJoinRoom,
+    roomPending,
+    openSocket,
     leaveRoom,
     startGame,
     rollDice,
@@ -122,20 +125,23 @@ export function GameMonopoly() {
   const handleCreateRoom = () => {
     if (!user) { setShowLogin(true); return; }
     const newId = Math.random().toString(36).slice(2, 8).toUpperCase();
+    if (!hookJoinRoom(newId, 'create')) return;
     setRoomId(newId);
     setJoinError('');
-    hookJoinRoom(newId, 'create');
   };
 
   const joinByCode = (code: string) => {
     if (!user) { setShowLogin(true); return; }
     const id = code.trim().toUpperCase();
     if (!id) { setJoinError('Please enter a room code.'); return; }
+    if (!hookJoinRoom(id, 'join')) return;
     setJoinError('');
     setRoomId(id);
-    hookJoinRoom(id, 'join');
   };
   const handleJoinRoom = () => joinByCode(joinInput);
+
+  // Connect while the signed-in player reads the lobby, so a click only waits for the room.
+  useWarmSocket(!isLoading && !!user && screen === 'lobby', openSocket);
 
   // Invite links (/games/monopoly?room=CODE): fill the code in and join like the Join button
   useRoomDeepLink({
@@ -213,6 +219,8 @@ export function GameMonopoly() {
                 <p className="text-sm text-foreground-secondary">{tr("createBodyMany")}</p>
                 <button
                   onClick={handleCreateRoom}
+                  disabled={roomPending}
+                  aria-busy={roomPending}
                   className={`${BTN_PRIMARY} w-full`}
                 >
                   {tr("create")}
@@ -233,6 +241,8 @@ export function GameMonopoly() {
                   />
                   <button
                     onClick={handleJoinRoom}
+                    disabled={roomPending}
+                    aria-busy={roomPending}
                     className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                   >
                     {tr("join")}
