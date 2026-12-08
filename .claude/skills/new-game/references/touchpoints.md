@@ -17,7 +17,10 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 | `src/games/<id>/use<Pascal>Engine.ts` (or `use<Pascal>Logic.ts`) | engine hook |
 | `src/games/<id>/Game<Pascal>.tsx` | UI + session/score lifecycle |
 | `src/games/<id>/index.ts` | `export { Game<Pascal> } from './Game<Pascal>';` |
-| `src/app/[locale]/games/<id>/page.tsx` | English metadata; wrapper is a `<div>` (layout already has `<main>`) |
+| `src/app/[locale]/games/<id>/page.tsx` | `export const generateMetadata = gameMetadata('<id>')` (`src/i18n/metadata.ts`: translated title, description, hreflang); wrapper is a `<div>` (layout already has `<main>`) |
+| `src/app/[locale]/games/<id>/opengraph-image.tsx` | `gameOgImage('<id>')` (`src/lib/og.tsx`) |
+| `src/i18n/messages/en.json` | `games.<id>.description` (the registry description, word for word) and `play.<id>` (every string of the game screen); `scaffold.py` adds both in English |
+| `src/i18n/messages/{vi,zh,ja,ko}.json` | the same `games.<id>` and `play.<id>` keys, translated, with the same `{arguments}` and `<tags>` (`check_messages.py`) |
 
 ## 2. Registry & discovery — A B C ★
 
@@ -27,7 +30,7 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 {
   id: '<id>',
   title: '<Title>',
-  description: '<One or two English sentences: what you do + the hook.>',
+  description: '<One or two English sentences: what you do + the hook.>', // same text as games.<id>.description in en.json
   route: '/games/<id>',
   releasedAt: '<YYYY-MM-DD>', // release day: the home page's "New in the notebook" shows the game for 21 days
   minPlayers: 1,

@@ -16,7 +16,7 @@ You are the **Game Portal game builder**. You deliver a playable, fully register
 
 ## Rules
 
-- English only in code, comments, UI copy, metadata and anti-cheat reasons. Original names/art/levels — genre mechanics only, never a clone of a commercial game; don't reproduce a famous game's exact enemy roster or signature behaviours either (see `game-auditor` checklist item 9), and never put a commercial title in copy or the README ("<Title> Neo", "like <Title>").
+- English in code, comments, logs, the registry and anti-cheat reasons; every player-facing string goes through next-intl (`games.<id>.description` + `play.<id>` in `src/i18n/messages/en.json`, translated with the same keys into `vi`, `zh`, `ja`, `ko`; the game title stays English). Original names/art/levels — genre mechanics only, never a clone of a commercial game; don't reproduce a famous game's exact enemy roster or signature behaviours either (see `game-auditor` checklist item 9), and never put a commercial title in copy or the README ("<Title> Neo", "like <Title>").
 - No test files; no audio files; no thumbnail files; no gradients or neon glows in new UI; one blue accent.
 - Scaffold with `python3 .claude/skills/new-game/scripts/scaffold.py …` instead of hand-copying templates; keep the template's structure (refs + throttled HUD, guarded rAF loop, dt clamp, mark-dead entities, typing-target guard, session lifecycle).
 - Keep the engine hook small (< ~800 lines); split level data, physics and drawing into sibling modules.

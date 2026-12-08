@@ -1562,7 +1562,6 @@
       "lv": "Lv",
       "nextLevel": "下一级",
       "maxLevel": "最高等级",
-      "changePin": "更改 PIN",
       "setPin": "设置 PIN",
       "noPin": "你的账号还没有 PIN，任何输入你用户名的人都能花掉你的金币。设置 4 位 PIN 保护你的奖励。",
       "effects": "节日特效"

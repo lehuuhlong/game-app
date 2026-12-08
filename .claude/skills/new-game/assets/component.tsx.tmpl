@@ -8,14 +8,18 @@
  *   3. Arena: fixed-resolution canvas CSS-scaled to the container, with AnimatePresence overlays
  *   4. Mobile controls (sm:hidden) sharing the keyboard input path
  * Persistence: useGameSession → PATCH /api/users/:id/score → POST /api/matches (see score-leaderboard skill).
+ * Copy: every visible string comes from `play.__GAME_ID__` (+ `play.common`) in src/i18n/messages/*.json;
+ * scaffold.py adds the English block to en.json, translate it into vi, zh, ja and ko. The game title stays English.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
+import { BTN_PRIMARY, BTN_SECONDARY } from '@/components/wall/ui';
 import { use__Name__Engine, V_HEIGHT, V_WIDTH } from './use__Name__Engine';
 
 const GAME_ID = '__GAME_ID__';
@@ -23,15 +27,13 @@ const ARENA_MAX_WIDTH = 480; // CSS px
 const ARENA_ASPECT = V_HEIGHT / V_WIDTH;
 const MATCH_WIN_SCORE = 500; // TODO(game): score that counts as a "win" in match history
 
-const BTN_PRIMARY =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:bg-cta-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-const BTN_SECONDARY =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-foreground-secondary transition-all duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const OVERLAY = 'absolute inset-0 z-10 flex items-center justify-center bg-background/75 p-4';
 const OVERLAY_CARD =
   'w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-5 text-center shadow-xl';
 
 export function Game__Name__() {
+  const t = useTranslations('play.__GAME_ID__');
+  const tc = useTranslations('play.common');
   const { user, refreshUser } = useAuth();
   const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
   const dbBest = user?.__STAT_FIELD__ ?? 0;
@@ -212,8 +214,8 @@ export function Game__Name__() {
     <>
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${hud.score.toLocaleString()}! Pick a username to save it to the global leaderboard.`}
+          title={tc('saveTitle')}
+          subtitle={tc('saveSubtitle', { score: hud.score.toLocaleString() })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -224,12 +226,12 @@ export function Game__Name__() {
         <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="text-center sm:text-left">
             <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">__TITLE__</h1>
-            <p className="mt-0.5 text-sm text-foreground-secondary">__ONE_LINE_PITCH__</p>
+            <p className="mt-0.5 text-sm text-foreground-secondary">{t('tagline')}</p>
           </div>
           <div className="flex items-center gap-3">
-            <StatCard label="Score" value={hud.score.toLocaleString()} />
-            <StatCard label="Level" value={String(hud.level)} />
-            <StatCard label="Best" value={displayBest.toLocaleString()} accent />
+            <StatCard label={tc('score')} value={hud.score.toLocaleString()} />
+            <StatCard label={t('level')} value={String(hud.level)} />
+            <StatCard label={tc('best')} value={displayBest.toLocaleString()} accent />
           </div>
         </div>
 
@@ -237,27 +239,27 @@ export function Game__Name__() {
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="hidden items-center gap-2 text-xs text-foreground-muted sm:flex">
             <Kbd>A</Kbd>/<Kbd>D</Kbd>
-            <span>move</span>
+            <span>{t('move')}</span>
             <span className="mx-1 text-border">|</span>
-            <Kbd>Space</Kbd>
-            <span>action</span>
+            <Kbd>{tc('space')}</Kbd>
+            <span>{t('action')}</span>
             <span className="mx-1 text-border">|</span>
             <Kbd>P</Kbd>
-            <span>pause</span>
+            <span>{t('pause')}</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
               onClick={toggleMute}
               className={BTN_SECONDARY}
-              aria-label={hud.isMuted ? 'Unmute sound' : 'Mute sound'}
-              title={hud.isMuted ? 'Unmute (M)' : 'Mute (M)'}
+              aria-label={hud.isMuted ? t('unmute') : t('mute')}
+              title={hud.isMuted ? t('unmuteKey') : t('muteKey')}
             >
               {hud.isMuted ? <IconMuted /> : <IconSound />}
             </button>
             <button type="button" onClick={startGame} className={BTN_SECONDARY}>
               <IconRestart />
-              <span>Restart</span>
+              <span>{tc('restart')}</span>
             </button>
           </div>
         </div>
@@ -277,18 +279,18 @@ export function Game__Name__() {
               onPointerCancel={handlePointerUp}
               className="block touch-none select-none"
               style={{ width: arenaWidth, height: arenaHeight }}
-              aria-label="__TITLE__ arena"
+              aria-label={t('arena')}
             />
 
             <AnimatePresence>
               {hud.status === 'IDLE' && (
                 <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={OVERLAY}>
                   <div className={OVERLAY_CARD}>
-                    <h2 className="text-xl font-bold tracking-tight text-foreground">Ready?</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">__HOW_TO_PLAY_ONE_LINER__</p>
+                    <h2 className="font-hand text-2xl font-bold text-foreground">{t('ready')}</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">{t('readyHint')}</p>
                     <button type="button" onClick={startGame} className={`${BTN_PRIMARY} mt-4 w-full`}>
                       <IconPlay />
-                      <span>Play Now</span>
+                      <span>{t('playNow')}</span>
                     </button>
                   </div>
                 </motion.div>
@@ -297,14 +299,14 @@ export function Game__Name__() {
               {hud.status === 'PAUSED' && (
                 <motion.div key="paused" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={OVERLAY}>
                   <div className={OVERLAY_CARD}>
-                    <h2 className="text-lg font-bold tracking-tight text-foreground">Paused</h2>
-                    <p className="mb-4 mt-1 text-xs text-foreground-secondary">Press P or tap Resume to continue.</p>
+                    <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">{t('paused')}</p>
+                    <p className="mb-4 mt-1 text-xs text-foreground-secondary">{t('pausedHint')}</p>
                     <div className="flex flex-col gap-2">
                       <button type="button" onClick={togglePause} className={`${BTN_PRIMARY} w-full`}>
-                        Resume
+                        {t('resume')}
                       </button>
                       <button type="button" onClick={startGame} className={`${BTN_SECONDARY} w-full`}>
-                        Restart
+                        {tc('restart')}
                       </button>
                     </div>
                   </div>
@@ -320,20 +322,23 @@ export function Game__Name__() {
                   className={OVERLAY}
                 >
                   <div className={OVERLAY_CARD}>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-foreground-muted">Game Over</div>
+                    <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">{tc('gameOver')}</p>
                     <div className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-foreground">
                       {hud.score.toLocaleString()}
                     </div>
                     <p className="mt-0.5 text-xs text-foreground-secondary">
-                      Best: <span className="font-mono font-bold tabular-nums text-accent">{displayBest.toLocaleString()}</span>
+                      {tc.rich('bestLine', {
+                        score: displayBest.toLocaleString(),
+                        b: (c) => <span className="font-mono font-bold tabular-nums text-accent">{c}</span>,
+                      })}
                     </p>
                     <div className="my-3 grid grid-cols-2 gap-2">
-                      <MiniStat label="Level" value={String(hud.level)} />
-                      <MiniStat label="Lives Left" value={String(Math.max(0, hud.lives))} />
+                      <MiniStat label={t('level')} value={String(hud.level)} />
+                      <MiniStat label={t('lives')} value={String(Math.max(0, hud.lives))} />
                     </div>
                     <button type="button" onClick={startGame} className={`${BTN_PRIMARY} w-full`}>
                       <IconRestart />
-                      <span>Play Again</span>
+                      <span>{tc('playAgain')}</span>
                     </button>
                   </div>
                 </motion.div>
@@ -343,17 +348,17 @@ export function Game__Name__() {
 
           {/* 4. Mobile controls (≥ 44px targets, same input path as the keyboard) */}
           <div className="mt-4 flex w-full max-w-[480px] items-center justify-between gap-3 sm:hidden">
-            <button type="button" aria-label="Move left" className={`${BTN_SECONDARY} h-14 flex-1 touch-none`} {...holdKey('ArrowLeft')}>
+            <button type="button" aria-label={t('moveLeft')} className={`${BTN_SECONDARY} h-14 flex-1 touch-none`} {...holdKey('ArrowLeft')}>
               <IconArrow dir="left" />
             </button>
-            <button type="button" aria-label="Action" className={`${BTN_PRIMARY} h-14 flex-1 touch-none`} onPointerDown={primaryAction}>
+            <button type="button" aria-label={t('actionButton')} className={`${BTN_PRIMARY} h-14 flex-1 touch-none`} onPointerDown={primaryAction}>
               <IconPlay />
             </button>
-            <button type="button" aria-label="Move right" className={`${BTN_SECONDARY} h-14 flex-1 touch-none`} {...holdKey('ArrowRight')}>
+            <button type="button" aria-label={t('moveRight')} className={`${BTN_SECONDARY} h-14 flex-1 touch-none`} {...holdKey('ArrowRight')}>
               <IconArrow dir="right" />
             </button>
           </div>
-          <p className="mt-3 text-center text-xs text-foreground-muted sm:hidden">Drag on the arena to steer · tap to act</p>
+          <p className="mt-3 text-center text-xs text-foreground-muted sm:hidden">{t('touchHint')}</p>
         </div>
       </div>
     </>
@@ -364,7 +369,7 @@ export function Game__Name__() {
 
 function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="flex min-w-[80px] flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 shadow-surface-sm">
+    <div className="flex min-w-[80px] flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5">
       <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">{label}</span>
       <span className={`font-mono text-lg font-bold tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}>{value}</span>
     </div>
@@ -373,8 +378,8 @@ function StatCard({ label, value, accent = false }: { label: string; value: stri
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-      <span className="block text-[9px] font-semibold uppercase tracking-wider text-foreground-muted">{label}</span>
+    <div className="rounded-[6px] border border-border bg-background-secondary/60 p-2">
+      <span className="block font-hand text-[11px] font-bold uppercase tracking-[0.1em] text-pen">{label}</span>
       <span className="font-mono text-xs font-bold tabular-nums text-foreground">{value}</span>
     </div>
   );

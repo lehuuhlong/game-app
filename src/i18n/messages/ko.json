@@ -1562,7 +1562,6 @@
       "lv": "Lv",
       "nextLevel": "다음 레벨",
       "maxLevel": "최고 레벨",
-      "changePin": "PIN 변경",
       "setPin": "PIN 설정",
       "noPin": "계정에 PIN이 없어서 사용자 이름만 입력하면 누구나 코인을 쓸 수 있어요. 4자리 PIN을 설정해 보상을 지키세요.",
       "effects": "명절 효과"

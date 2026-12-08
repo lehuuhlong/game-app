@@ -238,7 +238,7 @@ Tokens live in `src/app/globals.css` (`:root`, mirrored to Tailwind in `@theme i
 - Pen is a mark, not an action. The one exception is `.btn-pen` for a destructive or "give up" action, at most one per view.
 
 ### Highlighter and sticky notes
-- **Highlighter** (`--highlighter`, yellow at 66%): the active nav item, the active segment, the visitor's own row, and `.hl` swipes behind a key phrase. It means "you / here / now". It is never a button fill and never sits behind more than a phrase of running text.
+- **Highlighter** (`--highlighter`, yellow at 66%): the active nav item, the active segment, the visitor's own row, and `.hl` swipes behind a key phrase. It means "you / here / now". It is never a button fill and never sits behind more than a phrase of running text. Lighter tints of the same yellow mark a hovered or focused menu row, a selected board cell or a switch that is on; write them as `bg-[rgb(255_219_51/0.3)]`-style arbitrary values (0.18–0.55), the current convention across `src`.
 - **Sticky notes** (`--sticky` yellow, `-pink`, `-blue`, `-green`, `-peach`, `-lilac`): note backgrounds only. Text on a note is `#2b2614` (12:1 on yellow) with `#5b5230` for secondary lines. Outcome notes use green for a win, pink for a loss and yellow for a draw (`ResultNote`).
 - **Tape** (`--tape`, `-pink`, `-blue`, `-mint`; the trophy tapes `--tape-gold`, `-silver`, `-bronze`): only on `.taped` / `.taped-corners` strips and podium marks.
 
@@ -276,6 +276,8 @@ Fonts load in `src/app/fonts.ts`:
 
 **The Hand-Only-For-Short Rule.** Mali is for a few words at a time: headings, labels, stamps, note titles, nav. Never set paragraphs, form fields or tables in it.
 
+**The Translated-Text Rule.** The interface ships in English, Vietnamese, Simplified Chinese, Japanese and Korean (next-intl; see `.claude/CLAUDE.md`). Mali and Be Vietnam Pro carry Latin and Vietnamese only, so Chinese, Japanese and Korean fall back to the system face, where uppercase and letter-spacing do nothing. Vietnamese strings run longest. Size labels, buttons, tabs and HUD boxes to their content (no fixed widths on text), let a line wrap or `truncate` it, and check `/vi` and `/ja` at 375px as well as English.
+
 ## Layout
 
 - **Containers:** `max-w-7xl` with `px-4 sm:px-6 lg:px-8` for the frame (navbar, footer, `/games`). Reading pages run narrower: `/leaderboard` `max-w-5xl`, `/friends` and settings-like pages `max-w-2xl`. Game pages size to their board.
@@ -312,7 +314,7 @@ Paper physics, not glass and not glow.
 
 ## Components
 
-Notebook pieces live in `src/app/globals.css` (classes) and `src/components/notebook/` (`GameNote`, `ArtNote`, `ResultNote`, `Prize` with `PrizeDoodle`/`PLACE_TONES`, `doodles`). Class recipes for pages are in `src/components/wall/ui.ts`: `HEADING`, `LABEL`, `BTN_PRIMARY`, `BTN_SECONDARY`, `BTN_SMALL`, `SEGMENTS`/`segment()`, `INPUT`, `FOCUS`, `GENRES`/`genreOf`. Import those instead of retyping classes.
+Notebook pieces live in `src/app/globals.css` (classes) and `src/components/notebook/` (`GameNote`, `ArtNote`, `ResultNote`, `Prize` with `PrizeDoodle`/`PLACE_TONES`, `doodles`, `Glyph`). A player's look is drawn by `src/components/progress/` (`FramedAvatar`/`FrameRing` in `AvatarFrame.tsx`, `PlayerBadges`/`PlayerTitle` in `PlayerLook.tsx`). Class recipes for pages are in `src/components/wall/ui.ts`: `HEADING`, `LABEL`, `BTN_PRIMARY`, `BTN_SECONDARY`, `BTN_SMALL`, `SEGMENTS`/`segment()`, `INPUT`, `FOCUS`, `GENRES`/`genreOf`. Import those instead of retyping classes.
 
 ### Buttons
 - **Ink** (`.btn-ink`, `BTN_PRIMARY`): the primary action. Ink fill, white bold text, a soft ink shadow, and a squash on press (`translate 1px`, `scale .97`). One per view where possible.
@@ -329,7 +331,8 @@ Notebook pieces live in `src/app/globals.css` (classes) and `src/components/note
 - **Highlighter** (`.hl`, `.swipe-in`): a swipe behind a key phrase or the visitor's name.
 
 ### Navigation bar
-Sticky, `bg-paper` with a bottom border and 64px tall. The brand sits on the left, then Mali 17px nav links. The active link sits on a skewed highlighter swipe that slides between links (`nav-indicator`). The right side holds the Rewards chip, the Friends button, and the user menu or sign-in. Below `lg`, links move into a drawer that closes on Escape, an outside click and navigation.
+Sticky, `bg-paper` with a bottom border and 64px tall. The brand sits on the left, then Mali 17px nav links. The active link sits on a skewed highlighter swipe that slides between links (`nav-indicator`). The right side holds the Rewards chip, the Friends button, the `LanguageSwitcher` (a globe and the Mali language code; the drawer and the footer use its `variant="list"` row) and the `AccountMenu` or sign-in. Below `lg`, links move into a drawer that closes on Escape, an outside click and navigation.
+- **Account menu** (`src/components/shared/AccountMenu.tsx`): the avatar (and the name from `md`) opens a `.sheet` dropdown on hover, click or keyboard (`role="menu"`, arrow keys, Escape). It shows the name in Mali ink with the level in pen, then Profile and Settings rows with ink stroke icons, then Sign out in pen below a dashed rule. Rows tint with the highlighter on hover and focus; Sign out tints `bg-pen-light`.
 
 ### Game notes and previews
 - **GameNote** (`src/components/notebook/GameNote.tsx`) is how a game is shown in lists: its doodle on the genre's sticky note, a ruled sheet underneath, and a name tag (title, players, duration, a "New" / "Played" / "Duel" / "N rooms open" mark) taped across the lower edge. `layout="wide"` puts the tag beside the note from `sm` up.
@@ -356,6 +359,14 @@ A white tray (`SEGMENTS`: 10px radius, border, `shadow-surface-sm`, 4px padding)
 ### Toasts and dialogs
 - **Toasts** (`ToastStack.tsx`) are taped sticky notes with an ink icon disc, the title, a Mali pen kind label under it and a detail line.
 - **Dialogs** (`PortalDialog`, `LoginModal`, `PinDialog`, `ContinueOffer`) are sheets or notes over the warm scrim, closed by Escape and a backdrop click, with focus restored on close.
+
+### Settings, switches and the chat dock
+- **Settings** (`/settings`, `src/components/settings/SettingsPage.tsx`): one ruled `.sheet` (`rounded-[6px]`) per section, its rows split by dashed rules; each row has a label and a muted hint on the left and its control on the right (stacked below `sm`). Results of an action are a Mali line in ink (done) or pen (error) under the row.
+- **Switch** (the `Switch` in `SettingsPage.tsx`): a 56×32 rounded-full track with a 1.5px border and a 22px knob that **slides** 24px (`transition-transform`, none under reduced motion). Off is a pencil border on card white with a paper knob; on is an ink border, a highlighter tint and an ink knob. `role="switch"` + `aria-checked` + `aria-label`. Copy it (or lift it into a shared component) rather than inventing another toggle look.
+- **Chat dock** (`src/components/friends/ChatDock.tsx`): a `.sheet` `role="dialog"` docked bottom right at `sm` and up (23rem wide, 12px radius) and a bottom sheet on phones, at `z-[85]`. The friend's avatar carries an ink presence dot; the log is `aria-live="polite"`; send errors sit in a `bg-pen-light` pen box. Unread counts are round pen badges with white `font-mono tabular-nums` figures (17–18px) on the navbar Friends button and each friend's chat button.
+
+### Player look
+A player's frame, title and up to three pinned badges follow their name on leaderboards, the rewards boards, friend lists and profiles. `FramedAvatar` draws the avatar inside its cosmetic `FrameRing`; `PlayerTitle` writes the title small in Mali, uppercase and muted; `PlayerBadges` sticks the badges on as small round `BadgeSticker`s in their achievement tier colour, tilted ±6° in turn. The owner edits the look in `LookEditor` on their profile (frame and title pickers are segmented controls; see "Sliding indicators").
 
 ### Sliding indicators (tabs, segmented controls, view toggles)
 Every control that marks one current item among siblings (tab bar, segmented control, view or difficulty toggle, nav link) marks it with an indicator that **slides** from the old item to the new one. Swapping a background colour from item to item is not enough.
@@ -415,7 +426,8 @@ Everything is drawn, stamped, stuck or swiped onto the page. Content is visible 
 - **Do** tilt notes slightly and alternate the tilt across a row; keep text, inputs and tables straight.
 - **Do** slide the active marker of every tab bar and segmented control (shared `layoutId`, the springs above).
 - **Do** put dark-ground play areas in a `.screen` with `data-surface="arena"` and `dark`, and keep everything around them on paper.
-- **Do** check 375px and desktop, keyboard only, and reduced motion.
+- **Do** check 375px and desktop, keyboard only, and reduced motion, and look at a translated page (`/vi`, `/ja`) as well as English.
+- **Do** take every interface string from the message files (`useTranslations` / `getTranslations`); a design change that adds words adds keys to `en.json` and the four translations.
 
 ### Don't:
 - **Don't** bring back the dark sanctuary: no page-level dark grounds, frosted glass panels, neon halos, `blur-3xl` lights or Saira display type. Screen tokens stay inside screens.

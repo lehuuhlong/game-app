@@ -1,19 +1,8 @@
-import type { Metadata } from 'next';
 import { Game__Name__ } from '@/games/__GAME_ID__';
+import { gameMetadata } from '@/i18n/metadata';
 
-const TITLE = '__TITLE__ — Game Portal';
-const DESCRIPTION = '__ONE_OR_TWO_SENTENCE_ENGLISH_DESCRIPTION__';
-
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  keywords: ['__PRIMARY_KEYWORD__', '__GENRE_KEYWORD__', 'browser game', 'arcade', 'single player'],
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    type: 'website',
-  },
-};
+// Title, description (games.__GAME_ID__.description in each language), canonical URL and hreflang alternates.
+export const generateMetadata = gameMetadata('__GAME_ID__');
 
 // The root layout already renders <main>; use a <div> here (no nested <main>).
 export default function __Name__Page() {

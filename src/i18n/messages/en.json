@@ -1562,7 +1562,6 @@
       "lv": "Lv",
       "nextLevel": "Next level",
       "maxLevel": "Max level",
-      "changePin": "Change PIN",
       "setPin": "Set a PIN",
       "noPin": "Your account has no PIN yet, so anyone who types your username can spend your coins. Set a 4-digit PIN to keep your rewards safe.",
       "effects": "Holiday effects"
