@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { connectGameSocket } from '@/lib/gameSocket';
+import { normalizeRoomCode } from '@/lib/roomDeepLink';
 import type { AuthUser } from '@/components/auth';
 import type { Room, TypeCometGameOver, TypeCometMatchInfo, TypeCometProgress, TypeCometWords } from '@/types/socket';
 
@@ -42,13 +43,6 @@ const MAX_ATTACKS_PER_MATCH = 60;
 
 export function makeRoomCode(): string {
   return Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, 'X');
-}
-
-export function normalizeRoomCode(raw: string): string {
-  return raw
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
-    .slice(0, 6);
 }
 
 export function useTypeCometDuel(

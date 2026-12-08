@@ -14,6 +14,8 @@ import { BilliardsLobby } from "./components/BilliardsLobby";
 import { useBilliardsMultiplayer } from "./useBilliardsMultiplayer";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { LoginModal } from "@/components/auth/LoginModal";
+import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { isActivationTarget, isTypingTarget } from "@/lib/keyTargets";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS } from "@/components/wall/ui";
@@ -27,8 +29,9 @@ const { Body } = Matter;
 export type GamePhase = "idle" | "aiming" | "shooting";
 
 export function GameBilliards() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
+  const [joinInput, setJoinInput] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasScale, setCanvasScale] = useState(1);
   const [phase, setPhase] = useState<GamePhase>("idle");
@@ -439,6 +442,7 @@ export function GameBilliards() {
   useEffect(() => {
     if (!rulesState.ballInHand || !multiplayer.isMyTurn(rulesState.currentPlayer)) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target) || isActivationTarget(e.target)) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         if (isPlacementValid) {
@@ -718,6 +722,15 @@ export function GameBilliards() {
     [user, multiplayer]
   );
 
+  // Invite links (/games/billiards?room=CODE): fill the code in and join like the Join button
+  useRoomDeepLink({
+    active: !isLoading && multiplayer.screen === "lobby",
+    canJoin: !!user,
+    onCode: setJoinInput,
+    onJoin: handleJoinRoom,
+    onNeedIdentity: () => setShowLogin(true),
+  });
+
   const { currentPlayer, player1, player2, gameOver, winner, winReason, turnMessage, foulMessage, isBreakShot } = rulesState;
 
   const player1DisplayName =
@@ -758,6 +771,8 @@ export function GameBilliards() {
             statusMsg={multiplayer.statusMsg}
             error={multiplayer.error}
             joinError={multiplayer.joinError}
+            joinInput={joinInput}
+            onJoinInputChange={setJoinInput}
             onCreateRoom={handleCreateRoom}
             onJoinRoom={handleJoinRoom}
             onLeaveRoom={multiplayer.leaveRoom}

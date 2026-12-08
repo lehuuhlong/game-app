@@ -14,19 +14,6 @@ export {
 } from "./HeadToHeadBadge";
 export { GameStage, StageStat, type GameStageProps } from "./GameStage";
 export {
-  MatchLobby,
-  RematchBar,
-  normalizeRoomCode,
-  buildInviteUrl,
-  readLobbySearchParams,
-  useRoomDeepLink,
-  useSocketHealth,
-  type MatchLobbyProps,
-  type RematchBarProps,
-  type LobbyPlayer,
-  type SocketHealth,
-} from "./MatchLobby";
-export {
   useViewportArena,
   type UseViewportArenaOptions,
   type ViewportArenaMetrics,

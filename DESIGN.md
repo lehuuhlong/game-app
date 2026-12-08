@@ -342,7 +342,7 @@ A white tray (`SEGMENTS`: 10px radius, border, `shadow-surface-sm`, 4px padding)
 - **Boards on paper:** a white or `bg-background-secondary` board with ink grid lines and pen marks.
 - **Screens:** `<div data-surface="arena" className="dark screen …">`. Overlays inside a screen use screen tokens (`bg-background/75` scrim, a `bg-surface/95` card, `bg-cta` action).
 - **Results:** a duel's end is a `ResultNote` (outcome-coloured sticky note, stamp, actions as children). A solo run's end is a sticky note or a taped sheet with a stamp for a new best, a big score and `BTN_PRIMARY` "Play again".
-- **Lobbies and waiting rooms** are taped sheets on paper. `MatchLobby` remains for shared flows.
+- **Lobbies and waiting rooms** are taped sheets on paper; each online game draws its own. A `/games/<id>?room=CODE` invite link (friend invites, "Rooms open now") goes through `useRoomDeepLink` (`src/lib/roomDeepLink.ts`): the code fills the join input and the game joins the room the way its Join button does, after the username prompt for a guest.
 - **Rules / how to play:** a row of three tilted sticky notes under the board (step number in Mali pen, title, one line).
 
 ### Leaderboard

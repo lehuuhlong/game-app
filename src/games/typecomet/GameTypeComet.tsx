@@ -18,10 +18,11 @@ import { useHydratedReducedMotion } from '@/components/shared/useHydratedReduced
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
+import { useRoomDeepLink } from '@/lib/roomDeepLink';
 import { ContinueOffer, useContinue } from '@/components/progress';
 import { useTypeCometEngine, V_HEIGHT, V_WIDTH } from './useTypeCometEngine';
 import type { DuelHooks, WordSource } from './useTypeCometEngine';
-import { normalizeRoomCode, useTypeCometDuel } from './useTypeCometDuel';
+import { useTypeCometDuel } from './useTypeCometDuel';
 import type { DuelCallbacks } from './useTypeCometDuel';
 import { DuelPanel } from './DuelPanel';
 import { unlockAudio } from './sounds';
@@ -124,7 +125,7 @@ function isCoarsePointer(): boolean {
 }
 
 export function GameTypeComet() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, isLoading } = useAuth();
   const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreTypeComet ?? 0;
   const reduceMotion = useHydratedReducedMotion();
@@ -324,18 +325,6 @@ export function GameTypeComet() {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [hud.duel, hud.status, sendDefeated]);
-
-  // Invite links: /games/typecomet?room=CODE opens the duel lobby with the code filled in
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => {
-      const code = normalizeRoomCode(new URLSearchParams(window.location.search).get('room') ?? '');
-      if (code.length === 6) {
-        setModeState('duel');
-        setJoinCode(code);
-      }
-    });
-    return () => cancelAnimationFrame(raf);
-  }, []);
 
   // Server clock for the countdown and the match timer
   useEffect(() => {
@@ -702,11 +691,26 @@ export function GameTypeComet() {
     unlockAudio(); // a user gesture: the duel starts from a timer later
     duel.createRoom({ lang: language.id, level: level.id });
   };
-  const handleJoinRoom = () => {
+  const joinByCode = (code: string) => {
     if (!user) return requireLogin();
     unlockAudio();
-    duel.joinRoom(joinCode);
+    duel.joinRoom(code);
   };
+  const handleJoinRoom = () => joinByCode(joinCode);
+
+  // Invite links (/games/typecomet?room=CODE): open the duel lobby with the code filled in and
+  // join like the Join button (a guest is asked to sign in first)
+  useRoomDeepLink({
+    active: !isLoading && mode === 'duel' && duel.screen === 'lobby' && hud.status !== 'PLAYING' && hud.status !== 'WAVE_CLEAR',
+    canJoin: !!user,
+    onCode: (code) => {
+      setModeState('duel');
+      setJoinCode(code);
+    },
+    onJoin: joinByCode,
+    onNeedIdentity: requireLogin,
+  });
+
   const handleRematch = () => {
     unlockAudio();
     duel.rematch();

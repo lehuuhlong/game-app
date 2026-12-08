@@ -9,9 +9,10 @@ import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { SegmentPill } from "@/components/wall/Segment";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL, SEGMENTS, segment } from "@/components/wall/ui";
+import { useRoomDeepLink } from "@/lib/roomDeepLink";
 
 export function GameWordChain() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const {
     screen,
     language,
@@ -45,6 +46,15 @@ export function GameWordChain() {
     leaveRoom,
     requestRematch,
   } = useWordChain(user?.id || (user as any)?._id);
+
+  // Invite links (/games/wordchain?room=CODE): fill the code in and join like the Join button.
+  // A guest already sees the username prompt (shown whenever nobody is signed in).
+  useRoomDeepLink({
+    active: !isLoading && screen === "lobby",
+    canJoin: !!user,
+    onCode: setJoinInput,
+    onJoin: (code) => user && joinRoom(user.username, code),
+  });
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
