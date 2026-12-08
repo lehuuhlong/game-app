@@ -231,7 +231,7 @@ Tokens live in `src/app/globals.css` (`:root`, mirrored to Tailwind in `@theme i
 
 ### Pen (the teacher's red)
 - **Pen** (`--pen`, `#cf2f46`; hover `#b3263b`; light `--pen-light`): scores and ranks, HUD labels, small caps section labels, the stamp, error and loss marks, and the "New" marker. Pen on paper is 4.9:1 and on white 5.1:1, so it is fine for small text there.
-- **Pen on a sticky note** drops to 4.0:1 on yellow. On notes, use pen only for large text (18px+ bold, the stamp, big score numerals) and use `#5b5230` (6.2:1) or ink (8:1) for small text.
+- **Pen on a sticky note**: the page pen would drop to 4.0:1 on yellow, so `.sticky-note` re-points `--pen` to `#b3263b` (4.6:1 or better on every note colour) and small pen labels pass there. Body text on notes is `#5b5230` (6.2:1) or ink (8:1). On a `bg-sticky` element that is not a `.sticky-note`, pen is for large text or icons only.
 - Pen is a mark, not an action. The one exception is `.btn-pen` for a destructive or "give up" action, at most one per view.
 
 ### Highlighter and sticky notes
@@ -416,7 +416,7 @@ Everything is drawn, stamped, stuck or swiped onto the page. Content is visible 
 - **Don't** bring back the dark sanctuary: no page-level dark grounds, frosted glass panels, neon halos, `blur-3xl` lights or Saira display type. Screen tokens stay inside screens.
 - **Don't** use UI gradients. The only `linear-gradient`s are the paper ruling, the `.hl` swipe and the doodles' hatching. Don't add `bg-gradient-*`, gradient text or gradient buttons.
 - **Don't** use genre pencils or sticky colours as text colour, button fill or a background for paragraphs.
-- **Don't** set small pen text on sticky notes (4:1); use `#5b5230` or ink there.
+- **Don't** set small pen text on a yellow surface that is not a `.sticky-note` (4:1); inside `.sticky-note` the pen is darkened for you.
 - **Don't** use emoji as icons, controls or decoration in shell copy.
 - **Don't** set paragraphs, tables or inputs in Mali.
 - **Don't** add a second stamp, a second ink button group, or a red pen action beside a primary action in the same view.

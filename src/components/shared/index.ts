@@ -12,7 +12,6 @@ export {
   HeadToHeadBadge,
   type HeadToHeadBadgeProps,
 } from "./HeadToHeadBadge";
-export { GameStage, StageStat, type GameStageProps } from "./GameStage";
 export {
   useViewportArena,
   type UseViewportArenaOptions,

@@ -259,39 +259,33 @@ function GameOverOverlay({
   const isNewHigh = score > 0 && score >= highScore;
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 sm:p-6 animate-fade-in">
-      <div className="pointer-events-auto w-full max-w-[320px] rounded-3xl border border-white/20 bg-slate-950/95 p-6 text-center text-white shadow-2xl backdrop-blur-md">
-        <div className="text-xs font-bold uppercase tracking-[0.24em] text-rose-400">
-          Game Over
-        </div>
+    <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-background/60 p-4 sm:p-6 animate-fade-in">
+      <div className="pointer-events-auto w-full max-w-[320px] rounded-2xl border border-border bg-surface/95 p-6 text-center shadow-xl">
+        <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
+          Game over
+        </p>
 
         {isNewHigh && (
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-xs font-black text-amber-300 animate-pulse">
-            <span>✨</span> New High Score! <span>✨</span>
-          </div>
+          <p className="stamp stamp-in mt-2 inline-block text-xs">New high score</p>
         )}
 
-        <div className="mt-3 text-4xl sm:text-5xl font-black tracking-tight tabular-nums text-white">
+        <div className="mt-3 font-mono text-4xl sm:text-5xl font-bold tabular-nums text-foreground">
           {score.toLocaleString()}
         </div>
 
-        <p className="mt-2 text-xs font-medium text-slate-300">
+        <p className="mt-2 text-xs font-medium text-foreground-secondary">
           Best:{" "}
-          <span className="font-bold text-amber-400 tabular-nums">
+          <span className="font-mono font-bold tabular-nums text-accent">
             {highScore.toLocaleString()}
           </span>{" "}
-          <span className="mx-1 text-slate-600">•</span>
+          <span className="mx-1 text-foreground-muted">·</span>
           Moves:{" "}
-          <span className="font-semibold text-slate-200 tabular-nums">
+          <span className="font-mono font-semibold tabular-nums text-foreground">
             {moveCount}
           </span>
         </p>
 
-        <button
-          type="button"
-          onClick={onRestart}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-bold text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
-        >
+        <button type="button" onClick={onRestart} className="btn-ink mt-5 w-full">
           <svg
             width="16"
             height="16"
@@ -309,9 +303,13 @@ function GameOverOverlay({
 
         <Link
           href="/leaderboard?game=line98"
-          className="w-full mt-2.5 py-2.5 rounded-xl border border-white/20 bg-white/5 text-white/80 hover:text-white hover:bg-white/10 font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
+          className="btn-pencil mt-2.5 w-full text-sm"
         >
-          🏆 View Leaderboard
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
+            <path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3" />
+          </svg>
+          View leaderboard
         </Link>
       </div>
     </div>
@@ -614,8 +612,8 @@ export function GameLine98() {
         <div className="relative select-none w-full max-w-lg mx-auto">
           {/* Board grid */}
           <div
-            className="relative w-full rounded-2xl overflow-hidden border border-border/80 shadow-2xl p-1.5 sm:p-2.5"
-            style={{ background: "#0c1220" }}
+            data-surface="arena"
+            className="dark screen relative w-full overflow-hidden p-1.5 sm:p-2.5"
           >
             {/* Subtle grid pattern overlay */}
             <div

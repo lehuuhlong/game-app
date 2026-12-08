@@ -18,6 +18,7 @@ import type {
   TrexGameState,
   EngineConfig,
 } from "./types";
+import { isTypingTarget } from "@/lib/keyTargets";
 
 // ── Constants ────────────────────────────────────────────────────────
 
@@ -689,6 +690,7 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
   // ── Key handlers ───────────────────────────────────────────────
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the sign-in dialog or other text fields
       keys.current.add(e.code);
 
       if (

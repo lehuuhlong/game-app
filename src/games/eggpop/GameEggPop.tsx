@@ -475,7 +475,7 @@ export function GameEggPop() {
 
           {/* Center: Canvas Arena */}
           <div
-            className="relative overflow-hidden rounded-2xl border-2 border-cyan-500/30 bg-slate-950 shadow-[0_0_50px_rgba(6,182,212,0.18)]"
+            className="relative overflow-hidden rounded-2xl border border-border bg-background shadow-xl"
             style={{ width: canvasWidth, maxWidth: "100%" }}
           >
             <canvas
@@ -527,22 +527,32 @@ export function GameEggPop() {
 
             {/* Game Over / Victory Overlay */}
             {(state.phase === "gameover" || state.phase === "victory") && (
-              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/90 p-5 text-center backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-background/90 p-5 text-center animate-in fade-in zoom-in-95 duration-200">
                 <div
-                  className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border text-3xl shadow-xl ${
-                    state.phase === "victory"
-                      ? "border-emerald-500/40 bg-emerald-500/20 text-emerald-400 shadow-emerald-500/20"
-                      : "border-red-500/40 bg-red-500/20 text-red-400 shadow-red-500/20"
+                  className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-surface ${
+                    state.phase === "victory" ? "text-accent" : "text-pen"
                   }`}
                 >
-                  {state.phase === "victory" ? "🏆" : "🦕"}
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {state.phase === "victory" ? (
+                      <>
+                        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
+                        <path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3" />
+                      </>
+                    ) : (
+                      <>
+                        <path d="M12 3c-4 0-7 5.5-7 10a7 7 0 0 0 14 0c0-4.5-3-10-7-10z" />
+                        <path d="M8 12l2.5 2 2-3 2.5 2.5" />
+                      </>
+                    )}
+                  </svg>
                 </div>
 
-                <h2 className="mb-1 text-2xl font-black tracking-tight text-white sm:text-3xl">
+                <h2 className="mb-1 font-hand text-2xl font-bold text-foreground sm:text-3xl">
                   {state.phase === "victory" ? "Victory! All Cleared" : "Game Over"}
                 </h2>
 
-                <p className="mb-4 text-xs text-gray-400">
+                <p className="mb-4 text-xs text-foreground-secondary">
                   {state.phase === "victory"
                     ? "Outstanding shooting! You cleared all eggs on the board."
                     : `Level ${state.stats.level} (${state.stats.levelName}) reached!`}
@@ -550,39 +560,39 @@ export function GameEggPop() {
 
                 {/* Stats Grid */}
                 <div className="mb-4 grid w-full max-w-xs grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+                  <div className="rounded-xl border border-border bg-surface p-2.5">
+                    <div className="font-hand text-[11px] font-bold uppercase tracking-[0.1em] text-pen">
                       Score
                     </div>
-                    <div className="text-base font-black tabular-nums text-white">
+                    <div className="font-mono text-base font-bold tabular-nums text-foreground">
                       {state.stats.score.toLocaleString()}
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                  <div className="rounded-xl border border-border bg-surface p-2.5">
+                    <div className="font-hand text-[11px] font-bold uppercase tracking-[0.1em] text-pen">
                       Best
                     </div>
-                    <div className="text-base font-black tabular-nums text-amber-300">
+                    <div className="font-mono text-base font-bold tabular-nums text-accent">
                       {displayHighScore.toLocaleString()}
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-purple-400">
+                  <div className="rounded-xl border border-border bg-surface p-2.5">
+                    <div className="font-hand text-[11px] font-bold uppercase tracking-[0.1em] text-pen">
                       Max Combo
                     </div>
-                    <div className="text-base font-black tabular-nums text-purple-300">
+                    <div className="font-mono text-base font-bold tabular-nums text-foreground">
                       {state.stats.combo > 1 ? `${state.stats.combo}x` : "1x"}
                     </div>
                   </div>
                 </div>
 
                 {/* Secondary Details */}
-                <div className="mb-4 flex items-center justify-center gap-3 text-[11px] text-gray-300">
-                  <span>💥 Popped: <strong className="text-emerald-400">{state.stats.eggsPopped}</strong></span>
-                  <span>•</span>
-                  <span>🪂 Dropped: <strong className="text-cyan-400">{state.stats.clustersDropped}</strong></span>
+                <div className="mb-4 flex items-center justify-center gap-3 text-[11px] text-foreground-secondary">
+                  <span>Popped: <strong className="font-mono tabular-nums text-foreground">{state.stats.eggsPopped}</strong></span>
+                  <span aria-hidden="true">·</span>
+                  <span>Dropped: <strong className="font-mono tabular-nums text-foreground">{state.stats.clustersDropped}</strong></span>
                 </div>
 
                 {/* Leaderboard / Auth Status */}
@@ -591,11 +601,11 @@ export function GameEggPop() {
                     onClick={() => setShowLogin(true)}
                     className="mb-4 flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/20 px-5 py-2 text-xs font-bold text-amber-300 transition-all hover:bg-amber-500/30 active:scale-95"
                   >
-                    <span>⚡</span> Sign in to save high score
+                    Sign in to save high score
                   </button>
                 ) : (
                   <div className="mb-4 flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1 text-[11px] font-semibold text-emerald-400">
-                    <span>✓</span> Score saved to Leaderboard
+                    Score saved to the leaderboard
                   </div>
                 )}
 
@@ -609,7 +619,7 @@ export function GameEggPop() {
                   </button>
                   <Link
                     href="/leaderboard?game=eggpop"
-                    className="flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold text-gray-200 transition-colors hover:bg-white/15 hover:text-white"
+                    className="flex items-center gap-1 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-bold text-foreground-secondary transition-colors hover:bg-surface-hover hover:text-foreground"
                   >
                     <TrophyIcon size={13} />
                     Leaderboard

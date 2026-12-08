@@ -344,7 +344,7 @@ export function GameNeonSnake() {
         >
           <div
             data-surface="arena"
-            className={`dark screen relative rounded-2xl border border-cyan-500/30 bg-[#050a18] overflow-hidden shadow-xl transition-transform ${
+            className={`dark screen relative overflow-hidden transition-transform ${
               isShaking ? "animate-[shake_0.25s_ease-in-out]" : ""
             }`}
             style={{
@@ -389,8 +389,8 @@ export function GameNeonSnake() {
 
             {/* ── Overlay: Start Game (IDLE) ───────────────────────────────── */}
             {gameState.status === "IDLE" && (
-              <div className="absolute inset-0 bg-[#050a18]/90 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center z-10">
-                <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-3 shadow-md">
+              <div className="absolute inset-0 bg-background/90 flex flex-col items-center justify-center p-6 text-center z-10">
+                <div className="w-14 h-14 rounded-2xl border border-border bg-surface flex items-center justify-center text-accent mb-3">
                   <NeonSnakeIcon size={32} />
                 </div>
                 <h2 className="text-2xl font-black text-foreground tracking-tight mb-1">
@@ -402,7 +402,7 @@ export function GameNeonSnake() {
                 <button
                   type="button"
                   onClick={startGame}
-                  className="px-6 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-sm tracking-wide shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground font-bold text-sm tracking-wide shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-2"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="5 3 19 12 5 21 5 3" />
@@ -414,8 +414,8 @@ export function GameNeonSnake() {
 
             {/* ── Overlay: Paused ─────────────────────────────────────────── */}
             {gameState.status === "PAUSED" && (
-              <div className="absolute inset-0 bg-[#050a18]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">
+              <div className="absolute inset-0 bg-background/85 flex flex-col items-center justify-center p-6 text-center z-10">
+                <span className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen mb-1">
                   System Paused
                 </span>
                 <h2 className="text-2xl font-black text-foreground mb-4">
@@ -425,7 +425,7 @@ export function GameNeonSnake() {
                   <button
                     type="button"
                     onClick={pauseGame}
-                    className="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
                   >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
@@ -445,8 +445,8 @@ export function GameNeonSnake() {
 
             {/* ── Overlay: Game Over ───────────────────────────────────────── */}
             {gameState.status === "GAME_OVER" && (
-              <div className="absolute inset-0 bg-[#050a18]/92 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10 animate-in fade-in duration-200">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-rose-500 mb-1">
+              <div className="absolute inset-0 bg-background/92 flex flex-col items-center justify-center p-6 text-center z-10 animate-in fade-in duration-200">
+                <span className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen mb-1">
                   {gameState.gameOverReason === "WALL_COLLISION"
                     ? "Perimeter Boundary Impact"
                     : gameState.gameOverReason === "SELF_COLLISION"
@@ -490,7 +490,7 @@ export function GameNeonSnake() {
                 <button
                   type="button"
                   onClick={startGame}
-                  className="px-6 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-sm tracking-wide shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground font-bold text-sm tracking-wide shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                 >
                   <svg
                     width="14"
