@@ -50,7 +50,8 @@ Source of truth: `DESIGN.md` for tokens and rules, and `src/app/globals.css` for
 
 ### Known drift (legacy: don't copy; fix only when asked or when touching that element)
 
-- Space Invaders, Brick Breaker and Monopoly still hard-code the old dark values (`bg-[#050a18]`, `bg-slate-950`, `border-cyan-500/30`, `text-amber-400`, `rounded-3xl … backdrop-blur-md` overlay cards) instead of screen tokens (`bg-background`, `bg-surface`, `border-border`). Flappy Bird, Neon Snake, Line 98 and Block Drop are done: copy those. Egg Pop's end card is done; its side panels still use coloured labels.
+- Monopoly's chance and property cards are drawn dark with raw colours (`bg-slate-900`, amber borders) over the warm scrim, and its board uses `dark:` variants that never apply on paper; a full restyle onto paper notes is still open. Every other game screen is on screen tokens (copy Flappy Bird, Neon Snake, Line 98, Block Drop or Space Invaders), and no frosted glass (`backdrop-blur-md` and up) is left in `src`.
+- Canvas art still uses gradients for shading (Flappy Bird sky, Egg Pop eggs, Billiards balls, Brick Breaker); that is game art inside a screen, not UI.
 - Unicode arrows remain only as key labels in control hints (`↑`, `← →`); icons everywhere else are `Glyph` or hand-drawn SVG, and `check_registration.py` flags any emoji that comes back.
 
 `check_registration.py <id>` lists the code-rule drift per game under "Code rules".

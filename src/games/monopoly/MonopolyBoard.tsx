@@ -830,7 +830,7 @@ function MonopolySetCelebrationModal({
   const groupTitle = t(`groups.${celebration.colorGroup as 'brown'}`);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md animate-in fade-in duration-300 select-none pointer-events-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgb(36_32_22/0.5)] backdrop-blur-[2px] animate-in fade-in duration-300 select-none pointer-events-auto">
       <motion.div
         initial={{ scale: 0.7, opacity: 0, y: 30 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -914,7 +914,7 @@ function BankruptcyModal({
   const token = TOKEN_STYLES[player.tokenColor] || TOKEN_STYLES.red;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-300 select-none pointer-events-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgb(36_32_22/0.5)] backdrop-blur-[2px] animate-in fade-in duration-300 select-none pointer-events-auto">
       <motion.div
         initial={{ scale: 0.6, opacity: 0, y: 40 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -1239,7 +1239,7 @@ function BuildHouseModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 select-none animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(36_32_22/0.5)] backdrop-blur-[2px] p-4 select-none animate-in fade-in duration-200">
       <motion.div
         initial={{ scale: 0.9, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -2286,7 +2286,7 @@ export function MonopolyBoard({
       </div>
 
       {/* ── RIGHT PANEL: Controls (Streamlined & Balanced Size) ── */}
-      <div className="w-[300px] lg:w-[340px] xl:w-[380px] flex-shrink-0 flex flex-col h-full rounded-3xl border-2 border-slate-200/90 dark:border-slate-700/60 bg-white/95 dark:bg-slate-900/80 backdrop-blur-md shadow-xl overflow-hidden">
+      <div className="w-[300px] lg:w-[340px] xl:w-[380px] flex-shrink-0 flex flex-col h-full rounded-3xl border-2 border-slate-200/90 dark:border-slate-700/60 bg-surface dark:bg-slate-900/80 shadow-xl overflow-hidden">
         
         {/* Room Info Header */}
         <div className="px-4 py-3.5 border-b border-slate-200/90 dark:border-slate-700/60 bg-slate-50/90 dark:bg-slate-800/60 flex items-center justify-between flex-shrink-0">

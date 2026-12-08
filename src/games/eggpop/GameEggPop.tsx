@@ -333,7 +333,7 @@ export function GameEggPop() {
         <div className="flex w-full items-center justify-between">
           <Link
             href="/games"
-            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-300 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground-secondary transition-colors hover:bg-surface-hover hover:text-foreground"
           >
             <ArrowLeftIcon size={14} />
             {t("back")}
@@ -341,7 +341,7 @@ export function GameEggPop() {
 
           <div className="flex items-center gap-2">
             <span className="text-emerald-500"><Glyph name="dino" size={24} /></span>
-            <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
+            <h1 className="font-hand text-xl font-bold text-foreground sm:text-2xl">
               Dino Egg Pop
             </h1>
           </div>
@@ -350,7 +350,7 @@ export function GameEggPop() {
           <div className="flex items-center gap-2">
             <Link
               href="/leaderboard?game=eggpop"
-              className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20 hover:text-amber-200"
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-surface-hover"
               title={tc("viewLeaderboard")}
             >
               <TrophyIcon size={13} />
@@ -360,21 +360,21 @@ export function GameEggPop() {
             <button
               onClick={toggleMute}
               title={state.stats.isMuted ? t("unmute") : t("mute")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-300 transition hover:bg-white/10 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-foreground-secondary transition hover:bg-surface-hover hover:text-foreground"
             >
               {state.stats.isMuted ? <VolumeXIcon size={15} /> : <Volume2Icon size={15} />}
             </button>
             <button
               onClick={togglePause}
               title={state.stats.isPaused ? t("resumeKey") : t("pauseKey")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-300 transition hover:bg-white/10 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-foreground-secondary transition hover:bg-surface-hover hover:text-foreground"
             >
               {state.stats.isPaused ? <PlayIcon size={14} /> : <PauseIcon size={14} />}
             </button>
             <button
               onClick={startGame}
               title={t("restartKey")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-300 transition hover:bg-white/10 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-foreground-secondary transition hover:bg-surface-hover hover:text-foreground"
             >
               <RotateCcwIcon size={14} />
             </button>
@@ -382,46 +382,46 @@ export function GameEggPop() {
         </div>
 
         {/* Main Game Layout */}
-        <div className="relative flex flex-col items-center gap-4 lg:flex-row lg:items-start lg:gap-6">
+        <div className="relative flex w-full flex-col items-center gap-4 lg:flex-row lg:items-start lg:gap-6">
           {/* Left Side: Stats Panel */}
           <div className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 lg:w-44 lg:grid-cols-1">
             {/* Level Badge */}
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center shadow-lg backdrop-blur">
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+            <div className="rounded-xl border border-border bg-surface p-3 text-center shadow-lg">
+              <div className="flex items-center justify-center gap-1.5 font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
                 <Glyph name="dino" size={12} /> {t("level", { level: state.stats.level })}
               </div>
-              <div className="mt-1 truncate text-xs font-semibold text-gray-200">
+              <div className="mt-1 truncate text-xs font-semibold text-foreground">
                 {levelName(state.stats.level)}
               </div>
             </div>
 
             {/* Current Score */}
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center shadow-lg backdrop-blur">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-cyan-400">
+            <div className="rounded-xl border border-border bg-surface p-3 text-center shadow-lg">
+              <div className="font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
                 {tc("score")}
               </div>
-              <div className="mt-1 text-2xl font-black tabular-nums text-white">
+              <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-foreground">
                 {state.stats.score.toLocaleString()}
               </div>
             </div>
 
             {/* High Score */}
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center shadow-lg backdrop-blur">
-              <div className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-widest text-amber-400">
+            <div className="rounded-xl border border-border bg-surface p-3 text-center shadow-lg">
+              <div className="flex items-center justify-center gap-1 font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
                 <TrophyIcon size={12} />
                 {tc("best")}
               </div>
-              <div className="mt-1 text-xl font-bold tabular-nums text-amber-300">
+              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-accent">
                 {displayHighScore.toLocaleString()}
               </div>
             </div>
 
             {/* Descent Timer & Fouls */}
             <div
-              className={`col-span-2 rounded-xl border p-3 text-center shadow-lg backdrop-blur transition-all sm:col-span-1 lg:col-span-1 ${
+              className={`col-span-2 rounded-xl border p-3 text-center shadow-lg transition-all sm:col-span-1 lg:col-span-1 ${
                 state.stats.descentTimeLeft <= 3.5 || state.phase === "descending"
                   ? "animate-pulse border-red-500/50 bg-red-950/40 shadow-[0_0_15px_rgba(239,68,68,0.35)]"
-                  : "border-white/10 bg-white/5"
+                  : "border-border bg-surface"
               }`}
             >
               <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
@@ -449,11 +449,11 @@ export function GameEggPop() {
                 >
                   {state.stats.descentTimeLeft.toFixed(1)}
                 </span>
-                <span className="text-xs text-gray-400">s</span>
+                <span className="text-xs text-foreground-secondary">s</span>
               </div>
 
               {/* Tension Progress Bar */}
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background">
                 <div
                   className={`h-full transition-all duration-100 ${
                     state.stats.descentTimeLeft <= 3.5
@@ -477,8 +477,8 @@ export function GameEggPop() {
               </div>
 
               {/* Fouls indicators */}
-              <div className="mt-2 flex items-center justify-between border-t border-white/5 pt-2 text-[10px]">
-                <span className="text-gray-400">{t("missTolerance")}</span>
+              <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-[10px]">
+                <span className="text-foreground-secondary">{t("missTolerance")}</span>
                 <div className="flex items-center gap-1">
                   {[...Array(state.stats.maxFouls)].map((_, i) => (
                     <span
@@ -486,7 +486,7 @@ export function GameEggPop() {
                       className={`h-2 w-2 rounded-full transition-all ${
                         i < state.stats.foulsLeft
                           ? "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.5)]"
-                          : "bg-white/10"
+                          : "bg-surface"
                       }`}
                     />
                   ))}
@@ -495,7 +495,7 @@ export function GameEggPop() {
             </div>
 
             {/* Combo Multiplier */}
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center shadow-lg backdrop-blur">
+            <div className="rounded-xl border border-border bg-surface p-3 text-center shadow-lg">
               <div className="text-[10px] font-bold uppercase tracking-widest text-purple-400">
                 {t("combo")}
               </div>
@@ -517,7 +517,7 @@ export function GameEggPop() {
               className="block cursor-crosshair touch-none select-none"
               style={{
                 width: canvasWidth,
-                height: canvasHeight,
+                height: "auto",
                 maxWidth: "100%",
                 aspectRatio: `${canvasWidth} / ${canvasHeight}`,
               }}
@@ -525,12 +525,12 @@ export function GameEggPop() {
 
             {/* Start Screen Overlay */}
             {state.phase === "ready" && (
-              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/75 p-6 backdrop-blur-md">
+              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-background/75 p-6">
                 <div className="mb-2 text-emerald-400"><Glyph name="dino" size={48} /></div>
                 <h2 className="mb-2 text-3xl font-black text-foreground">
                   Dino Egg Pop
                 </h2>
-                <p className="mb-6 max-w-xs text-center text-xs text-gray-300">
+                <p className="mb-6 max-w-xs text-center text-xs text-foreground-secondary">
                   {t("intro")}
                 </p>
                 <button
@@ -544,9 +544,9 @@ export function GameEggPop() {
 
             {/* Pause Overlay */}
             {state.stats.isPaused && state.phase !== "gameover" && state.phase !== "victory" && (
-              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm">
+              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-background/60">
                 <h2 className="mb-2 text-2xl font-bold text-white">{t("paused")}</h2>
-                <p className="mb-5 text-xs text-gray-400">{t("pausedHint")}</p>
+                <p className="mb-5 text-xs text-foreground-secondary">{t("pausedHint")}</p>
                 <button
                   onClick={togglePause}
                   className="flex cursor-pointer items-center gap-2 rounded-xl bg-cyan-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-cyan-400 active:scale-95"
@@ -663,18 +663,18 @@ export function GameEggPop() {
 
           {/* Right Side: How to Play & Hotkeys */}
           <div className="hidden w-48 flex-col gap-3 lg:flex">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-gray-400 backdrop-blur">
-              <h3 className="mb-2.5 flex items-center gap-1.5 font-bold text-gray-200">
+            <div className="rounded-xl border border-border bg-surface p-4 text-xs text-foreground-secondary">
+              <h3 className="mb-2.5 flex items-center gap-1.5 font-bold text-foreground">
                 <Glyph name="target" size={13} /> {t("howTo.title")}
               </h3>
               <ul className="space-y-2">
                 <li className="flex items-start gap-1.5">
                   <span className="text-cyan-400">•</span>
-                  <span>{t.rich("howTo.aim", { b: (c) => <strong className="text-gray-200">{c}</strong> })}</span>
+                  <span>{t.rich("howTo.aim", { b: (c) => <strong className="text-foreground">{c}</strong> })}</span>
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="text-amber-400">•</span>
-                  <span>{t.rich("howTo.timer", { b: (c) => <strong className="text-gray-200">{c}</strong> })}</span>
+                  <span>{t.rich("howTo.timer", { b: (c) => <strong className="text-foreground">{c}</strong> })}</span>
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="text-emerald-400">•</span>
@@ -682,7 +682,7 @@ export function GameEggPop() {
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="text-purple-400">•</span>
-                  <span>{t.rich("howTo.levels", { b: (c) => <strong className="text-gray-200">{c}</strong> })}</span>
+                  <span>{t.rich("howTo.levels", { b: (c) => <strong className="text-foreground">{c}</strong> })}</span>
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="text-red-400">•</span>
@@ -691,19 +691,19 @@ export function GameEggPop() {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-[11px] text-gray-400 backdrop-blur">
-              <div className="font-semibold text-gray-300">{t("keys.title")}</div>
+            <div className="rounded-xl border border-border bg-surface p-3 text-[11px] text-foreground-secondary">
+              <div className="font-semibold text-foreground-secondary">{t("keys.title")}</div>
               <div className="mt-1.5 flex justify-between">
                 <span>{t("keys.pause")}</span>
-                <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">P</kbd>
+                <kbd className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-foreground-secondary">P</kbd>
               </div>
               <div className="mt-1 flex justify-between">
                 <span>{t("keys.mute")}</span>
-                <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">M</kbd>
+                <kbd className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-foreground-secondary">M</kbd>
               </div>
               <div className="mt-1 flex justify-between">
                 <span>{tc("restart")}</span>
-                <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">R</kbd>
+                <kbd className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-foreground-secondary">R</kbd>
               </div>
             </div>
           </div>

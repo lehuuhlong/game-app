@@ -646,7 +646,7 @@ export function GameNonogram() {
       className="flex flex-col items-center select-none w-full max-w-4xl mx-auto px-2"
     >
       {/* ── Compact In-Game Control Bar ───────────────────────────────── */}
-      <div className="w-full flex flex-col gap-2.5 mb-4 p-3 sm:p-4 rounded-2xl border border-border/80 bg-surface/85 backdrop-blur-md shadow-lg">
+      <div className="w-full flex flex-col gap-2.5 mb-4 p-3 sm:p-4 rounded-2xl border border-border/80 bg-surface shadow-lg">
         {/* Row 1: Back to Menu, Title & Global Quick Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -807,7 +807,7 @@ export function GameNonogram() {
                 }
               : { x: 0 }
           }
-          className={`rounded-3xl border bg-surface/90 backdrop-blur-xl p-4 sm:p-7 shadow-2xl flex flex-col items-center min-w-fit transition-all duration-200 ${
+          className={`rounded-2xl border bg-surface p-4 sm:p-7 shadow-2xl flex flex-col items-center min-w-fit transition-all duration-200 ${
             isShaking
               ? 'border-rose-500/80 shadow-[0_0_35px_rgba(244,63,94,0.35)]'
               : 'border-border/90'

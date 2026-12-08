@@ -59,7 +59,7 @@ const BTN_SECONDARY =
 // The overlay scrolls (m-auto centring) if a card is ever taller than a small arena.
 const OVERLAY = 'absolute inset-0 z-10 flex overflow-y-auto bg-background/75 p-3 backdrop-blur-[3px] sm:p-4';
 const OVERLAY_CARD =
-  'm-auto w-full max-w-[320px] rounded-2xl border border-border bg-surface/95 p-4 text-center shadow-2xl backdrop-blur-md sm:p-5';
+  'm-auto w-full max-w-[320px] rounded-2xl border border-border bg-surface/95 p-4 text-center shadow-2xl sm:p-5';
 
 interface RunStats {
   score: number;

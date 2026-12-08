@@ -38,7 +38,7 @@ const BTN_SECONDARY =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-foreground-secondary transition-all duration-200 hover:border-border-hover hover:bg-surface-hover hover:text-foreground active:scale-95 disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 const OVERLAY = 'absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/75 p-4 backdrop-blur-[3px]';
 const OVERLAY_CARD =
-  'w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-5 text-center shadow-2xl backdrop-blur-md';
+  'w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-5 text-center shadow-2xl';
 
 interface DragState {
   slot: number;
