@@ -40,15 +40,32 @@ import { issueWeeklySession, type IssueSessionResult, type SessionClaims } from 
 import { scoreRun } from '@/lib/daily';
 import { trackBoard, withProgress } from '@/lib/progression/core';
 import { recordOpsEvent } from '@/lib/opsLog';
+import { bannedUserIds } from '@/lib/bannedUsers';
 
 const isObjectId = (v: unknown): v is string => typeof v === 'string' && mongoose.Types.ObjectId.isValid(v);
 
 /** The progression board a week's prizes are settled on. */
 export const weeklyBoard = (week: string) => `weekly:${week}`;
 
-/** The week's tournament, created on first use. */
-export async function getTournament(week: string = vnWeekKey()): Promise<IWeeklyTournament> {
+export type TournamentRow = Pick<IWeeklyTournament, 'week' | 'game' | 'difficulty' | 'seeds'>;
+
+/** A tournament row never changes once created, so the last few weeks stay in memory. */
+const tournamentCache = new Map<string, TournamentRow>();
+
+function rememberTournament(doc: TournamentRow): TournamentRow {
+  const row: TournamentRow = { week: doc.week, game: doc.game, difficulty: doc.difficulty ?? null, seeds: [...doc.seeds] };
+  tournamentCache.set(row.week, row);
+  if (tournamentCache.size > 4) tournamentCache.delete(tournamentCache.keys().next().value as string);
+  return row;
+}
+
+/** The week's tournament, created on first use: read first, so only the week's first request writes. */
+export async function getTournament(week: string = vnWeekKey()): Promise<TournamentRow> {
+  const cached = tournamentCache.get(week);
+  if (cached) return cached;
   await dbConnect();
+  const found = await WeeklyTournament.findOne({ week }).select('week game difficulty seeds').lean();
+  if (found) return rememberTournament(found);
   const rule = weeklyRuleFor(week);
   const doc = await WeeklyTournament.findOneAndUpdate(
     { week },
@@ -61,13 +78,15 @@ export async function getTournament(week: string = vnWeekKey()): Promise<IWeekly
       },
     },
     { upsert: true, returnDocument: 'after' }
-  ).catch(async (err) => {
-    // Two first requests raced on the unique week: read the winner's row.
-    if ((err as { code?: number })?.code === 11000) return WeeklyTournament.findOne({ week });
-    throw err;
-  });
+  )
+    .lean()
+    .catch(async (err) => {
+      // Two first requests raced on the unique week: read the winner's row.
+      if ((err as { code?: number })?.code === 11000) return WeeklyTournament.findOne({ week }).lean();
+      throw err;
+    });
   if (!doc) throw new Error(`Weekly tournament for ${week} could not be created`);
-  return doc;
+  return rememberTournament(doc);
 }
 
 export type StartWeeklyResult =
@@ -204,15 +223,19 @@ const rankedFilter = (week: string, banned: Ids) => ({
   userId: { $nin: banned },
 });
 
-/** A player's place on a week's board (best result, then who got there first), or null. */
-export async function weeklyRankOf(week: string, userId: string): Promise<number | null> {
+/**
+ * A player's place on a week's board (best result, then who got there first), or null.
+ * `banned` may come from the briefly cached list for display; prizes leave it out so the
+ * suspended accounts are read fresh.
+ */
+export async function weeklyRankOf(week: string, userId: string, bannedList?: Ids): Promise<number | null> {
   if (!isObjectId(userId)) return null;
   await dbConnect();
-  const mine = await WeeklyEntry.findOne({ week, userId: new mongoose.Types.ObjectId(userId) })
-    .select('bestRankValue bestAt')
-    .lean();
+  const [mine, banned] = await Promise.all([
+    WeeklyEntry.findOne({ week, userId: new mongoose.Types.ObjectId(userId) }).select('bestRankValue bestAt').lean(),
+    bannedList ?? bannedIds(),
+  ]);
   if (!mine || mine.bestRankValue === null || mine.bestRankValue === undefined) return null;
-  const banned = await bannedIds();
   if (banned.some((id) => String(id) === userId)) return null;
   const ahead = await WeeklyEntry.countDocuments({
     ...rankedFilter(week, banned),
@@ -304,15 +327,16 @@ async function topRows(week: string, banned: Ids, limit: number): Promise<Weekly
 
 async function lastWeekOf(week: string, userId: string | null, banned: Ids): Promise<WeeklyLast | null> {
   const prev = previousWeek(week);
-  const tournament = await WeeklyTournament.findOne({ week: prev }).select('game').lean();
-  if (!tournament) return null;
-  const rule = weeklyRuleFor(prev);
-  const [podium, ranked, rank, claimed] = await Promise.all([
+  // All at once: the queries are cheap when last week had no tournament.
+  const [tournament, podium, ranked, rank, claimed] = await Promise.all([
+    WeeklyTournament.findOne({ week: prev }).select('game').lean(),
     topRows(prev, banned, 3),
     WeeklyEntry.countDocuments(rankedFilter(prev, banned)),
-    userId ? weeklyRankOf(prev, userId) : null,
+    userId ? weeklyRankOf(prev, userId, banned) : null,
     userId ? PlayerProgress.exists({ userId: new mongoose.Types.ObjectId(userId), settled: weeklyBoard(prev) }) : null,
   ]);
+  if (!tournament) return null;
+  const rule = weeklyRuleFor(prev);
   const prize = rank ? weeklyPrize(rank) : null;
   return {
     week: prev,
@@ -326,17 +350,18 @@ async function lastWeekOf(week: string, userId: string | null, banned: Ids): Pro
 }
 
 export async function getWeeklyState(userId: string | null, week: string = vnWeekKey()): Promise<WeeklyState> {
-  const tournament = await getTournament(week);
+  await dbConnect();
   const rule = weeklyRuleFor(week);
-  const banned = await bannedIds();
+  const banned = await bannedUserIds();
   const signedIn = isObjectId(userId) ? userId : null;
 
-  const [board, ranked, players, mine, rank, lastWeek] = await Promise.all([
+  const [tournament, board, ranked, players, mine, rank, lastWeek] = await Promise.all([
+    getTournament(week),
     topRows(week, banned, WEEKLY_BOARD_SIZE),
     WeeklyEntry.countDocuments(rankedFilter(week, banned)),
     WeeklyEntry.countDocuments({ week }),
     signedIn ? WeeklyEntry.findOne({ week, userId: new mongoose.Types.ObjectId(signedIn) }).lean() : null,
-    signedIn ? weeklyRankOf(week, signedIn) : null,
+    signedIn ? weeklyRankOf(week, signedIn, banned) : null,
     lastWeekOf(week, signedIn, banned),
   ]);
 

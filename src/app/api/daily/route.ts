@@ -16,16 +16,18 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
+    const userId = getAuthClaims(request)?.userId ?? null;
+    const mine = new URL(request.url).searchParams.get('mine') === '1';
+    const day = vnDayKey();
+    // The rate check and the read run side by side, so a page waits for the slower of the
+    // two, not both: a request over the limit is still refused and its read thrown away.
+    const read: Promise<unknown> = mine
+      ? (userId ? hasPlayedDaily(userId, day) : Promise.resolve(false)).then((played) => ({ day, played }))
+      : getDailyState(userId, day);
+    read.catch(() => {}); // a refused request never awaits it
     const rate = await checkRateLimit(`daily_read:${getClientIp(request)}`, 60, 60_000);
     if (!rate.success) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
-    const userId = getAuthClaims(request)?.userId ?? null;
-    if (new URL(request.url).searchParams.get('mine') === '1') {
-      const day = vnDayKey();
-      const played = userId ? await hasPlayedDaily(userId, day) : false;
-      return NextResponse.json({ day, played }, { headers: { 'Cache-Control': 'no-store' } });
-    }
-    const state = await getDailyState(userId);
-    return NextResponse.json(state, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(await read, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     console.error('GET /api/daily error:', err);
     return NextResponse.json({ error: 'Could not load the Daily Challenge' }, { status: 500 });

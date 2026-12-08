@@ -29,6 +29,7 @@ import { storedReplayOf } from '@/lib/replay/stored';
 import { validateGameScore } from '@/lib/gameSecurity';
 import { grant, withProgress } from '@/lib/progression/core';
 import { recordOpsEvent } from '@/lib/opsLog';
+import { bannedUserIds } from '@/lib/bannedUsers';
 
 /** Wordle rank: fewer guesses first, then faster (seconds capped below one guess step). */
 const GUESS_STEP = 100_000;
@@ -37,9 +38,25 @@ function previousDay(day: string): string {
   return dayKeyFromIndex(dayIndexFromKey(day) - 1);
 }
 
-/** The day's board, created on first use. */
-export async function getChallenge(day: string = vnDayKey()): Promise<IDailyChallenge> {
+export type ChallengeRow = Pick<IDailyChallenge, 'day' | 'game' | 'difficulty' | 'seed'>;
+
+/** A challenge row never changes once created, so the last few days stay in memory. */
+const challengeCache = new Map<string, ChallengeRow>();
+
+function rememberChallenge(doc: ChallengeRow): ChallengeRow {
+  const row: ChallengeRow = { day: doc.day, game: doc.game, difficulty: doc.difficulty ?? null, seed: doc.seed };
+  challengeCache.set(row.day, row);
+  if (challengeCache.size > 4) challengeCache.delete(challengeCache.keys().next().value as string);
+  return row;
+}
+
+/** The day's board, created on first use: read first, so only the day's first request writes. */
+export async function getChallenge(day: string = vnDayKey()): Promise<ChallengeRow> {
+  const cached = challengeCache.get(day);
+  if (cached) return cached;
   await dbConnect();
+  const found = await DailyChallenge.findOne({ day }).select('day game difficulty seed').lean();
+  if (found) return rememberChallenge(found);
   const rule = dailyRuleFor(day);
   const doc = await DailyChallenge.findOneAndUpdate(
     { day },
@@ -52,13 +69,15 @@ export async function getChallenge(day: string = vnDayKey()): Promise<IDailyChal
       },
     },
     { upsert: true, returnDocument: 'after' }
-  ).catch(async (err) => {
-    // Two first requests raced on the unique day: read the winner's row.
-    if ((err as { code?: number })?.code === 11000) return DailyChallenge.findOne({ day });
-    throw err;
-  });
+  )
+    .lean()
+    .catch(async (err) => {
+      // Two first requests raced on the unique day: read the winner's row.
+      if ((err as { code?: number })?.code === 11000) return DailyChallenge.findOne({ day }).lean();
+      throw err;
+    });
   if (!doc) throw new Error(`Daily challenge for ${day} could not be created`);
-  return doc;
+  return rememberChallenge(doc);
 }
 
 export type StartDailyResult =
@@ -261,12 +280,15 @@ export async function hasPlayedDaily(userId: string, day: string = vnDayKey()): 
 }
 
 export async function getDailyState(userId: string | null, day: string = vnDayKey()): Promise<DailyState> {
-  const challenge = await getChallenge(day);
+  await dbConnect();
   const rule = dailyRuleFor(day);
-  const banned = await User.find({ banned: true }).distinct('_id');
+  const banned = await bannedUserIds();
   const rankedFilter = { day, outcome: 'ranked' as const, userId: { $nin: banned } };
+  const player = userId && mongoose.Types.ObjectId.isValid(userId) ? new mongoose.Types.ObjectId(userId) : null;
 
-  const [top, ranked, players, mine] = await Promise.all([
+  // One round trip for everything that does not depend on the player's own entry.
+  const [challenge, top, ranked, players, mine, prev] = await Promise.all([
+    getChallenge(day),
     DailyEntry.find(rankedFilter)
       .sort({ rankValue: -1, finishedAt: 1 })
       .limit(DAILY_BOARD_SIZE)
@@ -274,9 +296,9 @@ export async function getDailyState(userId: string | null, day: string = vnDayKe
       .lean(),
     DailyEntry.countDocuments(rankedFilter),
     DailyEntry.countDocuments({ day }),
-    userId && mongoose.Types.ObjectId.isValid(userId)
-      ? DailyEntry.findOne({ day, userId: new mongoose.Types.ObjectId(userId) }).lean()
-      : null,
+    player ? DailyEntry.findOne({ day, userId: player }).lean() : null,
+    // Yesterday's finished entry: the streak still alive when today's run is not finished yet.
+    player ? DailyEntry.findOne({ userId: player, day: previousDay(day), status: 'finished' }).select('streak').lean() : null,
   ]);
 
   let me: DailyMe | null = null;
@@ -306,16 +328,7 @@ export async function getDailyState(userId: string | null, day: string = vnDayKe
     streak = mine.status === 'finished' ? mine.streak : 0;
   }
   // Not finished today: the streak so far (up to yesterday), still alive until the daily reset.
-  if (mine?.status !== 'finished' && userId && mongoose.Types.ObjectId.isValid(userId)) {
-    const prev = await DailyEntry.findOne({
-      userId: new mongoose.Types.ObjectId(userId),
-      day: previousDay(day),
-      status: 'finished',
-    })
-      .select('streak')
-      .lean();
-    streak = prev?.streak ?? 0;
-  }
+  if (mine?.status !== 'finished' && player) streak = prev?.streak ?? 0;
 
   return {
     day,

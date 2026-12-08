@@ -8,7 +8,7 @@
  */
 
 import { Link } from "@/i18n/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, LoginModal } from "@/components/auth";
 import { ArtNote } from "@/components/notebook/ArtNote";
 import { Squiggle } from "@/components/notebook/doodles";
@@ -17,6 +17,8 @@ import { CoinIcon, TrophyIcon } from "@/components/progress/icons";
 import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, HEADING, LABEL } from "@/components/wall/ui";
 import { DailyProvider, type DailyMode } from "@/components/daily/DailyContext";
 import { DAILY_GAME_COMPONENTS } from "@/components/daily/dailyGames";
+import { ChallengeSkeleton } from "@/components/daily/ChallengeSkeleton";
+import { stateCache } from "@/components/daily/stateCache";
 import { MarginLine, formatResult } from "@/components/daily/DailyChallenge";
 import { useNow } from "@/components/home/useNow";
 import type { WeeklyAttemptView, WeeklyState } from "@/lib/weekly";
@@ -88,10 +90,18 @@ async function fetchWeekly(): Promise<Loaded> {
   }
 }
 
+/** The page's last state in this tab (see stateCache): this week's board until the close. */
+const weeklyCache = stateCache<WeeklyState>((s, now) => now < s.endsAt);
+
 export function WeeklyTournament() {
   const { user, isLoading } = useAuth();
+  const userId = user?.id ?? null;
+  // The player the page loads for; undefined until the account is read in this browser.
+  const player = isLoading ? undefined : userId;
+  // Coming back to the page: show this tab's last copy at once instead of the skeleton.
+  const [cached] = useState(() => (player === undefined ? null : weeklyCache.get(player)));
   const now = useNow();
-  const [state, setState] = useState<WeeklyState | null>(null);
+  const [state, setState] = useState<WeeklyState | null>(cached?.data ?? null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   /** Attempts used before the current one started: the current attempt is `base + 1`. */
@@ -106,23 +116,54 @@ export function WeeklyTournament() {
   const errorText = useErrorText();
   const dailyGoal = useDailyGoal();
 
+  const playerRef = useRef<string | null | undefined>(player);
+  useEffect(() => {
+    playerRef.current = player;
+  }, [player]);
+
   const apply = useCallback((r: Loaded) => {
     if (r.state) setState(r.state);
     setLoadError(r.error);
   }, []);
-  const load = useCallback(() => fetchWeekly().then(apply), [apply]);
+  const load = useCallback(
+    () =>
+      fetchWeekly().then((r) => {
+        if (r.state) weeklyCache.set(r.state, player);
+        apply(r);
+      }),
+    [player, apply]
+  );
 
-  // Reload when the signed-in player changes (their attempts and place).
-  const userId = user?.id ?? null;
+  // First load: none while this tab's copy is fresh, in the background behind an older copy,
+  // else at once. The request carries the sign-in cookie, so it already answers for the
+  // signed-in player even before the account is read in this browser.
   useEffect(() => {
+    if (cached?.fresh) return;
     let alive = true;
     void fetchWeekly().then((r) => {
+      // Remembered even if the page has been left; the player is read when the answer lands
+      // (the account may have been read from this browser meanwhile).
+      if (r.state) weeklyCache.set(r.state, playerRef.current);
       if (alive) apply(r);
     });
     return () => {
       alive = false;
     };
-  }, [apply, userId]);
+  }, [cached, apply]);
+
+  // Load again only when the player signs in or out on the page (their attempts and place).
+  const loadedFor = useRef<string | null | undefined>(cached ? player : undefined);
+  useEffect(() => {
+    if (player === undefined) return;
+    if (loadedFor.current === undefined) {
+      loadedFor.current = player;
+      weeklyCache.claim(player);
+      return;
+    }
+    if (loadedFor.current === player) return;
+    loadedFor.current = player;
+    void load();
+  }, [player, load]);
 
   const current = state?.me?.attempts[base];
   const currentDone = playing && current?.status === "finished";
@@ -168,6 +209,7 @@ export function WeeklyTournament() {
   const left = Math.max(0, max - used);
 
   const start = async () => {
+    weeklyCache.drop();
     setStartError(null);
     setStarting(true);
     const r = await fetchWeekly();
@@ -186,18 +228,15 @@ export function WeeklyTournament() {
   };
 
   if (!state) {
+    if (!loadError) return <ChallengeSkeleton label={t("loading")} withPrizes />;
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        {loadError ? (
-          <div className="space-y-4">
-            <p className="font-hand text-[18px] font-bold text-pen">{errorText(loadError)}</p>
-            <button type="button" onClick={() => void load()} className={BTN_SECONDARY}>
-              {t("retry")}
-            </button>
-          </div>
-        ) : (
-          <p className="font-hand text-[18px] text-foreground-muted motion-safe:animate-pulse">{t("loading")}</p>
-        )}
+        <div className="space-y-4">
+          <p className="font-hand text-[18px] font-bold text-pen">{errorText(loadError)}</p>
+          <button type="button" onClick={() => void load()} className={BTN_SECONDARY}>
+            {t("retry")}
+          </button>
+        </div>
       </div>
     );
   }

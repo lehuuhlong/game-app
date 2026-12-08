@@ -13,10 +13,13 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
+    // The rate check and the read run side by side, so a page waits for the slower of the
+    // two, not both: a request over the limit is still refused and its read thrown away.
+    const read = getWeeklyState(getAuthClaims(request)?.userId ?? null);
+    read.catch(() => {}); // a refused request never awaits it
     const rate = await checkRateLimit(`weekly_read:${getClientIp(request)}`, 60, 60_000);
     if (!rate.success) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
-    const state = await getWeeklyState(getAuthClaims(request)?.userId ?? null);
-    return NextResponse.json(state, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(await read, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     console.error('GET /api/weekly error:', err);
     return NextResponse.json({ error: 'Could not load the Weekly Tournament' }, { status: 500 });

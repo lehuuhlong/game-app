@@ -7,7 +7,7 @@
  */
 
 import { Link } from "@/i18n/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, LoginModal } from "@/components/auth";
 import { ArtNote } from "@/components/notebook/ArtNote";
 import { Squiggle } from "@/components/notebook/doodles";
@@ -15,6 +15,10 @@ import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, HEADING, LABEL } from "@/components/
 import type { DailyState } from "@/lib/daily";
 import { DailyProvider, type DailyMode } from "./DailyContext";
 import { DAILY_GAME_COMPONENTS } from "./dailyGames";
+import { ChallengeSkeleton } from "./ChallengeSkeleton";
+import { stateCache } from "./stateCache";
+import { forgetOpenDaily } from "./playedStore";
+import { vnDayKey } from "@/lib/vnTime";
 import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
 import { useDailyGoal } from "@/i18n/useDailyGoal";
@@ -113,9 +117,17 @@ async function fetchDaily(): Promise<Loaded> {
   }
 }
 
+/** The page's last state in this tab (see stateCache): today's board until the daily reset. */
+const dailyCache = stateCache<DailyState>((s, now) => s.day === vnDayKey(now));
+
 export function DailyChallenge() {
   const { user, isLoading } = useAuth();
-  const [state, setState] = useState<DailyState | null>(null);
+  const userId = user?.id ?? null;
+  // The player the page loads for; undefined until the account is read in this browser.
+  const player = isLoading ? undefined : userId;
+  // Coming back to the page: show this tab's last copy at once instead of the skeleton.
+  const [cached] = useState(() => (player === undefined ? null : dailyCache.get(player)));
+  const [state, setState] = useState<DailyState | null>(cached?.data ?? null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [forfeited, setForfeited] = useState(false);
@@ -127,23 +139,54 @@ export function DailyChallenge() {
   const errorText = useErrorText();
   const dailyGoal = useDailyGoal();
 
+  const playerRef = useRef<string | null | undefined>(player);
+  useEffect(() => {
+    playerRef.current = player;
+  }, [player]);
+
   const apply = useCallback((r: Loaded) => {
     if (r.state) setState(r.state);
     setLoadError(r.error);
   }, []);
-  const load = useCallback(() => fetchDaily().then(apply), [apply]);
+  const load = useCallback(
+    () =>
+      fetchDaily().then((r) => {
+        if (r.state) dailyCache.set(r.state, player);
+        apply(r);
+      }),
+    [player, apply]
+  );
 
-  // Reload when the signed-in player changes (their attempt and streak).
-  const userId = user?.id ?? null;
+  // First load: none while this tab's copy is fresh, in the background behind an older copy,
+  // else at once. The request carries the sign-in cookie, so it already answers for the
+  // signed-in player even before the account is read in this browser.
   useEffect(() => {
+    if (cached?.fresh) return;
     let alive = true;
     void fetchDaily().then((r) => {
+      // Remembered even if the page has been left; the player is read when the answer lands
+      // (the account may have been read from this browser meanwhile).
+      if (r.state) dailyCache.set(r.state, playerRef.current);
       if (alive) apply(r);
     });
     return () => {
       alive = false;
     };
-  }, [apply, userId]);
+  }, [cached, apply]);
+
+  // Load again only when the player signs in or out on the page (their attempt and streak).
+  const loadedFor = useRef<string | null | undefined>(cached ? player : undefined);
+  useEffect(() => {
+    if (player === undefined) return;
+    if (loadedFor.current === undefined) {
+      loadedFor.current = player;
+      dailyCache.claim(player);
+      return;
+    }
+    if (loadedFor.current === player) return;
+    loadedFor.current = player;
+    void load();
+  }, [player, load]);
 
   const finished = state?.me?.status === "finished";
 
@@ -184,6 +227,8 @@ export function DailyChallenge() {
   }, [phase, day, difficulty, seed, load]);
 
   const start = () => {
+    dailyCache.drop();
+    forgetOpenDaily();
     setStartError(null);
     setForfeited(false);
     setPhase("ranked");
@@ -195,18 +240,15 @@ export function DailyChallenge() {
   };
 
   if (!state) {
+    if (!loadError) return <ChallengeSkeleton label={t("loading")} />;
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        {loadError ? (
-          <div className="space-y-4">
-            <p className="font-hand text-[18px] font-bold text-pen">{errorText(loadError)}</p>
-            <button type="button" onClick={() => void load()} className={BTN_SECONDARY}>
-              {t("retry")}
-            </button>
-          </div>
-        ) : (
-          <p className="font-hand text-[18px] text-foreground-muted motion-safe:animate-pulse">{t("loading")}</p>
-        )}
+        <div className="space-y-4">
+          <p className="font-hand text-[18px] font-bold text-pen">{errorText(loadError)}</p>
+          <button type="button" onClick={() => void load()} className={BTN_SECONDARY}>
+            {t("retry")}
+          </button>
+        </div>
       </div>
     );
   }
