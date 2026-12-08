@@ -38,7 +38,8 @@ Game Portal is a Next.js 16 application paired with a standalone Socket.io serve
 - **Zero asset weight for sound and card art**:
   - every sound effect is synthesized with the Web Audio API, with no audio files
   - every game card preview is an inline animated SVG, with no thumbnails
-- **One design system**: "Restrained Dark Sanctuary" — neutral dark surfaces, a single blue accent, tabular numerals for every counter, reduced-motion support. See [`DESIGN.md`](DESIGN.md).
+- **One design system**: "Vở ô li", a squared school notebook. Warm ruled paper, Mali handwriting for headings, ink blue for actions, a teacher's red pen for scores and stamps, a yellow highlighter for "you are here", index cards, washi tape and sticky notes. Arcade games play inside dark screens taped onto the page. Every counter uses tabular numerals, and reduced motion is supported. See [`DESIGN.md`](DESIGN.md).
+- **Five interface languages**: English, Vietnamese, Simplified Chinese, Japanese and Korean (next-intl). The language is in the URL (`/games`, `/vi/games`, …). Every page, toast and game screen is translated, and canvas text is translated at draw time.
 - **Mobile-ready**: touch controls (swipe, on-screen pads, tap targeting) and layouts verified at 375 px.
 
 ---
@@ -202,6 +203,7 @@ npm --prefix socket-server run dev
 | Production build | `npm run build` (needs `MONGODB_URI`) |
 | Socket server types | `cd socket-server && npx tsc --noEmit` |
 | Game wiring audit | `python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField>` |
+| Translations | `python3 .claude/skills/verify-game/scripts/check_messages.py` (every language file has the keys of `en.json`) |
 
 ---
 
@@ -210,11 +212,12 @@ npm --prefix socket-server run dev
 ```text
 game-app/
 ├── src/
-│   ├── app/                # App Router: pages, /games/<id> routes, /api route handlers
+│   ├── app/                # App Router: [locale]/ pages and /games/<id> routes, /api route handlers
 │   ├── games/<id>/         # One folder per game: engine hook, component, sounds, render helpers
 │   ├── components/         # Landing, leaderboard, auth and shared UI
 │   ├── config/games.ts     # Game registry (titles, tags, categories)
 │   ├── hooks/              # useGameSession and shared hooks
+│   ├── i18n/               # next-intl routing and messages/<locale>.json (en, vi, zh, ja, ko)
 │   ├── lib/                # MongoDB connection, sessions, anti-cheat rules, rate limiting
 │   ├── models/             # Mongoose models: User, Match, GameSession
 │   └── types/              # Shared types, including socket events
@@ -230,7 +233,7 @@ New games follow a documented workflow that registers a game across every layer:
 
 - Workflow: `.claude/skills/new-game/SKILL.md`, including a scaffold script and the full touchpoint list.
 - Wiring check: `check_registration.py`.
-- Contributor rules (English-only UI, no audio or thumbnail files, design tokens, sync points between duplicated lists): [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
+- Contributor rules (English source code and copy, every UI string translated through next-intl, no audio or thumbnail files, design tokens, sync points between duplicated lists): [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
 
 ---
 
