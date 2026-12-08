@@ -267,7 +267,7 @@ def main() -> int:
         r.info("not in SCORE_GAMES or MULTIPLAYER_GAMES (fine only for time-trial/stat games like sudoku, minesweeper, wordle)")
     else:
         r.ok(f"listed in {mode.upper()}_GAMES")
-    r.check(r.in_block(HOME_PAGE, "const COMPLETED_GAME_IDS", f"'{gid}'"), "COMPLETED_GAME_IDS (app/page.tsx)")
+    # The home page counts GAMES itself ("All N games"); it has no per-game list to fill in.
     if r.in_block(HOME_PAGE, "const HOT_GAME_IDS", f"'{gid}'"):
         r.info("featured in HOT_GAME_IDS")
     if r.in_block(HOME_PAGE, "const COMING_SOON_GAMES", f"id: '{gid}'"):

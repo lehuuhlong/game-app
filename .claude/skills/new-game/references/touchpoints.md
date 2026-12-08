@@ -37,8 +37,8 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 
 **`src/app/page.tsx`**
 
-- add `'<id>'` to `COMPLETED_GAME_IDS` (drives the "N Playable Games" counters).
-- optional: `HOT_GAME_IDS` (6 slots; the first two render as wide cards — ask before reordering).
+- nothing required: the "All N games" count reads `GAMES` directly.
+- optional: `HOT_GAME_IDS` (the six sticky notes under "Everyone's playing" — ask before changing the list).
 - graduating a teaser? remove its object from `COMING_SOON_GAMES`.
 
 **`src/app/games/page.tsx`** and **`src/components/landing/GameCard3D.tsx`** — both have a `GAME_DURATIONS` map (keep identical, en dash):
