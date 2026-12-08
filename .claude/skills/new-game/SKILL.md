@@ -8,14 +8,14 @@ argument-hint: <game-id> [concept / genre]
 
 Request: $ARGUMENTS
 
-A score game touches **~22 existing files plus 6 new ones**. Missing one fails silently (wrong icon, 500 on match save, score never stored), so work through every step and finish with the registration checker.
+A score game touches **~22 existing files, the five message files and 7 new ones**. Missing one fails silently (wrong icon, 500 on match save, score never stored), so work through every step and finish with the registration checker.
 
 ## 0. Non-negotiables
 
-- **English only** in everything shipped: UI copy, metadata, tags, code, comments, logs, anti-cheat reasons. Reply to the user in their own language.
+- **English source, translated interface.** Code, comments, logs, anti-cheat reasons, registry tags and the registry description are English. Every string a player sees comes from the message files through next-intl: `games.<id>.description` and `play.<id>` (+ the shared `play.common`) in `src/i18n/messages/en.json`, with the same keys in `vi.json`, `zh.json`, `ja.json` and `ko.json`. Never a hard-coded string in the component. The game title stays English. Canvas text is translated at draw time (pass the engine a labels object, like Egg Pop or Keystroke Comet) while the engine keeps English strings. Reply to the user in their own language.
 - **Original game**: genre and mechanics are fine; names, characters, art and levels are our own. Name it like the repo does ("Neon Maze Muncher", "Cyber Tank 1990", "Retro Block Drop") — never a commercial title.
 - **No test files** unless the user asks. **No audio files** (Web Audio only). **No thumbnail files** (preview lives in `GameVisualGraphic.tsx`).
-- **Design**: neutral dark surfaces + one blue accent, no gradients or neon glows in new UI (`game-ui-polish` skill).
+- **Design**: the "Vở ô li" notebook (DESIGN.md, `game-ui-polish` skill). The page is paper, with an ink title, red-pen HUD boxes and sticky-note rules and results. Only a play area drawn for a dark ground sits in a `data-surface="arena"` `.screen`. No UI gradients, glass, glows or emoji icons.
 
 ## 1. Pin down the spec (ask only what you can't infer)
 
@@ -33,7 +33,7 @@ Default to **A**. For **C**, also load the `multiplayer-socket` skill.
 
 ## 2. Write a short design brief (in your reply, not a file)
 
-Core loop · **what makes it ours** (the twist that separates it from the best-known game of the genre) · controls (keyboard **and** touch) · status machine (`IDLE → PLAYING ⇄ PAUSED → GAME_OVER`, plus e.g. `STAGE_CLEAR`) · scoring formula with **max realistic points/second** and **minimum seconds to reach a big score** (feeds anti-cheat) · difficulty ramp · power-ups · sound list · typical session length (feeds session TTL) · HUD fields · palette (one accent).
+Core loop · **what makes it ours** (the twist that separates it from the best-known game of the genre) · controls (keyboard **and** touch) · status machine (`IDLE → PLAYING ⇄ PAUSED → GAME_OVER`, plus e.g. `STAGE_CLEAR`) · scoring formula with **max realistic points/second** and **minimum seconds to reach a big score** (feeds anti-cheat) · difficulty ramp · power-ups · sound list · typical session length (feeds session TTL) · HUD fields · screen palette (inside the `.screen`; the page around it stays paper) · the player-facing strings (they become `play.<id>` keys).
 
 ## 3. Scaffold from the templates
 
@@ -42,7 +42,7 @@ python3 .claude/skills/new-game/scripts/scaffold.py <game-id> <PascalName> "<Tit
 # e.g. python3 .claude/skills/new-game/scripts/scaffold.py towerdefense TowerDefense "Neon Bastion" bestScoreTowerDefense
 ```
 
-Creates `src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}` and `src/app/[locale]/games/<id>/{page.tsx, opengraph-image.tsx}` (the link-preview image, drawn by `src/lib/og.tsx` from the registry entry and the `GameIcons.tsx` icon; never overwrites; rejects titles with quotes, backslashes, braces or angle brackets, and turns `'` into `’`). The generated files pass the repo's ESLint (React Compiler rules) as-is, and `tsc` as soon as `<statField>` is added to `AuthUser` in the registration step (until then tsc reports it missing — expected). Keep their structure:
+Creates `src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}` and `src/app/[locale]/games/<id>/{page.tsx, opengraph-image.tsx}` (the link-preview image, drawn by `src/lib/og.tsx` from the registry entry and the `GameIcons.tsx` icon; never overwrites; rejects titles with quotes, backslashes, braces or angle brackets, and turns `'` into `’`). It also adds the English copy, `games.<id>.description` and the `play.<id>` block the component reads, to `src/i18n/messages/en.json` (refusing if either key exists). Fill in its `__…__` placeholders, add a key for every string you add, and translate the same keys into `vi.json`, `zh.json`, `ja.json` and `ko.json`: `check_messages.py` fails until they match (`--allow-missing` while drafting). The generated files pass the repo's ESLint (React Compiler rules) as-is, and `tsc` as soon as `<statField>` is added to `AuthUser` in the registration step (until then tsc reports it missing — expected). Keep their structure:
 
 - **Refs for the hot path, React state only for the HUD** (`syncHud()` on events + every 120 ms while playing).
 - **One rAF loop**, scheduled at the top of `frame()` inside `try/catch`; cancelled in cleanup; effect deps are stable `useCallback`s.
