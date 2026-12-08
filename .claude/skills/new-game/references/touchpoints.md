@@ -37,7 +37,7 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 
 **`src/app/page.tsx`**
 
-- add `'<id>'` to `COMPLETED_GAME_IDS` (drives the "N Playable Games" counters).
+- nothing required: the game counters and "New arrivals" read `GAMES` (set `releasedAt: 'YYYY-MM-DD'` on the entry to show it as new for 21 days).
 - optional: `HOT_GAME_IDS` (6 slots; the first two render as wide cards — ask before reordering).
 - graduating a teaser? remove its object from `COMING_SOON_GAMES`.
 
