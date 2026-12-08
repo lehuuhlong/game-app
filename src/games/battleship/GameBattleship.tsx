@@ -10,6 +10,7 @@ import { SHIP_COLORS } from './types';
 import { HeadToHeadBadge } from '@/components/shared/HeadToHeadBadge';
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 import { useRoomDeepLink } from '@/lib/roomDeepLink';
+import { isTypingTarget } from '@/lib/keyTargets';
 
 type Screen = 'lobby' | 'waiting' | 'playing' | 'finished';
 
@@ -79,6 +80,8 @@ export function GameBattleship() {
   // Handle Space to rotate
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Not while typing; Space on a focused grid cell still rotates (the tip promises it)
+      if (isTypingTarget(e.target)) return;
       if (e.code === 'Space' && phase === 'placement' && !myState?.ready) {
         e.preventDefault();
         rotateShip();

@@ -11,7 +11,7 @@ import { getLanguage, getLevel } from './words';
 import type { Language, LanguageInfo } from './words';
 import { BTN_PRIMARY, BTN_SECONDARY, FOCUS_RING } from './ui';
 import { ModeTabs, WordPicker } from './WordPicker';
-import { normalizeRoomCode } from './useTypeCometDuel';
+import { normalizeRoomCode } from '@/lib/roomDeepLink';
 
 export type DuelView = 'lobby' | 'waiting' | 'countdown' | 'defeated' | 'finished' | 'lost';
 

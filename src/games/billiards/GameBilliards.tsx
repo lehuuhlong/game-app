@@ -15,6 +15,7 @@ import { useBilliardsMultiplayer } from "./useBilliardsMultiplayer";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { isActivationTarget, isTypingTarget } from "@/lib/keyTargets";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS } from "@/components/wall/ui";
@@ -441,6 +442,7 @@ export function GameBilliards() {
   useEffect(() => {
     if (!rulesState.ballInHand || !multiplayer.isMyTurn(rulesState.currentPlayer)) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target) || isActivationTarget(e.target)) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         if (isPlacementValid) {
