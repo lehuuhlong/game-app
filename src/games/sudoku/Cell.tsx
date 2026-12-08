@@ -28,30 +28,30 @@ export function Cell({
 }: CellProps) {
   const displayValue = value === EMPTY_CELL ? "" : value;
 
+  // Ink lines: bold between the 3×3 boxes, light between cells (clearly darker than the page ruling).
   let borderClasses = "";
-  if (col === 2 || col === 5) borderClasses += "border-r-[2px] border-r-foreground/50 ";
-  else if (col < 8) borderClasses += "border-r border-border/40 ";
-  
-  if (row === 2 || row === 5) borderClasses += "border-b-[2px] border-b-foreground/50 ";
-  else if (row < 8) borderClasses += "border-b border-border/40 ";
+  if (col === 2 || col === 5) borderClasses += "border-r-2 border-r-accent ";
+  else if (col < 8) borderClasses += "border-r border-r-accent/30 ";
 
-  let bgClass = "bg-transparent";
-  let textClass = "text-foreground font-semibold";
+  if (row === 2 || row === 5) borderClasses += "border-b-2 border-b-accent ";
+  else if (row < 8) borderClasses += "border-b border-b-accent/30 ";
+
+  // Givens in pencil-black, the player's digits in ink; the selected cell is highlighted,
+  // its row, column and box get an ink wash, a mistake is marked in red pen.
+  const entered = !isInitial && value !== EMPTY_CELL;
+  let bgClass = "hover:bg-accent-light";
+  let textClass = entered ? "text-accent font-semibold" : "text-foreground font-semibold";
 
   if (isConflict) {
-    bgClass = "bg-red-500/20";
-    textClass = "text-red-500 font-bold";
+    bgClass = "bg-pen-light";
+    textClass = "text-pen font-bold";
   } else if (isSelected) {
-    bgClass = "bg-sky-500/30";
-    textClass = isInitial ? "text-foreground font-bold" : "text-blue-600 font-bold";
+    bgClass = "bg-highlighter";
+    textClass = entered ? "text-accent font-bold" : "text-foreground font-bold";
   } else if (isSameValue && value !== EMPTY_CELL) {
-    bgClass = "bg-sky-500/15";
-    textClass = isInitial ? "text-foreground font-semibold" : "text-blue-600 font-semibold";
+    bgClass = "bg-accent/15";
   } else if (isHighlighted) {
-    bgClass = "bg-white/[0.04]";
-    textClass = isInitial ? "text-foreground font-semibold" : "text-blue-600 font-semibold";
-  } else if (!isInitial && value !== EMPTY_CELL) {
-    textClass = "text-blue-600 font-semibold";
+    bgClass = "bg-accent-light";
   }
 
   const hasNotes = notes && notes.size > 0;
@@ -63,7 +63,7 @@ export function Cell({
         relative aspect-square flex items-center justify-center text-lg sm:text-xl transition-all duration-100
         ${borderClasses}
         ${bgClass} ${textClass}
-        hover:brightness-125 focus:outline-none
+        focus:outline-none
       `}
     >
       {hasNotes && value === EMPTY_CELL ? (
@@ -73,7 +73,7 @@ export function Cell({
               key={n}
               className={`flex items-center justify-center text-[8px] sm:text-[9px] leading-none font-medium ${
                 notes.has(n)
-                  ? "text-sky-400/80"
+                  ? "text-accent/75"
                   : "text-transparent"
               }`}
             >

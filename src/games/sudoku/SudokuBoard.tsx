@@ -34,7 +34,8 @@ export function SudokuBoard({
 
   return (
     <div className="w-full max-w-[460px] mx-auto select-none touch-none">
-      <div className="grid grid-cols-9 border-[2px] border-foreground/50 rounded-sm overflow-hidden shadow-[0_0_0_2px_rgba(255,255,255,0.05)] bg-[hsl(var(--background))]">
+      {/* Solid paper under the grid: the page's ruling must not show through the cells. */}
+      <div className="grid grid-cols-9 overflow-hidden rounded-[3px] border-[2.5px] border-accent bg-paper">
         {currentBoard.map((row, rIndex) =>
           row.map((val, cIndex) => {
             const isInitial = initialBoard[rIndex][cIndex] !== EMPTY_CELL;

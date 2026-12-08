@@ -5,7 +5,7 @@ export const generateMetadata = gameMetadata("sudoku");
 
 export default function SudokuPage() {
   return (
-    <div className="w-full animate-in fade-in duration-500">
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
       <GameSudoku />
     </div>
   );

@@ -71,9 +71,23 @@ const stepFill = (place: number): CSSProperties => {
 /** The yellow highlighter wash under the signed-in player's row. */
 const ME_ROW = 'bg-[rgb(255_219_51/0.24)]';
 
-function Avatar({ name, avatarUrl, size, frame }: { name: string; avatarUrl: string | null; size: string; frame?: string | null }) {
+function Avatar({
+  name,
+  avatarUrl,
+  size,
+  frame,
+  className = '',
+}: {
+  name: string;
+  avatarUrl: string | null;
+  size: string;
+  frame?: string | null;
+  className?: string;
+}) {
   const face = (
-    <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-accent bg-paper font-hand font-bold text-accent ${size}`}>
+    <span
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-accent bg-paper font-hand font-bold text-accent ${size} ${frame ? '' : className}`}
+    >
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- user avatars are stored as data URLs
         <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -83,13 +97,15 @@ function Avatar({ name, avatarUrl, size, frame }: { name: string; avatarUrl: str
     </span>
   );
   if (!frame) return face;
-  // The player's frame, drawn around the face (everyone sees it).
+  // The player's frame, drawn around the face (everyone sees it). It hangs outside the face:
+  // the inset is a share of the face itself (the ring sits where FramedAvatar draws it), so the
+  // face keeps its size and the podium's place ring and the rows stay centred on it.
   return (
-    <span className="relative flex shrink-0 p-[11%]">
-      <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full">
+    <span className={`relative flex shrink-0 ${className}`}>
+      {face}
+      <span className="pointer-events-none absolute -inset-[14%] [&>svg]:h-full [&>svg]:w-full">
         <FrameRing frameId={frame} size={64} />
       </span>
-      {face}
     </span>
   );
 }
@@ -164,9 +180,14 @@ function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
           const top = r ? (
             <>
               <PrizeDoodle place={place} className={`${PRIZE_SIZE[place]} motion-safe:group-hover:animate-[wiggle_0.45s_ease-in-out]`} />
-              <span className="mt-1.5 rounded-full p-[3px] sm:mt-2" style={{ backgroundColor: PLACE_TONES[place].deep }}>
-                <Avatar name={r.username} avatarUrl={r.avatarUrl} frame={r.look?.frame} size="h-10 w-10 border-2 text-[17px] sm:h-14 sm:w-14 sm:text-[23px]" />
-              </span>
+              <Avatar
+                name={r.username}
+                avatarUrl={r.avatarUrl}
+                frame={r.look?.frame}
+                size="h-10 w-10 border-2 text-[17px] sm:h-14 sm:w-14 sm:text-[23px]"
+                // A frame hangs a little outside the face: leave it room below the medal.
+                className={r.look?.frame ? 'mt-3 sm:mt-4' : 'mt-1.5 sm:mt-2'}
+              />
               <span className="mt-2 flex h-6 max-w-full items-center justify-center gap-1.5">
                 <span className={`truncate font-hand text-[14px] font-bold text-foreground sm:text-[17px] ${isMe ? 'hl' : ''}`}>{r.username}</span>
                 {isMe && <span className="hidden shrink-0 font-hand text-[13px] font-bold text-pen sm:inline">{t('you')}</span>}
@@ -178,7 +199,7 @@ function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
           ) : (
             <>
               <PrizeDoodle place={place} className={`${PRIZE_SIZE[place]} opacity-30`} />
-              <span className="mt-1.5 h-[2.875rem] w-[2.875rem] rounded-full border-2 border-dashed border-border-hover sm:mt-2 sm:h-[4.375rem] sm:w-[4.375rem]" aria-hidden="true" />
+              <span className="mt-1.5 h-10 w-10 rounded-full border-2 border-dashed border-border-hover sm:mt-2 sm:h-14 sm:w-14" aria-hidden="true" />
               <span className="mt-2 flex h-6 items-center font-hand text-[14px] font-bold text-foreground-muted sm:text-[16px]">{t('open')}</span>
               <Link href={game.route} className={`scribble-link font-hand text-[13px] font-bold leading-6 text-accent sm:text-[15px] ${FOCUS}`}>
                 {t('take', { place })}
@@ -262,7 +283,7 @@ function Table({ game, rows, me, onOpenPlayer, accent }: PodiumProps & { accent:
                   className={`grid w-full items-center gap-x-3 py-2.5 pr-4 text-left transition-colors duration-200 hover:bg-[var(--accent-light)] sm:gap-x-4 sm:pr-5 ${cols} ${FOCUS} ${isMe ? ME_ROW : ''}`}
                 >
                   <span className="pr-1.5 text-right font-hand text-[19px] font-bold leading-none tabular-nums text-pen">{r.rank}</span>
-                  <Avatar name={r.username} avatarUrl={r.avatarUrl} frame={r.look?.frame} size="h-9 w-9 border-[1.5px] text-[15px] ml-1.5" />
+                  <Avatar name={r.username} avatarUrl={r.avatarUrl} frame={r.look?.frame} size="h-9 w-9 border-[1.5px] text-[15px]" className="ml-1.5" />
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
                       <span className={`truncate text-[15px] font-semibold text-foreground ${isMe ? 'hl' : ''}`}>{r.username}</span>

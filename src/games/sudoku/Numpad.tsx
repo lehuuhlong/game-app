@@ -1,4 +1,9 @@
 import { useTranslations } from "next-intl";
+import { FOCUS } from "@/components/wall/ui";
+
+/** A key drawn on the paper: ink outline, a light ink wash under the pointer. */
+const KEY = `border-[1.5px] bg-paper transition-[background-color,border-color,translate] duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 ${FOCUS}`;
+
 interface NumpadProps {
   onInput: (value: number) => void;
   onErase: () => void;
@@ -33,26 +38,25 @@ export function Numpad({ onInput, onErase, onToggleNote, noteMode, remainingCoun
         {/* Erase */}
         <button
           onClick={onErase}
-          className="flex flex-col items-center gap-1 px-5 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-foreground-secondary hover:bg-white/[0.09] hover:text-foreground transition-all hover:-translate-y-0.5 active:translate-y-0 focus:outline-none"
+          className={`flex flex-col items-center gap-1 rounded-[6px] px-5 py-2 border-accent/35 text-accent hover:border-accent hover:bg-accent-light ${KEY}`}
           aria-label={t("erase")}
         >
           <EraseIcon />
-          <span className="text-[10px] font-medium">{t("erase")}</span>
+          <span className="font-hand text-[12px] font-bold leading-none">{t("erase")}</span>
         </button>
 
         {/* Notes toggle */}
         <button
           onClick={onToggleNote}
-          className={`flex flex-col items-center gap-1 px-5 py-2 rounded-xl border transition-all hover:-translate-y-0.5 active:translate-y-0 focus:outline-none ${
-            noteMode
-              ? "bg-sky-500/20 border-sky-500/50 text-sky-400"
-              : "bg-white/[0.05] border-white/10 text-foreground-secondary hover:bg-white/[0.09] hover:text-foreground"
+          className={`flex flex-col items-center gap-1 rounded-[6px] px-5 py-2 text-accent ${KEY} ${
+            // Notes on: highlighted, like every "on / now" state in the notebook.
+            noteMode ? "border-accent !bg-highlighter" : "border-accent/35 hover:border-accent hover:bg-accent-light"
           }`}
           aria-label={t("toggleNotes")}
           aria-pressed={noteMode}
         >
           <PencilIcon />
-          <span className="text-[10px] font-medium">{noteMode ? t("notesOn") : t("notesOff")}</span>
+          <span className="font-hand text-[12px] font-bold leading-none">{noteMode ? t("notesOn") : t("notesOff")}</span>
         </button>
       </div>
 
@@ -66,16 +70,15 @@ export function Numpad({ onInput, onErase, onToggleNote, noteMode, remainingCoun
               key={num}
               onClick={() => onInput(num)}
               disabled={isCompleted}
-              className={`relative flex flex-col items-center justify-center rounded-lg border py-2 px-0 transition-all focus:outline-none focus:ring-2 focus:ring-accent/50 ${
+              className={`relative flex flex-col items-center justify-center rounded-[6px] px-0 py-2 ${
                 isCompleted
-                  ? "opacity-30 border-border/20 bg-transparent cursor-not-allowed"
-                  : "bg-white/[0.05] border-white/10 text-foreground font-extrabold hover:bg-white/[0.12] hover:-translate-y-0.5 active:translate-y-0"
+                  ? `cursor-not-allowed border-[1.5px] border-dashed border-border-hover text-foreground-muted opacity-40 ${FOCUS}`
+                  : `${KEY} border-accent/30 text-accent hover:border-accent hover:bg-accent-light`
               }`}
             >
-              <span className="text-base sm:text-lg font-bold leading-none">{num}</span>
-              {!isCompleted && (
-                <span className="text-[9px] text-foreground-muted leading-none mt-0.5">{remaining}</span>
-              )}
+              <span className="font-mono text-base font-bold leading-none tabular-nums sm:text-lg">{num}</span>
+              {/* How many are still to place, in red pen; a finished digit shows none. */}
+              <span className="mt-1 h-2.5 font-mono text-[10px] font-bold leading-none tabular-nums text-pen/80">{isCompleted ? "" : remaining}</span>
             </button>
           );
         })}

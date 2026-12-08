@@ -442,7 +442,7 @@ export function GameSudoku() {
       {/* Stats row: timer + errors */}
       <div className="w-full flex items-center justify-between px-1">
         {/* Timer */}
-        <div className="flex items-center gap-2 bg-white/[0.05] rounded-xl px-3 py-2 border border-white/10">
+        <div className="flex items-center gap-2 rounded-[4px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5">
           <span className="text-foreground-muted">
             <ClockIcon />
           </span>
