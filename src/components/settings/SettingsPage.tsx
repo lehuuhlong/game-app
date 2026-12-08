@@ -3,7 +3,7 @@
 /**
  * /settings: the signed-in player's account. Name and avatar, security (PIN, sign out every
  * other device), chat (whether friends may write, whether a note pops up when they do),
- * interface language, and signing out. Each section is a ruled sheet.
+ * display (holiday effects on this device), interface language, and signing out. Each section is a ruled sheet.
  */
 
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
@@ -15,6 +15,7 @@ import { FramedAvatar, useProgress } from "@/components/progress";
 import { useFriends } from "@/components/friends";
 import { chatToastsOn, setChatToasts } from "@/components/friends/chatPrefs";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { useSeasonal } from "@/components/seasonal";
 import { playerHref } from "@/components/profile/records";
 import { Squiggle } from "@/components/notebook/doodles";
 import { resizeAvatar } from "@/lib/resizeAvatar";
@@ -321,6 +322,21 @@ function ChatSection() {
   );
 }
 
+/** Device preferences for how the pages look; the seasonal layer stores them in this browser. */
+function DisplaySection() {
+  const { effects, setEffects } = useSeasonal();
+  const t = useTranslations("settings.display");
+  const headId = useId();
+
+  return (
+    <Section id={headId} title={t("title")} note={t("note")}>
+      <Row label={t("effects")} hint={t("effectsHint")}>
+        <Switch on={effects} label={t("effects")} onChange={setEffects} />
+      </Row>
+    </Section>
+  );
+}
+
 export function SettingsPage() {
   const { user, isLoading, logout } = useAuth();
   const t = useTranslations("settings");
@@ -343,6 +359,7 @@ export function SettingsPage() {
             <AccountSection key={user.username} />
             <SecuritySection />
             <ChatSection />
+            <DisplaySection />
             <section aria-labelledby={langId} className={SHEET}>
               <h2 id={langId} className={`${HEADING} text-[24px] leading-tight`}>
                 {t("language.title")}

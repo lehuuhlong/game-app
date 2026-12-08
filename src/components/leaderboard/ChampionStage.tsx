@@ -16,6 +16,7 @@ import { SegmentPill } from '@/components/wall/Segment';
 import { BTN_PRIMARY, BTN_SMALL, FOCUS, GENRES, HEADING, genreOf, segment, SEGMENTS, type GenreId } from '@/components/wall/ui';
 import {
   BOARD_GAMES,
+  boardIndex,
   boardUrl,
   climbLine,
   defaultLevel,
@@ -327,8 +328,7 @@ export function ChampionStage({
 
   // The selected game and level live in the URL, so a title fight can be linked and
   // switching tabs comes back to the same board.
-  const requestedIndex = BOARD_GAMES.findIndex((g) => g.id === params.get('game'));
-  const index = requestedIndex >= 0 ? requestedIndex : 0;
+  const index = boardIndex(params.get('game'));
   const game = BOARD_GAMES[index];
   const requestedLevel = params.get('level');
   const level = game.levels?.some((l) => l.id === requestedLevel) ? (requestedLevel as string) : defaultLevel(game);

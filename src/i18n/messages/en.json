@@ -133,7 +133,7 @@
     },
     "homework": {
       "title": "Today's homework",
-      "note": "Due before midnight",
+      "note": "Due before 09:00",
       "handIn": "Hand it in on Rewards",
       "done": "Done",
       "progress": "Progress {progress}",
@@ -1563,8 +1563,7 @@
       "nextLevel": "Next level",
       "maxLevel": "Max level",
       "setPin": "Set a PIN",
-      "noPin": "Your account has no PIN yet, so anyone who types your username can spend your coins. Set a 4-digit PIN to keep your rewards safe.",
-      "effects": "Holiday effects"
+      "noPin": "Your account has no PIN yet, so anyone who types your username can spend your coins. Set a 4-digit PIN to keep your rewards safe."
     }
   },
   "daily": {
@@ -1583,7 +1582,7 @@
       "subtitle": "The Daily Challenge ranks signed-in players. Your result, streak and coins are saved to your account."
     },
     "label": "Daily challenge",
-    "intro": "Same board for everyone, one ranked attempt. New challenge at 00:00 (UTC+7).",
+    "intro": "Same board for everyone, one ranked attempt. New challenge at 09:00 (UTC+7).",
     "players": "<n>{count}</n> {count, plural, one {player} other {players}} today",
     "streak": "<n>{count}</n>-day streak",
     "boardLabel": "{game} daily board",
@@ -1636,7 +1635,7 @@
       "sameBoardsLevel": "Everyone plays the same {count} {game} boards this week ({level}): attempt 1 is the same board for every player, attempt 2 the next, and so on.",
       "best": "You get {count} ranked attempts. Your best one counts; on a tie, whoever got there first ranks higher.",
       "restart": "Starting a new game or leaving the page ends the attempt in play. Coin continues are off.",
-      "close": "The week closes on Sunday at 24:00 (UTC+7). Then claim your prize on the Rewards page.",
+      "close": "The week closes on Monday at 09:00 (UTC+7). Then claim your prize on the Rewards page.",
       "title": "How the week works"
     },
     "login": {
@@ -3790,6 +3789,12 @@
       "friends": "Friends",
       "friendsHint": "Add friends, answer requests and start a chat.",
       "openFriends": "Open friends"
+    },
+    "display": {
+      "title": "Display",
+      "note": "How the pages look on this device.",
+      "effects": "Holiday effects",
+      "effectsHint": "Snow, sparks or petals drifting over the page during holiday events. On this device only."
     },
     "language": {
       "title": "Language",

@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useAuth, LoginModal } from "@/components/auth";
 import { useProgress, FramedAvatar, LockIcon, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
-import { useSeasonal } from "@/components/seasonal";
 import { TodayTab } from "@/components/rewards/TodayTab";
 import { AchievementsTab, EventTab, SeasonTab, ShopTab } from "@/components/rewards/OtherTabs";
 import { BTN, BTN_GHOST, Bar, CARD, Coins, LABEL } from "@/components/rewards/ui";
@@ -39,7 +38,6 @@ function Title() {
 function RewardsInner() {
   const { user, isLoading } = useAuth();
   const { progress, error, refresh } = useProgress();
-  const { theme, effects, setEffects } = useSeasonal();
   const params = useSearchParams();
   const router = useRouter();
   const [showLogin, setShowLogin] = useState(false);
@@ -163,15 +161,6 @@ function RewardsInner() {
           <LockIcon size={15} className="mt-0.5 shrink-0 text-pen" />
           {t("noPin")}
         </p>
-      )}
-
-      {theme && (
-        <div className="mt-4 flex justify-end">
-          <label className="flex min-h-10 cursor-pointer items-center gap-2 font-hand text-[15px] text-foreground-secondary">
-            <input type="checkbox" checked={effects} onChange={(e) => setEffects(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
-            {t("effects")}
-          </label>
-        </div>
       )}
 
       <div role="tabpanel" className="mt-10">

@@ -1,5 +1,5 @@
 /**
- * Weekly Tournament rules: every Vietnam week (Monday 00:00 to Sunday 24:00, UTC+7) one of the
+ * Weekly Tournament rules: every game week (Monday 09:00 to the next Monday 09:00, UTC+7) one of the
  * replay-verified games is the week's game. Each signed-in player gets a few ranked attempts;
  * attempt N deals the same board for everyone, and a player's best attempt ranks them. When the
  * week closes, final ranks earn coins, the champion a title, the podium a profile trophy.
@@ -10,7 +10,7 @@
  */
 
 import { DAILY_GAMES, type DailyGameRule } from '@/config/daily';
-import { dayIndexFromKey, nextVnWeekStart, vnWeekKey } from '@/lib/vnTime';
+import { dayIndexFromKey, nextVnWeekStart, vnDayStartMs, vnWeekKey } from '@/lib/vnTime';
 
 /** Ranked attempts per player per week. */
 export const WEEKLY_ATTEMPTS = 5;
@@ -56,12 +56,12 @@ export function isWeekKey(week: unknown): week is string {
   return typeof week === 'string' && WEEK_KEY.test(week) && vnWeekKey(weekStartMs(week)) === week;
 }
 
-/** Epoch ms of the week's Monday 00:00 (UTC+7). */
+/** Epoch ms of the week's start (its Monday at the reset hour, UTC+7). */
 export function weekStartMs(week: string): number {
-  return dayIndexFromKey(week) * 24 * 60 * 60 * 1000 - 7 * 60 * 60 * 1000;
+  return vnDayStartMs(week);
 }
 
-/** Epoch ms of the week's close (the next Monday 00:00, UTC+7). */
+/** Epoch ms of the week's close (the next Monday at the reset hour, UTC+7). */
 export function weekEndMs(week: string): number {
   return nextVnWeekStart(weekStartMs(week));
 }

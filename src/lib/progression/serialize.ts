@@ -2,7 +2,7 @@
  * Shapes a PlayerProgress document for the client (src/types/progress.ts mirrors this).
  */
 
-import { nextVnMidnight, nextVnWeekStart, vnDateParts } from '@/lib/vnTime';
+import { nextVnReset, nextVnWeekStart, vnDateParts } from '@/lib/vnTime';
 import { CHECKIN_CYCLE, MONTH_MILESTONES, levelFromXp, QUEST_REWARDS, WEEKLY_QUEST_REWARD, DAILY_ALL_BONUS, WEEKLY_CHEST } from '@/config/progression/rewards';
 import { describeQuest, gameTitle, type QuestDef } from '@/config/progression/quests';
 import { ACHIEVEMENTS, achievementProgress } from '@/config/progression/achievements';
@@ -67,7 +67,7 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
       plays: p.daily.plays,
       xpFromPlays: p.daily.xp,
       coinsFromPlays: p.daily.coins,
-      resetAt: nextVnMidnight(ctx.now),
+      resetAt: nextVnReset(ctx.now),
     },
     checkIn: {
       streak,

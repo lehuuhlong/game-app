@@ -1,5 +1,5 @@
 /**
- * Daily Challenge rules: once a day (00:00 UTC+7) every player gets the same seeded board of
+ * Daily Challenge rules: once a day (09:00 UTC+7) every player gets the same seeded board of
  * one game and one ranked attempt at it. Only the seeded, replay-verified games take part, so
  * every ranked result has been replayed on the server (src/lib/replay).
  *

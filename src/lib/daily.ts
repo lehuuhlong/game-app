@@ -22,7 +22,7 @@ import DailyEntry, { type DailyOutcome, type IDailyEntry } from '@/models/DailyE
 import User from '@/models/User';
 import { DAILY_BOARD_SIZE, dailyCoins, dailyRuleFor, type DailyGameRule } from '@/config/daily';
 import { getGameDisplayTitle } from '@/config/games';
-import { dayIndexFromKey, nextVnMidnight, vnDayKey } from '@/lib/vnTime';
+import { dayIndexFromKey, dayKeyFromIndex, nextVnReset, vnDayKey } from '@/lib/vnTime';
 import { issueDailySession, type IssueSessionResult, type SessionClaims } from '@/lib/gameSession';
 import { replayPasses } from '@/lib/replay';
 import { storedReplayOf } from '@/lib/replay/stored';
@@ -30,12 +30,11 @@ import { validateGameScore } from '@/lib/gameSecurity';
 import { grant, withProgress } from '@/lib/progression/core';
 import { recordOpsEvent } from '@/lib/opsLog';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** Wordle rank: fewer guesses first, then faster (seconds capped below one guess step). */
 const GUESS_STEP = 100_000;
 
 function previousDay(day: string): string {
-  return vnDayKey((dayIndexFromKey(day) - 1) * DAY_MS);
+  return dayKeyFromIndex(dayIndexFromKey(day) - 1);
 }
 
 /** The day's board, created on first use. */
@@ -306,7 +305,7 @@ export async function getDailyState(userId: string | null, day: string = vnDayKe
     };
     streak = mine.status === 'finished' ? mine.streak : 0;
   }
-  // Not finished today: the streak so far (up to yesterday), still alive until midnight.
+  // Not finished today: the streak so far (up to yesterday), still alive until the daily reset.
   if (mine?.status !== 'finished' && userId && mongoose.Types.ObjectId.isValid(userId)) {
     const prev = await DailyEntry.findOne({
       userId: new mongoose.Types.ObjectId(userId),
@@ -325,7 +324,7 @@ export async function getDailyState(userId: string | null, day: string = vnDayKe
     metric: rule.metric,
     difficulty: challenge.difficulty,
     goal: rule.goal,
-    resetsAt: nextVnMidnight(),
+    resetsAt: nextVnReset(),
     players,
     ranked,
     board: top.map((e, i) => row(e, i + 1)),

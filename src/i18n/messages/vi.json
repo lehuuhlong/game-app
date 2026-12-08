@@ -133,7 +133,7 @@
     },
     "homework": {
       "title": "Bài tập hôm nay",
-      "note": "Nộp trước nửa đêm",
+      "note": "Nộp trước 09:00",
       "handIn": "Nộp bài ở trang Phần thưởng",
       "done": "Xong",
       "progress": "Tiến độ {progress}",
@@ -1563,8 +1563,7 @@
       "nextLevel": "Cấp tiếp theo",
       "maxLevel": "Cấp tối đa",
       "setPin": "Đặt PIN",
-      "noPin": "Tài khoản của bạn chưa có PIN, nên ai gõ tên bạn cũng có thể tiêu xu của bạn. Hãy đặt PIN 4 số để giữ an toàn phần thưởng.",
-      "effects": "Hiệu ứng lễ hội"
+      "noPin": "Tài khoản của bạn chưa có PIN, nên ai gõ tên bạn cũng có thể tiêu xu của bạn. Hãy đặt PIN 4 số để giữ an toàn phần thưởng."
     }
   },
   "daily": {
@@ -1583,7 +1582,7 @@
       "subtitle": "Thử thách ngày chỉ xếp hạng người đã đăng nhập. Kết quả, chuỗi ngày và xu được lưu vào tài khoản của bạn."
     },
     "label": "Thử thách ngày",
-    "intro": "Cùng một bàn cho mọi người, một lượt xếp hạng. Thử thách mới lúc 00:00 (UTC+7).",
+    "intro": "Cùng một bàn cho mọi người, một lượt xếp hạng. Thử thách mới lúc 09:00 (UTC+7).",
     "players": "<n>{count}</n> người chơi hôm nay",
     "streak": "Chuỗi <n>{count}</n> ngày",
     "boardLabel": "Bàn chơi ngày {game}",
@@ -1636,7 +1635,7 @@
       "sameBoardsLevel": "Tuần này mọi người chơi cùng {count} bàn {game} ({level}): lượt 1 là cùng một bàn cho mọi người, lượt 2 là bàn tiếp theo, cứ thế.",
       "best": "Bạn có {count} lượt xếp hạng. Lượt tốt nhất được tính; nếu bằng nhau, ai đạt trước xếp trên.",
       "restart": "Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt đang chơi. Không được dùng xu để chơi tiếp.",
-      "close": "Tuần đóng lúc 24:00 Chủ nhật (UTC+7). Sau đó nhận giải ở trang Phần thưởng.",
+      "close": "Tuần đóng lúc 09:00 thứ Hai (UTC+7). Sau đó nhận giải ở trang Phần thưởng.",
       "title": "Cách giải đấu tuần diễn ra"
     },
     "login": {
@@ -3790,6 +3789,12 @@
       "friends": "Bạn bè",
       "friendsHint": "Thêm bạn, trả lời lời mời và bắt đầu trò chuyện.",
       "openFriends": "Mở bạn bè"
+    },
+    "display": {
+      "title": "Hiển thị",
+      "note": "Giao diện các trang trên thiết bị này.",
+      "effects": "Hiệu ứng lễ hội",
+      "effectsHint": "Tuyết, pháo hoa hay cánh hoa bay trên trang trong các dịp lễ. Chỉ trên thiết bị này."
     },
     "language": {
       "title": "Ngôn ngữ",

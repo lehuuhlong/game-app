@@ -120,6 +120,16 @@ export function isDuelBoard(game: BoardGame, level: string | undefined) {
   return game.duel || (game.id === 'typecomet' && (level === 'duel' || level === 'rating'));
 }
 
+/** The board /leaderboard opens on when the URL names no game. */
+export const DEFAULT_BOARD = 'flappybird';
+
+/** Index in BOARD_GAMES of the `?game=` board, else of DEFAULT_BOARD. */
+export function boardIndex(gameId: string | null) {
+  const requested = BOARD_GAMES.findIndex((g) => g.id === gameId);
+  if (requested >= 0) return requested;
+  return Math.max(0, BOARD_GAMES.findIndex((g) => g.id === DEFAULT_BOARD));
+}
+
 export function defaultLevel(game: BoardGame) {
   return game.levels?.[0]?.id;
 }

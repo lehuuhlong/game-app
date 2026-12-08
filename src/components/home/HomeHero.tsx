@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useDailyGoal } from "@/i18n/useDailyGoal";
 import { dailyRuleFor } from "@/config/daily";
 import { GAMES, getGameDisplayTitle } from "@/config/games";
-import { nextVnMidnight, vnDayIndex, vnDayKey } from "@/lib/vnTime";
+import { nextVnReset, vnDayIndex, vnDayKey, vnDayStartMs } from "@/lib/vnTime";
 import type { ArcadeLive } from "@/components/landing/observatory/useArcadeLive";
 import { CaroDoodle } from "./CaroDoodle";
 import { PenArrow, Squiggle, Tally } from "@/components/notebook/doodles";
@@ -54,10 +54,12 @@ function DailyNote({ className = "" }: { className?: string }) {
   const t = useTranslations("home.dailyNote");
   const format = useFormatter();
   const goal = useDailyGoal();
-  const rule = now ? dailyRuleFor(vnDayKey(now)) : null;
-  const left = now ? clockLabel(nextVnMidnight(now) - now) : "--:--:--";
-  const day = now
-    ? format.dateTime(new Date(now), { weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
+  const dayKey = now ? vnDayKey(now) : null;
+  const rule = dayKey ? dailyRuleFor(dayKey) : null;
+  const left = now ? clockLabel(nextVnReset(now) - now) : "--:--:--";
+  // The game day's date: before the reset hour that is still yesterday's board.
+  const day = dayKey
+    ? format.dateTime(new Date(vnDayStartMs(dayKey)), { weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
     : t("today");
   return (
     <aside
