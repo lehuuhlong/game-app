@@ -166,6 +166,8 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
       title: p.cosmetics.title,
     },
     trophies: p.trophies.map((t) => ({ board: t.board, label: t.label, rank: t.rank, at: new Date(t.at).getTime() })),
+    /** Closed Weekly Tournament prizes to claim on /rewards. */
+    weeklyPrizes: (ctx.weeklyPrizes ?? []).map((w) => ({ ...w })),
     notices: p.notices.map((n) => ({ kind: n.kind, title: n.title, detail: n.detail ?? null, coins: n.coins ?? 0, xp: n.xp ?? 0, at: new Date(n.at).getTime() })),
   };
 }
