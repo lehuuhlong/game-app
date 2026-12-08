@@ -943,9 +943,9 @@ export function GameNonogram() {
                             initial={{ scale: 0, rotate: -15 }}
                             animate={{ scale: 1, rotate: 0 }}
                             transition={{ type: 'spring', damping: 14, stiffness: 350 }}
-                            className={`${cellSizeConfig.iconSize} select-none pointer-events-none drop-shadow-sm`}
+                            className={`${cellSizeConfig.iconSize} flex select-none pointer-events-none text-accent`}
                           >
-                            {currentPuzzle.icon}
+                            <Glyph name={currentPuzzle.icon} className="h-[0.9em] w-[0.9em]" />
                           </motion.span>
                         )}
 
@@ -1008,8 +1008,8 @@ export function GameNonogram() {
                 Solved
               </span>
               {/* The revealed picture's icon */}
-              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-paper/80 text-4xl">
-                {currentPuzzle.icon}
+              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-paper/80 text-accent">
+                <Glyph name={currentPuzzle.icon} size={34} />
               </div>
 
               <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">

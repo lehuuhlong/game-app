@@ -1,3 +1,5 @@
+import type { GlyphName } from '@/components/notebook/Glyph';
+
 export type CellState = 0 | 1 | 2; // 0: Empty, 1: Filled, 2: Crossed/Marked (X)
 
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
@@ -7,7 +9,8 @@ export type GameStatus = 'MENU' | 'PLAYING' | 'WON' | 'LOST';
 export interface Puzzle {
   id: string;
   title: string;
-  icon: string;
+  /** The revealed picture, drawn with the shared line-icon set. */
+  icon: GlyphName;
   difficulty: Difficulty;
   width: number;
   height: number;

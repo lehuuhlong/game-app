@@ -40,7 +40,40 @@ export type GlyphName =
   | "medal"
   | "flag"
   | "mine"
-  | "skull";
+  | "skull"
+  | "star"
+  | "crown"
+  | "ghost"
+  | "gamepad"
+  | "sword"
+  | "cat"
+  | "invader"
+  | "robot"
+  | "orb"
+  | "planet"
+  | "bomb"
+  | "coins"
+  | "cash"
+  | "hammer"
+  | "wrench"
+  | "plane"
+  | "island"
+  | "gift"
+  | "briefcase"
+  | "medical"
+  | "car"
+  | "castle"
+  | "trend-down"
+  | "dice"
+  | "lock"
+  | "building"
+  | "house"
+  | "hotel"
+  | "refresh"
+  | "alert"
+  | "pin"
+  | "users"
+  | "exit";
 
 const PATHS: Record<GlyphName, React.ReactNode> = {
   trophy: (
@@ -181,7 +214,167 @@ const PATHS: Record<GlyphName, React.ReactNode> = {
       <circle cx="15" cy="11.5" r="1.6" fill="currentColor" />
     </>
   ),
+  star: (
+    <path
+      d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"
+      fill="currentColor"
+      fillOpacity={0.25}
+    />
+  ),
+  crown: <path d="M4 8.5 8 12l4-6.5 4 6.5 4-3.5-1.5 9h-13L4 8.5ZM5.5 20.5h13" />,
+  ghost: (
+    <>
+      <path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.3-1.6-2.4 1.6-2.3-1.6-2.3 1.6-2.4-1.6L5 20.5Z" />
+      <circle cx="9.5" cy="11" r="1.2" fill="currentColor" />
+      <circle cx="14.5" cy="11" r="1.2" fill="currentColor" />
+    </>
+  ),
+  gamepad: (
+    <path d="M7 8h10a4 4 0 0 1 4 4v1.5a3.5 3.5 0 0 1-6.2 2.2L14 15h-4l-.8.7A3.5 3.5 0 0 1 3 13.5V12a4 4 0 0 1 4-4ZM7.5 10.5v3M6 12h3M15.5 11h.01M17.5 13h.01" />
+  ),
+  sword: <path d="M20 4v3.5L10.5 17 7 13.5 16.5 4H20ZM5 12l7 7M7.5 16.5 4 20" />,
+  cat: (
+    <>
+      <path d="M5 9V4l4 3h6l4-3v5c1 1.3 1.5 2.8 1.5 4.5 0 4.5-3.8 7-8.5 7s-8.5-2.5-8.5-7C3.5 11.8 4 10.3 5 9ZM11 16.5h2" />
+      <circle cx="9" cy="13" r="1" fill="currentColor" />
+      <circle cx="15" cy="13" r="1" fill="currentColor" />
+    </>
+  ),
+  invader: (
+    <>
+      <rect x="6" y="8" width="12" height="7" rx="1.5" />
+      <path d="M8.5 5 10 8M15.5 5 14 8M4 11v4M20 11v4M4 13h2M18 13h2M8 15l-1.5 3.5M16 15l1.5 3.5" />
+      <circle cx="9.5" cy="11.5" r="1.1" fill="currentColor" />
+      <circle cx="14.5" cy="11.5" r="1.1" fill="currentColor" />
+    </>
+  ),
+  robot: (
+    <>
+      <rect x="5" y="7" width="14" height="11" rx="2" />
+      <path d="M12 4.5V7M9.5 15h5M3 11v3M21 11v3" />
+      <circle cx="12" cy="3.5" r="1" fill="currentColor" />
+      <circle cx="9" cy="11.5" r="1.3" fill="currentColor" />
+      <circle cx="15" cy="11.5" r="1.3" fill="currentColor" />
+    </>
+  ),
+  orb: (
+    <>
+      <circle cx="12" cy="10.5" r="6.5" />
+      <path d="M7 18.5h10L15.5 21h-7L7 18.5ZM9 8.5a3.5 3.5 0 0 1 2.5-2" />
+    </>
+  ),
+  planet: (
+    <>
+      <circle cx="12" cy="12" r="5.5" />
+      <ellipse cx="12" cy="12" rx="10" ry="3.2" transform="rotate(-20 12 12)" />
+    </>
+  ),
+  bomb: (
+    <>
+      <circle cx="10.5" cy="14" r="6.5" />
+      <path d="M15.2 9.3 17.5 7M19.5 2.5V4M21.5 5H20M21 3l-1 1" />
+    </>
+  ),
+  coins: (
+    <>
+      <circle cx="9.5" cy="9.5" r="6" />
+      <path d="M15.2 10.8a6 6 0 1 1-4.4 4.4M9.5 7v5" />
+    </>
+  ),
+  cash: (
+    <>
+      <rect x="2.5" y="6" width="19" height="12" rx="1.5" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M6 9.5h.01M18 14.5h.01" />
+    </>
+  ),
+  hammer: <path d="M12.5 4 20 11.5 17.5 14 10 6.5 12.5 4ZM13.7 10.3 4.5 19.5" />,
+  wrench: (
+    <path d="M15 3.5a5 5 0 0 0-4.6 6.9L4 16.8A2 2 0 0 0 6.8 19.6l6.4-6.4A5 5 0 0 0 20 8.4l-2.9 2.9-2.8-.6-.6-2.8 2.9-2.9a5 5 0 0 0-1.6-.6Z" />
+  ),
+  plane: (
+    <path d="M10.5 13.5 4 11l1.5-1.5 7.5.5 4.5-4.5c.8-.8 2-.8 2.5-.3s.5 1.7-.3 2.5L15.2 12.2l.5 7.5L14.2 21l-2.5-6.5-3 3 .3 2.5-1.2 1-1.5-3.3L3 16.2l1-1.2 2.5.3 4-1.8Z" />
+  ),
+  island: (
+    <path d="M3 20.5c3-1.5 6-1.5 9 0s6 1.5 9 0M12.5 19.5c0-4 .5-7.5 2-11M14.5 8.5C13 6 10 5.2 7.5 6.5c2.5.2 4.5 1 7 2Zm0 0c.5-2.8 3-4.5 6-4-2.3.8-4 2-6 4Zm0 0c2.8-.6 5.4.6 6.5 3-2.4-1-4.4-1.8-6.5-3Z" />
+  ),
+  gift: (
+    <>
+      <rect x="3.5" y="8.5" width="17" height="4.5" rx="1" />
+      <path d="M5 13v7.5h14V13M12 8.5v12M12 8.5C10.5 5.5 7 4.5 7 6.7 7 8 9 8.5 12 8.5Zm0 0c1.5-3 5-4 5-1.8 0 1.3-2 1.8-5 1.8Z" />
+    </>
+  ),
+  briefcase: (
+    <>
+      <rect x="3" y="7.5" width="18" height="12" rx="2" />
+      <path d="M9 7.5v-2A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2M3 13h18" />
+    </>
+  ),
+  medical: (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
+      <path d="M12 8v8M8 12h8" />
+    </>
+  ),
+  car: (
+    <>
+      <path d="M5 16.5H4a1 1 0 0 1-1-1V13l2-5h14l2 5v2.5a1 1 0 0 1-1 1h-1M9 16.5h6M3 13h18" />
+      <circle cx="7" cy="16.5" r="2" />
+      <circle cx="17" cy="16.5" r="2" />
+    </>
+  ),
+  castle: (
+    <path d="M4 20.5V8.5h3v2h2.5v-2h5v2H17v-2h3v12H4ZM10 20.5v-4a2 2 0 0 1 4 0v4M4 8.5V5h3v3.5M17 8.5V5h3v3.5" />
+  ),
+  "trend-down": <path d="M3 6.5 9.5 13l4-4L21 16.5M21 11v5.5h-5.5" />,
+  dice: (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
+      <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+      <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.5V17" />
+    </>
+  ),
+  building: (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="1" />
+      <path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01M10.5 21v-3h3v3" />
+    </>
+  ),
+  house: <path d="M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20" />,
+  hotel: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="1" />
+      <path d="M9 8v8M15 8v8M9 12h6" />
+    </>
+  ),
+  refresh: <path d="M20 11.5A8 8 0 0 0 5.6 7M4 12.5A8 8 0 0 0 18.4 17M5 3.5v4h4M19 20.5v-4h-4" />,
+  alert: <path d="M12 3.5 2.5 20h19L12 3.5ZM12 10v4.5M12 17.5v.01" />,
+  pin: (
+    <>
+      <path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2M15.5 4.9a3.2 3.2 0 0 1 0 6.2M17.5 14.6c1.8.7 3.1 2.4 3.5 4.9" />
+    </>
+  ),
+  exit: <path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 16.5 5.5 12 10 7.5M5.5 12H15" />,
 };
+
+/** True when a string (for example a name sent by the socket server) is a Glyph name. */
+export function isGlyphName(value: string): value is GlyphName {
+  return Object.prototype.hasOwnProperty.call(PATHS, value);
+}
 
 export function Glyph({
   name,

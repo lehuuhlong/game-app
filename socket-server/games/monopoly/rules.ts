@@ -222,9 +222,9 @@ export function handlePlayerPassedStart(
         `💡 Power automatically restored in ${spaceName}! ${player.username} completed 3 laps past START. Rent is active again.`
       );
       state.lastChanceEvent = {
-        title: "💡 POWER RESTORED!",
+        title: "POWER RESTORED!",
         description: `Power automatically restored in ${spaceName} after 3 laps past START!`,
-        icon: "💡",
+        icon: "bulb",
         timestamp: Date.now(),
       };
     } else {

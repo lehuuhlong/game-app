@@ -83,7 +83,6 @@ export interface PowerUpItem {
   type: PowerUpType;
   vy: number;
   color: string;
-  icon: string;
   label: string;
 }
 

@@ -681,6 +681,102 @@ function buildLevelBricks(level: number): Brick[] {
   return bricks;
 }
 
+// Four-point sparkle, the mark on a brick that holds a power-up.
+function drawSparkle(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+  const k = r * 0.28;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.quadraticCurveTo(cx + k, cy - k, cx + r, cy);
+  ctx.quadraticCurveTo(cx + k, cy + k, cx, cy + r);
+  ctx.quadraticCurveTo(cx - k, cy + k, cx - r, cy);
+  ctx.quadraticCurveTo(cx - k, cy - k, cx, cy - r);
+  ctx.closePath();
+  ctx.fill();
+}
+
+const FLAME_PATH =
+  'M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.2 2.2-5.3 3.6-7.3.4 1.9 1.4 3 2.5 3.4C11.5 7.4 12.6 4.6 15 3c-.2 3 1.2 4.7 2.4 6.4 1 1.4 1.6 3 1.6 4.8C19 18.2 16 21 12 21Z';
+let flamePath: Path2D | null = null;
+
+// Line marks drawn inside a falling power-up capsule (vector shapes, no emoji text).
+// Draws in the current fill/stroke style, centred on (cx, cy), about 10px tall.
+function drawPowerUpMark(ctx: CanvasRenderingContext2D, type: PowerUpType, cx: number, cy: number): void {
+  ctx.save();
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  switch (type) {
+    case 'laser':
+      ctx.moveTo(cx + 1, cy - 5);
+      ctx.lineTo(cx - 3, cy + 0.5);
+      ctx.lineTo(cx, cy + 0.5);
+      ctx.lineTo(cx - 1, cy + 5);
+      ctx.lineTo(cx + 3, cy - 0.5);
+      ctx.lineTo(cx, cy - 0.5);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case 'multiball':
+      ctx.arc(cx, cy - 2.6, 2, 0, Math.PI * 2);
+      ctx.moveTo(cx - 1.4, cy + 2.6);
+      ctx.arc(cx - 3.4, cy + 2.6, 2, 0, Math.PI * 2);
+      ctx.moveTo(cx + 5.4, cy + 2.6);
+      ctx.arc(cx + 3.4, cy + 2.6, 2, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case 'expand':
+      ctx.moveTo(cx - 6, cy);
+      ctx.lineTo(cx + 6, cy);
+      ctx.moveTo(cx - 3.5, cy - 2.5);
+      ctx.lineTo(cx - 6, cy);
+      ctx.lineTo(cx - 3.5, cy + 2.5);
+      ctx.moveTo(cx + 3.5, cy - 2.5);
+      ctx.lineTo(cx + 6, cy);
+      ctx.lineTo(cx + 3.5, cy + 2.5);
+      ctx.stroke();
+      break;
+    case 'fireball':
+      // The flame from the site's Glyph set, scaled from its 24-unit grid.
+      flamePath ??= new Path2D(FLAME_PATH);
+      ctx.translate(cx - 5.5, cy - 5.75);
+      ctx.scale(0.46, 0.46);
+      ctx.fill(flamePath);
+      break;
+    case 'slow':
+      ctx.moveTo(cx - 3.5, cy - 5);
+      ctx.lineTo(cx + 3.5, cy - 5);
+      ctx.lineTo(cx - 3.5, cy + 5);
+      ctx.lineTo(cx + 3.5, cy + 5);
+      ctx.closePath();
+      ctx.stroke();
+      break;
+    case 'life':
+      ctx.moveTo(cx, cy + 4.5);
+      ctx.bezierCurveTo(cx - 6.5, cy, cx - 4, cy - 6, cx, cy - 2.5);
+      ctx.bezierCurveTo(cx + 4, cy - 6, cx + 6.5, cy, cx, cy + 4.5);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case 'bomb':
+      ctx.arc(cx - 0.8, cy + 1.2, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + 1.6, cy - 1.4);
+      ctx.quadraticCurveTo(cx + 2.4, cy - 3.6, cx + 4, cy - 3.8);
+      // Spark at the end of the fuse.
+      ctx.moveTo(cx + 5.4, cy - 6.2);
+      ctx.lineTo(cx + 5.4, cy - 5.4);
+      ctx.moveTo(cx + 6.6, cy - 4.4);
+      ctx.lineTo(cx + 7.2, cy - 4.4);
+      ctx.moveTo(cx + 6.3, cy - 5.9);
+      ctx.lineTo(cx + 6.8, cy - 6.4);
+      ctx.stroke();
+      break;
+  }
+  ctx.restore();
+}
+
 // Generate lightweight drifting ambient stardust
 function createAmbientStars(count = 20): AmbientStar[] {
   const stars: AmbientStar[] = [];
@@ -925,14 +1021,14 @@ export function useBrickBreakerEngine(initialHighScore = 0) {
 
   // Drop a powerup item
   const spawnPowerUp = useCallback((x: number, y: number, type: PowerUpType) => {
-    const meta: Record<PowerUpType, { color: string; icon: string; label: string }> = {
-      laser: { color: SOFT_PALETTE.blush.main, icon: '⚡', label: 'LASER CANNON' },
-      multiball: { color: SOFT_PALETTE.sky.main, icon: '✦', label: 'MULTI-BALL' },
-      expand: { color: SOFT_PALETTE.peach.main, icon: '↔', label: 'EXPAND PADDLE' },
-      fireball: { color: SOFT_PALETTE.rose.main, icon: '🔥', label: 'FIREBALL' },
-      slow: { color: SOFT_PALETTE.lavender.main, icon: '⏳', label: 'SLOW MOTION' },
-      life: { color: SOFT_PALETTE.mint.main, icon: '❤️', label: 'EXTRA LIFE' },
-      bomb: { color: '#fb7185', icon: '💥', label: 'CYBER BOMB' },
+    const meta: Record<PowerUpType, { color: string; label: string }> = {
+      laser: { color: SOFT_PALETTE.blush.main, label: 'LASER CANNON' },
+      multiball: { color: SOFT_PALETTE.sky.main, label: 'MULTI-BALL' },
+      expand: { color: SOFT_PALETTE.peach.main, label: 'EXPAND PADDLE' },
+      fireball: { color: SOFT_PALETTE.rose.main, label: 'FIREBALL' },
+      slow: { color: SOFT_PALETTE.lavender.main, label: 'SLOW MOTION' },
+      life: { color: SOFT_PALETTE.mint.main, label: 'EXTRA LIFE' },
+      bomb: { color: '#fb7185', label: 'CYBER BOMB' },
     };
 
     const itemMeta = meta[type] || meta.multiball;
@@ -945,7 +1041,6 @@ export function useBrickBreakerEngine(initialHighScore = 0) {
       type,
       vy: 2.2,
       color: itemMeta.color,
-      icon: itemMeta.icon,
       label: itemMeta.label,
     });
 
@@ -1592,10 +1687,7 @@ export function useBrickBreakerEngine(initialHighScore = 0) {
           ctx.fill();
         } else if (brick.type === 'powerup' && brick.powerUp) {
           ctx.fillStyle = 'rgba(254, 243, 199, 0.95)';
-          ctx.font = 'bold 10px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('✦', brick.x + brick.width / 2, brick.y + brick.height / 2 + 1);
+          drawSparkle(ctx, brick.x + brick.width / 2, brick.y + brick.height / 2, 5);
         }
       });
 
@@ -1611,10 +1703,7 @@ export function useBrickBreakerEngine(initialHighScore = 0) {
         ctx.stroke();
 
         ctx.fillStyle = pup.color;
-        ctx.font = 'bold 10px monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(pup.icon, pup.x + pup.width / 2, pup.y + pup.height / 2 + 0.5);
+        drawPowerUpMark(ctx, pup.type, pup.x + pup.width / 2, pup.y + pup.height / 2);
       });
 
       // 2F. Draw Lasers
