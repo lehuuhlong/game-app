@@ -43,6 +43,10 @@
       },
       "admin": {
         "title": "管理后台 — Game Portal"
+      },
+      "settings": {
+        "title": "设置 — Game Portal",
+        "description": "你的 Game Portal 账户：PIN、设备、名字、头像、语言和聊天。"
       }
     }
   },
@@ -72,7 +76,15 @@
     "signInTitle": "登录或选择用户名",
     "avatarAlt": "{name} 的头像",
     "profileTitle": "{name} - 查看资料、数据和历史",
-    "profileLabel": "{name} — 查看资料和数据"
+    "profileLabel": "{name} — 查看资料和数据",
+    "account": {
+      "button": "{name} 的账户菜单",
+      "label": "账户",
+      "level": "等级 {level}",
+      "profile": "个人主页",
+      "settings": "设置",
+      "signOut": "退出登录"
+    }
   },
   "footer": {
     "label": "页脚",
@@ -841,7 +853,9 @@
       "empty": "还没有比赛记录。",
       "emptyGame": "还没有 {game} 的比赛记录。",
       "loadingMore": "加载中…",
-      "more": "加载更多"
+      "more": "加载更多",
+      "capOwner": "显示你最近的 {count} 场比赛。其他玩家只能看到最近的 {visitors} 场。",
+      "capVisitor": "{count, plural, other {显示最近的 # 场比赛。}}"
     },
     "page": {
       "gamesPlayed": "玩过的游戏",
@@ -866,6 +880,22 @@
     "meta": {
       "title": "{name} — 玩家资料 · Game Portal",
       "description": "{name} 在 Game Portal 上的记录、对战战绩和比赛历史。"
+    },
+    "look": {
+      "heading": "你的形象",
+      "note": "所有人都能在你的主页、排行榜和好友列表中看到你的头像框、称号和徽章。",
+      "shop": "去商店获取更多",
+      "frame": "头像框",
+      "title": "称号",
+      "none": "无",
+      "noFrames": "还没有头像框。可在赛季和活动中赢取，或在商店购买。",
+      "noTitles": "还没有称号。",
+      "badges": "徽章",
+      "badgesNote": "最多置顶 {max} 个成就，它们会按此顺序显示在你的名字旁。",
+      "noBadges": "解锁成就后即可在此置顶。",
+      "save": "保存徽章",
+      "saving": "保存中…",
+      "undo": "撤销"
     }
   },
   "eventBanner": {
@@ -1079,7 +1109,16 @@
     "sessionRequired": "需要游戏会话。",
     "unknownGame": "未知的游戏。",
     "sessionOwner": "该游戏会话属于其他账号。",
-    "unknownAction": "未知操作。"
+    "unknownAction": "未知操作。",
+    "invalidBadges": "徽章无效",
+    "badgeLocked": "你还没有解锁这个徽章",
+    "tooManyBadges": "最多选择 3 个徽章",
+    "chatFriendsOnly": "你只能和好友聊天。",
+    "chatLength": "请输入 1 到 500 个字符。",
+    "chatYouClosed": "你已关闭聊天。请在设置中开启。",
+    "chatTheyClosed": "该玩家不接收消息。",
+    "chatTooFast": "你发消息太快了，请稍等。",
+    "setPinFirst": "请先设置 PIN"
   },
   "resultNote": {
     "win": "胜",
@@ -1124,7 +1163,8 @@
     "toasts": {
       "request": "{name} 向你发送了好友请求",
       "accepted": "{name} 接受了你的好友请求",
-      "declined": "{name} 拒绝了你的邀请"
+      "declined": "{name} 拒绝了你的邀请",
+      "message": "{name} 发来新消息"
     },
     "button": {
       "add": "加好友",
@@ -1134,7 +1174,8 @@
       "confirmRemove": "将 {name} 从好友中删除？",
       "keep": "保留",
       "friendsLabel": "已与 {name} 成为好友。删除？",
-      "friends": "好友"
+      "friends": "好友",
+      "message": "发消息"
     },
     "invite": {
       "label": "来自 {name} 的邀请",
@@ -1149,7 +1190,8 @@
       "buttonWaiting": "好友，{count} 个请求待处理",
       "manage": "管理好友和已发送的请求",
       "invite": "邀请好友",
-      "online": "{count} 在线"
+      "online": "{count} 在线",
+      "unread": "{count, plural, other {# 条未读消息}}"
     },
     "panel": {
       "offline": "离线",
@@ -1183,7 +1225,10 @@
       "onlineCount": "<n>{count}</n> 在线",
       "empty": "还没有好友。在上方按名字添加玩家，或从他们的主页添加。",
       "liveHint": "连接到游戏服务器后会显示实时状态。",
-      "sent": "已发送 <n>{count}</n>"
+      "sent": "已发送 <n>{count}</n>",
+      "chat": "与 {name} 聊天",
+      "chatUnread": "{count, plural, other {与 {name} 聊天，# 条未读消息}}",
+      "chatTitle": "聊天"
     },
     "page": {
       "title": "好友",
@@ -1192,6 +1237,26 @@
       "signInTitle": "登录后即可添加好友。",
       "signInText": "然后你就能看到他们何时在线，并邀请他们进入你的房间。",
       "signIn": "登录"
+    },
+    "chat": {
+      "title": "聊天",
+      "online": "在线",
+      "offline": "离线：对方稍后会看到",
+      "close": "关闭聊天",
+      "log": "消息",
+      "earlier": "显示更早的消息",
+      "loading": "正在加载消息…",
+      "empty": "还没有消息。和 {name} 打个招呼吧！",
+      "you": "你",
+      "seen": "已读",
+      "youClosed": "你已关闭聊天。",
+      "openSettings": "打开设置",
+      "theyClosed": "该玩家目前不接收消息。",
+      "notFriends": "你只能和好友聊天。",
+      "label": "发给 {name} 的消息",
+      "placeholder": "写点什么…",
+      "send": "发送",
+      "sending": "发送中…"
     }
   },
   "leaderboard": {
@@ -3672,6 +3737,68 @@
         "wantsRematch": "{name} 想要再战。",
         "column": "第 {wave} 波 · {lost, select, yes {基地失守} other {护盾 {shields}}}"
       }
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "intro": "账户、安全、聊天和语言都在这里。",
+    "loading": "加载中…",
+    "signInTitle": "登录后即可更改设置",
+    "signInText": "名字、PIN、聊天和设备都与你的账户绑定。",
+    "signIn": "登录",
+    "account": {
+      "title": "账户",
+      "avatar": "头像",
+      "avatarHint": "最好用正方形图片，会缩小到 256 px。",
+      "changeAvatar": "更换头像",
+      "uploading": "上传中…",
+      "avatarSaved": "头像已保存。",
+      "name": "玩家名",
+      "nameHint": "2–20 个字符。个人主页链接会随之改变。",
+      "saveName": "保存名字",
+      "saving": "保存中…",
+      "renamed": "你现在叫 {name}。",
+      "look": "头像框、称号和徽章",
+      "lookHint": "在个人主页中选择，所有人都能看到。",
+      "openProfile": "在主页中编辑"
+    },
+    "security": {
+      "title": "安全",
+      "note": "4 位 PIN 保护你的分数、金币和好友。",
+      "pin": "PIN",
+      "pinSet": "你的账户已设置 PIN。更改后其他设备会退出登录。",
+      "pinMissing": "设置 PIN，别人就无法使用你的名字。",
+      "changePin": "更改 PIN",
+      "setPin": "设置 PIN",
+      "others": "其他设备",
+      "othersHint": "在共用或丢失的设备上登录过？让它们退出，本设备保持登录。",
+      "othersButton": "退出其他设备",
+      "currentPin": "你的 PIN",
+      "confirm": "让它们退出",
+      "working": "正在退出…",
+      "cancel": "取消",
+      "othersDone": "完成。其他设备都已退出登录。"
+    },
+    "chat": {
+      "title": "聊天",
+      "note": "只有好友可以给你发消息。消息保留 90 天。",
+      "open": "允许好友给我发消息",
+      "openHint": "好友可以从好友列表或你的主页和你聊天。",
+      "closedHint": "聊天已关闭：没人能给你发消息，你也不能发。",
+      "toasts": "有新消息时弹出提示",
+      "toastsHint": "仅限本设备。",
+      "friends": "好友",
+      "friendsHint": "添加好友、回复请求并开始聊天。",
+      "openFriends": "打开好友"
+    },
+    "language": {
+      "title": "语言",
+      "note": "界面语言；游戏名保持英文。"
+    },
+    "signOut": {
+      "title": "退出登录",
+      "note": "在本设备上退出。你的进度会保留在账户中。",
+      "button": "退出登录"
     }
   }
 }

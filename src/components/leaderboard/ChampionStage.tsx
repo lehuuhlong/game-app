@@ -10,6 +10,7 @@ import { GAMES } from '@/config/games';
 import { ArtNote } from '@/components/notebook/ArtNote';
 import { GenrePill } from '@/components/wall/Genre';
 import { PLACE_TONES, PrizeDoodle } from '@/components/notebook/Prize';
+import { FrameRing, PlayerBadges } from '@/components/progress';
 import { GamePicker } from './GamePicker';
 import { SegmentPill } from '@/components/wall/Segment';
 import { BTN_PRIMARY, BTN_SMALL, FOCUS, GENRES, HEADING, genreOf, segment, SEGMENTS, type GenreId } from '@/components/wall/ui';
@@ -69,8 +70,8 @@ const stepFill = (place: number): CSSProperties => {
 /** The yellow highlighter wash under the signed-in player's row. */
 const ME_ROW = 'bg-[rgb(255_219_51/0.24)]';
 
-function Avatar({ name, avatarUrl, size }: { name: string; avatarUrl: string | null; size: string }) {
-  return (
+function Avatar({ name, avatarUrl, size, frame }: { name: string; avatarUrl: string | null; size: string; frame?: string | null }) {
+  const face = (
     <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-accent bg-paper font-hand font-bold text-accent ${size}`}>
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- user avatars are stored as data URLs
@@ -78,6 +79,16 @@ function Avatar({ name, avatarUrl, size }: { name: string; avatarUrl: string | n
       ) : (
         <span aria-hidden="true">{initialOf(name)}</span>
       )}
+    </span>
+  );
+  if (!frame) return face;
+  // The player's frame, drawn around the face (everyone sees it).
+  return (
+    <span className="relative flex shrink-0 p-[11%]">
+      <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full">
+        <FrameRing frameId={frame} size={64} />
+      </span>
+      {face}
     </span>
   );
 }
@@ -153,12 +164,13 @@ function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
             <>
               <PrizeDoodle place={place} className={`${PRIZE_SIZE[place]} motion-safe:group-hover:animate-[wiggle_0.45s_ease-in-out]`} />
               <span className="mt-1.5 rounded-full p-[3px] sm:mt-2" style={{ backgroundColor: PLACE_TONES[place].deep }}>
-                <Avatar name={r.username} avatarUrl={r.avatarUrl} size="h-10 w-10 border-2 text-[17px] sm:h-14 sm:w-14 sm:text-[23px]" />
+                <Avatar name={r.username} avatarUrl={r.avatarUrl} frame={r.look?.frame} size="h-10 w-10 border-2 text-[17px] sm:h-14 sm:w-14 sm:text-[23px]" />
               </span>
               <span className="mt-2 flex h-6 max-w-full items-center justify-center gap-1.5">
                 <span className={`truncate font-hand text-[14px] font-bold text-foreground sm:text-[17px] ${isMe ? 'hl' : ''}`}>{r.username}</span>
                 {isMe && <span className="hidden shrink-0 font-hand text-[13px] font-bold text-pen sm:inline">{t('you')}</span>}
               </span>
+              <PlayerBadges ids={r.look?.badges} size={16} className="h-5" />
               <span className="font-mono text-[13px] font-bold leading-6 tabular-nums text-accent sm:text-[16px]">{r.primary}</span>
               <span className="hidden h-5 font-mono text-[11.5px] leading-5 tabular-nums text-foreground-muted sm:block">{r.detail ?? ''}</span>
             </>
@@ -249,10 +261,11 @@ function Table({ game, rows, me, onOpenPlayer, accent }: PodiumProps & { accent:
                   className={`grid w-full items-center gap-x-3 py-2.5 pr-4 text-left transition-colors duration-200 hover:bg-[var(--accent-light)] sm:gap-x-4 sm:pr-5 ${cols} ${FOCUS} ${isMe ? ME_ROW : ''}`}
                 >
                   <span className="pr-1.5 text-right font-hand text-[19px] font-bold leading-none tabular-nums text-pen">{r.rank}</span>
-                  <Avatar name={r.username} avatarUrl={r.avatarUrl} size="h-9 w-9 border-[1.5px] text-[15px] ml-1.5" />
+                  <Avatar name={r.username} avatarUrl={r.avatarUrl} frame={r.look?.frame} size="h-9 w-9 border-[1.5px] text-[15px] ml-1.5" />
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
                       <span className={`truncate text-[15px] font-semibold text-foreground ${isMe ? 'hl' : ''}`}>{r.username}</span>
+                      <PlayerBadges ids={r.look?.badges} size={16} />
                       {isMe && <span className="shrink-0 font-hand text-[13px] font-bold text-pen">{t('you')}</span>}
                     </span>
                     {r.detail && <span className="block truncate font-mono text-[12px] tabular-nums text-foreground-muted">{r.detail}</span>}

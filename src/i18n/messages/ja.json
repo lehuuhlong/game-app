@@ -43,6 +43,10 @@
       },
       "admin": {
         "title": "管理 — Game Portal"
+      },
+      "settings": {
+        "title": "設定 — Game Portal",
+        "description": "Game Portal のアカウント：PIN、端末、名前、アバター、言語、チャット。"
       }
     }
   },
@@ -72,7 +76,15 @@
     "signInTitle": "ログインまたはユーザー名を選ぶ",
     "avatarAlt": "{name} のアバター",
     "profileTitle": "{name} - プロフィール・成績・履歴を見る",
-    "profileLabel": "{name} — プロフィールと成績を見る"
+    "profileLabel": "{name} — プロフィールと成績を見る",
+    "account": {
+      "button": "{name} のアカウントメニュー",
+      "label": "アカウント",
+      "level": "レベル {level}",
+      "profile": "プロフィール",
+      "settings": "設定",
+      "signOut": "ログアウト"
+    }
   },
   "footer": {
     "label": "フッター",
@@ -841,7 +853,9 @@
       "empty": "まだ記録された試合はありません。",
       "emptyGame": "{game} の記録された試合はまだありません。",
       "loadingMore": "読み込み中…",
-      "more": "さらに読み込む"
+      "more": "さらに読み込む",
+      "capOwner": "あなたの直近 {count} 試合を表示中。ほかのプレイヤーには直近 {visitors} 試合だけが見えます。",
+      "capVisitor": "{count, plural, other {直近 # 試合を表示中。}}"
     },
     "page": {
       "gamesPlayed": "プレイしたゲーム",
@@ -866,6 +880,22 @@
     "meta": {
       "title": "{name} — プレイヤープロフィール · Game Portal",
       "description": "Game Portal での {name} の記録、対戦成績、対戦履歴。"
+    },
+    "look": {
+      "heading": "あなたの見た目",
+      "note": "フレーム・称号・バッジは、プロフィール、ランキング、フレンドリストでみんなに表示されます。",
+      "shop": "ショップでもっと手に入れる",
+      "frame": "フレーム",
+      "title": "称号",
+      "none": "なし",
+      "noFrames": "フレームはまだありません。シーズンやイベントで獲得するか、ショップで購入しましょう。",
+      "noTitles": "称号はまだありません。",
+      "badges": "バッジ",
+      "badgesNote": "実績を {max} つまでピン留めできます。この順番で名前の横に表示されます。",
+      "noBadges": "実績を解除するとここにピン留めできます。",
+      "save": "バッジを保存",
+      "saving": "保存中…",
+      "undo": "元に戻す"
     }
   },
   "eventBanner": {
@@ -1079,7 +1109,16 @@
     "sessionRequired": "ゲームセッションが必要です。",
     "unknownGame": "不明なゲームです。",
     "sessionOwner": "このゲームセッションは別のアカウントのものです。",
-    "unknownAction": "不明な操作です。"
+    "unknownAction": "不明な操作です。",
+    "invalidBadges": "バッジが無効です",
+    "badgeLocked": "そのバッジはまだ解除していません",
+    "tooManyBadges": "バッジは 3 つまで選べます",
+    "chatFriendsOnly": "チャットできるのはフレンドだけです。",
+    "chatLength": "1〜500 文字で入力してください。",
+    "chatYouClosed": "チャットがオフです。設定でオンにしてください。",
+    "chatTheyClosed": "このプレイヤーはメッセージを受け付けていません。",
+    "chatTooFast": "送信が速すぎます。少し待ってください。",
+    "setPinFirst": "先に PIN を設定してください"
   },
   "resultNote": {
     "win": "勝ち",
@@ -1124,7 +1163,8 @@
     "toasts": {
       "request": "{name} からフレンド申請が届きました",
       "accepted": "{name} がフレンド申請を承認しました",
-      "declined": "{name} が招待を断りました"
+      "declined": "{name} が招待を断りました",
+      "message": "{name} から新しいメッセージ"
     },
     "button": {
       "add": "フレンド申請",
@@ -1134,7 +1174,8 @@
       "confirmRemove": "{name} をフレンドから外しますか？",
       "keep": "そのまま",
       "friendsLabel": "{name} とフレンドです。外しますか？",
-      "friends": "フレンド"
+      "friends": "フレンド",
+      "message": "メッセージ"
     },
     "invite": {
       "label": "{name} からの招待",
@@ -1149,7 +1190,8 @@
       "buttonWaiting": "フレンド、{count} 件の申請",
       "manage": "フレンドと送った申請を管理",
       "invite": "フレンドを招待",
-      "online": "{count} 人オンライン"
+      "online": "{count} 人オンライン",
+      "unread": "{count, plural, other {未読メッセージ # 件}}"
     },
     "panel": {
       "offline": "オフライン",
@@ -1183,7 +1225,10 @@
       "onlineCount": "<n>{count}</n> 人オンライン",
       "empty": "まだフレンドがいません。上で名前から追加するか、プロフィールから追加しよう。",
       "liveHint": "ゲームサーバーに接続できると状態が表示されます。",
-      "sent": "送信済み <n>{count}</n>"
+      "sent": "送信済み <n>{count}</n>",
+      "chat": "{name} とチャット",
+      "chatUnread": "{count, plural, other {{name} とチャット、未読 # 件}}",
+      "chatTitle": "チャット"
     },
     "page": {
       "title": "フレンド",
@@ -1192,6 +1237,26 @@
       "signInTitle": "サインインしてフレンドを追加しよう。",
       "signInText": "オンライン状況を確認したり、ルームに招待したりできます。",
       "signIn": "サインイン"
+    },
+    "chat": {
+      "title": "チャット",
+      "online": "オンライン",
+      "offline": "オフライン：あとで読まれます",
+      "close": "チャットを閉じる",
+      "log": "メッセージ",
+      "earlier": "以前のメッセージを表示",
+      "loading": "メッセージを読み込み中…",
+      "empty": "まだメッセージはありません。{name} にあいさつしよう！",
+      "you": "あなた",
+      "seen": "既読",
+      "youClosed": "チャットをオフにしています。",
+      "openSettings": "設定を開く",
+      "theyClosed": "このプレイヤーは今メッセージを受け付けていません。",
+      "notFriends": "チャットできるのはフレンドだけです。",
+      "label": "{name} へのメッセージ",
+      "placeholder": "メッセージを入力…",
+      "send": "送信",
+      "sending": "送信中…"
     }
   },
   "leaderboard": {
@@ -3672,6 +3737,68 @@
         "wantsRematch": "{name} が再戦を希望しています。",
         "column": "ウェーブ {wave} · {lost, select, yes {ステーション喪失} other {シールド {shields}}}"
       }
+    }
+  },
+  "settings": {
+    "title": "設定",
+    "intro": "アカウント、セキュリティ、チャット、言語をまとめて管理できます。",
+    "loading": "読み込み中…",
+    "signInTitle": "ログインして設定を変更",
+    "signInText": "名前・PIN・チャット・端末はアカウントにひも付いています。",
+    "signIn": "ログイン",
+    "account": {
+      "title": "アカウント",
+      "avatar": "アバター",
+      "avatarHint": "正方形の画像がおすすめです。256 px に縮小されます。",
+      "changeAvatar": "アバターを変更",
+      "uploading": "アップロード中…",
+      "avatarSaved": "アバターを保存しました。",
+      "name": "プレイヤー名",
+      "nameHint": "2〜20 文字。プロフィールのリンクも変わります。",
+      "saveName": "名前を保存",
+      "saving": "保存中…",
+      "renamed": "{name} に変更しました。",
+      "look": "フレーム・称号・バッジ",
+      "lookHint": "プロフィールで選べます。みんなに表示されます。",
+      "openProfile": "プロフィールで編集"
+    },
+    "security": {
+      "title": "セキュリティ",
+      "note": "4 桁の PIN がスコア・コイン・フレンドを守ります。",
+      "pin": "PIN",
+      "pinSet": "PIN は設定済みです。変更するとほかの端末はログアウトされます。",
+      "pinMissing": "PIN を設定すると、ほかの人があなたの名前を使えなくなります。",
+      "changePin": "PIN を変更",
+      "setPin": "PIN を設定",
+      "others": "ほかの端末",
+      "othersHint": "共有の端末やなくした端末でログインしていますか？それらをログアウトします。この端末はそのままです。",
+      "othersButton": "ほかの端末をログアウト",
+      "currentPin": "あなたの PIN",
+      "confirm": "ログアウトする",
+      "working": "ログアウト中…",
+      "cancel": "キャンセル",
+      "othersDone": "完了。ほかの端末はすべてログアウトしました。"
+    },
+    "chat": {
+      "title": "チャット",
+      "note": "メッセージを送れるのはフレンドだけです。メッセージは 90 日間保存されます。",
+      "open": "フレンドからのメッセージを受け取る",
+      "openHint": "フレンドはフレンドリストやプロフィールからチャットを始められます。",
+      "closedHint": "チャットはオフです。誰からも届かず、あなたも送れません。",
+      "toasts": "新着メッセージを通知する",
+      "toastsHint": "この端末のみ。",
+      "friends": "フレンド",
+      "friendsHint": "フレンドの追加、申請への返事、チャットの開始。",
+      "openFriends": "フレンドを開く"
+    },
+    "language": {
+      "title": "言語",
+      "note": "画面の言語です。ゲーム名は英語のままです。"
+    },
+    "signOut": {
+      "title": "ログアウト",
+      "note": "この端末からログアウトします。進行状況はアカウントに残ります。",
+      "button": "ログアウト"
     }
   }
 }

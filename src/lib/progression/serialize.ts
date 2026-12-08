@@ -170,6 +170,7 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
         .map((c) => ({ ...c, name: text.cosmetic(c.id) ?? c.name })),
       frame: p.cosmetics.frame,
       title: p.cosmetics.title,
+      badges: showcaseOf(p),
     },
     trophies: p.trophies.map((t) => ({ board: t.board, label: text.board(t.board, t.label), rank: t.rank, at: new Date(t.at).getTime() })),
     /** Closed Weekly Tournament prizes to claim on /rewards. */
@@ -183,6 +184,12 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
 
 export type ClientProgress = ReturnType<typeof toClientProgress>;
 
+/** Pinned badges that are still unlocked achievements (older documents have none). */
+export function showcaseOf(p: Pick<ProgressDoc, 'cosmetics' | 'achievements'>): string[] {
+  const unlocked = new Set(p.achievements.map((a) => a.id));
+  return (p.cosmetics.badges ?? []).filter((id) => unlocked.has(id));
+}
+
 /** Public slice shown on a player's profile. */
 export function toPublicProgress(p: ProgressDoc, text: ProgressText) {
   const lv = levelFromXp(p.xp);
@@ -190,6 +197,7 @@ export function toPublicProgress(p: ProgressDoc, text: ProgressText) {
     level: lv.level,
     frame: p.cosmetics.frame,
     title: p.cosmetics.title ? text.cosmetic(p.cosmetics.title) : null,
+    badges: showcaseOf(p),
     streak: p.checkIn.streak,
     bestStreak: p.stats.bestStreak,
     achievements: p.achievements.map((a) => ({ id: a.id, at: new Date(a.at).getTime() })),

@@ -439,6 +439,22 @@ function equip(p: ProgressDoc, slot: unknown, itemId: unknown) {
   p.cosmetics[slot] = item.id;
 }
 
+/** Achievements a player may pin next to their name (shown to everyone). */
+export const MAX_SHOWCASE_BADGES = 3;
+
+/** showcase: pick up to MAX_SHOWCASE_BADGES unlocked achievements, in order. */
+function showcase(p: ProgressDoc, ids: unknown) {
+  if (!Array.isArray(ids)) throw new ProgressError('Invalid badges');
+  const unlocked = new Set(p.achievements.map((a) => a.id));
+  const picked: string[] = [];
+  for (const id of ids) {
+    if (typeof id !== 'string' || !unlocked.has(id)) throw new ProgressError('You have not unlocked that badge', 403);
+    if (!picked.includes(id)) picked.push(id);
+  }
+  if (picked.length > MAX_SHOWCASE_BADGES) throw new ProgressError(`Pick at most ${MAX_SHOWCASE_BADGES} badges`);
+  p.cosmetics.badges = picked;
+}
+
 // ── Coin continue ───────────────────────────────────────────────────
 
 export interface ContinueResult {
@@ -631,6 +647,7 @@ export type ProgressAction =
   | { action: 'claimWeekly'; board: string }
   | { action: 'buy'; id: string }
   | { action: 'equip'; slot: 'frame' | 'title'; id: string | null }
+  | { action: 'showcase'; ids: string[] }
   | { action: 'ackNotices'; upTo?: number };
 
 export async function runAction(userId: string, body: Record<string, unknown>) {
@@ -654,6 +671,8 @@ export async function runAction(userId: string, body: Record<string, unknown>) {
         return buy(p, ctx, String(body.id ?? ''));
       case 'equip':
         return equip(p, body.slot, body.id ?? null);
+      case 'showcase':
+        return showcase(p, body.ids);
       case 'ackNotices': {
         const upTo = Number(body.upTo);
         if (!Number.isFinite(upTo)) p.notices.splice(0, p.notices.length);

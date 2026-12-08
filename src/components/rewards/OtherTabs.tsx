@@ -3,7 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { ClientProgress } from "@/lib/progression/serialize";
-import { useProgress, CheckIcon, FramedAvatar, GiftIcon, LockIcon, StarIcon } from "@/components/progress";
+import { useProgress, CheckIcon, FramedAvatar, GiftIcon, LockIcon, PlayerBadges, StarIcon, type PlayerLook } from "@/components/progress";
 import { useAuth } from "@/components/auth";
 import { EventEmblem } from "@/components/seasonal";
 import { getNextEvent } from "@/config/progression/events";
@@ -126,6 +126,7 @@ interface Row {
   username: string;
   avatarUrl: string | null;
   value: number;
+  look?: PlayerLook;
 }
 
 function Leaderboard({ board }: { board: "season" | "event" }) {
@@ -157,11 +158,14 @@ function Leaderboard({ board }: { board: "season" | "event" }) {
         >
           <span className="w-[2.6rem] shrink-0 pr-2 text-right font-hand text-[18px] font-bold leading-none tabular-nums text-pen">{r.rank}</span>
           <span className="ml-3 flex shrink-0">
-            <FramedAvatar avatarUrl={r.avatarUrl} username={r.username} size={30} />
+            <FramedAvatar frameId={r.look?.frame} avatarUrl={r.avatarUrl} username={r.username} size={30} />
           </span>
-          <Link href={`/players/${encodeURIComponent(r.username)}`} className={`min-w-0 flex-1 truncate rounded text-[14px] font-semibold text-foreground hover:text-accent ${FOCUS}`}>
-            {r.username}
-          </Link>
+          <span className="flex min-w-0 flex-1 items-center gap-2">
+            <Link href={`/players/${encodeURIComponent(r.username)}`} className={`min-w-0 truncate rounded text-[14px] font-semibold text-foreground hover:text-accent ${FOCUS}`}>
+              {r.username}
+            </Link>
+            <PlayerBadges ids={r.look?.badges} size={15} />
+          </span>
           <span className="font-mono text-[14px] font-bold tabular-nums text-accent">
             {r.value.toLocaleString(locale)} <span className="text-[12px] font-semibold text-foreground-muted">{t(board === "season" ? "xp" : "pts")}</span>
           </span>

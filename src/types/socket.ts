@@ -452,6 +452,8 @@ export interface ClientToServerEvents {
   /** Invite a friend into the waiting room you sit in. */
   room_invite: (data: { toUserId: string; roomId: string }) => void;
   room_invite_decline: (data: { inviteId: string }) => void;
+  /** Friends: a chat message to this friend was saved (POST /api/chat/<userId>); wakes their tabs. */
+  chat_ping: (data: { toUserId: string }) => void;
 
   // Caro
   make_move: (data: CaroMove | ChessMove | any) => void;
@@ -524,6 +526,8 @@ export interface ServerToClientEvents {
   room_invite_received: (data: RoomInvite) => void;
   room_invite_result: (data: { toUserId: string; ok: boolean; message?: string }) => void;
   room_invite_declined: (data: { username: string; roomId: string }) => void;
+  /** Friends: new chat messages with `peerId` (from them, or sent from another tab of yours). */
+  chat_pinged: (data: { peerId: string; fromSelf: boolean }) => void;
   error: (data: { message: string }) => void;
   online_players_count: (count: number) => void;
 

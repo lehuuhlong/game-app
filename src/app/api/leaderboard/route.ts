@@ -18,6 +18,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { EMPTY_LOOK, looksOf } from "@/lib/progression/looks";
 import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import { avatarSrc } from "@/lib/avatar";
@@ -226,6 +227,8 @@ export async function GET(request: Request) {
       .sort(board.sort)
       .limit(friendsScope ? FRIENDS_LIMIT : LIMIT)
       .lean()) as unknown as Row[];
+    // Everyone sees each player's frame, title and pinned badges.
+    const looks = await looksOf(rows.map((u) => String((u as { _id?: unknown })._id ?? "")));
 
     return NextResponse.json(
       {
@@ -235,6 +238,7 @@ export async function GET(request: Request) {
           rank: i + 1,
           username: u.username,
           avatarUrl: avatarSrc(u as { _id: unknown; avatarVersion?: number }),
+          look: looks.get(String((u as { _id?: unknown })._id ?? "")) ?? EMPTY_LOOK,
           ...board.row(u),
         })),
       },

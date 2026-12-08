@@ -3,6 +3,7 @@
  *
  * GET  /api/matches                  → List recent matches
  * GET  /api/matches?gameType=2048    → Filter by game type
+ * GET  /api/matches?username=…       → A player's history: their last 30 for the player, the last 5 for anyone else
  * POST /api/matches                  → Record a completed match
  */
 
@@ -33,6 +34,9 @@ export async function GET(request: Request) {
     if (gameType && gameType !== "all") {
       filter.gameType = gameType;
     }
+    // A player's history: the owner reads their last OWNER_HISTORY matches, everyone else the
+    // last VISITOR_HISTORY (the totals stay exact; only the rows are capped).
+    let historyCap: number | null = null;
     if (username) {
       // Index lookups only: the player's account (exact name, then the same-name key), and
       // their rows by userId. Rows stored before userIds existed are linked by
@@ -41,6 +45,8 @@ export async function GET(request: Request) {
       const targetUser =
         (await User.findOne({ username: name }).select("_id").lean()) ??
         (await User.findOne({ usernameKey: usernameKey(name) }).select("_id").lean());
+      const viewer = getAuthClaims(request)?.userId;
+      historyCap = targetUser && viewer === String(targetUser._id) ? OWNER_HISTORY : VISITOR_HISTORY;
       if (targetUser) {
         filter["players.userId"] = targetUser._id;
       } else {
@@ -50,16 +56,20 @@ export async function GET(request: Request) {
       }
     }
 
+    const take = historyCap === null ? limit : Math.max(0, Math.min(limit, historyCap - skip));
     const [matches, total] = await Promise.all([
-      Match.find(filter)
-        // Line 98's action log is stored for audits but never shown; keep it off the wire.
-        .select("-__v -gameData.actionLog")
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .lean(),
+      take === 0
+        ? Promise.resolve([])
+        : Match.find(filter)
+            // Line 98's action log is stored for audits but never shown; keep it off the wire.
+            .select("-__v -gameData.actionLog")
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(take)
+            .lean(),
       Match.countDocuments(filter),
     ]);
+    const listed = historyCap === null ? total : Math.min(total, historyCap);
 
     // Fetch current profile (username and avatarUrl) by both userId and username
     const userIdsToFetch = Array.from(
@@ -126,7 +136,9 @@ export async function GET(request: Request) {
         page,
         limit,
         total,
-        totalPages: Math.ceil(total / limit),
+        totalPages: Math.ceil(listed / limit),
+        /** Rows this viewer may page through (the history cap), or null without one. */
+        historyCap,
       },
     });
   } catch (error) {
@@ -151,6 +163,10 @@ import { awardMatchRewards } from "@/lib/progression/matchRewards";
 import { applyMatchRatings } from "@/lib/elo";
 import { getAuthClaims } from "@/lib/authSession";
 
+/** Matches of a player's history the player sees on their own profile. */
+const OWNER_HISTORY = 30;
+/** Matches of a player's history everyone else sees. */
+const VISITOR_HISTORY = 5;
 /** Largest table any game seats (Monopoly). */
 const MAX_PLAYERS = 6;
 /** Largest stored gameData (serialized, without the audit log), after replay logs are stripped. */

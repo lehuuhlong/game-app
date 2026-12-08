@@ -4,7 +4,9 @@
  * Friends on the client: the signed-in player's friend list and requests (/api/friends), the
  * friends' live presence and room invitations (one "presence" socket per tab, see
  * socket-server/core/presence.ts), and toasts for new requests, accepted requests and declined
- * invitations. Mounted once in the root layout, inside ProgressProvider (it reuses its toasts).
+ * invitations, plus private chat with friends (unread counts from /api/chat, a `chat_ping` on the
+ * presence socket after each send, and the docked ChatDock). Mounted once in the root layout,
+ * inside ProgressProvider (it reuses its toasts).
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -16,6 +18,8 @@ import { connectGameSocket, SOCKET_URL } from "@/lib/gameSocket";
 import type { FriendEntry } from "@/lib/friends";
 import type { FriendPresence, RoomInvite } from "@/types/socket";
 import { FriendInvites, type ShownInvite } from "./FriendInvites";
+import { ChatDock } from "./ChatDock";
+import { chatToastsOn } from "./chatPrefs";
 
 export type { FriendEntry };
 export type Relation = "self" | "friends" | "incoming" | "outgoing" | "none";
@@ -43,6 +47,20 @@ interface FriendsContextValue {
   remove: (userId: string) => Promise<{ error?: string }>;
   invite: (userId: string) => Promise<{ error?: string }>;
   relationOf: (userId: string | null | undefined) => Relation;
+  /** Unread chat lines by friend id. */
+  unread: Record<string, number>;
+  /** The player turned their own chat off (/settings). */
+  chatClosed: boolean;
+  setChatClosed: (closed: boolean) => Promise<{ error?: string }>;
+  /** The friend whose conversation is open in the dock. */
+  chatWith: string | null;
+  openChat: (userId: string | null) => void;
+  /** Bumps when new lines may be waiting in the conversation with `peerId`. */
+  chatSignal: { peerId: string; n: number } | null;
+  /** After a send: wake the friend's tabs and drop the line from the unread count. */
+  pingChat: (toUserId: string) => void;
+  /** After reading a conversation: its lines are no longer unread. */
+  markRead: (userId: string) => void;
 }
 
 const FriendsContext = createContext<FriendsContextValue | null>(null);
@@ -51,6 +69,8 @@ const FriendsContext = createContext<FriendsContextValue | null>(null);
 const POLL_MS = 60_000;
 /** How long an invitation card stays up (the server lets it lapse after 60 s too). */
 const INVITE_MS = 60_000;
+/** Unread chat refresh while the tab is visible and the presence socket is down. */
+const CHAT_POLL_MS = 30_000;
 
 async function call(url: string, init?: RequestInit) {
   try {
@@ -83,6 +103,13 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
   } | null>(null);
   const presence = presenceState && presenceState.uid === userId ? presenceState : null;
   const [invites, setInvites] = useState<ShownInvite[]>([]);
+  const [chatOwned, setChatOwned] = useState<{ uid: string; unread: Record<string, number>; closed: boolean } | null>(null);
+  const chat = chatOwned && chatOwned.uid === userId ? chatOwned : null;
+  const [chatOpen, setChatOpen] = useState<{ uid: string; peer: string } | null>(null);
+  const chatWith = chatOpen && chatOpen.uid === userId ? chatOpen.peer : null;
+  const chatWithRef = useRef<string | null>(null);
+  const [chatSignal, setChatSignal] = useState<{ peerId: string; n: number } | null>(null);
+  const namesRef = useRef<Map<string, string>>(new Map());
 
   const userIdRef = useRef(userId);
   const tokenRef = useRef<string | null>(null);
@@ -93,6 +120,23 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     userIdRef.current = userId;
   }, [userId]);
+  useEffect(() => {
+    chatWithRef.current = chatWith;
+  }, [chatWith]);
+  useEffect(() => {
+    namesRef.current = new Map((lists?.friends ?? []).map((f) => [f.userId, f.username]));
+  }, [lists]);
+
+  const refreshUnread = useCallback(async () => {
+    const uid = userIdRef.current;
+    if (!uid) return;
+    const { data } = await call("/api/chat");
+    if (userIdRef.current !== uid || !data) return;
+    const unread: Record<string, number> = { ...(data.unread ?? {}) };
+    // The open conversation is being read right now.
+    if (chatWithRef.current) delete unread[chatWithRef.current];
+    setChatOwned({ uid, unread, closed: Boolean(data.closed) });
+  }, []);
 
   const refresh = useCallback(async () => {
     const uid = userIdRef.current;
@@ -135,8 +179,12 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
     // Loading the signed-in player's friends is this effect's job.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
+    void refreshUnread();
     const tick = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible") {
+        void refresh();
+        void refreshUnread();
+      }
     };
     const timer = setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
@@ -144,7 +192,7 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [userId, refresh]);
+  }, [userId, refresh, refreshUnread]);
 
   // A new friend list (token) goes to the socket server at once.
   useEffect(() => {
@@ -188,13 +236,73 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
     socket.on("room_invite_declined", ({ username }) => {
       pushToast({ kind: "friends", title: t("declined", { name: username }) });
     });
+    socket.on("chat_pinged", ({ peerId, fromSelf }) => {
+      if (typeof peerId !== "string") return;
+      if (chatWithRef.current === peerId) {
+        setChatSignal((sig) => ({ peerId, n: (sig?.n ?? 0) + 1 }));
+        return;
+      }
+      if (fromSelf) return;
+      void refreshUnread();
+      const name = namesRef.current.get(peerId);
+      if (name && chatToastsOn()) pushToast({ kind: "friends", title: t("message", { name }) });
+    });
 
     return () => {
       socket.removeAllListeners();
       socket.disconnect();
       if (socketRef.current === socket) socketRef.current = null;
     };
-  }, [canWatch, userId, refresh, pushToast, t]);
+  }, [canWatch, userId, refresh, refreshUnread, pushToast, t]);
+
+  // Without the presence socket nothing pings: read the unread counts (and the open
+  // conversation) more often while the tab is visible.
+  const live = Boolean(presence?.live);
+  useEffect(() => {
+    if (!userId || live) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      void refreshUnread();
+      const peer = chatWithRef.current;
+      if (peer) setChatSignal((sig) => ({ peerId: peer, n: (sig?.n ?? 0) + 1 }));
+    }, CHAT_POLL_MS);
+    return () => clearInterval(timer);
+  }, [userId, live, refreshUnread]);
+
+  const openChat = useCallback(
+    (id: string | null) => {
+      if (!userId) return;
+      setChatOpen(id ? { uid: userId, peer: id } : null);
+    },
+    [userId],
+  );
+
+  const markRead = useCallback((id: string) => {
+    setChatOwned((c) => {
+      if (!c || !c.unread[id]) return c;
+      const unread = { ...c.unread };
+      delete unread[id];
+      return { ...c, unread };
+    });
+  }, []);
+
+  const pingChat = useCallback((id: string) => {
+    socketRef.current?.emit("chat_ping", { toUserId: id });
+  }, []);
+
+  const setChatClosed = useCallback(
+    async (closed: boolean) => {
+      const { error } = await call("/api/chat", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ closed }),
+      });
+      if (error) return { error };
+      await refreshUnread();
+      return {};
+    },
+    [refreshUnread],
+  );
 
   const request = useCallback(
     async (username: string) => {
@@ -284,14 +392,23 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
       remove,
       invite,
       relationOf,
+      unread: chat?.unread ?? {},
+      chatClosed: Boolean(chat?.closed),
+      setChatClosed,
+      chatWith,
+      openChat,
+      chatSignal,
+      pingChat,
+      markRead,
     }),
-    [lists, loadError, userId, presence, refresh, request, accept, remove, invite, relationOf],
+    [lists, loadError, userId, presence, refresh, request, accept, remove, invite, relationOf, chat, setChatClosed, chatWith, openChat, chatSignal, pingChat, markRead],
   );
 
   return (
     <FriendsContext.Provider value={value}>
       {children}
       {userId && <FriendInvites invites={invites} onAnswer={answerInvite} onExpire={dropInvite} />}
+      {userId && chatWith && <ChatDock key={chatWith} peerId={chatWith} />}
     </FriendsContext.Provider>
   );
 }
