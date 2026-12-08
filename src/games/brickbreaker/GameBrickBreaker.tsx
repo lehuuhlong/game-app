@@ -537,7 +537,7 @@ export function GameBrickBreaker() {
         {/* Main Canvas Arena */}
         <div
           data-surface="arena"
-          className="dark screen relative rounded-2xl border border-border bg-[#060b18] overflow-hidden shadow-2xl"
+          className="dark screen relative overflow-hidden"
           style={{
             width: 480 * canvasScale,
             height: 600 * canvasScale,
@@ -569,9 +569,9 @@ export function GameBrickBreaker() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-[3px] p-4"
+              className="absolute inset-0 flex items-center justify-center bg-background/75 p-4"
             >
-              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center text-foreground shadow-2xl backdrop-blur-md">
+              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center text-foreground shadow-2xl">
                 <div className="flex justify-center text-accent">
                   <Glyph name="brick" size={30} />
                 </div>
@@ -624,9 +624,9 @@ export function GameBrickBreaker() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-[3px] p-4"
+              className="absolute inset-0 flex items-center justify-center bg-background/75 p-4"
             >
-              <div className="w-full max-w-[280px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
+              <div className="w-full max-w-[280px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl">
                 <h2 className="text-lg font-bold tracking-tight text-foreground">
                   {t('paused')}
                 </h2>
@@ -668,9 +668,9 @@ export function GameBrickBreaker() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center bg-slate-950/75 backdrop-blur-[3px] p-4 z-20"
+              className="absolute inset-0 flex items-center justify-center bg-background/75 p-4 z-20"
             >
-              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
+              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl">
                 <div className="mb-1 flex justify-center text-[#c48a0c]"><Glyph name="trophy" size={26} /></div>
                 <h2 className="text-lg font-bold text-foreground tracking-tight">
                   {t('clear.title', { stage: hudState.level })}
@@ -731,9 +731,9 @@ export function GameBrickBreaker() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center bg-slate-950/75 backdrop-blur-[3px] p-4 z-20"
+              className="absolute inset-0 flex items-center justify-center bg-background/75 p-4 z-20"
             >
-              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
+              <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl">
                 <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-rose-400">
                   {tc('gameOver')}
                 </div>
@@ -796,16 +796,17 @@ export function GameBrickBreaker() {
       {/* ── 8. Interactive Game Guide Modal ("How to Play") ─────────────── */}
       <AnimatePresence>
         {showGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgb(36_32_22/0.5)] backdrop-blur-[2px]">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2 }}
-              className="relative flex flex-col w-full max-w-lg max-h-[88vh] rounded-3xl border border-white/10 bg-slate-900/95 p-5 sm:p-6 shadow-2xl backdrop-blur-2xl text-slate-200 overflow-hidden"
+              data-surface="arena"
+              className="dark screen relative flex flex-col w-full max-w-lg max-h-[88vh] p-5 sm:p-6 text-foreground overflow-hidden"
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300 font-bold text-base border border-sky-400/30">
                     <Glyph name="book" size={16} />
@@ -822,7 +823,7 @@ export function GameBrickBreaker() {
 
                 <button
                   onClick={() => setShowGuide(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary transition-colors cursor-pointer"
                   title={t('guide.close')}
                   aria-label={t('guide.close')}
                 >
@@ -889,7 +890,7 @@ export function GameBrickBreaker() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
+                      <div className="rounded-2xl border border-border bg-background/50 p-3">
                         <div className="font-bold text-indigo-300 mb-1 flex items-center gap-1.5">
                           <Glyph name="keyboard" size={14} /> {t('guide.desktop')}
                         </div>
@@ -901,7 +902,7 @@ export function GameBrickBreaker() {
                         </ul>
                       </div>
 
-                      <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
+                      <div className="rounded-2xl border border-border bg-background/50 p-3">
                         <div className="font-bold text-rose-300 mb-1 flex items-center gap-1.5">
                           <Glyph name="phone" size={14} /> {t('guide.mobile')}
                         </div>
@@ -913,7 +914,7 @@ export function GameBrickBreaker() {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3 flex items-start gap-3">
+                    <div className="rounded-2xl border border-border bg-background/50 p-3 flex items-start gap-3">
                       <span className="text-rose-400"><Glyph name="heart" size={24} /></span>
                       <div className="text-[12px]">
                         <strong className="text-slate-200 block mb-0.5">{t('guide.shields')}</strong>
@@ -938,7 +939,7 @@ export function GameBrickBreaker() {
                     </div>
 
                     {/* Visual Angle Diagram */}
-                    <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 flex flex-col items-center">
+                    <div className="rounded-2xl border border-border bg-background/60 p-4 flex flex-col items-center">
                       <div className="text-[10px] text-slate-400 uppercase tracking-wider mb-2 font-semibold">
                         {t('guide.diagram')}
                       </div>
@@ -1018,7 +1019,7 @@ export function GameBrickBreaker() {
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-slate-500/30 bg-slate-900/60 p-2.5 flex items-center gap-3">
+                      <div className="rounded-xl border border-slate-500/30 bg-background/60 p-2.5 flex items-center gap-3">
                         <div className="h-6 w-10 rounded border border-slate-400 bg-slate-600/40 flex items-center justify-center text-xs text-slate-300">
                           <Glyph name="shield" size={14} />
                         </div>
@@ -1039,7 +1040,7 @@ export function GameBrickBreaker() {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
+                    <div className="rounded-2xl border border-border bg-background/50 p-3">
                       <strong className="text-slate-200 text-[12px] mb-1 flex items-center gap-1.5"><span className="text-rose-300"><Glyph name="flame" size={13} /></span> {t('guide.combo')}</strong>
                       <p className="text-[11px] text-slate-400 leading-relaxed">
                         {t.rich('guide.comboBody', { b: (c) => <strong className="text-amber-300">{c}</strong> })}
@@ -1101,7 +1102,7 @@ export function GameBrickBreaker() {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-3 mt-2 flex items-center gap-2.5">
+                    <div className="rounded-2xl border border-border bg-background/60 p-3 mt-2 flex items-center gap-2.5">
                       <span className="text-sky-300"><Glyph name="rocket" size={20} /></span>
                       <div className="text-[11px] text-slate-400">
                         <strong className="text-slate-200 block">{t('guide.engine')}</strong>

@@ -111,7 +111,7 @@ export function ActiveRoomsBar() {
 
   return (
     <section className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-      <div className="rounded-3xl border border-border bg-surface/90 p-6 sm:p-8 backdrop-blur-xl shadow-sm">
+      <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-sm">
         {/* Header with Live Connection Status Indicator */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/80">
           <div>
@@ -160,7 +160,7 @@ export function ActiveRoomsBar() {
           </div>
         ) : lobbies.length === 0 ? (
           /* Empty State: No active rooms right now — prompt user to create one */
-          <div className="mt-6 rounded-2xl border border-dashed border-border bg-background/50 p-6 sm:p-8 text-center backdrop-blur-md">
+          <div className="mt-6 rounded-2xl border border-dashed border-border bg-background/50 p-6 sm:p-8 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-light text-accent border border-accent/20 mb-3">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />

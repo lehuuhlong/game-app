@@ -289,12 +289,12 @@ export function GameSpaceInvaders() {
             </kbd>
             <span className="hidden sm:inline">{t('bar.move')}</span>
             <span className="text-foreground-muted/40">|</span>
-            <kbd className="px-1.5 py-0.5 rounded border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 font-mono text-[10px]">
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
               {t('bar.autoFire')}
             </kbd>
             <span>{t('bar.continuous')}</span>
             <span className="text-foreground-muted/40">|</span>
-            <kbd className="px-1.5 py-0.5 rounded border border-purple-500/30 bg-purple-950/40 text-purple-300 font-mono text-[10px]">
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
               E
             </kbd>
             <span>{t('bar.hyper')}</span>
@@ -337,7 +337,7 @@ export function GameSpaceInvaders() {
       {/* ── 2. Tactical Cabinet Frame (Clean Solid Border, Zero Glow Halo) ── */}
       <div data-surface="arena" className="dark screen relative w-full max-w-[600px] rounded-2xl overflow-hidden border border-border bg-surface shadow-xs">
         {/* Tactical In-Game Bar: Fleet Ships + Shield Status + Combo Indicator */}
-        <div className="relative z-10 flex items-center justify-between px-3.5 sm:px-5 py-2.5 border-b border-border/70 bg-surface/95 backdrop-blur-md">
+        <div className="relative z-10 flex items-center justify-between px-3.5 sm:px-5 py-2.5 border-b border-border/70 bg-surface/95">
           {/* Fleet Lives (Mini Starfighters) */}
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">{t('fleet')}</span>
@@ -360,9 +360,9 @@ export function GameSpaceInvaders() {
           </div>
 
           {/* Shield Battery Status */}
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900/60 border border-border/60">
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-background/60 border border-border/60">
             <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">{t('shield')}</span>
-            <div className="w-14 sm:w-20 h-2 rounded-full bg-slate-950 p-0.5 border border-slate-800 overflow-hidden">
+            <div className="w-14 sm:w-20 h-2 rounded-full bg-background p-0.5 border border-border overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-200 ${
                   hudState.shield > 50
@@ -384,7 +384,7 @@ export function GameSpaceInvaders() {
           {/* Active Combo Multiplier Pill / Kills */}
           <div className="flex items-center gap-2">
             {hudState.comboMultiplier > 1 ? (
-              <span className="px-2 py-0.5 text-[10px] font-black font-mono rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.3)] animate-pulse">
+              <span className="px-2 py-0.5 text-[10px] font-black font-mono rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 animate-pulse">
                 {t('combo', { n: hudState.comboMultiplier })}
               </span>
             ) : (
@@ -396,7 +396,7 @@ export function GameSpaceInvaders() {
         </div>
 
         {/* Sector & Stage Telemetry Strip */}
-        <div className="flex items-center justify-between px-3.5 sm:px-5 py-1 bg-slate-950/90 border-b border-border/50 text-[10px] font-mono gap-2">
+        <div className="flex items-center justify-between px-3.5 sm:px-5 py-1 bg-background/90 border-b border-border/50 text-[10px] font-mono gap-2">
           <span className="font-bold text-cyan-400 tracking-wider uppercase truncate">
             {hudState.loop > 1 ? `${t('loop', { n: hudState.loop })} • ` : ''}{t('sector', { n: hudState.sector, name: tx(hudState.sectorName) })}
           </span>
@@ -423,9 +423,9 @@ export function GameSpaceInvaders() {
         </div>
 
         {/* Dual Energy Sub-Headers: Shield Battery + Combo Decay Gauge */}
-        <div className="flex flex-col w-full bg-slate-950/80 border-b border-border/40">
+        <div className="flex flex-col w-full bg-background/80 border-b border-border/40">
           {/* Shield Health Gauge */}
-          <div className="w-full bg-slate-900 h-1.5 overflow-hidden">
+          <div className="w-full bg-background h-1.5 overflow-hidden">
             <div
               className={`h-full transition-all duration-200 ${
                 hudState.shield > 50
@@ -440,9 +440,9 @@ export function GameSpaceInvaders() {
 
           {/* Active Combo Timer Drain Line */}
           {hudState.comboMultiplier > 1 && (
-            <div className="w-full bg-slate-950 h-1 overflow-hidden">
+            <div className="w-full bg-background h-1 overflow-hidden">
               <div
-                className="h-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)] transition-all duration-75"
+                className="h-full bg-amber-400 transition-all duration-75"
                 style={{ width: `${Math.max(0, Math.min(100, hudState.comboProgress * 100))}%` }}
               />
             </div>
@@ -454,10 +454,10 @@ export function GameSpaceInvaders() {
           <div
             className={`w-full px-3.5 sm:px-5 py-2.5 border-b transition-all duration-300 ${
               hudState.bossHealth.phase === 3
-                ? 'bg-rose-950/75 border-rose-500/80 text-rose-300 shadow-[0_0_20px_rgba(244,63,94,0.35)]'
+                ? 'bg-rose-950/75 border-rose-500/80 text-rose-300'
                 : hudState.bossHealth.phase === 2
-                ? 'bg-amber-950/70 border-amber-500/70 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
-                : 'bg-slate-950/90 border-amber-500/50 text-amber-200'
+                ? 'bg-amber-950/70 border-amber-500/70 text-amber-300'
+                : 'bg-background/90 border-amber-500/50 text-amber-200'
             }`}
           >
             {/* Boss Identity & Phase Indicator */}
@@ -515,7 +515,7 @@ export function GameSpaceInvaders() {
             </div>
 
             {/* Dual-Layer Animated Lag-Damage Health Bar */}
-            <div className="relative w-full h-3 sm:h-3.5 bg-slate-950 rounded-md overflow-hidden border border-border/80 shadow-inner">
+            <div className="relative w-full h-3 sm:h-3.5 bg-background rounded-md overflow-hidden border border-border/80 shadow-inner">
               {/* Delayed Damage Lag Bar (smooth catch-up) */}
               <div
                 className="absolute top-0 left-0 h-full bg-amber-600/70 transition-all duration-500 ease-out"
@@ -527,9 +527,9 @@ export function GameSpaceInvaders() {
               <div
                 className={`relative h-full transition-all duration-150 ${
                   hudState.bossHealth.phase === 3
-                    ? 'bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.8)]'
+                    ? 'bg-rose-500'
                     : hudState.bossHealth.phase === 2
-                    ? 'bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.7)]'
+                    ? 'bg-amber-500'
                     : 'bg-amber-400'
                 }`}
                 style={{
@@ -537,14 +537,14 @@ export function GameSpaceInvaders() {
                 }}
               />
               {/* Tri-Segment Phase Dividers (33.3% and 66.6%) */}
-              <div className="absolute top-0 bottom-0 left-[33.3%] w-0.5 bg-slate-900/90 pointer-events-none" />
-              <div className="absolute top-0 bottom-0 left-[66.6%] w-0.5 bg-slate-900/90 pointer-events-none" />
+              <div className="absolute top-0 bottom-0 left-[33.3%] w-0.5 bg-background/90 pointer-events-none" />
+              <div className="absolute top-0 bottom-0 left-[66.6%] w-0.5 bg-background/90 pointer-events-none" />
             </div>
           </div>
         )}
 
         {/* Canvas Gameplay Viewport */}
-        <div className="relative aspect-[4/5] sm:aspect-[600/750] w-full bg-[#050a18] flex items-center justify-center overflow-hidden">
+        <div className="relative aspect-[4/5] sm:aspect-[600/750] w-full bg-background flex items-center justify-center overflow-hidden">
           <canvas
             ref={canvasRef}
             width={CANVAS_WIDTH}
@@ -564,7 +564,7 @@ export function GameSpaceInvaders() {
               hudState.activePowerups.hyperLaser) && (
             <div className="absolute top-3 left-3 flex flex-col gap-2 pointer-events-none z-10 w-44 sm:w-48">
               {hudState.activePowerups.hyperLaser && (
-                <div className="px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md bg-purple-950/90 border-purple-400 text-purple-200">
+                <div className="px-2.5 py-1.5 rounded-xl border transition-all shadow-md bg-purple-950/90 border-purple-400 text-purple-200">
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
                       <span>{t('pw.hyper')}</span>
@@ -573,7 +573,7 @@ export function GameSpaceInvaders() {
                       {hudState.activePowerups.hyperLaserTimer.toFixed(1)}s
                     </span>
                   </div>
-                  <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="w-full h-1 bg-background rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full bg-purple-400 transition-all duration-75"
                       style={{
@@ -586,10 +586,10 @@ export function GameSpaceInvaders() {
 
               {hudState.activePowerups.speedBoost && (
                 <div
-                  className={`px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md ${
+                  className={`px-2.5 py-1.5 rounded-xl border transition-all shadow-md ${
                     hudState.activePowerups.speedBoostTimer < 3.0
                       ? 'bg-rose-950/85 border-rose-500 text-rose-300 animate-pulse'
-                      : 'bg-slate-950/85 border-teal-400/60 text-teal-300'
+                      : 'bg-background/85 border-teal-400/60 text-teal-300'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
@@ -602,7 +602,7 @@ export function GameSpaceInvaders() {
                       {hudState.activePowerups.speedBoostTimer.toFixed(1)}s
                     </span>
                   </div>
-                  <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="w-full h-1 bg-background rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-75 ${
                         hudState.activePowerups.speedBoostTimer < 3.0 ? 'bg-rose-500' : 'bg-teal-400'
@@ -617,10 +617,10 @@ export function GameSpaceInvaders() {
 
               {hudState.activePowerups.rapidFire && (
                 <div
-                  className={`px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md ${
+                  className={`px-2.5 py-1.5 rounded-xl border transition-all shadow-md ${
                     hudState.activePowerups.rapidFireTimer < 3.0
                       ? 'bg-rose-950/85 border-rose-500 text-rose-300 animate-pulse'
-                      : 'bg-slate-950/85 border-amber-500/60 text-amber-300'
+                      : 'bg-background/85 border-amber-500/60 text-amber-300'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
@@ -635,7 +635,7 @@ export function GameSpaceInvaders() {
                     </span>
                   </div>
                   {/* Progress Countdown Bar */}
-                  <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="w-full h-1 bg-background rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-75 ${
                         hudState.activePowerups.rapidFireTimer < 3.0 ? 'bg-rose-500' : 'bg-amber-400'
@@ -650,12 +650,12 @@ export function GameSpaceInvaders() {
 
               {hudState.activePowerups.tripleShot && (
                 <div
-                  className={`px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md ${
+                  className={`px-2.5 py-1.5 rounded-xl border transition-all shadow-md ${
                     hudState.activePowerups.tripleShotTimer < 3.0
                       ? 'bg-rose-950/85 border-rose-500 text-rose-300 animate-pulse'
                       : hudState.activePowerups.rapidFire
-                      ? 'bg-slate-950/85 border-amber-400/70 text-amber-300'
-                      : 'bg-slate-950/85 border-sky-500/60 text-sky-300'
+                      ? 'bg-background/85 border-amber-400/70 text-amber-300'
+                      : 'bg-background/85 border-sky-500/60 text-sky-300'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
@@ -674,7 +674,7 @@ export function GameSpaceInvaders() {
                     </span>
                   </div>
                   {/* Progress Countdown Bar */}
-                  <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="w-full h-1 bg-background rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-75 ${
                         hudState.activePowerups.tripleShotTimer < 3.0
@@ -698,17 +698,17 @@ export function GameSpaceInvaders() {
             <button
               onClick={actions.triggerEmp}
               disabled={hudState.empAvailable <= 0 || hudState.activePowerups.hyperLaser}
-              className={`absolute bottom-4 right-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-2xl border font-mono text-xs font-bold backdrop-blur-md active:scale-95 transition-all ${
+              className={`absolute bottom-4 right-4 z-10 flex items-center gap-2 px-3 py-1.5 rounded-2xl border font-mono text-xs font-bold active:scale-95 transition-all ${
                 hudState.empAvailable > 0 && !hudState.activePowerups.hyperLaser
-                  ? 'border-purple-500 bg-purple-950/90 hover:bg-purple-900 text-purple-200 shadow-[0_0_20px_rgba(168,85,247,0.4)] cursor-pointer'
-                  : 'border-slate-800 bg-slate-950/60 text-slate-500 opacity-40 cursor-not-allowed'
+                  ? 'border-purple-500 bg-purple-950/90 hover:bg-purple-900 text-purple-200 cursor-pointer'
+                  : 'border-border bg-background/60 text-foreground-muted opacity-40 cursor-not-allowed'
               }`}
               title={t('fireHyperKey')}
             >
               <span className="flex items-center gap-1.5">
                 <span className="flex items-center gap-1"><Glyph name="bolt" size={12} /> {t('hyper')}</span>
                 <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${
-                  hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-500'
+                  hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-foreground-muted'
                 }`}>
                   {hudState.empAvailable}
                 </span>
@@ -719,9 +719,9 @@ export function GameSpaceInvaders() {
 
           {/* OVERLAY: START SCREEN */}
           {hudState.status === 'IDLE' && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/90 backdrop-blur-xl text-center animate-in fade-in duration-300">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/90 text-center animate-in fade-in duration-300">
               {/* Animated Hologram Fighter Emblem */}
-              <div className="relative w-20 h-20 rounded-3xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center mb-4 text-cyan-400 shadow-[0_0_30px_rgba(56,189,248,0.25)]">
+              <div className="relative w-20 h-20 rounded-2xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center mb-4 text-cyan-400">
                 <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="animate-pulse">
                   <polygon points="12 2 22 21 12 17 2 21 12 2" fill="rgba(56,189,248,0.2)" />
                   <line x1="12" y1="2" x2="12" y2="17" stroke="currentColor" strokeWidth="1.5" />
@@ -751,7 +751,7 @@ export function GameSpaceInvaders() {
               <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full max-w-xs">
                 <button
                   onClick={handleStartGame}
-                  className="flex-1 w-full py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-white font-black text-xs tracking-widest uppercase shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:-translate-y-0.5 active:scale-95 transition-all"
+                  className="flex-1 w-full py-3.5 rounded-2xl bg-cta hover:bg-cta-hover text-cta-foreground font-black text-xs tracking-widest uppercase hover:-translate-y-0.5 active:scale-95 transition-all"
                 >
                   {t('launch')}
                 </button>
@@ -781,7 +781,7 @@ export function GameSpaceInvaders() {
 
           {/* OVERLAY: PAUSE SCREEN */}
           {hudState.status === 'PAUSED' && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/90 backdrop-blur-xl text-center">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/90 text-center">
               <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center mb-3 text-amber-400 shadow-lg shadow-amber-500/20">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
                   <rect x="6" y="4" width="4" height="16" />
@@ -815,8 +815,8 @@ export function GameSpaceInvaders() {
 
           {/* OVERLAY: CAMPAIGN VICTORY SCREEN (50/50 LEVELS CLEARED) */}
           {hudState.status === 'VICTORY' && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/95 backdrop-blur-xl text-center animate-in zoom-in-95 duration-200">
-              <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center mb-3 text-emerald-400 shadow-[0_0_30px_rgba(34,197,94,0.25)]">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/95 text-center animate-in zoom-in-95 duration-200">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center mb-3 text-emerald-400">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                   <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
@@ -880,8 +880,8 @@ export function GameSpaceInvaders() {
 
           {/* OVERLAY: GAME OVER SCREEN */}
           {hudState.status === 'GAME_OVER' && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/95 backdrop-blur-xl text-center animate-in zoom-in-95 duration-200">
-              <div className="w-16 h-16 rounded-3xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center mb-3 text-rose-500 shadow-[0_0_30px_rgba(244,63,94,0.25)]">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 bg-background/95 text-center animate-in zoom-in-95 duration-200">
+              <div className="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center mb-3 text-rose-500">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="15" y1="9" x2="9" y2="15" />
@@ -919,7 +919,7 @@ export function GameSpaceInvaders() {
               </div>
 
               {hudState.score >= displayHighScore && hudState.score > 0 && (
-                <div className="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black tracking-wider uppercase shadow-[0_0_15px_rgba(245,158,11,0.3)] animate-bounce">
+                <div className="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black tracking-wider uppercase animate-bounce">
                   <Glyph name="trophy" size={13} /> {t('record')}
                 </div>
               )}
@@ -1048,10 +1048,10 @@ export function GameSpaceInvaders() {
               type="button"
               onClick={actions.triggerEmp}
               disabled={hudState.empAvailable <= 0 || hudState.activePowerups.hyperLaser}
-              className={`w-20 h-20 rounded-3xl border flex flex-col items-center justify-center gap-1 font-mono active:scale-95 transition-all shadow-lg select-none ${
+              className={`w-20 h-20 rounded-2xl border flex flex-col items-center justify-center gap-1 font-mono active:scale-95 transition-all shadow-lg select-none ${
                 hudState.empAvailable > 0 && !hudState.activePowerups.hyperLaser
                   ? 'border-purple-500 bg-purple-950/90 text-purple-200 shadow-purple-950/50 hover:bg-purple-900 active:bg-purple-800 cursor-pointer'
-                  : 'border-slate-800 bg-slate-950/50 text-slate-600 opacity-40 cursor-not-allowed'
+                  : 'border-border bg-background/50 text-foreground-muted opacity-40 cursor-not-allowed'
               }`}
               title={t('fireHyperKey')}
               aria-label={t('fireHyper')}
@@ -1059,7 +1059,7 @@ export function GameSpaceInvaders() {
               <Glyph name="bolt" size={24} />
               <span className="text-xs font-black uppercase tracking-wider">{t('hyper')}</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-600'
+                hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-foreground-muted'
               }`}>
                 {t('ready', { n: hudState.empAvailable })}
               </span>
@@ -1158,8 +1158,8 @@ export function GameSpaceInvaders() {
 
       {/* Mission Intel & How To Play Modal */}
       {showHowToPlay && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl border border-border/80 bg-surface/95 p-5 sm:p-7 shadow-2xl text-left">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[rgb(36_32_22/0.5)] backdrop-blur-[2px] animate-in fade-in duration-200">
+          <div data-surface="arena" className="dark screen relative w-full max-w-lg max-h-[88vh] overflow-y-auto p-5 sm:p-7 text-left">
             {/* Header */}
             <div className="flex items-center justify-between pb-4 border-b border-border/80">
               <div className="flex items-center gap-2.5">
