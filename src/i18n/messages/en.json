@@ -2208,6 +2208,195 @@
         "plainWin": "You win!",
         "plainLoss": "You lose."
       }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "DEMOLISH CITY",
+          "demolishCard": "DEMOLISH CARD!",
+          "demolishBonus": "DEMOLISH BONUS",
+          "cityBlackout": "CITY BLACKOUT",
+          "blackoutCard": "BLACKOUT CARD!",
+          "blackoutBonus": "BLACKOUT BONUS",
+          "downgradeBuilding": "DOWNGRADE BUILDING",
+          "downgradeCard": "DOWNGRADE CARD!",
+          "downgradeBonus": "DOWNGRADE BONUS",
+          "assetShield": "ASSET SHIELD",
+          "assetShieldCard": "ASSET SHIELD CARD!",
+          "shieldBonus": "SHIELD BONUS",
+          "freeFlight": "FREE FLIGHT TICKET!",
+          "lostAtSea": "LOST AT SEA!",
+          "dividend": "TECH STOCK DIVIDEND",
+          "lottery": "GRAND LOTTERY",
+          "inheritance": "FAMILY INHERITANCE",
+          "consultancy": "CONSULTANCY DEAL",
+          "medical": "MEDICAL & CLINIC BILLS",
+          "speeding": "SPEEDING TICKET",
+          "renovation": "CITY RENOVATION TAX",
+          "surprise": "SURPRISE BONUS",
+          "powerRestored": "POWER RESTORED!",
+          "shielded": "ASSET SHIELDED!",
+          "demolished": "CITY DEMOLISHED!",
+          "blackoutTriggered": "BLACKOUT TRIGGERED!",
+          "downgraded": "BUILDING DOWNGRADED!"
+        },
+        "desc": {
+          "pickDemolish": "Click an opponent's highlighted city on the board to demolish it!",
+          "bonusDemolish": "No opponent cities to demolish — collected $200 bonus!",
+          "pickBlackout": "Click an opponent's city to cut power (Rent becomes $0 for 3 laps)!",
+          "bonusBlackout": "No opponent cities for blackout — collected $150 bonus!",
+          "pickDowngrade": "Click an opponent's city with houses to downgrade by 1 level!",
+          "bonusDowngrade": "No opponent buildings to downgrade — collected $150 bonus!",
+          "pickShield": "Click 1 of your cities to protect with an Energy Shield!",
+          "bonusShield": "No owned cities to shield — collected $200 bonus!",
+          "dividend": "Overseas tech stocks skyrocketed! Collect $200",
+          "lottery": "Won the mega lottery jackpot! Collect $300",
+          "inheritance": "Received an inheritance from abroad! Collect $250",
+          "consultancy": "Signed a corporate advising contract! Collect $150",
+          "medical": "Emergency dental and health checkup fees. Pay $150",
+          "speeding": "Caught speeding in a sports car. Pay $100",
+          "renovation": "Municipal street & infrastructure fee. Pay $120",
+          "surprise": "Collect $100",
+          "drewDemolish": "{name} drew Demolish City card!",
+          "drewBlackout": "{name} drew City Blackout card!",
+          "drewDowngrade": "{name} drew Downgrade Building card!",
+          "drewShield": "{name} drew Asset Shield card!",
+          "freeFlight": "{name} got a Free World Tour Flight ticket!",
+          "lostAtSea": "A sudden typhoon swept {name} to Lost Island!",
+          "powerRestored": "{name} visited {city} — power restored!",
+          "shielded": "{name} protected {city} with Energy Shield!",
+          "demolished": "{name} demolished {owner}'s {city}!",
+          "blackoutTriggered": "Power cut in {city} (Rent = $0) for 3 laps past START!",
+          "downgraded": "{city} downgraded to Lv.{level}!"
+        }
+      },
+      "spaces": {
+        "go": "START",
+        "jail": "Lost Island",
+        "world_cup": "World Cup",
+        "world_tour": "World Tour",
+        "chance": "Chance",
+        "tax": "Tax"
+      },
+      "cell": {
+        "target": "Target {city}",
+        "hostWorldCup": "Host World Cup on {city}",
+        "flyTo": "Fly to {city}",
+        "owner": "Owner: {color}",
+        "worldCupHost": "World Cup Host City: 2× Rent Active!",
+        "shielded": "Protected by Asset Shield",
+        "blackout": "Blackout: Rent is $0! ({laps} laps past START left)",
+        "setBonus": "Monopoly Set 1.5× Rent Active",
+        "worldCupBonus": "World Cup 2× Rent Active"
+      },
+      "tokens": {
+        "red": "Red",
+        "blue": "Blue",
+        "green": "Green",
+        "yellow": "Yellow"
+      },
+      "groups": {
+        "brown": "BROWN",
+        "light_blue": "LIGHT BLUE",
+        "pink": "PINK",
+        "orange": "ORANGE",
+        "red": "RED",
+        "yellow": "YELLOW",
+        "green": "GREEN",
+        "dark_blue": "DARK BLUE",
+        "beach": "BEACH"
+      },
+      "celebration": {
+        "title": "MONOPOLY COMPLETED!",
+        "owner": "OWNER",
+        "body": "Has acquired the complete <group></group> set!",
+        "tap": "Tap anywhere to continue"
+      },
+      "bankrupt": {
+        "title": "BANKRUPT!",
+        "eliminated": "ELIMINATED",
+        "body": "Ran out of funds to pay expenses and has gone bankrupt!",
+        "declaring": "Declaring game outcome..."
+      },
+      "dice": {
+        "rolling": "ROLLING...",
+        "doubles": "DOUBLES!"
+      },
+      "card": {
+        "you": "You",
+        "jail": "JAIL",
+        "turn": "TURN"
+      },
+      "levels": {
+        "0": "Empty Lot",
+        "1": "House Lv.1",
+        "2": "House Lv.2",
+        "3": "House Lv.3",
+        "4": "Hotel"
+      },
+      "build": {
+        "buyTitle": "BUY & BUILD PROPERTY",
+        "upgradeTitle": "UPGRADE PROPERTY",
+        "newPurchase": "New Purchase",
+        "yourCash": "Your Cash",
+        "lv": "Lv.{level}",
+        "built": "Built",
+        "cost": "Cost: ${amount}",
+        "secondVisit": "2nd Visit Only",
+        "buyLv": "BUY LV.{level}",
+        "buildLv": "BUILD LV.{level}",
+        "noCash": "Not enough cash",
+        "skip": "SKIP BUILDING"
+      },
+      "pass": "PASS",
+      "startBonus": "{name} passed START: +$250 Salary!",
+      "winnerFallback": "WINNER",
+      "wins": "WINS!",
+      "opponentLeft": "Opponent left the match",
+      "playAgainRematch": "PLAY AGAIN (REMATCH)",
+      "rollingDice": "Rolling dice...",
+      "moving": "Moving...",
+      "target": {
+        "apply": "Click a highlighted city on the board to apply!",
+        "worldCupTitle": "SELECT WORLD CUP HOST",
+        "worldCupBody": "Click one of your highlighted properties on the board to host the World Cup!",
+        "worldCupNote": "Rent on the host property will be DOUBLED (2×)!",
+        "worldTourTitle": "WORLD TOUR FLIGHT",
+        "worldTourBody": "Click any highlighted city or beach on the board to travel!",
+        "worldTourNote": "Passing START earns +$250 salary"
+      },
+      "rollDice": "ROLL DICE",
+      "buy": {
+        "title": "LANDED ON UNOWNED PROPERTY",
+        "price": "Price: ${amount}",
+        "buy": "BUY",
+        "cantAfford": "CAN'T AFFORD"
+      },
+      "debt": {
+        "title": "DEBT PAYMENT REQUIRED",
+        "owe": "Owe ${amount} for {place}",
+        "cash": "Your Cash: ${amount}",
+        "pay": "PAY DEBT (${amount})",
+        "need": "Need ${amount} more! Sell properties on right panel.",
+        "concede": "CONCEDE & BANKRUPT"
+      },
+      "waitingFor": "Waiting for {name}...",
+      "unknown": "Unknown",
+      "room": "ROOM",
+      "rematch": "REMATCH",
+      "leave": "LEAVE",
+      "players": "Players ({count})",
+      "myProperties": "My Properties ({count})",
+      "value": "Val: ${amount}",
+      "sellTitle": "Sell {city} for ${amount} (80% value)",
+      "sell": "Sell +${amount}",
+      "lobby": {
+        "subtitle": "Real-time multiplayer property trading — 2 to 4 players",
+        "needMore": "{count}/4 players — waiting for more...",
+        "hostCanStart": "{count}/4 players — host can start!",
+        "host": "(host)",
+        "start": "Start Game ({count}/4)"
+      }
     }
   }
 }

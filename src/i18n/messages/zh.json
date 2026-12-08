@@ -2208,6 +2208,195 @@
         "plainWin": "你赢了！",
         "plainLoss": "你输了。"
       }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "拆除城市",
+          "demolishCard": "拆除卡！",
+          "demolishBonus": "拆除奖励",
+          "cityBlackout": "城市停电",
+          "blackoutCard": "停电卡！",
+          "blackoutBonus": "停电奖励",
+          "downgradeBuilding": "降级建筑",
+          "downgradeCard": "降级卡！",
+          "downgradeBonus": "降级奖励",
+          "assetShield": "资产护盾",
+          "assetShieldCard": "资产护盾卡！",
+          "shieldBonus": "护盾奖励",
+          "freeFlight": "免费机票！",
+          "lostAtSea": "海上迷航！",
+          "dividend": "科技股分红",
+          "lottery": "超级彩票",
+          "inheritance": "家族遗产",
+          "consultancy": "咨询合同",
+          "medical": "医疗账单",
+          "speeding": "超速罚单",
+          "renovation": "城市改造税",
+          "surprise": "意外奖金",
+          "powerRestored": "恢复供电！",
+          "shielded": "资产已受保护！",
+          "demolished": "城市已拆除！",
+          "blackoutTriggered": "已触发停电！",
+          "downgraded": "建筑已降级！"
+        },
+        "desc": {
+          "pickDemolish": "点击对手高亮的城市将其拆除！",
+          "bonusDemolish": "没有可拆除的对手城市——获得 $200 奖励！",
+          "pickBlackout": "点击对手的城市断电（3 圈内租金为 $0）！",
+          "bonusBlackout": "没有可停电的对手城市——获得 $150 奖励！",
+          "pickDowngrade": "点击对手有房屋的城市将其降一级！",
+          "bonusDowngrade": "没有可降级的对手建筑——获得 $150 奖励！",
+          "pickShield": "点击你的 1 座城市，用能量护盾保护它！",
+          "bonusShield": "没有可保护的城市——获得 $200 奖励！",
+          "dividend": "海外科技股暴涨！获得 $200",
+          "lottery": "中了超级大奖！获得 $300",
+          "inheritance": "收到海外遗产！获得 $250",
+          "consultancy": "签下企业咨询合同！获得 $150",
+          "medical": "紧急牙科和体检费用。支付 $150",
+          "speeding": "开跑车超速被抓。支付 $100",
+          "renovation": "市政道路与基础设施费。支付 $120",
+          "surprise": "获得 $100",
+          "drewDemolish": "{name} 抽到了拆除城市卡！",
+          "drewBlackout": "{name} 抽到了城市停电卡！",
+          "drewDowngrade": "{name} 抽到了降级建筑卡！",
+          "drewShield": "{name} 抽到了资产护盾卡！",
+          "freeFlight": "{name} 获得了一张环球旅行免费机票！",
+          "lostAtSea": "一场突如其来的台风把 {name} 卷到了失落之岛！",
+          "powerRestored": "{name} 到访 {city}——恢复供电！",
+          "shielded": "{name} 用能量护盾保护了 {city}！",
+          "demolished": "{name} 拆除了 {owner} 的 {city}！",
+          "blackoutTriggered": "{city} 停电（租金 = $0），持续经过起点 3 圈！",
+          "downgraded": "{city} 降级到 {level} 级！"
+        }
+      },
+      "spaces": {
+        "go": "起点",
+        "jail": "失落之岛",
+        "world_cup": "世界杯",
+        "world_tour": "环球旅行",
+        "chance": "机会",
+        "tax": "税"
+      },
+      "cell": {
+        "target": "选择 {city}",
+        "hostWorldCup": "在 {city} 举办世界杯",
+        "flyTo": "飞往 {city}",
+        "owner": "拥有者：{color}",
+        "worldCupHost": "世界杯主办城市：租金 ×2！",
+        "shielded": "受资产护盾保护",
+        "blackout": "停电：租金为 $0！（还剩 {laps} 圈）",
+        "setBonus": "垄断整组：租金 ×1.5",
+        "worldCupBonus": "世界杯：租金 ×2"
+      },
+      "tokens": {
+        "red": "红",
+        "blue": "蓝",
+        "green": "绿",
+        "yellow": "黄"
+      },
+      "groups": {
+        "brown": "棕色",
+        "light_blue": "浅蓝",
+        "pink": "粉色",
+        "orange": "橙色",
+        "red": "红色",
+        "yellow": "黄色",
+        "green": "绿色",
+        "dark_blue": "深蓝",
+        "beach": "海滩"
+      },
+      "celebration": {
+        "title": "垄断达成！",
+        "owner": "拥有者",
+        "body": "已集齐整组 <group></group>！",
+        "tap": "点击任意处继续"
+      },
+      "bankrupt": {
+        "title": "破产！",
+        "eliminated": "出局",
+        "body": "资金耗尽无法支付，已经破产！",
+        "declaring": "正在宣布结果..."
+      },
+      "dice": {
+        "rolling": "掷骰中...",
+        "doubles": "双骰！"
+      },
+      "card": {
+        "you": "你",
+        "jail": "岛上",
+        "turn": "回合"
+      },
+      "levels": {
+        "0": "空地",
+        "1": "1 级房屋",
+        "2": "2 级房屋",
+        "3": "3 级房屋",
+        "4": "酒店"
+      },
+      "build": {
+        "buyTitle": "购买并建造",
+        "upgradeTitle": "升级地产",
+        "newPurchase": "新购入",
+        "yourCash": "你的现金",
+        "lv": "{level} 级",
+        "built": "已建",
+        "cost": "花费：${amount}",
+        "secondVisit": "第 2 次到访才可",
+        "buyLv": "购买 {level} 级",
+        "buildLv": "建造 {level} 级",
+        "noCash": "现金不足",
+        "skip": "跳过建造"
+      },
+      "pass": "放弃",
+      "startBonus": "{name} 经过起点：+$250 薪水！",
+      "winnerFallback": "胜者",
+      "wins": "获胜！",
+      "opponentLeft": "对手离开了比赛",
+      "playAgainRematch": "再玩一次（再战）",
+      "rollingDice": "正在掷骰子...",
+      "moving": "移动中...",
+      "target": {
+        "apply": "点击棋盘上高亮的城市以使用！",
+        "worldCupTitle": "选择世界杯主办城市",
+        "worldCupBody": "点击你高亮的一处地产来举办世界杯！",
+        "worldCupNote": "主办地产的租金将翻倍（×2）！",
+        "worldTourTitle": "环球旅行航班",
+        "worldTourBody": "点击任意高亮的城市或海滩前往！",
+        "worldTourNote": "经过起点可获得 +$250 薪水"
+      },
+      "rollDice": "掷骰子",
+      "buy": {
+        "title": "停在无主地产",
+        "price": "价格：${amount}",
+        "buy": "购买",
+        "cantAfford": "买不起"
+      },
+      "debt": {
+        "title": "需要还债",
+        "owe": "在 {place} 欠款 ${amount}",
+        "cash": "你的现金：${amount}",
+        "pay": "还债（${amount}）",
+        "need": "还差 ${amount}！在右侧面板出售地产。",
+        "concede": "认输并破产"
+      },
+      "waitingFor": "等待 {name}...",
+      "unknown": "未知",
+      "room": "房间",
+      "rematch": "再战",
+      "leave": "离开",
+      "players": "玩家（{count}）",
+      "myProperties": "我的地产（{count}）",
+      "value": "价值：${amount}",
+      "sellTitle": "以 ${amount} 出售 {city}（价值的 80%）",
+      "sell": "出售 +${amount}",
+      "lobby": {
+        "subtitle": "实时多人地产交易——2 至 4 名玩家",
+        "needMore": "{count}/4 名玩家——等待更多人...",
+        "hostCanStart": "{count}/4 名玩家——房主可以开始！",
+        "host": "（房主）",
+        "start": "开始游戏（{count}/4）"
+      }
     }
   }
 }

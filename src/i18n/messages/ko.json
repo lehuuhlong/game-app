@@ -2208,6 +2208,195 @@
         "plainWin": "승리!",
         "plainLoss": "패배했어요."
       }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "도시 철거",
+          "demolishCard": "철거 카드!",
+          "demolishBonus": "철거 보너스",
+          "cityBlackout": "도시 정전",
+          "blackoutCard": "정전 카드!",
+          "blackoutBonus": "정전 보너스",
+          "downgradeBuilding": "건물 강등",
+          "downgradeCard": "강등 카드!",
+          "downgradeBonus": "강등 보너스",
+          "assetShield": "자산 보호막",
+          "assetShieldCard": "보호막 카드!",
+          "shieldBonus": "보호막 보너스",
+          "freeFlight": "무료 항공권!",
+          "lostAtSea": "바다에서 실종!",
+          "dividend": "기술주 배당",
+          "lottery": "대박 복권",
+          "inheritance": "가족 유산",
+          "consultancy": "컨설팅 계약",
+          "medical": "병원비",
+          "speeding": "과속 딱지",
+          "renovation": "도시 정비세",
+          "surprise": "깜짝 보너스",
+          "powerRestored": "전력 복구!",
+          "shielded": "자산 보호 완료!",
+          "demolished": "도시 철거 완료!",
+          "blackoutTriggered": "정전 발생!",
+          "downgraded": "건물 강등 완료!"
+        },
+        "desc": {
+          "pickDemolish": "강조된 상대 도시를 클릭해 철거하세요!",
+          "bonusDemolish": "철거할 상대 도시가 없어요 — 보너스 $200 획득!",
+          "pickBlackout": "상대 도시를 클릭해 전력을 끊으세요 (3바퀴 동안 임대료 $0)!",
+          "bonusBlackout": "정전시킬 상대 도시가 없어요 — 보너스 $150 획득!",
+          "pickDowngrade": "집이 있는 상대 도시를 클릭해 1단계 강등하세요!",
+          "bonusDowngrade": "강등할 상대 건물이 없어요 — 보너스 $150 획득!",
+          "pickShield": "내 도시 1곳을 클릭해 에너지 보호막으로 지키세요!",
+          "bonusShield": "보호할 도시가 없어요 — 보너스 $200 획득!",
+          "dividend": "해외 기술주가 급등! $200 받기",
+          "lottery": "메가 복권 당첨! $300 받기",
+          "inheritance": "해외에서 유산을 받았어요! $250 받기",
+          "consultancy": "기업 자문 계약 체결! $150 받기",
+          "medical": "응급 치과·건강검진 비용. $150 지불",
+          "speeding": "스포츠카 과속 적발. $100 지불",
+          "renovation": "시 도로·기반시설 비용. $120 지불",
+          "surprise": "$100 받기",
+          "drewDemolish": "{name}이(가) 도시 철거 카드를 뽑았어요!",
+          "drewBlackout": "{name}이(가) 도시 정전 카드를 뽑았어요!",
+          "drewDowngrade": "{name}이(가) 건물 강등 카드를 뽑았어요!",
+          "drewShield": "{name}이(가) 자산 보호막 카드를 뽑았어요!",
+          "freeFlight": "{name}이(가) 월드 투어 무료 항공권을 얻었어요!",
+          "lostAtSea": "갑작스러운 태풍이 {name}을(를) 무인도로 휩쓸었어요!",
+          "powerRestored": "{name}이(가) {city}에 방문 — 전력 복구!",
+          "shielded": "{name}이(가) 에너지 보호막으로 {city}을(를) 지켰어요!",
+          "demolished": "{name}이(가) {owner}의 {city}을(를) 철거했어요!",
+          "blackoutTriggered": "{city} 정전 (임대료 = $0), START를 3번 지날 때까지!",
+          "downgraded": "{city}이(가) Lv.{level}(으)로 강등됐어요!"
+        }
+      },
+      "spaces": {
+        "go": "출발",
+        "jail": "무인도",
+        "world_cup": "월드컵",
+        "world_tour": "월드 투어",
+        "chance": "찬스",
+        "tax": "세금"
+      },
+      "cell": {
+        "target": "{city} 선택",
+        "hostWorldCup": "{city}에서 월드컵 개최",
+        "flyTo": "{city}(으)로 비행",
+        "owner": "소유자: {color}",
+        "worldCupHost": "월드컵 개최 도시: 임대료 2배!",
+        "shielded": "자산 보호막으로 보호 중",
+        "blackout": "정전: 임대료 $0! (START {laps}번 더 지날 때까지)",
+        "setBonus": "독점 세트: 임대료 1.5배",
+        "worldCupBonus": "월드컵: 임대료 2배"
+      },
+      "tokens": {
+        "red": "빨강",
+        "blue": "파랑",
+        "green": "초록",
+        "yellow": "노랑"
+      },
+      "groups": {
+        "brown": "갈색",
+        "light_blue": "하늘색",
+        "pink": "분홍",
+        "orange": "주황",
+        "red": "빨강",
+        "yellow": "노랑",
+        "green": "초록",
+        "dark_blue": "남색",
+        "beach": "해변"
+      },
+      "celebration": {
+        "title": "독점 완성!",
+        "owner": "소유자",
+        "body": "<group></group> 세트를 모두 차지했어요!",
+        "tap": "아무 곳이나 눌러 계속"
+      },
+      "bankrupt": {
+        "title": "파산!",
+        "eliminated": "탈락",
+        "body": "지불할 돈이 바닥나 파산했어요!",
+        "declaring": "결과 발표 중..."
+      },
+      "dice": {
+        "rolling": "굴리는 중...",
+        "doubles": "더블!"
+      },
+      "card": {
+        "you": "나",
+        "jail": "무인도",
+        "turn": "차례"
+      },
+      "levels": {
+        "0": "빈 땅",
+        "1": "집 Lv.1",
+        "2": "집 Lv.2",
+        "3": "집 Lv.3",
+        "4": "호텔"
+      },
+      "build": {
+        "buyTitle": "구매 & 건설",
+        "upgradeTitle": "부동산 업그레이드",
+        "newPurchase": "새 구매",
+        "yourCash": "보유 현금",
+        "lv": "Lv.{level}",
+        "built": "건설됨",
+        "cost": "비용: ${amount}",
+        "secondVisit": "두 번째 방문부터",
+        "buyLv": "Lv.{level} 구매",
+        "buildLv": "Lv.{level} 건설",
+        "noCash": "현금 부족",
+        "skip": "건설 건너뛰기"
+      },
+      "pass": "패스",
+      "startBonus": "{name} START 통과: 월급 +$250!",
+      "winnerFallback": "승자",
+      "wins": "승리!",
+      "opponentLeft": "상대가 경기를 떠났어요",
+      "playAgainRematch": "다시 하기 (재대결)",
+      "rollingDice": "주사위를 굴리는 중...",
+      "moving": "이동 중...",
+      "target": {
+        "apply": "보드에서 강조된 도시를 클릭해 적용하세요!",
+        "worldCupTitle": "월드컵 개최지 선택",
+        "worldCupBody": "강조된 내 부동산 하나를 클릭해 월드컵을 개최하세요!",
+        "worldCupNote": "개최 부동산의 임대료가 2배가 돼요!",
+        "worldTourTitle": "월드 투어 비행",
+        "worldTourBody": "강조된 도시나 해변을 클릭해 이동하세요!",
+        "worldTourNote": "START를 지나면 월급 +$250"
+      },
+      "rollDice": "주사위 굴리기",
+      "buy": {
+        "title": "주인 없는 부동산에 도착",
+        "price": "가격: ${amount}",
+        "buy": "구매",
+        "cantAfford": "돈 부족"
+      },
+      "debt": {
+        "title": "빚을 갚아야 해요",
+        "owe": "{place}에서 ${amount} 빚",
+        "cash": "보유 현금: ${amount}",
+        "pay": "빚 갚기 (${amount})",
+        "need": "${amount} 더 필요해요! 오른쪽 패널에서 부동산을 파세요.",
+        "concede": "포기하고 파산"
+      },
+      "waitingFor": "{name}을(를) 기다리는 중...",
+      "unknown": "알 수 없음",
+      "room": "방",
+      "rematch": "재대결",
+      "leave": "나가기",
+      "players": "플레이어 ({count})",
+      "myProperties": "내 부동산 ({count})",
+      "value": "가치: ${amount}",
+      "sellTitle": "{city}을(를) ${amount}에 판매 (가치의 80%)",
+      "sell": "판매 +${amount}",
+      "lobby": {
+        "subtitle": "실시간 멀티플레이 부동산 거래 — 2~4명",
+        "needMore": "{count}/4명 — 더 기다리는 중...",
+        "hostCanStart": "{count}/4명 — 방장이 시작할 수 있어요!",
+        "host": "(방장)",
+        "start": "게임 시작 ({count}/4)"
+      }
     }
   }
 }

@@ -14,11 +14,12 @@ import {
   COLOR_GROUP_STYLES,
   TOKEN_STYLES,
   SPACE_ICONS,
-  HOUSE_LEVEL_LABELS,
   getUpgradeCost,
   getSaleValue,
 } from './boardData';
 import { Glyph, isGlyphName, type GlyphName } from '@/components/notebook/Glyph';
+import { useTranslations } from 'next-intl';
+import { useChanceText } from './chanceText';
 
 // ── Business Tour 32-Space Layout (9×9 Grid) ─────────────────────
 
@@ -364,6 +365,8 @@ function getSpaceOrientation(index: number): 'bottom' | 'left' | 'top' | 'right'
 
 // ── Board Cell Component (Directional 2-Subbox Layout) ────────────
 
+const SPECIAL_SPACES = new Set(['go', 'jail', 'world_cup', 'world_tour', 'chance', 'tax']);
+
 function BoardCell({
   space,
   players,
@@ -409,6 +412,8 @@ function BoardCell({
   onSelectChanceTarget?: (index: number) => void;
   blackoutSpaces?: number[];
 }) {
+  const t = useTranslations('play.monopoly');
+  const name = SPECIAL_SPACES.has(space.type) ? t(`spaces.${space.type as 'go'}`) : space.name;
   const colorStyle = space.colorGroup ? COLOR_GROUP_STYLES[space.colorGroup] : null;
   const ownerStyle = ownerColor ? TOKEN_STYLES[ownerColor] : null;
   const icon = SPACE_ICONS[space.type];
@@ -449,11 +454,11 @@ function BoardCell({
   };
 
   const tooltipTitle = isClickableChance
-    ? `Target ${space.name}`
+    ? `Target ${name}`
     : isClickableWorldCup
-    ? `Host World Cup on ${space.name}`
+    ? `Host World Cup on ${name}`
     : isClickableWorldTour
-    ? `Fly to ${space.name}`
+    ? `Fly to ${name}`
     : undefined;
 
   // ── 4 Main Corner Tiles (START, Lost Island, World Cup, World Tour) ──
@@ -466,7 +471,7 @@ function BoardCell({
             {icon && <Glyph name={icon} className="h-[1em] w-[1em]" />}
           </span>
           <span className="text-[8.5px] sm:text-[10px] md:text-[11.5px] font-black uppercase tracking-tight text-center leading-tight line-clamp-2 text-amber-800 dark:text-amber-300">
-            {space.name}
+            {name}
           </span>
         </div>
 
@@ -505,7 +510,7 @@ function BoardCell({
                 }
               `}
             >
-              {space.name}
+              {name}
             </span>
           </div>
 
@@ -542,7 +547,7 @@ function BoardCell({
               }
             `}
           >
-            {space.name}
+            {name}
           </span>
 
           {/* Special Icon (Center) */}
@@ -585,7 +590,7 @@ function BoardCell({
           {ownerStyle && houseLevel === 0 && (
             <div
               className={`absolute top-0.5 left-0.5 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${ownerStyle.bg} border border-white shadow-xs z-20`}
-              title={`Owner: ${ownerStyle.label}`}
+              title={t('cell.owner', { color: t(`tokens.${ownerColor as 'red'}`) })}
             />
           )}
 
@@ -593,7 +598,7 @@ function BoardCell({
           {isWorldCupHost && (
             <div
               className="absolute bottom-0.5 left-0.5 z-20 flex items-center gap-0.5 bg-amber-400 text-slate-950 font-black text-[7px] sm:text-[8px] px-1 py-0.2 rounded-full border border-yellow-100 shadow-md animate-bounce"
-              title="World Cup Host City: 2× Rent Active!"
+              title={t('cell.worldCupHost')}
             >
               <Glyph name="trophy" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
               <span>2×</span>
@@ -604,7 +609,7 @@ function BoardCell({
           {isShielded && (
             <div
               className="absolute top-0.5 right-0.5 z-20 flex items-center justify-center bg-emerald-500 text-slate-950 font-black text-[7px] sm:text-[8px] p-0.5 rounded-full border border-emerald-100 shadow-md"
-              title="Protected by Asset Shield"
+              title={t('cell.shielded')}
             >
               <Glyph name="shield" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
             </div>
@@ -614,7 +619,7 @@ function BoardCell({
           {isBlackout && (
             <div
               className="absolute bottom-0.5 right-0.5 z-20 flex items-center gap-0.5 bg-rose-600 text-white font-black text-[6.5px] sm:text-[7.5px] px-1 py-0.2 rounded-full border border-amber-300 shadow-md animate-pulse"
-              title={`Blackout: Rent is $0! (${blackoutRemainingLaps ?? 3} laps past START left)`}
+              title={t('cell.blackout', { laps: blackoutRemainingLaps ?? 3 })}
             >
               <Glyph name="bolt" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
               {blackoutRemainingLaps !== undefined && (
@@ -630,9 +635,9 @@ function BoardCell({
                 text-[8px] sm:text-[9.5px] md:text-[10px] font-black uppercase tracking-tight text-center leading-none [writing-mode:vertical-rl] rotate-180 whitespace-nowrap
                 ${colorStyle ? colorStyle.text : 'text-slate-800 dark:text-slate-100'}
               `}
-              title={space.name}
+              title={name}
             >
-              {space.name}
+              {name}
             </span>
           </div>
 
@@ -666,12 +671,12 @@ function BoardCell({
                 {formatRentDisplay(currentRent)}
               </span>
               {isMonopolized && (
-                <span className="text-[7px] sm:text-[8px] font-black text-amber-600 dark:text-amber-400 leading-none" title="Monopoly Set 1.5× Rent Active">
+                <span className="text-[7px] sm:text-[8px] font-black text-amber-600 dark:text-amber-400 leading-none" title={t('cell.setBonus')}>
                   <Glyph name="crown" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
                 </span>
               )}
               {isWorldCupHost && (
-                <span className="text-[7px] sm:text-[8px] font-black text-amber-500 dark:text-amber-300 leading-none" title="World Cup 2× Rent Active">
+                <span className="text-[7px] sm:text-[8px] font-black text-amber-500 dark:text-amber-300 leading-none" title={t('cell.worldCupBonus')}>
                   <Glyph name="trophy" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
                 </span>
               )}
@@ -700,7 +705,7 @@ function BoardCell({
         {ownerStyle && houseLevel === 0 && (
           <div
             className={`absolute top-0.5 right-0.5 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${ownerStyle.bg} border border-white shadow-xs z-10`}
-            title={`Owner: ${ownerStyle.label}`}
+            title={t('cell.owner', { color: t(`tokens.${ownerColor as 'red'}`) })}
           />
         )}
 
@@ -708,7 +713,7 @@ function BoardCell({
         {isWorldCupHost && (
           <div
             className="absolute top-0.5 left-0.5 z-20 flex items-center gap-0.5 bg-amber-400 text-slate-950 font-black text-[7px] sm:text-[8px] px-1 py-0.2 rounded-full border border-yellow-100 shadow-md animate-bounce"
-            title="World Cup Host City: 2× Rent Active!"
+            title={t('cell.worldCupHost')}
           >
             <Glyph name="trophy" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
           </div>
@@ -718,7 +723,7 @@ function BoardCell({
         {isShielded && (
           <div
             className="absolute top-0.5 right-0.5 z-20 flex items-center justify-center bg-emerald-500 text-slate-950 font-black text-[7px] sm:text-[8px] p-0.5 rounded-full border border-emerald-100 shadow-md"
-            title="Protected by Asset Shield"
+            title={t('cell.shielded')}
           >
             <Glyph name="shield" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
           </div>
@@ -728,7 +733,7 @@ function BoardCell({
         {isBlackout && (
           <div
             className="absolute bottom-0.5 right-0.5 z-20 flex items-center gap-0.5 bg-rose-600 text-white font-black text-[6.5px] sm:text-[7.5px] px-1 py-0.2 rounded-full border border-amber-300 shadow-md animate-pulse"
-            title={`Blackout: Rent is $0! (${blackoutRemainingLaps ?? 3} laps past START left)`}
+            title={t('cell.blackout', { laps: blackoutRemainingLaps ?? 3 })}
           >
             <Glyph name="bolt" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
             {blackoutRemainingLaps !== undefined && (
@@ -743,9 +748,9 @@ function BoardCell({
             text-[8px] sm:text-[9.5px] md:text-[10.5px] font-black uppercase tracking-tight text-center truncate px-0.5 leading-none
             ${colorStyle ? colorStyle.text : 'text-slate-800 dark:text-slate-100'}
           `}
-          title={space.name}
+          title={name}
         >
-          {space.name}
+          {name}
         </span>
 
         {/* Plot Content: Colored 3D Houses / Special Icons */}
@@ -778,12 +783,12 @@ function BoardCell({
               {formatRentDisplay(currentRent)}
             </span>
             {isMonopolized && (
-              <span className="text-[7.5px] sm:text-[9px] font-black text-amber-600 dark:text-amber-400 animate-pulse flex-shrink-0" title="Monopoly Set 1.5× Rent Active">
+              <span className="text-[7.5px] sm:text-[9px] font-black text-amber-600 dark:text-amber-400 animate-pulse flex-shrink-0" title={t('cell.setBonus')}>
                 <Glyph name="crown" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
               </span>
             )}
             {isWorldCupHost && (
-              <span className="text-[7.5px] sm:text-[9px] font-black text-amber-500 dark:text-amber-300 animate-pulse flex-shrink-0" title="World Cup 2× Rent Active">
+              <span className="text-[7.5px] sm:text-[9px] font-black text-amber-500 dark:text-amber-300 animate-pulse flex-shrink-0" title={t('cell.worldCupBonus')}>
                 <Glyph name="trophy" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
               </span>
             )}
@@ -809,6 +814,7 @@ function MonopolySetCelebrationModal({
   } | null;
   onDismiss?: () => void;
 }) {
+  const t = useTranslations('play.monopoly');
   useEffect(() => {
     if (!celebration) return;
     const timer = setTimeout(() => {
@@ -821,7 +827,7 @@ function MonopolySetCelebrationModal({
 
   const colorStyle = COLOR_GROUP_STYLES[celebration.colorGroup] || COLOR_GROUP_STYLES.brown;
   const tokenStyle = TOKEN_STYLES[celebration.tokenColor] || TOKEN_STYLES.red;
-  const groupTitle = celebration.colorGroup.replace('_', ' ').toUpperCase();
+  const groupTitle = t(`groups.${celebration.colorGroup as 'brown'}`);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md animate-in fade-in duration-300 select-none pointer-events-auto">
@@ -845,7 +851,7 @@ function MonopolySetCelebrationModal({
 
         {/* Header */}
         <h3 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-amber-300 drop-shadow-sm">
-          MONOPOLY COMPLETED!
+          {t('celebration.title')}
         </h3>
 
         {/* Player Badge */}
@@ -857,12 +863,12 @@ function MonopolySetCelebrationModal({
             {celebration.username}
           </span>
           <span className="text-[10px] uppercase font-bold text-amber-400">
-            OWNER
+            {t('celebration.owner')}
           </span>
         </div>
 
         <p className="text-xs sm:text-sm text-slate-300 font-medium mb-3">
-          Has acquired the complete <span className="font-black text-amber-300">{groupTitle}</span> set!
+          {t.rich('celebration.body', { group: () => <span className="font-black text-amber-300">{groupTitle}</span> })}
         </p>
 
         {/* Property Chips */}
@@ -885,7 +891,7 @@ function MonopolySetCelebrationModal({
         </div>
 
         <p className="text-[10px] text-slate-400 mt-3 italic">
-          Tap anywhere to continue
+          {t('celebration.tap')}
         </p>
       </motion.div>
     </div>
@@ -903,6 +909,7 @@ function BankruptcyModal({
     tokenColor: MonopolyTokenColor;
   } | null;
 }) {
+  const t = useTranslations('play.monopoly');
   if (!player) return null;
   const token = TOKEN_STYLES[player.tokenColor] || TOKEN_STYLES.red;
 
@@ -927,7 +934,7 @@ function BankruptcyModal({
 
         {/* Header */}
         <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-rose-400 drop-shadow-md">
-          BANKRUPT!
+          {t('bankrupt.title')}
         </h3>
 
         {/* Player Badge */}
@@ -939,16 +946,16 @@ function BankruptcyModal({
             {player.username}
           </span>
           <span className="text-[10px] uppercase font-bold text-rose-400 bg-rose-950 px-2 py-0.5 rounded-full border border-rose-800">
-            ELIMINATED
+            {t('bankrupt.eliminated')}
           </span>
         </div>
 
         <p className="text-xs sm:text-sm text-slate-300 font-medium">
-          Ran out of funds to pay expenses and has gone bankrupt!
+          {t('bankrupt.body')}
         </p>
 
         <div className="mt-4 inline-block px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-mono font-bold animate-pulse">
-          Declaring game outcome...
+          {t('bankrupt.declaring')}
         </div>
       </motion.div>
     </div>
@@ -964,6 +971,7 @@ function DiceDisplay({
   dice: [number, number] | null;
   isRolling: boolean;
 }) {
+  const t = useTranslations('play.monopoly');
   const [displayDice, setDisplayDice] = useState<[number, number]>(dice || [1, 1]);
 
   // When rolling finishes or when dice changes while not rolling, ALWAYS synchronize with the exact server dice!
@@ -1038,7 +1046,7 @@ function DiceDisplay({
       <div className="min-h-[16px] flex items-center justify-center">
         {isRolling ? (
           <span className="text-[10px] sm:text-xs font-black tracking-widest text-amber-300 dark:text-amber-400 animate-pulse">
-            ROLLING...
+            {t('dice.rolling')}
           </span>
         ) : diceSum !== null ? (
           <span className={`text-[10px] sm:text-xs font-black tracking-wider ${isDoubles ? 'text-amber-300 animate-bounce' : 'text-amber-200/90 dark:text-amber-300/80'}`}>
@@ -1047,7 +1055,7 @@ function DiceDisplay({
             {isDoubles && (
               <>
                 {' '}
-                <Glyph name="sparkle" /> DOUBLES! <Glyph name="sparkle" />
+                <Glyph name="sparkle" /> {t('dice.doubles')} <Glyph name="sparkle" />
               </>
             )}
           </span>
@@ -1142,6 +1150,7 @@ function CompactPlayerCard({
   isSelf: boolean;
   isMoving?: boolean;
 }) {
+  const t = useTranslations('play.monopoly');
   const token = TOKEN_STYLES[player.tokenColor] || TOKEN_STYLES.red;
   const balanceToShow = displayedBalance !== undefined ? displayedBalance : player.balance;
 
@@ -1165,12 +1174,12 @@ function CompactPlayerCard({
             {player.username}
           </span>
           {isSelf && (
-            <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" title="You" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" title={t('card.you')} />
           )}
           {player.inJail && (
             <span className="text-[9px] bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 px-1.5 py-0.2 rounded-md font-black border border-rose-300 dark:border-rose-800/50">
               <Glyph name="lock" size={9} strokeWidth={2.5} className="mr-0.5" />
-              JAIL
+              {t('card.jail')}
             </span>
           )}
         </div>
@@ -1189,7 +1198,7 @@ function CompactPlayerCard({
       {isCurrentTurn && (
         <span className="text-[10px] sm:text-xs text-amber-600 dark:text-amber-400 font-black animate-pulse px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700/60">
           <Glyph name="dice" size={12} className="mr-1" />
-          TURN
+          {t('card.turn')}
         </span>
       )}
     </div>
@@ -1217,15 +1226,16 @@ function BuildHouseModal({
   onBuild: (targetLevel: number) => void;
   onSkip: () => void;
 }) {
+  const t = useTranslations('play.monopoly');
   const space = MONOPOLY_BOARD[offer.spaceIndex];
   const colorStyle = space?.colorGroup ? COLOR_GROUP_STYLES[space.colorGroup] : null;
   const isFirstPurchase = offer.currentLevel === 0;
 
   const levels = [
-    { level: 1, name: 'House Lv.1', glyph: 'house' as GlyphName, count: 1, baseCost: offer.costs[0] },
-    { level: 2, name: 'House Lv.2', glyph: 'house' as GlyphName, count: 2, baseCost: offer.costs[1] },
-    { level: 3, name: 'House Lv.3', glyph: 'house' as GlyphName, count: 3, baseCost: offer.costs[2] },
-    { level: 4, name: 'Hotel', glyph: 'hotel' as GlyphName, count: 1, baseCost: offer.costs[3] },
+    { level: 1, name: t('levels.1'), glyph: 'house' as GlyphName, count: 1, baseCost: offer.costs[0] },
+    { level: 2, name: t('levels.2'), glyph: 'house' as GlyphName, count: 2, baseCost: offer.costs[1] },
+    { level: 3, name: t('levels.3'), glyph: 'house' as GlyphName, count: 3, baseCost: offer.costs[2] },
+    { level: 4, name: t('levels.4'), glyph: 'hotel' as GlyphName, count: 1, baseCost: offer.costs[3] },
   ];
 
   return (
@@ -1242,15 +1252,15 @@ function BuildHouseModal({
             <Glyph name={isFirstPurchase ? 'house' : 'hammer'} size={26} />
             <div>
               <h3 className="text-base font-black tracking-wide">
-                {isFirstPurchase ? 'BUY & BUILD PROPERTY' : 'UPGRADE PROPERTY'}
+                {isFirstPurchase ? t('build.buyTitle') : t('build.upgradeTitle')}
               </h3>
               <p className="text-xs font-bold opacity-90">
-                {offer.spaceName} • {isFirstPurchase ? 'New Purchase' : HOUSE_LEVEL_LABELS[offer.currentLevel]}
+                {offer.spaceName} • {isFirstPurchase ? t('build.newPurchase') : t(`levels.${offer.currentLevel as 0}`)}
               </p>
             </div>
           </div>
           <div className="text-right">
-            <span className="text-[10px] uppercase tracking-wider block opacity-80">Your Cash</span>
+            <span className="text-[10px] uppercase tracking-wider block opacity-80">{t('build.yourCash')}</span>
             <span className="text-sm font-mono font-black text-amber-200">
               ${playerBalance.toLocaleString()}
             </span>
@@ -1285,7 +1295,7 @@ function BuildHouseModal({
                       ))}
                     </span>
                     <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-black/10 dark:bg-white/10">
-                      Lv.{level}
+                      {t('build.lv', { level })}
                     </span>
                   </div>
 
@@ -1294,19 +1304,19 @@ function BuildHouseModal({
                       {name}
                     </div>
                     <div className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                      {isAlreadyBuilt ? 'Built' : `Cost: $${baseCost.toLocaleString()}`}
+                      {isAlreadyBuilt ? t('build.built') : t('build.cost', { amount: baseCost.toLocaleString() })}
                     </div>
                   </div>
 
                   {isAlreadyBuilt ? (
                     <span className="text-[10px] font-bold text-slate-400 text-center py-1">
                       <Glyph name="check" size={11} strokeWidth={2.5} className="mr-0.5" />
-                      Built
+                      {t('build.built')}
                     </span>
                   ) : isLocked ? (
                     <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 text-center py-1 bg-amber-100/60 dark:bg-amber-950/40 rounded-lg">
                       <Glyph name="lock" size={10} className="mr-0.5" />
-                      2nd Visit Only
+                      {t('build.secondVisit')}
                     </span>
                   ) : canAfford ? (
                     <motion.button
@@ -1315,12 +1325,12 @@ function BuildHouseModal({
                       onClick={() => onBuild(level)}
                       className="w-full py-1.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-[11px] shadow cursor-pointer transition-all"
                     >
-                      {isFirstPurchase ? `BUY LV.${level}` : `BUILD LV.${level}`}
+                      {isFirstPurchase ? t('build.buyLv', { level }) : t('build.buildLv', { level })}
                     </motion.button>
                   ) : (
                     <span className="text-[10px] font-bold text-rose-500 text-center py-1 bg-rose-50 dark:bg-rose-950/40 rounded-lg">
                       <Glyph name="close" size={10} strokeWidth={2.5} className="mr-0.5" />
-                      Not enough cash
+                      {t('build.noCash')}
                     </span>
                   )}
                 </div>
@@ -1336,7 +1346,7 @@ function BuildHouseModal({
               onClick={onSkip}
               className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
             >
-              {isFirstPurchase ? 'PASS' : 'SKIP BUILDING'}
+              {isFirstPurchase ? t('pass') : t('build.skip')}
             </motion.button>
           </div>
         </div>
@@ -1371,6 +1381,8 @@ export function MonopolyBoard({
   onSelectChanceTarget,
   endReason,
 }: MonopolyBoardProps) {
+  const t = useTranslations('play.monopoly');
+  const chance = useChanceText();
   const players = gameState?.players ?? [];
   const currentTurnPlayerId = gameState?.currentTurnPlayerId;
   const turnPhase = gameState?.turnPhase ?? 'roll';
@@ -1972,7 +1984,7 @@ export function MonopolyBoard({
                     className="z-30 px-4 py-1.5 bg-emerald-500 text-slate-950 font-black rounded-full text-xs sm:text-sm shadow-2xl border-2 border-emerald-200 animate-bounce flex items-center gap-1.5 pointer-events-none"
                   >
                     <Glyph name="flag" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
-                    <span>{startBonusPlayer} passed START: +$250 Salary!</span>
+                    <span>{t('startBonus', { name: startBonusPlayer })}</span>
                     <Glyph name="coins" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
                   </motion.div>
                 )}
@@ -1991,8 +2003,8 @@ export function MonopolyBoard({
                       <Glyph name={chanceToast.icon} size={26} className="flex-shrink-0" />
                     )}
                     <div className="flex flex-col text-left leading-tight">
-                      <span className="text-amber-300 font-extrabold text-[10px] sm:text-[11px] uppercase tracking-wider">{chanceToast.title}</span>
-                      <span className="text-white text-xs sm:text-sm font-black">{chanceToast.description}</span>
+                      <span className="text-amber-300 font-extrabold text-[10px] sm:text-[11px] uppercase tracking-wider">{chance.title(chanceToast.title)}</span>
+                      <span className="text-white text-xs sm:text-sm font-black">{chance.description(chanceToast.description)}</span>
                     </div>
                   </motion.div>
                 )}
@@ -2008,11 +2020,11 @@ export function MonopolyBoard({
                 >
                   <div className="px-6 py-3 bg-amber-400 text-slate-950 font-black rounded-2xl text-base sm:text-lg shadow-2xl border-2 border-amber-200 animate-bounce text-center">
                     <Glyph name="trophy" className="mr-1.5" />
-                    {players.find((p) => p.playerId === winner)?.username || gameState?.players?.find((p) => p.playerId === winner)?.username || room?.players?.find((p) => p.id === winner)?.username || 'WINNER'} WINS!
+                    {players.find((p) => p.playerId === winner)?.username || gameState?.players?.find((p) => p.playerId === winner)?.username || room?.players?.find((p) => p.id === winner)?.username || t('winnerFallback')}{' '}{t('wins')}
                     {endReason === 'disconnect' && (
                       <div className="text-xs font-bold mt-1 text-slate-900">
                         <Glyph name="exit" size={12} className="mr-1" />
-                        Opponent left the match
+                        {t('opponentLeft')}
                       </div>
                     )}
                   </div>
@@ -2024,7 +2036,7 @@ export function MonopolyBoard({
                       className="px-6 py-2.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs sm:text-sm shadow-2xl border-2 border-white/20 cursor-pointer flex items-center gap-1.5 transition-transform"
                     >
                       <Glyph name="refresh" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
-                      <span>PLAY AGAIN (REMATCH)</span>
+                      <span>{t('playAgainRematch')}</span>
                     </motion.button>
                   )}
                 </motion.div>
@@ -2037,10 +2049,10 @@ export function MonopolyBoard({
                     {isRollingDice ? (
                       <>
                         <Glyph name="dice" className="mr-1" />
-                        Rolling dice...
+                        {t('rollingDice')}
                       </>
                     ) : (
-                      'Moving...'
+                      t('moving')
                     )}
                   </span>
                 </div>
@@ -2069,14 +2081,14 @@ export function MonopolyBoard({
                           : 'shield'
                       }
                     />
-                    <span>{pendingChanceTarget.title}</span>
+                    <span>{chance.title(pendingChanceTarget.title)}</span>
                   </div>
                   <p className="text-[11px] text-slate-200 font-medium leading-tight">
-                    {pendingChanceTarget.description}
+                    {chance.description(pendingChanceTarget.description)}
                   </p>
                   <div className="text-[10px] text-purple-300 font-mono font-bold bg-purple-950/80 px-2 py-0.5 rounded-lg border border-purple-500/40">
                     <Glyph name="target" size={11} className="mr-1" />
-                    Click a highlighted city on the board to apply!
+                    {t('target.apply')}
                   </div>
                 </motion.div>
               )}
@@ -2090,14 +2102,14 @@ export function MonopolyBoard({
                 >
                   <div className="flex items-center justify-center gap-1.5 text-amber-400 font-black text-xs sm:text-sm tracking-wider">
                     <Glyph name="trophy" size={18} className="animate-bounce" />
-                    <span>SELECT WORLD CUP HOST</span>
+                    <span>{t('target.worldCupTitle')}</span>
                   </div>
                   <p className="text-[11px] text-slate-200 font-medium leading-tight">
-                    Click one of your highlighted properties on the board to host the World Cup!
+                    {t('target.worldCupBody')}
                   </p>
                   <div className="text-[10px] text-emerald-300 font-mono font-bold bg-emerald-950/80 px-2 py-0.5 rounded-lg border border-emerald-500/40">
                     <Glyph name="coins" size={11} className="mr-1" />
-                    Rent on the host property will be DOUBLED (2×)!
+                    {t('target.worldCupNote')}
                   </div>
                 </motion.div>
               )}
@@ -2111,14 +2123,14 @@ export function MonopolyBoard({
                 >
                   <div className="flex items-center justify-center gap-1.5 text-sky-400 font-black text-xs sm:text-sm tracking-wider">
                     <Glyph name="plane" size={18} className="animate-bounce" />
-                    <span>WORLD TOUR FLIGHT</span>
+                    <span>{t('target.worldTourTitle')}</span>
                   </div>
                   <p className="text-[11px] text-slate-200 font-medium leading-tight">
-                    Click any highlighted city or beach on the board to travel!
+                    {t('target.worldTourBody')}
                   </p>
                   <div className="text-[10px] text-amber-300 font-mono font-bold bg-amber-950/80 px-2 py-0.5 rounded-lg border border-amber-500/40">
                     <Glyph name="coins" size={11} className="mr-1" />
-                    Passing START earns +$250 salary
+                    {t('target.worldTourNote')}
                   </div>
                 </motion.div>
               )}
@@ -2140,7 +2152,7 @@ export function MonopolyBoard({
                     className="px-8 py-3.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-2xl text-base sm:text-lg shadow-2xl cursor-pointer transition-all tracking-wider z-20 border-2 border-white/20 ring-4 ring-cta/20"
                   >
                     <Glyph name="dice" size={20} className="mr-2" />
-                    ROLL DICE
+                    {t('rollDice')}
                   </motion.button>
                 )}
 
@@ -2152,11 +2164,11 @@ export function MonopolyBoard({
                   className="z-20 bg-slate-900/95 border-2 border-emerald-400/80 p-3 rounded-2xl shadow-2xl text-center space-y-2 max-w-[280px] w-full"
                 >
                   <div className="text-[10px] uppercase font-black tracking-wider text-emerald-400">
-                    LANDED ON UNOWNED PROPERTY
+                    {t('buy.title')}
                   </div>
                   <div className="text-sm font-black text-white">{buyOffer.spaceName}</div>
                   <div className="text-xs font-mono font-black text-emerald-300">
-                    Price: ${buyOffer.price ? buyOffer.price.toLocaleString() : '0'}
+                    {t('buy.price', { amount: buyOffer.price ? buyOffer.price.toLocaleString() : '0' })}
                   </div>
                   <div className="flex gap-2 pt-1">
                     {myPlayer && buyOffer.price != null && (displayedBalances[myPlayer.playerId] ?? myPlayer.balance) >= buyOffer.price ? (
@@ -2167,11 +2179,11 @@ export function MonopolyBoard({
                         className="flex-1 py-2 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs shadow-md cursor-pointer"
                       >
                         <Glyph name="house" size={13} className="mr-1" />
-                        BUY
+                        {t('buy.buy')}
                       </motion.button>
                     ) : (
                       <span className="flex-1 py-2 bg-slate-800 text-slate-500 font-bold rounded-xl text-[11px]">
-                        CAN'T AFFORD
+                        {t('buy.cantAfford')}
                       </span>
                     )}
                     <motion.button
@@ -2180,7 +2192,7 @@ export function MonopolyBoard({
                       onClick={onEndTurn}
                       className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs border border-slate-600 cursor-pointer"
                     >
-                      PASS
+                      {t('pass')}
                     </motion.button>
                   </div>
                 </motion.div>
@@ -2194,13 +2206,13 @@ export function MonopolyBoard({
                   className="z-20 bg-rose-950/95 border-2 border-rose-500 p-3 rounded-2xl shadow-2xl text-center space-y-2 max-w-[280px] w-full"
                 >
                   <div className="text-[10px] uppercase font-black tracking-wider text-rose-300 flex items-center justify-center gap-1">
-                    <Glyph name="alert" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" /> DEBT PAYMENT REQUIRED
+                    <Glyph name="alert" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" /> {t('debt.title')}
                   </div>
                   <div className="text-xs font-black text-white">
-                    Owe ${gameState.pendingDebt.amount ? gameState.pendingDebt.amount.toLocaleString() : '0'} for {gameState.pendingDebt.spaceName}
+                    {t('debt.owe', { amount: gameState.pendingDebt.amount ? gameState.pendingDebt.amount.toLocaleString() : '0', place: gameState.pendingDebt.spaceName ?? '' })}
                   </div>
                   <div className="text-[11px] font-mono font-bold text-rose-200">
-                    Your Cash: ${(displayedBalances[myPlayer?.playerId ?? ''] ?? myPlayer?.balance ?? 0).toLocaleString()}
+                    {t('debt.cash', { amount: (displayedBalances[myPlayer?.playerId ?? ''] ?? myPlayer?.balance ?? 0).toLocaleString() })}
                   </div>
                   {myPlayer && gameState.pendingDebt.amount != null && (displayedBalances[myPlayer.playerId] ?? myPlayer.balance) >= gameState.pendingDebt.amount ? (
                     <motion.button
@@ -2210,12 +2222,12 @@ export function MonopolyBoard({
                       className="w-full py-2.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs shadow-lg cursor-pointer"
                     >
                       <Glyph name="cash" size={13} className="mr-1" />
-                      PAY DEBT (${gameState.pendingDebt.amount.toLocaleString()})
+                      {t('debt.pay', { amount: gameState.pendingDebt.amount.toLocaleString() })}
                     </motion.button>
                   ) : (
                     <div className="space-y-1.5">
                       <div className="text-[10px] text-amber-200 font-bold bg-amber-950/80 p-1.5 rounded-lg border border-amber-700/60">
-                        Need ${((gameState.pendingDebt.amount ?? 0) - (displayedBalances[myPlayer?.playerId ?? ''] ?? myPlayer?.balance ?? 0)).toLocaleString()} more! Sell properties on right panel.
+                        {t('debt.need', { amount: ((gameState.pendingDebt.amount ?? 0) - (displayedBalances[myPlayer?.playerId ?? ''] ?? myPlayer?.balance ?? 0)).toLocaleString() })}
                       </div>
                       <motion.button
                         whileHover={{ scale: 1.02 }}
@@ -2224,7 +2236,7 @@ export function MonopolyBoard({
                         className="w-full py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-[11px] cursor-pointer"
                       >
                         <Glyph name="skull" size={12} className="mr-1" />
-                        CONCEDE & BANKRUPT
+                        {t('debt.concede')}
                       </motion.button>
                     </div>
                   )}
@@ -2235,7 +2247,7 @@ export function MonopolyBoard({
               {!winner && !bankruptModalPlayer && !isWinnerVisible && !isAnyMoving && !isMyTurn && gameState && (
                 <div className="text-xs sm:text-sm font-bold text-amber-100 dark:text-amber-200/90 animate-pulse bg-black/40 dark:bg-slate-900/70 px-4 py-2 rounded-full border border-amber-300/30 dark:border-amber-400/20 z-10">
                   <Glyph name="hourglass" size={14} className="mr-1" />
-                  Waiting for {players.find((p) => p.playerId === currentTurnPlayerId)?.username}...
+                  {t('waitingFor', { name: players.find((p) => p.playerId === currentTurnPlayerId)?.username ?? '' })}
                 </div>
               )}
 
@@ -2261,7 +2273,7 @@ export function MonopolyBoard({
                         <div className="font-black text-white dark:text-slate-100 truncate text-xs">{p.username}</div>
                         <div className="text-slate-200 dark:text-slate-300 truncate text-[11px] font-medium">
                           <Glyph name="pin" size={11} className="mr-0.5" />
-                          {space?.name || 'Unknown'}
+                          {space ? (SPECIAL_SPACES.has(space.type) ? t(`spaces.${space.type as 'go'}`) : space.name) : t('unknown')}
                         </div>
                       </div>
                     </div>
@@ -2279,7 +2291,7 @@ export function MonopolyBoard({
         {/* Room Info Header */}
         <div className="px-4 py-3.5 border-b border-slate-200/90 dark:border-slate-700/60 bg-slate-50/90 dark:bg-slate-800/60 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">ROOM</span>
+            <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{t('room')}</span>
             {roomId && (
               <span className="text-xs sm:text-sm font-mono font-black text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-slate-950/80 px-2.5 py-1 rounded-xl border border-amber-200 dark:border-slate-700/60">
                 {roomId}
@@ -2294,7 +2306,7 @@ export function MonopolyBoard({
                 onClick={onRematch}
                 className="px-3 py-1 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs shadow-md cursor-pointer"
               >
-                REMATCH
+                {t('rematch')}
               </motion.button>
             )}
             {onLeaveRoom && (
@@ -2304,7 +2316,7 @@ export function MonopolyBoard({
                 onClick={onLeaveRoom}
                 className="px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-black rounded-xl text-xs border border-slate-300 dark:border-slate-700/60 transition-colors cursor-pointer"
               >
-                LEAVE
+                {t('leave')}
               </motion.button>
             )}
           </div>
@@ -2316,7 +2328,7 @@ export function MonopolyBoard({
           <div className="space-y-2">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
               <Glyph name="users" size={13} className="mr-1" />
-              Players ({players.length})
+              {t('players', { count: players.length })}
             </h4>
             {players.map((p) => (
               <CompactPlayerCard
@@ -2342,7 +2354,7 @@ export function MonopolyBoard({
               <div className="flex items-center justify-between mb-2 px-1">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <Glyph name="castle" size={13} className="mr-1" />
-                  My Properties ({myPlayer.ownedProperties.length})
+                  {t('myProperties', { count: myPlayer.ownedProperties.length })}
                 </h4>
               </div>
               <div className="space-y-2 max-h-[340px] overflow-y-auto pr-0.5 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700">
@@ -2408,7 +2420,7 @@ export function MonopolyBoard({
                             </div>
                             {space?.price ? (
                               <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                                Val: ${space.price}
+                                {t('value', { amount: space.price })}
                               </span>
                             ) : null}
                           </div>
@@ -2421,9 +2433,9 @@ export function MonopolyBoard({
                             whileTap={{ scale: 0.95 }}
                             onClick={() => onSellProperty(idx)}
                             className="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/70 dark:hover:bg-amber-900/90 text-amber-800 dark:text-amber-300 font-black rounded-xl text-xs border border-amber-300 dark:border-amber-700/60 flex-shrink-0 cursor-pointer shadow-xs"
-                            title={`Sell ${space?.name} for $${saleValue} (80% value)`}
+                            title={t('sellTitle', { city: space?.name ?? '', amount: saleValue })}
                           >
-                            Sell +${saleValue}
+                            {t('sell', { amount: saleValue })}
                           </motion.button>
                         )}
                       </div>

@@ -2208,6 +2208,195 @@
         "plainWin": "あなたの勝ち！",
         "plainLoss": "あなたの負け。"
       }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "都市を解体",
+          "demolishCard": "解体カード！",
+          "demolishBonus": "解体ボーナス",
+          "cityBlackout": "都市停電",
+          "blackoutCard": "停電カード！",
+          "blackoutBonus": "停電ボーナス",
+          "downgradeBuilding": "建物を格下げ",
+          "downgradeCard": "格下げカード！",
+          "downgradeBonus": "格下げボーナス",
+          "assetShield": "資産シールド",
+          "assetShieldCard": "シールドカード！",
+          "shieldBonus": "シールドボーナス",
+          "freeFlight": "無料航空券！",
+          "lostAtSea": "海で遭難！",
+          "dividend": "テック株の配当",
+          "lottery": "グランドくじ",
+          "inheritance": "家族の遺産",
+          "consultancy": "コンサル契約",
+          "medical": "医療費",
+          "speeding": "スピード違反",
+          "renovation": "都市整備税",
+          "surprise": "サプライズボーナス",
+          "powerRestored": "電力復旧！",
+          "shielded": "資産を保護！",
+          "demolished": "都市を解体！",
+          "blackoutTriggered": "停電発生！",
+          "downgraded": "建物を格下げ！"
+        },
+        "desc": {
+          "pickDemolish": "相手のハイライトされた都市をクリックして解体！",
+          "bonusDemolish": "解体できる相手の都市がありません — $200のボーナス！",
+          "pickBlackout": "相手の都市をクリックして停電（3周の間、家賃$0）！",
+          "bonusBlackout": "停電にできる相手の都市がありません — $150のボーナス！",
+          "pickDowngrade": "家のある相手の都市をクリックして1段階格下げ！",
+          "bonusDowngrade": "格下げできる相手の建物がありません — $150のボーナス！",
+          "pickShield": "自分の都市を1つクリックしてエネルギーシールドで守ろう！",
+          "bonusShield": "守れる都市がありません — $200のボーナス！",
+          "dividend": "海外テック株が急騰！$200を受け取る",
+          "lottery": "メガくじの大当たり！$300を受け取る",
+          "inheritance": "海外から遺産を相続！$250を受け取る",
+          "consultancy": "企業コンサル契約を締結！$150を受け取る",
+          "medical": "緊急の歯科・健康診断費用。$150を支払う",
+          "speeding": "スポーツカーでスピード違反。$100を支払う",
+          "renovation": "市の道路・インフラ費用。$120を支払う",
+          "surprise": "$100を受け取る",
+          "drewDemolish": "{name}が都市解体カードを引いた！",
+          "drewBlackout": "{name}が都市停電カードを引いた！",
+          "drewDowngrade": "{name}が建物格下げカードを引いた！",
+          "drewShield": "{name}が資産シールドカードを引いた！",
+          "freeFlight": "{name}がワールドツアー無料航空券を手に入れた！",
+          "lostAtSea": "突然の台風で{name}が無人島へ流された！",
+          "powerRestored": "{name}が{city}を訪れた — 電力復旧！",
+          "shielded": "{name}がエネルギーシールドで{city}を守った！",
+          "demolished": "{name}が{owner}の{city}を解体した！",
+          "blackoutTriggered": "{city}が停電（家賃 = $0）、START通過3周の間！",
+          "downgraded": "{city}がLv.{level}に格下げ！"
+        }
+      },
+      "spaces": {
+        "go": "スタート",
+        "jail": "無人島",
+        "world_cup": "ワールドカップ",
+        "world_tour": "ワールドツアー",
+        "chance": "チャンス",
+        "tax": "税金"
+      },
+      "cell": {
+        "target": "{city}を選ぶ",
+        "hostWorldCup": "{city}でワールドカップ開催",
+        "flyTo": "{city}へ飛ぶ",
+        "owner": "所有者：{color}",
+        "worldCupHost": "ワールドカップ開催都市：家賃2倍！",
+        "shielded": "資産シールドで保護中",
+        "blackout": "停電：家賃$0！（START通過あと{laps}周）",
+        "setBonus": "独占セット：家賃1.5倍",
+        "worldCupBonus": "ワールドカップ：家賃2倍"
+      },
+      "tokens": {
+        "red": "赤",
+        "blue": "青",
+        "green": "緑",
+        "yellow": "黄"
+      },
+      "groups": {
+        "brown": "ブラウン",
+        "light_blue": "ライトブルー",
+        "pink": "ピンク",
+        "orange": "オレンジ",
+        "red": "レッド",
+        "yellow": "イエロー",
+        "green": "グリーン",
+        "dark_blue": "ダークブルー",
+        "beach": "ビーチ"
+      },
+      "celebration": {
+        "title": "独占達成！",
+        "owner": "オーナー",
+        "body": "<group></group>セットを独占しました！",
+        "tap": "どこかをタップして続行"
+      },
+      "bankrupt": {
+        "title": "破産！",
+        "eliminated": "脱落",
+        "body": "支払う資金が尽きて破産しました！",
+        "declaring": "結果を発表中..."
+      },
+      "dice": {
+        "rolling": "ロール中...",
+        "doubles": "ゾロ目！"
+      },
+      "card": {
+        "you": "あなた",
+        "jail": "島",
+        "turn": "手番"
+      },
+      "levels": {
+        "0": "空き地",
+        "1": "家 Lv.1",
+        "2": "家 Lv.2",
+        "3": "家 Lv.3",
+        "4": "ホテル"
+      },
+      "build": {
+        "buyTitle": "購入して建設",
+        "upgradeTitle": "物件をアップグレード",
+        "newPurchase": "新規購入",
+        "yourCash": "所持金",
+        "lv": "Lv.{level}",
+        "built": "建設済み",
+        "cost": "費用：${amount}",
+        "secondVisit": "2回目の訪問から",
+        "buyLv": "Lv.{level}を購入",
+        "buildLv": "Lv.{level}を建設",
+        "noCash": "所持金が足りません",
+        "skip": "建設しない"
+      },
+      "pass": "パス",
+      "startBonus": "{name}がSTART通過：給料+$250！",
+      "winnerFallback": "勝者",
+      "wins": "の勝ち！",
+      "opponentLeft": "相手が退出しました",
+      "playAgainRematch": "もう一度（再戦）",
+      "rollingDice": "サイコロを振っています...",
+      "moving": "移動中...",
+      "target": {
+        "apply": "盤面のハイライトされた都市をクリックして適用！",
+        "worldCupTitle": "ワールドカップ開催地を選ぶ",
+        "worldCupBody": "ハイライトされた自分の物件をクリックしてワールドカップを開催！",
+        "worldCupNote": "開催物件の家賃が2倍に！",
+        "worldTourTitle": "ワールドツアーのフライト",
+        "worldTourBody": "ハイライトされた都市かビーチをクリックして移動！",
+        "worldTourNote": "START通過で給料+$250"
+      },
+      "rollDice": "サイコロを振る",
+      "buy": {
+        "title": "持ち主のいない物件に止まった",
+        "price": "価格：${amount}",
+        "buy": "購入",
+        "cantAfford": "買えません"
+      },
+      "debt": {
+        "title": "支払いが必要",
+        "owe": "{place}で${amount}の支払い",
+        "cash": "所持金：${amount}",
+        "pay": "支払う（${amount}）",
+        "need": "あと${amount}必要！右のパネルで物件を売却しよう。",
+        "concede": "降参して破産"
+      },
+      "waitingFor": "{name}を待っています...",
+      "unknown": "不明",
+      "room": "ルーム",
+      "rematch": "再戦",
+      "leave": "退出",
+      "players": "プレイヤー（{count}）",
+      "myProperties": "自分の物件（{count}）",
+      "value": "価値：${amount}",
+      "sellTitle": "{city}を${amount}で売却（価値の80%）",
+      "sell": "売却 +${amount}",
+      "lobby": {
+        "subtitle": "リアルタイム対戦の不動産ゲーム — 2〜4人",
+        "needMore": "{count}/4人 — 参加者を待っています...",
+        "hostCanStart": "{count}/4人 — ホストが開始できます！",
+        "host": "（ホスト）",
+        "start": "ゲーム開始（{count}/4）"
+      }
     }
   }
 }

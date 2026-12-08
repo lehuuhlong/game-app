@@ -2208,6 +2208,195 @@
         "plainWin": "Bạn thắng!",
         "plainLoss": "Bạn thua."
       }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "PHÁ HỦY THÀNH PHỐ",
+          "demolishCard": "THẺ PHÁ HỦY!",
+          "demolishBonus": "THƯỞNG PHÁ HỦY",
+          "cityBlackout": "CÚP ĐIỆN THÀNH PHỐ",
+          "blackoutCard": "THẺ CÚP ĐIỆN!",
+          "blackoutBonus": "THƯỞNG CÚP ĐIỆN",
+          "downgradeBuilding": "HẠ CẤP CÔNG TRÌNH",
+          "downgradeCard": "THẺ HẠ CẤP!",
+          "downgradeBonus": "THƯỞNG HẠ CẤP",
+          "assetShield": "LÁ CHẮN TÀI SẢN",
+          "assetShieldCard": "THẺ LÁ CHẮN!",
+          "shieldBonus": "THƯỞNG LÁ CHẮN",
+          "freeFlight": "VÉ BAY MIỄN PHÍ!",
+          "lostAtSea": "LẠC TRÊN BIỂN!",
+          "dividend": "CỔ TỨC CÔNG NGHỆ",
+          "lottery": "XỔ SỐ ĐỘC ĐẮC",
+          "inheritance": "THỪA KẾ GIA ĐÌNH",
+          "consultancy": "HỢP ĐỒNG TƯ VẤN",
+          "medical": "VIỆN PHÍ",
+          "speeding": "PHẠT QUÁ TỐC ĐỘ",
+          "renovation": "THUẾ CẢI TẠO ĐÔ THỊ",
+          "surprise": "THƯỞNG BẤT NGỜ",
+          "powerRestored": "CÓ ĐIỆN LẠI!",
+          "shielded": "ĐÃ BẢO VỆ TÀI SẢN!",
+          "demolished": "ĐÃ PHÁ HỦY THÀNH PHỐ!",
+          "blackoutTriggered": "ĐÃ CÚP ĐIỆN!",
+          "downgraded": "ĐÃ HẠ CẤP CÔNG TRÌNH!"
+        },
+        "desc": {
+          "pickDemolish": "Nhấp vào thành phố được đánh dấu của đối thủ để phá hủy!",
+          "bonusDemolish": "Không có thành phố đối thủ để phá — nhận thưởng $200!",
+          "pickBlackout": "Nhấp vào thành phố của đối thủ để cắt điện (tiền thuê thành $0 trong 3 vòng)!",
+          "bonusBlackout": "Không có thành phố đối thủ để cắt điện — nhận thưởng $150!",
+          "pickDowngrade": "Nhấp vào thành phố có nhà của đối thủ để hạ 1 cấp!",
+          "bonusDowngrade": "Không có công trình đối thủ để hạ cấp — nhận thưởng $150!",
+          "pickShield": "Nhấp 1 thành phố của bạn để bảo vệ bằng Lá chắn năng lượng!",
+          "bonusShield": "Không có thành phố để bảo vệ — nhận thưởng $200!",
+          "dividend": "Cổ phiếu công nghệ nước ngoài tăng vọt! Nhận $200",
+          "lottery": "Trúng giải độc đắc! Nhận $300",
+          "inheritance": "Nhận thừa kế từ nước ngoài! Nhận $250",
+          "consultancy": "Ký hợp đồng tư vấn doanh nghiệp! Nhận $150",
+          "medical": "Phí khám răng và sức khỏe khẩn cấp. Trả $150",
+          "speeding": "Bị bắt vì chạy quá tốc độ. Trả $100",
+          "renovation": "Phí đường sá & hạ tầng đô thị. Trả $120",
+          "surprise": "Nhận $100",
+          "drewDemolish": "{name} rút được thẻ Phá hủy thành phố!",
+          "drewBlackout": "{name} rút được thẻ Cúp điện thành phố!",
+          "drewDowngrade": "{name} rút được thẻ Hạ cấp công trình!",
+          "drewShield": "{name} rút được thẻ Lá chắn tài sản!",
+          "freeFlight": "{name} nhận được vé bay Du lịch thế giới miễn phí!",
+          "lostAtSea": "Một cơn bão bất ngờ cuốn {name} tới Đảo hoang!",
+          "powerRestored": "{name} đã ghé {city} — có điện lại!",
+          "shielded": "{name} đã bảo vệ {city} bằng Lá chắn năng lượng!",
+          "demolished": "{name} đã phá hủy {city} của {owner}!",
+          "blackoutTriggered": "{city} bị cắt điện (tiền thuê = $0) trong 3 vòng qua START!",
+          "downgraded": "{city} bị hạ xuống cấp {level}!"
+        }
+      },
+      "spaces": {
+        "go": "XUẤT PHÁT",
+        "jail": "Đảo hoang",
+        "world_cup": "World Cup",
+        "world_tour": "Du lịch thế giới",
+        "chance": "Cơ hội",
+        "tax": "Thuế"
+      },
+      "cell": {
+        "target": "Chọn {city}",
+        "hostWorldCup": "Tổ chức World Cup tại {city}",
+        "flyTo": "Bay tới {city}",
+        "owner": "Chủ: {color}",
+        "worldCupHost": "Thành phố đăng cai World Cup: tiền thuê ×2!",
+        "shielded": "Được Lá chắn tài sản bảo vệ",
+        "blackout": "Cúp điện: tiền thuê $0! (còn {laps} vòng qua START)",
+        "setBonus": "Độc quyền cả bộ: tiền thuê ×1.5",
+        "worldCupBonus": "World Cup: tiền thuê ×2"
+      },
+      "tokens": {
+        "red": "Đỏ",
+        "blue": "Xanh dương",
+        "green": "Xanh lá",
+        "yellow": "Vàng"
+      },
+      "groups": {
+        "brown": "NÂU",
+        "light_blue": "XANH NHẠT",
+        "pink": "HỒNG",
+        "orange": "CAM",
+        "red": "ĐỎ",
+        "yellow": "VÀNG",
+        "green": "XANH LÁ",
+        "dark_blue": "XANH ĐẬM",
+        "beach": "BÃI BIỂN"
+      },
+      "celebration": {
+        "title": "ĐỘC QUYỀN HOÀN TẤT!",
+        "owner": "CHỦ SỞ HỮU",
+        "body": "Đã sở hữu trọn bộ <group></group>!",
+        "tap": "Chạm bất kỳ đâu để tiếp tục"
+      },
+      "bankrupt": {
+        "title": "PHÁ SẢN!",
+        "eliminated": "BỊ LOẠI",
+        "body": "Hết tiền chi trả và đã phá sản!",
+        "declaring": "Đang công bố kết quả..."
+      },
+      "dice": {
+        "rolling": "ĐANG ĐỔ...",
+        "doubles": "ĐÔI!"
+      },
+      "card": {
+        "you": "Bạn",
+        "jail": "ĐẢO",
+        "turn": "LƯỢT"
+      },
+      "levels": {
+        "0": "Đất trống",
+        "1": "Nhà cấp 1",
+        "2": "Nhà cấp 2",
+        "3": "Nhà cấp 3",
+        "4": "Khách sạn"
+      },
+      "build": {
+        "buyTitle": "MUA & XÂY BẤT ĐỘNG SẢN",
+        "upgradeTitle": "NÂNG CẤP BẤT ĐỘNG SẢN",
+        "newPurchase": "Mua mới",
+        "yourCash": "Tiền của bạn",
+        "lv": "Cấp {level}",
+        "built": "Đã xây",
+        "cost": "Giá: ${amount}",
+        "secondVisit": "Chỉ từ lần ghé thứ 2",
+        "buyLv": "MUA CẤP {level}",
+        "buildLv": "XÂY CẤP {level}",
+        "noCash": "Không đủ tiền",
+        "skip": "BỎ QUA XÂY"
+      },
+      "pass": "BỎ QUA",
+      "startBonus": "{name} qua START: +$250 lương!",
+      "winnerFallback": "NGƯỜI THẮNG",
+      "wins": "CHIẾN THẮNG!",
+      "opponentLeft": "Đối thủ đã rời trận",
+      "playAgainRematch": "CHƠI LẠI (ĐẤU LẠI)",
+      "rollingDice": "Đang đổ xúc xắc...",
+      "moving": "Đang di chuyển...",
+      "target": {
+        "apply": "Nhấp vào thành phố được đánh dấu trên bàn để áp dụng!",
+        "worldCupTitle": "CHỌN NƠI ĐĂNG CAI WORLD CUP",
+        "worldCupBody": "Nhấp vào một bất động sản được đánh dấu của bạn để đăng cai World Cup!",
+        "worldCupNote": "Tiền thuê tại nơi đăng cai sẽ được NHÂN ĐÔI (×2)!",
+        "worldTourTitle": "CHUYẾN BAY VÒNG QUANH THẾ GIỚI",
+        "worldTourBody": "Nhấp vào thành phố hoặc bãi biển được đánh dấu để bay tới!",
+        "worldTourNote": "Đi qua START nhận +$250 lương"
+      },
+      "rollDice": "ĐỔ XÚC XẮC",
+      "buy": {
+        "title": "DỪNG Ở Ô CHƯA CÓ CHỦ",
+        "price": "Giá: ${amount}",
+        "buy": "MUA",
+        "cantAfford": "KHÔNG ĐỦ TIỀN"
+      },
+      "debt": {
+        "title": "CẦN TRẢ NỢ",
+        "owe": "Nợ ${amount} tại {place}",
+        "cash": "Tiền của bạn: ${amount}",
+        "pay": "TRẢ NỢ (${amount})",
+        "need": "Cần thêm ${amount}! Bán bất động sản ở bảng bên phải.",
+        "concede": "CHỊU THUA & PHÁ SẢN"
+      },
+      "waitingFor": "Đang chờ {name}...",
+      "unknown": "Không rõ",
+      "room": "PHÒNG",
+      "rematch": "ĐẤU LẠI",
+      "leave": "RỜI",
+      "players": "Người chơi ({count})",
+      "myProperties": "Tài sản của tôi ({count})",
+      "value": "Giá trị: ${amount}",
+      "sellTitle": "Bán {city} lấy ${amount} (80% giá trị)",
+      "sell": "Bán +${amount}",
+      "lobby": {
+        "subtitle": "Mua bán bất động sản nhiều người chơi theo thời gian thực — 2 đến 4 người",
+        "needMore": "{count}/4 người — đang chờ thêm...",
+        "hostCanStart": "{count}/4 người — chủ phòng có thể bắt đầu!",
+        "host": "(chủ phòng)",
+        "start": "Bắt đầu ({count}/4)"
+      }
     }
   }
 }
