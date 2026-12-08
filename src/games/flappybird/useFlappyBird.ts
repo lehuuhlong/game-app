@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FlappyConfig, FlappyGameState, FlappyParticle, FlappyPipe, FlappyActionEvent } from "./types";
+import { isTypingTarget } from "@/lib/keyTargets";
 
 const CONFIG: FlappyConfig = { canvasWidth: 480, canvasHeight: 640 };
 const STORAGE_KEY = "flappy-bird-high-score";
@@ -378,6 +379,7 @@ export function useFlappyBird(externalHighScore = 0) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (isTypingTarget(event.target)) return; // never hijack the sign-in dialog or other text fields
       if (["Space", "ArrowUp", "KeyW"].includes(event.code)) {
         event.preventDefault();
         flap();

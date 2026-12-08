@@ -28,7 +28,7 @@ Source of truth: `DESIGN.md` for tokens and rules, and `src/app/globals.css` for
    - Be Vietnam Pro (default sans) for everything else.
    - `font-mono tabular-nums` for every figure: it renders Be Vietnam Pro on paper and Geist Mono inside a screen.
 7. **SVG icons, not emojis**, for controls, badges and navigation, and no emoji in shell copy. Icons are drawn like pen strokes: `stroke="currentColor"`, 24×24 viewBox, round caps and joins.
-8. **Contrast.** Graphite muted `#64636d` is the floor on paper (5.7:1). Pen on paper is 4.9:1, but on a yellow sticky note it is only 4.0:1. On notes, small text is `#5b5230` (6.2:1) or ink, and pen only for large text.
+8. **Contrast.** Graphite muted `#64636d` is the floor on paper (5.7:1). Pen on paper is 4.9:1. Inside `.sticky-note` the pen re-points to `#b3263b` (4.6:1 or better on every note colour), so `text-pen` labels on notes pass; body lines on notes stay `#5b5230` (6.2:1) or ink. Pen on a `bg-sticky` element that is not a `.sticky-note` is still 4.0:1: large text or icons only.
 9. **Interaction.**
    - 44px touch targets (`min-h-11`; `.btn-*` already have them) and `FOCUS` rings (2px ink).
    - `.lift` on clickable cards (hover devices only).
@@ -50,10 +50,8 @@ Source of truth: `DESIGN.md` for tokens and rules, and `src/app/globals.css` for
 
 ### Known drift (legacy: don't copy; fix only when asked or when touching that element)
 
-- Some screen games still hard-code the old dark values (`bg-[#050a18]`, `bg-slate-950`, `border-cyan-500/30`, `text-amber-400`, `rounded-3xl … backdrop-blur-md` overlay cards) instead of screen tokens (`bg-background`, `bg-surface`, `border-border`).
-- Flappy Bird's canvas frame is not yet a `.screen`.
-- Small `text-pen` labels on yellow toasts and notes fall below 4.5:1.
-- `GameStage.tsx` is unused, and its `data-surface="arena"` wrapper would turn a whole page dark: don't adopt it for new games.
+- Space Invaders, Brick Breaker and Monopoly still hard-code the old dark values (`bg-[#050a18]`, `bg-slate-950`, `border-cyan-500/30`, `text-amber-400`, `rounded-3xl … backdrop-blur-md` overlay cards) instead of screen tokens (`bg-background`, `bg-surface`, `border-border`). Flappy Bird, Neon Snake, Line 98 and Block Drop are done: copy those. Egg Pop's end card is done; its side panels still use coloured labels.
+- Unicode arrows remain only as key labels in control hints (`↑`, `← →`); icons everywhere else are `Glyph` or hand-drawn SVG, and `check_registration.py` flags any emoji that comes back.
 
 `check_registration.py <id>` lists the code-rule drift per game under "Code rules".
 

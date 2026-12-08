@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from 'react';
+import { isTypingTarget } from '@/lib/keyTargets';
 
 export interface BlockInputHandlers {
   moveLeft: () => boolean;
@@ -73,6 +74,7 @@ export function useBlockInput({
     const SOFT_DROP_THROTTLE_MS = 40;  // Smooth drop rate
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the sign-in dialog or other text fields
       const h = handlersRef.current;
       if (!h.enabled) return;
 

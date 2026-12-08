@@ -22,6 +22,7 @@ import {
   LEVELS_PER_LOOP,
 } from './types';
 import * as Sounds from './sounds';
+import { isTypingTarget } from '@/lib/keyTargets';
 
 export const CANVAS_WIDTH = 600;
 export const CANVAS_HEIGHT = 750;
@@ -5286,6 +5287,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
   // Keyboard Event Listeners
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the sign-in dialog or other text fields
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
         keysRef.current.left = true;
       } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {

@@ -29,6 +29,7 @@ import {
   playStartGameSound,
   setMuted,
 } from './sounds';
+import { isTypingTarget } from '@/lib/keyTargets';
 
 export const V_WIDTH = 600;
 export const V_HEIGHT = 750;
@@ -1805,6 +1806,7 @@ export function useBrickBreakerEngine(initialHighScore = 0) {
   // Handle Keyboard Inputs
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the sign-in dialog or other text fields
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
         e.preventDefault();
       }
