@@ -1692,5 +1692,109 @@
       "title": "{game} を観戦中 — Game Portal",
       "titleMatch": "試合を観戦中 — Game Portal"
     }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "リプレイ不一致",
+      "score_rejected": "スコア却下",
+      "match_rejected": "試合却下",
+      "server_error": "サーバーエラー",
+      "client_error": "ページエラー"
+    },
+    "code": "管理",
+    "home": "ホーム",
+    "signIn": {
+      "title": "続けるにはサインイン",
+      "message": "管理ページは PIN を設定した登録済み管理者アカウントのみ利用できます。",
+      "modal": "管理者サインイン"
+    },
+    "denied": {
+      "title": "管理者専用",
+      "message": "このアカウントは管理者ではないか、PIN と再サインインが必要です。"
+    },
+    "title": "管理",
+    "subtitle": "運用",
+    "window": "期間",
+    "lastDays": "過去 {count} 日",
+    "refresh": "更新",
+    "loadError": "概要を読み込めませんでした。データベースを確認して更新してください。",
+    "tiles": {
+      "accounts": "アカウント",
+      "new": "新規 {count}",
+      "withoutPin": "PIN なし",
+      "legacyEnds": "名前だけのサインインは {date} まで",
+      "suspended": "停止中",
+      "matches": "試合（24時間）",
+      "replayMode": "リプレイモード",
+      "errors": "エラー",
+      "errorsNote": "サーバー {server} · クライアント {client}"
+    },
+    "fairPlay": {
+      "title": "ゲーム別フェアプレイ",
+      "hint": "集計プレイは報酬ログ（サインイン済みプレイヤー）から。多数のプレイで不一致のないリプレイ対応ゲームは REPLAY_MODE=enforce にできます。",
+      "columns": {
+        "game": "ゲーム",
+        "runs": "集計プレイ",
+        "mismatches": "リプレイ不一致",
+        "rate": "不一致率",
+        "scoreRejections": "スコア却下",
+        "matchRejections": "試合却下"
+      },
+      "empty": "この期間にプレイや却下はありません。",
+      "replayed": "リプレイあり"
+    },
+    "recent": {
+      "title": "最近のイベント",
+      "hint": "新しい順、30日間保存。",
+      "empty": "まだ記録はありません。",
+      "open": "アカウントを開く"
+    },
+    "log": {
+      "title": "管理ログ",
+      "hint": "このページで行ったすべての変更。",
+      "empty": "管理操作はまだありません。"
+    },
+    "accounts": {
+      "searchFailed": "検索に失敗しました",
+      "loadFailed": "アカウントを読み込めませんでした",
+      "confirm": {
+        "ban": "{name} を停止しますか？すべてのランキングから外れ、スコアを保存できなくなります。",
+        "unban": "{name} を復元しますか？",
+        "reset": "{name} の {field} を 0 にリセットしますか？元に戻せません。",
+        "rename": "{name} を {newName} に名前変更しますか？"
+      },
+      "actionFailed": "操作に失敗しました",
+      "saved": "保存しました。",
+      "title": "アカウント",
+      "hint": "名前か ID でプレイヤーを検索。変更には理由が必要で、管理ログに記録されます。",
+      "query": "名前またはアカウント ID",
+      "search": "検索",
+      "noResults": "アカウントが見つかりません。",
+      "suspended": "停止中",
+      "pin": "PIN",
+      "noPin": "PIN なし",
+      "joined": "{date} 参加",
+      "suspendedFor": "停止中：{reason}",
+      "noReason": "理由の記録なし",
+      "active": "有効",
+      "pinSet": "PIN 設定済み",
+      "profile": "プロフィール",
+      "close": "閉じる",
+      "stats": "統計（0 以外）",
+      "noStats": "統計はまだありません。",
+      "reason": "理由（必須）",
+      "reasonPlaceholder": "例：ありえない 2048 のスコア、リプレイ不一致",
+      "restore": "アカウントを復元",
+      "suspend": "アカウントを停止",
+      "statToReset": "リセットする統計",
+      "statToResetPick": "リセットする統計…",
+      "reset": "0 にリセット",
+      "newName": "新しい名前",
+      "rename": "名前を変更",
+      "events": "このアカウントのイベント",
+      "noEvents": "過去30日間はありません。",
+      "actions": "このアカウントへの管理操作",
+      "none": "なし。"
+    }
   }
 }

@@ -2,7 +2,9 @@
 
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, KIND_LABEL, LABEL, Section, formatWhen, gameName } from "./ui";
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, LABEL, Section, formatWhen, gameName, useKindLabel } from "./ui";
+import { useLocale, useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 type Found = { id: string; username: string; createdAt: string; hasPin: boolean; banned: boolean };
 type Account = {
@@ -40,6 +42,11 @@ export function AccountPanel({
   const [reason, setReason] = useState("");
   const [field, setField] = useState("");
   const [newName, setNewName] = useState("");
+  const t = useTranslations("admin.accounts");
+  const locale = useLocale();
+  const errorText = useErrorText();
+  const kindLabel = useKindLabel();
+  const day = (iso: string) => new Date(iso).toLocaleDateString(locale);
 
   const search = async (e: FormEvent) => {
     e.preventDefault();
@@ -48,7 +55,7 @@ export function AccountPanel({
     const res = await fetch(`/api/admin/users?q=${encodeURIComponent(q)}`, { cache: "no-store" });
     const json = await res.json().catch(() => ({}));
     setResults(res.ok ? json.users : []);
-    if (!res.ok) setMessage(json.error ?? "Search failed");
+    if (!res.ok) setMessage(json.error ?? t("searchFailed"));
   };
 
   const loadDetail = useCallback(async (id: string) => {
@@ -59,9 +66,9 @@ export function AccountPanel({
       setMessage(null);
     } else {
       setDetail(null);
-      setMessage(json.error ?? "Could not load the account");
+      setMessage(json.error ?? t("loadFailed"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!selected) return;
@@ -74,12 +81,12 @@ export function AccountPanel({
     const name = detail.account.username;
     const question =
       action === "ban"
-        ? `Suspend ${name}? They leave every leaderboard and cannot save scores.`
+        ? t("confirm.ban", { name })
         : action === "unban"
-          ? `Restore ${name}?`
+          ? t("confirm.unban", { name })
           : action === "reset"
-            ? `Reset ${field} for ${name} to 0? This cannot be undone.`
-            : `Rename ${name} to ${newName.trim()}?`;
+            ? t("confirm.reset", { name, field })
+            : t("confirm.rename", { name, newName: newName.trim() });
     if (!window.confirm(question)) return;
     setBusy(true);
     try {
@@ -90,10 +97,10 @@ export function AccountPanel({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMessage(json.error ?? "The action failed");
+        setMessage(json.error ?? t("actionFailed"));
         return;
       }
-      setMessage("Saved.");
+      setMessage(t("saved"));
       setReason("");
       setField("");
       setNewName("");
@@ -108,20 +115,20 @@ export function AccountPanel({
   const a = detail?.account;
 
   return (
-    <Section title="Accounts" hint="Find a player by name or id. Every change needs a reason and is written to the admin log.">
+    <Section title={t("title")} hint={t("hint")}>
       <form onSubmit={search} className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="admin-search" className="sr-only">
-          Name or account id
+          {t("query")}
         </label>
-        <input id="admin-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name or account id" className={INPUT} />
+        <input id="admin-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("query")} className={INPUT} />
         <button type="submit" className={BTN_PRIMARY}>
-          Search
+          {t("search")}
         </button>
       </form>
 
       {results && (
         <ul className={`${CARD} mt-3 divide-y divide-border`}>
-          {results.length === 0 && <li className="px-4 py-4 text-sm text-foreground-secondary">No account found.</li>}
+          {results.length === 0 && <li className="px-4 py-4 text-sm text-foreground-secondary">{t("noResults")}</li>}
           {results.map((u) => (
             <li key={u.id}>
               <button
@@ -131,8 +138,8 @@ export function AccountPanel({
               >
                 <span className="font-semibold text-foreground">{u.username}</span>
                 <span className="text-xs text-foreground-muted">
-                  {u.banned ? "Suspended · " : ""}
-                  {u.hasPin ? "PIN" : "No PIN"} · joined {new Date(u.createdAt).toLocaleDateString()}
+                  {u.banned ? `${t("suspended")} · ` : ""}
+                  {u.hasPin ? t("pin") : t("noPin")} · {t("joined", { date: day(u.createdAt) })}
                 </span>
               </button>
             </li>
@@ -142,7 +149,7 @@ export function AccountPanel({
 
       {message && (
         <p role="status" className="mt-3 text-sm text-foreground-secondary">
-          {message}
+          {errorText(message)}
         </p>
       )}
 
@@ -153,29 +160,29 @@ export function AccountPanel({
               <h3 className="text-xl font-bold text-foreground">{a.username}</h3>
               <p className="mt-1 font-mono text-xs text-foreground-muted">{a.id}</p>
               <p className="mt-2 text-sm text-foreground-secondary">
-                {a.banned ? `Suspended: ${a.bannedReason ?? "no reason recorded"}` : "Active"} · {a.hasPin ? "PIN set" : "No PIN"} · joined{" "}
-                {new Date(a.createdAt).toLocaleDateString()}
+                {a.banned ? t("suspendedFor", { reason: a.bannedReason ?? t("noReason") }) : t("active")} · {a.hasPin ? t("pinSet") : t("noPin")} ·{" "}
+                {t("joined", { date: day(a.createdAt) })}
               </p>
             </div>
             <div className="flex gap-2">
               <Link href={`/players/${encodeURIComponent(a.username)}`} className={BTN_SECONDARY}>
-                Profile
+                {t("profile")}
               </Link>
               <button type="button" onClick={() => onSelect(null)} className={BTN_SECONDARY}>
-                Close
+                {t("close")}
               </button>
             </div>
           </div>
 
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
             <div>
-              <p className={LABEL}>Stats (non-zero)</p>
+              <p className={LABEL}>{t("stats")}</p>
               <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
-                {Object.keys(a.stats).length === 0 && <dd className="col-span-2 text-foreground-secondary">No stats yet.</dd>}
+                {Object.keys(a.stats).length === 0 && <dd className="col-span-2 text-foreground-secondary">{t("noStats")}</dd>}
                 {Object.entries(a.stats).map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt className="font-mono text-xs text-foreground-secondary">{k}</dt>
-                    <dd className="text-right font-mono tabular-nums text-foreground">{v.toLocaleString()}</dd>
+                    <dd className="text-right font-mono tabular-nums text-foreground">{v.toLocaleString(locale)}</dd>
                   </div>
                 ))}
               </dl>
@@ -183,35 +190,35 @@ export function AccountPanel({
 
             <div className="flex flex-col gap-3">
               <label htmlFor="admin-reason" className={LABEL}>
-                Reason (required)
+                {t("reason")}
               </label>
               <input
                 id="admin-reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={300}
-                placeholder="e.g. impossible 2048 score, replay mismatch"
+                placeholder={t("reasonPlaceholder")}
                 className={INPUT}
               />
 
               <div className="flex flex-wrap gap-2">
                 {a.banned ? (
                   <button type="button" disabled={busy || !reasonOk} onClick={() => void act("unban")} className={BTN_SECONDARY}>
-                    Restore account
+                    {t("restore")}
                   </button>
                 ) : (
                   <button type="button" disabled={busy || !reasonOk} onClick={() => void act("ban")} className={BTN_SECONDARY}>
-                    Suspend account
+                    {t("suspend")}
                   </button>
                 )}
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <label htmlFor="admin-field" className="sr-only">
-                  Stat to reset
+                  {t("statToReset")}
                 </label>
                 <select id="admin-field" value={field} onChange={(e) => setField(e.target.value)} className={INPUT}>
-                  <option value="">Stat to reset…</option>
+                  <option value="">{t("statToResetPick")}</option>
                   {detail.statFields.map((f) => (
                     <option key={f} value={f}>
                       {f}
@@ -220,17 +227,17 @@ export function AccountPanel({
                   ))}
                 </select>
                 <button type="button" disabled={busy || !reasonOk || !field} onClick={() => void act("reset")} className={BTN_SECONDARY}>
-                  Reset to 0
+                  {t("reset")}
                 </button>
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <label htmlFor="admin-rename" className="sr-only">
-                  New name
+                  {t("newName")}
                 </label>
-                <input id="admin-rename" value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={20} placeholder="New name" className={INPUT} />
+                <input id="admin-rename" value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={20} placeholder={t("newName")} className={INPUT} />
                 <button type="button" disabled={busy || !reasonOk || newName.trim().length < 2} onClick={() => void act("rename")} className={BTN_SECONDARY}>
-                  Rename
+                  {t("rename")}
                 </button>
               </div>
             </div>
@@ -238,25 +245,25 @@ export function AccountPanel({
 
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
             <div>
-              <p className={LABEL}>Events for this account</p>
+              <p className={LABEL}>{t("events")}</p>
               <ul className="mt-2 space-y-2 text-sm">
-                {detail.events.length === 0 && <li className="text-foreground-secondary">None in the last 30 days.</li>}
+                {detail.events.length === 0 && <li className="text-foreground-secondary">{t("noEvents")}</li>}
                 {detail.events.map((e) => (
                   <li key={e.id} className="text-foreground-secondary">
-                    <span className="font-mono text-xs tabular-nums text-foreground-muted">{formatWhen(e.at)}</span>{" "}
-                    <span className="font-semibold text-foreground">{KIND_LABEL[e.kind] ?? e.kind}</span>
+                    <span className="font-mono text-xs tabular-nums text-foreground-muted">{formatWhen(e.at, locale)}</span>{" "}
+                    <span className="font-semibold text-foreground">{kindLabel(e.kind)}</span>
                     {e.game && ` · ${gameName(e.game)}`} · {e.reason}
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <p className={LABEL}>Admin actions on this account</p>
+              <p className={LABEL}>{t("actions")}</p>
               <ul className="mt-2 space-y-2 text-sm">
-                {detail.actions.length === 0 && <li className="text-foreground-secondary">None.</li>}
+                {detail.actions.length === 0 && <li className="text-foreground-secondary">{t("none")}</li>}
                 {detail.actions.map((x) => (
                   <li key={x.id} className="text-foreground-secondary">
-                    <span className="font-mono text-xs tabular-nums text-foreground-muted">{formatWhen(x.at)}</span>{" "}
+                    <span className="font-mono text-xs tabular-nums text-foreground-muted">{formatWhen(x.at, locale)}</span>{" "}
                     <span className="font-semibold text-foreground">
                       {x.admin} {x.action}
                     </span>{" "}

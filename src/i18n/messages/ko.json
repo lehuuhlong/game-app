@@ -1692,5 +1692,109 @@
       "title": "{game} 관전 중 — Game Portal",
       "titleMatch": "경기 관전 중 — Game Portal"
     }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "리플레이 불일치",
+      "score_rejected": "점수 거부",
+      "match_rejected": "경기 거부",
+      "server_error": "서버 오류",
+      "client_error": "페이지 오류"
+    },
+    "code": "관리",
+    "home": "홈",
+    "signIn": {
+      "title": "계속하려면 로그인",
+      "message": "관리 페이지는 PIN이 있는 등록된 관리자 계정만 쓸 수 있어요.",
+      "modal": "관리자 로그인"
+    },
+    "denied": {
+      "title": "관리자 전용",
+      "message": "이 계정은 관리자가 아니거나 PIN과 새 로그인이 필요해요."
+    },
+    "title": "관리",
+    "subtitle": "운영",
+    "window": "기간",
+    "lastDays": "최근 {count}일",
+    "refresh": "새로고침",
+    "loadError": "개요를 불러오지 못했어요. 데이터베이스를 확인한 뒤 새로고침하세요.",
+    "tiles": {
+      "accounts": "계정",
+      "new": "신규 {count}",
+      "withoutPin": "PIN 없음",
+      "legacyEnds": "이름 로그인은 {date}에 종료",
+      "suspended": "정지됨",
+      "matches": "경기 (24시간)",
+      "replayMode": "리플레이 모드",
+      "errors": "오류",
+      "errorsNote": "서버 {server} · 클라이언트 {client}"
+    },
+    "fairPlay": {
+      "title": "게임별 공정성",
+      "hint": "집계 플레이는 보상 기록(로그인 플레이어)에서 가져와요. 여러 판 동안 불일치가 없는 리플레이 게임은 REPLAY_MODE=enforce로 바꿀 수 있어요.",
+      "columns": {
+        "game": "게임",
+        "runs": "집계 플레이",
+        "mismatches": "리플레이 불일치",
+        "rate": "불일치율",
+        "scoreRejections": "점수 거부",
+        "matchRejections": "경기 거부"
+      },
+      "empty": "이 기간에는 플레이나 거부가 없어요.",
+      "replayed": "리플레이"
+    },
+    "recent": {
+      "title": "최근 이벤트",
+      "hint": "최신순, 30일 보관.",
+      "empty": "아직 기록이 없어요.",
+      "open": "계정 열기"
+    },
+    "log": {
+      "title": "관리 기록",
+      "hint": "이 페이지에서 한 모든 변경.",
+      "empty": "아직 관리 작업이 없어요."
+    },
+    "accounts": {
+      "searchFailed": "검색 실패",
+      "loadFailed": "계정을 불러오지 못했어요",
+      "confirm": {
+        "ban": "{name}님을 정지할까요? 모든 순위표에서 빠지고 점수를 저장할 수 없어요.",
+        "unban": "{name}님을 복구할까요?",
+        "reset": "{name}님의 {field}를 0으로 초기화할까요? 되돌릴 수 없어요.",
+        "rename": "{name}님의 이름을 {newName}(으)로 바꿀까요?"
+      },
+      "actionFailed": "작업 실패",
+      "saved": "저장됨.",
+      "title": "계정",
+      "hint": "이름이나 ID로 플레이어를 찾으세요. 모든 변경에는 사유가 필요하고 관리 기록에 남아요.",
+      "query": "이름 또는 계정 ID",
+      "search": "검색",
+      "noResults": "계정을 찾을 수 없어요.",
+      "suspended": "정지됨",
+      "pin": "PIN",
+      "noPin": "PIN 없음",
+      "joined": "{date} 가입",
+      "suspendedFor": "정지됨: {reason}",
+      "noReason": "사유 기록 없음",
+      "active": "활성",
+      "pinSet": "PIN 설정됨",
+      "profile": "프로필",
+      "close": "닫기",
+      "stats": "통계 (0 아님)",
+      "noStats": "아직 통계가 없어요.",
+      "reason": "사유 (필수)",
+      "reasonPlaceholder": "예: 불가능한 2048 점수, 리플레이 불일치",
+      "restore": "계정 복구",
+      "suspend": "계정 정지",
+      "statToReset": "초기화할 통계",
+      "statToResetPick": "초기화할 통계…",
+      "reset": "0으로 초기화",
+      "newName": "새 이름",
+      "rename": "이름 변경",
+      "events": "이 계정의 이벤트",
+      "noEvents": "최근 30일 동안 없어요.",
+      "actions": "이 계정에 대한 관리 작업",
+      "none": "없음."
+    }
   }
 }

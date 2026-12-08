@@ -1692,5 +1692,109 @@
       "title": "观看 {game} — Game Portal",
       "titleMatch": "观看比赛 — Game Portal"
     }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "回放不一致",
+      "score_rejected": "分数被拒",
+      "match_rejected": "比赛被拒",
+      "server_error": "服务器错误",
+      "client_error": "页面错误"
+    },
+    "code": "管理",
+    "home": "首页",
+    "signIn": {
+      "title": "登录以继续",
+      "message": "管理页面仅对已列出且设置了 PIN 的管理员账号开放。",
+      "modal": "管理员登录"
+    },
+    "denied": {
+      "title": "仅限管理员",
+      "message": "此账号不是管理员，或需要设置 PIN 并重新登录。"
+    },
+    "title": "管理",
+    "subtitle": "运营",
+    "window": "时间范围",
+    "lastDays": "最近 {count} 天",
+    "refresh": "刷新",
+    "loadError": "无法加载概览。请检查数据库后刷新。",
+    "tiles": {
+      "accounts": "账号",
+      "new": "新增 {count}",
+      "withoutPin": "无 PIN",
+      "legacyEnds": "仅用户名登录于 {date} 结束",
+      "suspended": "已封禁",
+      "matches": "比赛（24 小时）",
+      "replayMode": "回放模式",
+      "errors": "错误",
+      "errorsNote": "服务器 {server} · 客户端 {client}"
+    },
+    "fairPlay": {
+      "title": "各游戏公平性",
+      "hint": "计数局数来自奖励日志（已登录玩家）。多局回放均无不一致的游戏即可使用 REPLAY_MODE=enforce。",
+      "columns": {
+        "game": "游戏",
+        "runs": "计数局数",
+        "mismatches": "回放不一致",
+        "rate": "不一致率",
+        "scoreRejections": "分数被拒",
+        "matchRejections": "比赛被拒"
+      },
+      "empty": "此时间范围内没有对局或拒绝记录。",
+      "replayed": "已回放"
+    },
+    "recent": {
+      "title": "最近事件",
+      "hint": "最新在前，保留 30 天。",
+      "empty": "还没有记录。",
+      "open": "打开账号"
+    },
+    "log": {
+      "title": "管理日志",
+      "hint": "在本页所做的每项更改。",
+      "empty": "还没有管理操作。"
+    },
+    "accounts": {
+      "searchFailed": "搜索失败",
+      "loadFailed": "无法加载账号",
+      "confirm": {
+        "ban": "封禁 {name}？对方将从所有排行榜移除且无法保存分数。",
+        "unban": "恢复 {name}？",
+        "reset": "将 {name} 的 {field} 重置为 0？此操作无法撤销。",
+        "rename": "将 {name} 改名为 {newName}？"
+      },
+      "actionFailed": "操作失败",
+      "saved": "已保存。",
+      "title": "账号",
+      "hint": "按名称或 id 查找玩家。每项更改都需要理由，并会写入管理日志。",
+      "query": "名称或账号 id",
+      "search": "搜索",
+      "noResults": "未找到账号。",
+      "suspended": "已封禁",
+      "pin": "PIN",
+      "noPin": "无 PIN",
+      "joined": "加入于 {date}",
+      "suspendedFor": "已封禁：{reason}",
+      "noReason": "未记录原因",
+      "active": "正常",
+      "pinSet": "已设置 PIN",
+      "profile": "资料",
+      "close": "关闭",
+      "stats": "统计（非零）",
+      "noStats": "还没有统计。",
+      "reason": "原因（必填）",
+      "reasonPlaceholder": "例如：不可能的 2048 分数、回放不一致",
+      "restore": "恢复账号",
+      "suspend": "封禁账号",
+      "statToReset": "要重置的统计",
+      "statToResetPick": "选择要重置的统计…",
+      "reset": "重置为 0",
+      "newName": "新名称",
+      "rename": "改名",
+      "events": "此账号的事件",
+      "noEvents": "最近 30 天没有。",
+      "actions": "对此账号的管理操作",
+      "none": "无。"
+    }
   }
 }

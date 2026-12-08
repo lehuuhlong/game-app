@@ -1692,5 +1692,109 @@
       "title": "Watching {game} — Game Portal",
       "titleMatch": "Watching a match — Game Portal"
     }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "Replay mismatch",
+      "score_rejected": "Score rejected",
+      "match_rejected": "Match rejected",
+      "server_error": "Server error",
+      "client_error": "Page error"
+    },
+    "code": "Admin",
+    "home": "Home",
+    "signIn": {
+      "title": "Sign in to continue",
+      "message": "The admin page is open to listed admin accounts with a PIN.",
+      "modal": "Admin sign-in"
+    },
+    "denied": {
+      "title": "Admin access only",
+      "message": "This account is not an admin, or it needs a PIN and a fresh sign-in."
+    },
+    "title": "Admin",
+    "subtitle": "Operations",
+    "window": "Window",
+    "lastDays": "{count, plural, one {Last # day} other {Last # days}}",
+    "refresh": "Refresh",
+    "loadError": "Could not load the overview. Check the database, then refresh.",
+    "tiles": {
+      "accounts": "Accounts",
+      "new": "{count} new",
+      "withoutPin": "Without PIN",
+      "legacyEnds": "name sign-in ends {date}",
+      "suspended": "Suspended",
+      "matches": "Matches, 24 h",
+      "replayMode": "Replay mode",
+      "errors": "Errors",
+      "errorsNote": "{server} server · {client} client"
+    },
+    "fairPlay": {
+      "title": "Fair play by game",
+      "hint": "Counted runs come from the rewards log (signed-in players). A replayed game with no mismatches over many runs is ready for REPLAY_MODE=enforce.",
+      "columns": {
+        "game": "Game",
+        "runs": "Counted runs",
+        "mismatches": "Replay mismatches",
+        "rate": "Mismatch rate",
+        "scoreRejections": "Score rejections",
+        "matchRejections": "Match rejections"
+      },
+      "empty": "No runs or rejections in this window.",
+      "replayed": "replayed"
+    },
+    "recent": {
+      "title": "Recent events",
+      "hint": "Newest first, kept 30 days.",
+      "empty": "Nothing recorded yet.",
+      "open": "Open account"
+    },
+    "log": {
+      "title": "Admin log",
+      "hint": "Every change made from this page.",
+      "empty": "No admin actions yet."
+    },
+    "accounts": {
+      "searchFailed": "Search failed",
+      "loadFailed": "Could not load the account",
+      "confirm": {
+        "ban": "Suspend {name}? They leave every leaderboard and cannot save scores.",
+        "unban": "Restore {name}?",
+        "reset": "Reset {field} for {name} to 0? This cannot be undone.",
+        "rename": "Rename {name} to {newName}?"
+      },
+      "actionFailed": "The action failed",
+      "saved": "Saved.",
+      "title": "Accounts",
+      "hint": "Find a player by name or id. Every change needs a reason and is written to the admin log.",
+      "query": "Name or account id",
+      "search": "Search",
+      "noResults": "No account found.",
+      "suspended": "Suspended",
+      "pin": "PIN",
+      "noPin": "No PIN",
+      "joined": "joined {date}",
+      "suspendedFor": "Suspended: {reason}",
+      "noReason": "no reason recorded",
+      "active": "Active",
+      "pinSet": "PIN set",
+      "profile": "Profile",
+      "close": "Close",
+      "stats": "Stats (non-zero)",
+      "noStats": "No stats yet.",
+      "reason": "Reason (required)",
+      "reasonPlaceholder": "e.g. impossible 2048 score, replay mismatch",
+      "restore": "Restore account",
+      "suspend": "Suspend account",
+      "statToReset": "Stat to reset",
+      "statToResetPick": "Stat to reset…",
+      "reset": "Reset to 0",
+      "newName": "New name",
+      "rename": "Rename",
+      "events": "Events for this account",
+      "noEvents": "None in the last 30 days.",
+      "actions": "Admin actions on this account",
+      "none": "None."
+    }
   }
 }

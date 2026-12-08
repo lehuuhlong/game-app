@@ -1692,5 +1692,109 @@
       "title": "Đang xem {game} — Game Portal",
       "titleMatch": "Đang xem một trận — Game Portal"
     }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "Replay không khớp",
+      "score_rejected": "Điểm bị từ chối",
+      "match_rejected": "Trận bị từ chối",
+      "server_error": "Lỗi máy chủ",
+      "client_error": "Lỗi trang"
+    },
+    "code": "Admin",
+    "home": "Trang chủ",
+    "signIn": {
+      "title": "Đăng nhập để tiếp tục",
+      "message": "Trang quản trị chỉ mở cho các tài khoản admin có PIN.",
+      "modal": "Đăng nhập quản trị"
+    },
+    "denied": {
+      "title": "Chỉ dành cho quản trị viên",
+      "message": "Tài khoản này không phải admin, hoặc cần có PIN và đăng nhập lại."
+    },
+    "title": "Quản trị",
+    "subtitle": "Vận hành",
+    "window": "Khoảng thời gian",
+    "lastDays": "{count} ngày qua",
+    "refresh": "Làm mới",
+    "loadError": "Không tải được tổng quan. Kiểm tra cơ sở dữ liệu rồi làm mới.",
+    "tiles": {
+      "accounts": "Tài khoản",
+      "new": "{count} mới",
+      "withoutPin": "Chưa có PIN",
+      "legacyEnds": "đăng nhập bằng tên kết thúc {date}",
+      "suspended": "Bị khóa",
+      "matches": "Trận, 24 giờ",
+      "replayMode": "Chế độ replay",
+      "errors": "Lỗi",
+      "errorsNote": "{server} máy chủ · {client} trình duyệt"
+    },
+    "fairPlay": {
+      "title": "Chơi công bằng theo trò",
+      "hint": "Số lượt tính từ nhật ký phần thưởng (người đã đăng nhập). Một trò có replay không lệch qua nhiều lượt là sẵn sàng cho REPLAY_MODE=enforce.",
+      "columns": {
+        "game": "Trò chơi",
+        "runs": "Số lượt tính",
+        "mismatches": "Replay không khớp",
+        "rate": "Tỉ lệ không khớp",
+        "scoreRejections": "Điểm bị từ chối",
+        "matchRejections": "Trận bị từ chối"
+      },
+      "empty": "Không có lượt chơi hay từ chối nào trong khoảng này.",
+      "replayed": "có replay"
+    },
+    "recent": {
+      "title": "Sự kiện gần đây",
+      "hint": "Mới nhất trước, lưu 30 ngày.",
+      "empty": "Chưa có gì được ghi.",
+      "open": "Mở tài khoản"
+    },
+    "log": {
+      "title": "Nhật ký quản trị",
+      "hint": "Mọi thay đổi thực hiện từ trang này.",
+      "empty": "Chưa có thao tác quản trị nào."
+    },
+    "accounts": {
+      "searchFailed": "Tìm kiếm thất bại",
+      "loadFailed": "Không tải được tài khoản",
+      "confirm": {
+        "ban": "Khóa {name}? Người này sẽ bị gỡ khỏi mọi bảng xếp hạng và không lưu được điểm.",
+        "unban": "Khôi phục {name}?",
+        "reset": "Đặt {field} của {name} về 0? Không thể hoàn tác.",
+        "rename": "Đổi tên {name} thành {newName}?"
+      },
+      "actionFailed": "Thao tác thất bại",
+      "saved": "Đã lưu.",
+      "title": "Tài khoản",
+      "hint": "Tìm người chơi theo tên hoặc id. Mọi thay đổi cần lý do và được ghi vào nhật ký quản trị.",
+      "query": "Tên hoặc id tài khoản",
+      "search": "Tìm",
+      "noResults": "Không tìm thấy tài khoản.",
+      "suspended": "Bị khóa",
+      "pin": "PIN",
+      "noPin": "Chưa có PIN",
+      "joined": "tham gia {date}",
+      "suspendedFor": "Bị khóa: {reason}",
+      "noReason": "không ghi lý do",
+      "active": "Đang hoạt động",
+      "pinSet": "Đã đặt PIN",
+      "profile": "Hồ sơ",
+      "close": "Đóng",
+      "stats": "Chỉ số (khác 0)",
+      "noStats": "Chưa có chỉ số.",
+      "reason": "Lý do (bắt buộc)",
+      "reasonPlaceholder": "vd. điểm 2048 bất khả thi, replay không khớp",
+      "restore": "Khôi phục tài khoản",
+      "suspend": "Khóa tài khoản",
+      "statToReset": "Chỉ số cần đặt lại",
+      "statToResetPick": "Chọn chỉ số cần đặt lại…",
+      "reset": "Đặt về 0",
+      "newName": "Tên mới",
+      "rename": "Đổi tên",
+      "events": "Sự kiện của tài khoản này",
+      "noEvents": "Không có trong 30 ngày qua.",
+      "actions": "Thao tác quản trị trên tài khoản này",
+      "none": "Không có."
+    }
   }
 }

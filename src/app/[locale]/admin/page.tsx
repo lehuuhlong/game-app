@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth, LoginModal } from "@/components/auth";
 import { StatusScreen, LostIcon } from "@/components/shared/StatusScreen";
 import { AccountPanel } from "@/components/admin/AccountPanel";
-import { CARD, LABEL, Section, Tile, formatWhen, gameName, KIND_LABEL } from "@/components/admin/ui";
+import { CARD, LABEL, Section, Tile, formatWhen, gameName, useKindLabel } from "@/components/admin/ui";
+import { useLocale, useTranslations } from "next-intl";
 
 type GameRow = {
   game: string;
@@ -55,6 +56,9 @@ export default function AdminPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [status, setStatus] = useState<"loading" | "ok" | "denied" | "error">("loading");
   const [selected, setSelected] = useState<string | null>(null);
+  const t = useTranslations("admin");
+  const locale = useLocale();
+  const kindLabel = useKindLabel();
 
   const load = useCallback(async () => {
     try {
@@ -82,13 +86,13 @@ export default function AdminPage() {
     return (
       <>
         <StatusScreen
-          code="Admin"
-          title="Sign in to continue"
-          message="The admin page is open to listed admin accounts with a PIN."
+          code={t("code")}
+          title={t("signIn.title")}
+          message={t("signIn.message")}
           icon={<LostIcon />}
-          actions={[{ label: "Home", href: "/", primary: true }]}
+          actions={[{ label: t("home"), href: "/", primary: true }]}
         />
-        <LoginModal allowClose title="Admin sign-in" />
+        <LoginModal allowClose title={t("signIn.modal")} />
       </>
     );
   }
@@ -96,10 +100,10 @@ export default function AdminPage() {
     return (
       <StatusScreen
         code="403"
-        title="Admin access only"
-        message="This account is not an admin, or it needs a PIN and a fresh sign-in."
+        title={t("denied.title")}
+        message={t("denied.message")}
         icon={<LostIcon />}
-        actions={[{ label: "Home", href: "/", primary: true }]}
+        actions={[{ label: t("home"), href: "/", primary: true }]}
       />
     );
   }
@@ -108,12 +112,12 @@ export default function AdminPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Admin</h1>
-          <p className={`${LABEL} mt-1`}>Operations</p>
+          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t("title")}</h1>
+          <p className={`${LABEL} mt-1`}>{t("subtitle")}</p>
         </div>
         <div className="flex items-center gap-3">
           <label htmlFor="admin-window" className="text-sm text-foreground-secondary">
-            Window
+            {t("window")}
           </label>
           <select
             id="admin-window"
@@ -123,7 +127,7 @@ export default function AdminPage() {
           >
             {WINDOWS.map((d) => (
               <option key={d} value={d}>
-                Last {d} day{d > 1 ? "s" : ""}
+                {t("lastDays", { count: d })}
               </option>
             ))}
           </select>
@@ -132,42 +136,42 @@ export default function AdminPage() {
             onClick={() => void load()}
             className="min-h-11 rounded-xl border border-border px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Refresh
+            {t("refresh")}
           </button>
         </div>
       </header>
 
       {status === "error" && (
         <p role="alert" className="mb-6 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground-secondary">
-          Could not load the overview. Check the database, then refresh.
+          {t("loadError")}
         </p>
       )}
 
       {data && (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <Tile label="Accounts" value={data.accounts.total} note={`${data.accounts.newUsers} new`} />
+            <Tile label={t("tiles.accounts")} value={data.accounts.total} note={t("tiles.new", { count: data.accounts.newUsers })} />
             <Tile
-              label="Without PIN"
+              label={t("tiles.withoutPin")}
               value={data.accounts.withoutPin}
-              note={`name sign-in ends ${new Date(data.legacyClaimUntil).toLocaleDateString()}`}
+              note={t("tiles.legacyEnds", { date: new Date(data.legacyClaimUntil).toLocaleDateString(locale) })}
             />
-            <Tile label="Suspended" value={data.accounts.banned} />
-            <Tile label="Matches, 24 h" value={data.matches24h} />
-            <Tile label="Replay mode" text={data.replayMode} note="REPLAY_MODE" />
+            <Tile label={t("tiles.suspended")} value={data.accounts.banned} />
+            <Tile label={t("tiles.matches")} value={data.matches24h} />
+            <Tile label={t("tiles.replayMode")} text={data.replayMode} note="REPLAY_MODE" />
             <Tile
-              label="Errors"
+              label={t("tiles.errors")}
               value={(data.byKind.server_error ?? 0) + (data.byKind.client_error ?? 0)}
-              note={`${data.byKind.server_error ?? 0} server · ${data.byKind.client_error ?? 0} client`}
+              note={t("tiles.errorsNote", { server: data.byKind.server_error ?? 0, client: data.byKind.client_error ?? 0 })}
             />
           </div>
 
-          <Section title="Fair play by game" hint="Counted runs come from the rewards log (signed-in players). A replayed game with no mismatches over many runs is ready for REPLAY_MODE=enforce.">
+          <Section title={t("fairPlay.title")} hint={t("fairPlay.hint")}>
             <div className={`${CARD} overflow-x-auto`}>
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-border">
-                    {["Game", "Counted runs", "Replay mismatches", "Mismatch rate", "Score rejections", "Match rejections"].map((h) => (
+                    {(["game", "runs", "mismatches", "rate", "scoreRejections", "matchRejections"] as const).map((k) => t(`fairPlay.columns.${k}`)).map((h) => (
                       <th key={h} scope="col" className={`${LABEL} px-4 py-3 font-semibold`}>
                         {h}
                       </th>
@@ -178,7 +182,7 @@ export default function AdminPage() {
                   {data.games.length === 0 && (
                     <tr>
                       <td colSpan={6} className="px-4 py-6 text-center text-foreground-secondary">
-                        No runs or rejections in this window.
+                        {t("fairPlay.empty")}
                       </td>
                     </tr>
                   )}
@@ -186,7 +190,7 @@ export default function AdminPage() {
                     <tr key={g.game} className="border-b border-border last:border-0">
                       <th scope="row" className="px-4 py-3 font-semibold text-foreground">
                         {gameName(g.game)}
-                        {g.replayed && <span className="ml-2 text-xs font-normal text-foreground-muted">replayed</span>}
+                        {g.replayed && <span className="ml-2 text-xs font-normal text-foreground-muted">{t("fairPlay.replayed")}</span>}
                       </th>
                       <Num value={g.runs} />
                       <Num value={g.replay_mismatch} warn={g.replay_mismatch > 0} />
@@ -204,13 +208,13 @@ export default function AdminPage() {
 
           <AccountPanel selected={selected} onSelect={setSelected} onChanged={() => void load()} />
 
-          <Section title="Recent events" hint="Newest first, kept 30 days.">
+          <Section title={t("recent.title")} hint={t("recent.hint")}>
             <ul className={`${CARD} divide-y divide-border`}>
-              {data.recent.length === 0 && <li className="px-4 py-6 text-center text-sm text-foreground-secondary">Nothing recorded yet.</li>}
+              {data.recent.length === 0 && <li className="px-4 py-6 text-center text-sm text-foreground-secondary">{t("recent.empty")}</li>}
               {data.recent.map((e) => (
                 <li key={e.id} className="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-baseline sm:gap-4">
-                  <span className="w-40 shrink-0 font-mono text-xs tabular-nums text-foreground-muted">{formatWhen(e.at)}</span>
-                  <span className="w-36 shrink-0 font-semibold text-foreground">{KIND_LABEL[e.kind] ?? e.kind}</span>
+                  <span className="w-40 shrink-0 font-mono text-xs tabular-nums text-foreground-muted">{formatWhen(e.at, locale)}</span>
+                  <span className="w-36 shrink-0 font-semibold text-foreground">{kindLabel(e.kind)}</span>
                   <span className="min-w-0 flex-1 break-words text-foreground-secondary">
                     {e.game && <span className="text-foreground">{gameName(e.game)}: </span>}
                     {e.reason}
@@ -223,7 +227,7 @@ export default function AdminPage() {
                       onClick={() => setSelected(e.userId)}
                       className="min-h-11 shrink-0 rounded-lg px-2 text-left text-sm font-semibold text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent sm:min-h-0"
                     >
-                      Open account
+                      {t("recent.open")}
                     </button>
                   )}
                 </li>
@@ -231,12 +235,12 @@ export default function AdminPage() {
             </ul>
           </Section>
 
-          <Section title="Admin log" hint="Every change made from this page.">
+          <Section title={t("log.title")} hint={t("log.hint")}>
             <ul className={`${CARD} divide-y divide-border`}>
-              {data.actions.length === 0 && <li className="px-4 py-6 text-center text-sm text-foreground-secondary">No admin actions yet.</li>}
+              {data.actions.length === 0 && <li className="px-4 py-6 text-center text-sm text-foreground-secondary">{t("log.empty")}</li>}
               {data.actions.map((a) => (
                 <li key={a.id} className="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-baseline sm:gap-4">
-                  <span className="w-40 shrink-0 font-mono text-xs tabular-nums text-foreground-muted">{formatWhen(a.at)}</span>
+                  <span className="w-40 shrink-0 font-mono text-xs tabular-nums text-foreground-muted">{formatWhen(a.at, locale)}</span>
                   <span className="min-w-0 flex-1 text-foreground-secondary">
                     <span className="font-semibold text-foreground">{a.admin}</span> {a.action}{" "}
                     <button type="button" onClick={() => setSelected(a.targetId)} className="font-semibold text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent">

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { getGameDisplayTitle } from "@/config/games";
 
 /** Neutral admin-page primitives: slate surfaces, hairline borders, mono figures. */
@@ -11,21 +12,21 @@ export const BTN_PRIMARY =
 export const BTN_SECONDARY =
   "inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-border px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-border-hover hover:bg-surface-hover active:scale-95 motion-reduce:active:scale-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-export const KIND_LABEL: Record<string, string> = {
-  replay_mismatch: "Replay mismatch",
-  score_rejected: "Score rejected",
-  match_rejected: "Match rejected",
-  server_error: "Server error",
-  client_error: "Page error",
-};
+const KINDS = new Set(["replay_mismatch", "score_rejected", "match_rejected", "server_error", "client_error"]);
+
+/** The readable name of an ops event kind (`admin.kinds.<kind>`), or the raw kind. */
+export function useKindLabel() {
+  const t = useTranslations("admin.kinds");
+  return (kind: string) => (KINDS.has(kind) ? t(kind as "server_error") : kind);
+}
 
 export function gameName(id: string): string {
   return getGameDisplayTitle(id);
 }
 
-export function formatWhen(at: string | Date): string {
+export function formatWhen(at: string | Date, locale?: string): string {
   const d = new Date(at);
-  return d.toLocaleString(undefined, { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString(locale, { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
 export function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
