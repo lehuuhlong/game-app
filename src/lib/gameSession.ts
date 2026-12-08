@@ -14,6 +14,9 @@
  *   sd  run seed (shared by every token of the run; drives seeded games and replays)
  *   dy  Daily Challenge day (YYYY-MM-DD, UTC+7) when the run is that day's ranked attempt;
  *       its seed is the day's shared seed (src/lib/daily.ts). Kept by renewals.
+ *   wk  Weekly Tournament week (its Monday, YYYY-MM-DD, UTC+7) and `wa` the attempt number,
+ *       when the run is one of the player's ranked attempts that week; its seed is that
+ *       attempt's shared seed (src/lib/weekly.ts). Kept by renewals.
  *
  * The user comes from the sign-in cookie when there is one, never from the request alone.
  * A token is bound to one game and one user; a guest token cannot record for an account.
@@ -52,6 +55,10 @@ export interface SessionClaims {
   seed: string | null;
   /** Daily Challenge day when this run is that day's ranked attempt, else null. */
   day: string | null;
+  /** Weekly Tournament week when this run is a ranked attempt that week, else null. */
+  week: string | null;
+  /** The attempt number (1-based) of a Weekly Tournament run, else null. */
+  attempt: number | null;
 }
 
 interface V2Payload {
@@ -65,6 +72,8 @@ interface V2Payload {
   e: number;
   sd: string;
   dy?: string;
+  wk?: string;
+  wa?: number;
 }
 
 function isObjectId(v: unknown): v is string {
@@ -101,6 +110,8 @@ function parseV2(token: string, gameType: string): SessionClaims | null {
     expiresAt: payload.e,
     seed: typeof payload.sd === 'string' ? payload.sd : null,
     day: typeof payload.dy === 'string' ? payload.dy : null,
+    week: typeof payload.wk === 'string' ? payload.wk : null,
+    attempt: typeof payload.wk === 'string' && Number.isInteger(payload.wa) ? (payload.wa as number) : null,
   };
 }
 
@@ -125,6 +136,8 @@ function parseV1(token: string, gameType: string): SessionClaims | null {
     expiresAt: startTime + tokenTtlMs(gameType),
     seed: null,
     day: null,
+    week: null,
+    attempt: null,
   };
 }
 
@@ -185,7 +198,7 @@ function newRunSeed(): string {
 function issue(
   gameType: string,
   userSegment: string,
-  run: { runId: string; startTime: number; seed: string; day?: string | null }
+  run: { runId: string; startTime: number; seed: string; day?: string | null; week?: string | null; attempt?: number | null }
 ): IssueSessionResult {
   const now = Date.now();
   const key = currentKey('session');
@@ -200,6 +213,7 @@ function issue(
     e: now + tokenTtlMs(gameType),
     sd: run.seed,
     ...(run.day ? { dy: run.day } : {}),
+    ...(run.week && run.attempt ? { wk: run.week, wa: run.attempt } : {}),
   };
   return {
     sessionId: payload.s,
@@ -234,6 +248,16 @@ export function issueDailySession(gameType: string, owner: string, day: string, 
   return issue(gameType, owner, { runId: crypto.randomUUID(), startTime: Date.now(), seed, day });
 }
 
+/** Start a Weekly Tournament attempt: that attempt's shared seed, marked with the week and the
+ *  attempt number (src/lib/weekly.ts). The run id is the one the attempt was recorded under. */
+export function issueWeeklySession(
+  gameType: string,
+  owner: string,
+  run: { runId: string; week: string; attempt: number; seed: string }
+): IssueSessionResult {
+  return issue(gameType, owner, { runId: run.runId, startTime: Date.now(), seed: run.seed, week: run.week, attempt: run.attempt });
+}
+
 /**
  * Issue a fresh token for the run of `sessionToken`, keeping its run id, start and seed.
  * Works on expired tokens while the run is younger than its maximum age, so a run survives
@@ -264,6 +288,8 @@ export function renewGameSession(
       startTime: claims.startTime,
       seed: claims.seed ?? newRunSeed(),
       day: claims.day,
+      week: claims.week,
+      attempt: claims.attempt,
     }),
   };
 }

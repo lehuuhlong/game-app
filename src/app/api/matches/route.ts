@@ -143,6 +143,7 @@ import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
 import { checkReplay, withoutReplayLog } from "@/lib/replay";
 import { finishDailyRun } from "@/lib/daily";
+import { finishWeeklyRun } from "@/lib/weekly";
 import { recordOpsEvent } from "@/lib/opsLog";
 import { BOT_GAMES, botDisplayName, isBotLevel, type BotLevel } from "@/lib/botMatch";
 import { avatarSrc } from "@/lib/avatar";
@@ -396,6 +397,14 @@ export async function POST(request: Request) {
         // Daily Challenge run: this record finishes the player's ranked attempt (once).
         if (sessionVerification.claims?.day) {
           await finishDailyRun(
+            sessionVerification.claims,
+            { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
+            sessionVerification.elapsedSeconds ?? 0
+          );
+        }
+        // Weekly Tournament run: this record finishes that attempt (once).
+        if (sessionVerification.claims?.week) {
+          await finishWeeklyRun(
             sessionVerification.claims,
             { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
             sessionVerification.elapsedSeconds ?? 0

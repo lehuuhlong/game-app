@@ -3,11 +3,14 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { ClientProgress } from "@/lib/progression/serialize";
-import { useProgress, CheckIcon, FlameIcon, GiftIcon, SnowflakeIcon, SwapIcon, TargetIcon } from "@/components/progress";
+import { useProgress, CheckIcon, CoinIcon, FlameIcon, GiftIcon, SnowflakeIcon, SwapIcon, TargetIcon } from "@/components/progress";
+import { PrizeDoodle } from "@/components/notebook/Prize";
+import { FOCUS } from "@/components/wall/ui";
 import { getGameById } from "@/config/games";
 import { BTN, BTN_GHOST, Bar, CARD, Coins, Countdown, DoneStamp, ErrorNote, LABEL, Section, TIER_COLOR, TIER_NOTE, useAction } from "./ui";
 
 type Quest = ClientProgress["daily"]["items"][number];
+type WeeklyPrize = ClientProgress["weeklyPrizes"][number];
 
 const TAPES = ["var(--tape)", "var(--tape-pink)", "var(--tape-blue)", "var(--tape-mint)"];
 
@@ -221,11 +224,78 @@ function QuestCard({ q, scope, canReroll, index }: { q: Quest; scope: "daily" | 
   );
 }
 
+/**
+ * A closed week's Weekly Tournament prize, on a sticky note with the place's cup. Claiming it
+ * pays the coins (plus the trophy and the champion title when earned) and the note leaves.
+ */
+function WeeklyPrizeCard({ w, index }: { w: WeeklyPrize; index: number }) {
+  const { act } = useProgress();
+  const { busy, error, run } = useAction();
+  const extras = [w.title ? "the “Weekly Champion” title" : "", w.trophy ? "a profile trophy" : ""].filter(Boolean).join(" and ");
+  const style = {
+    "--note-color": w.rank <= 3 ? "var(--sticky)" : "var(--sticky-green)",
+    "--note-rot": `${index % 2 ? 1 : -1.2}deg`,
+    "--tape-color": w.rank === 1 ? "var(--tape-gold)" : TAPES[index % TAPES.length],
+  } as CSSProperties;
+  return (
+    <li className="sticky-note taped relative flex flex-col p-4 pt-5" style={style}>
+      <div className="flex items-start gap-3">
+        {w.rank <= 3 ? (
+          <PrizeDoodle place={w.rank} className="h-14 w-12 shrink-0" />
+        ) : (
+          <span aria-hidden="true" className="flex h-14 w-12 shrink-0 items-center justify-center text-[#5b5230]">
+            <CoinIcon size={26} />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="font-hand text-[12px] font-bold uppercase tracking-[0.14em] text-[#5b5230]">{w.label}</p>
+          <p className="mt-1 font-hand text-[20px] font-bold leading-snug text-[#2b2614]">
+            You finished <span className="tabular-nums">#{w.rank}</span>
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-[#5b5230]">
+            <Coins n={w.coins} />
+            {extras && <span>and {extras}</span>}
+          </p>
+        </div>
+      </div>
+      <div className="mt-4">
+        <button
+          type="button"
+          className={BTN}
+          disabled={busy !== null}
+          onClick={() => run("claim", () => act({ action: "claimWeekly", board: w.board }))}
+        >
+          {busy ? "Claiming..." : "Claim prize"}
+        </button>
+      </div>
+      <ErrorNote error={error} />
+    </li>
+  );
+}
+
 export function TodayTab({ p }: { p: ClientProgress }) {
   const dailyDone = p.daily.items.filter((q) => q.claimed).length;
   const weeklyDone = p.weekly.items.filter((q) => q.claimed).length;
+  const weeklyPrizes = p.weeklyPrizes ?? [];
   return (
     <>
+      {weeklyPrizes.length > 0 && (
+        <Section
+          title="Tournament prizes"
+          aside={
+            <Link href="/weekly" className={`scribble-link font-hand text-[15px] font-bold text-accent ${FOCUS}`}>
+              This week’s tournament
+            </Link>
+          }
+        >
+          <ul className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+            {weeklyPrizes.map((w, i) => (
+              <WeeklyPrizeCard key={w.board} w={w} index={i} />
+            ))}
+          </ul>
+        </Section>
+      )}
+
       <Section title="Daily check-in" aside={<Countdown to={p.today.resetAt} prefix="New day in" />}>
         <CheckIn p={p} />
       </Section>

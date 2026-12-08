@@ -21,14 +21,14 @@ type Phase = "idle" | "ranked" | "practice";
 /** The highlighter-yellow "you" row, as on the leaderboard. */
 const ME_ROW = "bg-[rgb(255_219_51/0.24)]";
 
-function formatTime(sec: number | null): string {
+export function formatTime(sec: number | null): string {
   if (sec === null) return "—";
   const m = Math.floor(sec / 60);
   const s = sec % 60;
   return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
 }
 
-function formatResult(metric: DailyState["metric"], r: { score: number | null; timeSec: number | null; guesses: number | null }): string {
+export function formatResult(metric: DailyState["metric"], r: { score: number | null; timeSec: number | null; guesses: number | null }): string {
   if (metric === "score") return (r.score ?? 0).toLocaleString("en-US");
   if (metric === "time") return formatTime(r.timeSec);
   return r.guesses ? `${r.guesses}/6 · ${formatTime(r.timeSec)}` : "—";
@@ -72,7 +72,7 @@ function FlameIcon({ className = "" }: { className?: string }) {
 }
 
 /** The red double margin line of a ruled sheet. */
-function MarginLine() {
+export function MarginLine() {
   return (
     <span
       aria-hidden="true"

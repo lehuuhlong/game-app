@@ -3,7 +3,8 @@
  *
  * A saved Wordle game never sends its answer to the browser before the game ends. The answer
  * is derived from the run id with a server key (the run's public seed is not used; a Daily
- * Challenge run uses the day's seed instead, so every player gets the same word), every
+ * Challenge run uses the day's seed and a Weekly Tournament attempt its attempt's seed instead,
+ * so every player gets the same word), every
  * guess is checked by POST /api/games/wordle/guess, and each answer carries a signature of
  * the guesses so far. The score and match routes verify that signature, so a win can only be
  * recorded with the guesses the server actually checked. Stateless: no database.
@@ -17,9 +18,14 @@ import { currentKey, hmac, safeEqual, verificationKeys } from '@/lib/serverKeys'
 /** Answers the player can type (five letters, in the guess list). */
 const ANSWER_POOL = SOLUTION_WORDS.filter((w) => w.length === WORD_LENGTH && VALID_GUESSES.has(w));
 
-/** What a run's answer is derived from: its run id, or the day's seed for a Daily Challenge run. */
-export function wordleAnswerKey(claims: { runId: string; day: string | null; seed: string | null }): string {
-  return claims.day && claims.seed ? `daily:${claims.seed}` : claims.runId;
+/**
+ * What a run's answer is derived from: its run id, or the shared seed of a Daily Challenge run
+ * (the day's) or a Weekly Tournament attempt (that attempt's), so every player gets the same word.
+ */
+export function wordleAnswerKey(claims: { runId: string; day: string | null; week?: string | null; seed: string | null }): string {
+  if (claims.day && claims.seed) return `daily:${claims.seed}`;
+  if (claims.week && claims.seed) return `weekly:${claims.seed}`;
+  return claims.runId;
 }
 
 export function wordleAnswer(answerKey: string): string {

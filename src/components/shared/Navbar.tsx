@@ -8,7 +8,7 @@ import { useAuth, LoginModal } from "@/components/auth";
 import { playerHref } from "@/components/profile/records";
 import { getNewGames } from "@/config/games";
 import { BrandMark } from "./BrandMark";
-import { useProgress, CoinIcon, FlameIcon, FramedAvatar, eventNeedsAttention } from "@/components/progress";
+import { useProgress, CoinIcon, FlameIcon, FramedAvatar, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
 import { useSeasonal, EventStrip } from "@/components/seasonal";
 import { FriendsMenu } from "@/components/friends";
 
@@ -16,6 +16,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/games", label: "Games" },
   { href: "/daily", label: "Daily" },
+  { href: "/weekly", label: "Weekly" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/rewards", label: "Rewards" },
 ];
@@ -247,6 +248,7 @@ function useClaimable() {
     progress.daily.items.some((q) => !q.claimed && q.progress >= q.target) ||
     progress.weekly.items.some((q) => !q.claimed && q.progress >= q.target) ||
     eventNeedsAttention(progress) ||
+    weeklyPrizeWaiting(progress) ||
     progress.season.tier > progress.season.tiers.filter((t) => t.claimed).length
   );
 }

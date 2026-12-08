@@ -29,6 +29,7 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
   title: '<Title>',
   description: '<One or two English sentences: what you do + the hook.>',
   route: '/games/<id>',
+  releasedAt: '<YYYY-MM-DD>', // release day: the home page's "New in the notebook" shows the game for 21 days
   minPlayers: 1,
   maxPlayers: 1,
   tags: ['Arcade', 'Single Player', 'Action', 'Reflex'], // include ≥1 catalog filter tag: Board Game, Puzzle, Strategy, Single Player, Action, Reflex
@@ -37,8 +38,8 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 
 **`src/app/page.tsx`**
 
-- nothing required: the "All N games" count reads `GAMES` directly.
-- optional: `HOT_GAME_IDS` (the six sticky notes under "Everyone's playing" — ask before changing the list).
+- nothing required: the home page reads `GAMES` (new games show in "New in the notebook" through `getNewGames`, for 21 days after the `releasedAt` above).
+- optional: `HOT_GAME_IDS` (6 slots, drawn in this order as a pile of same-size sticky notes — ask before reordering).
 - graduating a teaser? remove its object from `COMING_SOON_GAMES`.
 
 **`src/app/games/page.tsx`** and **`src/components/landing/GameCard3D.tsx`** — both have a `GAME_DURATIONS` map (keep identical, en dash):
@@ -63,18 +64,25 @@ export function <Pascal>Icon({ className = '', size = 20 }: IconProps) {
       return <<Pascal>Icon className={className} size={size} />;
 ```
 
-**`src/components/landing/GameVisualGraphic.tsx`** — add a numbered block after the last one (before the closing `</div>`). Rules: viewBox `0 0 192 112`, dark `bg-[#050a18]`, SMIL `<animateTransform>` loops, one accent + neutrals, and **prefix every `<defs>` id with the game id** (several previews render on one page, ids are global):
+**`src/components/landing/GameVisualGraphic.tsx`**: add a `<Pascal>Art` doodle component and a line in the `id` switch. Rules (see `game-ui-polish` → "Preview doodle"):
+- 192×112 plate with a **transparent ground** (the doodle sits on its genre's sticky note); subject inside x 12–180.
+- Drawn like a notebook doodle with the file's constants: `INK` outlines, `PEN` for scores and hits, `LEAD`/`SOFT` graphite, coloured-pencil fills and `hatch()` shading.
+- SMIL `<animateTransform>` / `<animate>` loops.
+- **Prefix every `<defs>` id with the game id**: many previews render on one page, and ids are global.
 
 ```tsx
-      {/* ── 25. <TITLE IN CAPS> ─────────────────────────────── */}
-      {id === '<id>' && (
-        <div className="relative h-full w-full overflow-hidden bg-[#050a18]">
-          <svg viewBox="0 0 192 112" className="absolute inset-0 h-full w-full"
-            preserveAspectRatio="xMidYMid slice" role="img" aria-label="<Title>">
-            {/* scene … */}
-          </svg>
-        </div>
-      )}
+// A fragment of shapes: the shared <svg viewBox="0 0 192 112"> wrapper is drawn by GameVisualGraphic.
+function <Pascal>Art() {
+  return (
+    <>
+      {/* doodle … */}
+    </>
+  );
+}
+// LABELS (the svg's aria-label):
+  '<id>': '<Title>',
+// in the switch:
+        {id === '<id>' && <<Pascal>Art />}
 ```
 
 **`src/config/progression/quests.ts`** — `SCORE_TARGETS` (score-ranked games only): one-run score thresholds `[easy, medium, hard]` used by daily/weekly quests and the home page's daily challenge. Also consider an achievement set in `src/config/progression/achievements.ts` (`SCORE_SETS` or `WIN_SETS`) and, if runs can be revived, a `CONTINUE_RULES` entry in `src/config/progression/continues.ts`.

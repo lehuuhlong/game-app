@@ -49,6 +49,8 @@ export const COSMETICS: CosmeticDef[] = [
   title({ id: 'title-rookie', name: 'Rookie', source: 'default' }),
   frame({ id: 'frame-calendar', name: 'Faithful Ring', ring: '#6f8f8a', accent: '#9fbdb7', pattern: 'dotted', ornament: 'none', source: 'milestone' }),
   title({ id: 'title-regular', name: 'Regular', source: 'milestone' }),
+  // Trophies
+  title({ id: 'title-weekly-champion', name: 'Weekly Champion', source: 'trophy' }),
   // Christmas
   frame({ id: 'frame-frost', name: 'Frost Ring', ring: '#8fb3d9', accent: '#dbe8f5', pattern: 'solid', ornament: 'snow', source: 'event', theme: 'christmas' }),
   frame({ id: 'frame-holly', name: 'Holly Ring', ring: '#5f8a6a', accent: '#b45a5a', pattern: 'solid', ornament: 'holly', source: 'event', price: 450, theme: 'christmas' }),

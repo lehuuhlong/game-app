@@ -29,6 +29,19 @@ export interface Ctx {
   eventDirty: boolean;
   /** The win baseline was taken in this very update (it already includes the match being counted). */
   winBaselineFresh: boolean;
+  /** Closed Weekly Tournament prizes waiting to be claimed (set by loadProgress and runAction). */
+  weeklyPrizes?: PendingWeeklyPrize[];
+}
+
+/** A closed week's prize the player has not claimed yet (claimed on /rewards). */
+export interface PendingWeeklyPrize {
+  board: string;
+  week: string;
+  label: string;
+  rank: number;
+  coins: number;
+  title: boolean;
+  trophy: boolean;
 }
 
 export class ProgressError extends Error {

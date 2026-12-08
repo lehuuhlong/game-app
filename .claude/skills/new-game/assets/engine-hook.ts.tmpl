@@ -355,10 +355,10 @@ export function use__Name__Engine(externalHighScore = 0) {
       const shake = shakeRef.current;
       if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
 
-      ctx.fillStyle = '#050a18'; // --background
+      ctx.fillStyle = '#0b1020'; // the .screen ground (screen --background)
       ctx.fillRect(-12, -12, V_WIDTH + 24, V_HEIGHT + 24);
 
-      ctx.fillStyle = '#64748b'; // hazards: neutral slate (single-accent restraint)
+      ctx.fillStyle = '#64748b'; // hazards: neutral slate; keep the palette quiet
       for (const h of hazardsRef.current) {
         ctx.beginPath();
         ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2);

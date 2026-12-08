@@ -36,7 +36,7 @@ A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-
 ## Brand Commitments
 
 - **Name**: Game Portal.
-- **Visual Feel**: Unified **Observatory + Arena** dark aesthetic — deep-space Observatory (`#03050b` ground, hairline rings, Saira extralight display, Instrument Gold wayfinding) for portal discovery (`/`, `/players/*`), the Wall (`/games`, `/leaderboard`, `/rewards`) for browsing and ranking, and the Abyssal Navy Arena (`#050a18` canvas, `#111827` slate surfaces, `GameStage` & `MatchLobby`, Inter UI) for gameplay, anchored by a single steel-blue CTA (`#5070b8`).
+- **Visual Feel**: Unified **Observatory + Arena** dark aesthetic — deep-space Observatory (`#03050b` ground, hairline rings, Saira extralight display, Instrument Gold wayfinding) for portal discovery (`/`, `/players/*`), the Wall (`/games`, `/leaderboard`, `/rewards`) for browsing and ranking, and the Abyssal Navy Arena (`#050a18` canvas, `#111827` slate surfaces, `GameStage`, Inter UI) for gameplay, anchored by a single steel-blue CTA (`#5070b8`).
 - **Tone**: Calm, crisp, tactile, instrument-grade, and distraction-free.
 
 ## Evidence on Hand
@@ -49,7 +49,7 @@ A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-
 
 1. **Zero-Friction Access**: Players launch any game or join a room within seconds—no lengthy forms, passwords, or blocking guest traps.
 2. **Instant & Responsive**: Viewport-fitted boards/canvases (`useViewportArena`), HiDPI rendering, zero-asset Web Audio (`useArcadeAudio`), and responsive socket sync.
-3. **Cohesive Polish**: Every game shares unified `GameStage` and `MatchLobby` ergonomics while preserving its signature gameplay character.
+3. **Cohesive Polish**: Every game shares unified `GameStage` ergonomics while preserving its signature gameplay character.
 4. **Touch & Desktop Parity**: `>= 44px` interactive targets, keyboard/arrow navigation, roving focus, and touch-ready controls across every view.
 5. **Fair & Transparent Play**: Honest server/socket status notices, anti-cheat session verification, clear rules drawers, and transparent leaderboard & head-to-head tracking.
 
