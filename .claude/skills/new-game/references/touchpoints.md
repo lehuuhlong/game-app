@@ -37,7 +37,7 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 
 **`src/app/page.tsx`**
 
-- add `'<id>'` to `COMPLETED_GAME_IDS` (drives the "N Playable Games" counters).
+- nothing required: the home page reads `GAMES` (new games show in "New in the notebook" through `getNewGames`).
 - optional: `HOT_GAME_IDS` (6 slots; the first two render as wide cards — ask before reordering).
 - graduating a teaser? remove its object from `COMING_SOON_GAMES`.
 
