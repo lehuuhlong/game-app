@@ -228,7 +228,7 @@ export function drawBossBody(ctx: CanvasRenderingContext2D, world: World, b: Bos
   ctx.globalAlpha = 1;
 }
 
-export function drawBossBanner(ctx: CanvasRenderingContext2D, b: Boss): void {
+export function drawBossBanner(ctx: CanvasRenderingContext2D, b: Boss, tr: (text: string) => string): void {
   const t = b.intro;
   ctx.globalAlpha = Math.min(1, t / 0.5, (CONFIG.bossIntroTime - t) / 0.3 + 0.2);
   ctx.fillStyle = 'rgba(5,10,24,0.82)';
@@ -239,12 +239,12 @@ export function drawBossBanner(ctx: CanvasRenderingContext2D, b: Boss): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `bold 12px ${FONT_MONO}`;
-  ctx.fillText('WARNING · HOSTILE CORE DETECTED', V_WIDTH / 2, V_HEIGHT / 2 - 20);
+  ctx.fillText(tr('WARNING · HOSTILE CORE DETECTED'), V_WIDTH / 2, V_HEIGHT / 2 - 20);
   ctx.fillStyle = SLATE_200;
   ctx.font = 'bold 22px Inter, system-ui, sans-serif';
-  ctx.fillText(b.name, V_WIDTH / 2, V_HEIGHT / 2 + 4);
+  ctx.fillText(tr(b.name), V_WIDTH / 2, V_HEIGHT / 2 + 4);
   ctx.fillStyle = SLATE_400;
   ctx.font = '12px Inter, system-ui, sans-serif';
-  ctx.fillText(b.subtitle, V_WIDTH / 2, V_HEIGHT / 2 + 24);
+  ctx.fillText(tr(b.subtitle), V_WIDTH / 2, V_HEIGHT / 2 + 24);
   ctx.globalAlpha = 1;
 }

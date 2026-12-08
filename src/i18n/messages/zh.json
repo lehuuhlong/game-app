@@ -3143,6 +3143,157 @@
         "eco": "点击游戏下方的 <b>节能</b> 按钮，关闭高负载的模糊效果并限制粒子，让入门笔记本和手机也能流畅运行 60 FPS！",
         "ok": "明白，准备出发！"
       }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "超频",
+        "ricochet": "弹射+",
+        "repair": "维修",
+        "emp": "EMP 脉冲",
+        "barrier": "屏障",
+        "scatter": "散射",
+        "warning": "警告 · 发现敌方核心",
+        "sector": "第 {n} 区",
+        "phase": "第 {n} 阶段",
+        "uplink": "上行站 +{points}",
+        "bossDown": "{name} 已击破 +{points, number}"
+      },
+      "bosses": "首领",
+      "sectors": {
+        "boot": "引导扇区",
+        "relay": "中继十字",
+        "pylon": "塔架场",
+        "siege": "攻城场",
+        "firewall": "防火墙",
+        "cache": "缓存金库",
+        "capacitor": "电容组",
+        "prism": "棱镜井",
+        "phase": "相位门",
+        "core": "核心转储",
+        "kernel": "内核之桥",
+        "archive": "深层档案库"
+      },
+      "loginSubtitle": "你获得了 {score, number} 分！选择一个用户名，保存到全球排行榜。",
+      "subtitle": "夺取上行站，借钢墙弹射，击毁首领核心。",
+      "sector": "区域",
+      "bar": {
+        "move": "移动",
+        "arrows": "方向键",
+        "mouse": "鼠标",
+        "fire": "射击",
+        "pause": "暂停"
+      },
+      "restartTitle": "重新开始 (R)：进行中的一局会结束并被记录",
+      "console": "Cyber Tank 控制台",
+      "arena": "Cyber Tank 战场",
+      "idle": {
+        "title": "部署到网格",
+        "body": "占领所有上行站并消灭全部敌人即可通过区域。炮弹碰到钢墙会反弹一次；数据块会被打碎。射击会积累热量，过热会锁住炮管。",
+        "boss": "每 4 个区域出现一次<b>首领核心</b>。核心发红光时攻击；白色表示有护盾。"
+      },
+      "hostiles": "敌人",
+      "playNow": "立即开始",
+      "orPress": "或按 <k></k>",
+      "paused": "已暂停",
+      "resume": "继续",
+      "pause": "暂停",
+      "keys": {
+        "resume": "继续",
+        "mute": "静音"
+      },
+      "clear": {
+        "title": "第 {sector} 区通过",
+        "time": "用时",
+        "clearBonus": "通关奖励",
+        "timeBonus": "时间奖励",
+        "noDamage": "无伤",
+        "bossBonus": "首领奖励",
+        "next": "下一区域"
+      },
+      "kills": "击杀",
+      "newBest": "新纪录",
+      "bestLabel": "最高：",
+      "maxCombo": "最高连击",
+      "stick": {
+        "move": "移动",
+        "moveAria": "移动摇杆",
+        "aim": "瞄准 + 射击",
+        "aimAria": "瞄准射击摇杆",
+        "hint": "左摇杆移动 · 右摇杆瞄准射击 · 或按住战场向某处开火"
+      },
+      "standby": "待命",
+      "uplinks": "上行站",
+      "uplinksAria": "已占领上行站 {captured}/{total}",
+      "hostilesAria": "{count, plural, other {剩余 # 个敌人}}",
+      "boss": {
+        "incoming": "来袭",
+        "shielded": "护盾中",
+        "destroyed": "已击毁",
+        "tag": "首领",
+        "phaseAria": "第 {phase}/{phases} 阶段",
+        "hullOf": "{name} 的装甲",
+        "hull": "首领装甲"
+      },
+      "hull": "装甲",
+      "hullAria": "装甲 {hull}/{max}",
+      "lives": "生命",
+      "livesAria": "{count, plural, other {# 条命}}",
+      "heat": "热量",
+      "lock": "锁定",
+      "heatAria": "炮管热量",
+      "overheated": "过热，炮管已锁定",
+      "combo": "连击",
+      "powerUps": "强化道具",
+      "power": {
+        "overclock": "超频",
+        "ricochet": "弹射+",
+        "barrier": "屏障",
+        "scatter": "散射"
+      },
+      "powerActive": "{label} 生效中，剩余 {secs} 秒",
+      "powerInactive": "{label} 未生效",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteKey": "静音 (M)",
+      "unmuteKey": "取消静音 (M)",
+      "enemies": {
+        "skitter": {
+          "name": "疾行者",
+          "desc": "快速无人机"
+        },
+        "bulwark": {
+          "name": "壁垒",
+          "desc": "正面有护盾"
+        },
+        "mortar": {
+          "name": "迫击炮",
+          "desc": "抛射炮弹"
+        },
+        "hunter": {
+          "name": "猎手",
+          "desc": "红色瞄准线"
+        },
+        "ram": {
+          "name": "冲撞者",
+          "desc": "直线冲锋"
+        },
+        "sapper": {
+          "name": "工兵",
+          "desc": "布雷"
+        },
+        "splitter": {
+          "name": "分裂者",
+          "desc": "一分为二"
+        },
+        "warden": {
+          "name": "守卫",
+          "desc": "为队友加护盾"
+        },
+        "phantom": {
+          "name": "幻影",
+          "desc": "闪现、狙击"
+        }
+      }
     }
   }
 }

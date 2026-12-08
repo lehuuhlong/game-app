@@ -3143,6 +3143,157 @@
         "eco": "Click the <b>ECO</b> button below the game to turn off heavy blur effects and limit particles, for smooth 60 FPS play on budget laptops and phones!",
         "ok": "Got it, ready!"
       }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "OVERCLOCK",
+        "ricochet": "RICOCHET+",
+        "repair": "REPAIR",
+        "emp": "EMP PULSE",
+        "barrier": "BARRIER",
+        "scatter": "SCATTER",
+        "warning": "WARNING · HOSTILE CORE DETECTED",
+        "sector": "SECTOR {n}",
+        "phase": "PHASE {n}",
+        "uplink": "UPLINK +{points}",
+        "bossDown": "{name} DOWN +{points, number}"
+      },
+      "bosses": "Bosses",
+      "sectors": {
+        "boot": "Boot Sector",
+        "relay": "Relay Cross",
+        "pylon": "Pylon Field",
+        "siege": "Siege Yard",
+        "firewall": "Firewall",
+        "cache": "Cache Vault",
+        "capacitor": "Capacitor Bank",
+        "prism": "Prism Well",
+        "phase": "Phase Gate",
+        "core": "Core Dump",
+        "kernel": "Kernel Bridge",
+        "archive": "Deep Archive"
+      },
+      "loginSubtitle": "You scored {score, number}! Pick a username to save it to the global leaderboard.",
+      "subtitle": "Seize uplinks, bank ricochets off steel, bring down the boss cores.",
+      "sector": "Sector",
+      "bar": {
+        "move": "move",
+        "arrows": "Arrows",
+        "mouse": "Mouse",
+        "fire": "fire",
+        "pause": "pause"
+      },
+      "restartTitle": "Restart (R): a run in progress ends and is recorded",
+      "console": "Cyber Tank console",
+      "arena": "Cyber Tank arena",
+      "idle": {
+        "title": "Deploy to the grid",
+        "body": "Capture every uplink and destroy all hostiles to clear a sector. Shells bounce once off steel; data-blocks break. Firing builds heat, and overheating locks your cannon.",
+        "boss": "<b>Boss core</b> every 4th sector. Hit it while its core glows red; white means shielded."
+      },
+      "hostiles": "Hostiles",
+      "playNow": "Play now",
+      "orPress": "or press <k></k>",
+      "paused": "Paused",
+      "resume": "Resume",
+      "pause": "Pause",
+      "keys": {
+        "resume": "resume",
+        "mute": "mute"
+      },
+      "clear": {
+        "title": "Sector {sector} clear",
+        "time": "Time",
+        "clearBonus": "Clear bonus",
+        "timeBonus": "Time bonus",
+        "noDamage": "No damage",
+        "bossBonus": "Boss bonus",
+        "next": "Next sector"
+      },
+      "kills": "Kills",
+      "newBest": "New best",
+      "bestLabel": "Best:",
+      "maxCombo": "Max combo",
+      "stick": {
+        "move": "Move",
+        "moveAria": "Move stick",
+        "aim": "Aim + fire",
+        "aimAria": "Aim and fire stick",
+        "hint": "Left stick moves · right stick aims and fires · or hold the arena to fire at a spot"
+      },
+      "standby": "Standby",
+      "uplinks": "Uplinks",
+      "uplinksAria": "Uplinks {captured} of {total} captured",
+      "hostilesAria": "{count, plural, one {# hostile left} other {# hostiles left}}",
+      "boss": {
+        "incoming": "Incoming",
+        "shielded": "Shielded",
+        "destroyed": "Destroyed",
+        "tag": "Boss",
+        "phaseAria": "Phase {phase} of {phases}",
+        "hullOf": "{name} hull",
+        "hull": "Boss hull"
+      },
+      "hull": "Hull",
+      "hullAria": "Hull {hull} of {max}",
+      "lives": "Lives",
+      "livesAria": "{count, plural, one {# life} other {# lives}}",
+      "heat": "Heat",
+      "lock": "LOCK",
+      "heatAria": "Cannon heat",
+      "overheated": "Overheated, cannon locked",
+      "combo": "Combo",
+      "powerUps": "Power-ups",
+      "power": {
+        "overclock": "Overclock",
+        "ricochet": "Ricochet+",
+        "barrier": "Barrier",
+        "scatter": "Scatter"
+      },
+      "powerActive": "{label} active, {secs} seconds left",
+      "powerInactive": "{label} inactive",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "muteKey": "Mute (M)",
+      "unmuteKey": "Unmute (M)",
+      "enemies": {
+        "skitter": {
+          "name": "Skitter",
+          "desc": "fast drone"
+        },
+        "bulwark": {
+          "name": "Bulwark",
+          "desc": "shielded front"
+        },
+        "mortar": {
+          "name": "Mortar",
+          "desc": "lobbed shells"
+        },
+        "hunter": {
+          "name": "Hunter",
+          "desc": "red aim line"
+        },
+        "ram": {
+          "name": "Ram",
+          "desc": "lane charger"
+        },
+        "sapper": {
+          "name": "Sapper",
+          "desc": "lays mines"
+        },
+        "splitter": {
+          "name": "Splitter",
+          "desc": "breaks in two"
+        },
+        "warden": {
+          "name": "Warden",
+          "desc": "shields allies"
+        },
+        "phantom": {
+          "name": "Phantom",
+          "desc": "blinks, snipes"
+        }
+      }
     }
   }
 }

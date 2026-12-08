@@ -3143,6 +3143,157 @@
         "eco": "Bấm nút <b>TIẾT KIỆM</b> bên dưới màn chơi để tắt hiệu ứng mờ nặng và giới hạn hạt, giúp chơi mượt 60 FPS trên laptop và điện thoại cấu hình thấp!",
         "ok": "Đã rõ, sẵn sàng!"
       }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "ÉP XUNG",
+        "ricochet": "NẢY BẬT+",
+        "repair": "SỬA CHỮA",
+        "emp": "XUNG EMP",
+        "barrier": "RÀO CHẮN",
+        "scatter": "BẮN TỎA",
+        "warning": "CẢNH BÁO · PHÁT HIỆN LÕI ĐỊCH",
+        "sector": "KHU {n}",
+        "phase": "GIAI ĐOẠN {n}",
+        "uplink": "TRẠM +{points}",
+        "bossDown": "ĐÃ HẠ {name} +{points, number}"
+      },
+      "bosses": "Trùm",
+      "sectors": {
+        "boot": "Khu khởi động",
+        "relay": "Ngã tư chuyển tiếp",
+        "pylon": "Cánh đồng cột điện",
+        "siege": "Bãi công thành",
+        "firewall": "Tường lửa",
+        "cache": "Hầm bộ đệm",
+        "capacitor": "Dãy tụ điện",
+        "prism": "Giếng lăng kính",
+        "phase": "Cổng pha",
+        "core": "Bãi lõi",
+        "kernel": "Cầu nhân",
+        "archive": "Kho lưu trữ sâu"
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu lên bảng xếp hạng.",
+      "subtitle": "Chiếm trạm, bắn nảy vào tường thép, hạ gục lõi trùm.",
+      "sector": "Khu",
+      "bar": {
+        "move": "di chuyển",
+        "arrows": "Mũi tên",
+        "mouse": "Chuột",
+        "fire": "bắn",
+        "pause": "tạm dừng"
+      },
+      "restartTitle": "Chơi lại (R): lượt đang chơi sẽ kết thúc và được ghi lại",
+      "console": "Bảng điều khiển Cyber Tank",
+      "arena": "Sân đấu Cyber Tank",
+      "idle": {
+        "title": "Xuất quân vào lưới",
+        "body": "Chiếm mọi trạm và tiêu diệt toàn bộ kẻ địch để qua khu. Đạn nảy một lần khi chạm thép; khối dữ liệu thì vỡ. Bắn sẽ làm nóng pháo, quá nhiệt thì pháo bị khóa.",
+        "boss": "<b>Lõi trùm</b> xuất hiện mỗi 4 khu. Bắn khi lõi phát sáng đỏ; màu trắng là đang có khiên."
+      },
+      "hostiles": "Kẻ địch",
+      "playNow": "Chơi ngay",
+      "orPress": "hoặc nhấn <k></k>",
+      "paused": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "pause": "Tạm dừng",
+      "keys": {
+        "resume": "tiếp tục",
+        "mute": "tắt tiếng"
+      },
+      "clear": {
+        "title": "Đã qua khu {sector}",
+        "time": "Thời gian",
+        "clearBonus": "Thưởng qua khu",
+        "timeBonus": "Thưởng thời gian",
+        "noDamage": "Không mất máu",
+        "bossBonus": "Thưởng hạ trùm",
+        "next": "Khu tiếp theo"
+      },
+      "kills": "Hạ gục",
+      "newBest": "Kỷ lục mới",
+      "bestLabel": "Cao nhất:",
+      "maxCombo": "Combo cao nhất",
+      "stick": {
+        "move": "Di chuyển",
+        "moveAria": "Cần di chuyển",
+        "aim": "Ngắm + bắn",
+        "aimAria": "Cần ngắm và bắn",
+        "hint": "Cần trái để di chuyển · cần phải để ngắm và bắn · hoặc giữ trên sân để bắn vào một điểm"
+      },
+      "standby": "Chờ lệnh",
+      "uplinks": "Trạm",
+      "uplinksAria": "Đã chiếm {captured}/{total} trạm",
+      "hostilesAria": "{count, plural, other {Còn # kẻ địch}}",
+      "boss": {
+        "incoming": "Đang đến",
+        "shielded": "Có khiên",
+        "destroyed": "Đã hạ",
+        "tag": "Trùm",
+        "phaseAria": "Giai đoạn {phase}/{phases}",
+        "hullOf": "Giáp của {name}",
+        "hull": "Giáp trùm"
+      },
+      "hull": "Giáp",
+      "hullAria": "Giáp {hull}/{max}",
+      "lives": "Mạng",
+      "livesAria": "{count, plural, other {# mạng}}",
+      "heat": "Nhiệt",
+      "lock": "KHÓA",
+      "heatAria": "Nhiệt pháo",
+      "overheated": "Quá nhiệt, pháo bị khóa",
+      "combo": "Combo",
+      "powerUps": "Vật phẩm",
+      "power": {
+        "overclock": "Ép xung",
+        "ricochet": "Nảy bật+",
+        "barrier": "Rào chắn",
+        "scatter": "Bắn tỏa"
+      },
+      "powerActive": "{label} đang bật, còn {secs} giây",
+      "powerInactive": "{label} chưa bật",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteKey": "Tắt tiếng (M)",
+      "unmuteKey": "Bật tiếng (M)",
+      "enemies": {
+        "skitter": {
+          "name": "Bọ chạy",
+          "desc": "drone nhanh"
+        },
+        "bulwark": {
+          "name": "Lá chắn",
+          "desc": "có khiên phía trước"
+        },
+        "mortar": {
+          "name": "Súng cối",
+          "desc": "bắn đạn cầu vồng"
+        },
+        "hunter": {
+          "name": "Thợ săn",
+          "desc": "tia ngắm đỏ"
+        },
+        "ram": {
+          "name": "Húc",
+          "desc": "lao thẳng theo làn"
+        },
+        "sapper": {
+          "name": "Đặt mìn",
+          "desc": "rải mìn"
+        },
+        "splitter": {
+          "name": "Phân tách",
+          "desc": "vỡ làm hai"
+        },
+        "warden": {
+          "name": "Hộ vệ",
+          "desc": "che khiên cho đồng đội"
+        },
+        "phantom": {
+          "name": "Bóng ma",
+          "desc": "dịch chuyển, bắn tỉa"
+        }
+      }
     }
   }
 }

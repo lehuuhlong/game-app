@@ -820,7 +820,7 @@ function drawShells(ctx: CanvasRenderingContext2D, world: World): void {
   ctx.lineWidth = 1;
 }
 
-function drawFx(ctx: CanvasRenderingContext2D, world: World): void {
+function drawFx(ctx: CanvasRenderingContext2D, world: World, tr: CanvasTranslate): void {
   for (const pt of world.particles) {
     ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
     ctx.fillStyle = pt.color;
@@ -844,14 +844,14 @@ function drawFx(ctx: CanvasRenderingContext2D, world: World): void {
   for (const t of world.texts) {
     ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
     ctx.fillStyle = t.color;
-    ctx.fillText(t.text, t.x, t.y);
+    ctx.fillText(tr(t.text), t.x, t.y);
   }
   ctx.globalAlpha = 1;
 
   // Boss sectors: intro banner (the HP bar lives in the DOM console); other sectors: name banner
   const b = world.boss;
   if (b) {
-    if (b.intro > 0) drawBossBanner(ctx, b);
+    if (b.intro > 0) drawBossBanner(ctx, b, tr);
   } else if (world.time < 2.2 && !world.isBossSector) {
     ctx.globalAlpha = Math.min(1, (2.2 - world.time) / 0.6);
     ctx.fillStyle = 'rgba(5,10,24,0.78)';
@@ -860,15 +860,19 @@ function drawFx(ctx: CanvasRenderingContext2D, world: World): void {
     ctx.fillRect(0, V_HEIGHT / 2 - 30, V_WIDTH, 1);
     ctx.fillRect(0, V_HEIGHT / 2 + 29, V_WIDTH, 1);
     ctx.font = `bold 13px ${FONT_MONO}`;
-    ctx.fillText(`SECTOR ${world.sector}`, V_WIDTH / 2, V_HEIGHT / 2 - 10);
+    ctx.fillText(tr(`SECTOR ${world.sector}`), V_WIDTH / 2, V_HEIGHT / 2 - 10);
     ctx.fillStyle = SLATE_200;
     ctx.font = 'bold 18px Inter, system-ui, sans-serif';
-    ctx.fillText(world.sectorName, V_WIDTH / 2, V_HEIGHT / 2 + 12);
+    ctx.fillText(tr(world.sectorName), V_WIDTH / 2, V_HEIGHT / 2 + 12);
     ctx.globalAlpha = 1;
   }
 }
 
-export function renderWorld(ctx: CanvasRenderingContext2D, world: World): void {
+/** Shows an English canvas string in the player's language (identity when none is given). */
+export type CanvasTranslate = (text: string) => string;
+const SAME: CanvasTranslate = (text) => text;
+
+export function renderWorld(ctx: CanvasRenderingContext2D, world: World, tr: CanvasTranslate = SAME): void {
   ctx.save();
   const shake = world.shake;
   if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -883,6 +887,6 @@ export function renderWorld(ctx: CanvasRenderingContext2D, world: World): void {
   if (world.boss) drawBossBody(ctx, world, world.boss);
   drawPlayer(ctx, world);
   drawShells(ctx, world);
-  drawFx(ctx, world);
+  drawFx(ctx, world, tr);
   ctx.restore();
 }

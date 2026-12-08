@@ -3143,6 +3143,157 @@
         "eco": "ゲーム下の <b>エコ</b> ボタンで重いぼかし効果を切り、パーティクルを減らせます。低スペックのノート PC やスマホでも 60 FPS でなめらか！",
         "ok": "了解、準備完了！"
       }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "オーバークロック",
+        "ricochet": "跳弾+",
+        "repair": "修理",
+        "emp": "EMP パルス",
+        "barrier": "バリア",
+        "scatter": "拡散",
+        "warning": "警告 · 敵コアを探知",
+        "sector": "セクター {n}",
+        "phase": "フェーズ {n}",
+        "uplink": "アップリンク +{points}",
+        "bossDown": "{name} 撃破 +{points, number}"
+      },
+      "bosses": "ボス",
+      "sectors": {
+        "boot": "ブートセクター",
+        "relay": "リレー交差点",
+        "pylon": "パイロン原",
+        "siege": "攻城ヤード",
+        "firewall": "ファイアウォール",
+        "cache": "キャッシュ金庫",
+        "capacitor": "コンデンサバンク",
+        "prism": "プリズムの井戸",
+        "phase": "フェイズゲート",
+        "core": "コアダンプ",
+        "kernel": "カーネルブリッジ",
+        "archive": "深層アーカイブ"
+      },
+      "loginSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングに保存しよう。",
+      "subtitle": "アップリンクを奪い、鋼鉄の壁で跳弾させ、ボスのコアを破壊しよう。",
+      "sector": "セクター",
+      "bar": {
+        "move": "移動",
+        "arrows": "矢印",
+        "mouse": "マウス",
+        "fire": "射撃",
+        "pause": "一時停止"
+      },
+      "restartTitle": "リスタート (R)：プレイ中のランは終了して記録されます",
+      "console": "Cyber Tank コンソール",
+      "arena": "Cyber Tank のアリーナ",
+      "idle": {
+        "title": "グリッドへ出撃",
+        "body": "すべてのアップリンクを奪い、敵を全滅させればセクタークリア。砲弾は鋼鉄で一度跳ね返り、データブロックは壊れます。撃つと熱がたまり、オーバーヒートすると砲が撃てなくなります。",
+        "boss": "4 セクターごとに<b>ボスコア</b>が登場。コアが赤く光っている間に撃とう。白はシールド中。"
+      },
+      "hostiles": "敵",
+      "playNow": "今すぐ遊ぶ",
+      "orPress": "または <k></k> を押す",
+      "paused": "一時停止",
+      "resume": "再開",
+      "pause": "一時停止",
+      "keys": {
+        "resume": "再開",
+        "mute": "ミュート"
+      },
+      "clear": {
+        "title": "セクター {sector} クリア",
+        "time": "タイム",
+        "clearBonus": "クリアボーナス",
+        "timeBonus": "タイムボーナス",
+        "noDamage": "ノーダメージ",
+        "bossBonus": "ボスボーナス",
+        "next": "次のセクター"
+      },
+      "kills": "撃破数",
+      "newBest": "ベスト更新",
+      "bestLabel": "ベスト：",
+      "maxCombo": "最大コンボ",
+      "stick": {
+        "move": "移動",
+        "moveAria": "移動スティック",
+        "aim": "照準＋射撃",
+        "aimAria": "照準・射撃スティック",
+        "hint": "左スティックで移動 · 右スティックで照準と射撃 · アリーナを長押しでその地点へ射撃"
+      },
+      "standby": "待機中",
+      "uplinks": "アップリンク",
+      "uplinksAria": "アップリンク {total} 中 {captured} を確保",
+      "hostilesAria": "{count, plural, other {残りの敵 #}}",
+      "boss": {
+        "incoming": "接近中",
+        "shielded": "シールド中",
+        "destroyed": "撃破",
+        "tag": "ボス",
+        "phaseAria": "フェーズ {phase}/{phases}",
+        "hullOf": "{name} の装甲",
+        "hull": "ボスの装甲"
+      },
+      "hull": "装甲",
+      "hullAria": "装甲 {hull}/{max}",
+      "lives": "残機",
+      "livesAria": "{count, plural, other {残機 #}}",
+      "heat": "熱",
+      "lock": "ロック",
+      "heatAria": "砲の熱",
+      "overheated": "オーバーヒート、砲がロック中",
+      "combo": "コンボ",
+      "powerUps": "パワーアップ",
+      "power": {
+        "overclock": "オーバークロック",
+        "ricochet": "跳弾+",
+        "barrier": "バリア",
+        "scatter": "拡散"
+      },
+      "powerActive": "{label} 有効、残り {secs} 秒",
+      "powerInactive": "{label} 無効",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteKey": "ミュート (M)",
+      "unmuteKey": "ミュート解除 (M)",
+      "enemies": {
+        "skitter": {
+          "name": "スキッター",
+          "desc": "高速ドローン"
+        },
+        "bulwark": {
+          "name": "ブルワーク",
+          "desc": "前面にシールド"
+        },
+        "mortar": {
+          "name": "モーター",
+          "desc": "山なりの砲弾"
+        },
+        "hunter": {
+          "name": "ハンター",
+          "desc": "赤い照準線"
+        },
+        "ram": {
+          "name": "ラム",
+          "desc": "直線突進"
+        },
+        "sapper": {
+          "name": "サッパー",
+          "desc": "地雷を設置"
+        },
+        "splitter": {
+          "name": "スプリッター",
+          "desc": "2 つに分裂"
+        },
+        "warden": {
+          "name": "ウォーデン",
+          "desc": "味方をシールド"
+        },
+        "phantom": {
+          "name": "ファントム",
+          "desc": "瞬間移動して狙撃"
+        }
+      }
     }
   }
 }

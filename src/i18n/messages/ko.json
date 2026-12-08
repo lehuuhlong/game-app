@@ -3143,6 +3143,157 @@
         "eco": "게임 아래 <b>절전</b> 버튼을 누르면 무거운 블러 효과를 끄고 파티클을 줄여, 저사양 노트북과 휴대폰에서도 60 FPS로 부드럽게 즐길 수 있어요!",
         "ok": "알겠어요, 준비 완료!"
       }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "오버클럭",
+        "ricochet": "도탄+",
+        "repair": "수리",
+        "emp": "EMP 펄스",
+        "barrier": "방벽",
+        "scatter": "산탄",
+        "warning": "경고 · 적 코어 감지",
+        "sector": "섹터 {n}",
+        "phase": "{n}단계",
+        "uplink": "업링크 +{points}",
+        "bossDown": "{name} 격파 +{points, number}"
+      },
+      "bosses": "보스",
+      "sectors": {
+        "boot": "부트 섹터",
+        "relay": "릴레이 교차로",
+        "pylon": "철탑 들판",
+        "siege": "공성 마당",
+        "firewall": "방화벽",
+        "cache": "캐시 금고",
+        "capacitor": "축전기 뱅크",
+        "prism": "프리즘 우물",
+        "phase": "위상 관문",
+        "core": "코어 덤프",
+        "kernel": "커널 다리",
+        "archive": "심층 기록보관소"
+      },
+      "loginSubtitle": "{score, number}점을 얻었어요! 사용자 이름을 정해 순위표에 저장하세요.",
+      "subtitle": "업링크를 점령하고 강철 벽에 도탄을 날려 보스 코어를 무너뜨리세요.",
+      "sector": "섹터",
+      "bar": {
+        "move": "이동",
+        "arrows": "방향키",
+        "mouse": "마우스",
+        "fire": "사격",
+        "pause": "일시 정지"
+      },
+      "restartTitle": "다시 시작 (R): 진행 중인 판은 끝나고 기록돼요",
+      "console": "Cyber Tank 콘솔",
+      "arena": "Cyber Tank 경기장",
+      "idle": {
+        "title": "그리드로 출격",
+        "body": "모든 업링크를 점령하고 적을 전멸시키면 섹터 클리어. 포탄은 강철에 한 번 튕기고 데이터 블록은 부서져요. 사격하면 열이 쌓이고, 과열되면 포가 잠겨요.",
+        "boss": "4섹터마다 <b>보스 코어</b>가 나와요. 코어가 빨갛게 빛날 때 공격하세요. 흰색이면 보호막 상태예요."
+      },
+      "hostiles": "적",
+      "playNow": "지금 플레이",
+      "orPress": "또는 <k></k> 누르기",
+      "paused": "일시 정지",
+      "resume": "재개",
+      "pause": "일시 정지",
+      "keys": {
+        "resume": "재개",
+        "mute": "음소거"
+      },
+      "clear": {
+        "title": "섹터 {sector} 클리어",
+        "time": "시간",
+        "clearBonus": "클리어 보너스",
+        "timeBonus": "시간 보너스",
+        "noDamage": "무피해",
+        "bossBonus": "보스 보너스",
+        "next": "다음 섹터"
+      },
+      "kills": "처치",
+      "newBest": "최고 기록",
+      "bestLabel": "최고:",
+      "maxCombo": "최대 콤보",
+      "stick": {
+        "move": "이동",
+        "moveAria": "이동 스틱",
+        "aim": "조준 + 사격",
+        "aimAria": "조준 사격 스틱",
+        "hint": "왼쪽 스틱은 이동 · 오른쪽 스틱은 조준·사격 · 또는 경기장을 길게 눌러 그 지점에 사격"
+      },
+      "standby": "대기",
+      "uplinks": "업링크",
+      "uplinksAria": "업링크 {total}개 중 {captured}개 점령",
+      "hostilesAria": "{count, plural, other {남은 적 #}}",
+      "boss": {
+        "incoming": "접근 중",
+        "shielded": "보호막",
+        "destroyed": "격파",
+        "tag": "보스",
+        "phaseAria": "{phases}단계 중 {phase}단계",
+        "hullOf": "{name} 장갑",
+        "hull": "보스 장갑"
+      },
+      "hull": "장갑",
+      "hullAria": "장갑 {hull}/{max}",
+      "lives": "생명",
+      "livesAria": "{count, plural, other {생명 #}}",
+      "heat": "열",
+      "lock": "잠김",
+      "heatAria": "포신 열",
+      "overheated": "과열, 포 잠김",
+      "combo": "콤보",
+      "powerUps": "파워업",
+      "power": {
+        "overclock": "오버클럭",
+        "ricochet": "도탄+",
+        "barrier": "방벽",
+        "scatter": "산탄"
+      },
+      "powerActive": "{label} 활성, {secs}초 남음",
+      "powerInactive": "{label} 비활성",
+      "mute": "소리 끄기",
+      "unmute": "소리 켜기",
+      "muteKey": "소리 끄기 (M)",
+      "unmuteKey": "소리 켜기 (M)",
+      "enemies": {
+        "skitter": {
+          "name": "스키터",
+          "desc": "빠른 드론"
+        },
+        "bulwark": {
+          "name": "방벽병",
+          "desc": "앞쪽 보호막"
+        },
+        "mortar": {
+          "name": "박격포",
+          "desc": "곡사 포탄"
+        },
+        "hunter": {
+          "name": "사냥꾼",
+          "desc": "빨간 조준선"
+        },
+        "ram": {
+          "name": "돌격병",
+          "desc": "직선 돌진"
+        },
+        "sapper": {
+          "name": "공병",
+          "desc": "지뢰 설치"
+        },
+        "splitter": {
+          "name": "분열체",
+          "desc": "둘로 쪼개짐"
+        },
+        "warden": {
+          "name": "수호자",
+          "desc": "아군 보호"
+        },
+        "phantom": {
+          "name": "팬텀",
+          "desc": "순간이동, 저격"
+        }
+      }
     }
   }
 }
