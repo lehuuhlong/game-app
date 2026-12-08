@@ -99,6 +99,8 @@ export interface LoginResult {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const STORAGE_KEY = "game-portal-user";
+/** Window focus re-checks the sign-in at most this often (every focus would flood the API). */
+const FOCUS_SYNC_MS = 60_000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -116,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch { /* ignore */ }
     finally { setIsLoading(false); }
 
+    let lastSync = 0;
     const syncWithServer = (targetUser?: AuthUser | null) => {
       const u = targetUser || (function() {
         try {
@@ -124,6 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch { return null; }
       })();
       if (!u || (!u.id && !u.username)) return;
+      lastSync = Date.now();
 
       const param = u.id ? `id=${encodeURIComponent(u.id)}` : `username=${encodeURIComponent(u.username)}`;
       fetch(`/api/auth/login?${param}`)
@@ -167,6 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const handleFocus = () => {
+      if (Date.now() - lastSync < FOCUS_SYNC_MS) return;
       syncWithServer();
     };
 

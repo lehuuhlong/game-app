@@ -151,6 +151,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // No focus listener of its own: AuthProvider re-checks the sign-in on focus (throttled) and
+  // its `authSynced` brings progress along, so one focus loads progress once.
   useEffect(() => {
     const onChange = () => {
       if (refreshTimer.current) clearTimeout(refreshTimer.current);
@@ -159,12 +161,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     window.addEventListener("progressMaybeChanged", onChange);
     window.addEventListener("authSynced", onChange);
     window.addEventListener("authChanged", onChange);
-    window.addEventListener("focus", onChange);
     return () => {
       window.removeEventListener("progressMaybeChanged", onChange);
       window.removeEventListener("authSynced", onChange);
       window.removeEventListener("authChanged", onChange);
-      window.removeEventListener("focus", onChange);
       if (refreshTimer.current) clearTimeout(refreshTimer.current);
     };
   }, [refresh]);

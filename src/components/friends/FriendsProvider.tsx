@@ -71,6 +71,8 @@ const POLL_MS = 60_000;
 const INVITE_MS = 60_000;
 /** Unread chat refresh while the tab is visible and the presence socket is down. */
 const CHAT_POLL_MS = 30_000;
+/** Showing the tab again reloads the lists only if the last load is at least this old. */
+const REVISIT_GAP_MS = 20_000;
 
 async function call(url: string, init?: RequestInit) {
   try {
@@ -116,6 +118,7 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
   const socketRef = useRef<Socket | null>(null);
   const known = useRef<{ uid: string; incoming: Set<string>; outgoing: Set<string> } | null>(null);
   const lastExpiredRefresh = useRef(0);
+  const lastPoll = useRef(0);
 
   useEffect(() => {
     userIdRef.current = userId;
@@ -180,11 +183,14 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     void refreshUnread();
+    lastPoll.current = Date.now();
     const tick = () => {
-      if (document.visibilityState === "visible") {
-        void refresh();
-        void refreshUnread();
-      }
+      if (document.visibilityState !== "visible") return;
+      // Switching tabs or windows back and forth must not reload the lists each time.
+      if (Date.now() - lastPoll.current < REVISIT_GAP_MS) return;
+      lastPoll.current = Date.now();
+      void refresh();
+      void refreshUnread();
     };
     const timer = setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
