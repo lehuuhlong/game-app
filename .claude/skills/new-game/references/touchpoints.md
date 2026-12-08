@@ -29,6 +29,7 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
   title: '<Title>',
   description: '<One or two English sentences: what you do + the hook.>',
   route: '/games/<id>',
+  releasedAt: '<YYYY-MM-DD>', // release day: the home page's "New arrivals" shows the game for 21 days
   minPlayers: 1,
   maxPlayers: 1,
   tags: ['Arcade', 'Single Player', 'Action', 'Reflex'], // include ≥1 catalog filter tag: Board Game, Puzzle, Strategy, Single Player, Action, Reflex
@@ -37,8 +38,8 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 
 **`src/app/page.tsx`**
 
-- nothing required: the game counters and "New arrivals" read `GAMES` (set `releasedAt: 'YYYY-MM-DD'` on the entry to show it as new for 21 days).
-- optional: `HOT_GAME_IDS` (6 slots; the first two render as wide cards — ask before reordering).
+- nothing required: the game counters and "New arrivals" read `GAMES` (the `releasedAt` above shows it as new for 21 days).
+- optional: `HOT_GAME_IDS` (6 slots, drawn in this order as a pile of same-size sticky notes — ask before reordering).
 - graduating a teaser? remove its object from `COMING_SOON_GAMES`.
 
 **`src/app/games/page.tsx`** and **`src/components/landing/GameCard3D.tsx`** — both have a `GAME_DURATIONS` map (keep identical, en dash):
