@@ -7,6 +7,7 @@
  */
 
 import mongoose, { Schema, type Document, type Model } from 'mongoose';
+import type { NoticeMsg } from '@/i18n/progressText';
 
 export interface IQuestState {
   id: string;
@@ -25,6 +26,8 @@ export interface INotice {
   detail?: string;
   coins?: number;
   xp?: number;
+  /** The same lines as message ids + values, read in the player's language (progressText.ts). */
+  msg?: NoticeMsg;
   at: Date;
 }
 
@@ -186,6 +189,7 @@ const PlayerProgressSchema = new Schema<IPlayerProgress>(
           detail: String,
           coins: Number,
           xp: Number,
+          msg: Schema.Types.Mixed,
           at: Date,
           _id: false,
         },

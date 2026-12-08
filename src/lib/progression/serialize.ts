@@ -11,8 +11,9 @@ import { THEMES, eventDayNumber, eventGiftCoins, eventLength } from '@/config/pr
 import { getCosmetic } from '@/config/progression/cosmetics';
 import { statMap, type Ctx, type ProgressDoc } from './core';
 import { shopItemsFor } from './actions';
+import type { ProgressText } from '@/i18n/progressText';
 
-function quest(q: ProgressDoc['quests']['items'][number]) {
+function quest(q: ProgressDoc['quests']['items'][number], text: ProgressText) {
   const reward = q.tier === 'weekly' ? WEEKLY_QUEST_REWARD : QUEST_REWARDS[q.tier as keyof typeof QUEST_REWARDS];
   return {
     id: q.id,
@@ -24,12 +25,13 @@ function quest(q: ProgressDoc['quests']['items'][number]) {
     game: q.game ?? null,
     gameTitle: q.game ? gameTitle(q.game) : null,
     featured: Boolean(q.featured),
-    description: describeQuest(q as QuestDef),
+    description: text.quest(q, describeQuest(q as QuestDef)),
     reward,
   };
 }
 
-export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boolean }) {
+/** `text` puts names and lines in the request's interface language (getProgressText). */
+export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boolean }, text: ProgressText) {
   const lv = levelFromXp(p.xp);
   const season = currentSeason(ctx.now);
   const stats = statMap(p, ctx.userStats);
@@ -80,18 +82,18 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
       milestones: MONTH_MILESTONES.map((m) => ({
         days: m.days,
         coins: m.coins,
-        cosmetic: 'cosmetic' in m ? getCosmetic(m.cosmetic)?.name ?? null : null,
+        cosmetic: 'cosmetic' in m ? text.cosmetic(m.cosmetic) : null,
         reached: p.checkIn.milestones.includes(m.days),
       })),
     },
     daily: {
-      items: p.quests.items.map(quest),
+      items: p.quests.items.map((q) => quest(q, text)),
       rerolled: p.quests.rerolled,
       bonusClaimed: p.quests.bonusClaimed,
       bonus: DAILY_ALL_BONUS,
     },
     weekly: {
-      items: p.weekly.items.map(quest),
+      items: p.weekly.items.map((q) => quest(q, text)),
       chestClaimed: p.weekly.chestClaimed,
       chest: WEEKLY_CHEST,
       resetAt: nextVnWeekStart(ctx.now),
@@ -101,8 +103,8 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
       const hidden = a.secret && !at;
       return {
         id: a.id,
-        name: hidden ? 'Secret achievement' : a.name,
-        description: hidden ? 'Keep playing to discover it' : a.description,
+        name: hidden ? text.secretName() : text.achievementName(a.id),
+        description: hidden ? text.secretDescription() : text.achievementDescription(a.id),
         tier: a.tier,
         game: a.game ?? null,
         unlockedAt: at ? new Date(at).getTime() : null,
@@ -112,7 +114,7 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
     season: {
       id: season.id,
       number: season.number,
-      name: season.name,
+      name: text.season(season.number),
       start: season.start,
       end: season.end,
       xp: p.season.xp,
@@ -120,15 +122,15 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
       xpPerTier: SEASON_XP_PER_TIER,
       tiers: Array.from({ length: SEASON_TIERS }, (_, i) => {
         const r = seasonTierReward(season.number, i + 1);
-        return { tier: i + 1, coins: r.coins, cosmetic: r.cosmetic ? getCosmetic(r.cosmetic)?.name ?? null : null, claimed: p.season.claimed.includes(i + 1) };
+        return { tier: i + 1, coins: r.coins, cosmetic: r.cosmetic ? text.cosmetic(r.cosmetic) : null, claimed: p.season.claimed.includes(i + 1) };
       }),
     },
     event: ev
       ? {
           id: ev.id,
           theme: ev.theme,
-          name: ev.name,
-          tagline: ev.tagline,
+          name: text.eventName(ev),
+          tagline: text.eventTagline(ev),
           start: ev.start,
           end: ev.end,
           day: eventDayNumber(ev, ctx.now),
@@ -140,11 +142,11 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
           giftsOpened: p.event.gifts,
           giftToday: eventGiftCoins(ev, eventDayNumber(ev, ctx.now)),
           giftFrameDay: ev.giftFrameDay ?? null,
-          giftFrame: THEMES[ev.theme].giftFrame ? getCosmetic(THEMES[ev.theme].giftFrame)?.name ?? null : null,
-          questTitle: getCosmetic(THEMES[ev.theme].questTitle)?.name ?? null,
+          giftFrame: THEMES[ev.theme].giftFrame ? text.cosmetic(THEMES[ev.theme].giftFrame) : null,
+          questTitle: text.cosmetic(THEMES[ev.theme].questTitle),
           quests: ev.quests.map((q) => {
             const progress = q.kind === 'plays' ? p.event.plays : q.kind === 'checkins' ? p.event.checkins : q.kind === 'daily_quests' ? p.event.dailyDone : p.event.best;
-            const description =
+            const english =
               q.kind === 'plays'
                 ? `Finish ${q.target} games during the event`
                 : q.kind === 'checkins'
@@ -152,6 +154,7 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
                 : q.kind === 'daily_quests'
                 ? `Complete ${q.target} daily quests during the event`
                 : `Score ${q.target.toLocaleString('en-US')}+ in ${gameTitle(ev.featuredGame)}`;
+            const description = text.eventQuest(q, ev.featuredGame, english);
             return { id: q.id, description, target: q.target, progress: Math.min(progress, q.target), coins: q.coins, claimed: p.event.claimed.includes(q.id) };
           }),
         }
@@ -159,31 +162,37 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
     shop: shopItemsFor(ctx)
       .map((id) => getCosmetic(id))
       .filter((c): c is NonNullable<typeof c> => Boolean(c))
-      .map((c) => ({ ...c, owned: p.cosmetics.owned.includes(c.id) })),
+      .map((c) => ({ ...c, name: text.cosmetic(c.id) ?? c.name, owned: p.cosmetics.owned.includes(c.id) })),
     cosmetics: {
-      owned: p.cosmetics.owned.map((id) => getCosmetic(id)).filter(Boolean),
+      owned: p.cosmetics.owned
+        .map((id) => getCosmetic(id))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c))
+        .map((c) => ({ ...c, name: text.cosmetic(c.id) ?? c.name })),
       frame: p.cosmetics.frame,
       title: p.cosmetics.title,
     },
-    trophies: p.trophies.map((t) => ({ board: t.board, label: t.label, rank: t.rank, at: new Date(t.at).getTime() })),
+    trophies: p.trophies.map((t) => ({ board: t.board, label: text.board(t.board, t.label), rank: t.rank, at: new Date(t.at).getTime() })),
     /** Closed Weekly Tournament prizes to claim on /rewards. */
     weeklyPrizes: (ctx.weeklyPrizes ?? []).map((w) => ({ ...w })),
-    notices: p.notices.map((n) => ({ kind: n.kind, title: n.title, detail: n.detail ?? null, coins: n.coins ?? 0, xp: n.xp ?? 0, at: new Date(n.at).getTime() })),
+    notices: p.notices.map((n) => {
+      const line = n.msg?.t?.length ? text.notice(n.msg) : { title: n.title, detail: n.detail ?? null };
+      return { kind: n.kind, title: line.title, detail: line.detail, coins: n.coins ?? 0, xp: n.xp ?? 0, at: new Date(n.at).getTime() };
+    }),
   };
 }
 
 export type ClientProgress = ReturnType<typeof toClientProgress>;
 
 /** Public slice shown on a player's profile. */
-export function toPublicProgress(p: ProgressDoc) {
+export function toPublicProgress(p: ProgressDoc, text: ProgressText) {
   const lv = levelFromXp(p.xp);
   return {
     level: lv.level,
     frame: p.cosmetics.frame,
-    title: p.cosmetics.title ? getCosmetic(p.cosmetics.title)?.name ?? null : null,
+    title: p.cosmetics.title ? text.cosmetic(p.cosmetics.title) : null,
     streak: p.checkIn.streak,
     bestStreak: p.stats.bestStreak,
     achievements: p.achievements.map((a) => ({ id: a.id, at: new Date(a.at).getTime() })),
-    trophies: p.trophies.map((t) => ({ label: t.label, rank: t.rank })),
+    trophies: p.trophies.map((t) => ({ label: text.board(t.board, t.label), rank: t.rank })),
   };
 }

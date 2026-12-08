@@ -79,6 +79,7 @@ function applyPlay(p: ProgressDoc, ctx: Ctx, input: PlayInput) {
           kind: 'reward',
           title: 'Bot wins maxed for today',
           detail: `Wins against the bot count ${BOT_WINS_PER_DAY} times a day; online wins always count`,
+          msg: { t: [{ k: 'botWinsMaxed' }], d: [{ k: 'botWinsMaxedDetail', v: { count: BOT_WINS_PER_DAY } }] },
         });
       }
     }
@@ -215,7 +216,12 @@ function checkIn(p: ProgressDoc, ctx: Ctx) {
   else if (Number.isFinite(gap) && gap > 1 && ci.freezes >= gap - 1) {
     ci.freezes -= gap - 1;
     ci.streak += 1;
-    pushNotice(p, { kind: 'checkin', title: 'Streak saved', detail: `Used ${gap - 1} streak freeze${gap - 1 > 1 ? 's' : ''}` });
+    pushNotice(p, {
+      kind: 'checkin',
+      title: 'Streak saved',
+      detail: `Used ${gap - 1} streak freeze${gap - 1 > 1 ? 's' : ''}`,
+      msg: { t: [{ k: 'streakSaved' }], d: [{ k: 'freezesUsed', v: { count: gap - 1 } }] },
+    });
   } else ci.streak = 1;
   ci.lastDay = ctx.today;
   p.stats.checkins += 1;
@@ -227,8 +233,14 @@ function checkIn(p: ProgressDoc, ctx: Ctx) {
     kind: 'checkin',
     title: `Day ${((ci.streak - 1) % 7) + 1} check-in`,
     detail: `${ci.streak}-day streak`,
+    msg: { t: [{ k: 'checkinDay', v: { day: ((ci.streak - 1) % 7) + 1 } }], d: [{ k: 'streakDays', v: { count: ci.streak } }] },
   });
-  if (comeback) grant(p, ctx, { coins: COMEBACK_COINS }, { kind: 'reward', title: 'Welcome back', detail: 'A gift for coming back' });
+  if (comeback) grant(p, ctx, { coins: COMEBACK_COINS }, {
+      kind: 'reward',
+      title: 'Welcome back',
+      detail: 'A gift for coming back',
+      msg: { t: [{ k: 'welcomeBack' }], d: [{ k: 'welcomeBackDetail' }] },
+    });
 
   const { day } = vnDateParts(ctx.now);
   if (!ci.monthDays.includes(day)) ci.monthDays.push(day);
@@ -239,6 +251,7 @@ function checkIn(p: ProgressDoc, ctx: Ctx) {
         kind: 'checkin',
         title: `${m.days} days this month`,
         detail: 'Monthly check-in milestone',
+        msg: { t: [{ k: 'monthDays', v: { count: m.days } }], d: [{ k: 'monthMilestone' }] },
       });
     }
   }
@@ -261,18 +274,33 @@ function claimQuest(p: ProgressDoc, ctx: Ctx, scope: 'daily' | 'weekly', id: str
   if (q.progress < q.target) throw new ProgressError('Quest not complete yet');
   q.claimed = true;
   p.stats.questsDone += 1;
-  grant(p, ctx, questReward(q.tier as QuestDef['tier']), { kind: 'quest', title: 'Quest reward', detail: describeQuest(q as QuestDef) });
+  grant(p, ctx, questReward(q.tier as QuestDef['tier']), {
+    kind: 'quest',
+    title: 'Quest reward',
+    detail: describeQuest(q as QuestDef),
+    msg: { t: [{ k: 'questReward' }], d: [{ q: { kind: q.kind, target: q.target, game: q.game } }] },
+  });
 
   if (scope === 'daily') {
     for (const w of p.weekly.items) if (w.kind === 'daily_quests') bumpQuest(p, w, 1, 'add');
     if (ctx.event && p.event.id === ctx.event.id) p.event.dailyDone += 1;
     if (!p.quests.bonusClaimed && p.quests.items.every((x) => x.claimed)) {
       p.quests.bonusClaimed = true;
-      grant(p, ctx, DAILY_ALL_BONUS, { kind: 'quest', title: 'Daily sweep', detail: 'All three daily quests done' });
+      grant(p, ctx, DAILY_ALL_BONUS, {
+        kind: 'quest',
+        title: 'Daily sweep',
+        detail: 'All three daily quests done',
+        msg: { t: [{ k: 'dailySweep' }], d: [{ k: 'dailySweepDetail' }] },
+      });
     }
   } else if (!p.weekly.chestClaimed && p.weekly.items.every((x) => x.claimed)) {
     p.weekly.chestClaimed = true;
-    grant(p, ctx, WEEKLY_CHEST, { kind: 'quest', title: 'Weekly chest', detail: 'Every weekly quest done · +1 streak freeze' });
+    grant(p, ctx, WEEKLY_CHEST, {
+      kind: 'quest',
+      title: 'Weekly chest',
+      detail: 'Every weekly quest done · +1 streak freeze',
+      msg: { t: [{ k: 'weeklyChest' }], d: [{ k: 'weeklyChestDetail' }] },
+    });
   }
   evaluateAchievements(p, ctx);
 }
@@ -303,7 +331,11 @@ function claimSeasonTier(p: ProgressDoc, ctx: Ctx, tier: number) {
   if (p.season.claimed.includes(tier)) throw new ProgressError('Tier already claimed');
   p.season.claimed.push(tier);
   const r = seasonTierReward(season.number, tier);
-  grant(p, ctx, { coins: r.coins, cosmetic: r.cosmetic }, { kind: 'season', title: `${season.name} · Tier ${tier}` });
+  grant(p, ctx, { coins: r.coins, cosmetic: r.cosmetic }, {
+    kind: 'season',
+    title: `${season.name} · Tier ${tier}`,
+    msg: { t: [{ s: season.number }, { k: 'tier', v: { tier } }] },
+  });
   evaluateAchievements(p, ctx);
 }
 
@@ -336,9 +368,19 @@ function claimEventQuest(p: ProgressDoc, ctx: Ctx, id: string) {
   if (p.event.claimed.includes(id)) throw new ProgressError('Reward already claimed');
   if (eventQuestProgress(p, q.kind) < q.target) throw new ProgressError('Event quest not complete yet');
   p.event.claimed.push(id);
-  grant(p, ctx, { coins: q.coins }, { kind: 'event', title: ev.name, detail: 'Event quest reward' });
+  grant(p, ctx, { coins: q.coins }, {
+    kind: 'event',
+    title: ev.name,
+    detail: 'Event quest reward',
+    msg: { t: [{ e: ev.id }], d: [{ k: 'eventQuestReward' }] },
+  });
   if (ev.quests.every((x) => p.event.claimed.includes(x.id))) {
-    grant(p, ctx, { cosmetic: THEMES[ev.theme].questTitle, xp: 200 }, { kind: 'event', title: `${ev.name} complete`, detail: 'Every event quest done' });
+    grant(p, ctx, { cosmetic: THEMES[ev.theme].questTitle, xp: 200 }, {
+      kind: 'event',
+      title: `${ev.name} complete`,
+      detail: 'Every event quest done',
+      msg: { t: [{ k: 'eventComplete', e: ev.id }], d: [{ k: 'eventCompleteDetail' }] },
+    });
   }
   evaluateAchievements(p, ctx);
 }
@@ -353,7 +395,11 @@ function claimEventGift(p: ProgressDoc, ctx: Ctx) {
   p.event.gifts.push(day);
   const giftFrame = THEMES[ev.theme].giftFrame;
   const cosmetic = giftFrame && ev.giftFrameDay === day ? giftFrame : undefined;
-  grant(p, ctx, { coins: eventGiftCoins(ev, day), cosmetic }, { kind: 'event', title: `${ev.name} · Day ${day} gift` });
+  grant(p, ctx, { coins: eventGiftCoins(ev, day), cosmetic }, {
+    kind: 'event',
+    title: `${ev.name} · Day ${day} gift`,
+    msg: { t: [{ k: 'eventGift', e: ev.id, v: { day } }] },
+  });
   evaluateAchievements(p, ctx);
 }
 
@@ -372,7 +418,12 @@ function buy(p: ProgressDoc, ctx: Ctx, itemId: string) {
   if (p.coins < item.price) throw new ProgressError('Not enough coins', 402);
   p.coins -= item.price;
   p.cosmetics.owned.push(itemId);
-  pushNotice(p, { kind: 'reward', title: `Bought ${item.name}`, detail: `−${item.price} coins` });
+  pushNotice(p, {
+    kind: 'reward',
+    title: `Bought ${item.name}`,
+    detail: `−${item.price} coins`,
+    msg: { t: [{ k: 'bought', c: item.id }], d: [{ k: 'coinsSpent', v: { count: item.price } }] },
+  });
   evaluateAchievements(p, ctx);
 }
 
@@ -528,7 +579,12 @@ async function claimWeekly(p: ProgressDoc, ctx: Ctx, board: string) {
     p,
     ctx,
     { coins: reward.coins, cosmetic: placed.title ? info.championTitle : undefined },
-    { kind: 'trophy', title: `${info.label} · #${rank}`, detail: 'Weekly Tournament prize' },
+    {
+      kind: 'trophy',
+      title: `${info.label} · #${rank}`,
+      detail: 'Weekly Tournament prize',
+      msg: { t: [{ b: board }, { k: 'rank', v: { rank } }], d: [{ k: 'weeklyPrize' }] },
+    },
   );
   return { rank, coins: reward.coins };
 }
@@ -553,7 +609,12 @@ async function settleBoards(p: ProgressDoc, ctx: Ctx) {
       p,
       ctx,
       { coins: reward.coins, cosmetic: rank === 1 ? info.championTitle : undefined },
-      { kind: 'trophy', title: `${info.label} · #${rank}`, detail: 'Final leaderboard reward' },
+      {
+        kind: 'trophy',
+        title: `${info.label} · #${rank}`,
+        detail: 'Final leaderboard reward',
+        msg: { t: [{ b: board }, { k: 'rank', v: { rank } }], d: [{ k: 'finalReward' }] },
+      },
     );
   }
 }

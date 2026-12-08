@@ -194,7 +194,12 @@ export async function finishDailyRun(
     }
     try {
       await withProgress(claims.userSegment, (p, ctx) => {
-        grant(p, ctx, { coins }, { kind: 'reward', title: 'Daily Challenge', detail: `${streak}-day streak` });
+        grant(p, ctx, { coins }, {
+          kind: 'reward',
+          title: 'Daily Challenge',
+          detail: `${streak}-day streak`,
+          msg: { t: [{ k: 'dailyChallenge' }], d: [{ k: 'streakDays', v: { count: streak } }] },
+        });
       });
     } catch (err) {
       console.error('Daily Challenge coins failed:', err);

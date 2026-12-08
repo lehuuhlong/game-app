@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { CoinIcon, NoticeIcon } from "./icons";
 
 export interface Toast {
@@ -59,28 +60,9 @@ const SETTLE_MS = 320;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const EASE_IN = [0.4, 0, 1, 1] as const;
 
-function kindLabel(kind: string): string {
-  switch (kind) {
-    case "achievement":
-      return "Achievement unlocked";
-    case "level":
-      return "Level up";
-    case "quest":
-      return "Quests";
-    case "checkin":
-      return "Check-in";
-    case "event":
-      return "Event";
-    case "trophy":
-      return "Leaderboard";
-    case "season":
-      return "Season pass";
-    case "friends":
-      return "Friends";
-    default:
-      return "Rewards";
-  }
-}
+const KINDS = ["achievement", "level", "quest", "checkin", "event", "trophy", "season", "friends"] as const;
+type KnownKind = (typeof KINDS)[number];
+const isKnownKind = (kind: string): kind is KnownKind => (KINDS as readonly string[]).includes(kind);
 
 /** The sticky-note color each kind of notice is written on. */
 const KIND_NOTE: Record<string, string> = {
@@ -102,6 +84,7 @@ function noteTilt(id: string): string {
 }
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) {
+  const t = useTranslations("toasts");
   const played = useRef(false);
   const [paused, setPaused] = useState(false);
   const remaining = useRef(TOAST_MS);
@@ -138,7 +121,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate font-hand text-[17px] font-bold leading-snug">{toast.title}</p>
-        <p className="font-hand text-[13px] font-bold text-pen">{kindLabel(toast.kind)}</p>
+        <p className="font-hand text-[13px] font-bold text-pen">{isKnownKind(toast.kind) ? t(`kinds.${toast.kind}`) : t("kinds.rewards")}</p>
         {toast.detail && <p className="mt-0.5 line-clamp-2 text-xs text-[#5b5230]">{toast.detail}</p>}
         {(toast.coins || toast.xp) ? (
           <p className="mt-1.5 flex items-center gap-3 font-mono text-xs font-bold tabular-nums text-[#5b5230]">
@@ -147,14 +130,14 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
                 <CoinIcon size={12} /> +{toast.coins}
               </span>
             ) : null}
-            {toast.xp ? <span>+{toast.xp} XP</span> : null}
+            {toast.xp ? <span>{t("xp", { xp: toast.xp })}</span> : null}
           </p>
         ) : null}
       </div>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        aria-label="Dismiss notification"
+        aria-label={t("dismiss")}
         className="-mr-2 -mt-2 flex h-8 w-8 items-center justify-center rounded-full text-[#5b5230] transition-colors hover:bg-pen-light hover:text-pen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
       >
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

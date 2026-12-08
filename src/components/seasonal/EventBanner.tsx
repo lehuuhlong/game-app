@@ -8,6 +8,8 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { useProgressText } from "@/i18n/progressText";
 import { findEventByTheme, getActiveEvent, type SeasonalEvent } from "@/config/progression/events";
 import { getGameById } from "@/config/games";
 import { EventEmblem } from "./EventArt";
@@ -17,8 +19,6 @@ function daysLeft(ev: SeasonalEvent, now: number) {
   return Math.max(0, Math.ceil((ev.end - now) / 86400000));
 }
 
-const fmt = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
-
 // Client clock in whole minutes (a stable snapshot), refreshed every minute.
 function subscribeMinute(cb: () => void) {
   const t = setInterval(cb, 60_000);
@@ -27,6 +27,10 @@ function subscribeMinute(cb: () => void) {
 const readMinute = () => Math.floor(Date.now() / 60_000) * 60_000;
 
 export function EventBanner() {
+  const t = useTranslations("eventBanner");
+  const format = useFormatter();
+  const text = useProgressText();
+  const fmt = (ms: number) => format.dateTime(ms, { month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
   const { theme } = useSeasonal();
   const now = useSyncExternalStore(subscribeMinute, readMinute, () => null);
   if (!theme || now === null) return null;
@@ -52,39 +56,39 @@ export function EventBanner() {
           </div>
           <div className="min-w-0 flex-1 text-center sm:text-left">
             <h2 id="event-banner-title" className="font-hand text-[clamp(1.8rem,3.2vw,2.5rem)] font-bold leading-tight text-accent">
-              {ev.name}
+              {text.eventName(ev)}
             </h2>
             <p className="mt-2">
               <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-3deg]">
-                {live ? `${left} day${left === 1 ? "" : "s"} left` : `Starts ${fmt(ev.start)}`}
+                {live ? t("daysLeft", { count: left }) : t("starts", { date: fmt(ev.start) })}
               </span>
             </p>
-            <p className="mt-2 max-w-xl text-base leading-relaxed text-foreground-secondary">{ev.tagline}</p>
+            <p className="mt-2 max-w-xl text-base leading-relaxed text-foreground-secondary">{text.eventTagline(ev)}</p>
             <dl className="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-3 sm:justify-start">
               <div>
-                <dt className="font-hand text-sm font-semibold text-foreground-muted">Dates</dt>
+                <dt className="font-hand text-sm font-semibold text-foreground-muted">{t("dates")}</dt>
                 <dd className="text-sm font-semibold tabular-nums text-foreground">
                   {fmt(ev.start)} – {fmt(ev.end - 1)}
                 </dd>
               </div>
               {featured && (
                 <div>
-                  <dt className="font-hand text-sm font-semibold text-foreground-muted">Featured game</dt>
+                  <dt className="font-hand text-sm font-semibold text-foreground-muted">{t("featured")}</dt>
                   <dd className="text-sm font-semibold text-foreground">{featured.title}</dd>
                 </div>
               )}
               <div>
-                <dt className="font-hand text-sm font-semibold text-foreground-muted">Rewards</dt>
-                <dd className="text-sm font-semibold text-foreground">Daily gifts · limited cosmetics</dd>
+                <dt className="font-hand text-sm font-semibold text-foreground-muted">{t("rewards")}</dt>
+                <dd className="text-sm font-semibold text-foreground">{t("rewardsText")}</dd>
               </div>
             </dl>
             <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
               <Link href="/rewards?tab=event" className="btn-ink">
-                Open the event
+                {t("open")}
               </Link>
               {featured && (
                 <Link href={featured.route} className="btn-pencil">
-                  Play {featured.title}
+                  {t("play", { game: featured.title })}
                 </Link>
               )}
             </div>
