@@ -1883,6 +1883,104 @@
           "copy": "Xóa các hàng giao nhau (như hình chữ thập hay chữ X) sẽ nhân điểm và cho thêm lượt miễn phí."
         }
       }
+    },
+    "wordle": {
+      "subtitle": "Đoán từ 5 chữ cái trong 6 lượt",
+      "toast": {
+        "notEnoughLetters": "Chưa đủ chữ cái",
+        "notInList": "Từ không có trong danh sách",
+        "checkFailed": "Không kiểm tra được từ. Thử lại nhé."
+      },
+      "stampWon": "Trúng",
+      "stampLost": "Tiếc quá",
+      "wonTitle": "Chúc mừng!",
+      "lostTitle": "Chúc may mắn lần sau!",
+      "wonLine": "Bạn đoán đúng sau {count, plural, other {# lượt}}!",
+      "lostLine": "Từ cần tìm là <word></word>",
+      "saved": "Đã lưu trận thắng lên bảng xếp hạng",
+      "newWord": "Từ mới",
+      "loginSubtitle": "Đăng nhập để lưu các trận thắng Wordle lên bảng xếp hạng!",
+      "legend": {
+        "correct": "Đúng vị trí",
+        "present": "Sai vị trí",
+        "absent": "Không có trong từ"
+      },
+      "keys": {
+        "enter": "Nhập",
+        "backspace": "Xóa"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "Nhấp trái để mở · Nhấp phải để cắm cờ · Nhấp vào số để mở nhanh",
+      "levels": {
+        "beginner": "Dễ",
+        "intermediate": "Vừa",
+        "expert": "Khó"
+      },
+      "levelSub": "{rows}×{cols} · {mines} mìn",
+      "minesLeft": "mìn còn lại",
+      "restart": "Chơi lại",
+      "time": "Thời gian",
+      "stampWon": "Sạch",
+      "stampLost": "Bùm",
+      "won": "Bạn thắng!",
+      "lost": "Thua rồi!",
+      "clearedIn": "Hoàn thành trong {time}",
+      "hitMine": "Bạn đã đạp phải mìn!",
+      "saved": "Đã lưu điểm",
+      "switchTitle": "Ván đang chơi dở",
+      "switchBody": "Chuyển sang <level></level> sẽ kết thúc ván hiện tại. Tiếp tục?",
+      "keepPlaying": "Chơi tiếp",
+      "switch": "Chuyển",
+      "loginSubtitle": "Đăng nhập để lưu thời gian Minesweeper lên bảng xếp hạng!",
+      "mobileHint": "Nhấn giữ một ô để cắm cờ",
+      "cell": {
+        "mine": "Mìn",
+        "flag": "Cờ",
+        "wrongFlag": "Cắm cờ sai",
+        "label": "Ô {row}, {col}"
+      }
+    },
+    "sudoku": {
+      "subtitle": "Điền số 1–9 vào mọi hàng, cột và ô 3×3",
+      "chooseLevel": "Chọn độ khó",
+      "levels": {
+        "easy": "Dễ",
+        "medium": "Vừa",
+        "hard": "Khó"
+      },
+      "levelHints": {
+        "easy": "Sẵn {filled} ô. Hợp cho người mới.",
+        "medium": "Sẵn {filled} ô. Thử thách vừa sức.",
+        "hard": "Sẵn {filled} ô. Dành cho người chơi lâu năm."
+      },
+      "levelTime": "~{minutes} phút",
+      "dealing": "Đang chia đề hôm nay…",
+      "menu": "Menu",
+      "new": "Ván mới",
+      "keysHint": "Phím mũi tên để di chuyển · N để bật/tắt ghi chú · Backspace để xóa",
+      "stamp": "Giải xong",
+      "solved": "Đã giải xong!",
+      "difficultyLine": "Độ khó: <level></level>",
+      "lostLine": "Bạn đã sai {count} lần. Chúc may mắn lần sau!",
+      "loginSubtitle": "Đăng nhập để lưu thời gian Sudoku lên bảng xếp hạng!",
+      "pad": {
+        "erase": "Xóa",
+        "toggleNotes": "Bật/tắt chế độ ghi chú",
+        "notesOn": "Ghi chú BẬT",
+        "notesOff": "Ghi chú TẮT"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "Luyện độ chính xác và tốc độ chuột",
+      "acc": "Chính xác",
+      "time": "Giờ",
+      "seconds": "{s}s",
+      "start": "Bắt đầu luyện",
+      "stamp": "Hết giờ",
+      "timesUp": "Hết giờ!",
+      "accuracy": "Độ chính xác",
+      "mainMenu": "Menu chính"
     }
   }
 }

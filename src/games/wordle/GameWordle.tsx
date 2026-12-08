@@ -9,8 +9,10 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { useDailyMode } from "@/components/daily/DailyContext";
+import { useTranslations } from "next-intl";
 
 export function GameWordle() {
+    const t = useTranslations("play.wordle");
   const { user, refreshUser } = useAuth();
   const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession("wordle");
   const userRef = useRef(user);
@@ -178,7 +180,7 @@ export function GameWordle() {
           Wor<span className="text-pen">dle</span>
         </h1>
         <p className="text-foreground-secondary text-sm mt-1">
-          Guess the 5-letter word in 6 tries
+          {t("subtitle")}
         </p>
       </div>
 
@@ -193,7 +195,7 @@ export function GameWordle() {
             transition={{ duration: 0.2 }}
             className="absolute px-4 py-1.5 rounded-lg bg-foreground text-background text-sm font-semibold shadow-lg"
           >
-            {toast}
+            {t(`toast.${toast}`)}
           </motion.div>
         )}
       </AnimatePresence>
@@ -214,25 +216,22 @@ export function GameWordle() {
               style={{ "--note-color": gameStatus === "won" ? "var(--sticky-green)" : "var(--sticky-pink)" } as CSSProperties}
             >
               <span aria-hidden="true" className="stamp stamp-in absolute -right-3 -top-4 h-14 w-14 bg-paper/85 text-[14px] [--stamp-delay:0.2s] [--stamp-rot:12deg]">
-                {gameStatus === "won" ? "Got it" : "Oops"}
+                {gameStatus === "won" ? t("stampWon") : t("stampLost")}
               </span>
               <div className="flex items-center gap-3">
                 <div>
                   <h3 className="font-hand text-[1.6rem] font-bold leading-none">
-                    {gameStatus === "won" ? "Congratulations!" : "Better luck next time!"}
+                    {gameStatus === "won" ? t("wonTitle") : t("lostTitle")}
                   </h3>
                   <p className="mt-1.5 text-sm text-[#5b5230]">
                     {gameStatus === "won"
-                      ? `You got it in ${currentRow} ${currentRow === 1 ? "guess" : "guesses"}!`
-                      : (
-                        <>
-                          The word was{" "}
-                          <span className="hl font-bold uppercase tracking-wider text-[#2b2614]">{solution}</span>
-                        </>
-                      )}
+                      ? t("wonLine", { count: currentRow })
+                      : t.rich("lostLine", {
+                          word: () => <span className="hl font-bold uppercase tracking-wider text-[#2b2614]">{solution}</span>,
+                        })}
                   </p>
                   {gameStatus === "won" && user && (
-                    <p className="mt-1 font-hand text-[14px] font-bold text-accent">Win saved to the leaderboard</p>
+                    <p className="mt-1 font-hand text-[14px] font-bold text-accent">{t("saved")}</p>
                   )}
                 </div>
               </div>
@@ -252,7 +251,7 @@ export function GameWordle() {
                   <polyline points="23 4 23 10 17 10" />
                   <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
                 </svg>
-                New Word
+                {t("newWord")}
               </button>
             </div>
           </motion.div>
@@ -298,7 +297,7 @@ export function GameWordle() {
         <LoginModal
           onClose={() => setShowLogin(false)}
           onSuccess={() => setShowLogin(false)}
-          subtitle="Log in to save your Wordle wins to the leaderboard!"
+          subtitle={t("loginSubtitle")}
         />
       )}
 
@@ -306,15 +305,15 @@ export function GameWordle() {
       <div className="flex items-center justify-center gap-4 text-xs text-foreground-muted">
         <div className="flex items-center gap-1.5">
           <div className="w-4 h-4 rounded bg-emerald-500" />
-          <span>Correct</span>
+          <span>{t("legend.correct")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-4 h-4 rounded bg-amber-500" />
-          <span>Wrong spot</span>
+          <span>{t("legend.present")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-4 h-4 rounded bg-slate-500" />
-          <span>Not in word</span>
+          <span>{t("legend.absent")}</span>
         </div>
       </div>
     </div>

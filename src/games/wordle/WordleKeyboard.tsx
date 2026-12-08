@@ -2,6 +2,7 @@
 
 import { memo, useCallback } from "react";
 import type { KeyboardStatus, LetterStatus } from "./types";
+import { useTranslations } from "next-intl";
 
 interface KeyboardProps {
   keyboardStatus: KeyboardStatus;
@@ -31,6 +32,7 @@ export const WordleKeyboard = memo(function WordleKeyboard({
   keyboardStatus,
   onKeyPress,
 }: KeyboardProps) {
+  const t = useTranslations("play.wordle.keys");
   const handleClick = useCallback(
     (key: string) => {
       onKeyPress(key);
@@ -73,11 +75,15 @@ export const WordleKeyboard = memo(function WordleKeyboard({
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     className="mx-auto"
+                    role="img"
+                    aria-label={t("backspace")}
                   >
                     <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
                     <line x1="18" y1="9" x2="12" y2="15" />
                     <line x1="12" y1="9" x2="18" y2="15" />
                   </svg>
+                ) : key === "ENTER" ? (
+                  t("enter")
                 ) : (
                   key
                 )}

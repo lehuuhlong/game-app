@@ -1883,6 +1883,104 @@
           "copy": "交差するライン（十字や X 字）を同時に消すとスコアが倍増し、無料の手番がもらえます。"
         }
       }
+    },
+    "wordle": {
+      "subtitle": "6回以内に5文字の単語を当てよう",
+      "toast": {
+        "notEnoughLetters": "文字が足りません",
+        "notInList": "リストにない単語です",
+        "checkFailed": "単語を確認できませんでした。もう一度試してください。"
+      },
+      "stampWon": "正解",
+      "stampLost": "残念",
+      "wonTitle": "おめでとう！",
+      "lostTitle": "次は頑張ろう！",
+      "wonLine": "{count, plural, other {#回}}で正解！",
+      "lostLine": "正解は <word></word>",
+      "saved": "勝利をランキングに保存しました",
+      "newWord": "新しい単語",
+      "loginSubtitle": "ログインするとWordleの勝利がランキングに保存されます！",
+      "legend": {
+        "correct": "正しい位置",
+        "present": "位置が違う",
+        "absent": "単語にない"
+      },
+      "keys": {
+        "enter": "決定",
+        "backspace": "削除"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "左クリックで開く · 右クリックで旗 · 数字クリックで一括オープン",
+      "levels": {
+        "beginner": "初級",
+        "intermediate": "中級",
+        "expert": "上級"
+      },
+      "levelSub": "{rows}×{cols} · 地雷{mines}個",
+      "minesLeft": "残りの地雷",
+      "restart": "やり直す",
+      "time": "時間",
+      "stampWon": "クリア",
+      "stampLost": "ドカン",
+      "won": "勝利！",
+      "lost": "ゲームオーバー！",
+      "clearedIn": "{time}でクリア",
+      "hitMine": "地雷を踏んだ！",
+      "saved": "スコアを保存しました",
+      "switchTitle": "プレイ中です",
+      "switchBody": "<level></level>に切り替えると今のゲームは終了します。続けますか？",
+      "keepPlaying": "続ける",
+      "switch": "切り替える",
+      "loginSubtitle": "ログインするとMinesweeperのタイムがランキングに保存されます！",
+      "mobileHint": "マスを長押しで旗を立てる",
+      "cell": {
+        "mine": "地雷",
+        "flag": "旗",
+        "wrongFlag": "誤った旗",
+        "label": "{row}行{col}列のマス"
+      }
+    },
+    "sudoku": {
+      "subtitle": "すべての行・列・3×3ブロックに1〜9を入れよう",
+      "chooseLevel": "難易度を選ぶ",
+      "levels": {
+        "easy": "やさしい",
+        "medium": "ふつう",
+        "hard": "むずかしい"
+      },
+      "levelHints": {
+        "easy": "{filled}マス埋まっています。初心者向け。",
+        "medium": "{filled}マス埋まっています。ほどよい手ごたえ。",
+        "hard": "{filled}マス埋まっています。上級者向け。"
+      },
+      "levelTime": "約{minutes}分",
+      "dealing": "今日のパズルを配っています…",
+      "menu": "メニュー",
+      "new": "新規",
+      "keysHint": "矢印キーで移動 · Nでメモ切替 · Backspaceで消去",
+      "stamp": "正解",
+      "solved": "解けた！",
+      "difficultyLine": "難易度：<level></level>",
+      "lostLine": "{count}回ミスしました。次は頑張ろう！",
+      "loginSubtitle": "ログインするとSudokuのタイムがランキングに保存されます！",
+      "pad": {
+        "erase": "消す",
+        "toggleNotes": "メモモード切替",
+        "notesOn": "メモ ON",
+        "notesOff": "メモ OFF"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "マウスの精度とスピードを鍛えよう",
+      "acc": "精度",
+      "time": "時間",
+      "seconds": "{s}秒",
+      "start": "トレーニング開始",
+      "stamp": "終了",
+      "timesUp": "タイムアップ！",
+      "accuracy": "命中率",
+      "mainMenu": "メインメニュー"
     }
   }
 }

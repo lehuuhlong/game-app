@@ -1883,6 +1883,104 @@
           "copy": "同时消除交叉的线（如十字或 X 形）会让分数翻倍并获得免费步数。"
         }
       }
+    },
+    "wordle": {
+      "subtitle": "在 6 次内猜出 5 个字母的单词",
+      "toast": {
+        "notEnoughLetters": "字母不够",
+        "notInList": "单词不在词表中",
+        "checkFailed": "无法检查该单词，请重试。"
+      },
+      "stampWon": "猜中",
+      "stampLost": "哎呀",
+      "wonTitle": "恭喜！",
+      "lostTitle": "下次好运！",
+      "wonLine": "你用了 {count, plural, other {# 次}}猜中！",
+      "lostLine": "答案是 <word></word>",
+      "saved": "胜利已保存到排行榜",
+      "newWord": "新单词",
+      "loginSubtitle": "登录后可将 Wordle 胜利保存到排行榜！",
+      "legend": {
+        "correct": "位置正确",
+        "present": "位置不对",
+        "absent": "不在单词中"
+      },
+      "keys": {
+        "enter": "确定",
+        "backspace": "删除"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "左键翻开 · 右键插旗 · 点击数字快速翻开",
+      "levels": {
+        "beginner": "初级",
+        "intermediate": "中级",
+        "expert": "高级"
+      },
+      "levelSub": "{rows}×{cols} · {mines} 个雷",
+      "minesLeft": "剩余地雷",
+      "restart": "重新开始",
+      "time": "时间",
+      "stampWon": "扫清",
+      "stampLost": "轰",
+      "won": "你赢了！",
+      "lost": "游戏结束！",
+      "clearedIn": "用时 {time} 扫清",
+      "hitMine": "你踩到地雷了！",
+      "saved": "成绩已保存",
+      "switchTitle": "游戏进行中",
+      "switchBody": "切换到<level></level>将结束当前对局。继续吗？",
+      "keepPlaying": "继续游戏",
+      "switch": "切换",
+      "loginSubtitle": "登录后可将 Minesweeper 用时保存到排行榜！",
+      "mobileHint": "长按格子插旗",
+      "cell": {
+        "mine": "地雷",
+        "flag": "旗",
+        "wrongFlag": "插错的旗",
+        "label": "第 {row} 行第 {col} 列"
+      }
+    },
+    "sudoku": {
+      "subtitle": "在每行、每列和每个 3×3 宫中填入 1–9",
+      "chooseLevel": "选择难度",
+      "levels": {
+        "easy": "简单",
+        "medium": "中等",
+        "hard": "困难"
+      },
+      "levelHints": {
+        "easy": "已填 {filled} 格，适合新手。",
+        "medium": "已填 {filled} 格，挑战适中。",
+        "hard": "已填 {filled} 格，适合老手。"
+      },
+      "levelTime": "约 {minutes} 分钟",
+      "dealing": "正在发放今日谜题…",
+      "menu": "菜单",
+      "new": "新局",
+      "keysHint": "方向键移动 · N 切换笔记 · Backspace 删除",
+      "stamp": "已解",
+      "solved": "解出来了！",
+      "difficultyLine": "难度：<level></level>",
+      "lostLine": "你出错了 {count} 次，下次好运！",
+      "loginSubtitle": "登录后可将 Sudoku 用时保存到排行榜！",
+      "pad": {
+        "erase": "擦除",
+        "toggleNotes": "切换笔记模式",
+        "notesOn": "笔记 开",
+        "notesOff": "笔记 关"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "提升鼠标精准度与速度",
+      "acc": "命中",
+      "time": "时间",
+      "seconds": "{s}秒",
+      "start": "开始训练",
+      "stamp": "时间到",
+      "timesUp": "时间到！",
+      "accuracy": "命中率",
+      "mainMenu": "主菜单"
     }
   }
 }

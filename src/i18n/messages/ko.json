@@ -1883,6 +1883,104 @@
           "copy": "교차하는 줄(십자나 X자)을 지우면 점수가 배가 되고 무료 이동을 받아요."
         }
       }
+    },
+    "wordle": {
+      "subtitle": "6번 안에 5글자 단어를 맞혀 보세요",
+      "toast": {
+        "notEnoughLetters": "글자가 부족해요",
+        "notInList": "목록에 없는 단어예요",
+        "checkFailed": "단어를 확인하지 못했어요. 다시 시도해 주세요."
+      },
+      "stampWon": "정답",
+      "stampLost": "아쉽다",
+      "wonTitle": "축하해요!",
+      "lostTitle": "다음엔 꼭 맞혀요!",
+      "wonLine": "{count, plural, other {#번}} 만에 맞혔어요!",
+      "lostLine": "정답은 <word></word>",
+      "saved": "승리가 순위표에 저장됐어요",
+      "newWord": "새 단어",
+      "loginSubtitle": "로그인하면 Wordle 승리가 순위표에 저장돼요!",
+      "legend": {
+        "correct": "정확",
+        "present": "위치 틀림",
+        "absent": "단어에 없음"
+      },
+      "keys": {
+        "enter": "입력",
+        "backspace": "지우기"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "왼쪽 클릭으로 열기 · 오른쪽 클릭으로 깃발 · 숫자 클릭으로 한꺼번에 열기",
+      "levels": {
+        "beginner": "초급",
+        "intermediate": "중급",
+        "expert": "고급"
+      },
+      "levelSub": "{rows}×{cols} · 지뢰 {mines}개",
+      "minesLeft": "남은 지뢰",
+      "restart": "다시 시작",
+      "time": "시간",
+      "stampWon": "클리어",
+      "stampLost": "펑",
+      "won": "승리!",
+      "lost": "게임 오버!",
+      "clearedIn": "{time} 만에 클리어",
+      "hitMine": "지뢰를 밟았어요!",
+      "saved": "점수 저장됨",
+      "switchTitle": "게임 진행 중",
+      "switchBody": "<level></level>(으)로 바꾸면 지금 게임이 끝나요. 계속할까요?",
+      "keepPlaying": "계속 하기",
+      "switch": "바꾸기",
+      "loginSubtitle": "로그인하면 Minesweeper 기록이 순위표에 저장돼요!",
+      "mobileHint": "칸을 길게 눌러 깃발 꽂기",
+      "cell": {
+        "mine": "지뢰",
+        "flag": "깃발",
+        "wrongFlag": "잘못된 깃발",
+        "label": "{row}행 {col}열 칸"
+      }
+    },
+    "sudoku": {
+      "subtitle": "모든 행, 열, 3×3 칸에 1–9를 채우세요",
+      "chooseLevel": "난이도 선택",
+      "levels": {
+        "easy": "쉬움",
+        "medium": "보통",
+        "hard": "어려움"
+      },
+      "levelHints": {
+        "easy": "{filled}칸이 채워져 있어요. 입문자용.",
+        "medium": "{filled}칸이 채워져 있어요. 적당한 도전.",
+        "hard": "{filled}칸이 채워져 있어요. 숙련자용."
+      },
+      "levelTime": "약 {minutes}분",
+      "dealing": "오늘의 퍼즐을 준비하는 중…",
+      "menu": "메뉴",
+      "new": "새 게임",
+      "keysHint": "방향키로 이동 · N으로 메모 전환 · Backspace로 지우기",
+      "stamp": "해결",
+      "solved": "풀었어요!",
+      "difficultyLine": "난이도: <level></level>",
+      "lostLine": "{count}번 틀렸어요. 다음엔 꼭!",
+      "loginSubtitle": "로그인하면 Sudoku 기록이 순위표에 저장돼요!",
+      "pad": {
+        "erase": "지우기",
+        "toggleNotes": "메모 모드 전환",
+        "notesOn": "메모 켬",
+        "notesOff": "메모 끔"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "마우스 정확도와 속도를 키워 보세요",
+      "acc": "정확",
+      "time": "시간",
+      "seconds": "{s}초",
+      "start": "훈련 시작",
+      "stamp": "끝",
+      "timesUp": "시간 종료!",
+      "accuracy": "정확도",
+      "mainMenu": "메인 메뉴"
     }
   }
 }

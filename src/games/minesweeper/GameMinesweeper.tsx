@@ -12,6 +12,7 @@ import { ContinueOffer, useContinue } from '@/components/progress';
 import { useDailyMode } from '@/components/daily/DailyContext';
 import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, HEADING } from '@/components/wall/ui';
+import { useTranslations } from 'next-intl';
 
 // ── Helpers ───────────────────────────────────────────────────────
 
@@ -86,11 +87,7 @@ const DIFFICULTY_KEYS: Difficulty[] = ['beginner', 'intermediate', 'expert'];
 
 const DIFFICULTIES = DIFFICULTY_KEYS.map((id) => {
   const cfg = DIFFICULTY_PRESETS[id];
-  return {
-    id,
-    label: cfg.label,
-    sub: `${cfg.rows}×${cfg.cols} · ${cfg.mines} mines`,
-  };
+  return { id, rows: cfg.rows, cols: cfg.cols, mines: cfg.mines };
 });
 
 // ── Responsive cell sizing ────────────────────────────────────────
@@ -105,6 +102,8 @@ function useCellSize(cols: number): number {
 
 export function GameMinesweeper() {
   // Daily Challenge: the day's board has a fixed difficulty (the other tabs are hidden).
+  const t = useTranslations('play.minesweeper');
+  const tc = useTranslations('play.common');
   const daily = useDailyMode();
   const {
     board,
@@ -322,7 +321,7 @@ export function GameMinesweeper() {
         <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
           Mine<span className="text-pen">sweeper</span>
         </h1>
-        <p className="text-foreground-secondary text-sm mt-1">Left-click to reveal · Right-click to flag · Click number to chord</p>
+        <p className="text-foreground-secondary text-sm mt-1">{t('subtitle')}</p>
       </div>
 
       {/* ── Unified game card ──────────────────────────────────── */}
@@ -341,8 +340,8 @@ export function GameMinesweeper() {
               {/* The highlighter swipe slides between levels (DESIGN.md "Sliding indicators") */}
               {difficulty === d.id && <SegmentPill id="ms-tab" />}
               <span className="relative z-10 flex flex-col items-center gap-0.5">
-                <span>{d.label}</span>
-                <span className="hidden whitespace-nowrap text-[10px] opacity-70 sm:block">{d.sub}</span>
+                <span>{t(`levels.${d.id}`)}</span>
+                <span className="hidden whitespace-nowrap text-[10px] opacity-70 sm:block">{t('levelSub', { rows: d.rows, cols: d.cols, mines: d.mines })}</span>
               </span>
             </button>
           ))}
@@ -357,7 +356,7 @@ export function GameMinesweeper() {
             </span>
             <span className="font-mono text-xl font-bold text-foreground tabular-nums min-w-[2ch] text-right">
               {remainingMines}
-              <span className="sr-only"> mines left</span>
+              <span className="sr-only"> {t('minesLeft')}</span>
             </span>
           </div>
 
@@ -365,7 +364,7 @@ export function GameMinesweeper() {
           <button
             onClick={handleRestart}
             className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-tape-gold/70 bg-[rgb(255_219_51/0.4)] transition-transform hover:scale-110 active:scale-95 ${gameStatus === 'lost' ? 'text-pen' : 'text-accent'} ${FOCUS}`}
-            aria-label="Restart game"
+            aria-label={t('restart')}
           >
             <FaceIcon status={gameStatus} />
           </button>
@@ -376,7 +375,7 @@ export function GameMinesweeper() {
               <StopwatchIcon />
             </span>
             <span className="font-mono text-xl font-bold text-foreground tabular-nums min-w-[5ch]">
-              <span className="sr-only">Time </span>
+              <span className="sr-only">{t('time')} </span>
               {formatTime(elapsedTime)}
             </span>
           </div>
@@ -428,14 +427,14 @@ export function GameMinesweeper() {
                   style={{ '--note-color': gameStatus === 'won' ? 'var(--sticky-green)' : 'var(--sticky-pink)' } as CSSProperties}
                 >
                   <span aria-hidden="true" className="stamp stamp-in absolute -right-3 -top-4 h-14 w-14 bg-paper/85 text-[14px] [--stamp-delay:0.2s] [--stamp-rot:12deg]">
-                    {gameStatus === 'won' ? 'Clear' : 'Boom'}
+                    {gameStatus === 'won' ? t('stampWon') : t('stampLost')}
                   </span>
                   <div className="text-center">
-                    <h2 className="font-hand text-[1.8rem] font-bold leading-none">{gameStatus === 'won' ? 'You Win!' : 'Game Over!'}</h2>
+                    <h2 className="font-hand text-[1.8rem] font-bold leading-none">{gameStatus === 'won' ? t('won') : t('lost')}</h2>
                     <p className="mt-1.5 text-sm text-[#5b5230]">
-                      {gameStatus === 'won' ? `Cleared in ${formatTime(elapsedTime)}` : 'You hit a mine!'}
+                      {gameStatus === 'won' ? t('clearedIn', { time: formatTime(elapsedTime) }) : t('hitMine')}
                     </p>
-                    {gameStatus === 'won' && user && <p className="mt-1 font-hand text-[14px] font-bold text-accent">Score saved</p>}
+                    {gameStatus === 'won' && user && <p className="mt-1 font-hand text-[14px] font-bold text-accent">{t('saved')}</p>}
                   </div>
                   <button
                     onClick={handleRestart}
@@ -445,7 +444,7 @@ export function GameMinesweeper() {
                       <polyline points="23 4 23 10 17 10" />
                       <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
                     </svg>
-                    Play Again
+                    {tc('playAgain')}
                   </button>
                 </motion.div>
               </motion.div>
@@ -476,10 +475,11 @@ export function GameMinesweeper() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="text-center">
-                <h3 id="ms-switch-title" className={`${HEADING} text-[1.6rem] leading-none`}>Game in progress</h3>
+                <h3 id="ms-switch-title" className={`${HEADING} text-[1.6rem] leading-none`}>{t('switchTitle')}</h3>
                 <p className="mt-2 text-sm text-foreground-secondary">
-                  Switching to <span className="font-semibold text-foreground">{DIFFICULTY_PRESETS[pendingDifficulty].label}</span> will end your
-                  current game. Continue?
+                  {t.rich('switchBody', {
+                    level: () => <span className="font-semibold text-foreground">{t(`levels.${pendingDifficulty}`)}</span>,
+                  })}
                 </p>
               </div>
               <div className="flex gap-3 w-full">
@@ -487,13 +487,13 @@ export function GameMinesweeper() {
                   onClick={cancelSwitch}
                   className={`btn-pencil h-10 min-h-10 flex-1 px-3 text-[14px] ${FOCUS}`}
                 >
-                  Keep Playing
+                  {t('keepPlaying')}
                 </button>
                 <button
                   onClick={confirmSwitch}
                   className={`btn-ink h-10 min-h-10 flex-1 px-3 text-[14px] ${FOCUS}`}
                 >
-                  Switch
+                  {t('switch')}
                 </button>
               </div>
             </motion.div>
@@ -506,12 +506,12 @@ export function GameMinesweeper() {
         <LoginModal
           onClose={() => setShowLogin(false)}
           onSuccess={() => setShowLogin(false)}
-          subtitle="Log in to save your Minesweeper time to the leaderboard!"
+          subtitle={t('loginSubtitle')}
         />
       )}
 
       {/* ── Mobile Hint ──────────────────────────────────────── */}
-      <p className="text-xs text-foreground-muted text-center sm:hidden">Long-press a cell to place a flag</p>
+      <p className="text-xs text-foreground-muted text-center sm:hidden">{t('mobileHint')}</p>
     </div>
   );
 }

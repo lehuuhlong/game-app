@@ -1883,6 +1883,104 @@
           "copy": "Clearing intersecting lines (e.g. cross or X) multiplies your score and grants free moves."
         }
       }
+    },
+    "wordle": {
+      "subtitle": "Guess the 5-letter word in 6 tries",
+      "toast": {
+        "notEnoughLetters": "Not enough letters",
+        "notInList": "Word not in list",
+        "checkFailed": "Could not check the word. Try again."
+      },
+      "stampWon": "Got it",
+      "stampLost": "Oops",
+      "wonTitle": "Congratulations!",
+      "lostTitle": "Better luck next time!",
+      "wonLine": "You got it in {count, plural, one {# guess} other {# guesses}}!",
+      "lostLine": "The word was <word></word>",
+      "saved": "Win saved to the leaderboard",
+      "newWord": "New Word",
+      "loginSubtitle": "Log in to save your Wordle wins to the leaderboard!",
+      "legend": {
+        "correct": "Correct",
+        "present": "Wrong spot",
+        "absent": "Not in word"
+      },
+      "keys": {
+        "enter": "Enter",
+        "backspace": "Backspace"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "Left-click to reveal · Right-click to flag · Click number to chord",
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "expert": "Expert"
+      },
+      "levelSub": "{rows}×{cols} · {mines} mines",
+      "minesLeft": "mines left",
+      "restart": "Restart game",
+      "time": "Time",
+      "stampWon": "Clear",
+      "stampLost": "Boom",
+      "won": "You Win!",
+      "lost": "Game Over!",
+      "clearedIn": "Cleared in {time}",
+      "hitMine": "You hit a mine!",
+      "saved": "Score saved",
+      "switchTitle": "Game in progress",
+      "switchBody": "Switching to <level></level> will end your current game. Continue?",
+      "keepPlaying": "Keep Playing",
+      "switch": "Switch",
+      "loginSubtitle": "Log in to save your Minesweeper time to the leaderboard!",
+      "mobileHint": "Long-press a cell to place a flag",
+      "cell": {
+        "mine": "Mine",
+        "flag": "Flag",
+        "wrongFlag": "Wrong flag",
+        "label": "Cell {row}, {col}"
+      }
+    },
+    "sudoku": {
+      "subtitle": "Fill every row, column and 3×3 box with digits 1–9",
+      "chooseLevel": "Choose difficulty",
+      "levels": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "levelHints": {
+        "easy": "{filled} cells filled. Perfect for beginners.",
+        "medium": "{filled} cells filled. A satisfying challenge.",
+        "hard": "{filled} cells filled. For experienced players."
+      },
+      "levelTime": "~{minutes} min",
+      "dealing": "Dealing today’s puzzle…",
+      "menu": "Menu",
+      "new": "New",
+      "keysHint": "Arrow keys to navigate · N to toggle notes · Backspace to erase",
+      "stamp": "Solved",
+      "solved": "Solved!",
+      "difficultyLine": "Difficulty: <level></level>",
+      "lostLine": "You made {count} mistakes. Better luck next time!",
+      "loginSubtitle": "Log in to save your Sudoku time to the leaderboard!",
+      "pad": {
+        "erase": "Erase",
+        "toggleNotes": "Toggle notes mode",
+        "notesOn": "Notes ON",
+        "notesOff": "Notes OFF"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "Improve your mouse precision and speed",
+      "acc": "Acc",
+      "time": "Time",
+      "seconds": "{s}s",
+      "start": "Start Training",
+      "stamp": "Time!",
+      "timesUp": "Time's Up!",
+      "accuracy": "Accuracy",
+      "mainMenu": "Main Menu"
     }
   }
 }
