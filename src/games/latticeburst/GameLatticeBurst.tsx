@@ -23,6 +23,7 @@ import { PieceView } from './PieceView';
 import { useLatticeBurstLogic } from './useLatticeBurstLogic';
 import { localSeed } from '@/lib/seededRandom';
 import { useDailyMode } from '@/components/daily/DailyContext';
+import { useTranslations } from 'next-intl';
 
 const GAME_ID = 'latticeburst';
 const BOARD_MAX = 440;
@@ -62,6 +63,8 @@ interface RunStats {
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export function GameLatticeBurst() {
+  const t = useTranslations('play.latticeburst');
+  const tc = useTranslations('play.common');
   const { user, refreshUser } = useAuth();
   const { startSession, resumeSession, ensureSessionToken, getSeed } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreLatticeBurst ?? 0;
@@ -545,20 +548,20 @@ export function GameLatticeBurst() {
   // One persistent live region for screen readers (a region mounted with its text is often skipped)
   let announcement = '';
   if (status === 'GAME_OVER') {
-    announcement = `No room left. Final score ${run.score.toLocaleString()}.`;
+    announcement = t('announce.over', { score: run.score });
   } else if (fx && status === 'PLAYING') {
     const lines = fx.clear ? fx.clear.rows.length + fx.clear.cols.length : 0;
     announcement = lines
-      ? `Placed. ${lines} ${lines === 1 ? 'line' : 'lines'} cleared, plus ${fx.gained} points. Score ${run.score.toLocaleString()}.`
-      : `Placed, plus ${fx.gained} points. Score ${run.score.toLocaleString()}.`;
+      ? t('announce.cleared', { lines, gained: fx.gained, score: run.score })
+      : t('announce.placed', { gained: fx.gained, score: run.score });
   }
 
   return (
     <>
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${run.score.toLocaleString()}! Pick a username to save it to the global leaderboard.`}
+          title={tc('saveTitle')}
+          subtitle={t('loginSubtitle', { score: run.score })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -570,43 +573,43 @@ export function GameLatticeBurst() {
           <div className="text-center sm:text-left">
             <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Lattice Burst</h1>
             <p className="mt-0.5 text-sm text-foreground-secondary">
-              Fit the pieces, fill rows and columns, chain the bursts.
+              {t('subtitle')}
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <StatCard label="Score" value={run.score.toLocaleString()} />
-            <StatCard label="Heat" value={`×${multiplier}`} />
-            <StatCard label="Best" value={displayBest.toLocaleString()} accent />
+            <StatCard label={tc('score')} value={run.score.toLocaleString()} />
+            <StatCard label={t('heat')} value={`×${multiplier}`} />
+            <StatCard label={tc('best')} value={displayBest.toLocaleString()} accent />
           </div>
         </div>
 
         {/* 2. Controls bar */}
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="hidden items-center gap-2 text-xs text-foreground-muted md:flex">
-            <span>Drag pieces</span>
+            <span>{t('keys.drag')}</span>
             <span className="mx-1 text-border">|</span>
             <Kbd>1</Kbd>
             <Kbd>2</Kbd>
             <Kbd>3</Kbd>
-            <span>select</span>
+            <span>{t('keys.select')}</span>
             <Kbd>←↑↓→</Kbd>
-            <span>aim</span>
+            <span>{t('keys.aim')}</span>
             <Kbd>Enter</Kbd>
-            <span>place</span>
+            <span>{t('keys.place')}</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
               onClick={toggleMute}
               className={BTN_SECONDARY}
-              aria-label={game.isMuted ? 'Unmute sound' : 'Mute sound'}
-              title={game.isMuted ? 'Unmute (M)' : 'Mute (M)'}
+              aria-label={game.isMuted ? t('unmute') : t('mute')}
+              title={game.isMuted ? t('unmuteKey') : t('muteKey')}
             >
               {game.isMuted ? <IconMuted /> : <IconSound />}
             </button>
             <button type="button" onClick={handleNewGame} className={BTN_SECONDARY} disabled={!game.hydrated}>
               <IconRestart />
-              <span>New Game</span>
+              <span>{tc('newGame')}</span>
             </button>
           </div>
         </div>
@@ -644,7 +647,7 @@ export function GameLatticeBurst() {
                   </span>
                   {clearFx.wiped && (
                     <span className="mt-1 text-xs font-semibold uppercase tracking-wider text-foreground-secondary">
-                      Board cleared
+                      {t('boardCleared')}
                     </span>
                   )}
                 </motion.div>
@@ -658,36 +661,35 @@ export function GameLatticeBurst() {
                   <div className={OVERLAY_CARD}>
                     {savedSummary ? (
                       <>
-                        <h2 className="text-xl font-bold tracking-tight text-foreground">Welcome back</h2>
+                        <h2 className="text-xl font-bold tracking-tight text-foreground">{t('saved.title')}</h2>
                         <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
                           {savedSummary.dead
-                            ? 'Your saved run has no moves left. Finish it to record the score.'
-                            : 'Your last run was saved. Pick up where you left off?'}
+                            ? t('saved.dead')
+                            : t('saved.body')}
                         </p>
                         <div className="my-3 grid grid-cols-2 gap-2">
-                          <MiniStat label="Score" value={savedSummary.score.toLocaleString()} />
-                          <MiniStat label="Pieces" value={savedSummary.moves.toLocaleString()} />
+                          <MiniStat label={tc('score')} value={savedSummary.score.toLocaleString()} />
+                          <MiniStat label={t('pieces')} value={savedSummary.moves.toLocaleString()} />
                         </div>
                         <div className="flex flex-col gap-2">
                           <button type="button" onClick={handleResume} className={`${BTN_PRIMARY} w-full`}>
                             {savedSummary.dead ? <IconCheck /> : <IconPlay />}
-                            <span>{savedSummary.dead ? 'Finish Run' : 'Continue'}</span>
+                            <span>{savedSummary.dead ? t('saved.finish') : t('saved.continue')}</span>
                           </button>
                           <button type="button" onClick={handleNewGame} className={`${BTN_SECONDARY} w-full`}>
-                            New Game
+                            {tc('newGame')}
                           </button>
                         </div>
                       </>
                     ) : (
                       <>
-                        <h2 className="text-xl font-bold tracking-tight text-foreground">Ready?</h2>
+                        <h2 className="text-xl font-bold tracking-tight text-foreground">{t('idle.title')}</h2>
                         <p className="mt-1 text-xs leading-relaxed text-foreground-secondary">
-                          Drag the three pieces onto the grid. Full rows and columns burst. Clear several lines at
-                          once to heat up the multiplier. Your run saves itself.
+                          {t('idle.body')}
                         </p>
                         <button type="button" onClick={beginNewGame} className={`${BTN_PRIMARY} mt-4 w-full`}>
                           <IconPlay />
-                          <span>Play Now</span>
+                          <span>{t('playNow')}</span>
                         </button>
                       </>
                     )}
@@ -708,18 +710,20 @@ export function GameLatticeBurst() {
                 >
                   <div className={OVERLAY_CARD}>
                     <h2 id="latticeburst-confirm-title" className="text-lg font-bold tracking-tight text-foreground">
-                      Start over?
+                      {t('confirm.title')}
                     </h2>
                     <p className="mb-4 mt-1 text-xs text-foreground-secondary">
-                      {status === 'PLAYING' ? 'This run' : 'Your saved run'} ({discardScore.toLocaleString()} pts) ends here.
-                      {user && discardScore > 0 ? ' Its score is still saved to the leaderboard.' : ''}
+                      {status === 'PLAYING'
+                        ? t('confirm.thisRun', { score: discardScore })
+                        : t('confirm.savedRun', { score: discardScore })}
+                      {user && discardScore > 0 ? ` ${t('confirm.stillSaved')}` : ''}
                     </p>
                     <div className="flex flex-col gap-2">
                       <button type="button" onClick={() => setConfirmRestart(false)} className={`${BTN_PRIMARY} w-full`} autoFocus>
-                        {status === 'PLAYING' ? 'Keep Playing' : 'Go Back'}
+                        {status === 'PLAYING' ? t('confirm.keep') : t('confirm.back')}
                       </button>
                       <button type="button" onClick={beginNewGame} className={`${BTN_SECONDARY} w-full`}>
-                        New Game
+                        {tc('newGame')}
                       </button>
                     </div>
                   </div>
@@ -736,21 +740,21 @@ export function GameLatticeBurst() {
                   className={`${OVERLAY} ${restartReady ? '' : 'pointer-events-none'}`}
                 >
                   <div className={OVERLAY_CARD}>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-foreground-muted">No Room Left</div>
+                    <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-foreground-muted">{t('over.title')}</div>
                     <div className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-foreground">
                       {run.score.toLocaleString()}
                     </div>
                     <p className="mt-0.5 text-xs text-foreground-secondary">
-                      Best: <span className="font-mono font-bold tabular-nums text-accent">{displayBest.toLocaleString()}</span>
+                      {t.rich('over.best', { score: displayBest, b: (c) => <span className="font-mono font-bold tabular-nums text-accent">{c}</span> })}
                     </p>
                     <div className="my-3 grid grid-cols-3 gap-2">
-                      <MiniStat label="Lines" value={run.lines.toLocaleString()} />
-                      <MiniStat label="Pieces" value={run.moves.toLocaleString()} />
-                      <MiniStat label="Peak Heat" value={`×${multiplierFor(run.bestHeat)}`} />
+                      <MiniStat label={t('lines')} value={run.lines.toLocaleString()} />
+                      <MiniStat label={t('pieces')} value={run.moves.toLocaleString()} />
+                      <MiniStat label={t('peakHeat')} value={`×${multiplierFor(run.bestHeat)}`} />
                     </div>
                     <button type="button" onClick={beginNewGame} disabled={!restartReady} className={`${BTN_PRIMARY} w-full`}>
                       <IconRestart />
-                      <span>Play Again</span>
+                      <span>{tc('playAgain')}</span>
                     </button>
                   </div>
                 </motion.div>
@@ -775,8 +779,12 @@ export function GameLatticeBurst() {
                   disabled={!piece || inputLocked}
                   aria-label={
                     piece
-                      ? `Piece ${slot + 1}, ${piece.cells.length} blocks${isSel ? ', selected' : ''}${playable ? '' : ', fits nowhere'}`
-                      : `Slot ${slot + 1} empty`
+                      ? t('slot.piece', {
+                          n: slot + 1,
+                          blocks: piece.cells.length,
+                          state: isSel ? 'selected' : playable ? 'ok' : 'stuck',
+                        })
+                      : t('slot.empty', { n: slot + 1 })
                   }
                   aria-pressed={isSel}
                   className={`flex w-full touch-none items-center justify-center rounded-xl border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
@@ -790,7 +798,7 @@ export function GameLatticeBurst() {
             })}
           </div>
           <p className="mt-2 text-center text-xs text-foreground-muted md:hidden">
-            Drag a piece onto the grid, or tap a piece then tap a cell
+            {t('touchHint')}
           </p>
         </div>
 

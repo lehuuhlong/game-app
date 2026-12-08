@@ -3364,6 +3364,60 @@
         "down": "아래",
         "hint": "미로를 스와이프하거나 패드를 사용하세요"
       }
+    },
+    "latticeburst": {
+      "boardAria": "{size}×{size} 보드, {filled}칸 채워짐",
+      "announce": {
+        "over": "놓을 자리가 없어요. 최종 점수 {score, number}.",
+        "cleared": "배치했어요. {lines, plural, other {#줄}} 제거, {gained, number}점 추가. 점수 {score, number}.",
+        "placed": "배치했어요, {gained, number}점 추가. 점수 {score, number}."
+      },
+      "loginSubtitle": "{score, number}점을 얻었어요! 사용자 이름을 정해 순위표에 저장하세요.",
+      "subtitle": "조각을 맞춰 행과 열을 채우고 연쇄 폭발을 일으키세요.",
+      "heat": "열기",
+      "peakHeat": "최고 열기",
+      "keys": {
+        "drag": "조각 끌기",
+        "select": "선택",
+        "aim": "위치 조정",
+        "place": "놓기"
+      },
+      "mute": "소리 끄기",
+      "unmute": "소리 켜기",
+      "muteKey": "소리 끄기 (M)",
+      "unmuteKey": "소리 켜기 (M)",
+      "boardCleared": "보드 클리어",
+      "saved": {
+        "title": "다시 오신 걸 환영해요",
+        "dead": "저장된 판에 둘 수 있는 수가 없어요. 끝내고 점수를 기록하세요.",
+        "body": "지난 판이 저장돼 있어요. 이어서 할까요?",
+        "finish": "판 끝내기",
+        "continue": "계속하기"
+      },
+      "pieces": "조각",
+      "lines": "줄",
+      "idle": {
+        "title": "준비됐나요?",
+        "body": "조각 세 개를 격자에 끌어다 놓으세요. 꽉 찬 행과 열은 터져요. 여러 줄을 한 번에 지우면 배율이 달아올라요. 진행은 자동 저장돼요."
+      },
+      "playNow": "지금 플레이",
+      "confirm": {
+        "title": "처음부터 할까요?",
+        "thisRun": "이번 판({score, number}점)은 여기서 끝나요.",
+        "savedRun": "저장된 판({score, number}점)은 여기서 끝나요.",
+        "stillSaved": "점수는 순위표에 그대로 저장돼요.",
+        "keep": "계속하기",
+        "back": "돌아가기"
+      },
+      "over": {
+        "title": "자리 없음",
+        "best": "최고: <b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "조각 {n}, {blocks}칸{state, select, selected {, 선택됨} stuck {, 놓을 곳 없음} other {}}",
+        "empty": "{n}번 칸 비어 있음"
+      },
+      "touchHint": "조각을 격자로 끌거나, 조각을 누른 뒤 칸을 누르세요"
     }
   }
 }

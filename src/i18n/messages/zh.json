@@ -3364,6 +3364,60 @@
         "down": "下",
         "hint": "在迷宫上滑动或使用方向键盘"
       }
+    },
+    "latticeburst": {
+      "boardAria": "{size}×{size} 网格棋盘，已填 {filled} 格",
+      "announce": {
+        "over": "没有空位了。最终得分 {score, number}。",
+        "cleared": "已放置。消除 {lines, plural, other {# 行}}，加 {gained, number} 分。得分 {score, number}。",
+        "placed": "已放置，加 {gained, number} 分。得分 {score, number}。"
+      },
+      "loginSubtitle": "你获得了 {score, number} 分！选择一个用户名，保存到全球排行榜。",
+      "subtitle": "摆放方块，填满行和列，连环爆破。",
+      "heat": "热度",
+      "peakHeat": "最高热度",
+      "keys": {
+        "drag": "拖动方块",
+        "select": "选择",
+        "aim": "瞄准",
+        "place": "放置"
+      },
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteKey": "静音 (M)",
+      "unmuteKey": "取消静音 (M)",
+      "boardCleared": "清空棋盘",
+      "saved": {
+        "title": "欢迎回来",
+        "dead": "保存的这局已无步可走。结束它来记录分数。",
+        "body": "上一局已保存。要从上次的地方继续吗？",
+        "finish": "结束本局",
+        "continue": "继续"
+      },
+      "pieces": "方块",
+      "lines": "行数",
+      "idle": {
+        "title": "准备好了吗？",
+        "body": "把三个方块拖到网格上。填满的行和列会爆破。一次消除多行可提升倍率热度。进度会自动保存。"
+      },
+      "playNow": "立即开始",
+      "confirm": {
+        "title": "重新开始？",
+        "thisRun": "本局（{score, number} 分）将在此结束。",
+        "savedRun": "已保存的这局（{score, number} 分）将在此结束。",
+        "stillSaved": "其分数仍会保存到排行榜。",
+        "keep": "继续玩",
+        "back": "返回"
+      },
+      "over": {
+        "title": "没有空位了",
+        "best": "最高：<b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "方块 {n}，{blocks} 格{state, select, selected {，已选中} stuck {，无处可放} other {}}",
+        "empty": "第 {n} 格为空"
+      },
+      "touchHint": "把方块拖到网格上，或先点方块再点格子"
     }
   }
 }

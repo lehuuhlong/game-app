@@ -3364,6 +3364,60 @@
         "down": "下",
         "hint": "迷路をスワイプするか、パッドを使おう"
       }
+    },
+    "latticeburst": {
+      "boardAria": "{size}×{size} の盤面、{filled} マス埋まっています",
+      "announce": {
+        "over": "置ける場所がありません。最終スコア {score, number}。",
+        "cleared": "配置しました。{lines, plural, other {# ライン}}消去、{gained, number} 点獲得。スコア {score, number}。",
+        "placed": "配置しました、{gained, number} 点獲得。スコア {score, number}。"
+      },
+      "loginSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングに保存しよう。",
+      "subtitle": "ピースをはめ、行と列を埋めて連鎖バースト。",
+      "heat": "ヒート",
+      "peakHeat": "最高ヒート",
+      "keys": {
+        "drag": "ピースをドラッグ",
+        "select": "選択",
+        "aim": "位置合わせ",
+        "place": "配置"
+      },
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteKey": "ミュート (M)",
+      "unmuteKey": "ミュート解除 (M)",
+      "boardCleared": "盤面クリア",
+      "saved": {
+        "title": "おかえりなさい",
+        "dead": "保存したランはもう置ける手がありません。終了してスコアを記録しよう。",
+        "body": "前回のランは保存されています。続きから遊びますか？",
+        "finish": "ランを終了",
+        "continue": "続ける"
+      },
+      "pieces": "ピース",
+      "lines": "ライン",
+      "idle": {
+        "title": "準備はいい？",
+        "body": "3 つのピースをグリッドにドラッグ。埋まった行と列はバースト。複数ラインを同時に消すと倍率がヒートアップ。ランは自動保存されます。"
+      },
+      "playNow": "今すぐ遊ぶ",
+      "confirm": {
+        "title": "最初からやり直す？",
+        "thisRun": "このラン（{score, number} 点）はここで終わります。",
+        "savedRun": "保存したラン（{score, number} 点）はここで終わります。",
+        "stillSaved": "スコアはランキングに保存されます。",
+        "keep": "プレイを続ける",
+        "back": "戻る"
+      },
+      "over": {
+        "title": "置き場なし",
+        "best": "ベスト：<b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "ピース {n}、{blocks} ブロック{state, select, selected {、選択中} stuck {、置ける場所なし} other {}}",
+        "empty": "スロット {n} は空"
+      },
+      "touchHint": "ピースをグリッドにドラッグするか、ピースをタップしてからマスをタップ"
     }
   }
 }

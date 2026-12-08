@@ -3364,6 +3364,60 @@
         "down": "Xuống",
         "hint": "Vuốt trên mê cung hoặc dùng bàn phím hướng"
       }
+    },
+    "latticeburst": {
+      "boardAria": "Bàn lưới {size}×{size}, đã lấp {filled} ô",
+      "announce": {
+        "over": "Hết chỗ trống. Điểm cuối {score, number}.",
+        "cleared": "Đã đặt. Xóa {lines, plural, other {# hàng}}, cộng {gained, number} điểm. Điểm {score, number}.",
+        "placed": "Đã đặt, cộng {gained, number} điểm. Điểm {score, number}."
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu lên bảng xếp hạng.",
+      "subtitle": "Xếp khối, lấp đầy hàng và cột, nổ liên hoàn.",
+      "heat": "Nhiệt",
+      "peakHeat": "Nhiệt cao nhất",
+      "keys": {
+        "drag": "Kéo khối",
+        "select": "chọn",
+        "aim": "ngắm",
+        "place": "đặt"
+      },
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteKey": "Tắt tiếng (M)",
+      "unmuteKey": "Bật tiếng (M)",
+      "boardCleared": "Sạch bàn",
+      "saved": {
+        "title": "Chào mừng trở lại",
+        "dead": "Lượt đã lưu không còn nước đi. Kết thúc để ghi lại điểm.",
+        "body": "Lượt chơi trước đã được lưu. Chơi tiếp từ chỗ cũ?",
+        "finish": "Kết thúc lượt",
+        "continue": "Chơi tiếp"
+      },
+      "pieces": "Khối",
+      "lines": "Hàng",
+      "idle": {
+        "title": "Sẵn sàng?",
+        "body": "Kéo ba khối vào lưới. Hàng và cột đầy sẽ nổ. Xóa nhiều hàng cùng lúc để tăng nhiệt hệ số. Lượt chơi tự động lưu."
+      },
+      "playNow": "Chơi ngay",
+      "confirm": {
+        "title": "Chơi lại từ đầu?",
+        "thisRun": "Lượt này ({score, number} điểm) sẽ kết thúc.",
+        "savedRun": "Lượt đã lưu ({score, number} điểm) sẽ kết thúc.",
+        "stillSaved": "Điểm vẫn được lưu lên bảng xếp hạng.",
+        "keep": "Chơi tiếp",
+        "back": "Quay lại"
+      },
+      "over": {
+        "title": "Hết chỗ trống",
+        "best": "Cao nhất: <b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "Khối {n}, {blocks} ô{state, select, selected {, đang chọn} stuck {, không vừa chỗ nào} other {}}",
+        "empty": "Ô {n} trống"
+      },
+      "touchHint": "Kéo khối vào lưới, hoặc chạm vào khối rồi chạm vào ô"
     }
   }
 }

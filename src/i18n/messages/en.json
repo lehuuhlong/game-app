@@ -3364,6 +3364,60 @@
         "down": "Down",
         "hint": "Swipe on the maze or use the pad"
       }
+    },
+    "latticeburst": {
+      "boardAria": "Lattice board, {size} by {size}, {filled} cells filled",
+      "announce": {
+        "over": "No room left. Final score {score, number}.",
+        "cleared": "Placed. {lines, plural, one {# line} other {# lines}} cleared, plus {gained, number} points. Score {score, number}.",
+        "placed": "Placed, plus {gained, number} points. Score {score, number}."
+      },
+      "loginSubtitle": "You scored {score, number}! Pick a username to save it to the global leaderboard.",
+      "subtitle": "Fit the pieces, fill rows and columns, chain the bursts.",
+      "heat": "Heat",
+      "peakHeat": "Peak heat",
+      "keys": {
+        "drag": "Drag pieces",
+        "select": "select",
+        "aim": "aim",
+        "place": "place"
+      },
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "muteKey": "Mute (M)",
+      "unmuteKey": "Unmute (M)",
+      "boardCleared": "Board cleared",
+      "saved": {
+        "title": "Welcome back",
+        "dead": "Your saved run has no moves left. Finish it to record the score.",
+        "body": "Your last run was saved. Pick up where you left off?",
+        "finish": "Finish run",
+        "continue": "Continue"
+      },
+      "pieces": "Pieces",
+      "lines": "Lines",
+      "idle": {
+        "title": "Ready?",
+        "body": "Drag the three pieces onto the grid. Full rows and columns burst. Clear several lines at once to heat up the multiplier. Your run saves itself."
+      },
+      "playNow": "Play now",
+      "confirm": {
+        "title": "Start over?",
+        "thisRun": "This run ({score, number} pts) ends here.",
+        "savedRun": "Your saved run ({score, number} pts) ends here.",
+        "stillSaved": "Its score is still saved to the leaderboard.",
+        "keep": "Keep playing",
+        "back": "Go back"
+      },
+      "over": {
+        "title": "No room left",
+        "best": "Best: <b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "Piece {n}, {blocks} blocks{state, select, selected {, selected} stuck {, fits nowhere} other {}}",
+        "empty": "Slot {n} empty"
+      },
+      "touchHint": "Drag a piece onto the grid, or tap a piece then tap a cell"
     }
   }
 }
