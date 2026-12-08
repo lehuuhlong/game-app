@@ -1341,5 +1341,126 @@
       "noPin": "アカウントに PIN がないため、ユーザー名を入力すれば誰でもコインを使えてしまいます。4桁の PIN を設定して報酬を守りましょう。",
       "effects": "ホリデー演出"
     }
+  },
+  "daily": {
+    "retry": "もう一度",
+    "loading": "今日のチャレンジを読み込み中…",
+    "difficulty": "{level, select, easy {やさしい} medium {ふつう} hard {むずかしい} intermediate {中級} expert {上級} beginner {初級} other {{level}}}",
+    "rules": {
+      "sameBoard": "今日は全員が同じ {game} の盤面をプレイします。",
+      "sameBoardLevel": "今日は全員が同じ {game} の盤面をプレイします（{level}）。",
+      "oneAttempt": "ランク挑戦は1回だけ。新しいゲームを始めるかページを離れると終了します。",
+      "noContinues": "コインでのコンティニューは不可。完走するとコイン獲得、連続日数が長いほど多くもらえます。",
+      "title": "今日のルール"
+    },
+    "login": {
+      "title": "サインインしてプレイ",
+      "subtitle": "デイリーチャレンジはサインインしたプレイヤーを順位付けします。結果、連続日数、コインはアカウントに保存されます。"
+    },
+    "label": "デイリーチャレンジ",
+    "intro": "全員同じ盤面、ランク挑戦は1回。新しいチャレンジは 00:00（UTC+7）。",
+    "players": "今日のプレイヤー <n>{count}</n> 人",
+    "streak": "<n>{count}</n>日連続",
+    "boardLabel": "{game} デイリー盤面",
+    "status": {
+      "practice": "今日の盤面で練習中。何も保存されません。",
+      "finished": "完了：<r>{result}</r> · {outcome} · <n>+{coins}</n> コイン",
+      "forfeited": "新しいゲームを始めたためランク挑戦は終了しました。練習中：何も保存されません。",
+      "ranked": "ランク挑戦中。新しいゲームを始めるかこのページを離れると終了します。"
+    },
+    "seeBoard": "ランキングを見る",
+    "start": "今日のチャレンジを始める",
+    "savedNote": "結果と連続日数はアカウントに保存されます。",
+    "unfinished": "今日の挑戦は始めたものの完了していないため結果はありません。明日また新しい盤面で挑戦しよう。",
+    "noRank": "順位なし",
+    "yourResult": "あなたの結果",
+    "coins": "<n>+{coins}</n> コイン",
+    "practise": "この盤面で練習",
+    "watchYours": "自分のプレイを見る",
+    "play": "{game} をプレイ",
+    "board": "今日のランキング",
+    "rankedNote": "<n>{count}</n> 人がランク入り · リプレイで検証された結果のみ",
+    "empty": "今日はまだ結果がありません。最初にランク入りしよう。",
+    "you": "（あなた）",
+    "watchRun": "{name} のプレイを見る",
+    "watchReplay": "リプレイを見る",
+    "outcome": {
+      "ranked": "{of} 人中 {rank} 位",
+      "unverified": "ランク外：プレイを検証できませんでした",
+      "guesses": "回答回数切れ：今日は順位なし",
+      "mine": "地雷を踏んだ：今日は順位なし",
+      "unsolved": "未解決：今日は順位なし"
+    }
+  },
+  "weekly": {
+    "weekOf": "{from} – {to} の週",
+    "daysClock": "{d}日 {clock}",
+    "note": {
+      "unused": "未使用",
+      "unfinished": "未完了",
+      "lost": "結果なし",
+      "late": "締め切り後",
+      "unverified": "未検証"
+    },
+    "allUsedWeek": "今週の {max} 回の挑戦をすべて使いました。",
+    "retry": "もう一度",
+    "loading": "今週のトーナメントを読み込み中…",
+    "difficulty": "{level, select, easy {やさしい} medium {ふつう} hard {むずかしい} intermediate {中級} expert {上級} beginner {初級} other {{level}}}",
+    "rules": {
+      "sameBoards": "今週は全員が同じ {count} 個の {game} 盤面をプレイ：1回目は全員同じ盤面、2回目は次の盤面、以下同様。",
+      "sameBoardsLevel": "今週は全員が同じ {count} 個の {game} 盤面をプレイ（{level}）：1回目は全員同じ盤面、2回目は次の盤面、以下同様。",
+      "best": "ランク挑戦は {count} 回。最高記録が採用され、同点なら先に達成した人が上位です。",
+      "restart": "新しいゲームを始めるかページを離れると、プレイ中の挑戦は終了します。コインでのコンティニューは不可。",
+      "close": "週は日曜 24:00（UTC+7）に締め切り。その後、報酬ページで賞品を受け取れます。",
+      "title": "今週のルール"
+    },
+    "login": {
+      "title": "サインインしてプレイ",
+      "subtitle": "週間トーナメントはサインインしたプレイヤーを順位付けします。挑戦と賞品はアカウントに保存されます。"
+    },
+    "label": "週間トーナメント",
+    "intro": "全員同じ盤面、{count} 回中のベスト。週の締め切り時にランキング全員に賞品。",
+    "players": "今週のプレイヤー <n>{count}</n> 人",
+    "closedSettling": "締め切り · 賞品を集計中",
+    "closesIn": "締め切りまで <b>{time}</b>",
+    "attemptLabel": "{game} トーナメント {n} 回目の挑戦",
+    "attemptFinished": "{n} 回目の挑戦終了：<r>{result}</r>",
+    "youAre": "今週は<b>{rank}位</b>",
+    "startAttempt": "{n} 回目の挑戦を始める",
+    "seeBoard": "ランキングを見る",
+    "forfeited": "新しいゲームを始めたため {n} 回目の挑戦は終了しました。練習中：何も保存されません。",
+    "inProgress": "{max} 回中 {n} 回目の挑戦中。新しいゲームを始めるかこのページを離れると終了します。",
+    "yourAttempts": "あなたの挑戦",
+    "left": "残り <b>{left}</b>/{max} 回",
+    "place": "<b>{rank}位</b>",
+    "attempt": "{n} 回目",
+    "attemptLower": "{n} 回目",
+    "playing": "プレイ中…",
+    "bestAttempt": "ベストの挑戦",
+    "best": "ベスト",
+    "startFirst": "最初の挑戦を始める",
+    "closed": "今週は締め切りました。",
+    "allUsed": "{max} 回の挑戦をすべて使いました。また来週。",
+    "practise": "{game} を練習",
+    "savedNote": "挑戦と賞品はアカウントに保存されます。",
+    "prizes": "賞品",
+    "prizeLabels": {
+      "first": "1位",
+      "second": "2位",
+      "third": "3位",
+      "top10": "4〜10位",
+      "everyone": "ランク入りした全員"
+    },
+    "prizeCoins": "<b>{coins}</b> コイン",
+    "prizeTitle": "「週間チャンピオン」の称号",
+    "prizeTrophy": "プロフィールトロフィー",
+    "lastWeek": "先週 · {game}",
+    "lastWeekMe": "あなたは {of} 人中 <b>{rank}位</b>：<b>+{coins}</b> コイン{extra, select, both {、週間チャンピオンの称号とトロフィー} title {、週間チャンピオンの称号} trophy {とトロフィー} other {}}。",
+    "claimed": "受け取り済み。",
+    "claimOnRewards": "報酬ページで受け取る",
+    "board": "今週のランキング",
+    "rankedNote": "<n>{count}</n> 人がランク入り · ベスト挑戦、リプレイ検証済み",
+    "empty": "今週はまだ結果がありません。最初にランク入りしよう。",
+    "you": "（あなた）"
   }
 }

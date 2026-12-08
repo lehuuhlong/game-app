@@ -20,45 +20,58 @@ import { DAILY_GAME_COMPONENTS } from "@/components/daily/dailyGames";
 import { MarginLine, formatResult } from "@/components/daily/DailyChallenge";
 import { useNow } from "@/components/home/useNow";
 import type { WeeklyAttemptView, WeeklyState } from "@/lib/weekly";
+import { useLocale, useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
+import { useDailyGoal } from "@/i18n/useDailyGoal";
 
 /** The highlighter-yellow "you" row, as on the leaderboard. */
 const ME_ROW = "bg-[rgb(255_219_51/0.24)]";
 
 const WEEKLY_START = { weekly: true } as const;
 
-function formatWeek(week: string): string {
+type WeeklyT = ReturnType<typeof useTranslations<"weekly">>;
+
+const PRIZE_KEYS = ["first", "second", "third", "top10", "everyone"] as const;
+
+function formatWeek(week: string, t: WeeklyT, locale: string): string {
   const [y, m, d] = week.split("-").map(Number);
   const start = new Date(Date.UTC(y, m - 1, d));
   const end = new Date(Date.UTC(y, m - 1, d + 6));
   const opts = { timeZone: "UTC" } as const;
   const sameMonth = start.getUTCMonth() === end.getUTCMonth();
-  const from = start.toLocaleDateString("en-GB", { ...opts, day: "numeric", ...(sameMonth ? {} : { month: "short" }) });
-  const to = end.toLocaleDateString("en-GB", { ...opts, day: "numeric", month: sameMonth ? "long" : "short" });
-  return `Week of ${from} – ${to}`;
+  const loc = locale === "en" ? "en-GB" : locale;
+  if (locale !== "en") {
+    // Day-only fragments read oddly outside English: write both dates in full.
+    const full = { ...opts, day: "numeric", month: "short" } as const;
+    return t("weekOf", { from: start.toLocaleDateString(loc, full), to: end.toLocaleDateString(loc, full) });
+  }
+  const from = start.toLocaleDateString(loc, { ...opts, day: "numeric", ...(sameMonth ? {} : { month: "short" }) });
+  const to = end.toLocaleDateString(loc, { ...opts, day: "numeric", month: sameMonth ? "long" : "short" });
+  return t("weekOf", { from, to });
 }
 
-function closesIn(ms: number): string {
+function closesIn(ms: number, t: WeeklyT): string {
   const total = Math.max(0, Math.floor(ms / 1000));
   const d = Math.floor(total / 86400);
   const h = Math.floor((total % 86400) / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
   const clock = [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
-  return d > 0 ? `${d}d ${clock}` : clock;
+  return d > 0 ? t("daysClock", { d, clock }) : clock;
 }
 
-function attemptNote(a: WeeklyAttemptView | undefined, metric: WeeklyState["metric"]): string {
-  if (!a) return "Unused";
-  if (a.status === "started") return "Not finished";
+function attemptNote(a: WeeklyAttemptView | undefined, metric: WeeklyState["metric"], t: WeeklyT, locale: string): string {
+  if (!a) return t("note.unused");
+  if (a.status === "started") return t("note.unfinished");
   switch (a.outcome) {
     case "ranked":
-      return formatResult(metric, a);
+      return formatResult(metric, a, locale);
     case "lost":
-      return "No result";
+      return t("note.lost");
     case "late":
-      return "After the close";
+      return t("note.late");
     default:
-      return "Not verified";
+      return t("note.unverified");
   }
 }
 
@@ -88,6 +101,10 @@ export function WeeklyTournament() {
   const [startError, setStartError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
+  const t = useTranslations("weekly");
+  const locale = useLocale();
+  const errorText = useErrorText();
+  const dailyGoal = useDailyGoal();
 
   const apply = useCallback((r: Loaded) => {
     if (r.state) setState(r.state);
@@ -158,7 +175,7 @@ export function WeeklyTournament() {
     setStarting(false);
     const usedNow = r.state?.me?.attemptsUsed ?? 0;
     if (r.state && usedNow >= r.state.attemptsMax) {
-      setStartError(`You have used all ${r.state.attemptsMax} attempts this week.`);
+      setStartError(t("allUsedWeek", { max: r.state.attemptsMax }));
       setPlaying(false);
       return;
     }
@@ -173,13 +190,13 @@ export function WeeklyTournament() {
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         {loadError ? (
           <div className="space-y-4">
-            <p className="font-hand text-[18px] font-bold text-pen">{loadError}</p>
+            <p className="font-hand text-[18px] font-bold text-pen">{errorText(loadError)}</p>
             <button type="button" onClick={() => void load()} className={BTN_SECONDARY}>
-              Try again
+              {t("retry")}
             </button>
           </div>
         ) : (
-          <p className="font-hand text-[18px] text-foreground-muted motion-safe:animate-pulse">Loading this week’s tournament…</p>
+          <p className="font-hand text-[18px] text-foreground-muted motion-safe:animate-pulse">{t("loading")}</p>
         )}
       </div>
     );
@@ -191,11 +208,14 @@ export function WeeklyTournament() {
   const nextNumber = used + 1;
   const bestNumber = me?.best?.attempt ?? null;
 
+  const td = (level: string) => t("difficulty", { level });
   const rules = [
-    `Everyone plays the same ${max} ${state.title} boards this week${state.difficulty ? ` (${state.difficulty})` : ""}: attempt 1 is the same board for every player, attempt 2 the next, and so on.`,
-    `You get ${max} ranked attempts. Your best one counts; on a tie, whoever got there first ranks higher.`,
-    "Starting a new game or leaving the page ends the attempt in play. Coin continues are off.",
-    "The week closes on Sunday at 24:00 (UTC+7). Then claim your prize on the Rewards page.",
+    state.difficulty
+      ? t("rules.sameBoardsLevel", { count: max, game: state.title, level: td(state.difficulty) })
+      : t("rules.sameBoards", { count: max, game: state.title }),
+    t("rules.best", { count: max }),
+    t("rules.restart"),
+    t("rules.close"),
   ];
 
   const startButton = (label: string) =>
@@ -205,7 +225,7 @@ export function WeeklyTournament() {
       </button>
     ) : (
       <button type="button" onClick={() => setShowLogin(true)} className={`${BTN_PRIMARY} font-sans`} disabled={isLoading}>
-        Sign in to play
+        {t("login.title")}
       </button>
     );
 
@@ -214,8 +234,8 @@ export function WeeklyTournament() {
       <div className="mx-auto flex max-w-4xl flex-col gap-10 px-4 pb-20 pt-8 sm:gap-12 sm:pt-12">
         {showLogin && (
           <LoginModal
-            title="Sign in to play"
-            subtitle="The Weekly Tournament ranks signed-in players. Your attempts and prizes are saved to your account."
+            title={t("login.title")}
+            subtitle={t("login.subtitle")}
             onSuccess={() => setShowLogin(false)}
             onClose={() => setShowLogin(false)}
           />
@@ -227,9 +247,9 @@ export function WeeklyTournament() {
             <div className="min-w-0">
               <p className={`${LABEL} flex items-center gap-2 text-pen`}>
                 <TrophyIcon />
-                Weekly tournament
+                {t("label")}
               </p>
-              <p className="mt-1 font-hand text-[17px] text-foreground-secondary">{formatWeek(state.week)}</p>
+              <p className="mt-1 font-hand text-[17px] text-foreground-secondary">{formatWeek(state.week, t, locale)}</p>
               <h1 className={`${HEADING} relative mt-3 inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
                 {state.title}
                 <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
@@ -241,20 +261,17 @@ export function WeeklyTournament() {
             />
           </div>
           <p className="mt-7 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">
-            {state.goal} Same boards for everyone, best of {max} attempts. Prizes for the whole board when the week closes.
+            {dailyGoal({ id: state.game, goal: state.goal })} {t("intro", { count: max })}
           </p>
           <ul className="mt-4 flex flex-wrap items-baseline gap-x-8 gap-y-2 font-hand text-[16px] text-foreground-muted">
             <li>
-              <span className="mr-1.5 text-[26px] font-bold leading-none tabular-nums text-pen">{state.players}</span>
-              {state.players === 1 ? "player" : "players"} this week
+              {t.rich("players", { count: state.players, n: (c) => <span className="mr-1.5 text-[26px] font-bold leading-none tabular-nums text-pen">{c}</span> })}
             </li>
             <li aria-live="off">
               {closed ? (
-                <span className="font-bold text-pen">Closed · prizes are being settled</span>
+                <span className="font-bold text-pen">{t("closedSettling")}</span>
               ) : now > 0 ? (
-                <>
-                  Closes in <span className="font-mono text-[17px] font-bold tabular-nums text-pen">{closesIn(state.endsAt - now)}</span>
-                </>
+                t.rich("closesIn", { time: closesIn(state.endsAt - now, t), b: (c) => <span className="font-mono text-[17px] font-bold tabular-nums text-pen">{c}</span> })
               ) : null}
             </li>
           </ul>
@@ -262,7 +279,7 @@ export function WeeklyTournament() {
 
         {/* ── Playing ──────────────────────────────────────────── */}
         {mode && Game && (
-          <section className="flex flex-col gap-4" aria-label={`${state.title} tournament attempt ${base + 1}`}>
+          <section className="flex flex-col gap-4" aria-label={t("attemptLabel", { game: state.title, n: base + 1 })}>
             <div
               className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-4 py-3 font-hand text-[16px] leading-snug text-foreground"
               role="status"
@@ -270,24 +287,28 @@ export function WeeklyTournament() {
               {currentDone && current ? (
                 <>
                   <span>
-                    Attempt {base + 1} finished: <span className="font-mono font-bold tabular-nums text-accent">{attemptNote(current, state.metric)}</span>
-                    {me?.rank ? <> · you are <span className="font-bold tabular-nums text-pen">#{me.rank}</span> this week</> : null}
+                    {t.rich("attemptFinished", {
+                      n: base + 1,
+                      result: attemptNote(current, state.metric, t, locale),
+                      r: (c) => <span className="font-mono font-bold tabular-nums text-accent">{c}</span>,
+                    })}
+                    {me?.rank ? <> · {t.rich("youAre", { rank: me.rank, b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}</> : null}
                   </span>
                   <span className="flex flex-wrap items-center gap-3">
-                    {left > 0 && !closed && startButton(`Start attempt ${nextNumber}`)}
+                    {left > 0 && !closed && startButton(t("startAttempt", { n: nextNumber }))}
                     <a href="#weekly-board" className={`scribble-link font-bold text-accent ${FOCUS}`}>
-                      See the board
+                      {t("seeBoard")}
                     </a>
                   </span>
                 </>
               ) : forfeited ? (
                 <>
-                  <span>Attempt {base + 1} ended when you started a new game. You are practising: nothing is saved.</span>
-                  {left > 0 && !closed && startButton(`Start attempt ${nextNumber}`)}
+                  <span>{t("forfeited", { n: base + 1 })}</span>
+                  {left > 0 && !closed && startButton(t("startAttempt", { n: nextNumber }))}
                 </>
               ) : (
                 <span>
-                  Attempt {base + 1} of {max} in progress. Starting a new game or leaving this page ends it.
+                  {t("inProgress", { n: base + 1, max })}
                 </span>
               )}
             </div>
@@ -302,13 +323,13 @@ export function WeeklyTournament() {
           <section aria-labelledby="weekly-attempts" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
               <h2 id="weekly-attempts" className={`${HEADING} text-[clamp(1.5rem,2.6vw,1.9rem)] leading-none`}>
-                Your attempts
+                {t("yourAttempts")}
               </h2>
               <p className="font-hand text-[15px] text-foreground-muted">
-                <span className="font-bold tabular-nums text-pen">{left}</span> of {max} left
+                {t.rich("left", { left, max, b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
                 {me?.rank ? (
                   <>
-                    {" "}· place <span className="font-bold tabular-nums text-pen">#{me.rank}</span>
+                    {" "}· {t.rich("place", { rank: me.rank, b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
                   </>
                 ) : null}
               </p>
@@ -325,17 +346,17 @@ export function WeeklyTournament() {
                       a ? "sheet" : "border-[1.5px] border-dashed border-border-hover"
                     } ${live ? "outline outline-2 outline-offset-2 outline-accent" : ""}`}
                   >
-                    <span className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">Attempt {i + 1}</span>
+                    <span className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">{t("attempt", { n: i + 1 })}</span>
                     <span
                       className={`font-mono text-[15px] font-bold tabular-nums ${
                         a?.outcome === "ranked" ? "text-accent" : "text-foreground-muted"
                       }`}
                     >
-                      {live ? "Playing…" : attemptNote(a, state.metric)}
+                      {live ? t("playing") : attemptNote(a, state.metric, t, locale)}
                     </span>
                     {best && (
-                      <span aria-label="Best attempt" className="stamp stamp-in absolute -right-2 -top-3 h-12 w-12 bg-paper/90 text-[13px] [--stamp-rot:12deg]">
-                        Best
+                      <span aria-label={t("bestAttempt")} className="stamp stamp-in absolute -right-2 -top-3 h-12 w-12 bg-paper/90 text-[13px] [--stamp-rot:12deg]">
+                        {t("best")}
                       </span>
                     )}
                   </li>
@@ -345,20 +366,20 @@ export function WeeklyTournament() {
             {!playing && (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                 {left > 0 && !closed ? (
-                  startButton(used === 0 ? "Start your first attempt" : `Start attempt ${nextNumber}`)
+                  startButton(used === 0 ? t("startFirst") : t("startAttempt", { n: nextNumber }))
                 ) : (
                   <p className="font-hand text-[16px] text-foreground-secondary">
-                    {closed ? "This week has closed." : `You have used all ${max} attempts. See you next week.`}
+                    {closed ? t("closed") : t("allUsed", { max })}
                   </p>
                 )}
                 <Link href={`/games/${state.game}`} className={BTN_SECONDARY}>
-                  Practise {state.title}
+                  {t("practise", { game: state.title })}
                 </Link>
               </div>
             )}
             {startError && (
               <p className="font-hand text-[15px] font-bold text-pen" role="alert">
-                {startError}
+                {errorText(startError)}
               </p>
             )}
           </section>
@@ -370,7 +391,7 @@ export function WeeklyTournament() {
             <section aria-labelledby="weekly-rules" className="sheet taped relative rounded-[4px] [--tape-rot:-2deg] [--tape-w:96px]">
               <MarginLine />
               <h2 id="weekly-rules" className="border-b border-[color:var(--rule-major)] py-3 pl-[3.9rem] pr-4 font-hand text-[19px] font-bold text-accent sm:pl-[4.4rem]">
-                How the week works
+                {t("rules.title")}
               </h2>
               <ol>
                 {rules.map((rule, i) => (
@@ -385,8 +406,8 @@ export function WeeklyTournament() {
               </ol>
               {!user && (
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[color:var(--rule-major)] py-4 pl-[3.9rem] pr-4 sm:pl-[4.4rem] sm:pr-6">
-                  {startButton("Sign in to play")}
-                  <span className="font-hand text-[15px] text-foreground-muted">Your attempts and prizes are saved to your account.</span>
+                  {startButton(t("login.title"))}
+                  <span className="font-hand text-[15px] text-foreground-muted">{t("savedNote")}</span>
                 </div>
               )}
             </section>
@@ -396,7 +417,7 @@ export function WeeklyTournament() {
               className="sticky-note taped relative px-5 pb-5 pt-7 [--note-rot:1.5deg] [--tape-color:var(--tape-gold)] [--tape-w:64px]"
             >
               <h2 id="weekly-prizes" className="font-hand text-[20px] font-bold leading-snug">
-                Prizes
+                {t("prizes")}
               </h2>
               <ul className="mt-2 flex flex-col gap-2">
                 {state.prizes.map((p, i) => (
@@ -409,11 +430,11 @@ export function WeeklyTournament() {
                       </span>
                     )}
                     <span className="min-w-0">
-                      <span className="block font-hand text-[15px] font-bold leading-tight">{p.label}</span>
+                      <span className="block font-hand text-[15px] font-bold leading-tight">{PRIZE_KEYS[i] ? t(`prizeLabels.${PRIZE_KEYS[i]}`) : p.label}</span>
                       <span className="block text-[13px] leading-snug text-[#5b5230]">
-                        <span className="font-mono font-bold tabular-nums">{p.coins}</span> coins
-                        {p.title ? " · “Weekly Champion” title" : ""}
-                        {p.trophy ? " · profile trophy" : ""}
+                        {t.rich("prizeCoins", { coins: p.coins, b: (c) => <span className="font-mono font-bold tabular-nums">{c}</span> })}
+                        {p.title ? ` · ${t("prizeTitle")}` : ""}
+                        {p.trophy ? ` · ${t("prizeTrophy")}` : ""}
                       </span>
                     </span>
                   </li>
@@ -427,7 +448,7 @@ export function WeeklyTournament() {
         {state.lastWeek && state.lastWeek.podium.length > 0 && (
           <section aria-labelledby="weekly-last" className="sheet relative rounded-[4px] p-5 sm:p-6">
             <h2 id="weekly-last" className={`${LABEL} text-pen`}>
-              Last week · {state.lastWeek.title}
+              {t("lastWeek", { game: state.lastWeek.title })}
             </h2>
             <ol className="mt-3 flex flex-wrap gap-x-8 gap-y-3">
               {state.lastWeek.podium.map((r) => (
@@ -440,22 +461,25 @@ export function WeeklyTournament() {
                     >
                       {r.username}
                     </Link>
-                    <span className="block font-mono text-[13px] font-bold tabular-nums text-accent">{formatResult(state.lastWeek!.metric, r)}</span>
+                    <span className="block font-mono text-[13px] font-bold tabular-nums text-accent">{formatResult(state.lastWeek!.metric, r, locale)}</span>
                   </span>
                 </li>
               ))}
             </ol>
             {state.lastWeek.me && (
               <p className="mt-4 border-t border-dashed border-border pt-3 font-hand text-[16px] text-foreground-secondary">
-                You finished <span className="font-bold tabular-nums text-pen">#{state.lastWeek.me.rank}</span> of {state.lastWeek.ranked}:{" "}
-                <span className="font-bold tabular-nums text-pen">+{state.lastWeek.me.coins}</span> coins
-                {state.lastWeek.me.title ? ", the Weekly Champion title" : ""}
-                {state.lastWeek.me.trophy ? " and a trophy" : ""}.{" "}
+                {t.rich("lastWeekMe", {
+                  rank: state.lastWeek.me.rank,
+                  of: state.lastWeek.ranked,
+                  coins: state.lastWeek.me.coins,
+                  extra: state.lastWeek.me.title && state.lastWeek.me.trophy ? "both" : state.lastWeek.me.title ? "title" : state.lastWeek.me.trophy ? "trophy" : "none",
+                  b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span>,
+                })}{" "}
                 {state.lastWeek.me.claimed ? (
-                  <span className="text-foreground-muted">Claimed.</span>
+                  <span className="text-foreground-muted">{t("claimed")}</span>
                 ) : (
                   <Link href="/rewards" className={`scribble-link font-bold text-accent ${FOCUS}`}>
-                    Claim it on the Rewards page
+                    {t("claimOnRewards")}
                   </Link>
                 )}
               </p>
@@ -467,17 +491,17 @@ export function WeeklyTournament() {
         <section id="weekly-board" aria-labelledby="weekly-board-title">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             <h2 id="weekly-board-title" className={`${HEADING} text-[clamp(1.5rem,2.6vw,1.9rem)] leading-none`}>
-              This week’s board
+              {t("board")}
             </h2>
             <p className="font-hand text-[15px] text-foreground-muted">
-              <span className="font-bold tabular-nums text-pen">{state.ranked}</span> ranked · best attempt, replay-verified
+              {t.rich("rankedNote", { count: state.ranked, n: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
             </p>
           </div>
           <div className="sheet relative rounded-[4px]">
             <MarginLine />
             {state.board.length === 0 ? (
               <p className="py-5 pl-[3.9rem] pr-4 font-hand text-[17px] text-foreground-muted sm:pl-[4.4rem]">
-                No results yet this week. Be the first on the board.
+                {t("empty")}
               </p>
             ) : (
               <ol>
@@ -494,12 +518,12 @@ export function WeeklyTournament() {
                         className={`min-w-0 truncate rounded pl-1 text-[15px] font-semibold text-foreground underline-offset-4 transition-colors duration-200 hover:text-accent hover:underline ${FOCUS}`}
                       >
                         <span className={mine ? "hl" : ""}>{r.username}</span>
-                        {mine && <span className="ml-2 font-hand text-[13px] font-bold text-pen">(you)</span>}
+                        {mine && <span className="ml-2 font-hand text-[13px] font-bold text-pen">{t("you")}</span>}
                       </Link>
                       <span className="hidden font-hand text-[14px] text-foreground-muted sm:inline">
-                        {r.attempt ? `attempt ${r.attempt}` : ""}
+                        {r.attempt ? t("attemptLower", { n: r.attempt }) : ""}
                       </span>
-                      <span className="text-right font-mono text-[15px] font-bold tabular-nums text-accent">{formatResult(state.metric, r)}</span>
+                      <span className="text-right font-mono text-[15px] font-bold tabular-nums text-accent">{formatResult(state.metric, r, locale)}</span>
                     </li>
                   );
                 })}

@@ -1341,5 +1341,126 @@
       "noPin": "Your account has no PIN yet, so anyone who types your username can spend your coins. Set a 4-digit PIN to keep your rewards safe.",
       "effects": "Holiday effects"
     }
+  },
+  "daily": {
+    "retry": "Try again",
+    "loading": "Loading today’s challenge…",
+    "difficulty": "{level, select, easy {easy} medium {medium} hard {hard} intermediate {intermediate} expert {expert} beginner {beginner} other {{level}}}",
+    "rules": {
+      "sameBoard": "Everyone plays the same {game} board today.",
+      "sameBoardLevel": "Everyone plays the same {game} board today ({level}).",
+      "oneAttempt": "You get one ranked attempt. Starting a new game or leaving the page ends it.",
+      "noContinues": "Coin continues are off. Finishing earns coins, more for a longer streak.",
+      "title": "How today works"
+    },
+    "login": {
+      "title": "Sign in to play",
+      "subtitle": "The Daily Challenge ranks signed-in players. Your result, streak and coins are saved to your account."
+    },
+    "label": "Daily challenge",
+    "intro": "Same board for everyone, one ranked attempt. New challenge at 00:00 (UTC+7).",
+    "players": "<n>{count}</n> {count, plural, one {player} other {players}} today",
+    "streak": "<n>{count}</n>-day streak",
+    "boardLabel": "{game} daily board",
+    "status": {
+      "practice": "Practice on today’s board. Nothing is saved.",
+      "finished": "Finished: <r>{result}</r> · {outcome} · <n>+{coins}</n> coins",
+      "forfeited": "Your ranked attempt ended when you started a new game. You are practising: nothing is saved.",
+      "ranked": "Ranked attempt in progress. Starting a new game or leaving this page ends it."
+    },
+    "seeBoard": "See the board",
+    "start": "Start today’s challenge",
+    "savedNote": "Your result and streak are saved to your account.",
+    "unfinished": "Your attempt today was started but not finished, so it has no result. Come back tomorrow for a new board.",
+    "noRank": "No rank",
+    "yourResult": "Your result",
+    "coins": "<n>+{coins}</n> coins",
+    "practise": "Practise this board",
+    "watchYours": "Watch your run",
+    "play": "Play {game}",
+    "board": "Today’s board",
+    "rankedNote": "<n>{count}</n> ranked · replay-verified results only",
+    "empty": "No results yet today. Be the first on the board.",
+    "you": "(you)",
+    "watchRun": "Watch {name}’s run",
+    "watchReplay": "Watch replay",
+    "outcome": {
+      "ranked": "Rank {rank} of {of}",
+      "unverified": "Not ranked: the run could not be verified",
+      "guesses": "Out of guesses: no rank today",
+      "mine": "Hit a mine: no rank today",
+      "unsolved": "Not solved: no rank today"
+    }
+  },
+  "weekly": {
+    "weekOf": "Week of {from} – {to}",
+    "daysClock": "{d}d {clock}",
+    "note": {
+      "unused": "Unused",
+      "unfinished": "Not finished",
+      "lost": "No result",
+      "late": "After the close",
+      "unverified": "Not verified"
+    },
+    "allUsedWeek": "You have used all {max} attempts this week.",
+    "retry": "Try again",
+    "loading": "Loading this week’s tournament…",
+    "difficulty": "{level, select, easy {easy} medium {medium} hard {hard} intermediate {intermediate} expert {expert} beginner {beginner} other {{level}}}",
+    "rules": {
+      "sameBoards": "Everyone plays the same {count} {game} boards this week: attempt 1 is the same board for every player, attempt 2 the next, and so on.",
+      "sameBoardsLevel": "Everyone plays the same {count} {game} boards this week ({level}): attempt 1 is the same board for every player, attempt 2 the next, and so on.",
+      "best": "You get {count} ranked attempts. Your best one counts; on a tie, whoever got there first ranks higher.",
+      "restart": "Starting a new game or leaving the page ends the attempt in play. Coin continues are off.",
+      "close": "The week closes on Sunday at 24:00 (UTC+7). Then claim your prize on the Rewards page.",
+      "title": "How the week works"
+    },
+    "login": {
+      "title": "Sign in to play",
+      "subtitle": "The Weekly Tournament ranks signed-in players. Your attempts and prizes are saved to your account."
+    },
+    "label": "Weekly tournament",
+    "intro": "Same boards for everyone, best of {count} attempts. Prizes for the whole board when the week closes.",
+    "players": "<n>{count}</n> {count, plural, one {player} other {players}} this week",
+    "closedSettling": "Closed · prizes are being settled",
+    "closesIn": "Closes in <b>{time}</b>",
+    "attemptLabel": "{game} tournament attempt {n}",
+    "attemptFinished": "Attempt {n} finished: <r>{result}</r>",
+    "youAre": "you are <b>#{rank}</b> this week",
+    "startAttempt": "Start attempt {n}",
+    "seeBoard": "See the board",
+    "forfeited": "Attempt {n} ended when you started a new game. You are practising: nothing is saved.",
+    "inProgress": "Attempt {n} of {max} in progress. Starting a new game or leaving this page ends it.",
+    "yourAttempts": "Your attempts",
+    "left": "<b>{left}</b> of {max} left",
+    "place": "place <b>#{rank}</b>",
+    "attempt": "Attempt {n}",
+    "attemptLower": "attempt {n}",
+    "playing": "Playing…",
+    "bestAttempt": "Best attempt",
+    "best": "Best",
+    "startFirst": "Start your first attempt",
+    "closed": "This week has closed.",
+    "allUsed": "You have used all {max} attempts. See you next week.",
+    "practise": "Practise {game}",
+    "savedNote": "Your attempts and prizes are saved to your account.",
+    "prizes": "Prizes",
+    "prizeLabels": {
+      "first": "1st",
+      "second": "2nd",
+      "third": "3rd",
+      "top10": "4th–10th",
+      "everyone": "Every ranked player"
+    },
+    "prizeCoins": "<b>{coins}</b> coins",
+    "prizeTitle": "“Weekly Champion” title",
+    "prizeTrophy": "profile trophy",
+    "lastWeek": "Last week · {game}",
+    "lastWeekMe": "You finished <b>#{rank}</b> of {of}: <b>+{coins}</b> coins{extra, select, both {, the Weekly Champion title and a trophy} title {, the Weekly Champion title} trophy { and a trophy} other {}}.",
+    "claimed": "Claimed.",
+    "claimOnRewards": "Claim it on the Rewards page",
+    "board": "This week’s board",
+    "rankedNote": "<n>{count}</n> ranked · best attempt, replay-verified",
+    "empty": "No results yet this week. Be the first on the board.",
+    "you": "(you)"
   }
 }

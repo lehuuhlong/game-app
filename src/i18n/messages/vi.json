@@ -1341,5 +1341,126 @@
       "noPin": "Tài khoản của bạn chưa có PIN, nên ai gõ tên bạn cũng có thể tiêu xu của bạn. Hãy đặt PIN 4 số để giữ an toàn phần thưởng.",
       "effects": "Hiệu ứng lễ hội"
     }
+  },
+  "daily": {
+    "retry": "Thử lại",
+    "loading": "Đang tải thử thách hôm nay…",
+    "difficulty": "{level, select, easy {dễ} medium {vừa} hard {khó} intermediate {trung bình} expert {chuyên gia} beginner {cơ bản} other {{level}}}",
+    "rules": {
+      "sameBoard": "Hôm nay mọi người chơi cùng một bàn {game}.",
+      "sameBoardLevel": "Hôm nay mọi người chơi cùng một bàn {game} ({level}).",
+      "oneAttempt": "Bạn có một lượt xếp hạng. Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt đó.",
+      "noContinues": "Không được dùng xu để chơi tiếp. Hoàn thành sẽ nhận xu, chuỗi càng dài càng nhiều.",
+      "title": "Cách chơi hôm nay"
+    },
+    "login": {
+      "title": "Đăng nhập để chơi",
+      "subtitle": "Thử thách ngày chỉ xếp hạng người đã đăng nhập. Kết quả, chuỗi ngày và xu được lưu vào tài khoản của bạn."
+    },
+    "label": "Thử thách ngày",
+    "intro": "Cùng một bàn cho mọi người, một lượt xếp hạng. Thử thách mới lúc 00:00 (UTC+7).",
+    "players": "<n>{count}</n> người chơi hôm nay",
+    "streak": "Chuỗi <n>{count}</n> ngày",
+    "boardLabel": "Bàn chơi ngày {game}",
+    "status": {
+      "practice": "Luyện tập trên bàn hôm nay. Không lưu gì cả.",
+      "finished": "Hoàn thành: <r>{result}</r> · {outcome} · <n>+{coins}</n> xu",
+      "forfeited": "Lượt xếp hạng đã kết thúc khi bạn bắt đầu ván mới. Bạn đang luyện tập: không lưu gì cả.",
+      "ranked": "Đang trong lượt xếp hạng. Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt này."
+    },
+    "seeBoard": "Xem bảng",
+    "start": "Bắt đầu thử thách hôm nay",
+    "savedNote": "Kết quả và chuỗi ngày được lưu vào tài khoản của bạn.",
+    "unfinished": "Lượt chơi hôm nay đã bắt đầu nhưng chưa hoàn thành nên không có kết quả. Ngày mai quay lại với bàn mới nhé.",
+    "noRank": "Không hạng",
+    "yourResult": "Kết quả của bạn",
+    "coins": "<n>+{coins}</n> xu",
+    "practise": "Luyện bàn này",
+    "watchYours": "Xem lại lượt của bạn",
+    "play": "Chơi {game}",
+    "board": "Bảng hôm nay",
+    "rankedNote": "<n>{count}</n> người được xếp hạng · chỉ tính kết quả đã kiểm chứng bằng replay",
+    "empty": "Hôm nay chưa có kết quả. Hãy là người đầu tiên lên bảng.",
+    "you": "(bạn)",
+    "watchRun": "Xem lượt chơi của {name}",
+    "watchReplay": "Xem replay",
+    "outcome": {
+      "ranked": "Hạng {rank}/{of}",
+      "unverified": "Không xếp hạng: không kiểm chứng được lượt chơi",
+      "guesses": "Hết lượt đoán: hôm nay không có hạng",
+      "mine": "Trúng mìn: hôm nay không có hạng",
+      "unsolved": "Chưa giải xong: hôm nay không có hạng"
+    }
+  },
+  "weekly": {
+    "weekOf": "Tuần {from} – {to}",
+    "daysClock": "{d} ngày {clock}",
+    "note": {
+      "unused": "Chưa dùng",
+      "unfinished": "Chưa xong",
+      "lost": "Không có kết quả",
+      "late": "Sau giờ đóng",
+      "unverified": "Chưa kiểm chứng"
+    },
+    "allUsedWeek": "Bạn đã dùng hết {max} lượt tuần này.",
+    "retry": "Thử lại",
+    "loading": "Đang tải giải đấu tuần này…",
+    "difficulty": "{level, select, easy {dễ} medium {vừa} hard {khó} intermediate {trung bình} expert {chuyên gia} beginner {cơ bản} other {{level}}}",
+    "rules": {
+      "sameBoards": "Tuần này mọi người chơi cùng {count} bàn {game}: lượt 1 là cùng một bàn cho mọi người, lượt 2 là bàn tiếp theo, cứ thế.",
+      "sameBoardsLevel": "Tuần này mọi người chơi cùng {count} bàn {game} ({level}): lượt 1 là cùng một bàn cho mọi người, lượt 2 là bàn tiếp theo, cứ thế.",
+      "best": "Bạn có {count} lượt xếp hạng. Lượt tốt nhất được tính; nếu bằng nhau, ai đạt trước xếp trên.",
+      "restart": "Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt đang chơi. Không được dùng xu để chơi tiếp.",
+      "close": "Tuần đóng lúc 24:00 Chủ nhật (UTC+7). Sau đó nhận giải ở trang Phần thưởng.",
+      "title": "Cách giải đấu tuần diễn ra"
+    },
+    "login": {
+      "title": "Đăng nhập để chơi",
+      "subtitle": "Giải đấu tuần chỉ xếp hạng người đã đăng nhập. Các lượt chơi và giải thưởng được lưu vào tài khoản của bạn."
+    },
+    "label": "Giải đấu tuần",
+    "intro": "Cùng bàn cho mọi người, lấy lượt tốt nhất trong {count} lượt. Cả bảng đều có giải khi tuần kết thúc.",
+    "players": "<n>{count}</n> người chơi tuần này",
+    "closedSettling": "Đã đóng · đang trao giải",
+    "closesIn": "Đóng sau <b>{time}</b>",
+    "attemptLabel": "Lượt {n} giải đấu {game}",
+    "attemptFinished": "Lượt {n} xong: <r>{result}</r>",
+    "youAre": "bạn đang <b>hạng {rank}</b> tuần này",
+    "startAttempt": "Bắt đầu lượt {n}",
+    "seeBoard": "Xem bảng",
+    "forfeited": "Lượt {n} đã kết thúc khi bạn bắt đầu ván mới. Bạn đang luyện tập: không lưu gì cả.",
+    "inProgress": "Đang chơi lượt {n}/{max}. Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt này.",
+    "yourAttempts": "Các lượt của bạn",
+    "left": "Còn <b>{left}</b>/{max} lượt",
+    "place": "hạng <b>{rank}</b>",
+    "attempt": "Lượt {n}",
+    "attemptLower": "lượt {n}",
+    "playing": "Đang chơi…",
+    "bestAttempt": "Lượt tốt nhất",
+    "best": "Tốt nhất",
+    "startFirst": "Bắt đầu lượt đầu tiên",
+    "closed": "Tuần này đã đóng.",
+    "allUsed": "Bạn đã dùng hết {max} lượt. Hẹn gặp tuần sau.",
+    "practise": "Luyện {game}",
+    "savedNote": "Các lượt chơi và giải thưởng được lưu vào tài khoản của bạn.",
+    "prizes": "Giải thưởng",
+    "prizeLabels": {
+      "first": "Hạng 1",
+      "second": "Hạng 2",
+      "third": "Hạng 3",
+      "top10": "Hạng 4–10",
+      "everyone": "Mọi người có hạng"
+    },
+    "prizeCoins": "<b>{coins}</b> xu",
+    "prizeTitle": "danh hiệu “Vô địch tuần”",
+    "prizeTrophy": "cúp hồ sơ",
+    "lastWeek": "Tuần trước · {game}",
+    "lastWeekMe": "Bạn về <b>hạng {rank}</b>/{of}: <b>+{coins}</b> xu{extra, select, both {, danh hiệu Vô địch tuần và một cúp} title {, danh hiệu Vô địch tuần} trophy { và một cúp} other {}}.",
+    "claimed": "Đã nhận.",
+    "claimOnRewards": "Nhận ở trang Phần thưởng",
+    "board": "Bảng tuần này",
+    "rankedNote": "<n>{count}</n> người được xếp hạng · lượt tốt nhất, kiểm chứng bằng replay",
+    "empty": "Tuần này chưa có kết quả. Hãy là người đầu tiên lên bảng.",
+    "you": "(bạn)"
   }
 }

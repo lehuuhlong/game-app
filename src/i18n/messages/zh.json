@@ -1341,5 +1341,126 @@
       "noPin": "你的账号还没有 PIN，任何输入你用户名的人都能花掉你的金币。设置 4 位 PIN 保护你的奖励。",
       "effects": "节日特效"
     }
+  },
+  "daily": {
+    "retry": "重试",
+    "loading": "正在加载今日挑战…",
+    "difficulty": "{level, select, easy {简单} medium {中等} hard {困难} intermediate {中级} expert {专家} beginner {初级} other {{level}}}",
+    "rules": {
+      "sameBoard": "今天所有人玩同一个 {game} 盘面。",
+      "sameBoardLevel": "今天所有人玩同一个 {game} 盘面（{level}）。",
+      "oneAttempt": "你只有一次排位机会。开始新游戏或离开页面都会结束它。",
+      "noContinues": "不能用金币续关。完成即可获得金币，连续天数越长越多。",
+      "title": "今日玩法"
+    },
+    "login": {
+      "title": "登录后游玩",
+      "subtitle": "每日挑战只为已登录玩家排名。你的成绩、连续天数和金币会保存到账号中。"
+    },
+    "label": "每日挑战",
+    "intro": "所有人同一盘面，一次排位机会。新挑战于 00:00（UTC+7）开始。",
+    "players": "今日 <n>{count}</n> 位玩家",
+    "streak": "连续 <n>{count}</n> 天",
+    "boardLabel": "{game} 每日盘面",
+    "status": {
+      "practice": "在今日盘面练习。不会保存任何记录。",
+      "finished": "已完成：<r>{result}</r> · {outcome} · <n>+{coins}</n> 金币",
+      "forfeited": "你开始了新游戏，排位机会已结束。现在是练习：不会保存任何记录。",
+      "ranked": "排位进行中。开始新游戏或离开本页都会结束它。"
+    },
+    "seeBoard": "查看榜单",
+    "start": "开始今日挑战",
+    "savedNote": "你的成绩和连续天数会保存到账号中。",
+    "unfinished": "你今天的挑战已开始但未完成，因此没有成绩。明天再来挑战新盘面吧。",
+    "noRank": "无排名",
+    "yourResult": "你的成绩",
+    "coins": "<n>+{coins}</n> 金币",
+    "practise": "练习这个盘面",
+    "watchYours": "观看你的对局",
+    "play": "玩 {game}",
+    "board": "今日榜单",
+    "rankedNote": "<n>{count}</n> 人上榜 · 仅限经回放验证的成绩",
+    "empty": "今天还没有成绩，来当第一个上榜的人吧。",
+    "you": "（你）",
+    "watchRun": "观看 {name} 的对局",
+    "watchReplay": "观看回放",
+    "outcome": {
+      "ranked": "第 {rank} 名，共 {of} 人",
+      "unverified": "未排名：无法验证此对局",
+      "guesses": "猜测次数用完：今天没有排名",
+      "mine": "踩到地雷：今天没有排名",
+      "unsolved": "未解开：今天没有排名"
+    }
+  },
+  "weekly": {
+    "weekOf": "{from} – {to} 这一周",
+    "daysClock": "{d}天 {clock}",
+    "note": {
+      "unused": "未使用",
+      "unfinished": "未完成",
+      "lost": "无成绩",
+      "late": "截止之后",
+      "unverified": "未验证"
+    },
+    "allUsedWeek": "本周 {max} 次机会已全部用完。",
+    "retry": "重试",
+    "loading": "正在加载本周锦标赛…",
+    "difficulty": "{level, select, easy {简单} medium {中等} hard {困难} intermediate {中级} expert {专家} beginner {初级} other {{level}}}",
+    "rules": {
+      "sameBoards": "本周所有人玩同样的 {count} 个 {game} 盘面：第 1 次挑战对所有人都是同一盘面，第 2 次是下一个，依此类推。",
+      "sameBoardsLevel": "本周所有人玩同样的 {count} 个 {game} 盘面（{level}）：第 1 次挑战对所有人都是同一盘面，第 2 次是下一个，依此类推。",
+      "best": "你有 {count} 次排位机会。取最佳成绩；成绩相同时先达成者排名更高。",
+      "restart": "开始新游戏或离开页面会结束当前挑战。不能用金币续关。",
+      "close": "每周日 24:00（UTC+7）截止。之后在奖励页领取奖品。",
+      "title": "本周规则"
+    },
+    "login": {
+      "title": "登录后游玩",
+      "subtitle": "每周锦标赛只为已登录玩家排名。你的挑战和奖品会保存到账号中。"
+    },
+    "label": "每周锦标赛",
+    "intro": "所有人同样的盘面，{count} 次中取最佳。本周结束时全榜都有奖品。",
+    "players": "本周 <n>{count}</n> 位玩家",
+    "closedSettling": "已截止 · 正在结算奖品",
+    "closesIn": "<b>{time}</b>后截止",
+    "attemptLabel": "{game} 锦标赛第 {n} 次挑战",
+    "attemptFinished": "第 {n} 次挑战完成：<r>{result}</r>",
+    "youAre": "你本周排名<b>第 {rank}</b>",
+    "startAttempt": "开始第 {n} 次挑战",
+    "seeBoard": "查看榜单",
+    "forfeited": "你开始了新游戏，第 {n} 次挑战已结束。现在是练习：不会保存任何记录。",
+    "inProgress": "第 {n}/{max} 次挑战进行中。开始新游戏或离开本页都会结束它。",
+    "yourAttempts": "你的挑战",
+    "left": "剩余 <b>{left}</b>/{max} 次",
+    "place": "排名<b>第 {rank}</b>",
+    "attempt": "第 {n} 次",
+    "attemptLower": "第 {n} 次",
+    "playing": "游戏中…",
+    "bestAttempt": "最佳挑战",
+    "best": "最佳",
+    "startFirst": "开始第一次挑战",
+    "closed": "本周已截止。",
+    "allUsed": "你已用完全部 {max} 次机会。下周见。",
+    "practise": "练习 {game}",
+    "savedNote": "你的挑战和奖品会保存到账号中。",
+    "prizes": "奖品",
+    "prizeLabels": {
+      "first": "第 1 名",
+      "second": "第 2 名",
+      "third": "第 3 名",
+      "top10": "第 4–10 名",
+      "everyone": "所有上榜玩家"
+    },
+    "prizeCoins": "<b>{coins}</b> 金币",
+    "prizeTitle": "“周冠军”称号",
+    "prizeTrophy": "资料奖杯",
+    "lastWeek": "上周 · {game}",
+    "lastWeekMe": "你获得第 <b>{rank}</b> 名（共 {of} 人）：<b>+{coins}</b> 金币{extra, select, both {、周冠军称号和一座奖杯} title {、周冠军称号} trophy {和一座奖杯} other {}}。",
+    "claimed": "已领取。",
+    "claimOnRewards": "到奖励页领取",
+    "board": "本周榜单",
+    "rankedNote": "<n>{count}</n> 人上榜 · 最佳挑战，经回放验证",
+    "empty": "本周还没有成绩，来当第一个上榜的人吧。",
+    "you": "（你）"
   }
 }

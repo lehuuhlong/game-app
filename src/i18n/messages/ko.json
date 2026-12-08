@@ -1341,5 +1341,126 @@
       "noPin": "계정에 PIN이 없어서 사용자 이름만 입력하면 누구나 코인을 쓸 수 있어요. 4자리 PIN을 설정해 보상을 지키세요.",
       "effects": "명절 효과"
     }
+  },
+  "daily": {
+    "retry": "다시 시도",
+    "loading": "오늘의 도전을 불러오는 중…",
+    "difficulty": "{level, select, easy {쉬움} medium {보통} hard {어려움} intermediate {중급} expert {고급} beginner {초급} other {{level}}}",
+    "rules": {
+      "sameBoard": "오늘은 모두가 같은 {game} 판을 플레이해요.",
+      "sameBoardLevel": "오늘은 모두가 같은 {game} 판을 플레이해요 ({level}).",
+      "oneAttempt": "랭크 도전은 한 번뿐이에요. 새 게임을 시작하거나 페이지를 떠나면 끝나요.",
+      "noContinues": "코인 이어하기는 꺼져 있어요. 끝내면 코인을 받고, 연속 기록이 길수록 더 많이 받아요.",
+      "title": "오늘의 규칙"
+    },
+    "login": {
+      "title": "로그인하고 플레이",
+      "subtitle": "일일 도전은 로그인한 플레이어만 순위에 올라요. 결과, 연속 기록, 코인이 계정에 저장돼요."
+    },
+    "label": "일일 도전",
+    "intro": "모두 같은 판, 랭크 도전은 한 번. 새 도전은 00:00 (UTC+7).",
+    "players": "오늘 플레이어 <n>{count}</n>명",
+    "streak": "<n>{count}</n>일 연속",
+    "boardLabel": "{game} 일일 판",
+    "status": {
+      "practice": "오늘 판으로 연습 중이에요. 저장되지 않아요.",
+      "finished": "완료: <r>{result}</r> · {outcome} · 코인 <n>+{coins}</n>",
+      "forfeited": "새 게임을 시작해서 랭크 도전이 끝났어요. 연습 중이라 저장되지 않아요.",
+      "ranked": "랭크 도전 중이에요. 새 게임을 시작하거나 이 페이지를 떠나면 끝나요."
+    },
+    "seeBoard": "순위 보기",
+    "start": "오늘의 도전 시작",
+    "savedNote": "결과와 연속 기록이 계정에 저장돼요.",
+    "unfinished": "오늘 도전을 시작했지만 끝내지 않아서 결과가 없어요. 내일 새 판으로 다시 오세요.",
+    "noRank": "순위 없음",
+    "yourResult": "내 결과",
+    "coins": "코인 <n>+{coins}</n>",
+    "practise": "이 판으로 연습",
+    "watchYours": "내 플레이 보기",
+    "play": "{game} 플레이",
+    "board": "오늘의 순위",
+    "rankedNote": "<n>{count}</n>명 순위 · 리플레이로 검증된 결과만",
+    "empty": "오늘은 아직 결과가 없어요. 첫 번째로 올라 보세요.",
+    "you": "(나)",
+    "watchRun": "{name}님의 플레이 보기",
+    "watchReplay": "리플레이 보기",
+    "outcome": {
+      "ranked": "{of}명 중 {rank}위",
+      "unverified": "순위 없음: 플레이를 검증하지 못했어요",
+      "guesses": "추측 기회 소진: 오늘은 순위 없음",
+      "mine": "지뢰를 밟았어요: 오늘은 순위 없음",
+      "unsolved": "풀지 못했어요: 오늘은 순위 없음"
+    }
+  },
+  "weekly": {
+    "weekOf": "{from} – {to} 주",
+    "daysClock": "{d}일 {clock}",
+    "note": {
+      "unused": "미사용",
+      "unfinished": "미완료",
+      "lost": "결과 없음",
+      "late": "마감 이후",
+      "unverified": "검증 안 됨"
+    },
+    "allUsedWeek": "이번 주 도전 {max}번을 모두 썼어요.",
+    "retry": "다시 시도",
+    "loading": "이번 주 토너먼트를 불러오는 중…",
+    "difficulty": "{level, select, easy {쉬움} medium {보통} hard {어려움} intermediate {중급} expert {고급} beginner {초급} other {{level}}}",
+    "rules": {
+      "sameBoards": "이번 주에는 모두가 같은 {game} 판 {count}개를 플레이해요: 1번째 도전은 모두 같은 판, 2번째는 다음 판, 이런 식이에요.",
+      "sameBoardsLevel": "이번 주에는 모두가 같은 {game} 판 {count}개를 플레이해요 ({level}): 1번째 도전은 모두 같은 판, 2번째는 다음 판, 이런 식이에요.",
+      "best": "랭크 도전은 {count}번이에요. 최고 기록이 반영되고, 동점이면 먼저 달성한 사람이 위예요.",
+      "restart": "새 게임을 시작하거나 페이지를 떠나면 진행 중인 도전이 끝나요. 코인 이어하기는 꺼져 있어요.",
+      "close": "한 주는 일요일 24:00 (UTC+7)에 마감돼요. 그다음 보상 페이지에서 상품을 받으세요.",
+      "title": "이번 주 규칙"
+    },
+    "login": {
+      "title": "로그인하고 플레이",
+      "subtitle": "주간 토너먼트는 로그인한 플레이어만 순위에 올라요. 도전과 상품이 계정에 저장돼요."
+    },
+    "label": "주간 토너먼트",
+    "intro": "모두 같은 판, {count}번 중 최고 기록. 한 주가 끝나면 순위에 오른 모두가 상품을 받아요.",
+    "players": "이번 주 플레이어 <n>{count}</n>명",
+    "closedSettling": "마감 · 상품 정산 중",
+    "closesIn": "<b>{time}</b> 후 마감",
+    "attemptLabel": "{game} 토너먼트 {n}번째 도전",
+    "attemptFinished": "{n}번째 도전 완료: <r>{result}</r>",
+    "youAre": "이번 주 <b>{rank}위</b>",
+    "startAttempt": "{n}번째 도전 시작",
+    "seeBoard": "순위 보기",
+    "forfeited": "새 게임을 시작해서 {n}번째 도전이 끝났어요. 연습 중이라 저장되지 않아요.",
+    "inProgress": "{max}번 중 {n}번째 도전 중이에요. 새 게임을 시작하거나 이 페이지를 떠나면 끝나요.",
+    "yourAttempts": "내 도전",
+    "left": "<b>{left}</b>/{max}번 남음",
+    "place": "<b>{rank}위</b>",
+    "attempt": "{n}번째",
+    "attemptLower": "{n}번째 도전",
+    "playing": "플레이 중…",
+    "bestAttempt": "최고 도전",
+    "best": "최고",
+    "startFirst": "첫 도전 시작",
+    "closed": "이번 주는 마감됐어요.",
+    "allUsed": "도전 {max}번을 모두 썼어요. 다음 주에 만나요.",
+    "practise": "{game} 연습",
+    "savedNote": "도전과 상품이 계정에 저장돼요.",
+    "prizes": "상품",
+    "prizeLabels": {
+      "first": "1위",
+      "second": "2위",
+      "third": "3위",
+      "top10": "4~10위",
+      "everyone": "순위에 오른 모든 플레이어"
+    },
+    "prizeCoins": "코인 <b>{coins}</b>개",
+    "prizeTitle": "“주간 챔피언” 칭호",
+    "prizeTrophy": "프로필 트로피",
+    "lastWeek": "지난주 · {game}",
+    "lastWeekMe": "{of}명 중 <b>{rank}위</b>: 코인 <b>+{coins}</b>{extra, select, both {, 주간 챔피언 칭호와 트로피} title {, 주간 챔피언 칭호} trophy {와 트로피} other {}}.",
+    "claimed": "받음.",
+    "claimOnRewards": "보상 페이지에서 받기",
+    "board": "이번 주 순위",
+    "rankedNote": "<n>{count}</n>명 순위 · 최고 도전, 리플레이 검증",
+    "empty": "이번 주는 아직 결과가 없어요. 첫 번째로 올라 보세요.",
+    "you": "(나)"
   }
 }
