@@ -3294,6 +3294,76 @@
           "desc": "dịch chuyển, bắn tỉa"
         }
       }
+    },
+    "mazemuncher": {
+      "canvas": {
+        "extraLife": "Thêm mạng",
+        "streak": "Chuỗi ×{mult}"
+      },
+      "announce": {
+        "cleared": "Đã qua màn {level}. Điểm {score, number}.",
+        "over": "Hết lượt. Điểm {score, number}, màn {level}."
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu lên bảng xếp hạng.",
+      "subtitle": "Ăn liền mạch từng bit dữ liệu. Nạp siêu tải để hạ gục lính gác.",
+      "streakAria": "Hệ số chuỗi ×{mult}",
+      "stage": "Màn",
+      "stageN": "Màn {level}",
+      "alert": "Báo động",
+      "alertSurge": "Đợt báo động",
+      "lives": "Mạng",
+      "livesAria": "{count, plural, other {# mạng}}",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteKey": "Tắt tiếng (M)",
+      "unmuteKey": "Bật tiếng (M)",
+      "pauseGame": "Tạm dừng",
+      "resumeGame": "Tiếp tục chơi",
+      "pauseKey": "Tạm dừng (P)",
+      "resumeKey": "Tiếp tục (P)",
+      "restartKey": "Chơi lại (R)",
+      "arena": "Sân chơi Neon Maze Muncher",
+      "idle": {
+        "title": "Dọn sạch mê cung",
+        "body": "Mỗi màn là một mê cung mới. Thu hết bit dữ liệu trong khi bốn lính gác tuần tra từ các trạm sạc. Cứ di chuyển để giữ chuỗi."
+      },
+      "legend": {
+        "bit": "Bit dữ liệu × chuỗi",
+        "core": "Lõi siêu tải",
+        "takedown": "Chuỗi hạ gục",
+        "shard": "Mảnh thưởng"
+      },
+      "playNow": "Chơi ngay",
+      "orPress": "hoặc nhấn <k></k>",
+      "paused": "Tạm dừng",
+      "pausedLine": "Màn {level} · {score, number} điểm",
+      "resume": "Tiếp tục",
+      "clear": {
+        "title": "Đã qua màn {level}",
+        "bonus": "Thưởng qua màn",
+        "next": "Mê cung tiếp theo: lính gác nhanh hơn, báo động lâu hơn, siêu tải ngắn hơn.",
+        "button": "Màn tiếp theo"
+      },
+      "newBest": "Kỷ lục mới",
+      "bits": "Bit",
+      "takedowns": "Hạ gục",
+      "shards": "Mảnh",
+      "keys": {
+        "arrows": "Mũi tên",
+        "steer": "điều khiển",
+        "start": "bắt đầu",
+        "pause": "tạm dừng",
+        "restart": "chơi lại",
+        "mute": "tắt tiếng"
+      },
+      "pad": {
+        "label": "Bàn phím hướng",
+        "up": "Lên",
+        "left": "Trái",
+        "right": "Phải",
+        "down": "Xuống",
+        "hint": "Vuốt trên mê cung hoặc dùng bàn phím hướng"
+      }
     }
   }
 }

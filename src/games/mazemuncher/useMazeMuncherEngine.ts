@@ -74,6 +74,13 @@ const COUNTDOWN_SECONDS = CONFIG.countdownSteps * CONFIG.countdownStepSeconds;
 interface EngineOptions {
   /** Called synchronously when a scored run is abandoned (restart mid-run), before anything resets. */
   onRunAbandoned?: (run: RunSnapshot) => void;
+  /** Localized canvas call-outs; the engine falls back to English. */
+  labels?: MazeLabels;
+}
+
+export interface MazeLabels {
+  extraLife: string;
+  streak: (mult: number) => string;
 }
 
 export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = true, options: EngineOptions = {}) {
@@ -96,6 +103,7 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
   const hydratedRef = useRef(false);
   const hotkeysRef = useRef(hotkeysEnabled);
   const abandonRef = useRef(options.onRunAbandoned);
+  const labelsRef = useRef(options.labels);
   const reducedRef = useRef(false);
 
   const worldRef = useRef<World | null>(null);
@@ -167,6 +175,10 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
     abandonRef.current = options.onRunAbandoned;
   }, [options.onRunAbandoned]);
 
+  useEffect(() => {
+    labelsRef.current = options.labels;
+  }, [options.labels]);
+
   // prefers-reduced-motion: read once, then follow changes (never queried per frame)
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
@@ -221,7 +233,7 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
         if (livesRef.current < CONFIG.maxLives) {
           livesRef.current += 1;
           const p = worldRef.current?.player;
-          if (p) floatText('Extra life', toPx(p.tx), toPx(p.ty) - 16, true);
+          if (p) floatText(labelsRef.current?.extraLife ?? 'Extra life', toPx(p.tx), toPx(p.ty) - 16, true);
           Sfx.playExtraLifeSound();
         }
       }
@@ -386,7 +398,7 @@ export function useMazeMuncherEngine(externalHighScore = 0, hotkeysEnabled = tru
             Sfx.playBitSound(e.points / CONFIG.bitPoints, (e.x / w.maze.cols) * 2 - 1);
             break;
           case 'streak':
-            floatText(`×${e.mult} streak`, toPx(e.x), toPx(e.y) - 12, true);
+            floatText(labelsRef.current?.streak(e.mult) ?? `×${e.mult} streak`, toPx(e.x), toPx(e.y) - 12, true);
             Sfx.playStreakSound(e.mult);
             syncHud();
             break;

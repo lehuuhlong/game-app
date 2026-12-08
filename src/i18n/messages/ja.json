@@ -3294,6 +3294,76 @@
           "desc": "瞬間移動して狙撃"
         }
       }
+    },
+    "mazemuncher": {
+      "canvas": {
+        "extraLife": "エクストラライフ",
+        "streak": "×{mult} ストリーク"
+      },
+      "announce": {
+        "cleared": "ステージ {level} クリア。スコア {score, number}。",
+        "over": "ゲームオーバー。スコア {score, number}、ステージ {level}。"
+      },
+      "loginSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングに保存しよう。",
+      "subtitle": "ビットを途切れず食べ続けよう。オーバーチャージで番兵を倒せ。",
+      "streakAria": "ストリーク倍率 ×{mult}",
+      "stage": "ステージ",
+      "stageN": "ステージ {level}",
+      "alert": "警報",
+      "alertSurge": "警報発令中",
+      "lives": "残機",
+      "livesAria": "{count, plural, other {残機 #}}",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteKey": "ミュート (M)",
+      "unmuteKey": "ミュート解除 (M)",
+      "pauseGame": "一時停止",
+      "resumeGame": "再開",
+      "pauseKey": "一時停止 (P)",
+      "resumeKey": "再開 (P)",
+      "restartKey": "リスタート (R)",
+      "arena": "Neon Maze Muncher のアリーナ",
+      "idle": {
+        "title": "迷路を制覇しよう",
+        "body": "ステージごとに新しい迷路。4 体の番兵が充電ノードから巡回する中、データビットを全部集めよう。動き続けてストリークをつなげ。"
+      },
+      "legend": {
+        "bit": "データビット × ストリーク",
+        "core": "オーバーチャージコア",
+        "takedown": "連続撃破",
+        "shard": "ボーナスシャード"
+      },
+      "playNow": "今すぐ遊ぶ",
+      "orPress": "または <k></k> を押す",
+      "paused": "一時停止",
+      "pausedLine": "ステージ {level} · {score, number} 点",
+      "resume": "再開",
+      "clear": {
+        "title": "ステージ {level} クリア",
+        "bonus": "クリアボーナス",
+        "next": "次の迷路：番兵は速く、警報は長く、オーバーチャージは短く。",
+        "button": "次のステージ"
+      },
+      "newBest": "ベスト更新",
+      "bits": "ビット",
+      "takedowns": "撃破",
+      "shards": "シャード",
+      "keys": {
+        "arrows": "矢印",
+        "steer": "操作",
+        "start": "スタート",
+        "pause": "一時停止",
+        "restart": "リスタート",
+        "mute": "ミュート"
+      },
+      "pad": {
+        "label": "方向パッド",
+        "up": "上",
+        "left": "左",
+        "right": "右",
+        "down": "下",
+        "hint": "迷路をスワイプするか、パッドを使おう"
+      }
     }
   }
 }

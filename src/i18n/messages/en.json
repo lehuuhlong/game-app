@@ -3294,6 +3294,76 @@
           "desc": "blinks, snipes"
         }
       }
+    },
+    "mazemuncher": {
+      "canvas": {
+        "extraLife": "Extra life",
+        "streak": "×{mult} streak"
+      },
+      "announce": {
+        "cleared": "Stage {level} cleared. Score {score, number}.",
+        "over": "Game over. Score {score, number}, stage {level}."
+      },
+      "loginSubtitle": "You scored {score, number}! Pick a username to save it to the global leaderboard.",
+      "subtitle": "Keep a streak through every bit. Overcharge to take the sentinels down.",
+      "streakAria": "Streak multiplier ×{mult}",
+      "stage": "Stage",
+      "stageN": "Stage {level}",
+      "alert": "Alert",
+      "alertSurge": "Alert surge",
+      "lives": "Lives",
+      "livesAria": "{count, plural, one {# life} other {# lives}}",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "muteKey": "Mute (M)",
+      "unmuteKey": "Unmute (M)",
+      "pauseGame": "Pause game",
+      "resumeGame": "Resume game",
+      "pauseKey": "Pause (P)",
+      "resumeKey": "Resume (P)",
+      "restartKey": "Restart (R)",
+      "arena": "Neon Maze Muncher arena",
+      "idle": {
+        "title": "Clear the maze",
+        "body": "Every stage is a new maze. Collect every data bit while four sentinels patrol from their charging nodes. Keep moving to build a streak."
+      },
+      "legend": {
+        "bit": "Data bit × streak",
+        "core": "Overcharge core",
+        "takedown": "Takedown chain",
+        "shard": "Bonus shard"
+      },
+      "playNow": "Play now",
+      "orPress": "or press <k></k>",
+      "paused": "Paused",
+      "pausedLine": "Stage {level} · {score, number} pts",
+      "resume": "Resume",
+      "clear": {
+        "title": "Stage {level} cleared",
+        "bonus": "Clear bonus",
+        "next": "Next maze: faster sentinels, longer alerts, shorter overcharge.",
+        "button": "Next stage"
+      },
+      "newBest": "New best",
+      "bits": "Bits",
+      "takedowns": "Takedowns",
+      "shards": "Shards",
+      "keys": {
+        "arrows": "Arrows",
+        "steer": "steer",
+        "start": "start",
+        "pause": "pause",
+        "restart": "restart",
+        "mute": "mute"
+      },
+      "pad": {
+        "label": "Direction pad",
+        "up": "Up",
+        "left": "Left",
+        "right": "Right",
+        "down": "Down",
+        "hint": "Swipe on the maze or use the pad"
+      }
     }
   }
 }

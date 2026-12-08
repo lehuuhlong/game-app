@@ -3294,6 +3294,76 @@
           "desc": "闪现、狙击"
         }
       }
+    },
+    "mazemuncher": {
+      "canvas": {
+        "extraLife": "额外生命",
+        "streak": "×{mult} 连吃"
+      },
+      "announce": {
+        "cleared": "第 {level} 关通过。得分 {score, number}。",
+        "over": "游戏结束。得分 {score, number}，第 {level} 关。"
+      },
+      "loginSubtitle": "你获得了 {score, number} 分！选择一个用户名，保存到全球排行榜。",
+      "subtitle": "连续吃掉每个数据点。超载后反击哨兵。",
+      "streakAria": "连吃倍率 ×{mult}",
+      "stage": "关卡",
+      "stageN": "第 {level} 关",
+      "alert": "警报",
+      "alertSurge": "警报激增",
+      "lives": "生命",
+      "livesAria": "{count, plural, other {# 条命}}",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteKey": "静音 (M)",
+      "unmuteKey": "取消静音 (M)",
+      "pauseGame": "暂停游戏",
+      "resumeGame": "继续游戏",
+      "pauseKey": "暂停 (P)",
+      "resumeKey": "继续 (P)",
+      "restartKey": "重新开始 (R)",
+      "arena": "Neon Maze Muncher 游戏区",
+      "idle": {
+        "title": "清空迷宫",
+        "body": "每关都是新迷宫。在四个哨兵从充电节点出发巡逻时，收集所有数据点。保持移动来累积连吃。"
+      },
+      "legend": {
+        "bit": "数据点 × 连吃",
+        "core": "超载核心",
+        "takedown": "连续击倒",
+        "shard": "奖励碎片"
+      },
+      "playNow": "立即开始",
+      "orPress": "或按 <k></k>",
+      "paused": "已暂停",
+      "pausedLine": "第 {level} 关 · {score, number} 分",
+      "resume": "继续",
+      "clear": {
+        "title": "第 {level} 关通过",
+        "bonus": "通关奖励",
+        "next": "下一个迷宫：哨兵更快，警报更长，超载更短。",
+        "button": "下一关"
+      },
+      "newBest": "新纪录",
+      "bits": "数据点",
+      "takedowns": "击倒",
+      "shards": "碎片",
+      "keys": {
+        "arrows": "方向键",
+        "steer": "转向",
+        "start": "开始",
+        "pause": "暂停",
+        "restart": "重新开始",
+        "mute": "静音"
+      },
+      "pad": {
+        "label": "方向键盘",
+        "up": "上",
+        "left": "左",
+        "right": "右",
+        "down": "下",
+        "hint": "在迷宫上滑动或使用方向键盘"
+      }
     }
   }
 }
