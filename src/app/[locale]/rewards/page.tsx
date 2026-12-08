@@ -149,11 +149,8 @@ function RewardsInner() {
         </div>
         <div className="flex flex-wrap items-center gap-3 md:flex-col md:items-end">
           <Coins n={progress.coins} className="text-lg" />
-          {progress.hasPin ? (
-            <button type="button" className={BTN_GHOST} onClick={() => window.dispatchEvent(new CustomEvent("openPinDialog"))}>
-              <LockIcon size={14} /> {t("changePin")}
-            </button>
-          ) : (
+          {/* Changing the PIN lives on /settings; only an account without one is asked here. */}
+          {!progress.hasPin && (
             <button type="button" className={BTN} onClick={() => window.dispatchEvent(new CustomEvent("openPinDialog"))}>
               <LockIcon size={14} /> {t("setPin")}
             </button>

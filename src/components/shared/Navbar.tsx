@@ -51,6 +51,7 @@ export function Navbar() {
   const pathname = usePathname() ?? "/";
   const isArena = isArenaRoute(pathname);
   const t = useTranslations("nav");
+  const { user } = useAuth();
 
   // Tracking the pathname where the drawer was opened closes it automatically on navigation
   const [drawerPath, setDrawerPath] = useState<string | null>(null);
@@ -98,7 +99,7 @@ export function Navbar() {
           <BrandMark />
 
           {/* Desktop nav: the active page sits on a highlighter swipe that slides between items */}
-          <nav aria-label={t("mainLabel")} className="hidden items-center gap-0.5 lg:flex">
+          <nav aria-label={t("mainLabel")} className="hidden min-w-0 items-center gap-0.5 xl:flex">
             {navLinks.map((link) => {
               const active = isActivePath(pathname, link.href);
               return (
@@ -106,7 +107,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative isolate inline-flex min-h-11 items-center rounded-md px-3.5 font-hand text-[17px] font-semibold transition-colors duration-200 ${FOCUS} ${
+                  className={`relative isolate inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 font-hand text-[17px] font-semibold transition-colors duration-200 ${FOCUS} ${
                     active ? "text-accent" : "text-foreground-secondary hover:text-accent"
                   }`}
                 >
@@ -131,10 +132,11 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <RewardsChip />
 
-            <LanguageSwitcher className="hidden lg:block" />
+            {/* Signed-in players also find the language on /settings, in the mobile menu and the footer. */}
+            <LanguageSwitcher className={user ? "hidden 2xl:block" : "hidden xl:block"} />
 
             <FriendsMenu />
 
@@ -143,7 +145,7 @@ export function Navbar() {
             <button
               ref={menuButtonRef}
               type="button"
-              className={`flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-accent shadow-surface-sm transition-colors hover:border-accent lg:hidden ${FOCUS}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-accent shadow-surface-sm transition-colors hover:border-accent xl:hidden ${FOCUS}`}
               onClick={() => setDrawerPath(mobileOpen ? null : pathname)}
               aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
               aria-expanded={mobileOpen}
@@ -187,7 +189,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, rotate: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: reduce ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-x-2 top-[calc(100%+6px)] rounded-[12px] border border-border bg-surface shadow-surface-xl lg:hidden"
+            className="absolute inset-x-2 top-[calc(100%+6px)] rounded-[12px] border border-border bg-surface shadow-surface-xl xl:hidden"
           >
             <nav aria-label={t("mobileLabel")} className="flex flex-col px-4 py-2">
               {navLinks.map((link) => {
@@ -260,7 +262,7 @@ function RewardsChip() {
       href="/rewards"
       title={t("rewardsTitle", stats)}
       aria-label={claimable ? t("rewardsLabelReady", stats) : t("rewardsLabel", stats)}
-      className={`relative hidden min-h-11 items-center gap-3 rounded-[10px] border border-border bg-surface px-3 text-sm font-semibold tabular-nums text-foreground shadow-surface-sm transition-colors hover:border-accent sm:inline-flex ${FOCUS}`}
+      className={`relative hidden min-h-11 items-center gap-3 whitespace-nowrap rounded-[10px] border border-border bg-surface px-3 text-sm font-semibold tabular-nums text-foreground shadow-surface-sm transition-colors hover:border-accent sm:inline-flex ${FOCUS}`}
     >
       <span className="inline-flex items-center gap-1">
         <CoinIcon size={15} className="text-[#c48a0c]" />
@@ -270,7 +272,6 @@ function RewardsChip() {
         <FlameIcon size={15} className={progress.checkIn.checkedInToday ? "text-pen" : "text-foreground-muted"} />
         {progress.checkIn.streak}
       </span>
-      <span className="hidden font-hand text-accent xl:inline">{t("level", { level: progress.level })}</span>
       {claimable && (
         <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-paper bg-pen" aria-hidden="true" />
       )}

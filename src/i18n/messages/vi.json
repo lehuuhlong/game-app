@@ -1561,7 +1561,6 @@
       "lv": "Cấp",
       "nextLevel": "Cấp tiếp theo",
       "maxLevel": "Cấp tối đa",
-      "changePin": "Đổi PIN",
       "setPin": "Đặt PIN",
       "noPin": "Tài khoản của bạn chưa có PIN, nên ai gõ tên bạn cũng có thể tiêu xu của bạn. Hãy đặt PIN 4 số để giữ an toàn phần thưởng.",
       "effects": "Hiệu ứng lễ hội"

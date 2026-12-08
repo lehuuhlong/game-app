@@ -12,7 +12,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/components/auth";
-import { FramedAvatar, useProgress } from "@/components/progress";
+import { CoinIcon, FlameIcon, FramedAvatar, useProgress } from "@/components/progress";
 import { playerHref } from "@/components/profile/records";
 
 const FOCUS =
@@ -127,23 +127,11 @@ export function AccountMenu() {
         aria-label={t("button", { name: user.username })}
         onClick={() => (open ? hide() : show())}
         onKeyDown={onButtonKey}
-        className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-1 text-foreground-secondary transition-colors duration-200 hover:text-accent ${open ? "text-accent" : ""} ${FOCUS}`}
+        title={user.username}
+        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:-rotate-3 ${FOCUS}`}
       >
-        <span className="hidden max-w-[9rem] truncate font-hand text-base font-semibold md:inline">{user.username}</span>
+        {/* The avatar alone keeps the bar light; the name, level and coins head the menu. */}
         <FramedAvatar frameId={progress?.cosmetics.frame} avatarUrl={user.avatarUrl} username={user.username} size={40} />
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          aria-hidden="true"
-          className={`hidden transition-transform duration-200 md:block ${open ? "rotate-180" : ""}`}
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
       </button>
 
       <AnimatePresence>
@@ -163,8 +151,18 @@ export function AccountMenu() {
             <div className="sheet rounded-[10px] border border-border p-1.5 shadow-surface-xl">
               <div className="border-b border-dashed border-border-hover px-3 pb-2.5 pt-2">
                 <p className="truncate font-hand text-[17px] font-bold text-accent">{user.username}</p>
-                {typeof level === "number" && (
-                  <p className="font-hand text-[13px] font-bold text-pen">{t("level", { level })}</p>
+                {progress && typeof level === "number" && (
+                  <p className="mt-0.5 flex items-center gap-3 text-[13px] font-semibold tabular-nums text-foreground-secondary">
+                    <span className="font-hand font-bold text-pen">{t("level", { level })}</span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <CoinIcon size={13} className="text-[#c48a0c]" />
+                      {progress.coins.toLocaleString("en-US")}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <FlameIcon size={13} className={progress.checkIn.checkedInToday ? "text-pen" : "text-foreground-muted"} />
+                      {progress.checkIn.streak}
+                    </span>
+                  </p>
                 )}
               </div>
               <div className="py-1.5">
