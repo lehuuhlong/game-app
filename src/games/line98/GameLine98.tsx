@@ -22,6 +22,7 @@ import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { localSeed } from "@/lib/seededRandom";
 import { Glyph } from "@/components/notebook/Glyph";
+import { useTranslations } from "next-intl";
 
 /** Sticky-note colors of the strategy tips, in order. */
 const TIP_NOTES = ["var(--sticky)", "var(--sticky-blue)", "var(--sticky-green)"];
@@ -140,11 +141,12 @@ function ScoreBoard({
   bestScore: number;
   moveCount: number;
 }) {
+  const tc = useTranslations("play.common");
   return (
     <div className="flex items-center gap-2 sm:gap-3">
       <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-          Score
+          {tc("score")}
         </span>
         <motion.span
           key={score}
@@ -159,7 +161,7 @@ function ScoreBoard({
 
       <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-          Best
+          {tc("best")}
         </span>
         <motion.span
           key={bestScore}
@@ -174,7 +176,7 @@ function ScoreBoard({
 
       <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-          Moves
+          {tc("moves")}
         </span>
         <motion.span
           key={moveCount}
@@ -217,6 +219,7 @@ function FloatingScore({
   event: ScoreEvent;
   onDone: () => void;
 }) {
+  const t = useTranslations("play.line98");
   useEffect(() => {
     const timer = setTimeout(onDone, 1500);
     return () => clearTimeout(timer);
@@ -238,7 +241,7 @@ function FloatingScore({
         `}
       >
         +{event.score}
-        {event.isCombo && " COMBO!"}
+        {event.isCombo && ` ${t("combo")}`}
       </span>
     </div>
   );
@@ -257,17 +260,18 @@ function GameOverOverlay({
   moveCount: number;
   onRestart: () => void;
 }) {
+  const tc = useTranslations("play.common");
   const isNewHigh = score > 0 && score >= highScore;
 
   return (
     <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-background/60 p-4 sm:p-6 animate-fade-in">
       <div className="pointer-events-auto w-full max-w-[320px] rounded-2xl border border-border bg-surface/95 p-6 text-center shadow-xl">
         <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
-          Game over
+          {tc("gameOver")}
         </p>
 
         {isNewHigh && (
-          <p className="stamp stamp-in mt-2 inline-block text-xs">New high score</p>
+          <p className="stamp stamp-in mt-2 inline-block text-xs">{tc("newHighScore")}</p>
         )}
 
         <div className="mt-3 font-mono text-4xl sm:text-5xl font-bold tabular-nums text-foreground">
@@ -275,15 +279,9 @@ function GameOverOverlay({
         </div>
 
         <p className="mt-2 text-xs font-medium text-foreground-secondary">
-          Best:{" "}
-          <span className="font-mono font-bold tabular-nums text-accent">
-            {highScore.toLocaleString()}
-          </span>{" "}
+          {tc.rich("bestLine", { score: highScore.toLocaleString(), b: (c) => <span className="font-mono font-bold tabular-nums text-accent">{c}</span> })}{" "}
           <span className="mx-1 text-foreground-muted">·</span>
-          Moves:{" "}
-          <span className="font-mono font-semibold tabular-nums text-foreground">
-            {moveCount}
-          </span>
+          {tc.rich("movesLine", { moves: moveCount, b: (c) => <span className="font-mono font-semibold tabular-nums text-foreground">{c}</span> })}
         </p>
 
         <button type="button" onClick={onRestart} className="btn-ink mt-5 w-full">
@@ -299,14 +297,14 @@ function GameOverOverlay({
             <polyline points="1 4 1 10 7 10" />
             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
           </svg>
-          Play Again
+          {tc("playAgain")}
         </button>
 
         <Link
           href="/leaderboard?game=line98"
           className="btn-pencil mt-2.5 w-full text-sm"
         >
-          <Glyph name="trophy" size={15} /> View leaderboard
+          <Glyph name="trophy" size={15} /> {tc("viewLeaderboard")}
         </Link>
       </div>
     </div>
@@ -316,6 +314,8 @@ function GameOverOverlay({
 // ─── Main Game Component ─────────────────────────────────────────────
 
 export function GameLine98() {
+  const t = useTranslations("play.line98");
+  const tc = useTranslations("play.common");
   const game = useLine98();
   const {
     board,
@@ -535,8 +535,8 @@ export function GameLine98() {
     <>
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${score.toLocaleString()}! Enter a username to save it to the leaderboard.`}
+          title={tc("saveTitle")}
+          subtitle={tc("saveSubtitle", { score: score.toLocaleString() })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -550,11 +550,7 @@ export function GameLine98() {
               Line 98
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
-              Align{" "}
-              <span className="hl font-bold text-foreground">
-                5+ same-color balls
-              </span>{" "}
-              horizontally, vertically or diagonally to score!
+              {t.rich("tagline", { b: (c) => <span className="hl font-bold text-foreground">{c}</span> })}
             </p>
           </div>
 
@@ -569,18 +565,18 @@ export function GameLine98() {
         <div className="w-full flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-foreground-muted">
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              Click
+              {tc("click")}
             </kbd>
-            <span>ball</span>
+            <span>{t("ball")}</span>
             <span>→</span>
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              Click
+              {tc("click")}
             </kbd>
-            <span>empty cell</span>
+            <span>{t("emptyCell")}</span>
             <span className="mx-1 text-border hidden sm:inline">|</span>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-foreground-secondary font-medium">
               <span className="inline-flex items-center gap-0.5 text-pen"><Glyph name="arrows-h" size={13} /><Glyph name="arrows-v" size={13} /><Glyph name="arrows-d1" size={13} /><Glyph name="arrows-d2" size={13} /></span>
-              <span>5+ in line</span>
+              <span>{t("inLine")}</span>
             </span>
           </div>
 
@@ -601,7 +597,7 @@ export function GameLine98() {
               <polyline points="1 4 1 10 7 10" />
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
             </svg>
-            New Game
+            {tc("newGame")}
           </button>
         </div>
 
@@ -709,7 +705,7 @@ export function GameLine98() {
 
         {/* ── Mobile hint ── */}
         <p className="sm:hidden text-xs text-foreground-muted text-center">
-          Tap a ball, then tap an empty cell to move
+          {t("tapHint")}
         </p>
 
         {/* ── Strategy Guide Tips (matching Flappy Bird & 2048) ── */}
@@ -717,18 +713,18 @@ export function GameLine98() {
           {[
             [
               "01",
-              "Straight & Diagonal",
-              "Align 5+ same-color balls horizontally, vertically or diagonally to clear lines.",
+              t("tips.lines.title"),
+              t("tips.lines.copy"),
             ],
             [
               "02",
-              "Ghost Balls",
-              "Tiny glowing dots preview upcoming spawns. Move a ball onto a dot to relocate it!",
+              t("tips.ghost.title"),
+              t("tips.ghost.copy"),
             ],
             [
               "03",
-              "Combos & Bonuses",
-              "Clearing intersecting lines (e.g. cross or X) multiplies your score and grants free moves.",
+              t("tips.combo.title"),
+              t("tips.combo.copy"),
             ],
           ].map(([number, title, copy], i) => (
             <div

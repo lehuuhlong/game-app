@@ -1818,7 +1818,10 @@
       "startGame": "Start Game",
       "speedUp": "Speed increases as you progress",
       "newHighScore": "New high score",
-      "bestLine": "Best: <b>{score}</b>"
+      "bestLine": "Best: <b>{score}</b>",
+      "movesLine": "Moves: <b>{moves}</b>",
+      "viewLeaderboard": "View leaderboard",
+      "click": "Click"
     },
     "2048": {
       "tagline": "Join the tiles, get to <b>2048!</b>",
@@ -1856,6 +1859,28 @@
         "dynamic": {
           "title": "Dynamic Challenge",
           "copy": "Speed accelerates and pipe gaps narrow gradually as your score climbs."
+        }
+      }
+    },
+    "line98": {
+      "combo": "COMBO!",
+      "tagline": "Align <b>5+ same-color balls</b> horizontally, vertically or diagonally to score!",
+      "ball": "ball",
+      "emptyCell": "empty cell",
+      "inLine": "5+ in line",
+      "tapHint": "Tap a ball, then tap an empty cell to move",
+      "tips": {
+        "lines": {
+          "title": "Straight & Diagonal",
+          "copy": "Align 5+ same-color balls horizontally, vertically or diagonally to clear lines."
+        },
+        "ghost": {
+          "title": "Ghost Balls",
+          "copy": "Tiny glowing dots preview upcoming spawns. Move a ball onto a dot to relocate it!"
+        },
+        "combo": {
+          "title": "Combos & Bonuses",
+          "copy": "Clearing intersecting lines (e.g. cross or X) multiplies your score and grants free moves."
         }
       }
     }

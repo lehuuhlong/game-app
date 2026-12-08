@@ -1818,7 +1818,10 @@
       "startGame": "开始游戏",
       "speedUp": "速度会随进度提升",
       "newHighScore": "新纪录",
-      "bestLine": "最佳：<b>{score}</b>"
+      "bestLine": "最佳：<b>{score}</b>",
+      "movesLine": "步数：<b>{moves}</b>",
+      "viewLeaderboard": "查看排行榜",
+      "click": "点击"
     },
     "2048": {
       "tagline": "合并方块，冲向 <b>2048！</b>",
@@ -1856,6 +1859,28 @@
         "dynamic": {
           "title": "动态挑战",
           "copy": "分数越高，速度越快，管道缺口越窄。"
+        }
+      }
+    },
+    "line98": {
+      "combo": "连击！",
+      "tagline": "把 <b>5 个以上同色球</b>横、竖或斜着连成一线即可得分！",
+      "ball": "球",
+      "emptyCell": "空格",
+      "inLine": "5 个以上连线",
+      "tapHint": "点一个球，再点空格来移动",
+      "tips": {
+        "lines": {
+          "title": "横竖斜",
+          "copy": "把 5 个以上同色球横、竖或斜着连成一线即可消除。"
+        },
+        "ghost": {
+          "title": "幽灵球",
+          "copy": "发光的小点预示即将出现的球。把球移到小点上就能让它换个位置！"
+        },
+        "combo": {
+          "title": "连击与奖励",
+          "copy": "同时消除交叉的线（如十字或 X 形）会让分数翻倍并获得免费步数。"
         }
       }
     }

@@ -1818,7 +1818,10 @@
       "startGame": "Bắt đầu",
       "speedUp": "Tốc độ tăng dần khi bạn tiến xa",
       "newHighScore": "Kỷ lục mới",
-      "bestLine": "Kỷ lục: <b>{score}</b>"
+      "bestLine": "Kỷ lục: <b>{score}</b>",
+      "movesLine": "Nước đi: <b>{moves}</b>",
+      "viewLeaderboard": "Xem bảng xếp hạng",
+      "click": "Nhấp"
     },
     "2048": {
       "tagline": "Ghép các ô, chạm tới <b>2048!</b>",
@@ -1856,6 +1859,28 @@
         "dynamic": {
           "title": "Thử thách tăng dần",
           "copy": "Điểm càng cao, tốc độ càng nhanh và khe ống càng hẹp."
+        }
+      }
+    },
+    "line98": {
+      "combo": "COMBO!",
+      "tagline": "Xếp <b>5+ bi cùng màu</b> theo hàng ngang, dọc hoặc chéo để ghi điểm!",
+      "ball": "bi",
+      "emptyCell": "ô trống",
+      "inLine": "5+ thẳng hàng",
+      "tapHint": "Chạm vào bi, rồi chạm ô trống để di chuyển",
+      "tips": {
+        "lines": {
+          "title": "Thẳng & chéo",
+          "copy": "Xếp 5+ bi cùng màu theo hàng ngang, dọc hoặc chéo để xóa hàng."
+        },
+        "ghost": {
+          "title": "Bi bóng mờ",
+          "copy": "Các chấm nhỏ phát sáng báo trước bi sắp xuất hiện. Đặt bi lên chấm để đẩy nó sang chỗ khác!"
+        },
+        "combo": {
+          "title": "Combo & thưởng",
+          "copy": "Xóa các hàng giao nhau (như hình chữ thập hay chữ X) sẽ nhân điểm và cho thêm lượt miễn phí."
         }
       }
     }
