@@ -1045,7 +1045,11 @@
     "cantWatchGame": "此游戏无法观战。",
     "playingHere": "你正在这个房间里游戏。",
     "tooManySpectators": "这场比赛的观众太多了。",
-    "avatarUpdateFailed": "无法更新头像"
+    "avatarUpdateFailed": "无法更新头像",
+    "wordStartLetter": "单词必须以字母“{letter}”开头",
+    "wordStartWith": "单词必须以“{start}”开头",
+    "notEnglishWord": "“{word}”不是有效的英文单词。",
+    "notVietnameseWord": "“{word}”不是有效的越南语复合词。"
   },
   "resultNote": {
     "win": "胜",
@@ -2039,7 +2043,8 @@
       "youName": "你",
       "draw": "平局",
       "victoryPlain": "胜利",
-      "resigned": "你认输了。"
+      "resigned": "你认输了。",
+      "connectedSoon": "2/2 名玩家已连接——即将开始！"
     },
     "caro": {
       "subtitleBot": "连成 5 子获胜——人机练习 • 不限时",
@@ -2123,6 +2128,85 @@
         "you": "你",
         "activeClock": "计时中",
         "remainingClock": "剩余时间"
+      }
+    },
+    "battleship": {
+      "subtitle": "战略海战——击沉所有敌舰即可获胜",
+      "you": "你",
+      "enemy": "敌方",
+      "phase": {
+        "placement": "部署舰队",
+        "myTurn": "轮到你——开火！",
+        "enemyTurn": "敌方回合",
+        "over": "游戏结束"
+      },
+      "stampWin": "胜",
+      "stampLoss": "负",
+      "defeat": "失败！",
+      "sankAll": "你击沉了全部敌舰！",
+      "sankYours": "{name} 击沉了你的全部舰队。",
+      "yourFleet": "你的舰队",
+      "fleetStatus": "舰队状态",
+      "afloat": "{left}/{total} 艘尚存",
+      "sunk": "已沉",
+      "direction": "方向",
+      "vertical": "竖向",
+      "horizontal": "横向",
+      "tip": "<b>提示：</b>按 <kbd>Space</kbd> 或在棋盘上<b>右键</b>旋转舰船方向。",
+      "unplaced": "未部署舰船",
+      "dragHint": "拖动或点击棋盘",
+      "size": "长度：{n}",
+      "okStamp": "好",
+      "allPlaced": "全部舰船已部署！",
+      "rotate": "旋转（{dir}）",
+      "dirV": "竖",
+      "dirH": "横",
+      "reset": "重置",
+      "waitingEnemy": "等待敌方…",
+      "lockReady": "锁定舰队并准备",
+      "placeMore": "再部署 {count, plural, other {# 艘舰船}}",
+      "enemyWaters": "敌方海域",
+      "enemyFleet": "敌方舰队",
+      "remaining": "剩余 {left}/{total}",
+      "ships": {
+        "carrier": "航空母舰",
+        "battleship": "战列舰",
+        "cruiser": "巡洋舰",
+        "submarine": "潜艇",
+        "destroyer": "驱逐舰"
+      },
+      "cell": {
+        "firing": "开火中...",
+        "miss": "未命中",
+        "sunk": "击沉！",
+        "hit": "命中！"
+      }
+    },
+    "wordchain": {
+      "subtitle": "接龙单词。每回合 20 秒，别超时！",
+      "language": "语言",
+      "langs": {
+        "en": "英语",
+        "vi": "越南语"
+      },
+      "languageLine": "语言：{lang}",
+      "emptyChain": "链条为空",
+      "youStart": "轮到你了！输入任意有效单词开始。",
+      "mustStart": "单词必须以 <hint></hint> 开头",
+      "placeholderStart": "输入第一个单词...",
+      "placeholderNext": "以“{hint}”开头的单词...",
+      "opponentTyping": "对手正在输入...",
+      "send": "发送",
+      "chainLength": "链长",
+      "result": {
+        "disconnectWin": "对手离开了比赛——你赢了！",
+        "disconnectLoss": "你离开了比赛。",
+        "timeoutWin": "对手超时——你赢了！",
+        "timeoutLoss": "你超时了——你输了。",
+        "invalidWin": "对手使用了无效单词——你赢了！",
+        "invalidLoss": "无效单词——你输了。",
+        "plainWin": "你赢了！",
+        "plainLoss": "你输了。"
       }
     }
   }

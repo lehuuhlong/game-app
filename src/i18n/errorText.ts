@@ -148,6 +148,7 @@ const EXACT: Record<string, string> = {
   "This match can’t be watched.": "cannotWatch",
   "Not your turn": "notYourTurn",
   "Not your turn.": "notYourTurn",
+  "It's not your turn!": "notYourTurn",
   "Invalid move": "invalidMove",
   "Invalid move.": "invalidMove",
   "Invalid fleet placement.": "invalidFleet",
@@ -168,7 +169,7 @@ const EXACT: Record<string, string> = {
   "Could not update the avatar": "avatarUpdateFailed",
 };
 
-/** Messages with numbers: pattern, key, and the names of the captured values. */
+/** Messages with values: pattern, key, and the names of the captured values (digits become numbers). */
 const PATTERNS: [RegExp, string, string[]][] = [
   [/^Too many wrong PINs\. Try again in (\d+) minutes?\.$/, "tooManyPinsWait", ["count"]],
   [/^Wrong PIN\. (\d+) attempts? left\.$/, "pinWrongLeft", ["count"]],
@@ -176,11 +177,15 @@ const PATTERNS: [RegExp, string, string[]][] = [
   [/^You have (\d+) requests waiting\. Cancel some first\.$/, "outgoingLimit", ["count"]],
   [/^You have used all (\d+) attempts this week$/, "weeklyAttemptsUsed", ["count"]],
   [/^Username must be (\d+)–(\d+) characters$/, "usernameLength", ["min", "max"]],
+  [/^Word must start with the letter "(.+)"$/, "wordStartLetter", ["letter"]],
+  [/^Word must start with "(.+)"$/, "wordStartWith", ["start"]],
+  [/^"(.+)" is not a valid English word\.$/, "notEnglishWord", ["word"]],
+  [/^"(.+)" is not a valid Vietnamese compound word\.$/, "notVietnameseWord", ["word"]],
 ];
 
 export function useErrorText() {
   const t = useTranslations("errors");
-  const tr = t as unknown as (key: string, values?: Record<string, number>) => string;
+  const tr = t as unknown as (key: string, values?: Record<string, number | string>) => string;
   return useCallback(
     (message: string | null | undefined): string => {
       if (!message) return "";
@@ -188,7 +193,7 @@ export function useErrorText() {
       if (key) return tr(key);
       for (const [pattern, k, names] of PATTERNS) {
         const m = pattern.exec(message.trim());
-        if (m) return tr(k, Object.fromEntries(names.map((name, i) => [name, Number(m[i + 1])])));
+        if (m) return tr(k, Object.fromEntries(names.map((name, i) => [name, /^\d+$/.test(m[i + 1]) ? Number(m[i + 1]) : m[i + 1]])));
       }
       return message;
     },

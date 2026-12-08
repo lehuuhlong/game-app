@@ -1045,7 +1045,11 @@
     "cantWatchGame": "This game cannot be watched.",
     "playingHere": "You are playing in this room.",
     "tooManySpectators": "This match has too many spectators right now.",
-    "avatarUpdateFailed": "Could not update the avatar"
+    "avatarUpdateFailed": "Could not update the avatar",
+    "wordStartLetter": "Word must start with the letter \"{letter}\"",
+    "wordStartWith": "Word must start with \"{start}\"",
+    "notEnglishWord": "\"{word}\" is not a valid English word.",
+    "notVietnameseWord": "\"{word}\" is not a valid Vietnamese compound word."
   },
   "resultNote": {
     "win": "Win",
@@ -2039,7 +2043,8 @@
       "youName": "You",
       "draw": "Draw",
       "victoryPlain": "Victory",
-      "resigned": "You resigned."
+      "resigned": "You resigned.",
+      "connectedSoon": "2/2 players connected — starting soon!"
     },
     "caro": {
       "subtitleBot": "5 in a row to win — practice vs bot • untimed",
@@ -2123,6 +2128,85 @@
         "you": "You",
         "activeClock": "Active clock",
         "remainingClock": "Remaining clock"
+      }
+    },
+    "battleship": {
+      "subtitle": "Strategic naval warfare — sink all enemy ships to win",
+      "you": "You",
+      "enemy": "Enemy",
+      "phase": {
+        "placement": "Place your fleet",
+        "myTurn": "Your turn — fire!",
+        "enemyTurn": "Enemy turn",
+        "over": "Game over"
+      },
+      "stampWin": "Win",
+      "stampLoss": "Loss",
+      "defeat": "Defeat!",
+      "sankAll": "You sank the entire enemy fleet!",
+      "sankYours": "{name} sank your entire fleet.",
+      "yourFleet": "Your fleet",
+      "fleetStatus": "Fleet status",
+      "afloat": "{left}/{total} afloat",
+      "sunk": "sunk",
+      "direction": "Direction",
+      "vertical": "Vertical",
+      "horizontal": "Horizontal",
+      "tip": "<b>Tip:</b> Press <kbd>Space</kbd> or <b>Right-Click</b> on the board to rotate ship orientation.",
+      "unplaced": "Unplaced ships",
+      "dragHint": "Drag or click the board",
+      "size": "Size: {n}",
+      "okStamp": "OK",
+      "allPlaced": "All ships placed!",
+      "rotate": "Rotate ({dir})",
+      "dirV": "V",
+      "dirH": "H",
+      "reset": "Reset",
+      "waitingEnemy": "Waiting for the enemy…",
+      "lockReady": "Lock fleet & ready",
+      "placeMore": "Place {count, plural, one {# more ship} other {# more ships}}",
+      "enemyWaters": "Enemy waters",
+      "enemyFleet": "Enemy fleet",
+      "remaining": "{left}/{total} remaining",
+      "ships": {
+        "carrier": "Carrier",
+        "battleship": "Battleship",
+        "cruiser": "Cruiser",
+        "submarine": "Submarine",
+        "destroyer": "Destroyer"
+      },
+      "cell": {
+        "firing": "Firing...",
+        "miss": "Miss",
+        "sunk": "Sunk!",
+        "hit": "Hit!"
+      }
+    },
+    "wordchain": {
+      "subtitle": "Connect words. 20 seconds per turn. Don't run out of time!",
+      "language": "Language",
+      "langs": {
+        "en": "English",
+        "vi": "Vietnamese"
+      },
+      "languageLine": "Language: {lang}",
+      "emptyChain": "Chain is empty",
+      "youStart": "You're up! Type any valid word to start.",
+      "mustStart": "Word must start with <hint></hint>",
+      "placeholderStart": "Type a starting word...",
+      "placeholderNext": "Word starting with \"{hint}\"...",
+      "opponentTyping": "Opponent is typing...",
+      "send": "Send",
+      "chainLength": "Chain length",
+      "result": {
+        "disconnectWin": "Opponent left the match — you win!",
+        "disconnectLoss": "You left the match.",
+        "timeoutWin": "Opponent timed out — you win!",
+        "timeoutLoss": "Your turn timed out — you lose.",
+        "invalidWin": "Opponent played an invalid word — you win!",
+        "invalidLoss": "Invalid word — you lose.",
+        "plainWin": "You win!",
+        "plainLoss": "You lose."
       }
     }
   }

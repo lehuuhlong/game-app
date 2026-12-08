@@ -1045,7 +1045,11 @@
     "cantWatchGame": "Không thể xem trò chơi này.",
     "playingHere": "Bạn đang chơi trong phòng này.",
     "tooManySpectators": "Trận này đang có quá nhiều người xem.",
-    "avatarUpdateFailed": "Không cập nhật được ảnh đại diện"
+    "avatarUpdateFailed": "Không cập nhật được ảnh đại diện",
+    "wordStartLetter": "Từ phải bắt đầu bằng chữ \"{letter}\"",
+    "wordStartWith": "Từ phải bắt đầu bằng \"{start}\"",
+    "notEnglishWord": "\"{word}\" không phải từ tiếng Anh hợp lệ.",
+    "notVietnameseWord": "\"{word}\" không phải từ ghép tiếng Việt hợp lệ."
   },
   "resultNote": {
     "win": "Thắng",
@@ -2039,7 +2043,8 @@
       "youName": "Bạn",
       "draw": "Hòa",
       "victoryPlain": "Chiến thắng",
-      "resigned": "Bạn đã đầu hàng."
+      "resigned": "Bạn đã đầu hàng.",
+      "connectedSoon": "Đã đủ 2/2 người — sắp bắt đầu!"
     },
     "caro": {
       "subtitleBot": "5 quân liên tiếp để thắng — luyện với bot • không giới hạn giờ",
@@ -2123,6 +2128,85 @@
         "you": "Bạn",
         "activeClock": "Đồng hồ đang chạy",
         "remainingClock": "Thời gian còn lại"
+      }
+    },
+    "battleship": {
+      "subtitle": "Hải chiến chiến thuật — đánh chìm toàn bộ tàu địch để thắng",
+      "you": "Bạn",
+      "enemy": "Địch",
+      "phase": {
+        "placement": "Xếp hạm đội",
+        "myTurn": "Lượt bạn — khai hỏa!",
+        "enemyTurn": "Lượt địch",
+        "over": "Kết thúc"
+      },
+      "stampWin": "Thắng",
+      "stampLoss": "Thua",
+      "defeat": "Thất bại!",
+      "sankAll": "Bạn đã đánh chìm toàn bộ hạm đội địch!",
+      "sankYours": "{name} đã đánh chìm toàn bộ hạm đội của bạn.",
+      "yourFleet": "Hạm đội của bạn",
+      "fleetStatus": "Tình trạng hạm đội",
+      "afloat": "{left}/{total} còn nổi",
+      "sunk": "chìm",
+      "direction": "Hướng",
+      "vertical": "Dọc",
+      "horizontal": "Ngang",
+      "tip": "<b>Mẹo:</b> Nhấn <kbd>Space</kbd> hoặc <b>nhấp phải</b> lên bàn để xoay tàu.",
+      "unplaced": "Tàu chưa xếp",
+      "dragHint": "Kéo thả hoặc nhấp lên bàn",
+      "size": "Độ dài: {n}",
+      "okStamp": "OK",
+      "allPlaced": "Đã xếp xong tất cả tàu!",
+      "rotate": "Xoay ({dir})",
+      "dirV": "D",
+      "dirH": "N",
+      "reset": "Đặt lại",
+      "waitingEnemy": "Đang chờ địch…",
+      "lockReady": "Khóa hạm đội & sẵn sàng",
+      "placeMore": "Xếp thêm {count, plural, other {# tàu}}",
+      "enemyWaters": "Vùng biển địch",
+      "enemyFleet": "Hạm đội địch",
+      "remaining": "Còn {left}/{total}",
+      "ships": {
+        "carrier": "Tàu sân bay",
+        "battleship": "Thiết giáp hạm",
+        "cruiser": "Tuần dương hạm",
+        "submarine": "Tàu ngầm",
+        "destroyer": "Khu trục hạm"
+      },
+      "cell": {
+        "firing": "Đang bắn...",
+        "miss": "Trượt",
+        "sunk": "Chìm!",
+        "hit": "Trúng!"
+      }
+    },
+    "wordchain": {
+      "subtitle": "Nối từ. 20 giây mỗi lượt. Đừng để hết giờ!",
+      "language": "Ngôn ngữ",
+      "langs": {
+        "en": "Tiếng Anh",
+        "vi": "Tiếng Việt"
+      },
+      "languageLine": "Ngôn ngữ: {lang}",
+      "emptyChain": "Chuỗi đang trống",
+      "youStart": "Đến lượt bạn! Gõ một từ hợp lệ bất kỳ để bắt đầu.",
+      "mustStart": "Từ phải bắt đầu bằng <hint></hint>",
+      "placeholderStart": "Gõ từ đầu tiên...",
+      "placeholderNext": "Từ bắt đầu bằng \"{hint}\"...",
+      "opponentTyping": "Đối thủ đang gõ...",
+      "send": "Gửi",
+      "chainLength": "Độ dài chuỗi",
+      "result": {
+        "disconnectWin": "Đối thủ đã rời trận — bạn thắng!",
+        "disconnectLoss": "Bạn đã rời trận.",
+        "timeoutWin": "Đối thủ hết giờ — bạn thắng!",
+        "timeoutLoss": "Bạn hết giờ — bạn thua.",
+        "invalidWin": "Đối thủ dùng từ không hợp lệ — bạn thắng!",
+        "invalidLoss": "Từ không hợp lệ — bạn thua.",
+        "plainWin": "Bạn thắng!",
+        "plainLoss": "Bạn thua."
       }
     }
   }

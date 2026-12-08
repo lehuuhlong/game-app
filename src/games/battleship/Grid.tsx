@@ -12,6 +12,7 @@ import {
   getShipPart,
   getShipBorderRadius,
 } from './types';
+import { useTranslations } from 'next-intl';
 
 interface GridProps {
   ships?: ShipPlacement[];
@@ -40,6 +41,7 @@ export function Grid({
   onShipDrop,
   onCellContextMenu,
 }: GridProps) {
+  const t = useTranslations('play.battleship.cell');
   const allShips = [...ships, ...revealedShips];
 
   const getCellStatus = (x: number, y: number) => {
@@ -140,9 +142,9 @@ export function Grid({
                   ${isAlreadyShot ? 'cursor-not-allowed' : ''}
                 `}
                 title={
-                  isPending ? 'Firing...'
+                  isPending ? t('firing')
                   : isAlreadyShot
-                    ? (shot.result === 'miss' ? 'Miss' : shot.result === 'sunk' ? 'Sunk!' : 'Hit!')
+                    ? (shot.result === 'miss' ? t('miss') : shot.result === 'sunk' ? t('sunk') : t('hit'))
                     : `${ROWS[y]}${x + 1}`
                 }
               >

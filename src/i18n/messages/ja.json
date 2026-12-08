@@ -1045,7 +1045,11 @@
     "cantWatchGame": "このゲームは観戦できません。",
     "playingHere": "あなたはこのルームでプレイ中です。",
     "tooManySpectators": "この試合は現在観戦者が多すぎます。",
-    "avatarUpdateFailed": "アバターを更新できませんでした"
+    "avatarUpdateFailed": "アバターを更新できませんでした",
+    "wordStartLetter": "単語は「{letter}」で始めてください",
+    "wordStartWith": "単語は「{start}」で始めてください",
+    "notEnglishWord": "「{word}」は有効な英単語ではありません。",
+    "notVietnameseWord": "「{word}」は有効なベトナム語の複合語ではありません。"
   },
   "resultNote": {
     "win": "勝ち",
@@ -2039,7 +2043,8 @@
       "youName": "あなた",
       "draw": "引き分け",
       "victoryPlain": "勝利",
-      "resigned": "投了しました。"
+      "resigned": "投了しました。",
+      "connectedSoon": "2/2人そろいました — まもなく開始！"
     },
     "caro": {
       "subtitleBot": "5つ並べたら勝ち — ボットと練習 • 時間無制限",
@@ -2123,6 +2128,85 @@
         "you": "あなた",
         "activeClock": "持ち時間（進行中）",
         "remainingClock": "残り時間"
+      }
+    },
+    "battleship": {
+      "subtitle": "戦略的な海戦 — 敵艦をすべて沈めれば勝ち",
+      "you": "あなた",
+      "enemy": "敵",
+      "phase": {
+        "placement": "艦隊を配置",
+        "myTurn": "あなたの番 — 撃て！",
+        "enemyTurn": "敵の番",
+        "over": "ゲーム終了"
+      },
+      "stampWin": "勝ち",
+      "stampLoss": "負け",
+      "defeat": "敗北！",
+      "sankAll": "敵艦隊を全滅させた！",
+      "sankYours": "{name}にあなたの艦隊を全滅させられました。",
+      "yourFleet": "あなたの艦隊",
+      "fleetStatus": "艦隊の状態",
+      "afloat": "{left}/{total} 隻健在",
+      "sunk": "撃沈",
+      "direction": "向き",
+      "vertical": "縦",
+      "horizontal": "横",
+      "tip": "<b>ヒント：</b><kbd>Space</kbd>または盤面で<b>右クリック</b>すると艦の向きを回転できます。",
+      "unplaced": "未配置の艦",
+      "dragHint": "ドラッグまたは盤面をクリック",
+      "size": "長さ：{n}",
+      "okStamp": "OK",
+      "allPlaced": "全艦配置完了！",
+      "rotate": "回転（{dir}）",
+      "dirV": "縦",
+      "dirH": "横",
+      "reset": "リセット",
+      "waitingEnemy": "敵を待っています…",
+      "lockReady": "艦隊を確定して準備完了",
+      "placeMore": "あと{count, plural, other {#隻}}配置",
+      "enemyWaters": "敵の海域",
+      "enemyFleet": "敵艦隊",
+      "remaining": "残り{left}/{total}",
+      "ships": {
+        "carrier": "空母",
+        "battleship": "戦艦",
+        "cruiser": "巡洋艦",
+        "submarine": "潜水艦",
+        "destroyer": "駆逐艦"
+      },
+      "cell": {
+        "firing": "発射中...",
+        "miss": "ハズレ",
+        "sunk": "撃沈！",
+        "hit": "命中！"
+      }
+    },
+    "wordchain": {
+      "subtitle": "単語をつなごう。1ターン20秒。時間切れに注意！",
+      "language": "言語",
+      "langs": {
+        "en": "英語",
+        "vi": "ベトナム語"
+      },
+      "languageLine": "言語：{lang}",
+      "emptyChain": "チェーンはまだ空です",
+      "youStart": "あなたの番！好きな単語を入力してスタート。",
+      "mustStart": "単語は <hint></hint> で始めてください",
+      "placeholderStart": "最初の単語を入力...",
+      "placeholderNext": "「{hint}」で始まる単語...",
+      "opponentTyping": "相手が入力中...",
+      "send": "送信",
+      "chainLength": "チェーンの長さ",
+      "result": {
+        "disconnectWin": "相手が退出しました — あなたの勝ち！",
+        "disconnectLoss": "あなたは試合を退出しました。",
+        "timeoutWin": "相手が時間切れ — あなたの勝ち！",
+        "timeoutLoss": "時間切れ — あなたの負け。",
+        "invalidWin": "相手が無効な単語を出しました — あなたの勝ち！",
+        "invalidLoss": "無効な単語 — あなたの負け。",
+        "plainWin": "あなたの勝ち！",
+        "plainLoss": "あなたの負け。"
       }
     }
   }
