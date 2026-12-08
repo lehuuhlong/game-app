@@ -12,7 +12,7 @@ export const BTN_PRIMARY =
 export const BTN_SECONDARY =
   "inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-border px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-border-hover hover:bg-surface-hover active:scale-95 motion-reduce:active:scale-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-const KINDS = new Set(["replay_mismatch", "score_rejected", "match_rejected", "server_error", "client_error"]);
+const KINDS = new Set(["replay_mismatch", "score_rejected", "match_rejected", "server_error", "client_error", "account_claim"]);
 
 /** The readable name of an ops event kind (`admin.kinds.<kind>`), or the raw kind. */
 export function useKindLabel() {

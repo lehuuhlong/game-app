@@ -8,16 +8,19 @@
  */
 
 import crypto from 'crypto';
+import { matchResultSecret } from '@/lib/serverKeys';
 
-const SECRET = process.env.MATCH_RESULT_SECRET || 'game-portal-duel-result-dev-key';
-const KEY = crypto.createHmac('sha256', SECRET).update('socket-auth-v1').digest();
+/** Keys derived from the shared secret, read on first use (production refuses the dev key). */
+function derivedKey(purpose: 'socket-auth-v1' | 'friends-v1'): Buffer {
+  return crypto.createHmac('sha256', matchResultSecret()).update(purpose).digest();
+}
 
 /** Short: the client fetches a fresh token on every (re)connect. */
 export const SOCKET_TOKEN_TTL_MS = 5 * 60 * 1000;
 
 export function signSocketToken(userId: string, username: string, now = Date.now()): string {
   const payload = `sa1.${userId}.${Buffer.from(username, 'utf8').toString('base64url')}.${now + SOCKET_TOKEN_TTL_MS}`;
-  const sig = crypto.createHmac('sha256', KEY).update(payload).digest('base64url');
+  const sig = crypto.createHmac('sha256', derivedKey('socket-auth-v1')).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
 
@@ -28,13 +31,11 @@ export function signSocketToken(userId: string, username: string, now = Date.now
 //
 // Format: `fr1.<userId>.<expires ms>.<friend ids joined by "-">.<base64url HMAC-SHA256>`
 
-const FRIENDS_KEY = crypto.createHmac('sha256', SECRET).update('friends-v1').digest();
-
 /** The client refreshes its friend list (and this token) well within this window. */
 export const FRIENDS_TOKEN_TTL_MS = 30 * 60 * 1000;
 
 export function signFriendsToken(userId: string, friendIds: string[], now = Date.now()): string {
   const payload = `fr1.${userId}.${now + FRIENDS_TOKEN_TTL_MS}.${friendIds.join('-')}`;
-  const sig = crypto.createHmac('sha256', FRIENDS_KEY).update(payload).digest('base64url');
+  const sig = crypto.createHmac('sha256', derivedKey('friends-v1')).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }

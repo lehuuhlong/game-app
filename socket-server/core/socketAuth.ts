@@ -10,8 +10,7 @@
 
 import crypto from "crypto";
 import type { GameSocket } from "./types";
-
-const SECRET = process.env.MATCH_RESULT_SECRET || "game-portal-duel-result-dev-key";
+import { MATCH_RESULT_SECRET as SECRET } from "./secret";
 /** Derived so a socket token can never double as a match signature. */
 const KEY = crypto.createHmac("sha256", SECRET).update("socket-auth-v1").digest();
 
@@ -67,8 +66,19 @@ export function authenticateSocket(socket: GameSocket, next: (err?: Error) => vo
   next();
 }
 
-/** A guest's display name: trimmed, single spaces, at most 30 characters. */
+/**
+ * A guest's display name: trimmed, single spaces, at most 30 characters, without control
+ * characters or the separators older signed results used (":", ",", "|").
+ */
 export function guestName(raw: unknown): string {
-  const name = typeof raw === "string" ? raw.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, 30) : "";
+  const name =
+    typeof raw === "string"
+      ? raw
+          .normalize("NFC")
+          .replace(/[\p{Cc}\p{Cf}:,|]/gu, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 30)
+      : "";
   return name || "Guest";
 }

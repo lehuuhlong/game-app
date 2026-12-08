@@ -13,7 +13,7 @@ import type {
   Player,
 } from "@/types/socket";
 import type { Screen, CapturedPieces } from "./types";
-import { signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
+import { relayedStats, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 import {
   playMoveSound,
   playCaptureSound,
@@ -374,11 +374,7 @@ export function useChess(username: string) {
           const stored = localStorage.getItem("game-portal-user");
           if (stored && Array.isArray(users)) {
             const u = JSON.parse(stored);
-            const updated = users.find(
-              (x: any) =>
-                (u.id && x.id === u.id) ||
-                (x.username && x.username === u.username)
-            );
+            const updated = relayedStats(users, u.id);
             if (updated) {
               Object.assign(u, updated);
               localStorage.setItem("game-portal-user", JSON.stringify(u));

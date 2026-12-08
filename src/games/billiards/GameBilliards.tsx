@@ -20,7 +20,7 @@ import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS } from "@/components/wall/ui";
 import type { SignedMatchResult } from "@/types/socket";
-import { isSignedRecorder, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
+import { isSignedRecorder, relayedStats, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 import { useTranslations } from "next-intl";
 import { useRuleText } from "./ruleText";
 
@@ -281,12 +281,7 @@ export function GameBilliards() {
         const stored = localStorage.getItem("game-portal-user");
         if (stored && users && Array.isArray(users)) {
           const u = JSON.parse(stored);
-          const updated = users.find(
-            (x: any) =>
-              (u.id && x.id === u.id) ||
-              (u._id && x._id === u._id) ||
-              (x.username && x.username === u.username)
-          );
+          const updated = relayedStats(users, u.id);
           if (updated) {
             Object.assign(u, updated);
             localStorage.setItem("game-portal-user", JSON.stringify(u));

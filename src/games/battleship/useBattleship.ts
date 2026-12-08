@@ -11,7 +11,7 @@ import {
   Room
 } from '@/types/socket';
 import { SHIPS_CONFIG, GRID_SIZE, Shot, reconstructSunkShips } from './types';
-import { signedMatchData, signedMatchPlayers } from '@/lib/signedMatch';
+import { relayedStats, signedMatchData, signedMatchPlayers } from '@/lib/signedMatch';
 
 export { SHIPS_CONFIG };
 
@@ -292,12 +292,7 @@ export function useBattleship(username: string, userId?: string) {
         const stored = localStorage.getItem("game-portal-user");
         if (stored && users && Array.isArray(users)) {
           const u = JSON.parse(stored);
-          const updated = users.find(
-            (x: any) =>
-              (u.id && x.id === u.id) ||
-              (u._id && x._id === u._id) ||
-              (x.username && x.username === u.username)
-          );
+          const updated = relayedStats(users, u.id);
           if (updated) {
             Object.assign(u, updated);
             localStorage.setItem("game-portal-user", JSON.stringify(u));

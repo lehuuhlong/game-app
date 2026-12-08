@@ -16,7 +16,7 @@ import { ResultNote, type MatchOutcome } from "@/components/notebook/ResultNote"
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from "@/components/wall/ui";
 import type { BotLevel } from "@/lib/botMatch";
 import type { SignedMatchResult } from "@/types/socket";
-import { isSignedRecorder, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
+import { isSignedRecorder, relayedStats, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
@@ -238,11 +238,7 @@ export function GameCaro() {
       if (fallbackSubmitTimerRef.current) clearTimeout(fallbackSubmitTimerRef.current);
       if (users && Array.isArray(users)) {
         const currentUser = userRef.current;
-        const updatedMe = users.find(
-          (x: any) =>
-            (currentUser?.id && x.id === currentUser.id) ||
-            (currentUser?.username && x.username === currentUser.username)
-        );
+        const updatedMe = relayedStats(users, currentUser?.id);
         if (updatedMe) {
           refreshUserRef.current(updatedMe);
         }

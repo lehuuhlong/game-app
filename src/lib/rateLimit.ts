@@ -126,14 +126,34 @@ function checkMemoryRateLimit(key: string, limit: number, windowMs: number): Rat
 }
 
 /**
- * Client IP of a request. Vercel sets `x-vercel-forwarded-for` and `x-real-ip` itself (a
- * client cannot forge them there), so those come first; `x-forwarded-for` is the fallback
- * for local development.
+ * The rate-limit identity of an IPv6 address: its /64 network. One home or phone line holds a
+ * whole /64, so counting single addresses would let one client rotate through billions of them.
+ */
+function networkOf(ip: string): string {
+  const addr = ip.replace(/^\[|\]$/g, '').split('%')[0];
+  if (!addr.includes(':')) return addr;
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(addr);
+  if (mapped) return mapped[1];
+  const [head, tail = ''] = addr.split('::');
+  const left = head ? head.split(':') : [];
+  const right = addr.includes('::') && tail ? tail.split(':') : [];
+  const groups = addr.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+  return `${groups.slice(0, 4).map((g) => g.toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
+/**
+ * Client IP of a request, as a rate-limit key (an IPv6 address counts as its /64 network).
+ * Vercel sets `x-vercel-forwarded-for` and `x-real-ip` itself (a client cannot forge them
+ * there), so those come first. Elsewhere `x-forwarded-for` is read from the right: the last
+ * entry is the one the nearest proxy appended, the first one is whatever the client sent.
  */
 export function getClientIp(request: Request): string {
   const trusted = request.headers.get('x-vercel-forwarded-for') || request.headers.get('x-real-ip');
-  if (trusted) return trusted.split(',')[0].trim();
+  if (trusted) return networkOf(trusted.split(',')[0].trim());
   const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
+  if (forwarded) {
+    const hops = forwarded.split(',').map((h) => h.trim()).filter(Boolean);
+    if (hops.length) return networkOf(hops[hops.length - 1]);
+  }
   return '127.0.0.1';
 }

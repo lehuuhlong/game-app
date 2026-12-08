@@ -900,6 +900,9 @@
     "tooManyAttempts": "Thử quá nhiều lần. Đợi một phút nhé.",
     "tooManySignIns": "Đăng nhập quá nhiều lần. Đợi một phút nhé.",
     "tooManyPinNetwork": "Mạng này nhập PIN sai quá nhiều lần. Vui lòng thử lại sau.",
+    "tooManyPinAccount": "Tài khoản này đã bị nhập PIN quá nhiều lần hôm nay. Vui lòng thử lại vào ngày mai.",
+    "tooManyLegacyOpens": "Mạng này đã mở quá nhiều tài khoản. Vui lòng thử lại sau.",
+    "serverBusy": "Máy chủ đang bận. Vui lòng thử lại sau một phút.",
     "pinLocked": "Nhập sai PIN quá nhiều lần. Tài khoản bị khóa 15 phút.",
     "tooManySessions": "Bắt đầu quá nhiều lượt chơi. Chậm lại một chút nhé.",
     "tooManyMatches": "Gửi kết quả trận quá nhiều. Chậm lại một chút nhé.",
@@ -1730,7 +1733,8 @@
       "score_rejected": "Điểm bị từ chối",
       "match_rejected": "Trận bị từ chối",
       "server_error": "Lỗi máy chủ",
-      "client_error": "Lỗi trang"
+      "client_error": "Lỗi trang",
+      "account_claim": "Tài khoản cũ được nhận"
     },
     "code": "Admin",
     "home": "Trang chủ",

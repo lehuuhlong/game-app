@@ -24,15 +24,15 @@ export interface SigningKey {
   key: Buffer;
 }
 
-let warnedDevFallback = false;
+const warnedDevFallback = new Set<string>();
 
 function requireSecret(value: string | undefined, devFallback: string, name: string): string {
   if (value) return value;
   if (process.env.NODE_ENV === 'production') {
     throw new Error(`${name} must be set in production`);
   }
-  if (!warnedDevFallback) {
-    warnedDevFallback = true;
+  if (!warnedDevFallback.has(name)) {
+    warnedDevFallback.add(name);
     console.warn(`[serverKeys] ${name} is not set; using the development key`);
   }
   return devFallback;
@@ -88,6 +88,18 @@ export function legacyRawSecrets(purpose: 'session' | 'auth'): string[] {
   const raw = process.env.GAME_SESSION_SECRET;
   if (raw) return [raw];
   return process.env.NODE_ENV === 'production' ? [] : [DEV_SESSION_SECRET];
+}
+
+const DEV_MATCH_RESULT_SECRET = 'game-portal-duel-result-dev-key';
+
+/**
+ * The secret shared with the socket server (`MATCH_RESULT_SECRET`, the same value on Vercel and
+ * Railway): it signs online match results and keys the socket identity and friends tokens.
+ * Production refuses the public development key, like the other secrets here. Keep in sync with
+ * socket-server/core/secret.ts.
+ */
+export function matchResultSecret(): string {
+  return requireSecret(process.env.MATCH_RESULT_SECRET, DEV_MATCH_RESULT_SECRET, 'MATCH_RESULT_SECRET');
 }
 
 export function hmac(key: Buffer | string, data: string): Buffer {
