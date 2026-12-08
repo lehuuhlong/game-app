@@ -1,6 +1,7 @@
 "use client";
 
 import { BALL_CONFIGS } from "../constants";
+import { useTranslations } from "next-intl";
 
 interface BallSphereProps {
   number: number;
@@ -15,6 +16,7 @@ export function BallSphere({
   className = "",
   glow = false,
 }: BallSphereProps) {
+  const t = useTranslations("play.billiards.ball");
   const cfg = BALL_CONFIGS[number];
   if (!cfg) return null;
 
@@ -32,7 +34,7 @@ export function BallSphere({
           ? "0 0 12px rgba(16, 185, 129, 0.6), 0 4px 8px rgba(0, 0, 0, 0.4)"
           : "0 3px 6px rgba(0, 0, 0, 0.45), inset 0 -2px 4px rgba(0,0,0,0.4)",
       }}
-      title={`Ball ${number} (${cfg.type})`}
+      title={t("title", { number, type: t(`types.${cfg.type}`) })}
     >
       <svg
         width={size}

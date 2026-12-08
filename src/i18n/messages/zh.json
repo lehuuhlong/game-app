@@ -1049,7 +1049,8 @@
     "wordStartLetter": "单词必须以字母“{letter}”开头",
     "wordStartWith": "单词必须以“{start}”开头",
     "notEnglishWord": "“{word}”不是有效的英文单词。",
-    "notVietnameseWord": "“{word}”不是有效的越南语复合词。"
+    "notVietnameseWord": "“{word}”不是有效的越南语复合词。",
+    "roomExpiredShort": "房间已过期。"
   },
   "resultNote": {
     "win": "胜",
@@ -2396,6 +2397,125 @@
         "hostCanStart": "{count}/4 名玩家——房主可以开始！",
         "host": "（房主）",
         "start": "开始游戏（{count}/4）"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "开球时打进 8 号球！犯规——对手获得自由球。",
+        "scratch": "白球落袋！对手获得自由球。",
+        "mustHitEight": "犯规！必须先击中 8 号球。对手获得自由球。",
+        "openTableEight": "犯规！未分组时不能先击中 8 号球。对手获得自由球。",
+        "noBreakPot": "开球未进球，换人。",
+        "noPot": "未进球，换人。",
+        "opponentLeftWin": "对手离开了比赛——你赢了！",
+        "youLeft": "你离开了比赛。",
+        "winEightOnBreak": "玩家 {n} 开球打进了 8 号球！",
+        "eightTooEarly": "玩家 {n} 过早打进了 8 号球！",
+        "scratchOnEight": "玩家 {n} 打进 8 号球时白球落袋！",
+        "legalEight": "玩家 {n} 合法打进了 8 号球！",
+        "eightBeforeClear": "玩家 {n} 在清完本组球前打进了 8 号球！",
+        "missedAll": "犯规！玩家 {n} 未击中任何球。对手获得自由球。",
+        "wrongBallFirst": "犯规！先击中了{wrong}（应为{needed}）。对手获得自由球。",
+        "assignedBySolid": "玩家 {n} 打进了全色球——玩家 1：{p1}，玩家 2：{p2}！",
+        "assignedByStripe": "玩家 {n} 打进了花色球——玩家 1：{p1}，玩家 2：{p2}！",
+        "assigned": "已分组——玩家 1：{p1}，玩家 2：{p2}！",
+        "niceBreak": "漂亮的开球！玩家 {n} 打进了 {count, plural, other {# 个球}}。继续！",
+        "pottedContinue": "玩家 {n} 打进了 {count, plural, other {# 个球}}。继续！",
+        "pottedOpponent": "玩家 {n} 打进了对手的球，换人。",
+        "pottedOne": "玩家 {n} 打进一球。继续！",
+        "alsoPotted": "（另打进 {count, plural, other {# 个对手的球}}）",
+        "words": {
+          "eightBall": "8 号球",
+          "solid": "全色球",
+          "stripe": "花色球",
+          "solids": "全色球",
+          "stripes": "花色球"
+        }
+      },
+      "subtitle": "经典 8 球台球 • 实时 1 对 1 在线对战",
+      "roomBadge": "房间 <code></code>",
+      "playingAs": "你是{seat}，对手 {opponent}",
+      "seatHost": "玩家 1（房主）",
+      "seatGuest": "玩家 2（访客）",
+      "player1": "玩家 1",
+      "player2": "玩家 2",
+      "opponent": "对手",
+      "copied": "已复制",
+      "table": "8 Ball Pool 球桌",
+      "youWon": "你赢了！",
+      "nameWon": "{name} 获胜！",
+      "opponentDisconnected": "对手断开连接",
+      "matchFinished": "比赛结束",
+      "backToLobby": "返回大厅",
+      "ballInHand": "自由球——{turn}",
+      "yourTurnCap": "轮到你",
+      "nameTurn": "{name} 的回合",
+      "legal": "位置合法",
+      "overlaps": "与球或球袋重叠",
+      "releaseHere": "松开以将白球放在这里。",
+      "moveOpen": "移到空位，不能与其他球重叠。",
+      "dragOrClick": "拖动白球或点击台面任意处重新放置。",
+      "opponentPlacing": "对手正在重新放置白球...",
+      "confirmTitle": "确认放置（Space 或 Enter）",
+      "invalidTitle": "放置位置无效",
+      "confirm": "确认放置",
+      "invalid": "位置无效",
+      "yourTurnMsg": "轮到你（{message}）",
+      "opponentTurnMsg": "对手回合（{message}）",
+      "youWonReason": "你赢了！——{reason}",
+      "opponentWonReason": "对手赢了！——{reason}",
+      "inMotion": "球在滚动...",
+      "breakShot": "轮到你——开球：拖动白球瞄准击球",
+      "aimShot": "轮到你——点击并拖动白球瞄准击球",
+      "waitingStrike": "等待 {name} 击球...",
+      "lobby": {
+        "createBody": "生成专属房间码并分享给朋友即可在线对战。",
+        "shareBody": "把下面的房间码分享给对手即可开始。",
+        "copiedLong": "已复制到剪贴板！",
+        "status": {
+          "waitingJoin": "等待对手加入...",
+          "joined": "{name} 已加入！比赛即将开始...",
+          "opponentLeftRoom": "对手离开了房间。"
+        }
+      },
+      "gauge": {
+        "label": "球杆力度条",
+        "waiting": "等待对手回合",
+        "help": "点击并向下拖动蓄力，松开击球",
+        "power": "力度",
+        "wait": "等待回合",
+        "release": "松开！",
+        "pull": "向下拉"
+      },
+      "canvas": {
+        "release": "松开放置",
+        "overlap": "与球重叠！",
+        "drag": "拖动重新放置",
+        "empty": "移到空位"
+      },
+      "tray": {
+        "label": "玩家记分板与进球架",
+        "p1": "P1",
+        "p2": "P2",
+        "you": "你",
+        "turn": "回合",
+        "target": "目标",
+        "eightBall": "8 号球",
+        "sunk": "已进 {count}/15",
+        "solids": "全色球",
+        "stripes": "花色球",
+        "open": "未分组",
+        "socket": "{num} 号球（{group}）",
+        "targetGroup": "目标"
+      },
+      "ball": {
+        "title": "{number} 号球（{type}）",
+        "types": {
+          "cue": "白球",
+          "solid": "全色",
+          "stripe": "花色",
+          "eight": "8 号"
+        }
       }
     }
   }

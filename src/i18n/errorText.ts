@@ -167,6 +167,7 @@ const EXACT: Record<string, string> = {
   "You are playing in this room.": "playingHere",
   "This match has too many spectators right now.": "tooManySpectators",
   "Could not update the avatar": "avatarUpdateFailed",
+  "Room expired.": "roomExpiredShort",
 };
 
 /** Messages with values: pattern, key, and the names of the captured values (digits become numbers). */

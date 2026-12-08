@@ -1049,7 +1049,8 @@
     "wordStartLetter": "단어는 \"{letter}\"(으)로 시작해야 해요",
     "wordStartWith": "단어는 \"{start}\"(으)로 시작해야 해요",
     "notEnglishWord": "\"{word}\"은(는) 올바른 영어 단어가 아니에요.",
-    "notVietnameseWord": "\"{word}\"은(는) 올바른 베트남어 합성어가 아니에요."
+    "notVietnameseWord": "\"{word}\"은(는) 올바른 베트남어 합성어가 아니에요.",
+    "roomExpiredShort": "방이 만료됐어요."
   },
   "resultNote": {
     "win": "승",
@@ -2396,6 +2397,125 @@
         "hostCanStart": "{count}/4명 — 방장이 시작할 수 있어요!",
         "host": "(방장)",
         "start": "게임 시작 ({count}/4)"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "브레이크에서 8번 공을 넣었어요! 파울 — 상대가 프리볼을 얻어요.",
+        "scratch": "스크래치! 수구가 들어갔어요. 상대가 프리볼을 얻어요.",
+        "mustHitEight": "파울! 8번 공을 먼저 맞혀야 해요. 상대가 프리볼을 얻어요.",
+        "openTableEight": "파울! 오픈 테이블에서 8번 공을 먼저 맞히면 안 돼요. 상대가 프리볼을 얻어요.",
+        "noBreakPot": "브레이크에서 공이 안 들어갔어요. 차례가 바뀌어요.",
+        "noPot": "공이 안 들어갔어요. 차례가 바뀌어요.",
+        "opponentLeftWin": "상대가 경기를 떠났어요 — 승리!",
+        "youLeft": "경기를 떠났어요.",
+        "winEightOnBreak": "플레이어 {n}이(가) 브레이크로 8번 공을 넣었어요!",
+        "eightTooEarly": "플레이어 {n}이(가) 8번 공을 너무 일찍 넣었어요!",
+        "scratchOnEight": "플레이어 {n}이(가) 8번 공을 넣다가 수구도 넣었어요!",
+        "legalEight": "플레이어 {n}이(가) 8번 공을 정당하게 넣었어요!",
+        "eightBeforeClear": "플레이어 {n}이(가) 자기 그룹을 다 넣기 전에 8번 공을 넣었어요!",
+        "missedAll": "파울! 플레이어 {n}이(가) 아무 공도 맞히지 못했어요. 상대가 프리볼을 얻어요.",
+        "wrongBallFirst": "파울! {wrong}을(를) 먼저 맞혔어요 ({needed}이(가) 필요). 상대가 프리볼을 얻어요.",
+        "assignedBySolid": "플레이어 {n}이(가) 솔리드를 넣었어요 — 플레이어 1: {p1}, 플레이어 2: {p2}!",
+        "assignedByStripe": "플레이어 {n}이(가) 스트라이프를 넣었어요 — 플레이어 1: {p1}, 플레이어 2: {p2}!",
+        "assigned": "그룹 배정 — 플레이어 1: {p1}, 플레이어 2: {p2}!",
+        "niceBreak": "멋진 브레이크! 플레이어 {n}이(가) {count, plural, other {#개}}를 넣었어요. 계속!",
+        "pottedContinue": "플레이어 {n}이(가) {count, plural, other {#개}}를 넣었어요. 계속!",
+        "pottedOpponent": "플레이어 {n}이(가) 상대 공을 넣었어요. 차례가 바뀌어요.",
+        "pottedOne": "플레이어 {n}이(가) 공을 넣었어요. 계속!",
+        "alsoPotted": "(상대 공도 {count, plural, other {#개}})",
+        "words": {
+          "eightBall": "8번 공",
+          "solid": "솔리드",
+          "stripe": "스트라이프",
+          "solids": "솔리드",
+          "stripes": "스트라이프"
+        }
+      },
+      "subtitle": "클래식 8볼 당구 • 실시간 1대1 온라인 대전",
+      "roomBadge": "방 <code></code>",
+      "playingAs": "{seat}(으)로 플레이 vs {opponent}",
+      "seatHost": "플레이어 1 (방장)",
+      "seatGuest": "플레이어 2 (게스트)",
+      "player1": "플레이어 1",
+      "player2": "플레이어 2",
+      "opponent": "상대",
+      "copied": "복사됨",
+      "table": "8 Ball Pool 테이블",
+      "youWon": "승리했어요!",
+      "nameWon": "{name} 승리!",
+      "opponentDisconnected": "상대 연결 끊김",
+      "matchFinished": "경기 종료",
+      "backToLobby": "로비로 돌아가기",
+      "ballInHand": "프리볼 — {turn}",
+      "yourTurnCap": "내 차례",
+      "nameTurn": "{name}의 차례",
+      "legal": "올바른 위치",
+      "overlaps": "공이나 포켓과 겹쳐요",
+      "releaseHere": "손을 떼면 여기에 수구를 놓아요.",
+      "moveOpen": "빈 곳으로 옮기세요. 다른 공과 겹치면 안 돼요.",
+      "dragOrClick": "수구를 끌거나 테이블을 클릭해 다시 놓으세요.",
+      "opponentPlacing": "상대가 수구를 다시 놓는 중...",
+      "confirmTitle": "위치 확정 (Space 또는 Enter)",
+      "invalidTitle": "잘못된 위치",
+      "confirm": "위치 확정",
+      "invalid": "잘못된 위치",
+      "yourTurnMsg": "내 차례 ({message})",
+      "opponentTurnMsg": "상대 차례 ({message})",
+      "youWonReason": "승리! — {reason}",
+      "opponentWonReason": "상대 승리! — {reason}",
+      "inMotion": "공이 굴러가는 중...",
+      "breakShot": "내 차례 — 브레이크: 수구를 끌어 조준하고 치세요",
+      "aimShot": "내 차례 — 수구를 클릭하고 끌어 조준하고 치세요",
+      "waitingStrike": "{name}의 샷을 기다리는 중...",
+      "lobby": {
+        "createBody": "고유한 방 코드를 만들어 친구에게 보내 온라인으로 플레이하세요.",
+        "shareBody": "아래 코드를 상대에게 보내 게임을 시작하세요.",
+        "copiedLong": "클립보드에 복사했어요!",
+        "status": {
+          "waitingJoin": "상대가 들어오기를 기다리는 중...",
+          "joined": "{name} 입장! 경기를 시작해요...",
+          "opponentLeftRoom": "상대가 방을 나갔어요."
+        }
+      },
+      "gauge": {
+        "label": "큐 파워 게이지",
+        "waiting": "상대 차례를 기다리는 중",
+        "help": "클릭하고 아래로 끌어 힘을 모으고, 놓아서 치세요",
+        "power": "파워",
+        "wait": "차례 대기",
+        "release": "놓기!",
+        "pull": "아래로 당기기"
+      },
+      "canvas": {
+        "release": "놓아서 배치",
+        "overlap": "공과 겹쳐요!",
+        "drag": "끌어서 다시 놓기",
+        "empty": "빈 곳으로 이동"
+      },
+      "tray": {
+        "label": "플레이어 점수판과 넣은 공",
+        "p1": "P1",
+        "p2": "P2",
+        "you": "나",
+        "turn": "차례",
+        "target": "목표",
+        "eightBall": "8번 공",
+        "sunk": "{count}/15 넣음",
+        "solids": "솔리드",
+        "stripes": "스트라이프",
+        "open": "오픈 테이블",
+        "socket": "{num}번 공 ({group})",
+        "targetGroup": "목표"
+      },
+      "ball": {
+        "title": "{number}번 공 ({type})",
+        "types": {
+          "cue": "수구",
+          "solid": "솔리드",
+          "stripe": "스트라이프",
+          "eight": "8번"
+        }
       }
     }
   }

@@ -1049,7 +1049,8 @@
     "wordStartLetter": "Từ phải bắt đầu bằng chữ \"{letter}\"",
     "wordStartWith": "Từ phải bắt đầu bằng \"{start}\"",
     "notEnglishWord": "\"{word}\" không phải từ tiếng Anh hợp lệ.",
-    "notVietnameseWord": "\"{word}\" không phải từ ghép tiếng Việt hợp lệ."
+    "notVietnameseWord": "\"{word}\" không phải từ ghép tiếng Việt hợp lệ.",
+    "roomExpiredShort": "Phòng đã hết hạn."
   },
   "resultNote": {
     "win": "Thắng",
@@ -2396,6 +2397,125 @@
         "hostCanStart": "{count}/4 người — chủ phòng có thể bắt đầu!",
         "host": "(chủ phòng)",
         "start": "Bắt đầu ({count}/4)"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "Bi số 8 vào lỗ khi phá bi! Phạm lỗi — đối thủ được đặt bi tự do.",
+        "scratch": "Bi cái rơi lỗ! Đối thủ được đặt bi tự do.",
+        "mustHitEight": "Phạm lỗi! Phải chạm bi số 8 trước. Đối thủ được đặt bi tự do.",
+        "openTableEight": "Phạm lỗi! Bàn chưa chia nhóm thì không được chạm bi số 8 trước. Đối thủ được đặt bi tự do.",
+        "noBreakPot": "Phá bi không vào bi nào. Đổi lượt.",
+        "noPot": "Không vào bi nào. Đổi lượt.",
+        "opponentLeftWin": "Đối thủ đã rời trận — bạn thắng!",
+        "youLeft": "Bạn đã rời trận.",
+        "winEightOnBreak": "Người chơi {n} đưa bi số 8 vào lỗ khi phá bi!",
+        "eightTooEarly": "Người chơi {n} đưa bi số 8 vào lỗ quá sớm!",
+        "scratchOnEight": "Người chơi {n} để bi cái rơi khi đưa bi số 8 vào lỗ!",
+        "legalEight": "Người chơi {n} đưa bi số 8 vào lỗ hợp lệ!",
+        "eightBeforeClear": "Người chơi {n} đưa bi số 8 vào lỗ trước khi hết bi nhóm mình!",
+        "missedAll": "Phạm lỗi! Người chơi {n} không chạm bi nào. Đối thủ được đặt bi tự do.",
+        "wrongBallFirst": "Phạm lỗi! Chạm bi {wrong} trước (cần bi {needed}). Đối thủ được đặt bi tự do.",
+        "assignedBySolid": "Người chơi {n} vào một bi trơn — Người chơi 1: {p1}, Người chơi 2: {p2}!",
+        "assignedByStripe": "Người chơi {n} vào một bi sọc — Người chơi 1: {p1}, Người chơi 2: {p2}!",
+        "assigned": "Đã chia nhóm — Người chơi 1: {p1}, Người chơi 2: {p2}!",
+        "niceBreak": "Phá bi đẹp! Người chơi {n} vào {count, plural, other {# bi}}. Tiếp tục!",
+        "pottedContinue": "Người chơi {n} vào {count, plural, other {# bi}}. Tiếp tục!",
+        "pottedOpponent": "Người chơi {n} vào bi của đối thủ. Đổi lượt.",
+        "pottedOne": "Người chơi {n} vào một bi. Tiếp tục!",
+        "alsoPotted": "(Kèm {count, plural, other {# bi của đối thủ}})",
+        "words": {
+          "eightBall": "số 8",
+          "solid": "trơn",
+          "stripe": "sọc",
+          "solids": "Trơn",
+          "stripes": "Sọc"
+        }
+      },
+      "subtitle": "Bi-a 8 bóng cổ điển • Đấu 1vs1 trực tuyến thời gian thực",
+      "roomBadge": "Phòng <code></code>",
+      "playingAs": "Bạn là {seat} đấu với {opponent}",
+      "seatHost": "Người chơi 1 (Chủ phòng)",
+      "seatGuest": "Người chơi 2 (Khách)",
+      "player1": "Người chơi 1",
+      "player2": "Người chơi 2",
+      "opponent": "Đối thủ",
+      "copied": "Đã chép",
+      "table": "Bàn chơi 8 Ball Pool",
+      "youWon": "Bạn thắng!",
+      "nameWon": "{name} thắng!",
+      "opponentDisconnected": "Đối thủ mất kết nối",
+      "matchFinished": "Trận đấu kết thúc",
+      "backToLobby": "Về sảnh",
+      "ballInHand": "Đặt bi tự do — {turn}",
+      "yourTurnCap": "Lượt bạn",
+      "nameTurn": "Lượt của {name}",
+      "legal": "Vị trí hợp lệ",
+      "overlaps": "Đè lên bi hoặc lỗ",
+      "releaseHere": "Thả chuột để đặt bi cái tại đây.",
+      "moveOpen": "Di chuyển tới chỗ trống, không được đè lên bi khác.",
+      "dragOrClick": "Kéo bi cái hoặc nhấp vào mặt bàn để đặt lại.",
+      "opponentPlacing": "Đối thủ đang đặt lại bi cái...",
+      "confirmTitle": "Xác nhận vị trí (Space hoặc Enter)",
+      "invalidTitle": "Vị trí đặt không hợp lệ",
+      "confirm": "Xác nhận vị trí",
+      "invalid": "Vị trí không hợp lệ",
+      "yourTurnMsg": "Lượt bạn ({message})",
+      "opponentTurnMsg": "Lượt đối thủ ({message})",
+      "youWonReason": "Bạn thắng! — {reason}",
+      "opponentWonReason": "Đối thủ thắng! — {reason}",
+      "inMotion": "Bi đang lăn...",
+      "breakShot": "Lượt bạn — Phá bi: kéo bi cái để ngắm và đánh",
+      "aimShot": "Lượt bạn — Nhấp & kéo bi cái để ngắm và đánh",
+      "waitingStrike": "Đang chờ {name} đánh...",
+      "lobby": {
+        "createBody": "Tạo mã phòng riêng và gửi cho bạn bè để chơi trực tuyến.",
+        "shareBody": "Gửi mã bên dưới cho đối thủ để bắt đầu.",
+        "copiedLong": "Đã chép vào bộ nhớ tạm!",
+        "status": {
+          "waitingJoin": "Đang chờ đối thủ vào phòng...",
+          "joined": "{name} đã vào! Đang bắt đầu trận...",
+          "opponentLeftRoom": "Đối thủ đã rời phòng."
+        }
+      },
+      "gauge": {
+        "label": "Thanh đo lực cơ",
+        "waiting": "Đang chờ lượt đối thủ",
+        "help": "Nhấp và kéo xuống để tích lực, thả ra để đánh",
+        "power": "Lực",
+        "wait": "Chờ lượt",
+        "release": "Thả!",
+        "pull": "Kéo xuống"
+      },
+      "canvas": {
+        "release": "Thả để đặt",
+        "overlap": "Đè lên bi!",
+        "drag": "Kéo để đặt lại",
+        "empty": "Chuyển tới chỗ trống"
+      },
+      "tray": {
+        "label": "Bảng điểm và khay bi đã vào",
+        "p1": "N1",
+        "p2": "N2",
+        "you": "Bạn",
+        "turn": "Lượt",
+        "target": "Mục tiêu",
+        "eightBall": "Bi số 8",
+        "sunk": "{count}/15 đã vào",
+        "solids": "Bi trơn",
+        "stripes": "Bi sọc",
+        "open": "Chưa chia nhóm",
+        "socket": "Bi {num} ({group})",
+        "targetGroup": "mục tiêu"
+      },
+      "ball": {
+        "title": "Bi {number} ({type})",
+        "types": {
+          "cue": "bi cái",
+          "solid": "trơn",
+          "stripe": "sọc",
+          "eight": "số 8"
+        }
       }
     }
   }

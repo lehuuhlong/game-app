@@ -1049,7 +1049,8 @@
     "wordStartLetter": "Word must start with the letter \"{letter}\"",
     "wordStartWith": "Word must start with \"{start}\"",
     "notEnglishWord": "\"{word}\" is not a valid English word.",
-    "notVietnameseWord": "\"{word}\" is not a valid Vietnamese compound word."
+    "notVietnameseWord": "\"{word}\" is not a valid Vietnamese compound word.",
+    "roomExpiredShort": "Room expired."
   },
   "resultNote": {
     "win": "Win",
@@ -2396,6 +2397,125 @@
         "hostCanStart": "{count}/4 players — host can start!",
         "host": "(host)",
         "start": "Start Game ({count}/4)"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "8-ball potted on break! Foul — opponent gets ball-in-hand.",
+        "scratch": "Scratch! Cue ball potted. Opponent gets ball in hand.",
+        "mustHitEight": "Foul! Must hit the 8-ball first. Opponent gets ball in hand.",
+        "openTableEight": "Foul! Cannot hit the 8-ball first on an open table. Opponent gets ball in hand.",
+        "noBreakPot": "No balls potted on break. Switching turns.",
+        "noPot": "No balls potted. Switching turns.",
+        "opponentLeftWin": "Opponent left the match — you win!",
+        "youLeft": "You left the match.",
+        "winEightOnBreak": "Player {n} potted the 8-ball on break!",
+        "eightTooEarly": "Player {n} potted the 8-ball too early!",
+        "scratchOnEight": "Player {n} scratched while potting the 8-ball!",
+        "legalEight": "Player {n} legally potted the 8-ball!",
+        "eightBeforeClear": "Player {n} potted the 8-ball before clearing their group!",
+        "missedAll": "Foul! Player {n} missed all balls. Opponent gets ball in hand.",
+        "wrongBallFirst": "Foul! Hit a {wrong} ball first (needed {needed}). Opponent gets ball in hand.",
+        "assignedBySolid": "Player {n} potted a solid — Player 1: {p1}, Player 2: {p2}!",
+        "assignedByStripe": "Player {n} potted a stripe — Player 1: {p1}, Player 2: {p2}!",
+        "assigned": "Groups assigned — Player 1: {p1}, Player 2: {p2}!",
+        "niceBreak": "Nice break! Player {n} potted {count, plural, one {# ball} other {# balls}}. Continue!",
+        "pottedContinue": "Player {n} potted {count, plural, one {# ball} other {# balls}}. Continue!",
+        "pottedOpponent": "Player {n} potted opponent's ball(s). Switching turns.",
+        "pottedOne": "Player {n} potted a ball. Continue!",
+        "alsoPotted": "(Also potted {count, plural, one {# opponent ball} other {# opponent balls}})",
+        "words": {
+          "eightBall": "8-ball",
+          "solid": "Solid",
+          "stripe": "Stripe",
+          "solids": "Solids",
+          "stripes": "Stripes"
+        }
+      },
+      "subtitle": "Classic 8-ball billiards • Real-time 1vs1 online multiplayer",
+      "roomBadge": "Room <code></code>",
+      "playingAs": "Playing as {seat} vs {opponent}",
+      "seatHost": "Player 1 (Host)",
+      "seatGuest": "Player 2 (Guest)",
+      "player1": "Player 1",
+      "player2": "Player 2",
+      "opponent": "Opponent",
+      "copied": "Copied",
+      "table": "8 Ball Pool game table",
+      "youWon": "You Won!",
+      "nameWon": "{name} Won!",
+      "opponentDisconnected": "Opponent disconnected",
+      "matchFinished": "Match finished",
+      "backToLobby": "Back to Lobby",
+      "ballInHand": "Ball in Hand — {turn}",
+      "yourTurnCap": "Your Turn",
+      "nameTurn": "{name}'s Turn",
+      "legal": "Legal position",
+      "overlaps": "Overlaps a ball or pocket",
+      "releaseHere": "Release pointer to place cue ball here.",
+      "moveOpen": "Move to open felt, cannot overlap other balls.",
+      "dragOrClick": "Drag cue ball or click anywhere on the felt to reposition.",
+      "opponentPlacing": "Opponent is repositioning the cue ball...",
+      "confirmTitle": "Confirm placement (Space or Enter)",
+      "invalidTitle": "Invalid placement position",
+      "confirm": "Confirm Placement",
+      "invalid": "Invalid Position",
+      "yourTurnMsg": "Your turn ({message})",
+      "opponentTurnMsg": "Opponent's turn ({message})",
+      "youWonReason": "You won! — {reason}",
+      "opponentWonReason": "Opponent won! — {reason}",
+      "inMotion": "Balls in motion...",
+      "breakShot": "Your Turn — Break shot: Drag cue ball to aim and strike",
+      "aimShot": "Your Turn — Click & drag cue ball to aim and strike",
+      "waitingStrike": "Waiting for {name} to strike...",
+      "lobby": {
+        "createBody": "Generate a unique room code and share it with your friend to play online.",
+        "shareBody": "Share the code below with your opponent to start the game.",
+        "copiedLong": "Copied to clipboard!",
+        "status": {
+          "waitingJoin": "Waiting for opponent to join...",
+          "joined": "{name} joined! Starting match...",
+          "opponentLeftRoom": "Opponent left the room."
+        }
+      },
+      "gauge": {
+        "label": "Cue stick shot power meter",
+        "waiting": "Waiting for opponent's turn",
+        "help": "Click and drag down to charge power, release to shoot",
+        "power": "Power",
+        "wait": "Wait Turn",
+        "release": "Release!",
+        "pull": "Pull Down"
+      },
+      "canvas": {
+        "release": "Release to place",
+        "overlap": "Overlapping ball!",
+        "drag": "Drag to reposition",
+        "empty": "Move to empty felt"
+      },
+      "tray": {
+        "label": "Player scoreboard and potted balls rack",
+        "p1": "P1",
+        "p2": "P2",
+        "you": "You",
+        "turn": "Turn",
+        "target": "Target",
+        "eightBall": "8-Ball",
+        "sunk": "{count}/15 Sunk",
+        "solids": "Solids",
+        "stripes": "Stripes",
+        "open": "Open Table",
+        "socket": "Ball {num} ({group})",
+        "targetGroup": "target"
+      },
+      "ball": {
+        "title": "Ball {number} ({type})",
+        "types": {
+          "cue": "cue",
+          "solid": "solid",
+          "stripe": "stripe",
+          "eight": "eight"
+        }
       }
     }
   }

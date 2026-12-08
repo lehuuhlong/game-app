@@ -1049,7 +1049,8 @@
     "wordStartLetter": "単語は「{letter}」で始めてください",
     "wordStartWith": "単語は「{start}」で始めてください",
     "notEnglishWord": "「{word}」は有効な英単語ではありません。",
-    "notVietnameseWord": "「{word}」は有効なベトナム語の複合語ではありません。"
+    "notVietnameseWord": "「{word}」は有効なベトナム語の複合語ではありません。",
+    "roomExpiredShort": "ルームの有効期限が切れました。"
   },
   "resultNote": {
     "win": "勝ち",
@@ -2396,6 +2397,125 @@
         "hostCanStart": "{count}/4人 — ホストが開始できます！",
         "host": "（ホスト）",
         "start": "ゲーム開始（{count}/4）"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "ブレイクで8番ボールを落とした！ファウル — 相手のフリーボール。",
+        "scratch": "スクラッチ！手球が落ちました。相手のフリーボール。",
+        "mustHitEight": "ファウル！先に8番ボールに当てる必要があります。相手のフリーボール。",
+        "openTableEight": "ファウル！オープンテーブルで8番ボールに先に当ててはいけません。相手のフリーボール。",
+        "noBreakPot": "ブレイクでボールが落ちませんでした。交代。",
+        "noPot": "ボールが落ちませんでした。交代。",
+        "opponentLeftWin": "相手が退出しました — あなたの勝ち！",
+        "youLeft": "あなたは試合を退出しました。",
+        "winEightOnBreak": "プレイヤー{n}がブレイクで8番ボールを落とした！",
+        "eightTooEarly": "プレイヤー{n}が8番ボールを早く落としすぎた！",
+        "scratchOnEight": "プレイヤー{n}が8番ボールと一緒に手球を落とした！",
+        "legalEight": "プレイヤー{n}が8番ボールを正しく落とした！",
+        "eightBeforeClear": "プレイヤー{n}が自分のグループを落とす前に8番ボールを落とした！",
+        "missedAll": "ファウル！プレイヤー{n}はどのボールにも当たりませんでした。相手のフリーボール。",
+        "wrongBallFirst": "ファウル！{wrong}に先に当てました（{needed}が必要）。相手のフリーボール。",
+        "assignedBySolid": "プレイヤー{n}がソリッドを落とした — プレイヤー1：{p1}、プレイヤー2：{p2}！",
+        "assignedByStripe": "プレイヤー{n}がストライプを落とした — プレイヤー1：{p1}、プレイヤー2：{p2}！",
+        "assigned": "グループ決定 — プレイヤー1：{p1}、プレイヤー2：{p2}！",
+        "niceBreak": "ナイスブレイク！プレイヤー{n}が{count, plural, other {#個}}落とした。続けて！",
+        "pottedContinue": "プレイヤー{n}が{count, plural, other {#個}}落とした。続けて！",
+        "pottedOpponent": "プレイヤー{n}が相手のボールを落とした。交代。",
+        "pottedOne": "プレイヤー{n}がボールを落とした。続けて！",
+        "alsoPotted": "（相手のボールも{count, plural, other {#個}}）",
+        "words": {
+          "eightBall": "8番ボール",
+          "solid": "ソリッド",
+          "stripe": "ストライプ",
+          "solids": "ソリッド",
+          "stripes": "ストライプ"
+        }
+      },
+      "subtitle": "クラシック8ボール • リアルタイム1対1オンライン対戦",
+      "roomBadge": "ルーム <code></code>",
+      "playingAs": "{seat}としてプレイ vs {opponent}",
+      "seatHost": "プレイヤー1（ホスト）",
+      "seatGuest": "プレイヤー2（ゲスト）",
+      "player1": "プレイヤー1",
+      "player2": "プレイヤー2",
+      "opponent": "相手",
+      "copied": "コピー済み",
+      "table": "8 Ball Poolのテーブル",
+      "youWon": "あなたの勝ち！",
+      "nameWon": "{name}の勝ち！",
+      "opponentDisconnected": "相手の接続が切れました",
+      "matchFinished": "試合終了",
+      "backToLobby": "ロビーに戻る",
+      "ballInHand": "フリーボール — {turn}",
+      "yourTurnCap": "あなたの番",
+      "nameTurn": "{name}の番",
+      "legal": "有効な位置",
+      "overlaps": "ボールかポケットに重なっています",
+      "releaseHere": "離すとここに手球を置きます。",
+      "moveOpen": "空いている場所へ。他のボールと重ねられません。",
+      "dragOrClick": "手球をドラッグするかテーブルをクリックして置き直そう。",
+      "opponentPlacing": "相手が手球を置き直しています...",
+      "confirmTitle": "配置を確定（SpaceかEnter）",
+      "invalidTitle": "無効な配置位置",
+      "confirm": "配置を確定",
+      "invalid": "無効な位置",
+      "yourTurnMsg": "あなたの番（{message}）",
+      "opponentTurnMsg": "相手の番（{message}）",
+      "youWonReason": "あなたの勝ち！ — {reason}",
+      "opponentWonReason": "相手の勝ち！ — {reason}",
+      "inMotion": "ボールが動いています...",
+      "breakShot": "あなたの番 — ブレイク：手球をドラッグして狙って打とう",
+      "aimShot": "あなたの番 — 手球をクリック＆ドラッグして狙って打とう",
+      "waitingStrike": "{name}のショットを待っています...",
+      "lobby": {
+        "createBody": "専用のルームコードを作って友だちに送り、オンラインで遊ぼう。",
+        "shareBody": "下のコードを相手に送ってゲームを始めよう。",
+        "copiedLong": "クリップボードにコピーしました！",
+        "status": {
+          "waitingJoin": "相手の参加を待っています...",
+          "joined": "{name}が参加！試合を開始します...",
+          "opponentLeftRoom": "相手がルームを退出しました。"
+        }
+      },
+      "gauge": {
+        "label": "キューのパワーメーター",
+        "waiting": "相手の番を待っています",
+        "help": "クリックして下にドラッグでパワーをため、離して打つ",
+        "power": "パワー",
+        "wait": "順番待ち",
+        "release": "離して！",
+        "pull": "下に引く"
+      },
+      "canvas": {
+        "release": "離して配置",
+        "overlap": "ボールと重なっています！",
+        "drag": "ドラッグで置き直す",
+        "empty": "空いている場所へ"
+      },
+      "tray": {
+        "label": "スコアボードと落としたボール",
+        "p1": "P1",
+        "p2": "P2",
+        "you": "あなた",
+        "turn": "番",
+        "target": "狙い",
+        "eightBall": "8番",
+        "sunk": "{count}/15 落とした",
+        "solids": "ソリッド",
+        "stripes": "ストライプ",
+        "open": "オープンテーブル",
+        "socket": "{num}番ボール（{group}）",
+        "targetGroup": "狙い"
+      },
+      "ball": {
+        "title": "{number}番ボール（{type}）",
+        "types": {
+          "cue": "手球",
+          "solid": "ソリッド",
+          "stripe": "ストライプ",
+          "eight": "8番"
+        }
       }
     }
   }
