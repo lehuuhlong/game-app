@@ -4,8 +4,9 @@
  * attempt N deals the same board for everyone, and a player's best attempt ranks them. When the
  * week closes, final ranks earn coins, the champion a title, the podium a profile trophy.
  *
- * Server side: src/lib/weekly.ts (start, finish, board) and the `weekly` board settlement in
- * src/lib/progression/actions.ts. Client: /weekly.
+ * Server side: src/lib/weekly.ts (start, finish, board) and the `weekly` board prizes in
+ * src/lib/progression/actions.ts (`collectWeeklyPrizes`, claimed with `claimWeekly` on
+ * /rewards). Client: /weekly.
  */
 
 import { DAILY_GAMES, type DailyGameRule } from '@/config/daily';

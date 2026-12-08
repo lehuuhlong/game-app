@@ -29,7 +29,7 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
   title: '<Title>',
   description: '<One or two English sentences: what you do + the hook.>',
   route: '/games/<id>',
-  releasedAt: '<YYYY-MM-DD>', // release day: the home page's "New arrivals" shows the game for 21 days
+  releasedAt: '<YYYY-MM-DD>', // release day: the home page's "New in the notebook" shows the game for 21 days
   minPlayers: 1,
   maxPlayers: 1,
   tags: ['Arcade', 'Single Player', 'Action', 'Reflex'], // include ≥1 catalog filter tag: Board Game, Puzzle, Strategy, Single Player, Action, Reflex
@@ -38,7 +38,7 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 
 **`src/app/page.tsx`**
 
-- nothing required: the game counters and "New arrivals" read `GAMES` (the `releasedAt` above shows it as new for 21 days).
+- nothing required: the home page reads `GAMES` (new games show in "New in the notebook" through `getNewGames`, for 21 days after the `releasedAt` above).
 - optional: `HOT_GAME_IDS` (6 slots, drawn in this order as a pile of same-size sticky notes — ask before reordering).
 - graduating a teaser? remove its object from `COMING_SOON_GAMES`.
 

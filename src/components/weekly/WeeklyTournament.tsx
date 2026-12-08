@@ -195,7 +195,7 @@ export function WeeklyTournament() {
     `Everyone plays the same ${max} ${state.title} boards this week${state.difficulty ? ` (${state.difficulty})` : ""}: attempt 1 is the same board for every player, attempt 2 the next, and so on.`,
     `You get ${max} ranked attempts. Your best one counts; on a tie, whoever got there first ranks higher.`,
     "Starting a new game or leaving the page ends the attempt in play. Coin continues are off.",
-    "The week closes on Sunday at 24:00 (UTC+7). Prizes are paid to your account once it has closed.",
+    "The week closes on Sunday at 24:00 (UTC+7). Then claim your prize on the Rewards page.",
   ];
 
   const startButton = (label: string) =>
@@ -451,9 +451,13 @@ export function WeeklyTournament() {
                 <span className="font-bold tabular-nums text-pen">+{state.lastWeek.me.coins}</span> coins
                 {state.lastWeek.me.title ? ", the Weekly Champion title" : ""}
                 {state.lastWeek.me.trophy ? " and a trophy" : ""}.{" "}
-                <Link href="/rewards" className={`scribble-link font-bold text-accent ${FOCUS}`}>
-                  See your rewards
-                </Link>
+                {state.lastWeek.me.claimed ? (
+                  <span className="text-foreground-muted">Claimed.</span>
+                ) : (
+                  <Link href="/rewards" className={`scribble-link font-bold text-accent ${FOCUS}`}>
+                    Claim it on the Rewards page
+                  </Link>
+                )}
               </p>
             )}
           </section>
