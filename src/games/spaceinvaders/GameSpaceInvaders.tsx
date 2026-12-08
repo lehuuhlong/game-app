@@ -2,12 +2,14 @@
 
 import { useEffect, useState, useRef, useCallback, useSyncExternalStore } from 'react';
 import { useSpaceInvadersEngine, CANVAS_WIDTH, CANVAS_HEIGHT } from './useSpaceInvadersEngine';
+import { useInvadersText } from './canvasText';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { ContinueOffer, useContinue } from '@/components/progress';
 import { Link } from '@/i18n/navigation';
 import { Glyph } from '@/components/notebook/Glyph';
+import { useTranslations } from 'next-intl';
 
 const STORAGE_KEY = 'cyber-space-invaders-high-score';
 
@@ -51,6 +53,10 @@ function getHighScoreServerSnapshot(): number {
 }
 
 export function GameSpaceInvaders() {
+  const t = useTranslations('play.spaceinvaders');
+  const tc = useTranslations('play.common');
+  const tx = useInvadersText();
+  const strong = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession('spaceinvaders');
 
@@ -69,7 +75,7 @@ export function GameSpaceInvaders() {
     hudState,
     actions,
     getActionLog,
-  } = useSpaceInvadersEngine(localHighScore);
+  } = useSpaceInvadersEngine(localHighScore, tx);
 
   // Dedicated Boss Health Bar smooth lag-damage animation state
   const [bossLagHp, setBossLagHp] = useState<number>(0);
@@ -271,7 +277,7 @@ export function GameSpaceInvaders() {
             Cyber Space Invaders
           </h1>
           <p className="text-sm text-foreground-secondary mt-1">
-            Defend Earth&apos;s orbit, dodge Galaga dive-bombs, and defeat bosses.
+            {t('subtitle')}
           </p>
           <div className="flex items-center gap-1.5 text-xs text-foreground-muted mt-2.5 flex-wrap">
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
@@ -279,21 +285,21 @@ export function GameSpaceInvaders() {
             </kbd>
             <span>/</span>
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              Arrows
+              {t('bar.arrows')}
             </kbd>
-            <span className="hidden sm:inline">move</span>
+            <span className="hidden sm:inline">{t('bar.move')}</span>
             <span className="text-foreground-muted/40">|</span>
             <kbd className="px-1.5 py-0.5 rounded border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 font-mono text-[10px]">
-              Auto-Fire
+              {t('bar.autoFire')}
             </kbd>
-            <span>continuous</span>
+            <span>{t('bar.continuous')}</span>
             <span className="text-foreground-muted/40">|</span>
             <kbd className="px-1.5 py-0.5 rounded border border-purple-500/30 bg-purple-950/40 text-purple-300 font-mono text-[10px]">
               E
             </kbd>
-            <span>hyper laser</span>
+            <span>{t('bar.hyper')}</span>
             <span className="text-foreground-muted/40 hidden sm:inline">|</span>
-            <span className="text-[11px] text-foreground-muted hidden sm:inline">touch &amp; drag to glide</span>
+            <span className="text-[11px] text-foreground-muted hidden sm:inline">{t('bar.touch')}</span>
           </div>
         </div>
 
@@ -301,7 +307,7 @@ export function GameSpaceInvaders() {
         <div className="flex items-center gap-2.5 sm:gap-3 self-end sm:self-auto shrink-0">
           <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Score
+              {tc('score')}
             </span>
             <span className="text-base sm:text-lg font-bold font-mono text-foreground tabular-nums">
               {hudState.score.toLocaleString()}
@@ -310,7 +316,7 @@ export function GameSpaceInvaders() {
 
           <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Level
+              {t('level')}
             </span>
             <span className="text-base sm:text-lg font-bold font-mono text-pen tabular-nums">
               {hudState.wave}
@@ -319,7 +325,7 @@ export function GameSpaceInvaders() {
 
           <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Best
+              {tc('best')}
             </span>
             <span className="text-base sm:text-lg font-bold font-mono text-accent tabular-nums" suppressHydrationWarning>
               {displayHighScore.toLocaleString()}
@@ -334,7 +340,7 @@ export function GameSpaceInvaders() {
         <div className="relative z-10 flex items-center justify-between px-3.5 sm:px-5 py-2.5 border-b border-border/70 bg-surface/95 backdrop-blur-md">
           {/* Fleet Lives (Mini Starfighters) */}
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">Fleet</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">{t('fleet')}</span>
             <div className="flex items-center gap-1">
               {Array.from({ length: 3 }).map((_, i) => (
                 <svg
@@ -355,7 +361,7 @@ export function GameSpaceInvaders() {
 
           {/* Shield Battery Status */}
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-900/60 border border-border/60">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">Shield</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted">{t('shield')}</span>
             <div className="w-14 sm:w-20 h-2 rounded-full bg-slate-950 p-0.5 border border-slate-800 overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-200 ${
@@ -379,11 +385,11 @@ export function GameSpaceInvaders() {
           <div className="flex items-center gap-2">
             {hudState.comboMultiplier > 1 ? (
               <span className="px-2 py-0.5 text-[10px] font-black font-mono rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.3)] animate-pulse">
-                COMBO x{hudState.comboMultiplier}
+                {t('combo', { n: hudState.comboMultiplier })}
               </span>
             ) : (
               <span className="text-[10px] font-mono font-semibold text-foreground-muted">
-                KILLS: {hudState.kills}
+                {t('killsLine', { n: hudState.kills })}
               </span>
             )}
           </div>
@@ -392,7 +398,7 @@ export function GameSpaceInvaders() {
         {/* Sector & Stage Telemetry Strip */}
         <div className="flex items-center justify-between px-3.5 sm:px-5 py-1 bg-slate-950/90 border-b border-border/50 text-[10px] font-mono gap-2">
           <span className="font-bold text-cyan-400 tracking-wider uppercase truncate">
-            {hudState.loop > 1 ? `LOOP ${hudState.loop} • ` : ''}SECTOR {hudState.sector}: {hudState.sectorName}
+            {hudState.loop > 1 ? `${t('loop', { n: hudState.loop })} • ` : ''}{t('sector', { n: hudState.sector, name: tx(hudState.sectorName) })}
           </span>
           <div className="flex items-center gap-2 shrink-0">
             {hudState.asteroidQuota && (
@@ -403,15 +409,15 @@ export function GameSpaceInvaders() {
                     : 'bg-amber-500/20 border border-amber-500/50 text-amber-300 animate-pulse'
                 }`}
               >
-                METEORS: {hudState.asteroidQuota.current} / {hudState.asteroidQuota.target}
+                {t('meteors', { current: hudState.asteroidQuota.current, target: hudState.asteroidQuota.target })}
                 {hudState.asteroidQuota.current >= hudState.asteroidQuota.target && <Glyph name="check" size={11} className="ml-1" />}
               </span>
             )}
             <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
-              WPN LV.{hudState.weaponLevel}
+              {t('weapon', { n: hudState.weaponLevel })}
             </span>
             <span className="text-foreground-muted font-semibold uppercase tracking-wide">
-              {hudState.stageLabel}
+              {tx(hudState.stageLabel)}
             </span>
           </div>
         </div>
@@ -467,7 +473,7 @@ export function GameSpaceInvaders() {
                   }`}
                 />
                 <span className="text-xs sm:text-sm font-black font-mono tracking-wide uppercase">
-                  {`${hudState.bossHealth.name} // PHASE ${hudState.bossHealth.phase}`}
+                  {t('bossPhase', { name: tx(hudState.bossHealth.name), phase: hudState.bossHealth.phase })}
                 </span>
                 <span
                   className={`text-[9px] font-bold px-1.5 py-0.5 rounded border font-mono tracking-wider ${
@@ -478,16 +484,17 @@ export function GameSpaceInvaders() {
                       : 'bg-sky-500/20 text-sky-300 border-sky-500/60'
                   }`}
                 >
-                  {hudState.bossHealth.skillTitle ||
-                    (hudState.bossHealth.bossTier === 'mini'
+                  {hudState.bossHealth.skillTitle
+                    ? tx(hudState.bossHealth.skillTitle)
+                    : hudState.bossHealth.bossTier === 'mini'
                       ? hudState.bossHealth.phase === 1
-                        ? 'MINI-BOSS ESCORT'
-                        : 'OVERDRIVE RADIAL'
+                        ? t('skill.escort')
+                        : t('skill.radial')
                       : hudState.bossHealth.phase === 1
-                      ? 'ARMORED FORTRESS'
+                      ? t('skill.fortress')
                       : hudState.bossHealth.phase === 2
-                      ? 'RADIAL BARRAGE'
-                      : 'OVERCLOCKED VOID CORE')}
+                      ? t('skill.barrage')
+                      : t('skill.core')}
                 </span>
               </div>
 
@@ -560,7 +567,7 @@ export function GameSpaceInvaders() {
                 <div className="px-2.5 py-1.5 rounded-xl border backdrop-blur-md transition-all shadow-md bg-purple-950/90 border-purple-400 text-purple-200">
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
-                      <span>HYPER LASER</span>
+                      <span>{t('pw.hyper')}</span>
                     </span>
                     <span className="tabular-nums text-purple-300 font-bold">
                       {hudState.activePowerups.hyperLaserTimer.toFixed(1)}s
@@ -587,7 +594,7 @@ export function GameSpaceInvaders() {
                 >
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
-                      <span>TURBO SPEED +30%</span>
+                      <span>{t('pw.turbo')}</span>
                     </span>
                     <span className={`tabular-nums ${
                       hudState.activePowerups.speedBoostTimer < 3.0 ? 'text-rose-400 font-bold' : 'text-teal-300 font-bold'
@@ -619,7 +626,7 @@ export function GameSpaceInvaders() {
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
                       <Glyph name="bolt" size={11} />
-                      <span>{hudState.activePowerups.tripleShot ? 'GOLDEN OVERDRIVE' : 'RAPID OVERDRIVE'}</span>
+                      <span>{hudState.activePowerups.tripleShot ? t('pw.goldenOverdrive') : t('pw.rapid')}</span>
                     </span>
                     <span className={`tabular-nums ${
                       hudState.activePowerups.rapidFireTimer < 3.0 ? 'text-rose-400 font-bold' : 'text-amber-400 font-bold'
@@ -654,7 +661,7 @@ export function GameSpaceInvaders() {
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
                       <Glyph name="trident" size={11} />
-                      <span>{hudState.activePowerups.rapidFire ? 'GOLDEN TRIPLE' : 'TRIPLE LASER'}</span>
+                      <span>{hudState.activePowerups.rapidFire ? t('pw.goldenTriple') : t('pw.triple')}</span>
                     </span>
                     <span className={`tabular-nums ${
                       hudState.activePowerups.tripleShotTimer < 3.0
@@ -696,10 +703,10 @@ export function GameSpaceInvaders() {
                   ? 'border-purple-500 bg-purple-950/90 hover:bg-purple-900 text-purple-200 shadow-[0_0_20px_rgba(168,85,247,0.4)] cursor-pointer'
                   : 'border-slate-800 bg-slate-950/60 text-slate-500 opacity-40 cursor-not-allowed'
               }`}
-              title="Fire Hyper Plasma Laser [E]"
+              title={t('fireHyperKey')}
             >
               <span className="flex items-center gap-1.5">
-                <span className="flex items-center gap-1"><Glyph name="bolt" size={12} /> HYPER</span>
+                <span className="flex items-center gap-1"><Glyph name="bolt" size={12} /> {t('hyper')}</span>
                 <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${
                   hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-500'
                 }`}>
@@ -726,18 +733,18 @@ export function GameSpaceInvaders() {
                 Cyber Space Invaders
               </h1>
               <p className="mt-1 text-xs sm:text-sm text-foreground-secondary max-w-sm">
-                Command Earth&apos;s apex interceptor against cybernetic alien fleets. Dodge Galaga dive-bombs and neutralize Dreadnought Bosses!
+                {t('intro')}
               </p>
 
               {/* High-Tech Controls Dossier */}
               <div className="my-5 grid grid-cols-2 gap-2 text-left w-full max-w-xs text-xs font-mono bg-surface/90 p-3.5 rounded-2xl border border-border/80 shadow-md">
-                <div className="text-foreground-muted">Flight Maneuver:</div>
-                <div className="text-foreground font-semibold">[WASD] / Arrows / Touch</div>
-                <div className="text-foreground-muted">Plasma Blaster:</div>
-                <div className="text-cyan-400 font-semibold">Continuous Auto-Fire</div>
-                <div className="text-foreground-muted">Hyper Laser (3s):</div>
-                <div className="text-purple-400 font-semibold">[E] Key</div>
-                <div className="text-foreground-muted">Pause Mission:</div>
+                <div className="text-foreground-muted">{t('dossier.flight')}</div>
+                <div className="text-foreground font-semibold">{t('dossier.flightKeys')}</div>
+                <div className="text-foreground-muted">{t('dossier.blaster')}</div>
+                <div className="text-cyan-400 font-semibold">{t('dossier.blasterKeys')}</div>
+                <div className="text-foreground-muted">{t('dossier.hyper')}</div>
+                <div className="text-purple-400 font-semibold">{t('dossier.hyperKeys')}</div>
+                <div className="text-foreground-muted">{t('dossier.pause')}</div>
                 <div className="text-foreground font-semibold">[P] / [Esc]</div>
               </div>
 
@@ -746,13 +753,13 @@ export function GameSpaceInvaders() {
                   onClick={handleStartGame}
                   className="flex-1 w-full py-3.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-white font-black text-xs tracking-widest uppercase shadow-[0_0_25px_rgba(6,182,212,0.4)] hover:-translate-y-0.5 active:scale-95 transition-all"
                 >
-                  Launch Starfighter
+                  {t('launch')}
                 </button>
                 <button
                   onClick={() => setShowHowToPlay(true)}
                   className="w-full sm:w-auto px-4 py-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-bold text-xs uppercase tracking-wider active:scale-95 transition-all"
                 >
-                  Intel & Guide
+                  {t('intel')}
                 </button>
               </div>
 
@@ -766,7 +773,7 @@ export function GameSpaceInvaders() {
                     <polyline points="10 17 15 12 10 7" />
                     <line x1="15" y1="12" x2="3" y2="12" />
                   </svg>
-                  <span>Sign in to record your high score on the Global Leaderboard</span>
+                  <span>{t('signIn')}</span>
                 </button>
               )}
             </div>
@@ -783,10 +790,10 @@ export function GameSpaceInvaders() {
               </div>
 
               <h2 className="text-2xl font-black uppercase tracking-wider text-foreground">
-                Mission Paused
+                {t('paused')}
               </h2>
               <p className="mt-1 text-xs text-foreground-secondary">
-                Press [P], [Escape] or click Resume to rejoin combat
+                {t('pausedHint')}
               </p>
 
               <div className="mt-6 flex flex-col gap-2.5 w-52">
@@ -794,13 +801,13 @@ export function GameSpaceInvaders() {
                   onClick={actions.togglePause}
                   className="w-full py-3 rounded-xl bg-accent hover:bg-accent/90 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-accent/25 active:scale-95 transition-all"
                 >
-                  Resume Mission
+                  {t('resume')}
                 </button>
                 <button
                   onClick={handleStartGame}
                   className="w-full py-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground font-semibold text-xs transition-all"
                 >
-                  Restart Mission
+                  {t('restart')}
                 </button>
               </div>
             </div>
@@ -821,27 +828,27 @@ export function GameSpaceInvaders() {
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-emerald-400">
-                Campaign Complete
+                {t('victory.title')}
               </h2>
               <p className="text-xs text-foreground-secondary mt-1">
-                All 50 Cosmic Levels and Sector Overlords neutralized!
+                {t('victory.body')}
               </p>
 
               <div className="grid grid-cols-3 gap-2.5 my-5 w-full max-w-sm">
                 <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Final Score</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">{t('finalScore')}</span>
                   <span className="text-base font-black font-mono text-foreground tabular-nums">
                     {hudState.score.toLocaleString()}
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Levels</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">{t('levels')}</span>
                   <span className="text-base font-black font-mono text-emerald-400 tabular-nums">
                     50 / 50
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Kills</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">{t('kills')}</span>
                   <span className="text-base font-black font-mono text-cyan-400 tabular-nums">
                     {hudState.kills}
                   </span>
@@ -850,7 +857,7 @@ export function GameSpaceInvaders() {
 
               {hudState.score >= displayHighScore && hudState.score > 0 && (
                 <div className="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black tracking-wider uppercase animate-bounce">
-                  <Glyph name="trophy" size={13} /> New Personal Record!
+                  <Glyph name="trophy" size={13} /> {t('record')}
                 </div>
               )}
 
@@ -859,13 +866,13 @@ export function GameSpaceInvaders() {
                   onClick={handleStartGame}
                   className="flex-1 py-3.5 rounded-2xl bg-accent hover:bg-accent/90 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-accent/25 active:scale-95 transition-all"
                 >
-                  Play Again
+                  {tc('playAgain')}
                 </button>
                 <Link
                   href="/leaderboard?game=spaceinvaders"
                   className="flex-1 py-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-semibold text-xs flex items-center justify-center transition-all"
                 >
-                  Leaderboard
+                  {t('leaderboard')}
                 </Link>
               </div>
             </div>
@@ -883,28 +890,28 @@ export function GameSpaceInvaders() {
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-rose-500">
-                Defense Breached
+                {t('over.title')}
               </h2>
               <p className="text-xs text-foreground-secondary mt-1">
-                Your starfighter was destroyed defending orbital grid sector 7!
+                {t('over.body')}
               </p>
 
               {/* Performance Telemetry Grid */}
               <div className="grid grid-cols-3 gap-2.5 my-5 w-full max-w-sm">
                 <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Final Score</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">{t('finalScore')}</span>
                   <span className="text-base font-black font-mono text-foreground tabular-nums">
                     {hudState.score.toLocaleString()}
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Wave</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">{t('wave')}</span>
                   <span className="text-base font-black font-mono text-cyan-400 tabular-nums">
                     {hudState.wave}
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-surface/90 border border-border/80 flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">Kills</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-foreground-muted">{t('kills')}</span>
                   <span className="text-base font-black font-mono text-emerald-400 tabular-nums">
                     {hudState.kills}
                   </span>
@@ -913,7 +920,7 @@ export function GameSpaceInvaders() {
 
               {hudState.score >= displayHighScore && hudState.score > 0 && (
                 <div className="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black tracking-wider uppercase shadow-[0_0_15px_rgba(245,158,11,0.3)] animate-bounce">
-                  <Glyph name="trophy" size={13} /> New Personal Record!
+                  <Glyph name="trophy" size={13} /> {t('record')}
                 </div>
               )}
 
@@ -922,13 +929,13 @@ export function GameSpaceInvaders() {
                   onClick={handleStartGame}
                   className="flex-1 py-3.5 rounded-2xl bg-accent hover:bg-accent/90 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-accent/25 active:scale-95 transition-all"
                 >
-                  Deploy Again
+                  {t('over.again')}
                 </button>
                 <Link
                   href="/leaderboard?game=spaceinvaders"
                   className="flex-1 py-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-foreground font-semibold text-xs flex items-center justify-center transition-all"
                 >
-                  Leaderboard
+                  {t('leaderboard')}
                 </Link>
               </div>
 
@@ -937,7 +944,7 @@ export function GameSpaceInvaders() {
                   onClick={() => setShowLogin(true)}
                   className="mt-4 text-xs text-accent hover:underline"
                 >
-                  Sign in to record your high score on the Global Leaderboard
+                  {t('signIn')}
                 </button>
               )}
             </div>
@@ -959,7 +966,7 @@ export function GameSpaceInvaders() {
               onMouseUp={() => actions.setMoveUp(false)}
               onMouseLeave={() => actions.setMoveUp(false)}
               className="w-10 h-10 rounded-xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-all active:scale-95 shadow-xs"
-              aria-label="Move Up"
+              aria-label={t('move.up')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M18 15l-6-6-6 6" />
@@ -977,7 +984,7 @@ export function GameSpaceInvaders() {
               onMouseUp={() => actions.setMoveLeft(false)}
               onMouseLeave={() => actions.setMoveLeft(false)}
               className="w-10 h-10 rounded-xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-all active:scale-95 shadow-xs"
-              aria-label="Move Left"
+              aria-label={t('move.left')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M15 18l-6-6 6-6" />
@@ -995,7 +1002,7 @@ export function GameSpaceInvaders() {
               onMouseUp={() => actions.setMoveRight(false)}
               onMouseLeave={() => actions.setMoveRight(false)}
               className="w-10 h-10 rounded-xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-all active:scale-95 shadow-xs"
-              aria-label="Move Right"
+              aria-label={t('move.right')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M9 18l6-6-6-6" />
@@ -1013,7 +1020,7 @@ export function GameSpaceInvaders() {
               onMouseUp={() => actions.setMoveDown(false)}
               onMouseLeave={() => actions.setMoveDown(false)}
               className="w-10 h-10 rounded-xl bg-surface-hover border border-border flex items-center justify-center text-foreground active:bg-accent active:text-white transition-all active:scale-95 shadow-xs"
-              aria-label="Move Down"
+              aria-label={t('move.down')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M6 9l6 6 6-6" />
@@ -1026,12 +1033,12 @@ export function GameSpaceInvaders() {
           <div className="flex flex-col items-center justify-center gap-1 text-center px-1">
             <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-[9px] font-mono font-bold text-cyan-400">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              AUTO-FIRE
+              {t('autoFireBadge')}
             </div>
             <span className="text-[9px] text-foreground-muted font-mono leading-tight">
-              Drag canvas
+              {t('dragHint1')}
               <br />
-              or D-Pad
+              {t('dragHint2')}
             </span>
           </div>
 
@@ -1046,18 +1053,18 @@ export function GameSpaceInvaders() {
                   ? 'border-purple-500 bg-purple-950/90 text-purple-200 shadow-purple-950/50 hover:bg-purple-900 active:bg-purple-800 cursor-pointer'
                   : 'border-slate-800 bg-slate-950/50 text-slate-600 opacity-40 cursor-not-allowed'
               }`}
-              title="Fire Hyper Plasma Laser [E]"
-              aria-label="Fire Hyper Plasma Laser"
+              title={t('fireHyperKey')}
+              aria-label={t('fireHyper')}
             >
               <Glyph name="bolt" size={24} />
-              <span className="text-xs font-black uppercase tracking-wider">HYPER</span>
+              <span className="text-xs font-black uppercase tracking-wider">{t('hyper')}</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                 hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-600'
               }`}>
-                {hudState.empAvailable} READY
+                {t('ready', { n: hudState.empAvailable })}
               </span>
             </button>
-            <span className="text-[9px] uppercase tracking-wider font-mono text-foreground-muted">3s Beam</span>
+            <span className="text-[9px] uppercase tracking-wider font-mono text-foreground-muted">{t('beam')}</span>
           </div>
         </div>
       </div>
@@ -1074,19 +1081,19 @@ export function GameSpaceInvaders() {
                 ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25'
                 : 'border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground'
             }`}
-            title={hudState.isEcoMode ? 'Eco Mode Active: 60 FPS' : 'Click to enable 60 FPS Eco Mode'}
+            title={hudState.isEcoMode ? t('ecoOn') : t('ecoOff')}
           >
-            <span className="flex items-center gap-1.5">{hudState.isEcoMode ? <><Glyph name="bolt" size={12} /> ECO (60 FPS)</> : <><Glyph name="rocket" size={12} /> HQ GRAPHICS</>}</span>
+            <span className="flex items-center gap-1.5">{hudState.isEcoMode ? <><Glyph name="bolt" size={12} /> {t('eco')}</> : <><Glyph name="rocket" size={12} /> {t('hq')}</>}</span>
           </button>
 
           {/* Mission Intel / Guide Modal Trigger */}
           <button
             onClick={() => setShowHowToPlay(true)}
             className="px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all shadow-xs"
-            title="How to Play / Mission Intel"
+            title={t('guide.open')}
           >
             <Glyph name="question" size={14} />
-            <span>Mission Intel</span>
+            <span>{t('guide.button')}</span>
           </button>
         </div>
 
@@ -1096,7 +1103,7 @@ export function GameSpaceInvaders() {
           <button
             onClick={actions.toggleMute}
             className="p-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground active:scale-95 transition-all shadow-xs"
-            title={hudState.isMuted ? 'Unmute Sound' : 'Mute Sound'}
+            title={hudState.isMuted ? t('unmute') : t('mute')}
           >
             {hudState.isMuted ? (
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1118,7 +1125,7 @@ export function GameSpaceInvaders() {
             onClick={actions.togglePause}
             disabled={hudState.status !== 'PLAYING' && hudState.status !== 'PAUSED'}
             className="p-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground active:scale-95 transition-all shadow-xs disabled:opacity-40"
-            title="Pause [P]"
+            title={t('pauseKey')}
           >
             {hudState.status === 'PAUSED' ? (
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -1136,12 +1143,12 @@ export function GameSpaceInvaders() {
           <button
             onClick={handleStartGame}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground text-xs font-semibold active:scale-95 transition-all shadow-xs"
-            title="Restart Mission"
+            title={t('restart')}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
             </svg>
-            <span>Restart</span>
+            <span>{tc('restart')}</span>
           </button>
         </div>
       </div>
@@ -1165,16 +1172,16 @@ export function GameSpaceInvaders() {
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-black tracking-tight text-foreground uppercase">
-                    Tactical Mission Intel
+                    {t('guide.title')}
                   </h3>
-                  <p className="text-[11px] text-foreground-muted">Cyber Space Invaders Operations Guide</p>
+                  <p className="text-[11px] text-foreground-muted">{t('guide.subtitle')}</p>
                 </div>
               </div>
 
               <button
                 onClick={() => setShowHowToPlay(false)}
                 className="w-8 h-8 rounded-xl border border-border bg-surface-hover flex items-center justify-center text-foreground-secondary hover:text-foreground active:scale-95 transition-all"
-                aria-label="Close mission intel"
+                aria-label={t('guide.close')}
               >
                 <Glyph name="close" size={14} />
               </button>
@@ -1185,68 +1192,68 @@ export function GameSpaceInvaders() {
               {/* Mission Objective */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-1.5 flex items-center gap-1.5">
-                  <Glyph name="target" size={13} /><span>Endless Loop Campaign</span>
+                  <Glyph name="target" size={13} /><span>{t('guide.campaign')}</span>
                 </h4>
                 <p>
-                  Pilot freely across an <strong>infinite 50-level cosmic loop</strong> across 5 Sectors (Loop 2+ overclocks enemy speed and armor). Expect Mini-Bosses or Random Bonus Events every 5 levels, and colossal Sector Overlord Bosses every 10 levels!
+                  {t.rich('guide.campaignBody', { b: strong })}
                 </p>
               </div>
 
               {/* Combat Controls */}
               <div className="rounded-2xl bg-surface-secondary/40 border border-border/70 p-3.5 space-y-2">
                 <h4 className="text-xs font-black uppercase tracking-wider text-foreground mb-2 flex items-center gap-1.5">
-                  <Glyph name="joystick" size={13} /><span>Combat Controls</span>
+                  <Glyph name="joystick" size={13} /><span>{t('guide.controls')}</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
-                  <div><span className="text-foreground font-bold">[WASD]</span> or <span className="text-foreground font-bold">Arrows</span></div>
-                  <div>Full-Screen 2D Flight</div>
-                  <div><span className="text-cyan-400 font-bold">Auto-Fire</span></div>
-                  <div>Continuous Laser Blaster</div>
-                  <div><span className="text-purple-400 font-bold">[E] Key</span></div>
-                  <div>Hyper Plasma Laser (3.0s)</div>
+                  <div>{t.rich('guide.c1', { b: (c) => <span className="text-foreground font-bold">{c}</span> })}</div>
+                  <div>{t('guide.c1d')}</div>
+                  <div><span className="text-cyan-400 font-bold">{t('bar.autoFire')}</span></div>
+                  <div>{t('guide.c2d')}</div>
+                  <div><span className="text-purple-400 font-bold">{t('dossier.hyperKeys')}</span></div>
+                  <div>{t('guide.c3d')}</div>
                   <div><span className="text-foreground font-bold">[P] / [Esc]</span></div>
-                  <div>Pause Combat Mission</div>
+                  <div>{t('guide.c4d')}</div>
                 </div>
                 <p className="text-[11px] text-foreground-muted pt-1">
-                  * On mobile devices, drag anywhere on the canvas to glide or use the virtual 4-way D-Pad.
+                  {t('guide.mobile')}
                 </p>
               </div>
 
               {/* Alien Fleet Ranks */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-1.5">
-                  <Glyph name="ufo" size={13} /><span>Hostile Fleet Hierarchy</span>
+                  <Glyph name="ufo" size={13} /><span>{t('guide.fleet')}</span>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Scout &amp; Cruiser</div>
-                      <div className="text-foreground-muted">Agile V-wedge &amp; serpent formations that dive-bomb in Bézier arcs.</div>
+                      <div className="font-bold text-foreground">{t('guide.f1')}</div>
+                      <div className="text-foreground-muted">{t('guide.f1d')}</div>
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-blue-500 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Armored Bastion</div>
-                      <div className="text-foreground-muted">Heavy shieldbearers guarding the front lines of Sector 2+ fleets.</div>
+                      <div className="font-bold text-foreground">{t('guide.f2')}</div>
+                      <div className="text-foreground-muted">{t('guide.f2d')}</div>
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-orange-400 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Cluster Bomber &amp; Sniper</div>
-                      <div className="text-foreground-muted">Tri-spread bombers and violet marksmen with telegraph laser locks.</div>
+                      <div className="font-bold text-foreground">{t('guide.f3')}</div>
+                      <div className="text-foreground-muted">{t('guide.f3d')}</div>
                     </div>
                   </div>
 
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-purple-400 mt-1 shrink-0" />
                     <div>
-                      <div className="font-bold text-foreground">Mini-Boss &amp; Sector Overlords</div>
-                      <div className="text-foreground-muted">Mini-Bosses/Events at Lv 5, 15, 25, 35, 45; colossal Bosses at Lv 10, 20, 30, 40, 50.</div>
+                      <div className="font-bold text-foreground">{t('guide.f4')}</div>
+                      <div className="text-foreground-muted">{t('guide.f4d')}</div>
                     </div>
                   </div>
                 </div>
@@ -1255,57 +1262,57 @@ export function GameSpaceInvaders() {
               {/* Power-Up Pods */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-1.5">
-                  <Glyph name="box" size={13} /><span>Tactical Power-Up Drops &amp; Ship Tech</span>
+                  <Glyph name="box" size={13} /><span>{t('guide.drops')}</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold inline-flex items-center gap-1"><Glyph name="bolt" size={11} /> RAP</span>
-                    <span>Rapid Overdrive (7.5s)</span>
+                    <span>{t('guide.d1')}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold inline-flex items-center gap-1"><Glyph name="trident" size={11} /> TRI</span>
-                    <span>Triple / Golden Combo (8.5s)</span>
+                    <span>{t('guide.d2')}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold inline-flex items-center gap-1"><Glyph name="rocket" size={11} /> SPD</span>
-                    <span>Turbo Speed +30% (9s)</span>
+                    <span>{t('guide.d3')}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold inline-flex items-center gap-1"><Glyph name="shield" size={11} /> SHD</span>
-                    <span>+30 Shield Battery</span>
+                    <span>{t('guide.d4')}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2 col-span-2">
                     <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold inline-flex items-center gap-1"><Glyph name="bolt" size={11} /> HYP</span>
-                    <span>+1 Hyper Plasma Laser Charge (3.0s Beam)</span>
+                    <span>{t('guide.d5')}</span>
                   </div>
                 </div>
                 <p className="text-[11px] text-foreground-muted mt-2">
-                  • <strong>Stage Variety</strong>: Battle through Orbital Vortex rings, Sniper Matrices, Bastion Shield Walls, Bomber Hives, and Meteor Crossfire storms.<br />
-                  • <strong>Item Magnet &amp; Homing Missiles</strong>: Nearby power-ups pull toward your ship automatically, and twin mini-missiles launch every 4.2s.<br />
-                  • <strong>Weapon Upgrade (Lv.1–3)</strong>: Surviving 5 levels upgrades your base cannon (resets to Lv.1 twin lasers if a ship is lost).
+                  • {t.rich('guide.n1', { b: strong })}<br />
+                  • {t.rich('guide.n2', { b: strong })}<br />
+                  • {t.rich('guide.n3', { b: strong })}
                 </p>
               </div>
 
               {/* Scoring & Shield System */}
               <div className="rounded-2xl bg-surface-secondary/40 border border-border/70 p-3.5 space-y-1.5">
                 <h4 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                  <Glyph name="bolt" size={13} /><span>Combo Multiplier &amp; Shielding</span>
+                  <Glyph name="bolt" size={13} /><span>{t('guide.comboTitle')}</span>
                 </h4>
                 <p className="text-[11px]">
-                  • <strong>Combo Multiplier</strong>: Destroy invaders in rapid succession to charge up your combo multiplier (up to <strong>x5</strong>). Watch the amber timer bar at the top—if it empties, the multiplier resets!
+                  • {t.rich('guide.combo', { b: strong })}
                 </p>
                 <p className="text-[11px]">
-                  • <strong>Energy Shield</strong>: Your shield absorbs enemy laser damage. If shield collapses to zero, taking another hit destroys 1 fleet life.
+                  • {t.rich('guide.shield', { b: strong })}
                 </p>
               </div>
 
               {/* Eco Mode / Low-End Hardware */}
               <div className="rounded-2xl bg-emerald-950/20 border border-emerald-500/30 p-3.5 space-y-1.5">
                 <h4 className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                  <Glyph name="bolt" size={13} /><span>Eco Mode for Smooth 60 FPS</span>
+                  <Glyph name="bolt" size={13} /><span>{t('guide.ecoTitle')}</span>
                 </h4>
                 <p className="text-[11px]">
-                  Click the <strong>ECO</strong> button in the HUD header to disable heavy GPU blur filters and cap particles. This guarantees silky smooth 60 FPS gameplay on budget laptops and mobile devices!
+                  {t.rich('guide.eco', { b: strong })}
                 </p>
               </div>
             </div>
@@ -1316,7 +1323,7 @@ export function GameSpaceInvaders() {
                 onClick={() => setShowHowToPlay(false)}
                 className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white font-bold text-xs uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-cyan-500/20"
               >
-                Acknowledge & Ready
+                {t('guide.ok')}
               </button>
             </div>
           </div>
