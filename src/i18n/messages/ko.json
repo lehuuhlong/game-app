@@ -2710,6 +2710,39 @@
         "pause": "일시 정지 / 재개",
         "mute": "음소거 전환"
       }
+    },
+    "neonsnake": {
+      "loginSubtitle": "Neon Snake에서 {score}점을 얻었어요! 로그인하고 순위표에 점수를 저장하세요.",
+      "subtitle": "격자를 누비며 에너지 셀을 흡수하고 최고 점수에 도전하세요.",
+      "steer": "방향 전환",
+      "pauseHint": "일시 정지",
+      "pause": "일시 정지",
+      "resume": "재개",
+      "pauseKey": "일시 정지 (Space)",
+      "resumeKey": "재개 (Space)",
+      "mute": "소리 끄기",
+      "unmute": "소리 켜기",
+      "muteKey": "소리 끄기 (M)",
+      "unmuteKey": "소리 켜기 (M)",
+      "ready": "출발할 준비 됐나요?",
+      "intro": "네온 뱀을 사이버 격자 속으로 이끄세요. 벽이나 자기 몸에 부딪히지 않고 빛나는 에너지 셀을 흡수하세요.",
+      "start": "시작",
+      "suspended": "플레이 일시 중지",
+      "systemPaused": "시스템 일시 정지",
+      "quit": "그만하기",
+      "reason": {
+        "wall": "벽에 충돌",
+        "self": "자기 몸에 충돌",
+        "victory": "사이버 공간 정복 — 승리!",
+        "lost": "신호 끊김"
+      },
+      "length": "길이",
+      "move": {
+        "up": "위로",
+        "left": "왼쪽으로",
+        "right": "오른쪽으로",
+        "down": "아래로"
+      }
     }
   }
 }

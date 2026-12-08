@@ -2710,6 +2710,39 @@
         "pause": "Tạm dừng / tiếp tục",
         "mute": "Bật/tắt tiếng"
       }
+    },
+    "neonsnake": {
+      "loginSubtitle": "Bạn được {score} điểm trong Neon Snake! Đăng nhập để lưu điểm lên bảng xếp hạng.",
+      "subtitle": "Trườn khắp lưới, hấp thụ ô năng lượng và săn điểm cao.",
+      "steer": "điều hướng",
+      "pauseHint": "tạm dừng",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "pauseKey": "Tạm dừng (Space)",
+      "resumeKey": "Tiếp tục (Space)",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteKey": "Tắt tiếng (M)",
+      "unmuteKey": "Bật tiếng (M)",
+      "ready": "Sẵn sàng trườn chưa?",
+      "intro": "Dẫn chú rắn neon đi khắp lưới số. Hấp thụ các ô năng lượng phát sáng mà không đâm vào tường hay chính thân mình.",
+      "start": "Bắt đầu",
+      "suspended": "Đã tạm dừng lượt chơi",
+      "systemPaused": "Hệ thống tạm dừng",
+      "quit": "Thoát",
+      "reason": {
+        "wall": "Đâm vào tường",
+        "self": "Cắn vào thân mình",
+        "victory": "Làm chủ không gian số — chiến thắng!",
+        "lost": "Mất tín hiệu"
+      },
+      "length": "Độ dài",
+      "move": {
+        "up": "Đi lên",
+        "left": "Sang trái",
+        "right": "Sang phải",
+        "down": "Đi xuống"
+      }
     }
   }
 }

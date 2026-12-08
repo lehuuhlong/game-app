@@ -2710,6 +2710,39 @@
         "pause": "一時停止 / 再開",
         "mute": "ミュート切替"
       }
+    },
+    "neonsnake": {
+      "loginSubtitle": "Neon Snake で {score} 点を獲得！ログインしてランキングにスコアを保存しよう。",
+      "subtitle": "グリッドを這い回り、エネルギーセルを吸収してハイスコアを狙おう。",
+      "steer": "操作",
+      "pauseHint": "一時停止",
+      "pause": "一時停止",
+      "resume": "再開",
+      "pauseKey": "一時停止（Space）",
+      "resumeKey": "再開（Space）",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteKey": "ミュート (M)",
+      "unmuteKey": "ミュート解除 (M)",
+      "ready": "準備はいい？",
+      "intro": "ネオンの蛇をサイバーグリッドで導こう。光るエネルギーセルを吸収し、外壁や自分の体にぶつからないように。",
+      "start": "スタート",
+      "suspended": "プレイ中断",
+      "systemPaused": "システム一時停止",
+      "quit": "やめる",
+      "reason": {
+        "wall": "外壁に衝突",
+        "self": "自分の体に衝突",
+        "victory": "サイバー空間を制覇 — 勝利！",
+        "lost": "信号ロスト"
+      },
+      "length": "長さ",
+      "move": {
+        "up": "上へ",
+        "left": "左へ",
+        "right": "右へ",
+        "down": "下へ"
+      }
     }
   }
 }

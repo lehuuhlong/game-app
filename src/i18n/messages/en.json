@@ -2710,6 +2710,39 @@
         "pause": "Pause / resume",
         "mute": "Toggle mute"
       }
+    },
+    "neonsnake": {
+      "loginSubtitle": "You scored {score} in Neon Snake! Sign in to save your score to the leaderboard.",
+      "subtitle": "Slither through the grid, absorb energy cells, and chase your high score.",
+      "steer": "steer",
+      "pauseHint": "pause",
+      "pause": "Pause",
+      "resume": "Resume",
+      "pauseKey": "Pause (Space)",
+      "resumeKey": "Resume (Space)",
+      "mute": "Mute audio",
+      "unmute": "Unmute audio",
+      "muteKey": "Mute audio (M)",
+      "unmuteKey": "Unmute audio (M)",
+      "ready": "Ready to glide?",
+      "intro": "Guide your neon serpent through the cyber grid. Absorb glowing energy cells without colliding into the perimeter or your own trail.",
+      "start": "Start run",
+      "suspended": "Run suspended",
+      "systemPaused": "System paused",
+      "quit": "Quit",
+      "reason": {
+        "wall": "Hit the boundary",
+        "self": "Hit your own trail",
+        "victory": "Cyberspace mastered — victory!",
+        "lost": "Signal lost"
+      },
+      "length": "Length",
+      "move": {
+        "up": "Move up",
+        "left": "Move left",
+        "right": "Move right",
+        "down": "Move down"
+      }
     }
   }
 }

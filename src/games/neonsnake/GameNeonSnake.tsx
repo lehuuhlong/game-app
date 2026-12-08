@@ -8,8 +8,11 @@ import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { ContinueOffer, useContinue } from "@/components/progress";
 import { NeonSnakeIcon } from "@/components/landing/GameIcons";
+import { useTranslations } from "next-intl";
 
 export function GameNeonSnake() {
+  const t = useTranslations("play.neonsnake");
+  const tc = useTranslations("play.common");
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } =
     useGameSession("neonsnake");
@@ -186,8 +189,8 @@ export function GameNeonSnake() {
       <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${gameState.score} in Neon Snake! Sign in to save your score to the leaderboard.`}
+          title={tc("saveTitle")}
+          subtitle={t("loginSubtitle", { score: gameState.score })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -201,7 +204,7 @@ export function GameNeonSnake() {
               Neon Snake
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
-              Slither through the grid, absorb energy cells, and chase your high score.
+              {t("subtitle")}
             </p>
           </div>
 
@@ -209,7 +212,7 @@ export function GameNeonSnake() {
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-                Score
+                {tc("score")}
               </span>
               <span className="font-mono text-lg font-bold text-foreground tabular-nums">
                 {gameState.score}
@@ -217,7 +220,7 @@ export function GameNeonSnake() {
             </div>
             <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-                Best
+                {tc("best")}
               </span>
               <span
                 className="text-lg font-bold text-accent tabular-nums"
@@ -239,12 +242,12 @@ export function GameNeonSnake() {
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
               ↑↓←→
             </kbd>
-            <span>steer</span>
+            <span>{t("steer")}</span>
             <span className="mx-1 text-border">|</span>
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              Space
+              {tc("space")}
             </kbd>
-            <span>pause</span>
+            <span>{t("pauseHint")}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -252,8 +255,8 @@ export function GameNeonSnake() {
               <button
                 type="button"
                 onClick={pauseGame}
-                aria-label={gameState.status === "PAUSED" ? "Resume" : "Pause"}
-                title={gameState.status === "PAUSED" ? "Resume (Space)" : "Pause (Space)"}
+                aria-label={gameState.status === "PAUSED" ? t("resume") : t("pause")}
+                title={gameState.status === "PAUSED" ? t("resumeKey") : t("pauseKey")}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 {gameState.status === "PAUSED" ? (
@@ -261,7 +264,7 @@ export function GameNeonSnake() {
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
                     </svg>
-                    <span>Resume</span>
+                    <span>{t("resume")}</span>
                   </>
                 ) : (
                   <>
@@ -269,7 +272,7 @@ export function GameNeonSnake() {
                       <rect x="6" y="4" width="4" height="16" rx="1" />
                       <rect x="14" y="4" width="4" height="16" rx="1" />
                     </svg>
-                    <span>Pause</span>
+                    <span>{t("pause")}</span>
                   </>
                 )}
               </button>
@@ -278,8 +281,8 @@ export function GameNeonSnake() {
             <button
               type="button"
               onClick={toggleMute}
-              aria-label={isMuted ? "Unmute Audio" : "Mute Audio"}
-              title={isMuted ? "Unmute Audio (M)" : "Mute Audio (M)"}
+              aria-label={isMuted ? t("unmute") : t("mute")}
+              title={isMuted ? t("unmuteKey") : t("muteKey")}
               className="p-2 rounded-lg border border-border bg-surface text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-all cursor-pointer shadow-xs active:scale-95"
             >
               {isMuted ? (
@@ -332,7 +335,7 @@ export function GameNeonSnake() {
                 <polyline points="1 4 1 10 7 10" />
                 <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
               </svg>
-              Restart
+              {tc("restart")}
             </button>
           </div>
         </div>
@@ -394,10 +397,10 @@ export function GameNeonSnake() {
                   <NeonSnakeIcon size={32} />
                 </div>
                 <h2 className="text-2xl font-black text-foreground tracking-tight mb-1">
-                  Ready to Glide?
+                  {t("ready")}
                 </h2>
                 <p className="text-xs text-foreground-secondary max-w-[280px] mb-5 leading-relaxed">
-                  Guide your neon serpent through the cyber grid. Absorb glowing energy cells without colliding into the perimeter or your own trail.
+                  {t("intro")}
                 </p>
                 <button
                   type="button"
@@ -407,7 +410,7 @@ export function GameNeonSnake() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
-                  Start Run
+                  {t("start")}
                 </button>
               </div>
             )}
@@ -416,10 +419,10 @@ export function GameNeonSnake() {
             {gameState.status === "PAUSED" && (
               <div className="absolute inset-0 bg-background/85 flex flex-col items-center justify-center p-6 text-center z-10">
                 <h2 className="text-2xl font-black text-foreground">
-                  Run Suspended
+                  {t("suspended")}
                 </h2>
                 <span className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen mt-1 mb-4">
-                  System Paused
+                  {t("systemPaused")}
                 </span>
                 <div className="flex items-center gap-3">
                   <button
@@ -430,14 +433,14 @@ export function GameNeonSnake() {
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
                     </svg>
-                    Resume
+                    {t("resume")}
                   </button>
                   <button
                     type="button"
                     onClick={resetGame}
                     className="px-4 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary font-semibold text-xs transition-all active:scale-95 cursor-pointer"
                   >
-                    Quit
+                    {t("quit")}
                   </button>
                 </div>
               </div>
@@ -448,22 +451,22 @@ export function GameNeonSnake() {
               <div className="absolute inset-0 bg-background/92 flex flex-col items-center justify-center p-6 text-center z-10 animate-in fade-in duration-200">
                 <span className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen mb-1">
                   {gameState.gameOverReason === "WALL_COLLISION"
-                    ? "Perimeter Boundary Impact"
+                    ? t("reason.wall")
                     : gameState.gameOverReason === "SELF_COLLISION"
-                    ? "Self-Trajectory Collision"
+                    ? t("reason.self")
                     : gameState.gameOverReason === "VICTORY"
-                    ? "Cyberspace Mastered — Victory!"
-                    : "Signal Lost"}
+                    ? t("reason.victory")
+                    : t("reason.lost")}
                 </span>
 
                 <h2 className="text-2xl font-black text-foreground mb-3">
-                  Game Over
+                  {tc("gameOver")}
                 </h2>
 
                 <div className="grid grid-cols-3 gap-2.5 w-full max-w-[280px] mb-5">
                   <div className="flex flex-col items-center p-2 rounded-xl border border-border bg-surface">
                     <span className="text-[9px] uppercase text-foreground-muted font-semibold">
-                      Score
+                      {tc("score")}
                     </span>
                     <span className="text-lg font-mono font-bold text-foreground">
                       {gameState.score}
@@ -471,7 +474,7 @@ export function GameNeonSnake() {
                   </div>
                   <div className="flex flex-col items-center p-2 rounded-xl border border-border bg-surface">
                     <span className="text-[9px] uppercase text-foreground-muted font-semibold">
-                      Best
+                      {tc("best")}
                     </span>
                     <span className="text-lg font-mono font-bold text-accent">
                       {displayHighScore}
@@ -479,7 +482,7 @@ export function GameNeonSnake() {
                   </div>
                   <div className="flex flex-col items-center p-2 rounded-xl border border-border bg-surface">
                     <span className="text-[9px] uppercase text-foreground-muted font-semibold">
-                      Length
+                      {t("length")}
                     </span>
                     <span className="text-lg font-mono font-bold text-cyan-400">
                       {gameState.length}
@@ -504,7 +507,7 @@ export function GameNeonSnake() {
                     <polyline points="1 4 1 10 7 10" />
                     <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                   </svg>
-                  Play Again
+                  {tc("playAgain")}
                 </button>
               </div>
             )}
@@ -518,7 +521,7 @@ export function GameNeonSnake() {
             <button
               type="button"
               onClick={() => changeDirection("UP")}
-              aria-label="Move Up"
+              aria-label={t("move.up")}
               className="h-11 flex items-center justify-center rounded-xl bg-surface border border-border text-foreground-secondary active:bg-surface-hover hover:border-accent/40 transition-colors shadow-xs cursor-pointer"
             >
               <svg
@@ -539,7 +542,7 @@ export function GameNeonSnake() {
             <button
               type="button"
               onClick={() => changeDirection("LEFT")}
-              aria-label="Move Left"
+              aria-label={t("move.left")}
               className="h-11 flex items-center justify-center rounded-xl bg-surface border border-border text-foreground-secondary active:bg-surface-hover hover:border-accent/40 transition-colors shadow-xs cursor-pointer"
             >
               <svg
@@ -561,7 +564,7 @@ export function GameNeonSnake() {
             <button
               type="button"
               onClick={() => changeDirection("RIGHT")}
-              aria-label="Move Right"
+              aria-label={t("move.right")}
               className="h-11 flex items-center justify-center rounded-xl bg-surface border border-border text-foreground-secondary active:bg-surface-hover hover:border-accent/40 transition-colors shadow-xs cursor-pointer"
             >
               <svg
@@ -582,7 +585,7 @@ export function GameNeonSnake() {
             <button
               type="button"
               onClick={() => changeDirection("DOWN")}
-              aria-label="Move Down"
+              aria-label={t("move.down")}
               className="h-11 flex items-center justify-center rounded-xl bg-surface border border-border text-foreground-secondary active:bg-surface-hover hover:border-accent/40 transition-colors shadow-xs cursor-pointer"
             >
               <svg

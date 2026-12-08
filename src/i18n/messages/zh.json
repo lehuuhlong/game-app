@@ -2710,6 +2710,39 @@
         "pause": "暂停 / 继续",
         "mute": "切换静音"
       }
+    },
+    "neonsnake": {
+      "loginSubtitle": "你在 Neon Snake 中获得了 {score} 分！登录即可把分数保存到排行榜。",
+      "subtitle": "在网格中穿行，吸收能量方块，冲击最高分。",
+      "steer": "转向",
+      "pauseHint": "暂停",
+      "pause": "暂停",
+      "resume": "继续",
+      "pauseKey": "暂停（空格）",
+      "resumeKey": "继续（空格）",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteKey": "静音 (M)",
+      "unmuteKey": "取消静音 (M)",
+      "ready": "准备好出发了吗？",
+      "intro": "引导你的霓虹蛇穿越赛博网格。吸收发光的能量方块，别撞到边界或自己的身体。",
+      "start": "开始",
+      "suspended": "本局已暂停",
+      "systemPaused": "系统已暂停",
+      "quit": "退出",
+      "reason": {
+        "wall": "撞到边界",
+        "self": "撞到自己",
+        "victory": "征服赛博空间——胜利！",
+        "lost": "信号丢失"
+      },
+      "length": "长度",
+      "move": {
+        "up": "向上",
+        "left": "向左",
+        "right": "向右",
+        "down": "向下"
+      }
     }
   }
 }
