@@ -3,7 +3,7 @@
 /**
  * The friends list: add by name, answer requests, see who is online and what they play, invite
  * online friends into your waiting room, join a friend's open room or watch their match.
- * `compact` is the navbar popover; the full version is the /friends page.
+ * `compact` is the navbar popover (no add-by-name form: that lives on the /friends page, the full version).
  */
 
 import { useId, useMemo, useState, type FormEvent } from "react";
@@ -306,7 +306,7 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
   const myRoom = self?.room;
   return (
     <div className="space-y-4">
-      <AddFriend />
+      {!compact && <AddFriend />}
 
       {live && myRoom?.status === "waiting" && (
         <p className="rounded-[4px] bg-[rgb(255_219_51/0.34)] px-3 py-2 font-hand text-[14px] leading-snug text-foreground">
@@ -345,7 +345,7 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
         </h3>
         {friends.length === 0 ? (
           <p className="py-3 font-hand text-[16px] text-foreground-muted">
-            {t("empty")}
+            {t(compact ? "emptyCompact" : "empty")}
           </p>
         ) : (
           <ul className={`divide-y divide-[color:var(--rule-major)] ${compact ? "max-h-[min(22rem,50vh)] overflow-y-auto pr-1" : ""}`}>
