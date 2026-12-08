@@ -184,10 +184,10 @@ export function GameFlappyBird() {
 
   // Medal for score milestones
   const getMedalBadge = (score: number) => {
-    if (score >= 50) return { name: "Platinum Medal", icon: "💎", color: "text-cyan-400 border-cyan-400/40 bg-cyan-500/10" };
-    if (score >= 30) return { name: "Gold Medal", icon: "🥇", color: "text-amber-400 border-amber-400/40 bg-amber-500/10" };
-    if (score >= 15) return { name: "Silver Medal", icon: "🥈", color: "text-slate-300 border-slate-300/40 bg-slate-500/10" };
-    if (score >= 5) return { name: "Bronze Medal", icon: "🥉", color: "text-amber-600 border-amber-600/40 bg-amber-700/10" };
+    if (score >= 50) return { name: "Platinum Medal", color: "text-cyan-300 border-cyan-300/40" };
+    if (score >= 30) return { name: "Gold Medal", color: "text-amber-300 border-amber-300/40" };
+    if (score >= 15) return { name: "Silver Medal", color: "text-slate-300 border-slate-300/40" };
+    if (score >= 5) return { name: "Bronze Medal", color: "text-orange-300 border-orange-300/40" };
     return null;
   };
 
@@ -283,7 +283,8 @@ export function GameFlappyBird() {
         {/* ── Canvas Container ────────────────────────────────────── */}
         <div ref={containerRef} className="w-full flex justify-center">
           <div
-            className="relative rounded-2xl border border-border bg-slate-950 overflow-hidden shadow-xl"
+            data-surface="arena"
+            className="dark screen relative overflow-hidden"
             style={{
               width: config.canvasWidth * canvasScale,
               height: config.canvasHeight * canvasScale,
@@ -307,20 +308,28 @@ export function GameFlappyBird() {
 
             {/* Pre-game Overlay */}
             {!gameState.isPlaying && !gameState.isGameOver && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/20 backdrop-blur-[2px] p-6">
-                <div className="pointer-events-auto w-full max-w-[300px] rounded-3xl border border-white/20 bg-slate-950/85 p-6 text-center text-white shadow-2xl backdrop-blur-md">
-                  <div className="text-5xl animate-bounce" aria-hidden="true">
-                    🐤
-                  </div>
-                  <h2 className="mt-2 text-2xl font-black tracking-tight">Ready to Fly?</h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/30 p-6">
+                <div className="pointer-events-auto w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-6 text-center shadow-xl">
+                  <svg
+                    className="mx-auto h-12 w-12 text-accent motion-safe:animate-bounce"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <ellipse cx="11" cy="13" rx="7" ry="5.5" />
+                    <path d="M6 13c1.5-2.5 4-2.5 5 0" />
+                    <circle cx="14.5" cy="11" r="0.9" fill="currentColor" />
+                    <path d="M18 12.5l3.5 1-3.4 1.3" />
+                  </svg>
+                  <h2 className="mt-2 font-hand text-2xl font-bold text-foreground">Ready to fly?</h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-foreground-secondary">
                     Press Space, ↑, or tap anywhere to flap upwards through the pipes.
                   </p>
-                  <button
-                    type="button"
-                    onClick={startGame}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-black text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
-                  >
+                  <button type="button" onClick={startGame} className="btn-ink mt-5 w-full">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
                     </svg>
@@ -332,38 +341,35 @@ export function GameFlappyBird() {
 
             {/* Game Over Overlay */}
             {gameState.isGameOver && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/40 backdrop-blur-[3px] p-6">
-                <div className="pointer-events-auto w-full max-w-[310px] rounded-3xl border border-white/20 bg-slate-950/90 p-6 text-center text-white shadow-2xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
-                  <div className="text-xs font-bold uppercase tracking-[0.24em] text-rose-400">
-                    Game Over
-                  </div>
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/50 p-6">
+                <div className="pointer-events-auto w-full max-w-[310px] rounded-2xl border border-border bg-surface/95 p-6 text-center shadow-xl animate-in fade-in zoom-in-95 duration-200">
+                  <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
+                    Game over
+                  </p>
 
                   {gameState.isNewHighScore && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-xs font-black text-amber-300 animate-pulse">
-                      <span>✨</span> New High Score! <span>✨</span>
-                    </div>
+                    <p className="stamp stamp-in mt-2 inline-block text-xs">New high score</p>
                   )}
 
-                  <div className="mt-3 text-5xl font-black tracking-tight tabular-nums text-white">
+                  <div className="mt-3 font-mono text-5xl font-bold tabular-nums text-foreground">
                     {gameState.score}
                   </div>
 
                   {currentMedal && (
-                    <div className={`mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${currentMedal.color}`}>
-                      <span>{currentMedal.icon}</span>
+                    <div className={`mt-2 inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-xs font-bold ${currentMedal.color}`}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="15" r="6" />
+                        <path d="M8.5 9.8L6 3h4l2 4 2-4h4l-2.5 6.8" />
+                      </svg>
                       <span>{currentMedal.name}</span>
                     </div>
                   )}
 
-                  <p className="mt-2 text-xs font-medium text-slate-300">
-                    Best: <span className="font-bold text-amber-400 tabular-nums">{displayHighScore}</span>
+                  <p className="mt-2 text-xs font-medium text-foreground-secondary">
+                    Best: <span className="font-mono font-bold tabular-nums text-accent">{displayHighScore}</span>
                   </p>
 
-                  <button
-                    type="button"
-                    onClick={startGame}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-cta hover:bg-cta-hover px-5 py-3 text-sm font-black text-cta-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
-                  >
+                  <button type="button" onClick={startGame} className="btn-ink mt-5 w-full">
                     <svg
                       width="16"
                       height="16"

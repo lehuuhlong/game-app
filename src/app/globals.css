@@ -407,6 +407,10 @@
   .sticky-note {
     background-color: var(--note-color, var(--sticky));
     color: #2b2614;
+    /* The page pen is only 3.7–4.1:1 on the note colours; this one is at least 4.6:1, so small
+       pen labels on a note pass AA (the theme is `inline`, so `text-pen` follows). */
+    --pen: #b3263b;
+    --pen-hover: #9a1f33;
     border-radius: 2px;
     rotate: var(--note-rot, 1.5deg);
     box-shadow:

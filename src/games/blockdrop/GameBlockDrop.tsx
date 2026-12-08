@@ -477,11 +477,8 @@ export function GameBlockDrop() {
           <div className="relative flex flex-col items-center">
             {/* Board Frame */}
             <div
-              className="relative p-2 rounded-2xl border-4 border-slate-700/80 dark:border-slate-800 bg-slate-950 shadow-2xl overflow-hidden"
-              style={{
-                boxShadow:
-                  '0 20px 50px -10px rgba(0,0,0,0.7), inset 0 0 20px rgba(0,0,0,0.8)',
-              }}
+              data-surface="arena"
+              className="dark screen relative p-2 overflow-hidden"
             >
               {/* Line Clear Flash & Reward Toast Effect */}
               <AnimatePresence>
@@ -503,14 +500,14 @@ export function GameBlockDrop() {
                       transition={{ duration: 0.35, ease: 'easeOut' }}
                       className="absolute top-1/3 left-1/2 -translate-x-1/2 z-25 pointer-events-none whitespace-nowrap"
                     >
-                      <span className="px-3 py-1 rounded-full bg-slate-900/90 border border-cyan-400/60 text-cyan-300 font-black text-xs sm:text-sm tracking-wider shadow-lg shadow-cyan-500/25">
+                      <span className="px-3 py-1 rounded-full bg-surface border border-border text-accent font-mono font-bold text-xs sm:text-sm tracking-wider shadow-lg">
                         {lastClearEffect.lines === 4
-                          ? '🔥 TETRIS CLEAR! +800'
+                          ? 'QUAD CLEAR! +800'
                           : lastClearEffect.lines === 3
-                          ? '✨ TRIPLE CLEAR! +500'
+                          ? 'TRIPLE CLEAR! +500'
                           : lastClearEffect.lines === 2
-                          ? '⚡ DOUBLE CLEAR! +300'
-                          : '✓ LINE CLEAR! +100'}
+                          ? 'DOUBLE CLEAR! +300'
+                          : 'LINE CLEAR! +100'}
                       </span>
                     </motion.div>
                   </>
@@ -617,16 +614,16 @@ export function GameBlockDrop() {
 
               {/* ── Overlay: Pause ─────────────────────────────────── */}
               {isPaused && !isGameOver && (
-                <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-30">
-                  <h2 className="text-2xl font-black text-white tracking-wider uppercase mb-2">
-                    Game Paused
+                <div className="absolute inset-0 bg-background/85 flex flex-col items-center justify-center p-6 text-center z-30">
+                  <h2 className="font-hand text-2xl font-bold text-foreground mb-2">
+                    Paused
                   </h2>
-                  <p className="text-xs text-slate-400 mb-6">
+                  <p className="text-xs text-foreground-secondary mb-6">
                     Take a breath. Press P or button below to resume.
                   </p>
                   <button
                     onClick={togglePause}
-                    className="px-6 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-sm shadow-lg transition-transform active:scale-95 cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground font-bold text-sm shadow-lg transition-transform active:scale-95 cursor-pointer"
                   >
                     Resume Game
                   </button>
@@ -635,31 +632,31 @@ export function GameBlockDrop() {
 
               {/* ── Overlay: Game Over ──────────────────────────────── */}
               {isGameOver && (
-                <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-30 animate-in fade-in zoom-in-95 duration-200">
-                  <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-500 mb-3 shadow-lg">
+                <div className="absolute inset-0 bg-background/90 flex flex-col items-center justify-center p-6 text-center z-30 animate-in fade-in zoom-in-95 duration-200">
+                  <div className="w-12 h-12 rounded-2xl border border-border bg-surface flex items-center justify-center text-pen mb-3">
                     <TrophyIcon size={24} />
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mb-1">
+                  <h2 className="font-hand text-2xl sm:text-3xl font-bold text-foreground mb-1">
                     Game Over
                   </h2>
-                  <p className="text-xs text-slate-400 max-w-[200px] mb-5">
+                  <p className="text-xs text-foreground-secondary max-w-[200px] mb-5">
                     The stack reached the top!
                   </p>
 
                   <div className="grid grid-cols-2 gap-2 w-full max-w-[220px] mb-6">
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-2.5">
-                      <div className="text-[10px] text-slate-400 font-semibold uppercase">
+                    <div className="rounded-xl border border-border bg-surface p-2.5">
+                      <div className="font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
                         Score
                       </div>
-                      <div className="text-lg font-bold text-white tabular-nums">
+                      <div className="font-mono text-lg font-bold text-foreground tabular-nums">
                         {score}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-2.5">
-                      <div className="text-[10px] text-slate-400 font-semibold uppercase">
+                    <div className="rounded-xl border border-border bg-surface p-2.5">
+                      <div className="font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
                         Lines
                       </div>
-                      <div className="text-lg font-bold text-emerald-400 tabular-nums">
+                      <div className="font-mono text-lg font-bold text-accent tabular-nums">
                         {lines}
                       </div>
                     </div>
@@ -670,19 +667,19 @@ export function GameBlockDrop() {
                       onClick={() => setShowLogin(true)}
                       className="mb-3 px-5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs hover:bg-amber-500/30 transition-all flex items-center gap-1.5 cursor-pointer"
                     >
-                      <span>⚡</span> Sign in to save high score
+                      Sign in to save high score
                     </button>
                   ) : saveStatus === 'saving' ? (
                     <div className="mb-3 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 font-medium text-[11px] flex items-center gap-1.5">
-                      <span className="text-xs">⏳</span> Saving score...
+                      Saving score…
                     </div>
                   ) : saveStatus === 'saved' ? (
                     <div className="mb-3 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium text-[11px] flex items-center gap-1.5">
-                      <span>✓</span> Score saved to Leaderboard
+                      Score saved to the leaderboard
                     </div>
                   ) : saveStatus === 'error' ? (
                     <div className="mb-3 px-3.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 font-medium text-[11px] flex items-center gap-1.5">
-                      <span>⚠️</span> Could not save score
+                      Could not save score
                     </div>
                   ) : null}
 
@@ -695,7 +692,7 @@ export function GameBlockDrop() {
                     </button>
                     <Link
                       href="/leaderboard?game=blockdrop"
-                      className="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white font-bold text-xs transition-colors"
+                      className="px-4 py-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground font-bold text-xs transition-colors"
                     >
                       Leaderboard
                     </Link>
