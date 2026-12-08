@@ -1224,6 +1224,7 @@
       "friends": "Bạn bè <n>{count}</n>",
       "onlineCount": "<n>{count}</n> đang online",
       "empty": "Chưa có bạn nào. Thêm người chơi theo tên ở trên, hoặc từ trang cá nhân của họ.",
+      "emptyCompact": "Chưa có bạn nào. Thêm người chơi ở trang bạn bè, hoặc từ trang cá nhân của họ.",
       "liveHint": "Trạng thái trực tiếp hiện khi kết nối được máy chủ game.",
       "sent": "Đã gửi <n>{count}</n>",
       "chat": "Trò chuyện với {name}",

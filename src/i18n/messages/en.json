@@ -1224,6 +1224,7 @@
       "friends": "Friends <n>{count}</n>",
       "onlineCount": "<n>{count}</n> online",
       "empty": "No friends yet. Add a player by name above, or from their profile.",
+      "emptyCompact": "No friends yet. Add players on the friends page or from their profile.",
       "liveHint": "Live status appears when the game server is reachable.",
       "sent": "Sent <n>{count}</n>",
       "chat": "Chat with {name}",

@@ -1224,6 +1224,7 @@
       "friends": "好友 <n>{count}</n>",
       "onlineCount": "<n>{count}</n> 在线",
       "empty": "还没有好友。在上方按名字添加玩家，或从他们的主页添加。",
+      "emptyCompact": "还没有好友。可以在好友页面或对方的个人资料里添加。",
       "liveHint": "连接到游戏服务器后会显示实时状态。",
       "sent": "已发送 <n>{count}</n>",
       "chat": "与 {name} 聊天",
