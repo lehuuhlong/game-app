@@ -2743,6 +2743,54 @@
         "right": "Sang phải",
         "down": "Đi xuống"
       }
+    },
+    "blockdrop": {
+      "saveTitle": "Lưu điểm cao của bạn!",
+      "loginSubtitle": "Tuyệt vời! Bạn được {score, number} điểm và xóa {lines, plural, other {# hàng}}! Đăng nhập ngay để lưu điểm lên bảng xếp hạng.",
+      "subtitle": "Xếp khối, xóa hàng và chinh phục tốc độ ngày càng nhanh",
+      "pause": "Tạm dừng",
+      "resume": "Chơi tiếp",
+      "pauseKey": "Tạm dừng (P)",
+      "resumeKey": "Chơi tiếp (P)",
+      "restart": "Chơi lại",
+      "bestLabel": "Cao nhất:",
+      "level": "Cấp",
+      "speed": "Tốc độ: {n}x",
+      "lines": "Hàng",
+      "toNext": "Còn: {n}",
+      "clear": {
+        "quad": "XÓA 4 HÀNG! +800",
+        "triple": "XÓA 3 HÀNG! +500",
+        "double": "XÓA 2 HÀNG! +300",
+        "single": "XÓA HÀNG! +100"
+      },
+      "paused": "Tạm dừng",
+      "pausedHint": "Nghỉ chút đã. Nhấn P hoặc nút bên dưới để chơi tiếp.",
+      "overBody": "Khối đã chạm đỉnh!",
+      "signIn": "Đăng nhập để lưu điểm cao",
+      "saving": "Đang lưu điểm…",
+      "saved": "Đã lưu điểm lên bảng xếp hạng",
+      "saveError": "Không lưu được điểm",
+      "leaderboard": "Bảng xếp hạng",
+      "next": "Khối tiếp theo",
+      "pieces": {
+        "I": "Thanh Chân Trời",
+        "J": "Móc Coban",
+        "L": "Góc Hổ Phách",
+        "O": "Khối Mặt Trời",
+        "S": "Rắn Lục Bảo",
+        "T": "Mào Thạch Anh Tím",
+        "Z": "Ziczac Hồng Ngọc"
+      },
+      "controls": "Điều khiển",
+      "keys": {
+        "move": "Di chuyển",
+        "rotate": "Xoay",
+        "softDrop": "Thả chậm",
+        "hardDrop": "Thả nhanh",
+        "left": "Sang trái",
+        "right": "Sang phải"
+      }
     }
   }
 }

@@ -16,6 +16,7 @@ import { useGameSession } from '@/hooks/useGameSession';
 import { localSeed } from '@/lib/seededRandom';
 import { ContinueOffer, useContinue } from '@/components/progress';
 import { Link } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 
 function RotateCcwIcon({ size = 16 }: { size?: number }) {
   return (
@@ -160,6 +161,8 @@ function StatusGlyph({ kind }: { kind: 'bolt' | 'clock' | 'check' | 'alert' }) {
 }
 
 export function GameBlockDrop() {
+  const t = useTranslations('play.blockdrop');
+  const tc = useTranslations('play.common');
   const { user, refreshUser } = useAuth();
   const { startSession, ensureSessionToken, getElapsedDuration, getSeed } =
     useGameSession('blockdrop');
@@ -405,8 +408,8 @@ export function GameBlockDrop() {
       <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
-          title="Save your high score!"
-          subtitle={`Awesome! You scored ${score.toLocaleString()} points and cleared ${lines} lines! Sign in now to save your score to the global leaderboard.`}
+          title={t('saveTitle')}
+          subtitle={t('loginSubtitle', { score, lines })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -420,7 +423,7 @@ export function GameBlockDrop() {
               Retro Block <span className="text-pen">Drop</span>
             </h1>
             <p className="text-foreground-secondary text-xs sm:text-sm mt-1">
-              Stack blocks, clear lines, and conquer escalating speeds
+              {t('subtitle')}
             </p>
           </div>
 
@@ -428,17 +431,17 @@ export function GameBlockDrop() {
             <button
               onClick={togglePause}
               disabled={isGameOver}
-              aria-label={isPaused ? 'Resume Game' : 'Pause Game'}
+              aria-label={isPaused ? t('resume') : t('pause')}
               className="p-2 sm:p-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all active:scale-95 disabled:opacity-40 cursor-pointer shadow-xs"
-              title={isPaused ? 'Resume Game (P)' : 'Pause Game (P)'}
+              title={isPaused ? t('resumeKey') : t('pauseKey')}
             >
               {isPaused ? <PlayIcon size={16} /> : <PauseIcon size={16} />}
             </button>
             <button
               onClick={handleRestart}
-              aria-label="Restart Game"
+              aria-label={t('restart')}
               className="p-2 sm:p-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground transition-all active:scale-95 cursor-pointer shadow-xs"
-              title="Restart Game"
+              title={t('restart')}
             >
               <RotateCcwIcon size={16} />
             </button>
@@ -453,13 +456,13 @@ export function GameBlockDrop() {
             <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5">
               <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
                 <TrophyIcon size={13} />
-                <span>Score</span>
+                <span>{tc('score')}</span>
               </div>
               <span className="font-mono text-2xl sm:text-3xl font-bold text-foreground tabular-nums">
                 {score.toLocaleString()}
               </span>
               <div className="font-hand text-[13px] text-foreground-muted mt-1">
-                Best:{' '}
+                {t('bestLabel')}{' '}
                 <span className="font-mono font-bold text-accent tabular-nums">
                   {displayHighScore.toLocaleString()}
                 </span>
@@ -470,13 +473,13 @@ export function GameBlockDrop() {
             <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5">
               <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
                 <ZapIcon size={13} />
-                <span>Level</span>
+                <span>{t('level')}</span>
               </div>
               <span className="font-mono text-2xl sm:text-3xl font-bold text-accent tabular-nums">
                 {level}
               </span>
               <div className="font-hand text-[13px] text-foreground-muted mt-1">
-                Speed: {Math.max(1, Math.min(15, level))}x
+                {t('speed', { n: Math.max(1, Math.min(15, level)) })}
               </div>
             </div>
 
@@ -484,13 +487,13 @@ export function GameBlockDrop() {
             <div className="flex-1 md:flex-none flex flex-col items-center md:items-start rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5">
               <div className="flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-1">
                 <LayersIcon size={13} />
-                <span>Lines</span>
+                <span>{t('lines')}</span>
               </div>
               <span className="font-mono text-2xl sm:text-3xl font-bold text-foreground tabular-nums">
                 {lines}
               </span>
               <div className="font-hand text-[13px] text-foreground-muted mt-1">
-                To next: {10 - (lines % 10)}
+                {t('toNext', { n: 10 - (lines % 10) })}
               </div>
             </div>
           </div>
@@ -524,12 +527,12 @@ export function GameBlockDrop() {
                     >
                       <span className="px-3 py-1 rounded-full bg-surface border border-border text-accent font-mono font-bold text-xs sm:text-sm tracking-wider tabular-nums shadow-lg">
                         {lastClearEffect.lines === 4
-                          ? 'QUAD CLEAR! +800'
+                          ? t('clear.quad')
                           : lastClearEffect.lines === 3
-                          ? 'TRIPLE CLEAR! +500'
+                          ? t('clear.triple')
                           : lastClearEffect.lines === 2
-                          ? 'DOUBLE CLEAR! +300'
-                          : 'LINE CLEAR! +100'}
+                          ? t('clear.double')
+                          : t('clear.single')}
                       </span>
                     </motion.div>
                   </>
@@ -638,16 +641,16 @@ export function GameBlockDrop() {
               {isPaused && !isGameOver && (
                 <div className="absolute inset-0 bg-background/85 flex flex-col items-center justify-center p-6 text-center z-30">
                   <h2 className="font-hand text-2xl font-bold text-foreground mb-2">
-                    Paused
+                    {t('paused')}
                   </h2>
                   <p className="text-xs text-foreground-secondary mb-6">
-                    Take a breath. Press P or button below to resume.
+                    {t('pausedHint')}
                   </p>
                   <button
                     onClick={togglePause}
                     className="px-6 py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground font-bold text-sm shadow-lg transition-transform active:scale-95 cursor-pointer"
                   >
-                    Resume Game
+                    {t('resume')}
                   </button>
                 </div>
               )}
@@ -659,16 +662,16 @@ export function GameBlockDrop() {
                     <TrophyIcon size={24} />
                   </div>
                   <h2 className="font-hand text-2xl sm:text-3xl font-bold text-foreground mb-1">
-                    Game Over
+                    {tc('gameOver')}
                   </h2>
                   <p className="text-xs text-foreground-secondary max-w-[200px] mb-5">
-                    The stack reached the top!
+                    {t('overBody')}
                   </p>
 
                   <div className="grid grid-cols-2 gap-2 w-full max-w-[220px] mb-6">
                     <div className="rounded-xl border border-border bg-surface p-2.5">
                       <div className="font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
-                        Score
+                        {tc('score')}
                       </div>
                       <div className="font-mono text-lg font-bold text-foreground tabular-nums">
                         {score}
@@ -676,7 +679,7 @@ export function GameBlockDrop() {
                     </div>
                     <div className="rounded-xl border border-border bg-surface p-2.5">
                       <div className="font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
-                        Lines
+                        {t('lines')}
                       </div>
                       <div className="font-mono text-lg font-bold text-accent tabular-nums">
                         {lines}
@@ -689,19 +692,19 @@ export function GameBlockDrop() {
                       onClick={() => setShowLogin(true)}
                       className="mb-3 px-5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-xs hover:bg-amber-500/30 transition-all flex items-center gap-1.5 cursor-pointer"
                     >
-                      <StatusGlyph kind="bolt" /> Sign in to save high score
+                      <StatusGlyph kind="bolt" /> {t('signIn')}
                     </button>
                   ) : saveStatus === 'saving' ? (
                     <div className="mb-3 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 font-medium text-[11px] flex items-center gap-1.5">
-                      <StatusGlyph kind="clock" /> Saving score…
+                      <StatusGlyph kind="clock" /> {t('saving')}
                     </div>
                   ) : saveStatus === 'saved' ? (
                     <div className="mb-3 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium text-[11px] flex items-center gap-1.5">
-                      <StatusGlyph kind="check" /> Score saved to the leaderboard
+                      <StatusGlyph kind="check" /> {t('saved')}
                     </div>
                   ) : saveStatus === 'error' ? (
                     <div className="mb-3 px-3.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 font-medium text-[11px] flex items-center gap-1.5">
-                      <StatusGlyph kind="alert" /> Could not save score
+                      <StatusGlyph kind="alert" /> {t('saveError')}
                     </div>
                   ) : null}
 
@@ -710,13 +713,13 @@ export function GameBlockDrop() {
                       onClick={handleRestart}
                       className="px-6 py-2.5 rounded-xl bg-cta hover:bg-cta-hover text-cta-foreground font-black text-xs uppercase tracking-wider shadow-lg transition-transform active:scale-95 cursor-pointer"
                     >
-                      Play Again
+                      {tc('playAgain')}
                     </button>
                     <Link
                       href="/leaderboard?game=blockdrop"
                       className="px-4 py-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground font-bold text-xs transition-colors"
                     >
-                      Leaderboard
+                      {t('leaderboard')}
                     </Link>
                   </div>
                 </div>
@@ -729,7 +732,7 @@ export function GameBlockDrop() {
             {/* Next Piece Card */}
             <div className="flex-1 md:flex-none flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-2">
-                Next Block
+                {t('next')}
               </span>
 
               {/* 4x4 Mini Preview Matrix */}
@@ -764,41 +767,41 @@ export function GameBlockDrop() {
                 </div>
               </div>
               <span className="font-hand text-[13px] font-bold text-foreground-secondary mt-2">
-                {nextPieceDef.name}
+                {t(`pieces.${nextPiece}`)}
               </span>
             </div>
 
             {/* Quick Keyboard Reference Card */}
             <div className="hidden md:flex flex-col gap-2 rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3.5 text-xs text-foreground-muted">
               <div className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-                Controls
+                {t('controls')}
               </div>
               <div className="flex items-center justify-between">
-                <span>Move</span>
+                <span>{t('keys.move')}</span>
                 <span className="font-mono text-[10px] text-foreground">
                   ← → / A D
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Rotate</span>
+                <span>{t('keys.rotate')}</span>
                 <span className="font-mono text-[10px] text-foreground">
                   ↑ / W
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Soft Drop</span>
+                <span>{t('keys.softDrop')}</span>
                 <span className="font-mono text-[10px] text-foreground">
                   ↓ / S
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Hard Drop</span>
+                <span>{t('keys.hardDrop')}</span>
                 <span className="font-mono text-[10px] text-foreground">
-                  Space
+                  {tc('space')}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Pause</span>
+                <span>{t('pause')}</span>
                 <span className="font-mono text-[10px] text-foreground">P / Esc</span>
               </div>
             </div>
@@ -811,19 +814,19 @@ export function GameBlockDrop() {
           <div className="flex items-center justify-center gap-4 w-full">
             <button
               onClick={rotatePiece}
-              aria-label="Rotate Block"
+              aria-label={t('keys.rotate')}
               className="flex-1 py-3 rounded-xl border border-border bg-surface active:bg-surface-hover text-foreground flex items-center justify-center gap-2 font-bold text-xs shadow-xs"
             >
               <RotateCwIcon size={16} />
-              <span>Rotate</span>
+              <span>{t('keys.rotate')}</span>
             </button>
             <button
               onClick={hardDrop}
-              aria-label="Hard Drop"
+              aria-label={t('keys.hardDrop')}
               className="flex-1 py-3 rounded-xl bg-accent hover:bg-accent-hover text-white flex items-center justify-center gap-2 font-bold text-xs shadow-md active:scale-95"
             >
               <ArrowDownToLineIcon size={16} />
-              <span>Hard Drop</span>
+              <span>{t('keys.hardDrop')}</span>
             </button>
           </div>
 
@@ -831,21 +834,21 @@ export function GameBlockDrop() {
           <div className="flex items-center justify-center gap-3 w-full">
             <button
               onClick={moveLeft}
-              aria-label="Move Left"
+              aria-label={t('keys.left')}
               className="flex-1 py-3 rounded-xl border border-border bg-surface active:bg-surface-hover text-foreground flex items-center justify-center font-bold shadow-xs"
             >
               <ChevronLeftIcon size={20} />
             </button>
             <button
               onClick={softDrop}
-              aria-label="Soft Drop"
+              aria-label={t('keys.softDrop')}
               className="flex-1 py-3 rounded-xl border border-border bg-surface active:bg-surface-hover text-foreground flex items-center justify-center font-bold shadow-xs"
             >
               <ChevronDownIcon size={20} />
             </button>
             <button
               onClick={moveRight}
-              aria-label="Move Right"
+              aria-label={t('keys.right')}
               className="flex-1 py-3 rounded-xl border border-border bg-surface active:bg-surface-hover text-foreground flex items-center justify-center font-bold shadow-xs"
             >
               <ChevronRightIcon size={20} />

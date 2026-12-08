@@ -2743,6 +2743,54 @@
         "right": "오른쪽으로",
         "down": "아래로"
       }
+    },
+    "blockdrop": {
+      "saveTitle": "최고 점수를 저장하세요!",
+      "loginSubtitle": "멋져요! {score, number}점을 얻고 {lines, plural, other {#줄}}을 지웠어요! 지금 로그인해 순위표에 점수를 저장하세요.",
+      "subtitle": "블록을 쌓고 줄을 지우며 점점 빨라지는 속도를 정복하세요",
+      "pause": "일시 정지",
+      "resume": "게임 재개",
+      "pauseKey": "일시 정지 (P)",
+      "resumeKey": "게임 재개 (P)",
+      "restart": "다시 시작",
+      "bestLabel": "최고:",
+      "level": "레벨",
+      "speed": "속도: {n}x",
+      "lines": "줄",
+      "toNext": "다음까지: {n}",
+      "clear": {
+        "quad": "4줄 클리어! +800",
+        "triple": "3줄 클리어! +500",
+        "double": "2줄 클리어! +300",
+        "single": "줄 클리어! +100"
+      },
+      "paused": "일시 정지",
+      "pausedHint": "잠깐 숨 돌리세요. P 또는 아래 버튼을 눌러 재개하세요.",
+      "overBody": "블록이 꼭대기에 닿았어요!",
+      "signIn": "로그인하고 최고 점수 저장",
+      "saving": "점수 저장 중…",
+      "saved": "순위표에 점수를 저장했어요",
+      "saveError": "점수를 저장하지 못했어요",
+      "leaderboard": "순위표",
+      "next": "다음 블록",
+      "pieces": {
+        "I": "스카이라인 빔",
+        "J": "코발트 훅",
+        "L": "앰버 앵글",
+        "O": "솔라 큐브",
+        "S": "에메랄드 서펀트",
+        "T": "자수정 크레스트",
+        "Z": "루비 지그재그"
+      },
+      "controls": "조작법",
+      "keys": {
+        "move": "이동",
+        "rotate": "회전",
+        "softDrop": "소프트 드롭",
+        "hardDrop": "하드 드롭",
+        "left": "왼쪽으로",
+        "right": "오른쪽으로"
+      }
     }
   }
 }

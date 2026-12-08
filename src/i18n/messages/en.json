@@ -2743,6 +2743,54 @@
         "right": "Move right",
         "down": "Move down"
       }
+    },
+    "blockdrop": {
+      "saveTitle": "Save your high score!",
+      "loginSubtitle": "Awesome! You scored {score, number} points and cleared {lines, plural, one {# line} other {# lines}}! Sign in now to save your score to the global leaderboard.",
+      "subtitle": "Stack blocks, clear lines, and conquer escalating speeds",
+      "pause": "Pause",
+      "resume": "Resume game",
+      "pauseKey": "Pause game (P)",
+      "resumeKey": "Resume game (P)",
+      "restart": "Restart game",
+      "bestLabel": "Best:",
+      "level": "Level",
+      "speed": "Speed: {n}x",
+      "lines": "Lines",
+      "toNext": "To next: {n}",
+      "clear": {
+        "quad": "QUAD CLEAR! +800",
+        "triple": "TRIPLE CLEAR! +500",
+        "double": "DOUBLE CLEAR! +300",
+        "single": "LINE CLEAR! +100"
+      },
+      "paused": "Paused",
+      "pausedHint": "Take a breath. Press P or the button below to resume.",
+      "overBody": "The stack reached the top!",
+      "signIn": "Sign in to save high score",
+      "saving": "Saving score…",
+      "saved": "Score saved to the leaderboard",
+      "saveError": "Could not save score",
+      "leaderboard": "Leaderboard",
+      "next": "Next block",
+      "pieces": {
+        "I": "Skyline Beam",
+        "J": "Cobalt Hook",
+        "L": "Amber Angle",
+        "O": "Solar Cube",
+        "S": "Emerald Serpent",
+        "T": "Amethyst Crest",
+        "Z": "Ruby Zag"
+      },
+      "controls": "Controls",
+      "keys": {
+        "move": "Move",
+        "rotate": "Rotate",
+        "softDrop": "Soft drop",
+        "hardDrop": "Hard drop",
+        "left": "Move left",
+        "right": "Move right"
+      }
     }
   }
 }
