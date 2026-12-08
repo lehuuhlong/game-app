@@ -900,6 +900,9 @@
     "tooManyAttempts": "Too many attempts. Please wait a minute.",
     "tooManySignIns": "Too many sign-in attempts. Please wait a minute.",
     "tooManyPinNetwork": "Too many PIN attempts from this network. Please try again later.",
+    "tooManyPinAccount": "Too many PIN attempts for this account today. Please try again tomorrow.",
+    "tooManyLegacyOpens": "Too many accounts opened from this network. Please try again later.",
+    "serverBusy": "The server is busy. Please try again in a minute.",
     "pinLocked": "Too many wrong PINs. This account is locked for 15 minutes.",
     "tooManySessions": "Too many game sessions started. Please slow down.",
     "tooManyMatches": "Too many match submissions. Please slow down.",
@@ -1730,7 +1733,8 @@
       "score_rejected": "Score rejected",
       "match_rejected": "Match rejected",
       "server_error": "Server error",
-      "client_error": "Page error"
+      "client_error": "Page error",
+      "account_claim": "Account claimed"
     },
     "code": "Admin",
     "home": "Home",

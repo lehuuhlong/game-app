@@ -19,11 +19,21 @@ import type { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import User from '@/models/User';
 import { currentKey, legacyRawSecrets, verificationKeys } from '@/lib/serverKeys';
+import { checkRateLimit } from '@/lib/rateLimit';
 
 export const AUTH_COOKIE = 'gp_auth';
 const COOKIE_MAX_AGE_S = 180 * 24 * 60 * 60; // 180 days
 export const PIN_MAX_ATTEMPTS = 5;
 export const PIN_LOCK_MS = 15 * 60 * 1000;
+/** PIN guesses one network may make per hour, across all accounts (one PIN tried on many accounts). */
+export const PIN_TRIES_PER_IP_PER_HOUR = 40;
+/**
+ * PIN entries one account may receive per day from anywhere (sign-in and PIN changes), on top
+ * of the 15-minute lock: a guesser spreading tries over many networks gets this many a day,
+ * not 480. Devices that already hold the account's cookie never type the PIN, so a guesser
+ * using up the day locks out new devices only.
+ */
+export const PIN_TRIES_PER_ACCOUNT_PER_DAY = 30;
 /**
  * End of the 180-day grace period for accounts without a PIN (PINs launched 2026-12-06; ends
  * 2027-06-04 24:00, UTC+7). Until then anyone may sign in to one by name (and must set a PIN
@@ -182,4 +192,71 @@ export async function requireOwner(request: Request, userId: string): Promise<Au
   }
   if (!user.pinHash) return NEEDS_PIN;
   return { ok: true, userId, hasPin: true };
+}
+
+
+export type PinAttempt =
+  | { ok: true }
+  | { ok: false; status: number; error: string; retryAfter?: number };
+
+/**
+ * Check a typed PIN against an account, counting the attempt: per-network and per-account
+ * daily caps, then the account's 5-wrong-PINs lock (one attempt is reserved atomically before
+ * the hash is checked, so parallel guesses never exceed it). Used by sign-in and by PIN changes.
+ */
+export async function checkPinAttempt(
+  userId: string,
+  pin: unknown,
+  pinHash: string | null | undefined,
+  ip: string,
+): Promise<PinAttempt> {
+  const network = await checkRateLimit(`pin_try:${ip}`, PIN_TRIES_PER_IP_PER_HOUR, 60 * 60_000);
+  if (!network.success) {
+    return { ok: false, status: 429, error: 'Too many PIN attempts from this network. Please try again later.', retryAfter: network.retryAfter ?? 3600 };
+  }
+  const account = await checkRateLimit(`pin_acct:${userId}`, PIN_TRIES_PER_ACCOUNT_PER_DAY, 24 * 60 * 60_000);
+  if (!account.success) {
+    return { ok: false, status: 429, error: 'Too many PIN attempts for this account today. Please try again tomorrow.', retryAfter: account.retryAfter };
+  }
+
+  const now = new Date();
+  const reserved = await User.findOneAndUpdate(
+    {
+      _id: userId,
+      pinFailCount: { $not: { $gte: PIN_MAX_ATTEMPTS } },
+      $or: [{ pinLockedUntil: null }, { pinLockedUntil: { $lte: now } }],
+    },
+    { $inc: { pinFailCount: 1 } },
+    { new: true },
+  ).select('+pinFailCount +pinLockedUntil');
+  if (!reserved) {
+    const locked = await User.findById(userId).select('+pinLockedUntil +pinFailCount').lean();
+    let until = locked?.pinLockedUntil ? new Date(locked.pinLockedUntil).getTime() : 0;
+    if (until <= Date.now()) {
+      // Attempts used up but the lock was not written yet (a parallel request is doing it).
+      until = Date.now() + PIN_LOCK_MS;
+      await User.updateOne({ _id: userId }, { $set: { pinFailCount: 0, pinLockedUntil: new Date(until) } });
+    }
+    const mins = Math.max(1, Math.ceil((until - Date.now()) / 60_000));
+    return { ok: false, status: 423, error: `Too many wrong PINs. Try again in ${mins} minute${mins > 1 ? 's' : ''}.` };
+  }
+
+  if (!isValidPin(pin) || !(await verifyPinHash(pin, pinHash))) {
+    const fails = reserved.pinFailCount ?? PIN_MAX_ATTEMPTS;
+    const lock = fails >= PIN_MAX_ATTEMPTS;
+    if (lock) {
+      await User.updateOne({ _id: userId }, { $set: { pinFailCount: 0, pinLockedUntil: new Date(Date.now() + PIN_LOCK_MS) } });
+    }
+    const left = PIN_MAX_ATTEMPTS - fails;
+    return {
+      ok: false,
+      status: lock ? 423 : 401,
+      error: lock
+        ? 'Too many wrong PINs. This account is locked for 15 minutes.'
+        : `Wrong PIN. ${left} attempt${left > 1 ? 's' : ''} left.`,
+    };
+  }
+  // Correct PIN: give the reserved attempt back and clear any old lock.
+  await User.updateOne({ _id: userId }, { $set: { pinFailCount: 0, pinLockedUntil: null } });
+  return { ok: true };
 }

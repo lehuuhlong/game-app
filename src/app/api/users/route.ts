@@ -12,7 +12,7 @@ import User from '@/models/User';
 import { avatarSrc } from '@/lib/avatar';
 import { escapeRegex, sanitizeUsername, usernameKey } from '@/lib/username';
 
-const PUBLIC_FIELDS = '-__v -pikachuSavedGame -pinVersion -usernameKey';
+const PUBLIC_FIELDS = '-__v -pikachuSavedGame -pinVersion -usernameKey -banned';
 
 function intParam(value: string | null, fallback: number, min: number, max: number): number {
   const n = parseInt(value ?? '', 10);

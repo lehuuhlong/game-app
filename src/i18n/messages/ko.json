@@ -900,6 +900,9 @@
     "tooManyAttempts": "시도가 너무 많아요. 1분만 기다려 주세요.",
     "tooManySignIns": "로그인 시도가 너무 많아요. 1분만 기다려 주세요.",
     "tooManyPinNetwork": "이 네트워크에서 PIN 시도가 너무 많아요. 나중에 다시 시도해 주세요.",
+    "tooManyPinAccount": "오늘 이 계정에 PIN 시도가 너무 많아요. 내일 다시 시도해 주세요.",
+    "tooManyLegacyOpens": "이 네트워크에서 계정을 너무 많이 열었어요. 나중에 다시 시도해 주세요.",
+    "serverBusy": "서버가 바빠요. 1분 후에 다시 시도해 주세요.",
     "pinLocked": "PIN을 너무 많이 틀렸어요. 이 계정은 15분간 잠겨요.",
     "tooManySessions": "게임을 너무 많이 시작했어요. 조금 천천히 해 주세요.",
     "tooManyMatches": "경기 결과 제출이 너무 많아요. 조금 천천히 해 주세요.",
@@ -1730,7 +1733,8 @@
       "score_rejected": "점수 거부",
       "match_rejected": "경기 거부",
       "server_error": "서버 오류",
-      "client_error": "페이지 오류"
+      "client_error": "페이지 오류",
+      "account_claim": "이전 계정 인수"
     },
     "code": "관리",
     "home": "홈",

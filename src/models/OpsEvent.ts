@@ -19,6 +19,7 @@ export const OPS_EVENT_KINDS = [
   'match_rejected',
   'server_error',
   'client_error',
+  'account_claim',
 ] as const;
 export type OpsEventKind = (typeof OPS_EVENT_KINDS)[number];
 

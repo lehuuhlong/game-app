@@ -14,8 +14,7 @@ import dbConnect from "@/lib/mongodb";
 import User from "@/models/User";
 import { avatarSrc } from "@/lib/avatar";
 import {
-  PIN_LOCK_MS,
-  PIN_MAX_ATTEMPTS,
+  checkPinAttempt,
   getAuthClaims,
   hashPin,
   isValidPin,
@@ -23,17 +22,29 @@ import {
   legacyClaimOpen,
   requireOwner,
   setAuthCookie,
-  verifyPinHash,
 } from "@/lib/authSession";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { sanitizeUsername, usernameKey, validateUsername } from "@/lib/username";
 import { renameUser } from "@/lib/renameUser";
 
-/** PIN guesses one network may make per hour, across all accounts (guessing one PIN on many accounts). */
-const PIN_TRIES_PER_IP_PER_HOUR = 40;
-
 const LEGACY_CLOSED_ERROR =
   "This account has no PIN and can only be opened from a device that signed in to it before.";
+
+/** Accounts without a PIN one network may open by name per hour (claim window only). */
+const LEGACY_OPENS_PER_IP_PER_HOUR = 10;
+const LEGACY_RATE_ERROR = "Too many accounts opened from this network. Please try again later.";
+
+/**
+ * Opening an account without a PIN by name (no cookie for it yet) during the claim window:
+ * capped per network, so nobody can sweep the old accounts and set PINs on them.
+ */
+async function legacyOpenRateLimited(request: Request, user: UserDoc): Promise<boolean> {
+  const claims = getAuthClaims(request);
+  const signedIn = claims?.userId === user._id.toString() && claims.pinVersion === (user.pinVersion ?? 0);
+  if (signedIn || !legacyClaimOpen()) return false;
+  const rate = await checkRateLimit(`legacy_open:${getClientIp(request)}`, LEGACY_OPENS_PER_IP_PER_HOUR, 60 * 60_000);
+  return !rate.success;
+}
 
 type UserDoc = InstanceType<typeof User>;
 
@@ -164,6 +175,10 @@ export async function GET(request: Request) {
       );
     }
 
+    if (!hasPin && (await legacyOpenRateLimited(request, user))) {
+      return NextResponse.json({ error: LEGACY_RATE_ERROR }, { status: 429 });
+    }
+
     const res = NextResponse.json({ user: toClientUser(user, hasPin) });
     // Rolling cookie: keeps a signed-in device signed in.
     setAuthCookie(res, userId, user.pinVersion ?? 0);
@@ -223,64 +238,18 @@ export async function POST(request: Request) {
       if (pin === undefined || pin === null || pin === "") {
         return NextResponse.json({ step: "pin", username: user.username });
       }
-      // Guessing one common PIN across many accounts is capped per network, on top of the
-      // per-account lock below.
-      const tries = await checkRateLimit(`pin_try:${ip}`, PIN_TRIES_PER_IP_PER_HOUR, 60 * 60_000);
-      if (!tries.success) {
+      // Capped per network and per account per day, on top of the account's 5-wrong-PINs lock.
+      const attempt = await checkPinAttempt(user._id.toString(), pin, user.pinHash, ip);
+      if (!attempt.ok) {
         return NextResponse.json(
-          { error: "Too many PIN attempts from this network. Please try again later." },
-          { status: 429, headers: { "Retry-After": String(tries.retryAfter ?? 3600) } }
+          { error: attempt.error },
+          { status: attempt.status, headers: attempt.retryAfter ? { "Retry-After": String(attempt.retryAfter) } : undefined }
         );
       }
-      // Reserve one attempt atomically before checking the PIN, so parallel guesses can never
-      // exceed PIN_MAX_ATTEMPTS per lock window.
-      const now = new Date();
-      const reserved = await User.findOneAndUpdate(
-        {
-          _id: user._id,
-          pinFailCount: { $not: { $gte: PIN_MAX_ATTEMPTS } },
-          $or: [{ pinLockedUntil: null }, { pinLockedUntil: { $lte: now } }],
-        },
-        { $inc: { pinFailCount: 1 } },
-        { new: true }
-      ).select("+pinFailCount +pinLockedUntil");
-      if (!reserved) {
-        const locked = await User.findById(user._id).select("+pinLockedUntil +pinFailCount").lean();
-        let until = locked?.pinLockedUntil ? new Date(locked.pinLockedUntil).getTime() : 0;
-        if (until <= Date.now()) {
-          // Attempts used up but the lock was not written yet (a parallel request is doing it).
-          until = Date.now() + PIN_LOCK_MS;
-          await User.updateOne({ _id: user._id }, { $set: { pinFailCount: 0, pinLockedUntil: new Date(until) } });
-        }
-        const mins = Math.max(1, Math.ceil((until - Date.now()) / 60_000));
-        return NextResponse.json(
-          { error: `Too many wrong PINs. Try again in ${mins} minute${mins > 1 ? "s" : ""}.` },
-          { status: 423 }
-        );
-      }
-
-      if (!isValidPin(pin) || !(await verifyPinHash(pin, user.pinHash))) {
-        const fails = reserved.pinFailCount ?? PIN_MAX_ATTEMPTS;
-        const lock = fails >= PIN_MAX_ATTEMPTS;
-        if (lock) {
-          await User.updateOne(
-            { _id: user._id },
-            { $set: { pinFailCount: 0, pinLockedUntil: new Date(Date.now() + PIN_LOCK_MS) } }
-          );
-        }
-        return NextResponse.json(
-          {
-            error: lock
-              ? "Too many wrong PINs. This account is locked for 15 minutes."
-              : `Wrong PIN. ${PIN_MAX_ATTEMPTS - fails} attempt${PIN_MAX_ATTEMPTS - fails > 1 ? "s" : ""} left.`,
-          },
-          { status: lock ? 423 : 401 }
-        );
-      }
-      // Correct PIN: give the reserved attempt back and clear any old lock.
-      await User.updateOne({ _id: user._id }, { $set: { pinFailCount: 0, pinLockedUntil: null } });
     } else if (!canOpenLegacy(request, user)) {
       return NextResponse.json({ error: LEGACY_CLOSED_ERROR, legacyClosed: true }, { status: 403 });
+    } else if (await legacyOpenRateLimited(request, user)) {
+      return NextResponse.json({ error: LEGACY_RATE_ERROR }, { status: 429 });
     }
 
     // Old accounts without a PIN: signed in, but read-only until a PIN is set (the client

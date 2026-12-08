@@ -26,7 +26,7 @@ import type {
   WordChainPlayer,
 } from "./types";
 import type { SignedMatchResult } from "@/types/socket";
-import { signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
+import { relayedStats, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 
 const TURN_DURATION = 20; // seconds — matches server
 
@@ -336,12 +336,7 @@ export function useWordChain(userId?: string) {
           const stored = localStorage.getItem("game-portal-user");
           if (stored && users && Array.isArray(users)) {
             const u = JSON.parse(stored);
-            const updated = users.find(
-              (x: any) =>
-                (u.id && x.id === u.id) ||
-                (u._id && x._id === u._id) ||
-                (x.username && x.username === u.username)
-            );
+            const updated = relayedStats(users, u.id);
             if (updated) {
               Object.assign(u, updated);
               localStorage.setItem("game-portal-user", JSON.stringify(u));

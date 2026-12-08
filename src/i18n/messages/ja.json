@@ -900,6 +900,9 @@
     "tooManyAttempts": "試行回数が多すぎます。1分待ってください。",
     "tooManySignIns": "サインインの試行が多すぎます。1分待ってください。",
     "tooManyPinNetwork": "このネットワークからの PIN 試行が多すぎます。後でもう一度お試しください。",
+    "tooManyPinAccount": "このアカウントへの本日の PIN 試行が多すぎます。明日もう一度お試しください。",
+    "tooManyLegacyOpens": "このネットワークから開いたアカウントが多すぎます。後でもう一度お試しください。",
+    "serverBusy": "サーバーが混み合っています。1分後にもう一度お試しください。",
     "pinLocked": "PIN の誤りが多すぎます。このアカウントは15分間ロックされます。",
     "tooManySessions": "ゲームの開始が多すぎます。少しペースを落としてください。",
     "tooManyMatches": "試合結果の送信が多すぎます。少しペースを落としてください。",
@@ -1730,7 +1733,8 @@
       "score_rejected": "スコア却下",
       "match_rejected": "試合却下",
       "server_error": "サーバーエラー",
-      "client_error": "ページエラー"
+      "client_error": "ページエラー",
+      "account_claim": "旧アカウントの引き継ぎ"
     },
     "code": "管理",
     "home": "ホーム",

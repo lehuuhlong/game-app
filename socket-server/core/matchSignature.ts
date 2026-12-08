@@ -4,13 +4,7 @@
 
 import crypto from "crypto";
 import type { Room } from "../types";
-
-/** Shared with the web app (Vercel). Without it both sides use the same built-in dev key. */
-const SECRET = process.env.MATCH_RESULT_SECRET || "game-portal-duel-result-dev-key";
-
-if (!process.env.MATCH_RESULT_SECRET && process.env.NODE_ENV === "production") {
-  console.warn("⚠️ MATCH_RESULT_SECRET is not set: match results are signed with the built-in dev key.");
-}
+import { MATCH_RESULT_SECRET as SECRET } from "./secret";
 
 export interface SignedPlayer {
   username: string;
@@ -38,14 +32,16 @@ export interface SignedMatchResult extends MatchResultFields {
 
 export type DuelResultFields = Omit<MatchResultFields, "gameType">;
 
+/**
+ * The signed string (v2): a JSON array, so no name, id or reason can spill into another field
+ * (the v1 string joined `name:userId:score` with "," and a guest named "X:<id>:0,Y" could make
+ * one signed player read as two). Players are sorted by name, so their order never matters.
+ */
 export function matchResultPayload(r: MatchResultFields): string {
-  // Keystroke Comet keeps its original tag so results signed before this change still verify
-  const tag = r.gameType === "typecomet" ? "typecomet-duel" : `${r.gameType}-match`;
   const players = [...r.players]
     .sort((a, b) => (a.username < b.username ? -1 : a.username > b.username ? 1 : 0))
-    .map((p) => `${p.username}:${p.userId ?? ""}:${p.score}`)
-    .join(",");
-  return `${tag}|${r.roomId}|${r.round}|${r.winner ?? ""}|${r.reason}|${r.issuedAt}|${players}`;
+    .map((p) => [p.username, p.userId ?? null, p.score]);
+  return JSON.stringify(["match-v2", r.gameType, r.roomId, r.round, r.winner, r.reason, r.issuedAt, players]);
 }
 
 export function signMatchResult(r: MatchResultFields): string {

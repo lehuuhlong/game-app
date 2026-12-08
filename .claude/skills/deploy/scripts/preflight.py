@@ -30,8 +30,10 @@ ENV_LINE = re.compile(r"^\s*([A-Z][A-Z0-9_]*)\s*=")
 LOCALHOST = re.compile(r"https?://(?:localhost|127\.0\.0\.1)(?::\d+)?")
 # `process.env.X || 'http://localhost:…'` fallbacks and the dev CORS default are expected.
 FALLBACK = re.compile(r"process\.env\.[A-Z_]+\s*(?:\|\||\?\?)\s*['\"]https?://localhost")
-AUTO_VARS = {"NODE_ENV", "PORT", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_GIT_COMMIT_SHA", "VERCEL_PROJECT_PRODUCTION_URL", "NEXT_RUNTIME"}
-WEB_REQUIRED = ("MONGODB_URI", "NEXT_PUBLIC_SOCKET_URL", "GAME_SESSION_SECRET")
+AUTO_VARS = {"NODE_ENV", "PORT", "RAILWAY_ENVIRONMENT", "RAILWAY_ENVIRONMENT_NAME", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_GIT_COMMIT_SHA", "VERCEL_PROJECT_PRODUCTION_URL", "NEXT_RUNTIME"}
+WEB_REQUIRED = ("MONGODB_URI", "NEXT_PUBLIC_SOCKET_URL", "GAME_SESSION_SECRET", "MATCH_RESULT_SECRET")
+# Secrets with a public development fallback: a warning locally, fail-closed in production.
+DEV_FALLBACK_SECRETS = {"GAME_SESSION_SECRET", "MATCH_RESULT_SECRET"}
 CODE_EXT = (".ts", ".tsx", ".js", ".mjs")
 SKIP_DIRS = {"node_modules", ".next", "dist", ".git"}
 
@@ -144,14 +146,15 @@ def main() -> int:
         for name in WEB_REQUIRED:
             if name in local:
                 r.ok(f".env.local defines {name}")
-            elif name == "GAME_SESSION_SECRET":
-                r.warn(".env.local lacks GAME_SESSION_SECRET (dev falls back to a built-in key; production refuses to run without it)")
+            elif name in DEV_FALLBACK_SECRETS:
+                r.warn(f".env.local lacks {name} (dev falls back to a built-in key; production refuses to run without it)")
             else:
                 r.bad(f".env.local lacks {name}")
     r.info("production values live in Vercel / Railway — confirm GAME_SESSION_SECRET (fail-closed: missing = every session/score/match API returns 500) and CLIENT_ORIGIN there")
     r.info("Upstash Redis (UPSTASH_REDIS_REST_URL/TOKEN or KV_REST_API_URL/TOKEN) must be set on Vercel: without it /api/health reports `degraded` and rate limits are per instance")
     r.info("REPLAY_MODE: ship in shadow (default), read `[replay] mismatch` runtime logs, then set enforce")
-    r.info("Online matches (all multiplayer games + Keystroke Comet duels): MATCH_RESULT_SECRET must be set to the SAME value on Vercel and Railway")
+    r.info("Online matches (all multiplayer games + Keystroke Comet duels): MATCH_RESULT_SECRET must be set to the SAME value on Vercel and Railway (fail-closed: the socket server will not start and the web app refuses socket/match tokens without it)")
+    r.info("Match signature v2: deploy the web app BEFORE the socket server (the web app also accepts v1 two-player results until 2026-12-22)")
 
     # 2. socket types
     print("── Socket types")

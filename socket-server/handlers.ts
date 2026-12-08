@@ -14,6 +14,7 @@ import { forgetSignedMatch } from "./core/matchSignature";
 import { ALL_GAME_MODULES, getGameModule, getMaxPlayers } from "./games";
 import type { GameEventContext } from "./games/types";
 import { authenticateSocket, guestName } from "./core/socketAuth";
+import { claimRoomCreation } from "./core/roomLimits";
 import { isDraining, isClosing, DRAINING_MESSAGE } from "./core/shutdown";
 import { dropSpectators, startSpectating, stopSpectating } from "./core/spectators";
 import {
@@ -169,6 +170,11 @@ export function registerSocketHandlers(io: GameIO): void {
         while (roomsCreatedAt.length && now - roomsCreatedAt[0] > 60_000) roomsCreatedAt.shift();
         if (roomsCreatedAt.length >= ROOMS_PER_MINUTE) {
           socket.emit("error", { message: "Too many rooms created. Please wait a minute." });
+          return;
+        }
+        const capped = claimRoomCreation(socket);
+        if (capped) {
+          socket.emit("error", { message: capped });
           return;
         }
         roomsCreatedAt.push(now);
@@ -361,8 +367,11 @@ export function registerSocketHandlers(io: GameIO): void {
     });
 
     socket.on("match_saved", ({ roomId, users, round }: any) => {
-      if (!roomId) return;
-      socket.to(roomId).emit("match_saved", { users, round });
+      // Only a seated player relays the saved stats to the others in the room (anyone else
+      // could push made-up profiles into the players' pages).
+      const room = typeof roomId === "string" ? rooms.get(roomId) : undefined;
+      if (!room || !room.players.some((p) => p.socketId === socket.id)) return;
+      socket.to(roomId).emit("match_saved", { users: Array.isArray(users) ? users.slice(0, 6) : [], round });
       console.log(`📊 Match stats synced for room ${roomId}`);
     });
 
@@ -412,9 +421,14 @@ export function registerSocketHandlers(io: GameIO): void {
 }
 
 function handleLeaveRoom(socket: GameSocket, roomId: string, io: GameIO) {
+  if (typeof roomId !== "string") return;
   socket.leave(roomId);
+  if (socket.data.currentRoom === roomId) socket.data.currentRoom = null;
   const room = rooms.get(roomId);
   if (!room) return;
+  // Only a seated player leaves a match: a socket without a seat here (an outsider naming the
+  // room, or a player's old socket after they reconnected) must not end it.
+  if (!room.players.some((p) => p.socketId === socket.id)) return;
 
   const mod = getGameModule(room.gameType);
 
