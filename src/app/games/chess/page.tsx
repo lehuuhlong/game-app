@@ -1,11 +1,7 @@
 import { GameChess } from "@/games/chess";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Chess — Game Portal",
-  description:
-    "Play real-time multiplayer Chess online with friends. Standard rules, FEN synchronization, and turn timers.",
-};
+export const generateMetadata = gameMetadata("chess");
 
 export default function ChessPage() {
   return (

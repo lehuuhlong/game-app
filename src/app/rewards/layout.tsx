@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Rewards — Game Portal",
-  description: "Daily check-in, daily and weekly quests, achievements, the season pass, seasonal events and the cosmetics shop.",
-};
+export const generateMetadata = pageMetadata("rewards");
 
 export default function RewardsLayout({ children }: { children: React.ReactNode }) {
   return children;

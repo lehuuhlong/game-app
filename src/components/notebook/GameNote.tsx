@@ -6,7 +6,9 @@ import { useReducedMotion } from 'framer-motion';
 import type { GameInfo } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
-import { GENRES, genreOf, playersText } from '@/components/wall/ui';
+import { GENRES, genreOf } from '@/components/wall/ui';
+import { useTranslations } from 'next-intl';
+import { useDurationText, usePlayersText } from '@/i18n/gameText';
 
 const TAPES = ['var(--tape)', 'var(--tape-pink)', 'var(--tape-blue)', 'var(--tape-mint)'];
 
@@ -66,7 +68,12 @@ export function GameNote({
   const reduce = useReducedMotion();
   usePausedSvg(artRef, Boolean(reduce) || !awake);
 
-  const genre = GENRES[genreOf(game)];
+  const genreId = genreOf(game);
+  const genre = GENRES[genreId];
+  const t = useTranslations('gameNote');
+  const tg = useTranslations('genres');
+  const playersText = usePlayersText();
+  const durationText = useDurationText();
   const lg = size === 'lg';
   const wide = layout === 'wide';
 
@@ -132,11 +139,11 @@ export function GameNote({
               {game.title}
             </p>
             {played && (
-              <span className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 font-hand text-[13px] font-bold text-pen" title="You have a record in this game">
+              <span className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 font-hand text-[13px] font-bold text-pen" title={t('playedTitle')}>
                 <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M1.5 6.5 5 10l7.5-8.5" />
                 </svg>
-                <span className="max-sm:sr-only">played</span>
+                <span className="max-sm:sr-only">{t('played')}</span>
               </span>
             )}
           </div>
@@ -147,14 +154,14 @@ export function GameNote({
               {/* Small notes keep the genre to its pencil dot and note color (the name stays for
                   screen readers); large notes write it out. */}
               <span className={lg || wide ? '' : 'sr-only'}>
-                {genre.label}
+                {tg(genreId)}
                 <span aria-hidden="true"> · </span>
               </span>
               {playersText(game.minPlayers, game.maxPlayers)}
               {duration && (
                 <>
                   <span aria-hidden="true" className="max-sm:hidden"> · </span>
-                  <span className="tabular-nums max-sm:hidden">{duration}</span>
+                  <span className="tabular-nums max-sm:hidden">{durationText(duration)}</span>
                 </>
               )}
             </span>
@@ -162,7 +169,7 @@ export function GameNote({
 
           {duel && liveRooms > 0 && (
             <p className="mt-1 font-hand text-[13px] font-bold text-genre-duels">
-              {liveRooms} {liveRooms === 1 ? 'room' : 'rooms'} open
+              {t('roomsOpen', { count: liveRooms })}
             </p>
           )}
 
@@ -181,7 +188,7 @@ export function GameNote({
             className={`note-pin stamp stamp-in bg-paper ${lg || wide ? '-top-4 right-1 h-14 w-14 text-sm sm:-right-2' : '-top-3 right-1 h-11 w-11 text-[11px] sm:-right-1.5'} [--stamp-rot:12deg]`}
             style={{ '--stamp-delay': `${0.15 + index * 0.08}s` } as CSSProperties}
           >
-            New!
+            {t('new')}
           </span>
         )}
       </div>

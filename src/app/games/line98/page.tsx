@@ -1,11 +1,7 @@
 import { GameLine98 } from "@/games/line98";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Line 98 (Color Lines) — Game Portal",
-  description:
-    "Play classic Line 98 / Color Lines puzzle game. Align 5+ same-color balls to score with combos and length bonuses!",
-};
+export const generateMetadata = gameMetadata("line98");
 
 export default function Line98Page() {
   return (

@@ -1,11 +1,7 @@
 import { GameCaro } from "@/games/caro";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Caro — Game Portal",
-  description:
-    "Play Caro — 5-in-a-row strategy game. Challenge a friend online!",
-};
+export const generateMetadata = gameMetadata("caro");
 
 export default function CaroPage() {
   return (

@@ -1,11 +1,7 @@
 import { GameWordle } from "@/games/wordle";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Wordle — Game Portal",
-  description:
-    "Guess the 5-letter word in 6 tries. Each guess reveals color-coded clues!",
-};
+export const generateMetadata = gameMetadata("wordle");
 
 export default function WordlePage() {
   return (

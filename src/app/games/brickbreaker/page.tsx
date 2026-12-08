@@ -1,26 +1,7 @@
-import type { Metadata } from 'next';
 import { GameBrickBreaker } from '@/games/brickbreaker';
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: 'Neon Brick Breaker — Game Portal',
-  description:
-    'High-octane arcade brick breaker with neon visual juice. Deflect laser-charged spheres, collect multi-ball power-ups, unlock rocket blasters, and shatter cybernetic stages.',
-  openGraph: {
-    title: 'Neon Brick Breaker — Game Portal',
-    description:
-      'High-octane arcade brick breaker with neon visual juice. Deflect laser-charged spheres, collect multi-ball power-ups, unlock rocket blasters, and shatter cybernetic stages.',
-  },
-  keywords: [
-    'neon brick breaker',
-    'arkanoid',
-    'breakout',
-    'arcade',
-    'retro game',
-    'browser game',
-    'physics action',
-    'multi-ball',
-  ],
-};
+export const generateMetadata = gameMetadata("brickbreaker", { keywords: ['neon brick breaker', 'arkanoid', 'breakout', 'arcade', 'retro game', 'browser game', 'physics action', 'multi-ball'] });
 
 export default function BrickBreakerPage() {
   return (

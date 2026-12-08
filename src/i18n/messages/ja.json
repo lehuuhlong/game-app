@@ -1,0 +1,427 @@
+{
+  "common": {
+    "skipToContent": "メインコンテンツへスキップ",
+    "closeDialog": "ダイアログを閉じる"
+  },
+  "language": {
+    "label": "言語",
+    "button": "言語：{name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — 2048、五目並べなどをプレイ",
+    "siteDescription": "モダンなウェブゲームポータル。定番パズルを遊び、ランキングで競い、友だちとリアルタイムで対戦しよう。",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "ページが見つかりません — Game Portal",
+    "pages": {
+      "games": {
+        "title": "すべてのゲーム — Game Portal",
+        "description": "Game Portal の全ゲーム一覧：パズル、アーケード、ことばゲーム、リアルタイムのオンライン対戦。"
+      },
+      "leaderboard": {
+        "title": "ランキング — Game Portal",
+        "description": "Game Portal の全ゲームのハイスコア、最速タイム、オンライン対戦成績。"
+      },
+      "daily": {
+        "title": "デイリーチャレンジ — Game Portal",
+        "description": "1日1回の共通盤面：全員が同じパズルやスコアランに1回だけ挑み、その日のランキングはリプレイで検証された結果だけを並べます。連続記録を伸ばすとボーナスコインがもらえます。"
+      },
+      "weekly": {
+        "title": "ウィークリートーナメント — Game Portal",
+        "description": "週に1つのゲーム、全員共通の盤面、5回のランク挑戦。リプレイで検証されたベスト記録で順位が決まり、週の締めくくりにランキング全体に賞品が配られます。"
+      },
+      "rewards": {
+        "title": "報酬 — Game Portal",
+        "description": "毎日のチェックイン、デイリー・ウィークリークエスト、実績、シーズンパス、季節イベント、着せ替えショップ。"
+      },
+      "friends": {
+        "title": "フレンド — Game Portal",
+        "description": "Game Portal のフレンド：誰がオンラインか、何を遊んでいるか、あなたのルームへの招待。"
+      },
+      "watch": {
+        "title": "ライブ対局 — Game Portal",
+        "description": "オンラインの五目並べ、チェス、しりとりの対局を一手ずつライブ観戦。"
+      },
+      "admin": {
+        "title": "管理 — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "ホーム",
+    "games": "ゲーム",
+    "daily": "デイリー",
+    "weekly": "ウィークリー",
+    "leaderboard": "ランキング",
+    "rewards": "報酬",
+    "watchLive": "ライブ観戦",
+    "mainLabel": "メイン",
+    "mobileLabel": "モバイルナビゲーション",
+    "brandHome": "Game Portal ホーム",
+    "newInline": "+{count} 新着",
+    "newSr": "（新着 {count} 件）",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "rewardsReadySr": "（受け取れる報酬があります）",
+    "rewardsTitle": "{coins} コイン · {streak} 日連続 · レベル {level}",
+    "rewardsLabel": "報酬：{coins} コイン、{streak} 日連続、レベル {level}",
+    "rewardsLabelReady": "報酬：{coins} コイン、{streak} 日連続、レベル {level}、受け取れる報酬あり",
+    "coins": "{count, number} コイン",
+    "streak": "{count} 日連続",
+    "level": "Lv {level}",
+    "signIn": "ログイン",
+    "signInTitle": "ログインまたはユーザー名を選ぶ",
+    "avatarAlt": "{name} のアバター",
+    "profileTitle": "{name} - プロフィール・成績・履歴を見る",
+    "profileLabel": "{name} — プロフィールと成績を見る"
+  },
+  "footer": {
+    "label": "フッター",
+    "allGames": "すべてのゲーム",
+    "top": "トップ",
+    "backToTop": "トップへ戻る",
+    "blurb": "ノートの最後のページから生まれた {games} のゲーム、うち {live} はオンラインルーム対応。ダウンロードもパスワードも不要。"
+  },
+  "status": {
+    "notFoundTitle": "このページは存在しません",
+    "notFoundMessage": "リンクが古いか、入力が間違っているかもしれません。どのゲームもゲーム一覧からワンクリックです。",
+    "browseGames": "ゲームを見る",
+    "home": "ホーム",
+    "errorCode": "エラー",
+    "errorTitle": "問題が発生しました",
+    "errorMessage": "このページが動かなくなりました。保存済みのスコアと進行状況は無事です。もう一度試すか、ゲーム一覧に戻ってください。",
+    "tryAgain": "もう一度試す",
+    "reference": "参照番号 {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "<nb><hl>ノート</hl>の</nb>最後のページで遊んだゲームが、オンラインに。",
+      "intro": "ブラウザで遊べる {count} の定番ゲーム：Caro（五目並べ）、チェス、マインスイーパー、数独、ブロック落としなど。ルームコードで友だちと対戦。ダウンロードもパスワードも不要。",
+      "playCaro": "Caro で遊ぶ",
+      "browseAll": "全 {count} ゲームを見る",
+      "serverNapping": "ゲームサーバーはお昼寝中です。ひとり用ゲームはそのまま遊べます。",
+      "countingOnline": "オンライン人数を数えています…",
+      "playersOnline": "<n>{count}</n> 人がオンライン",
+      "roomsOpen": "{count} ルーム募集中"
+    },
+    "dailyNote": {
+      "label": "デイリーチャレンジ",
+      "today": "今日",
+      "board": "チャレンジ",
+      "title": "デイリー<nb>{game}</nb>",
+      "oneBoard": "1日1回の共通盤面。",
+      "sameBoard": "全員同じ盤面、ランク挑戦は1回だけ。",
+      "newBoardIn": "次の盤面まで <b>{time}</b>",
+      "play": "今日の盤面で遊ぶ"
+    },
+    "hiScores": {
+      "title": "ハイスコア",
+      "resting": "スコアはお休み中です。しばらくしてからまた試してください。",
+      "empty": "まだスコアがありません。一番乗りしよう！",
+      "full": "ランキングをすべて見る"
+    },
+    "homework": {
+      "title": "今日の宿題",
+      "note": "締め切りは真夜中",
+      "handIn": "報酬ページで提出する",
+      "done": "完了",
+      "progress": "進捗 {progress}",
+      "play": "遊ぶ",
+      "playGame": "{game} で遊ぶ",
+      "signIn": "ログインするとチェックを残してコインを受け取れます。"
+    },
+    "hot": {
+      "title": "みんなが遊んでいる",
+      "note": "クラス中で回し読み",
+      "all": "全 {count} ゲーム"
+    },
+    "rooms": {
+      "title": "募集中のルーム",
+      "note": "ライブ",
+      "watch": "対局を観戦する",
+      "offline": "オンラインルームは現在利用できません。ひとり用ゲームはそのまま遊べます — 数分後にまた対戦してみてください。",
+      "loading": "出欠を確認しています…",
+      "empty": "まだ誰も待っていません。ルームを作って、コードを友だちに送ろう：",
+      "host": "{game} のルームを作る",
+      "hostedBy": "ホスト {name}",
+      "copied": "コピーしました！",
+      "copyFailed": "コピーできませんでした",
+      "copyCode": "ルームコード {code} をコピー",
+      "join": "参加"
+    },
+    "newArrivals": {
+      "title": "ノートの新入り",
+      "note": "追加されたばかり",
+      "cta": "遊んでみる"
+    },
+    "comingSoon": {
+      "title": "あとで描く落書き",
+      "note": "近日公開",
+      "games": {
+        "signalbastion": {
+          "category": "ストラテジー",
+          "status": "開発中",
+          "description": "六角形グリッドの中継ネットワークをドローンの群れから守り抜こう。タレットを置いてつなぎ、壁で群れのルートを曲げ、ウェーブの合間に強化する。",
+          "features": [
+            "リアルタイム経路の六角グリッド配置",
+            "連動強化できる6種類のタレット",
+            "週替わりシードのエンドレスモード"
+          ]
+        },
+        "pulselanes": {
+          "category": "リズム",
+          "status": "プロトタイプ",
+          "description": "ブラウザ内で合成されるサウンドトラックに合わせて、4つのレーンでノーツを叩こう。テンポが上がってもコンボを切らさずに。",
+          "features": [
+            "手続き生成の Web Audio 楽曲",
+            "難易度ごとに調整した判定幅",
+            "ランキングでスコアアタック"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "カード",
+          "status": "計画中",
+          "description": "宇宙で楽しむ穏やかなソリティア：漂うカードの列を、できるだけ少ない手数で4つのステーションに片付けよう。",
+          "features": [
+            "全プレイヤー共通のデイリー配札",
+            "無制限のやり直し、手数でスコア",
+            "キーボードとタッチのドラッグ操作"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "あなたの番<dot>。</dot>",
+      "pick": "ゲームを選ぶ",
+      "today": "今日の盤面"
+    },
+    "caro": {
+      "intro": "あなたは <x>X</x>、ボットは <o>O</o>。5つ並べたら勝ち。",
+      "boardLabel": "Caro の練習盤、{size} x {size}。あなたは X。",
+      "cellLabel": "{row} 行 {col} 列、{mark}",
+      "cellEmpty": "{row} 行 {col} 列、空き",
+      "rematch": "もう一回？",
+      "draw": "引き分け",
+      "newGame": "新しいゲーム",
+      "fullCaro": "Caro 本編へ",
+      "firstMove": "あなたの番、好きなマスをタップ",
+      "yourMove": "あなたの番",
+      "thinking": "ボットが考え中…",
+      "won": "{moves} 手で5つ並んだ！",
+      "lost": "ボットが5つ並べた。もう一回？",
+      "full": "マスが埋まって、勝者なし",
+      "srWin": "5つ並べてあなたの勝ちです。",
+      "srDraw": "マスがすべて埋まりました。引き分けです。",
+      "srYouPlayed": "あなたは {row} 行 {col} 列に置きました。ボットが考えています。",
+      "srBotWon": "ボットが {row} 行 {col} 列に置き、5つ並べました。",
+      "srBotPlayed": "ボットが {row} 行 {col} 列に置きました。あなたの番です。",
+      "srNewGame": "新しいゲーム。あなたの番です。"
+    }
+  },
+  "quests": {
+    "plays": "{count} ゲームを最後まで遊ぶ",
+    "playsGame": "{count, plural, one {{game} を1回遊ぶ} other {{game} を # 回遊ぶ}}",
+    "score": "{game} の1回のランで {count} 点以上を取る",
+    "distinct": "{count} 種類のゲームを遊ぶ",
+    "winsGame": "{game} で1回勝つ（ボットまたはオンライン）",
+    "wins": "{count, plural, one {ボットかライバルに1回勝つ} other {ボットかライバルに # 回勝つ}}",
+    "minutes": "{count} 分間遊ぶ",
+    "dailyQuests": "デイリークエストを {count} 個達成する",
+    "checkins": "{count} 日チェックインする"
+  },
+  "dailyGoals": {
+    "2048": "最高スコアの人が勝ち。",
+    "sudoku": "最速で解いた人が勝ち。中級の盤面。",
+    "line98": "最高スコアの人が勝ち。",
+    "minesweeper": "最速でクリアした人が勝ち。中級の盤面。",
+    "latticeburst": "最高スコアの人が勝ち。",
+    "wordle": "推測回数が最も少ない人が勝ち。同数なら速さで決定。",
+    "blockdrop": "最高スコアの人が勝ち。",
+    "nonogram": "最速で解いた人が勝ち。中級の絵。"
+  },
+  "dailyBanner": {
+    "label": "デイリーチャレンジ",
+    "today": "今日：<b>{game}</b>。全員同じ盤面、ランク挑戦は1回だけ。",
+    "generic": "1日1回の共通盤面、ランク挑戦は1回、続けたい連続記録。",
+    "play": "今日の盤面で遊ぶ"
+  },
+  "genres": {
+    "arcade": "アーケード",
+    "puzzle": "パズル",
+    "strategy": "ストラテジー",
+    "duels": "対戦",
+    "words": "ことば"
+  },
+  "players": {
+    "solo": "ひとり",
+    "exact": "{count} 人",
+    "range": "{min}–{max} 人",
+    "minutes": "{value} 分"
+  },
+  "gameNote": {
+    "played": "プレイ済み",
+    "playedTitle": "このゲームに記録があります",
+    "roomsOpen": "{count} ルーム募集中",
+    "new": "新作！"
+  },
+  "catalog": {
+    "title": "ゲーム",
+    "summary": "<n>{games}</n> ゲーム · オンラインルーム対応 <n>{live}</n>",
+    "liveMatches": "観戦できるライブ対局 {count} 件",
+    "watchLive": "ライブ対局を観戦",
+    "filters": "絞り込み",
+    "search": "ゲームを検索",
+    "genre": "ジャンル",
+    "players": "人数",
+    "tabs": {
+      "all": "すべてのゲーム",
+      "new": "新作",
+      "arcade": "アーケード",
+      "puzzle": "パズル",
+      "strategy": "ストラテジー",
+      "duels": "対戦",
+      "words": "ことば"
+    },
+    "playerFilter": {
+      "any": "すべて",
+      "solo": "ひとり",
+      "multi": "2人以上"
+    },
+    "featured": "先生のおすすめ",
+    "count": "<n>{count}</n> ゲーム",
+    "newestFirst": "新しい順",
+    "aToZ": "A〜Z 順",
+    "empty": "条件に合うゲームがありません。",
+    "clear": "絞り込みを解除"
+  },
+  "auth": {
+    "login": {
+      "helloIm": "こんにちは、わたしは",
+      "newPlayer": "新しいプレイヤー",
+      "title": "名前を入力",
+      "subtitle": "ユーザー名を決めると、スコアが保存されランキングに載ります",
+      "pinTitle": "PIN を入力",
+      "pinSubtitle": "おかえりなさい、{name} さん。4桁の PIN を入力してください。",
+      "createTitle": "アカウントを守る",
+      "createSubtitle": "新しいプレイヤー「{name}」：4桁の PIN を決めて、他の人にあなたの名前を使われないようにしましょう。",
+      "confirmTitle": "PIN の確認",
+      "confirmSubtitle": "同じ4桁をもう一度入力してください。",
+      "continue": "続ける",
+      "next": "次へ",
+      "createAccount": "アカウントを作成",
+      "signIn": "ログイン",
+      "close": "ログインダイアログを閉じる",
+      "username": "ユーザー名",
+      "placeholder": "あなたのユーザー名...",
+      "pin": "PIN",
+      "newPin": "新しい PIN",
+      "repeatPin": "PIN をもう一度",
+      "differentName": "別の名前を使う",
+      "saving": "保存中...",
+      "errorEmpty": "ユーザー名を入力してください。",
+      "errorLength": "ユーザー名は {min}〜{max} 文字にしてください。",
+      "errorDigits": "4桁すべて入力してください。",
+      "errorMismatch": "PIN が一致しません。もう一度 PIN を決めてください。",
+      "hintName": "2〜20文字、大文字と小文字は区別されます（例：\"long\" と \"Long\" は別のアカウント）。新しいプレイヤーは4桁の PIN を決めます。",
+      "hintPin": "PIN を5回間違えると、アカウントは15分間ロックされます。"
+    },
+    "pin": {
+      "savedTitle": "PIN を保存しました",
+      "changeTitle": "PIN を変更",
+      "protectTitle": "アカウントを守る",
+      "savedDesc": "これからは、このプレイヤーとしてログインするには PIN が必要です。他の端末はログアウトされました。",
+      "currentDesc": "現在の PIN を入力してください。",
+      "newDesc": "新しい4桁の PIN を決めてください。",
+      "requiredDesc": "このアカウントにはまだ PIN がないため、何も保存できません。4桁の PIN を決めて、自分として遊び続けましょう。",
+      "protectDesc": "あなたのユーザー名を入力すれば、誰でもあなたとして遊べてしまいます。4桁の PIN を追加して、自分だけが使えるようにしましょう。",
+      "confirmDesc": "同じ4桁をもう一度入力してください。",
+      "close": "PIN ダイアログを閉じる",
+      "done": "完了",
+      "currentPin": "現在の PIN",
+      "newPin": "新しい PIN",
+      "repeatPin": "PIN をもう一度",
+      "saving": "保存中...",
+      "save": "PIN を保存",
+      "next": "次へ",
+      "signOut": "ログアウト",
+      "errorDigits": "4桁すべて入力してください。",
+      "errorMismatch": "PIN が一致しません。もう一度試してください。"
+    }
+  },
+  "games": {
+    "2048": {
+      "description": "グリッド上の数字タイルをスライドして合体させ、2048 のタイルを目指そう。戦略と運が試されるひとり用パズル。"
+    },
+    "billiards": {
+      "description": "Matter.js のリアルな物理で遊ぶ定番の8ボールビリヤード。キューで狙って自分のボールを落とし、最後に8番を沈めれば勝ち。オンライン対戦とローカル2人プレイに対応。"
+    },
+    "flappybird": {
+      "description": "タップで羽ばたいて、終わりのないパイプの間をすり抜けよう。リズムをつかみ、狭くなる隙間を生き延びて、ベストスコアを目指せ。"
+    },
+    "caro": {
+      "description": "5つ並べたら勝ちの定番ストラテジーゲーム。同じ端末で友だちと遊ぶことも、オンラインでリアルタイム対戦することもできます。"
+    },
+    "minesweeper": {
+      "description": "安全なマスを開けて地雷原を進もう。論理で地雷に旗を立て、爆発させずに盤面をクリアしよう！"
+    },
+    "wordle": {
+      "description": "5文字の単語を6回以内に当てよう。推測するたびに緑・黄・灰色のヒントが出て、答えに近づけます。"
+    },
+    "sudoku": {
+      "description": "9x9 のマスを埋め、各列・各行・各 3x3 ブロックに 1〜9 の数字がすべて入るようにしよう。"
+    },
+    "wordchain": {
+      "description": "スピード勝負のマルチプレイヤーことばゲーム。前の単語の最後の文字から始まる単語をつなげていこう。英語とベトナム語に対応！"
+    },
+    "aimtrainer": {
+      "description": "反射神経と正確さを試そう。60秒でできるだけ多くの的を撃ち抜き、クリックの命中率をチェック。"
+    },
+    "monopoly": {
+      "description": "定番の不動産取引ボードゲーム。サイコロを振って土地を買い、家賃を集め、2〜4人のリアルタイム対戦で相手を破産させよう。"
+    },
+    "chess": {
+      "description": "王者の戦略ゲーム。標準ルールのチェスでリアルタイム2人対戦、持ち時間は各15分、盤面は FEN で同期。"
+    },
+    "pikachu": {
+      "description": "伝説の3本線どうぶつ四川省。障害物のない線で同じ牌のペアをつなぎ、コンボの稲妻を起こし、タイマーに勝とう。"
+    },
+    "line98": {
+      "description": "定番のカラーラインズパズル。9×9 の盤面でボールを動かし、同じ色を5個以上並べよう。交差するラインでコンボ、長さでボーナス！"
+    },
+    "neonsnake": {
+      "description": "定番スネークゲームを高速サイバーパンクにアレンジ。ネオンのグリッドを這い回り、光るエネルギーセルを吸収し、反射神経を限界まで追い込もう。"
+    },
+    "blockdrop": {
+      "description": "輝く3Dの宝石で遊ぶ定番の落ちものパズル。ピースを回転させて列をそろえ、ラインを消し、どんどん速くなる落下スピードに挑もう。"
+    },
+    "eggpop": {
+      "description": "定番の原始時代バブルシューター。狙って壁に跳ね返し、同じ色の恐竜のたまごを3つ以上そろえて割ろう。地面に届く前に連鎖落下を起こせ！"
+    },
+    "nonogram": {
+      "description": "定番の日本発ロジックパズル。行と列の数字のヒントからネオンのマスを塗り、隠されたドット絵を浮かび上がらせ、ミスなく時間内に完成させよう。"
+    },
+    "spaceinvaders": {
+      "description": "レトロアーケードのスペースシューティング。サイバーエイリアン艦隊の波状攻撃から地球を守り、急降下爆撃をかわし、EMP パワーアップを集めて、ドレッドノートのボスを撃破しよう。"
+    },
+    "typecomet": {
+      "description": "軌道上のタイピング防衛アーケード。落ちてくる彗星を最初の文字でロックオンし、単語を打ち込んで撃ち落とし、重い彗星の波からステーションを守ろう：ベトナム語の意味と発音記号から英単語を、または日本語のローマ字、中国語のピンインを入力。1v1 ルームでは、コンボで重い彗星をライバルに送り込めます。"
+    },
+    "brickbreaker": {
+      "description": "高速アーケードのボクセルブロック崩し。レーザーをまとった球を打ち返し、マルチボールを集め、ロケットランチャーを解放して、壊れないブロックのボスを打ち砕こう。"
+    },
+    "tankbattle": {
+      "description": "サイバーグリッド上の見下ろし型ホバータンク・アリーナ。アップリンクを占拠し、鋼の壁で砲弾を跳ね返し、砲身の熱を管理しながら、シールド持ちのブルワークから瞬間移動するファントムまで9種類の敵と戦おう。4セクターごとに多段階のボスコアが登場。"
+    },
+    "mazemuncher": {
+      "description": "ステージごとに新しく生成される迷路でドローンを操縦しよう。データビットを連続で取ってストリークをつなぎ、巡回する4体の番人をすり抜け、オーバーチャージで再生する前に倒そう。"
+    },
+    "latticeburst": {
+      "description": "一度に3つのピースを 8×8 の格子にドラッグし、そろった行と列を一気に消そう。連続で消すとストリーク倍率が上がり、保存したプレイはいつでも再開できます。"
+    },
+    "trex": {
+      "description": "Chrome でおなじみのオフライン恐竜ゲーム。サボテンを飛び越え、翼竜をかわして、終わりなきランでハイスコアを狙おう！"
+    },
+    "battleship": {
+      "description": "戦術的な海戦に挑もう。艦隊を巧みに配置し、定番のリアルタイム対戦ゲームで敵艦を撃沈しよう。"
+    }
+  }
+}

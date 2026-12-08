@@ -1,0 +1,427 @@
+{
+  "common": {
+    "skipToContent": "跳到主要内容",
+    "closeDialog": "关闭对话框"
+  },
+  "language": {
+    "label": "语言",
+    "button": "语言：{name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — 畅玩 2048、五子棋等游戏",
+    "siteDescription": "现代网页游戏平台。畅玩经典益智游戏，冲击排行榜，与好友实时对战。",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "页面不存在 — Game Portal",
+    "pages": {
+      "games": {
+        "title": "全部游戏 — Game Portal",
+        "description": "浏览 Game Portal 的所有游戏：益智、街机、文字游戏和实时在线对战。"
+      },
+      "leaderboard": {
+        "title": "排行榜 — Game Portal",
+        "description": "Game Portal 每款游戏的最高分、最快用时和在线对战战绩。"
+      },
+      "daily": {
+        "title": "每日挑战 — Game Portal",
+        "description": "每天一局共享棋盘：所有人玩同一道谜题或同一轮计分，各玩一次，当日榜单只收录经过回放验证的成绩。保持连续天数可获得额外金币。"
+      },
+      "weekly": {
+        "title": "每周锦标赛 — Game Portal",
+        "description": "每周一款游戏，所有人使用相同的棋盘，各有五次排名机会。你经过回放验证的最好成绩决定排名，一周结束时整张榜单都能获得奖励。"
+      },
+      "rewards": {
+        "title": "奖励 — Game Portal",
+        "description": "每日签到、每日与每周任务、成就、赛季通行证、季节活动以及装扮商店。"
+      },
+      "friends": {
+        "title": "好友 — Game Portal",
+        "description": "你在 Game Portal 的好友：谁在线、在玩什么，以及进入你房间的邀请。"
+      },
+      "watch": {
+        "title": "直播对局 — Game Portal",
+        "description": "实时观看在线五子棋、国际象棋和单词接龙对局，一步一步看。"
+      },
+      "admin": {
+        "title": "管理后台 — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "首页",
+    "games": "游戏",
+    "daily": "每日",
+    "weekly": "每周",
+    "leaderboard": "排行榜",
+    "rewards": "奖励",
+    "watchLive": "观看直播",
+    "mainLabel": "主导航",
+    "mobileLabel": "移动端导航",
+    "brandHome": "Game Portal 首页",
+    "newInline": "+{count} 新",
+    "newSr": "（{count} 款新游戏）",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "rewardsReadySr": "（有奖励可领取）",
+    "rewardsTitle": "{coins} 金币 · 连续 {streak} 天 · 等级 {level}",
+    "rewardsLabel": "奖励：{coins} 金币，连续 {streak} 天，等级 {level}",
+    "rewardsLabelReady": "奖励：{coins} 金币，连续 {streak} 天，等级 {level}，有奖励可领取",
+    "coins": "{count, number} 金币",
+    "streak": "连续 {count} 天",
+    "level": "Lv {level}",
+    "signIn": "登录",
+    "signInTitle": "登录或选择用户名",
+    "avatarAlt": "{name} 的头像",
+    "profileTitle": "{name} - 查看资料、数据和历史",
+    "profileLabel": "{name} — 查看资料和数据"
+  },
+  "footer": {
+    "label": "页脚",
+    "allGames": "全部游戏",
+    "top": "顶部",
+    "backToTop": "回到顶部",
+    "blurb": "来自笔记本最后几页的 {games} 款游戏，其中 {live} 款支持在线房间。无需下载，无需密码。"
+  },
+  "status": {
+    "notFoundTitle": "此页面不存在",
+    "notFoundMessage": "链接可能已过期或输错了。每款游戏都能在游戏目录里一键找到。",
+    "browseGames": "浏览游戏",
+    "home": "首页",
+    "errorCode": "错误",
+    "errorTitle": "出了点问题",
+    "errorMessage": "此页面停止运行了。你已保存的分数和进度都很安全。请重试，或返回游戏目录。",
+    "tryAgain": "重试",
+    "reference": "参考编号 {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "画在<nb><hl>笔记本</hl></nb>最后几页的游戏，现在上线了。",
+      "intro": "{count} 款经典游戏，打开浏览器就能玩：Caro（五子棋）、国际象棋、扫雷、数独、方块消除等等。用房间码和好友对战。无需下载，无需密码。",
+      "playCaro": "玩 Caro",
+      "browseAll": "浏览全部 {count} 款游戏",
+      "serverNapping": "游戏服务器正在打盹。单人游戏仍可正常游玩。",
+      "countingOnline": "正在统计在线人数…",
+      "playersOnline": "<n>{count}</n> 名玩家在线",
+      "roomsOpen": "{count} 个房间开放中"
+    },
+    "dailyNote": {
+      "label": "每日挑战",
+      "today": "今天",
+      "board": "挑战",
+      "title": "每日<nb>{game}</nb>",
+      "oneBoard": "每天一局共享棋盘。",
+      "sameBoard": "所有人同一局，只有一次排名机会。",
+      "newBoardIn": "<b>{time}</b> 后更新",
+      "play": "玩今天的挑战"
+    },
+    "hiScores": {
+      "title": "高分榜",
+      "resting": "排行榜在休息，稍后再试。",
+      "empty": "还没有分数，来当第一名吧！",
+      "full": "完整排行榜"
+    },
+    "homework": {
+      "title": "今日作业",
+      "note": "午夜前交",
+      "handIn": "去奖励页交作业",
+      "done": "完成",
+      "progress": "进度 {progress}",
+      "play": "开始",
+      "playGame": "玩 {game}",
+      "signIn": "登录后即可保留打勾记录并领取金币。"
+    },
+    "hot": {
+      "title": "大家都在玩",
+      "note": "全班传着玩",
+      "all": "全部 {count} 款游戏"
+    },
+    "rooms": {
+      "title": "开放中的房间",
+      "note": "实时",
+      "watch": "观看对局",
+      "offline": "在线房间暂时无法使用。单人游戏仍可正常游玩——过几分钟再来对战吧。",
+      "loading": "正在点名…",
+      "empty": "还没有人在等待。开一个房间，把房间码发给好友：",
+      "host": "创建{game}房间",
+      "hostedBy": "房主 {name}",
+      "copied": "已复制！",
+      "copyFailed": "复制失败",
+      "copyCode": "复制房间码 {code}",
+      "join": "加入"
+    },
+    "newArrivals": {
+      "title": "笔记本新内容",
+      "note": "刚刚加入",
+      "cta": "试玩"
+    },
+    "comingSoon": {
+      "title": "以后再画的涂鸦",
+      "note": "即将推出",
+      "games": {
+        "signalbastion": {
+          "category": "策略",
+          "status": "开发中",
+          "description": "在六边形网格上守住中继网络，抵御无人机群。放置并连接炮塔，用墙壁改变敌群路线，并在波次之间升级。",
+          "features": [
+            "六边形网格放置，路径实时更新",
+            "六种炮塔，升级相互联动",
+            "无尽模式，每周更换种子"
+          ]
+        },
+        "pulselanes": {
+          "category": "节奏",
+          "status": "原型",
+          "description": "跟着浏览器里实时合成的配乐，在四条轨道上击打音符。随着节奏加快，保持连击不断。",
+          "features": [
+            "程序生成的 Web Audio 曲目",
+            "按难度调整的判定窗口",
+            "排行榜分数挑战"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "纸牌",
+          "status": "计划中",
+          "description": "太空中的悠闲接龙：用尽可能少的步数，把漂流的纸牌列收进四个站点。",
+          "features": [
+            "所有玩家共享的每日牌局",
+            "无限撤销，按步数计分",
+            "支持键盘和触屏拖动"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "轮到你了<dot>。</dot>",
+      "pick": "选一款游戏",
+      "today": "今日挑战"
+    },
+    "caro": {
+      "intro": "你执 <x>X</x>，电脑执 <o>O</o>。五子连珠获胜。",
+      "boardLabel": "Caro 练习棋盘，{size} x {size}。你执 X。",
+      "cellLabel": "第 {row} 行，第 {col} 列，{mark}",
+      "cellEmpty": "第 {row} 行，第 {col} 列，空",
+      "rematch": "再来一局？",
+      "draw": "平局",
+      "newGame": "新对局",
+      "fullCaro": "完整版 Caro",
+      "firstMove": "轮到你了，点任意格子",
+      "yourMove": "轮到你了",
+      "thinking": "电脑思考中…",
+      "won": "{moves} 步五子连珠！",
+      "lost": "电脑连成五子了。再来一局？",
+      "full": "棋盘下满，无人获胜",
+      "srWin": "你五子连珠，获胜了。",
+      "srDraw": "棋盘已满，平局。",
+      "srYouPlayed": "你下在第 {row} 行第 {col} 列。电脑思考中。",
+      "srBotWon": "电脑下在第 {row} 行第 {col} 列，连成五子。",
+      "srBotPlayed": "电脑下在第 {row} 行第 {col} 列。轮到你了。",
+      "srNewGame": "新对局，轮到你了。"
+    }
+  },
+  "quests": {
+    "plays": "完成 {count} 局游戏",
+    "playsGame": "{count, plural, one {玩一局{game}} other {玩 # 局{game}}}",
+    "score": "在一局{game}中得到 {count}+ 分",
+    "distinct": "玩 {count} 款不同的游戏",
+    "winsGame": "赢一局{game}（人机或在线）",
+    "wins": "{count, plural, one {战胜人机或对手一次} other {战胜人机或对手 # 次}}",
+    "minutes": "游玩 {count} 分钟",
+    "dailyQuests": "完成 {count} 个每日任务",
+    "checkins": "签到 {count} 天"
+  },
+  "dailyGoals": {
+    "2048": "最高分获胜。",
+    "sudoku": "最快解出者获胜。中等难度。",
+    "line98": "最高分获胜。",
+    "minesweeper": "最快清完者获胜。中级棋盘。",
+    "latticeburst": "最高分获胜。",
+    "wordle": "猜测次数最少者获胜，相同则比速度。",
+    "blockdrop": "最高分获胜。",
+    "nonogram": "最快解出者获胜。中等图案。"
+  },
+  "dailyBanner": {
+    "label": "每日挑战",
+    "today": "今天：<b>{game}</b>。所有人同一局，只有一次排名机会。",
+    "generic": "每天一局共享棋盘，一次排名机会，一条要保持的连续记录。",
+    "play": "玩今天的挑战"
+  },
+  "genres": {
+    "arcade": "街机",
+    "puzzle": "益智",
+    "strategy": "策略",
+    "duels": "对战",
+    "words": "文字"
+  },
+  "players": {
+    "solo": "单人",
+    "exact": "{count} 人",
+    "range": "{min}–{max} 人",
+    "minutes": "{value} 分钟"
+  },
+  "gameNote": {
+    "played": "玩过",
+    "playedTitle": "你在这款游戏中已有记录",
+    "roomsOpen": "{count} 个房间开放中",
+    "new": "新！"
+  },
+  "catalog": {
+    "title": "游戏",
+    "summary": "<n>{games}</n> 款游戏 · <n>{live}</n> 款支持在线房间",
+    "liveMatches": "{count} 场直播对局可观看",
+    "watchLive": "观看直播对局",
+    "filters": "筛选",
+    "search": "搜索游戏",
+    "genre": "类型",
+    "players": "玩家人数",
+    "tabs": {
+      "all": "全部游戏",
+      "new": "新游戏",
+      "arcade": "街机",
+      "puzzle": "益智",
+      "strategy": "策略",
+      "duels": "对战",
+      "words": "文字"
+    },
+    "playerFilter": {
+      "any": "不限",
+      "solo": "单人",
+      "multi": "2 人以上"
+    },
+    "featured": "老师推荐",
+    "count": "<n>{count}</n> 款游戏",
+    "newestFirst": "最新优先",
+    "aToZ": "按字母排序",
+    "empty": "没有符合筛选条件的游戏。",
+    "clear": "清除筛选"
+  },
+  "auth": {
+    "login": {
+      "helloIm": "你好，我是",
+      "newPlayer": "新玩家",
+      "title": "输入你的名字",
+      "subtitle": "选择一个用户名来保存分数并登上排行榜",
+      "pinTitle": "输入 PIN 码",
+      "pinSubtitle": "欢迎回来，{name}。请输入你的 4 位 PIN 码。",
+      "createTitle": "保护你的账号",
+      "createSubtitle": "新玩家“{name}”：设置一个 4 位 PIN 码，别人就无法使用你的名字。",
+      "confirmTitle": "确认 PIN 码",
+      "confirmSubtitle": "再输入一次同样的 4 位数字。",
+      "continue": "继续",
+      "next": "下一步",
+      "createAccount": "创建账号",
+      "signIn": "登录",
+      "close": "关闭登录对话框",
+      "username": "用户名",
+      "placeholder": "你的用户名...",
+      "pin": "PIN 码",
+      "newPin": "新 PIN 码",
+      "repeatPin": "再次输入 PIN 码",
+      "differentName": "换一个名字",
+      "saving": "保存中...",
+      "errorEmpty": "请输入用户名。",
+      "errorLength": "用户名长度须为 {min}–{max} 个字符。",
+      "errorDigits": "请输入完整的 4 位数字。",
+      "errorMismatch": "两次 PIN 码不一致，请重新设置。",
+      "hintName": "2–20 个字符，区分大小写（例如 \"long\" 和 \"Long\" 是两个不同的账号）。新玩家需要设置 4 位 PIN 码。",
+      "hintPin": "PIN 码连续输错五次，账号将被锁定 15 分钟。"
+    },
+    "pin": {
+      "savedTitle": "PIN 码已保存",
+      "changeTitle": "修改 PIN 码",
+      "protectTitle": "保护你的账号",
+      "savedDesc": "从现在起，用这个名字登录需要输入你的 PIN 码。其他设备已退出登录。",
+      "currentDesc": "输入当前的 PIN 码。",
+      "newDesc": "设置新的 4 位 PIN 码。",
+      "requiredDesc": "你的账号还没有 PIN 码，因此无法保存任何数据。设置一个 4 位 PIN 码，继续以你的身份游戏。",
+      "protectDesc": "任何人输入你的用户名都能以你的身份游戏。添加 4 位 PIN 码，只有你自己能用。",
+      "confirmDesc": "再输入一次同样的 4 位数字。",
+      "close": "关闭 PIN 码对话框",
+      "done": "完成",
+      "currentPin": "当前 PIN 码",
+      "newPin": "新 PIN 码",
+      "repeatPin": "再次输入 PIN 码",
+      "saving": "保存中...",
+      "save": "保存 PIN 码",
+      "next": "下一步",
+      "signOut": "退出登录",
+      "errorDigits": "请输入完整的 4 位数字。",
+      "errorMismatch": "两次 PIN 码不一致，请重试。"
+    }
+  },
+  "games": {
+    "2048": {
+      "description": "在网格上滑动数字方块，把它们合并起来，拼出 2048。一款需要策略也讲运气的单人益智游戏。"
+    },
+    "billiards": {
+      "description": "经典 8 球台球，采用 Matter.js 真实物理。用球杆瞄准，打进你的球，最后打进 8 号球获胜，支持在线对战和本地双人模式。"
+    },
+    "flappybird": {
+      "description": "点击扇动翅膀，穿过无尽的管道。掌握节奏，穿过越来越窄的缝隙，冲击你的最高分。"
+    },
+    "caro": {
+      "description": "经典五子连珠策略游戏。和朋友在同一台设备上对弈，或在线实时对战。"
+    },
+    "minesweeper": {
+      "description": "翻开安全的格子，穿越雷区。用逻辑推理标记地雷，在不踩雷的情况下清空棋盘！"
+    },
+    "wordle": {
+      "description": "在 6 次之内猜出一个 5 个字母的单词。每次猜测都会给出线索——绿色、黄色或灰色——帮你破解答案。"
+    },
+    "sudoku": {
+      "description": "填满 9x9 网格，使每一列、每一行以及每个 3x3 宫格都包含 1 到 9 的全部数字。"
+    },
+    "wordchain": {
+      "description": "快节奏的多人文字游戏。接龙规则：下一个单词必须以上一个单词的最后一个字母开头。支持英语和越南语！"
+    },
+    "aimtrainer": {
+      "description": "测试你的反应和精准度。在 60 秒内尽可能多地击中目标，并查看你的点击准确率。"
+    },
+    "monopoly": {
+      "description": "经典地产交易桌游。掷骰子、买地产、收租金，在 2–4 人实时对局中让对手破产。"
+    },
+    "chess": {
+      "description": "王者的策略游戏。标准国际象棋规则的实时双人对战，每方 15 分钟棋钟，并以 FEN 同步棋局。"
+    },
+    "pikachu": {
+      "description": "传奇的三折线动物连连看。用畅通无阻的连线连接相同的图块，触发连击闪电风暴，赶在倒计时结束前完成。"
+    },
+    "line98": {
+      "description": "经典彩色连珠益智游戏。在 9×9 棋盘上移动彩球，让 5 个以上同色球连成一线。交叉连线可得连击分，越长奖励越多！"
+    },
+    "neonsnake": {
+      "description": "经典贪吃蛇的高速赛博朋克版本。在霓虹网格上穿行，吞下发光的能量块，把反应速度推向极限。"
+    },
+    "blockdrop": {
+      "description": "经典下落方块益智游戏，配上闪亮的 3D 宝石。旋转方块、填满整行、消除行数，挑战越来越快的下落速度。"
+    },
+    "eggpop": {
+      "description": "经典史前泡泡龙。瞄准并借墙反弹，让 3 个以上同色恐龙蛋相连即可消除，并在蛋落地前触发连锁掉落！"
+    },
+    "nonogram": {
+      "description": "经典日式数字填图逻辑游戏。根据行列的数字线索填满霓虹格子，揭开隐藏的像素画，在不出错的前提下赶在时间结束前完成。"
+    },
+    "spaceinvaders": {
+      "description": "复古街机太空射击游戏。抵御一波波赛博外星舰队保卫地球，躲开俯冲轰炸，收集 EMP 道具，消灭无畏舰首领。"
+    },
+    "typecomet": {
+      "description": "轨道上的打字防御街机游戏。用首字母锁定下落的彗星，打出整个单词将其击落，在一波波重型彗星中守护你的空间站：根据越南语释义和音标打英语单词，或输入日语罗马字、汉语拼音。也可以开 1v1 房间：连击会把重型彗星送给对手。"
+    },
+    "brickbreaker": {
+      "description": "高速街机体素打砖块。反弹激光充能球，收集多球道具，解锁火箭发射器，击碎坚不可摧的砖块首领。"
+    },
+    "tankbattle": {
+      "description": "赛博网格上的俯视角悬浮坦克竞技场。占领上行站，让炮弹在钢墙上反弹，控制炮管热量，迎战九种敌方单位——从带护盾的壁垒到会闪现的幻影——每第 4 个区域还有多阶段首领核心。"
+    },
+    "mazemuncher": {
+      "description": "每一关都驾驶无人机穿过全新的随机迷宫。连续收集数据块形成连击，避开四个巡逻的哨兵，再进入超载状态在它们重组前将其击倒。"
+    },
+    "latticeburst": {
+      "description": "每次把三个方块拖到 8×8 网格上，填满整行整列即可爆破。连续消除可提升连击倍率，存档的对局随时都能继续。"
+    },
+    "trex": {
+      "description": "Chrome 经典的离线小恐龙游戏。跳过仙人掌，躲开翼龙，在这场无尽奔跑中冲击最高分！"
+    },
+    "battleship": {
+      "description": "投入战术海战。巧妙部署你的舰队，在这款经典实时多人游戏中击沉敌舰。"
+    }
+  }
+}

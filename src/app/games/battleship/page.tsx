@@ -1,11 +1,7 @@
 import { GameBattleship } from "@/games/battleship";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Battleship — Game Portal",
-  description:
-    "Engage in tactical naval combat. Place your fleet strategically and sink the enemy's ships in this real-time multiplayer classic.",
-};
+export const generateMetadata = gameMetadata("battleship");
 
 export default function BattleshipPage() {
   return (

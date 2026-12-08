@@ -1,0 +1,427 @@
+{
+  "common": {
+    "skipToContent": "Chuyển đến nội dung chính",
+    "closeDialog": "Đóng hộp thoại"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "button": "Ngôn ngữ: {name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — Chơi 2048, Caro và nhiều game khác",
+    "siteDescription": "Cổng game web hiện đại. Chơi các game giải đố kinh điển, đua top bảng xếp hạng và thách đấu bạn bè theo thời gian thực.",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "Không tìm thấy trang — Game Portal",
+    "pages": {
+      "games": {
+        "title": "Tất cả game — Game Portal",
+        "description": "Xem mọi game trên Game Portal: giải đố, arcade, game chữ và đấu online 1v1 theo thời gian thực."
+      },
+      "leaderboard": {
+        "title": "Bảng xếp hạng — Game Portal",
+        "description": "Điểm cao nhất, thời gian nhanh nhất và thành tích đấu online của mọi game trên Game Portal."
+      },
+      "daily": {
+        "title": "Thử thách hằng ngày — Game Portal",
+        "description": "Mỗi ngày một bàn chơi chung: ai cũng chơi cùng một màn giải đố hoặc lượt ghi điểm một lần, và bảng xếp hạng của ngày chỉ tính kết quả đã được kiểm tra lại bằng replay. Giữ chuỗi ngày để nhận thêm xu."
+      },
+      "weekly": {
+        "title": "Giải đấu tuần — Game Portal",
+        "description": "Mỗi tuần một game, cùng một bàn chơi cho mọi người và năm lượt tính hạng. Kết quả tốt nhất đã kiểm tra bằng replay quyết định thứ hạng của bạn, và cả bảng nhận thưởng khi tuần khép lại."
+      },
+      "rewards": {
+        "title": "Phần thưởng — Game Portal",
+        "description": "Điểm danh hằng ngày, nhiệm vụ ngày và tuần, thành tựu, thẻ mùa, sự kiện theo mùa và cửa hàng trang trí."
+      },
+      "friends": {
+        "title": "Bạn bè — Game Portal",
+        "description": "Bạn bè của bạn trên Game Portal: ai đang online, đang chơi gì và lời mời vào phòng của bạn."
+      },
+      "watch": {
+        "title": "Trận đấu trực tiếp — Game Portal",
+        "description": "Xem trực tiếp từng nước đi của các trận Caro, Cờ vua và Nối từ online."
+      },
+      "admin": {
+        "title": "Quản trị — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "games": "Game",
+    "daily": "Hằng ngày",
+    "weekly": "Hằng tuần",
+    "leaderboard": "Xếp hạng",
+    "rewards": "Phần thưởng",
+    "watchLive": "Xem trực tiếp",
+    "mainLabel": "Chính",
+    "mobileLabel": "Điều hướng di động",
+    "brandHome": "Trang chủ Game Portal",
+    "newInline": "+{count} mới",
+    "newSr": "({count} game mới)",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "rewardsReadySr": "(có phần thưởng chờ nhận)",
+    "rewardsTitle": "{coins} xu · chuỗi {streak} ngày · cấp {level}",
+    "rewardsLabel": "Phần thưởng: {coins} xu, chuỗi {streak} ngày, cấp {level}",
+    "rewardsLabelReady": "Phần thưởng: {coins} xu, chuỗi {streak} ngày, cấp {level}, có quà chờ nhận",
+    "coins": "{count, number} xu",
+    "streak": "Chuỗi {count} ngày",
+    "level": "Cấp {level}",
+    "signIn": "Đăng nhập",
+    "signInTitle": "Đăng nhập hoặc chọn tên người chơi",
+    "avatarAlt": "Ảnh đại diện của {name}",
+    "profileTitle": "{name} - Xem hồ sơ, thống kê và lịch sử",
+    "profileLabel": "{name} — Xem hồ sơ và thống kê"
+  },
+  "footer": {
+    "label": "Chân trang",
+    "allGames": "Tất cả game",
+    "top": "Lên đầu",
+    "backToTop": "Lên đầu trang",
+    "blurb": "{games} game từ những trang cuối vở, {live} game có phòng chơi trực tuyến. Không cần tải, không cần mật khẩu."
+  },
+  "status": {
+    "notFoundTitle": "Trang này không tồn tại",
+    "notFoundMessage": "Đường dẫn có thể đã cũ hoặc gõ sai. Mọi game đều chỉ cách bạn một cú bấm từ danh mục.",
+    "browseGames": "Xem các game",
+    "home": "Trang chủ",
+    "errorCode": "Lỗi",
+    "errorTitle": "Đã có lỗi xảy ra",
+    "errorMessage": "Trang này đã ngừng hoạt động. Điểm số và tiến độ đã lưu của bạn vẫn an toàn. Hãy thử lại, hoặc quay về danh mục game.",
+    "tryAgain": "Thử lại",
+    "reference": "Mã tham chiếu {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "Những trò chơi ở cuối <nb><hl>cuốn vở</hl>,</nb> giờ đã lên mạng.",
+      "intro": "{count} trò chơi kinh điển ngay trên trình duyệt: Caro, Cờ vua, Dò mìn, Sudoku, Xếp gạch và nhiều nữa. Thách đấu bạn bè bằng mã phòng. Không cần tải, không cần mật khẩu.",
+      "playCaro": "Chơi Caro",
+      "browseAll": "Xem cả {count} game",
+      "serverNapping": "Máy chủ game đang ngủ trưa. Các game chơi một mình vẫn chạy bình thường.",
+      "countingOnline": "Đang đếm số người online…",
+      "playersOnline": "<n>{count}</n> người chơi đang online",
+      "roomsOpen": "{count} phòng đang mở"
+    },
+    "dailyNote": {
+      "label": "Thử thách hằng ngày",
+      "today": "Hôm nay",
+      "board": "hôm nay",
+      "title": "Thử thách <nb>{game}</nb>",
+      "oneBoard": "Mỗi ngày một bàn chơi chung.",
+      "sameBoard": "Ai cũng cùng một bàn, chỉ một lượt tính hạng.",
+      "newBoardIn": "Bàn mới sau <b>{time}</b>",
+      "play": "Chơi bàn hôm nay"
+    },
+    "hiScores": {
+      "title": "Điểm cao",
+      "resting": "Bảng điểm đang nghỉ. Lát nữa thử lại nhé.",
+      "empty": "Chưa có điểm nào. Hãy là người đầu tiên!",
+      "full": "Xem cả bảng xếp hạng"
+    },
+    "homework": {
+      "title": "Bài tập hôm nay",
+      "note": "Nộp trước nửa đêm",
+      "handIn": "Nộp bài ở trang Phần thưởng",
+      "done": "Xong",
+      "progress": "Tiến độ {progress}",
+      "play": "Chơi",
+      "playGame": "Chơi {game}",
+      "signIn": "Đăng nhập để giữ dấu tích và nhận xu."
+    },
+    "hot": {
+      "title": "Cả lớp đang chơi",
+      "note": "Chuyền tay khắp lớp",
+      "all": "Cả {count} game"
+    },
+    "rooms": {
+      "title": "Phòng đang mở",
+      "note": "Trực tiếp",
+      "watch": "Xem một trận",
+      "offline": "Hiện chưa vào được phòng trực tuyến. Các game chơi một mình vẫn chạy — vài phút nữa hãy thử đấu lại nhé.",
+      "loading": "Đang điểm danh…",
+      "empty": "Chưa có ai đang chờ. Mở một phòng rồi gửi mã cho bạn bè:",
+      "host": "Mở phòng {game}",
+      "hostedBy": "Chủ phòng {name}",
+      "copied": "Đã chép!",
+      "copyFailed": "Chép thất bại",
+      "copyCode": "Chép mã phòng {code}",
+      "join": "Vào"
+    },
+    "newArrivals": {
+      "title": "Mới trong vở",
+      "note": "Vừa thêm vào",
+      "cta": "Chơi thử"
+    },
+    "comingSoon": {
+      "title": "Nét vẽ để dành",
+      "note": "Sắp ra mắt",
+      "games": {
+        "signalbastion": {
+          "category": "Chiến thuật",
+          "status": "Đang phát triển",
+          "description": "Giữ vững mạng lưới trạm phát trên lưới lục giác trước bầy drone. Đặt và nối tháp pháo, dựng tường để bẻ hướng bầy địch, và nâng cấp giữa các đợt.",
+          "features": [
+            "Đặt tháp trên lưới lục giác, đường đi cập nhật tức thì",
+            "Sáu loại tháp với nâng cấp liên kết",
+            "Chế độ vô tận với seed hằng tuần"
+          ]
+        },
+        "pulselanes": {
+          "category": "Âm nhạc",
+          "status": "Bản thử nghiệm",
+          "description": "Bấm nốt trên bốn làn theo bản nhạc được tổng hợp ngay trong trình duyệt. Giữ chuỗi khi nhịp ngày càng nhanh.",
+          "features": [
+            "Nhạc Web Audio sinh ngẫu nhiên",
+            "Khung căn nhịp điều chỉnh theo độ khó",
+            "Đua điểm trên bảng xếp hạng"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "Bài",
+          "status": "Dự kiến",
+          "description": "Một ván bài kiên nhẫn thư thái giữa không gian: dọn các cột bài trôi dạt về bốn trạm với càng ít nước càng tốt.",
+          "features": [
+            "Ván bài hằng ngày chung cho mọi người",
+            "Hoàn tác không giới hạn, chấm điểm theo số nước",
+            "Kéo thả bằng bàn phím và cảm ứng"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "Đến lượt bạn<dot>.</dot>",
+      "pick": "Chọn một game",
+      "today": "Bàn hôm nay"
+    },
+    "caro": {
+      "intro": "Bạn là <x>X</x>, bot là <o>O</o>. Năm quân liền nhau là thắng.",
+      "boardLabel": "Bàn Caro tập chơi, {size} x {size}. Bạn đánh X.",
+      "cellLabel": "Hàng {row}, cột {col}, {mark}",
+      "cellEmpty": "Hàng {row}, cột {col}, trống",
+      "rematch": "Đấu lại?",
+      "draw": "Hòa",
+      "newGame": "Ván mới",
+      "fullCaro": "Chơi Caro đầy đủ",
+      "firstMove": "lượt bạn, chạm vào ô bất kỳ",
+      "yourMove": "lượt bạn",
+      "thinking": "bot đang nghĩ…",
+      "won": "năm quân liền sau {moves} nước!",
+      "lost": "bot đã đủ năm. thêm ván nữa?",
+      "full": "kín trang, không ai thắng",
+      "srWin": "Bạn thắng với năm quân liền nhau.",
+      "srDraw": "Đã kín trang. Hòa.",
+      "srYouPlayed": "Bạn đánh hàng {row}, cột {col}. Bot đang nghĩ.",
+      "srBotWon": "Bot đánh hàng {row}, cột {col} và đủ năm quân liền nhau.",
+      "srBotPlayed": "Bot đánh hàng {row}, cột {col}. Đến lượt bạn.",
+      "srNewGame": "Ván mới. Đến lượt bạn."
+    }
+  },
+  "quests": {
+    "plays": "Chơi xong {count} ván",
+    "playsGame": "{count, plural, one {Chơi một ván {game}} other {Chơi # ván {game}}}",
+    "score": "Đạt {count}+ điểm trong một lượt {game}",
+    "distinct": "Chơi {count} game khác nhau",
+    "winsGame": "Thắng một trận {game} (với bot hoặc online)",
+    "wins": "{count, plural, one {Thắng một trận trước bot hoặc đối thủ} other {Thắng # trận trước bot hoặc đối thủ}}",
+    "minutes": "Chơi trong {count} phút",
+    "dailyQuests": "Hoàn thành {count} nhiệm vụ ngày",
+    "checkins": "Điểm danh {count} ngày"
+  },
+  "dailyGoals": {
+    "2048": "Điểm cao nhất thắng.",
+    "sudoku": "Giải nhanh nhất thắng. Bàn mức Trung bình.",
+    "line98": "Điểm cao nhất thắng.",
+    "minesweeper": "Dọn bàn nhanh nhất thắng. Bàn mức Trung cấp.",
+    "latticeburst": "Điểm cao nhất thắng.",
+    "wordle": "Ít lượt đoán nhất thắng, bằng nhau thì xét thời gian.",
+    "blockdrop": "Điểm cao nhất thắng.",
+    "nonogram": "Giải nhanh nhất thắng. Tranh mức Trung bình."
+  },
+  "dailyBanner": {
+    "label": "Thử thách hằng ngày",
+    "today": "Hôm nay: <b>{game}</b>. Ai cũng cùng một bàn, chỉ một lượt tính hạng.",
+    "generic": "Mỗi ngày một bàn chơi chung, một lượt tính hạng, một chuỗi ngày để giữ.",
+    "play": "Chơi bàn hôm nay"
+  },
+  "genres": {
+    "arcade": "Arcade",
+    "puzzle": "Giải đố",
+    "strategy": "Chiến thuật",
+    "duels": "Đối kháng",
+    "words": "Chữ"
+  },
+  "players": {
+    "solo": "Một người",
+    "exact": "{count} người chơi",
+    "range": "{min}–{max} người chơi",
+    "minutes": "{value} phút"
+  },
+  "gameNote": {
+    "played": "đã chơi",
+    "playedTitle": "Bạn đã có thành tích trong game này",
+    "roomsOpen": "{count} phòng đang mở",
+    "new": "Mới!"
+  },
+  "catalog": {
+    "title": "Game",
+    "summary": "<n>{games}</n> game · <n>{live}</n> game có phòng trực tuyến",
+    "liveMatches": "{count} trận đang diễn ra để xem",
+    "watchLive": "Xem các trận trực tiếp",
+    "filters": "Bộ lọc",
+    "search": "Tìm game",
+    "genre": "Thể loại",
+    "players": "Người chơi",
+    "tabs": {
+      "all": "Tất cả game",
+      "new": "Mới",
+      "arcade": "Arcade",
+      "puzzle": "Giải đố",
+      "strategy": "Chiến thuật",
+      "duels": "Đối kháng",
+      "words": "Chữ"
+    },
+    "playerFilter": {
+      "any": "Tất cả",
+      "solo": "Một người",
+      "multi": "2+ người"
+    },
+    "featured": "Cô giáo chọn",
+    "count": "<n>{count}</n> game",
+    "newestFirst": "mới nhất trước",
+    "aToZ": "A đến Z",
+    "empty": "Không có game nào khớp bộ lọc.",
+    "clear": "Xóa bộ lọc"
+  },
+  "auth": {
+    "login": {
+      "helloIm": "Xin chào, tôi là",
+      "newPlayer": "Người chơi mới",
+      "title": "Nhập tên của bạn",
+      "subtitle": "Chọn một tên người chơi để lưu điểm và có tên trên bảng xếp hạng",
+      "pinTitle": "Nhập mã PIN",
+      "pinSubtitle": "Chào mừng trở lại, {name}. Nhập mã PIN 4 số của bạn.",
+      "createTitle": "Bảo vệ tài khoản",
+      "createSubtitle": "Người chơi mới \"{name}\": chọn mã PIN 4 số để không ai khác dùng được tên của bạn.",
+      "confirmTitle": "Xác nhận mã PIN",
+      "confirmSubtitle": "Nhập lại đúng 4 số đó.",
+      "continue": "Tiếp tục",
+      "next": "Tiếp",
+      "createAccount": "Tạo tài khoản",
+      "signIn": "Đăng nhập",
+      "close": "Đóng hộp đăng nhập",
+      "username": "Tên người chơi",
+      "placeholder": "Tên của bạn...",
+      "pin": "PIN",
+      "newPin": "PIN mới",
+      "repeatPin": "Nhập lại PIN",
+      "differentName": "Dùng tên khác",
+      "saving": "Đang lưu...",
+      "errorEmpty": "Vui lòng nhập tên người chơi.",
+      "errorLength": "Tên người chơi phải dài {min}–{max} ký tự.",
+      "errorDigits": "Hãy nhập đủ 4 số.",
+      "errorMismatch": "Hai mã PIN không khớp. Hãy chọn lại mã PIN.",
+      "hintName": "2–20 ký tự, phân biệt hoa thường (ví dụ \"long\" và \"Long\" là hai tài khoản khác nhau). Người chơi mới sẽ chọn mã PIN 4 số.",
+      "hintPin": "Nhập sai PIN năm lần, tài khoản sẽ bị khóa 15 phút."
+    },
+    "pin": {
+      "savedTitle": "Đã lưu mã PIN",
+      "changeTitle": "Đổi mã PIN",
+      "protectTitle": "Bảo vệ tài khoản",
+      "savedDesc": "Từ giờ, đăng nhập bằng tên này cần mã PIN của bạn. Các thiết bị khác đã bị đăng xuất.",
+      "currentDesc": "Nhập mã PIN hiện tại.",
+      "newDesc": "Chọn mã PIN mới gồm 4 số.",
+      "requiredDesc": "Tài khoản của bạn chưa có mã PIN nên chưa lưu được gì. Chọn mã PIN 4 số để tiếp tục chơi dưới tên của mình.",
+      "protectDesc": "Ai gõ tên bạn cũng có thể chơi dưới tên bạn. Thêm mã PIN 4 số để chỉ mình bạn dùng được.",
+      "confirmDesc": "Nhập lại đúng 4 số đó.",
+      "close": "Đóng hộp mã PIN",
+      "done": "Xong",
+      "currentPin": "PIN hiện tại",
+      "newPin": "PIN mới",
+      "repeatPin": "Nhập lại PIN",
+      "saving": "Đang lưu...",
+      "save": "Lưu PIN",
+      "next": "Tiếp",
+      "signOut": "Đăng xuất",
+      "errorDigits": "Hãy nhập đủ 4 số.",
+      "errorMismatch": "Hai mã PIN không khớp. Thử lại nhé."
+    }
+  },
+  "games": {
+    "2048": {
+      "description": "Trượt các ô số trên lưới để gộp chúng lại và tạo ra ô 2048. Một game giải đố chơi một mình, vừa cần chiến thuật vừa cần may mắn."
+    },
+    "billiards": {
+      "description": "Bi-a 8 bóng kinh điển với vật lý chân thực từ Matter.js. Ngắm bằng gậy cơ, đưa bi của bạn vào lỗ và đánh bi số 8 để thắng, đấu online hoặc hai người trên cùng máy."
+    },
+    "flappybird": {
+      "description": "Chạm để vỗ cánh bay qua đường ống bất tận. Bắt nhịp, sống sót qua những khe hẹp dần và săn điểm cao nhất."
+    },
+    "caro": {
+      "description": "Game chiến thuật 5 quân liên tiếp kinh điển. Chơi cùng bạn trên một máy hoặc đấu online theo thời gian thực."
+    },
+    "minesweeper": {
+      "description": "Băng qua bãi mìn bằng cách mở những ô an toàn. Dùng suy luận để cắm cờ lên mìn và dọn sạch bàn mà không nổ!"
+    },
+    "wordle": {
+      "description": "Đoán từ 5 chữ cái trong 6 lượt. Mỗi lượt đoán hé lộ gợi ý — xanh lá, vàng hoặc xám — để phá mật mã."
+    },
+    "sudoku": {
+      "description": "Điền lưới 9x9 sao cho mỗi cột, mỗi hàng và mỗi ô 3x3 đều có đủ các chữ số từ 1 đến 9."
+    },
+    "wordchain": {
+      "description": "Game chữ nhiều người chơi tốc độ cao. Nối từ sao cho từ sau bắt đầu bằng chữ cái cuối của từ trước. Có cả tiếng Anh và tiếng Việt!"
+    },
+    "aimtrainer": {
+      "description": "Thử phản xạ và độ chính xác. Bắn trúng càng nhiều mục tiêu càng tốt trong 60 giây và theo dõi độ chính xác của từng cú bấm."
+    },
+    "monopoly": {
+      "description": "Board game mua bán đất đai kinh điển. Gieo xúc xắc, mua đất, thu tiền thuê và làm đối thủ phá sản trong ván 2–4 người theo thời gian thực."
+    },
+    "chess": {
+      "description": "Trò chơi chiến thuật của các vị vua. Đấu 2 người theo thời gian thực với luật cờ vua chuẩn, đồng hồ 15 phút mỗi bên và đồng bộ thế cờ bằng FEN."
+    },
+    "pikachu": {
+      "description": "Game nối thú 3 đường huyền thoại. Nối các cặp giống nhau bằng đường thông thoáng, kích hoạt chuỗi combo sấm sét và chạy đua với đồng hồ."
+    },
+    "line98": {
+      "description": "Game xếp bóng Color Lines kinh điển. Di chuyển bóng trên lưới 9×9 để xếp 5+ quả cùng màu. Ghi combo với các hàng giao nhau và nhận thưởng theo độ dài!"
+    },
+    "neonsnake": {
+      "description": "Phiên bản cyberpunk tốc độ cao của game rắn săn mồi. Trườn khắp lưới neon, hấp thụ các ô năng lượng phát sáng và đẩy phản xạ của bạn tới giới hạn."
+    },
+    "blockdrop": {
+      "description": "Game xếp khối rơi kinh điển với những viên đá quý 3D lấp lánh. Xoay khối, xếp hàng, xóa dòng và vượt qua tốc độ rơi ngày càng nhanh."
+    },
+    "eggpop": {
+      "description": "Game bắn bóng thời tiền sử kinh điển. Ngắm và bật tường, ghép 3+ quả trứng khủng long cùng màu để nổ, và làm cả cụm rơi trước khi trứng chạm đất!"
+    },
+    "nonogram": {
+      "description": "Game giải đố tranh logic kiểu Nhật kinh điển. Suy luận từ các gợi ý số của hàng và cột để tô ô neon, làm hiện bức tranh pixel và về đích trước đồng hồ mà không mắc lỗi."
+    },
+    "spaceinvaders": {
+      "description": "Game bắn súng không gian arcade cổ điển. Bảo vệ Trái Đất trước các hạm đội ngoài hành tinh, né những cú bổ nhào, nhặt vật phẩm EMP và tiêu diệt các Boss Dreadnought."
+    },
+    "typecomet": {
+      "description": "Game gõ phím phòng thủ trên quỹ đạo. Khóa sao chổi đang rơi bằng chữ cái đầu, gõ đúng từ để bắn hạ, và bảo vệ trạm qua những đợt sao chổi nặng: gõ tiếng Anh từ nghĩa tiếng Việt kèm IPA, romaji tiếng Nhật hoặc pinyin tiếng Trung. Hoặc mở phòng 1v1: combo sẽ gửi sao chổi nặng sang đối thủ."
+    },
+    "brickbreaker": {
+      "description": "Game phá gạch arcade voxel tốc độ cao. Đỡ những quả cầu tích điện laser, nhặt vật phẩm nhân bóng, mở khóa súng rocket và đập tan những boss gạch bất khả phá."
+    },
+    "tankbattle": {
+      "description": "Đấu trường xe tăng đệm khí nhìn từ trên xuống trên lưới cyber. Chiếm trạm phát, bắn đạn nảy qua tường thép và kiểm soát nhiệt nòng trước chín loại địch, từ Bulwark có khiên đến Phantom dịch chuyển, cùng một lõi boss nhiều giai đoạn sau mỗi 4 khu vực."
+    },
+    "mazemuncher": {
+      "description": "Lái drone qua một mê cung mới sinh ngẫu nhiên ở mỗi màn. Ăn liên tiếp các mảnh dữ liệu để tạo chuỗi, lách qua bốn lính gác tuần tra, rồi siêu nạp để hạ chúng trước khi chúng hồi lại."
+    },
+    "latticeburst": {
+      "description": "Kéo ba khối mỗi lượt lên lưới 8×8 và làm nổ các hàng, cột đã đầy. Xóa liên tiếp để nhân chuỗi điểm, và tiếp tục ván đã lưu bất cứ lúc nào."
+    },
+    "trex": {
+      "description": "Game khủng long offline kinh điển của Chrome. Nhảy qua xương rồng, né thằn lằn bay và săn điểm cao trong cuộc chạy bất tận này!"
+    },
+    "battleship": {
+      "description": "Tham gia trận hải chiến chiến thuật. Bố trí hạm đội khéo léo và đánh chìm tàu địch trong game nhiều người chơi kinh điển theo thời gian thực."
+    }
+  }
+}

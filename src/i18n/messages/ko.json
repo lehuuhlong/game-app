@@ -1,0 +1,427 @@
+{
+  "common": {
+    "skipToContent": "본문으로 건너뛰기",
+    "closeDialog": "대화상자 닫기"
+  },
+  "language": {
+    "label": "언어",
+    "button": "언어: {name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — 2048, 오목 등을 플레이하세요",
+    "siteDescription": "모던 웹 게임 포털. 고전 퍼즐 게임을 즐기고, 순위표에서 경쟁하고, 친구와 실시간으로 대결하세요.",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "페이지를 찾을 수 없음 — Game Portal",
+    "pages": {
+      "games": {
+        "title": "모든 게임 — Game Portal",
+        "description": "Game Portal의 모든 게임: 퍼즐, 아케이드, 단어 게임, 실시간 온라인 대결."
+      },
+      "leaderboard": {
+        "title": "순위표 — Game Portal",
+        "description": "Game Portal 모든 게임의 최고 점수, 최단 기록, 온라인 대결 전적."
+      },
+      "daily": {
+        "title": "데일리 챌린지 — Game Portal",
+        "description": "하루에 하나의 공용 판: 모두가 같은 퍼즐이나 점수 도전을 한 번씩 플레이하고, 그날의 순위표에는 리플레이로 검증된 결과만 올라갑니다. 연속 기록을 이어 가면 보너스 코인을 받아요."
+      },
+      "weekly": {
+        "title": "주간 토너먼트 — Game Portal",
+        "description": "일주일에 한 게임, 모두에게 같은 판, 다섯 번의 순위 도전. 리플레이로 검증된 최고 기록으로 순위가 정해지고, 주가 끝나면 순위표 전체가 상품을 받습니다."
+      },
+      "rewards": {
+        "title": "보상 — Game Portal",
+        "description": "매일 출석 체크, 일일·주간 퀘스트, 업적, 시즌 패스, 시즌 이벤트, 꾸미기 상점."
+      },
+      "friends": {
+        "title": "친구 — Game Portal",
+        "description": "Game Portal의 친구들: 누가 접속 중인지, 무엇을 하는지, 그리고 내 방으로의 초대."
+      },
+      "watch": {
+        "title": "실시간 대국 — Game Portal",
+        "description": "온라인 오목, 체스, 끝말잇기 대국을 한 수씩 실시간으로 관전하세요."
+      },
+      "admin": {
+        "title": "관리자 — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "홈",
+    "games": "게임",
+    "daily": "데일리",
+    "weekly": "위클리",
+    "leaderboard": "순위표",
+    "rewards": "보상",
+    "watchLive": "실시간 관전",
+    "mainLabel": "메인",
+    "mobileLabel": "모바일 내비게이션",
+    "brandHome": "Game Portal 홈",
+    "newInline": "+{count} 새 게임",
+    "newSr": "(새 게임 {count}개)",
+    "openMenu": "메뉴 열기",
+    "closeMenu": "메뉴 닫기",
+    "rewardsReadySr": "(받을 보상 있음)",
+    "rewardsTitle": "코인 {coins} · {streak}일 연속 · 레벨 {level}",
+    "rewardsLabel": "보상: 코인 {coins}, {streak}일 연속, 레벨 {level}",
+    "rewardsLabelReady": "보상: 코인 {coins}, {streak}일 연속, 레벨 {level}, 받을 보상 있음",
+    "coins": "코인 {count, number}",
+    "streak": "{count}일 연속",
+    "level": "Lv {level}",
+    "signIn": "로그인",
+    "signInTitle": "로그인하거나 사용자 이름 정하기",
+    "avatarAlt": "{name}의 아바타",
+    "profileTitle": "{name} - 프로필, 기록, 히스토리 보기",
+    "profileLabel": "{name} — 프로필과 기록 보기"
+  },
+  "footer": {
+    "label": "푸터",
+    "allGames": "모든 게임",
+    "top": "맨 위",
+    "backToTop": "맨 위로",
+    "blurb": "공책 맨 뒷장에서 나온 게임 {games}개, 그중 {live}개는 온라인 방 지원. 다운로드도 비밀번호도 필요 없어요."
+  },
+  "status": {
+    "notFoundTitle": "존재하지 않는 페이지입니다",
+    "notFoundMessage": "링크가 오래됐거나 잘못 입력됐을 수 있어요. 모든 게임은 게임 목록에서 한 번에 찾을 수 있습니다.",
+    "browseGames": "게임 둘러보기",
+    "home": "홈",
+    "errorCode": "오류",
+    "errorTitle": "문제가 발생했어요",
+    "errorMessage": "이 페이지가 멈췄습니다. 저장된 점수와 진행 상황은 안전해요. 다시 시도하거나 게임 목록으로 돌아가세요.",
+    "tryAgain": "다시 시도",
+    "reference": "참조 번호 {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "<nb><hl>공책</hl></nb> 맨 뒷장에서 하던 게임, 이제 온라인으로.",
+      "intro": "브라우저에서 바로 즐기는 고전 게임 {count}개: Caro(오목), 체스, 지뢰 찾기, 스도쿠, 블록 떨어뜨리기 등. 방 코드로 친구와 대결하세요. 다운로드도 비밀번호도 필요 없어요.",
+      "playCaro": "Caro 하기",
+      "browseAll": "게임 {count}개 모두 보기",
+      "serverNapping": "게임 서버가 낮잠 중이에요. 혼자 하는 게임은 그대로 즐길 수 있어요.",
+      "countingOnline": "접속자 수를 세는 중…",
+      "playersOnline": "<n>{count}</n>명 접속 중",
+      "roomsOpen": "방 {count}개 열림"
+    },
+    "dailyNote": {
+      "label": "데일리 챌린지",
+      "today": "오늘",
+      "board": "챌린지",
+      "title": "데일리 <nb>{game}</nb>",
+      "oneBoard": "하루에 하나의 공용 판.",
+      "sameBoard": "모두 같은 판, 순위 도전은 한 번.",
+      "newBoardIn": "새 판까지 <b>{time}</b>",
+      "play": "오늘의 판 플레이"
+    },
+    "hiScores": {
+      "title": "최고 점수",
+      "resting": "점수판이 쉬는 중이에요. 잠시 후 다시 시도하세요.",
+      "empty": "아직 점수가 없어요. 첫 번째 주인공이 되어 보세요!",
+      "full": "전체 순위표"
+    },
+    "homework": {
+      "title": "오늘의 숙제",
+      "note": "자정까지 제출",
+      "handIn": "보상 페이지에서 제출하기",
+      "done": "완료",
+      "progress": "진행 {progress}",
+      "play": "플레이",
+      "playGame": "{game} 플레이",
+      "signIn": "로그인하면 체크 표시가 남고 코인을 받을 수 있어요."
+    },
+    "hot": {
+      "title": "다들 하고 있는 게임",
+      "note": "반 전체가 돌려 보는 중",
+      "all": "게임 {count}개 모두"
+    },
+    "rooms": {
+      "title": "지금 열린 방",
+      "note": "라이브",
+      "watch": "대국 관전하기",
+      "offline": "지금은 온라인 방을 이용할 수 없어요. 혼자 하는 게임은 그대로 즐길 수 있으니, 몇 분 뒤에 다시 대결해 보세요.",
+      "loading": "출석부를 확인하는 중…",
+      "empty": "아직 기다리는 사람이 없어요. 방을 만들고 코드를 친구에게 보내세요:",
+      "host": "{game} 방 만들기",
+      "hostedBy": "방장 {name}",
+      "copied": "복사했어요!",
+      "copyFailed": "복사 실패",
+      "copyCode": "방 코드 {code} 복사",
+      "join": "참가"
+    },
+    "newArrivals": {
+      "title": "공책에 새로 추가",
+      "note": "방금 들어옴",
+      "cta": "해 보기"
+    },
+    "comingSoon": {
+      "title": "나중에 그릴 낙서",
+      "note": "곧 출시",
+      "games": {
+        "signalbastion": {
+          "category": "전략",
+          "status": "개발 중",
+          "description": "육각형 격자 위의 중계 네트워크를 드론 떼로부터 지켜 내세요. 포탑을 놓고 연결하고, 벽으로 적의 경로를 꺾고, 웨이브 사이에 업그레이드하세요.",
+          "features": [
+            "실시간 경로 계산이 되는 육각 격자 배치",
+            "연계 업그레이드가 있는 포탑 6종",
+            "주간 시드의 무한 모드"
+          ]
+        },
+        "pulselanes": {
+          "category": "리듬",
+          "status": "프로토타입",
+          "description": "브라우저에서 합성되는 사운드트랙에 맞춰 네 개의 레인에서 노트를 치세요. 템포가 빨라져도 콤보를 이어 가세요.",
+          "features": [
+            "절차적으로 생성되는 Web Audio 트랙",
+            "난이도별로 조정된 판정 범위",
+            "순위표 점수 도전"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "카드",
+          "status": "계획 중",
+          "description": "우주에서 즐기는 느긋한 솔리테어: 떠다니는 카드 열을 최대한 적은 수로 네 개의 정거장에 정리하세요.",
+          "features": [
+            "모든 플레이어가 공유하는 데일리 패",
+            "무제한 되돌리기, 이동 수로 점수 계산",
+            "키보드와 터치 드래그 지원"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "이제 당신 차례<dot>.</dot>",
+      "pick": "게임 고르기",
+      "today": "오늘의 판"
+    },
+    "caro": {
+      "intro": "당신은 <x>X</x>, 봇은 <o>O</o>. 다섯 개를 이으면 승리.",
+      "boardLabel": "Caro 연습판, {size} x {size}. 당신은 X.",
+      "cellLabel": "{row}행 {col}열, {mark}",
+      "cellEmpty": "{row}행 {col}열, 빈칸",
+      "rematch": "한 판 더?",
+      "draw": "무승부",
+      "newGame": "새 게임",
+      "fullCaro": "Caro 제대로 하기",
+      "firstMove": "당신 차례, 아무 칸이나 탭하세요",
+      "yourMove": "당신 차례",
+      "thinking": "봇이 생각 중…",
+      "won": "{moves}수 만에 다섯 개 연결!",
+      "lost": "봇이 다섯 개를 이었어요. 한 판 더?",
+      "full": "칸이 다 찼어요, 승자 없음",
+      "srWin": "다섯 개를 이어 승리했습니다.",
+      "srDraw": "칸이 모두 찼습니다. 무승부입니다.",
+      "srYouPlayed": "{row}행 {col}열에 두었습니다. 봇이 생각 중입니다.",
+      "srBotWon": "봇이 {row}행 {col}열에 두어 다섯 개를 이었습니다.",
+      "srBotPlayed": "봇이 {row}행 {col}열에 두었습니다. 당신 차례입니다.",
+      "srNewGame": "새 게임입니다. 당신 차례입니다."
+    }
+  },
+  "quests": {
+    "plays": "게임 {count}판 끝까지 하기",
+    "playsGame": "{count, plural, one {{game} 한 판 하기} other {{game} #판 하기}}",
+    "score": "{game} 한 판에서 {count}점 이상 얻기",
+    "distinct": "서로 다른 게임 {count}개 하기",
+    "winsGame": "{game}에서 한 번 이기기 (봇 또는 온라인)",
+    "wins": "{count, plural, one {봇이나 상대를 한 번 이기기} other {봇이나 상대를 #번 이기기}}",
+    "minutes": "{count}분 동안 플레이하기",
+    "dailyQuests": "일일 퀘스트 {count}개 완료하기",
+    "checkins": "{count}일 출석 체크하기"
+  },
+  "dailyGoals": {
+    "2048": "최고 점수가 이깁니다.",
+    "sudoku": "가장 빨리 푼 사람이 이깁니다. 보통 난이도.",
+    "line98": "최고 점수가 이깁니다.",
+    "minesweeper": "가장 빨리 깬 사람이 이깁니다. 중급 판.",
+    "latticeburst": "최고 점수가 이깁니다.",
+    "wordle": "추측 횟수가 가장 적은 사람이 이기고, 같으면 더 빠른 사람이 이깁니다.",
+    "blockdrop": "최고 점수가 이깁니다.",
+    "nonogram": "가장 빨리 푼 사람이 이깁니다. 보통 난이도 그림."
+  },
+  "dailyBanner": {
+    "label": "데일리 챌린지",
+    "today": "오늘: <b>{game}</b>. 모두 같은 판, 순위 도전은 한 번.",
+    "generic": "하루에 하나의 공용 판, 한 번의 순위 도전, 이어 갈 연속 기록.",
+    "play": "오늘의 판 플레이"
+  },
+  "genres": {
+    "arcade": "아케이드",
+    "puzzle": "퍼즐",
+    "strategy": "전략",
+    "duels": "대결",
+    "words": "단어"
+  },
+  "players": {
+    "solo": "1인",
+    "exact": "{count}인",
+    "range": "{min}–{max}인",
+    "minutes": "{value}분"
+  },
+  "gameNote": {
+    "played": "플레이함",
+    "playedTitle": "이 게임에 기록이 있어요",
+    "roomsOpen": "방 {count}개 열림",
+    "new": "NEW!"
+  },
+  "catalog": {
+    "title": "게임",
+    "summary": "게임 <n>{games}</n>개 · 온라인 방 지원 <n>{live}</n>개",
+    "liveMatches": "관전 가능한 실시간 대국 {count}개",
+    "watchLive": "실시간 대국 관전",
+    "filters": "필터",
+    "search": "게임 검색",
+    "genre": "장르",
+    "players": "인원",
+    "tabs": {
+      "all": "모든 게임",
+      "new": "신규",
+      "arcade": "아케이드",
+      "puzzle": "퍼즐",
+      "strategy": "전략",
+      "duels": "대결",
+      "words": "단어"
+    },
+    "playerFilter": {
+      "any": "전체",
+      "solo": "1인",
+      "multi": "2인 이상"
+    },
+    "featured": "선생님 추천",
+    "count": "게임 <n>{count}</n>개",
+    "newestFirst": "최신순",
+    "aToZ": "가나다순",
+    "empty": "조건에 맞는 게임이 없어요.",
+    "clear": "필터 지우기"
+  },
+  "auth": {
+    "login": {
+      "helloIm": "안녕, 나는",
+      "newPlayer": "새 플레이어",
+      "title": "이름을 입력하세요",
+      "subtitle": "사용자 이름을 정하면 점수가 저장되고 순위표에 이름이 올라가요",
+      "pinTitle": "PIN 입력",
+      "pinSubtitle": "다시 오신 걸 환영해요, {name} 님. 4자리 PIN을 입력하세요.",
+      "createTitle": "계정 보호하기",
+      "createSubtitle": "새 플레이어 \"{name}\": 4자리 PIN을 정해서 다른 사람이 내 이름을 쓰지 못하게 하세요.",
+      "confirmTitle": "PIN 확인",
+      "confirmSubtitle": "같은 4자리를 한 번 더 입력하세요.",
+      "continue": "계속",
+      "next": "다음",
+      "createAccount": "계정 만들기",
+      "signIn": "로그인",
+      "close": "로그인 대화상자 닫기",
+      "username": "사용자 이름",
+      "placeholder": "사용자 이름...",
+      "pin": "PIN",
+      "newPin": "새 PIN",
+      "repeatPin": "PIN 다시 입력",
+      "differentName": "다른 이름 사용",
+      "saving": "저장 중...",
+      "errorEmpty": "사용자 이름을 입력하세요.",
+      "errorLength": "사용자 이름은 {min}–{max}자여야 해요.",
+      "errorDigits": "4자리를 모두 입력하세요.",
+      "errorMismatch": "PIN이 일치하지 않아요. PIN을 다시 정하세요.",
+      "hintName": "2–20자, 대소문자를 구분해요(예: \"long\"과 \"Long\"은 서로 다른 계정). 새 플레이어는 4자리 PIN을 정해요.",
+      "hintPin": "PIN을 다섯 번 틀리면 계정이 15분 동안 잠겨요."
+    },
+    "pin": {
+      "savedTitle": "PIN 저장 완료",
+      "changeTitle": "PIN 변경",
+      "protectTitle": "계정 보호하기",
+      "savedDesc": "이제부터 이 플레이어로 로그인하려면 PIN이 필요해요. 다른 기기는 로그아웃되었습니다.",
+      "currentDesc": "현재 PIN을 입력하세요.",
+      "newDesc": "새 4자리 PIN을 정하세요.",
+      "requiredDesc": "계정에 아직 PIN이 없어서 아무것도 저장할 수 없어요. 4자리 PIN을 정하고 내 이름으로 계속 플레이하세요.",
+      "protectDesc": "누구든 내 사용자 이름을 입력하면 나로 플레이할 수 있어요. 4자리 PIN을 추가해 나만 쓸 수 있게 하세요.",
+      "confirmDesc": "같은 4자리를 한 번 더 입력하세요.",
+      "close": "PIN 대화상자 닫기",
+      "done": "완료",
+      "currentPin": "현재 PIN",
+      "newPin": "새 PIN",
+      "repeatPin": "PIN 다시 입력",
+      "saving": "저장 중...",
+      "save": "PIN 저장",
+      "next": "다음",
+      "signOut": "로그아웃",
+      "errorDigits": "4자리를 모두 입력하세요.",
+      "errorMismatch": "PIN이 일치하지 않아요. 다시 시도하세요."
+    }
+  },
+  "games": {
+    "2048": {
+      "description": "격자 위의 숫자 타일을 밀어 합치고 2048 타일을 만들어 보세요. 전략과 운이 함께하는 1인용 퍼즐."
+    },
+    "billiards": {
+      "description": "Matter.js의 사실적인 물리로 즐기는 클래식 에잇볼 당구. 큐로 조준해 내 공을 넣고, 마지막에 8번 공을 넣으면 승리. 온라인 대결과 로컬 2인 모드를 지원해요."
+    },
+    "flappybird": {
+      "description": "탭해서 날갯짓하며 끝없는 파이프 사이를 통과하세요. 리듬을 익히고, 점점 좁아지는 틈을 버티며 최고 점수에 도전하세요."
+    },
+    "caro": {
+      "description": "다섯 개를 먼저 잇는 클래식 전략 게임. 한 기기에서 친구와 하거나 온라인으로 실시간 대결하세요."
+    },
+    "minesweeper": {
+      "description": "안전한 칸을 열며 지뢰밭을 헤쳐 나가세요. 논리로 지뢰에 깃발을 꽂고 터지지 않게 판을 깨끗이 비우세요!"
+    },
+    "wordle": {
+      "description": "다섯 글자 단어를 6번 안에 맞히세요. 추측할 때마다 초록, 노랑, 회색 힌트가 나와 정답에 다가갈 수 있어요."
+    },
+    "sudoku": {
+      "description": "9x9 격자를 채워 모든 열, 행, 3x3 칸에 1부터 9까지의 숫자가 모두 들어가게 하세요."
+    },
+    "wordchain": {
+      "description": "빠르게 진행되는 멀티플레이 단어 게임. 앞 단어의 마지막 글자로 시작하는 단어를 이어 가세요. 영어와 베트남어를 지원해요!"
+    },
+    "aimtrainer": {
+      "description": "반사신경과 정확도를 시험해 보세요. 60초 동안 최대한 많은 표적을 맞히고 클릭 정확도를 확인하세요."
+    },
+    "monopoly": {
+      "description": "클래식 부동산 거래 보드게임. 주사위를 굴려 땅을 사고, 임대료를 받고, 2–4인 실시간 대결에서 상대를 파산시키세요."
+    },
+    "chess": {
+      "description": "왕들의 전략 게임. 표준 체스 규칙의 실시간 2인 대결, 각 15분 대국 시계, FEN 기반 판 동기화."
+    },
+    "pikachu": {
+      "description": "전설적인 3선 동물 짝맞추기. 막힘없는 선으로 같은 타일 쌍을 잇고, 콤보 번개를 일으키며 째깍거리는 타이머를 이기세요."
+    },
+    "line98": {
+      "description": "클래식 컬러 라인 퍼즐. 9×9 판에서 공을 옮겨 같은 색 5개 이상을 한 줄로 맞추세요. 교차하는 줄로 콤보를, 긴 줄로 보너스를 얻으세요!"
+    },
+    "neonsnake": {
+      "description": "클래식 뱀 게임을 고속 사이버펑크로 재해석. 네온 격자를 누비며 빛나는 에너지 셀을 흡수하고 반사신경을 한계까지 밀어붙이세요."
+    },
+    "blockdrop": {
+      "description": "반짝이는 3D 보석으로 즐기는 클래식 낙하 블록 퍼즐. 블록을 회전해 줄을 맞추고, 라인을 지우고, 점점 빨라지는 낙하 속도를 이겨 내세요."
+    },
+    "eggpop": {
+      "description": "선사 시대 클래식 버블 슈터. 조준하고 벽에 튕겨 같은 색 공룡 알 3개 이상을 맞추면 터져요. 알이 땅에 닿기 전에 연쇄 낙하를 일으키세요!"
+    },
+    "nonogram": {
+      "description": "일본에서 온 클래식 그림 논리 퍼즐. 행과 열의 숫자 힌트로 네온 칸을 칠해 숨은 픽셀 아트를 드러내고, 실수 없이 시간 안에 완성하세요."
+    },
+    "spaceinvaders": {
+      "description": "레트로 아케이드 우주 슈팅. 사이버 외계 함대의 파상 공격에서 지구를 지키고, 급강하 폭격을 피하고, EMP 아이템을 모아 드레드노트 보스를 섬멸하세요."
+    },
+    "typecomet": {
+      "description": "궤도 위의 타자 디펜스 아케이드. 떨어지는 혜성을 첫 글자로 조준하고 단어를 입력해 격추하며, 무거운 혜성 웨이브로부터 정거장을 지키세요: 베트남어 뜻과 발음 기호를 보고 영어를 입력하거나, 일본어 로마자 또는 중국어 병음을 입력해요. 1v1 방을 열면 콤보로 무거운 혜성을 상대에게 보낼 수 있어요."
+    },
+    "brickbreaker": {
+      "description": "고속 아케이드 복셀 벽돌 깨기. 레이저를 머금은 공을 튕겨 내고, 멀티볼 아이템을 모으고, 로켓 발사기를 해금해 부서지지 않는 벽돌 보스를 박살 내세요."
+    },
+    "tankbattle": {
+      "description": "사이버 격자 위의 탑다운 호버 탱크 아레나. 업링크를 점령하고, 강철 벽에 포탄을 튕기고, 포신 열을 관리하며 방패를 든 불워크부터 순간이동하는 팬텀까지 9종의 적과 싸우세요. 4구역마다 여러 단계의 보스 코어가 등장해요."
+    },
+    "mazemuncher": {
+      "description": "스테이지마다 새로 생성되는 미로에서 드론을 조종하세요. 데이터 조각을 연달아 먹어 연속 기록을 쌓고, 순찰하는 네 감시자를 피하고, 오버차지로 다시 모이기 전에 쓰러뜨리세요."
+    },
+    "latticeburst": {
+      "description": "한 번에 세 개의 조각을 8×8 격자에 끌어다 놓고 가득 찬 행과 열을 터뜨리세요. 연속으로 지우면 연속 배율이 오르고, 저장된 판은 언제든 이어서 할 수 있어요."
+    },
+    "trex": {
+      "description": "Chrome의 클래식 오프라인 공룡 게임. 선인장을 뛰어넘고 익룡을 피하며 끝없는 달리기에서 최고 점수에 도전하세요!"
+    },
+    "battleship": {
+      "description": "전술 해전에 뛰어드세요. 함대를 전략적으로 배치하고, 클래식 실시간 멀티플레이 게임에서 적함을 격침하세요."
+    }
+  }
+}

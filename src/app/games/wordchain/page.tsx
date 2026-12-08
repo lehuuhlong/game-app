@@ -1,11 +1,7 @@
 import { GameWordChain } from "@/games/wordchain";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Word Chain — Game Portal",
-  description:
-    "Test your vocabulary in this fast-paced multiplayer game. Chain words together before the 10-second timer runs out!",
-};
+export const generateMetadata = gameMetadata("wordchain");
 
 export default function WordChainPage() {
   return (

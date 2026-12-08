@@ -1,0 +1,427 @@
+{
+  "common": {
+    "skipToContent": "Skip to main content",
+    "closeDialog": "Close dialog"
+  },
+  "language": {
+    "label": "Language",
+    "button": "Language: {name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — Play 2048, Caro & More",
+    "siteDescription": "A modern web game portal. Play classic puzzle games, compete on leaderboards, and challenge friends in real-time.",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "Page not found — Game Portal",
+    "pages": {
+      "games": {
+        "title": "All games — Game Portal",
+        "description": "Browse every Game Portal game: puzzles, arcade, word games and real-time online duels."
+      },
+      "leaderboard": {
+        "title": "Leaderboards — Game Portal",
+        "description": "Top scores, fastest times and online duel records for every game on Game Portal."
+      },
+      "daily": {
+        "title": "Daily Challenge — Game Portal",
+        "description": "One shared board a day: everyone plays the same puzzle or score run once, and the day's board ranks the replay-verified results. Keep a streak for bonus coins."
+      },
+      "weekly": {
+        "title": "Weekly Tournament — Game Portal",
+        "description": "One game a week, the same boards for everyone and five ranked attempts. Your best replay-verified result ranks you, and the whole board earns prizes when the week closes."
+      },
+      "rewards": {
+        "title": "Rewards — Game Portal",
+        "description": "Daily check-in, daily and weekly quests, achievements, the season pass, seasonal events and the cosmetics shop."
+      },
+      "friends": {
+        "title": "Friends — Game Portal",
+        "description": "Your friends on Game Portal: who is online, what they play, and invitations to your rooms."
+      },
+      "watch": {
+        "title": "Live matches — Game Portal",
+        "description": "Watch online Caro, Chess and Word Chain matches live, move by move."
+      },
+      "admin": {
+        "title": "Admin — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "games": "Games",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "leaderboard": "Leaderboard",
+    "rewards": "Rewards",
+    "watchLive": "Watch live",
+    "mainLabel": "Main",
+    "mobileLabel": "Mobile navigation",
+    "brandHome": "Game Portal home",
+    "newInline": "+{count} new",
+    "newSr": "({count} new)",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "rewardsReadySr": "(rewards ready)",
+    "rewardsTitle": "{coins} coins · {streak}-day streak · level {level}",
+    "rewardsLabel": "Rewards: {coins} coins, {streak}-day streak, level {level}",
+    "rewardsLabelReady": "Rewards: {coins} coins, {streak}-day streak, level {level}, rewards ready",
+    "coins": "{count, plural, one {# coin} other {# coins}}",
+    "streak": "{count}-day streak",
+    "level": "Lv {level}",
+    "signIn": "Sign in",
+    "signInTitle": "Log in or choose a username",
+    "avatarAlt": "{name} avatar",
+    "profileTitle": "{name} - View profile, stats & history",
+    "profileLabel": "{name} — View profile and stats"
+  },
+  "footer": {
+    "label": "Footer",
+    "allGames": "All games",
+    "top": "Top",
+    "backToTop": "Back to top",
+    "blurb": "{games} games from the back of the notebook, {live} with live rooms. No downloads, no passwords."
+  },
+  "status": {
+    "notFoundTitle": "This page does not exist",
+    "notFoundMessage": "The link may be old or mistyped. Every game is one click away from the catalog.",
+    "browseGames": "Browse games",
+    "home": "Home",
+    "errorCode": "Error",
+    "errorTitle": "Something went wrong",
+    "errorMessage": "This page stopped working. Your saved scores and progress are safe. Try again, or head back to the catalog.",
+    "tryAgain": "Try again",
+    "reference": "Reference {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "The games from the back of your <nb><hl>notebook</hl>,</nb> now online.",
+      "intro": "{count} classics in your browser: Caro, Chess, Minesweeper, Sudoku, Block Drop and more. Duel a friend with a room code. No downloads, no passwords.",
+      "playCaro": "Play Caro",
+      "browseAll": "Browse all {count} games",
+      "serverNapping": "The game server is napping. Solo games still work.",
+      "countingOnline": "Counting who's online…",
+      "playersOnline": "{count, plural, one {<n>{count}</n> player online} other {<n>{count}</n> players online}}",
+      "roomsOpen": "{count, plural, one {# room open} other {# rooms open}}"
+    },
+    "dailyNote": {
+      "label": "Daily challenge",
+      "today": "Today",
+      "board": "board",
+      "title": "Daily <nb>{game}</nb>",
+      "oneBoard": "One shared board a day.",
+      "sameBoard": "Same board for everyone, one ranked try.",
+      "newBoardIn": "New board in <b>{time}</b>",
+      "play": "Play today's board"
+    },
+    "hiScores": {
+      "title": "Hi-scores",
+      "resting": "Scores are resting. Try again soon.",
+      "empty": "No scores yet. Be the first!",
+      "full": "Full leaderboard"
+    },
+    "homework": {
+      "title": "Today's homework",
+      "note": "Due before midnight",
+      "handIn": "Hand it in on Rewards",
+      "done": "Done",
+      "progress": "Progress {progress}",
+      "play": "Play",
+      "playGame": "Play {game}",
+      "signIn": "Sign in to keep your ticks and collect the coins."
+    },
+    "hot": {
+      "title": "Everyone's playing",
+      "note": "Passed around the class",
+      "all": "All {count} games"
+    },
+    "rooms": {
+      "title": "Rooms open now",
+      "note": "Live",
+      "watch": "Watch a match",
+      "offline": "Live rooms are unavailable right now. Solo games still work — try a duel again in a few minutes.",
+      "loading": "Checking the register…",
+      "empty": "Nobody is waiting yet. Open a room and send the code to a friend:",
+      "host": "Host {game}",
+      "hostedBy": "Host {name}",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "copyCode": "Copy room code {code}",
+      "join": "Join"
+    },
+    "newArrivals": {
+      "title": "New in the notebook",
+      "note": "Just added",
+      "cta": "Try it"
+    },
+    "comingSoon": {
+      "title": "Doodles for later",
+      "note": "Coming soon",
+      "games": {
+        "signalbastion": {
+          "category": "Strategy",
+          "status": "In development",
+          "description": "Hold a hex-grid relay network against drone swarms. Place and link turrets, bend the swarm route with walls, and upgrade between waves.",
+          "features": [
+            "Hex-grid placement with live pathing",
+            "Six turret types with linked upgrades",
+            "Endless mode with weekly seeds"
+          ]
+        },
+        "pulselanes": {
+          "category": "Rhythm",
+          "status": "Prototype",
+          "description": "Hit notes on four lanes to a synthesized soundtrack generated in your browser. Keep the streak alive as the tempo climbs.",
+          "features": [
+            "Procedural Web Audio tracks",
+            "Timing windows tuned per difficulty",
+            "Score attack on the leaderboard"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "Cards",
+          "status": "Planned",
+          "description": "A calm patience game in orbit: clear drifting card columns into four stations with as few moves as you can.",
+          "features": [
+            "Daily deal shared by every player",
+            "Unlimited undo, scored by moves",
+            "Keyboard and touch drag"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "Your move<dot>.</dot>",
+      "pick": "Pick a game",
+      "today": "Today's board"
+    },
+    "caro": {
+      "intro": "You're <x>X</x>, the bot is <o>O</o>. Five in a row wins.",
+      "boardLabel": "Caro practice board, {size} by {size}. You play X.",
+      "cellLabel": "Row {row}, column {col}, {mark}",
+      "cellEmpty": "Row {row}, column {col}, empty",
+      "rematch": "Rematch?",
+      "draw": "Draw",
+      "newGame": "New game",
+      "fullCaro": "Full Caro",
+      "firstMove": "your move, tap any square",
+      "yourMove": "your move",
+      "thinking": "bot is thinking…",
+      "won": "five in a row in {moves} moves!",
+      "lost": "the bot got five. one more?",
+      "full": "page full, nobody wins",
+      "srWin": "You win with five in a row.",
+      "srDraw": "The page is full. It's a draw.",
+      "srYouPlayed": "You played row {row}, column {col}. The bot is thinking.",
+      "srBotWon": "The bot played row {row}, column {col} and made five in a row.",
+      "srBotPlayed": "The bot played row {row}, column {col}. Your move.",
+      "srNewGame": "New game. Your move."
+    }
+  },
+  "quests": {
+    "plays": "Finish {count} games",
+    "playsGame": "{count, plural, one {Play a round of {game}} other {Play # rounds of {game}}}",
+    "score": "Score {count}+ in one run of {game}",
+    "distinct": "Play {count} different games",
+    "winsGame": "Win a match of {game} (bot or online)",
+    "wins": "{count, plural, one {Win a match against the bot or a rival} other {Win # matches against the bot or a rival}}",
+    "minutes": "Play for {count} minutes",
+    "dailyQuests": "Complete {count} daily quests",
+    "checkins": "Check in on {count} days"
+  },
+  "dailyGoals": {
+    "2048": "Highest score wins.",
+    "sudoku": "Fastest solve wins. Medium grid.",
+    "line98": "Highest score wins.",
+    "minesweeper": "Fastest clear wins. Intermediate board.",
+    "latticeburst": "Highest score wins.",
+    "wordle": "Fewest guesses wins, then fastest.",
+    "blockdrop": "Highest score wins.",
+    "nonogram": "Fastest solve wins. Medium picture."
+  },
+  "dailyBanner": {
+    "label": "Daily challenge",
+    "today": "Today: <b>{game}</b>. Same board for everyone, one ranked try.",
+    "generic": "One shared board a day, one ranked try, a streak to keep.",
+    "play": "Play today's board"
+  },
+  "genres": {
+    "arcade": "Arcade",
+    "puzzle": "Puzzle",
+    "strategy": "Strategy",
+    "duels": "Duel",
+    "words": "Words"
+  },
+  "players": {
+    "solo": "Solo",
+    "exact": "{count} players",
+    "range": "{min}–{max} players",
+    "minutes": "{value}m"
+  },
+  "gameNote": {
+    "played": "played",
+    "playedTitle": "You have a record in this game",
+    "roomsOpen": "{count, plural, one {# room open} other {# rooms open}}",
+    "new": "New!"
+  },
+  "catalog": {
+    "title": "Games",
+    "summary": "<n>{games}</n> games · <n>{live}</n> with live rooms",
+    "liveMatches": "{count, plural, one {# live match to watch} other {# live matches to watch}}",
+    "watchLive": "Watch live matches",
+    "filters": "Filters",
+    "search": "Search games",
+    "genre": "Genre",
+    "players": "Players",
+    "tabs": {
+      "all": "All games",
+      "new": "New",
+      "arcade": "Arcade",
+      "puzzle": "Puzzle",
+      "strategy": "Strategy",
+      "duels": "Duels",
+      "words": "Words"
+    },
+    "playerFilter": {
+      "any": "Any",
+      "solo": "Solo",
+      "multi": "2+ players"
+    },
+    "featured": "Teacher's picks",
+    "count": "{count, plural, one {<n>{count}</n> game} other {<n>{count}</n> games}}",
+    "newestFirst": "newest first",
+    "aToZ": "A to Z",
+    "empty": "No games match these filters.",
+    "clear": "Clear filters"
+  },
+  "games": {
+    "billiards": {
+      "description": "Classic 8-ball billiards with realistic Matter.js physics. Aim with the cue stick, pot your balls, and sink the 8 to win in online duels or local 2-player mode."
+    },
+    "flappybird": {
+      "description": "Tap to flap through an endless course of pipes. Master the rhythm, survive the shrinking gaps, and chase your best score."
+    },
+    "2048": {
+      "description": "Slide numbered tiles on a grid to combine them and reach the 2048 tile. A single-player puzzle of strategy and luck."
+    },
+    "caro": {
+      "description": "A classic 5-in-a-row strategy game. Play locally with a friend or compete online in real-time."
+    },
+    "minesweeper": {
+      "description": "Navigate a minefield by revealing safe cells. Use logic to flag mines and clear the board without exploding!"
+    },
+    "wordle": {
+      "description": "Guess the 5-letter word in 6 tries. Each guess reveals clues — green, yellow, or gray — to crack the code."
+    },
+    "sudoku": {
+      "description": "Fill the 9x9 grid so that each column, row, and 3x3 section contain all of the digits between 1 and 9."
+    },
+    "wordchain": {
+      "description": "A fast-paced multiplayer word game. Connect words where the next word starts with the last letter of the previous one. English and Vietnamese supported!"
+    },
+    "aimtrainer": {
+      "description": "Test your reflexes and precision. Hit as many targets as you can in 60 seconds and track your click accuracy."
+    },
+    "monopoly": {
+      "description": "The classic property trading board game. Roll dice, buy properties, collect rent, and bankrupt your opponents in real-time 2-4 player multiplayer."
+    },
+    "chess": {
+      "description": "The royal game of strategy. Real-time 2-player multiplayer with standard chess rules, 15-minute game clocks, and FEN state synchronization."
+    },
+    "pikachu": {
+      "description": "The legendary 3-line animal tile connection classic. Link identical pairs with unobstructed pathlines, trigger combo lightning storms, and beat the ticking timer."
+    },
+    "line98": {
+      "description": "Classic Color Lines puzzle. Move balls on a 9×9 grid to align 5+ of the same color. Score combos with intersecting lines and earn length bonuses!"
+    },
+    "neonsnake": {
+      "description": "A high-octane cyberpunk twist on the classic snake game. Slither across the neon grid, absorb glowing energy cells, and push your reflexes to the extreme."
+    },
+    "blockdrop": {
+      "description": "Classic falling-block puzzle with shiny 3D gems. Rotate pieces, align rows, clear lines, and beat escalating gravity drop speeds."
+    },
+    "eggpop": {
+      "description": "Classic prehistoric bubble shooter. Aim and bounce off walls, match 3+ dino eggs to pop, and trigger cascading cluster drops before the eggs reach the ground!"
+    },
+    "nonogram": {
+      "description": "Classic Japanese picture logic puzzle. Deduce row and column number clues to fill neon cells, reveal hidden pixel art, and beat the clock without making mistakes."
+    },
+    "spaceinvaders": {
+      "description": "Retro arcade space shooter. Defend Earth against waves of cyber alien fleets, dodge Galaga-style swooping dive-bombs, collect EMP power-ups, and annihilate Dreadnought Bosses."
+    },
+    "typecomet": {
+      "description": "Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets: type English from Vietnamese meanings with IPA, Japanese romaji or Chinese pinyin. Or open a 1v1 room: combos send heavy comets to your rival."
+    },
+    "brickbreaker": {
+      "description": "High-octane arcade voxel block breaker. Deflect laser-charged spheres, collect multi-ball power-ups, unlock rocket blasters, and shatter indestructible brick bosses."
+    },
+    "tankbattle": {
+      "description": "Top-down hover-tank arena on a cyber grid. Capture uplinks, bank shells off steel and manage cannon heat against nine unit types, from shielded Bulwarks to blinking Phantoms, with a multi-phase boss core every 4th sector."
+    },
+    "mazemuncher": {
+      "description": "Steer a drone through a new procedural maze every stage. Chain data bits into streaks, slip past four shape-coded sentinels on patrol, and overcharge to take them down before they re-form."
+    },
+    "latticeburst": {
+      "description": "Drag three pieces at a time onto an 8×8 lattice and burst full rows and columns. Chain clears for a streak multiplier and pick up a saved run any time."
+    },
+    "trex": {
+      "description": "Chrome's classic offline dinosaur game. Jump over cacti, dodge pterodactyls, and chase your high score in this endless runner!"
+    },
+    "battleship": {
+      "description": "Engage in tactical naval combat. Place your fleet strategically and sink the enemy's ships in this real-time multiplayer classic."
+    }
+  },
+  "auth": {
+    "login": {
+      "helloIm": "Hello, I'm",
+      "newPlayer": "New player",
+      "title": "Enter your name",
+      "subtitle": "Choose a username to save your scores and appear on the leaderboard",
+      "pinTitle": "Enter your PIN",
+      "pinSubtitle": "Welcome back, {name}. Type your 4-digit PIN.",
+      "createTitle": "Protect your account",
+      "createSubtitle": "New player \"{name}\": choose a 4-digit PIN so nobody else can use your name.",
+      "confirmTitle": "Confirm your PIN",
+      "confirmSubtitle": "Type the same 4 digits again.",
+      "continue": "Continue",
+      "next": "Next",
+      "createAccount": "Create account",
+      "signIn": "Sign in",
+      "close": "Close sign in dialog",
+      "username": "Username",
+      "placeholder": "Your username...",
+      "pin": "PIN",
+      "newPin": "New PIN",
+      "repeatPin": "Repeat PIN",
+      "differentName": "Use a different name",
+      "saving": "Saving...",
+      "errorEmpty": "Please enter a username.",
+      "errorLength": "Username must be {min}–{max} characters.",
+      "errorDigits": "Enter all 4 digits.",
+      "errorMismatch": "The PINs did not match. Choose your PIN again.",
+      "hintName": "2–20 characters, case-sensitive (e.g. \"long\" and \"Long\" are separate accounts). New players pick a 4-digit PIN.",
+      "hintPin": "Five wrong PINs lock the account for 15 minutes."
+    },
+    "pin": {
+      "savedTitle": "PIN saved",
+      "changeTitle": "Change your PIN",
+      "protectTitle": "Protect your account",
+      "savedDesc": "From now on, signing in as this player needs your PIN. Other devices were signed out.",
+      "currentDesc": "Type your current PIN.",
+      "newDesc": "Choose a new 4-digit PIN.",
+      "requiredDesc": "Your account has no PIN yet, so nothing can be saved to it. Choose a 4-digit PIN to keep playing as yourself.",
+      "protectDesc": "Anyone who types your username can play as you. Add a 4-digit PIN so only you can.",
+      "confirmDesc": "Type the same 4 digits again.",
+      "close": "Close PIN dialog",
+      "done": "Done",
+      "currentPin": "Current PIN",
+      "newPin": "New PIN",
+      "repeatPin": "Repeat PIN",
+      "saving": "Saving...",
+      "save": "Save PIN",
+      "next": "Next",
+      "signOut": "Sign out",
+      "errorDigits": "Enter all 4 digits.",
+      "errorMismatch": "The PINs did not match. Try again."
+    }
+  }
+}

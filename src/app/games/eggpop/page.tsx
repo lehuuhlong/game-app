@@ -1,17 +1,7 @@
 import { GameEggPop } from '@/games/eggpop';
-import type { Metadata } from 'next';
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: 'Dino Egg Pop — Bubble Shooter Puzzle | Game Portal',
-  description:
-    'Aim and shoot colorful dino eggs to match 3 or more. Pop clusters and drop orphaned eggs for bonus points in this classic bubble shooter!',
-  openGraph: {
-    title: 'Dino Egg Pop — Bubble Shooter Puzzle',
-    description:
-      'Aim and shoot colorful dino eggs to match 3 or more. Pop clusters and drop orphaned eggs for bonus points!',
-    type: 'website',
-  },
-};
+export const generateMetadata = gameMetadata("eggpop");
 
 export default function EggPopPage() {
   return (

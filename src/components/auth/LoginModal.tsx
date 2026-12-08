@@ -6,6 +6,7 @@ import { PortalDialog } from "@/components/shared/PortalDialog";
 import { useAuth } from "./AuthProvider";
 import { PinField } from "./PinField";
 import { PenArrow } from "@/components/notebook/doodles";
+import { useTranslations } from "next-intl";
 
 export interface LoginModalProps {
   onSuccess?: () => void;
@@ -29,18 +30,19 @@ function normalizeHandle(raw: string): string {
 /** A "Hello, I'm …" name tag that fills in as the player types their name. */
 function NameTagPreview({ handle }: { handle: string }) {
   const clean = normalizeHandle(handle);
+  const t = useTranslations("auth.login");
   return (
     <div className="mx-auto mb-5 flex justify-center">
       <div className="sticky-note relative w-56 max-w-full px-4 pb-3 pt-2.5 text-center [--note-color:var(--sticky-blue)] [--note-rot:-2deg]">
         <span className="block font-hand text-[13px] font-bold uppercase tracking-[0.14em] text-pen">
-          Hello, I&apos;m
+          {t("helloIm")}
         </span>
         <span
           className={`mt-0.5 block truncate font-hand text-[24px] font-bold leading-tight ${
             clean ? "text-accent" : "text-[#5b5230]/60"
           }`}
         >
-          {clean || "New player"}
+          {clean || t("newPlayer")}
         </span>
         <span
           className={`absolute right-2.5 top-2.5 h-2 w-2 rounded-full ${
@@ -57,11 +59,12 @@ export function LoginModal({
   onSuccess,
   onClose,
   allowClose,
-  title = "Enter your name",
-  subtitle = "Choose a username to save your scores and appear on the leaderboard",
+  title,
+  subtitle,
   initialUsername,
 }: LoginModalProps) {
   const { login } = useAuth();
+  const t = useTranslations("auth.login");
   const reduceMotion = useReducedMotion();
   const [username, setUsername] = useState(initialUsername ?? "");
   const [step, setStep] = useState<Step>(initialUsername ? "pin" : "name");
@@ -89,12 +92,12 @@ export function LoginModal({
 
   const submitName = async () => {
     if (!normalized) {
-      setError("Please enter a username.");
+      setError(t("errorEmpty"));
       inputRef.current?.focus();
       return;
     }
     if (normalized.length < MIN_HANDLE_LENGTH || normalized.length > MAX_HANDLE_LENGTH) {
-      setError(`Username must be ${MIN_HANDLE_LENGTH}–${MAX_HANDLE_LENGTH} characters.`);
+      setError(t("errorLength", { min: MIN_HANDLE_LENGTH, max: MAX_HANDLE_LENGTH }));
       inputRef.current?.focus();
       return;
     }
@@ -113,7 +116,7 @@ export function LoginModal({
 
   const submitPin = async (value: string) => {
     if (value.length !== 4) {
-      setError("Enter all 4 digits.");
+      setError(t("errorDigits"));
       pinRef.current?.focus();
       return;
     }
@@ -126,7 +129,7 @@ export function LoginModal({
       setFirstPin("");
       setStep("create");
       setPin("");
-      setError("The PINs did not match. Choose your PIN again.");
+      setError(t("errorMismatch"));
       pinRef.current?.focus();
       return;
     }
@@ -150,17 +153,17 @@ export function LoginModal({
   };
 
   const heading =
-    step === "pin" ? "Enter your PIN" : step === "create" ? "Protect your account" : step === "confirm" ? "Confirm your PIN" : title;
+    step === "pin" ? t("pinTitle") : step === "create" ? t("createTitle") : step === "confirm" ? t("confirmTitle") : (title ?? t("title"));
   const sub =
     step === "pin"
-      ? `Welcome back, ${normalized}. Type your 4-digit PIN.`
+      ? t("pinSubtitle", { name: normalized })
       : step === "create"
-      ? `New player "${normalized}": choose a 4-digit PIN so nobody else can use your name.`
+      ? t("createSubtitle", { name: normalized })
       : step === "confirm"
-      ? "Type the same 4 digits again."
-      : subtitle;
+      ? t("confirmSubtitle")
+      : (subtitle ?? t("subtitle"));
   const cta =
-    step === "name" ? "Continue" : step === "create" ? "Next" : step === "confirm" ? "Create account" : "Sign in";
+    step === "name" ? t("continue") : step === "create" ? t("next") : step === "confirm" ? t("createAccount") : t("signIn");
 
   return (
     <PortalDialog
@@ -171,7 +174,7 @@ export function LoginModal({
       describedBy={subtitleId}
       initialFocusRef={step === "name" ? inputRef : pinRef}
       maxWidthClassName="max-w-sm"
-      closeLabel="Close sign in dialog"
+      closeLabel={t("close")}
     >
       <div className="p-6 pt-8 sm:p-8">
         <NameTagPreview handle={username} />
@@ -197,7 +200,7 @@ export function LoginModal({
                 htmlFor={inputId}
                 className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen"
               >
-                Username
+                {t("username")}
               </label>
               <span className="font-mono text-xs tabular-nums text-foreground-muted">
                 {normalized.length}/{MAX_HANDLE_LENGTH}
@@ -212,7 +215,7 @@ export function LoginModal({
                 setUsername(e.target.value);
                 if (error) setError("");
               }}
-              placeholder="Your username..."
+              placeholder={t("placeholder")}
               data-autofocus
               autoComplete="off"
               autoCapitalize="none"
@@ -230,7 +233,7 @@ export function LoginModal({
               <PinField
                 key={step}
                 ref={pinRef}
-                label={step === "confirm" ? "Repeat PIN" : step === "create" ? "New PIN" : "PIN"}
+                label={step === "confirm" ? t("repeatPin") : step === "create" ? t("newPin") : t("pin")}
                 value={pin}
                 onChange={(v) => {
                   setPin(v);
@@ -246,7 +249,7 @@ export function LoginModal({
                 onClick={() => goTo("name")}
                 className="font-hand text-[15px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 hover:text-accent"
               >
-                Use a different name
+                {t("differentName")}
               </button>
             </div>
           )}
@@ -282,7 +285,7 @@ export function LoginModal({
                   className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none"
                   aria-hidden="true"
                 />
-                Saving...
+                {t("saving")}
               </span>
             ) : (
               <>
@@ -297,9 +300,7 @@ export function LoginModal({
           id={hintId}
           className="mt-4 text-center text-xs leading-relaxed text-foreground-muted"
         >
-          {step === "name"
-            ? "2–20 characters, case-sensitive (e.g. \"long\" and \"Long\" are separate accounts). New players pick a 4-digit PIN."
-            : "Five wrong PINs lock the account for 15 minutes."}
+          {step === "name" ? t("hintName") : t("hintPin")}
         </p>
       </div>
     </PortalDialog>

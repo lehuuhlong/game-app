@@ -1,11 +1,7 @@
 import { GameMonopoly } from "@/games/monopoly";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Monopoly — Game Portal",
-  description:
-    "The classic property trading game. Buy, sell, and trade properties to bankrupt your opponents in this real-time multiplayer board game.",
-};
+export const generateMetadata = gameMetadata("monopoly");
 
 export default function MonopolyPage() {
   return (

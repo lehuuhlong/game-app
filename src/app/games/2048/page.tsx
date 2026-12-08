@@ -1,11 +1,7 @@
 import { Game2048 } from "@/games/2048";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "2048 — Game Portal",
-  description:
-    "Play the classic 2048 puzzle game. Slide tiles, combine numbers, and reach 2048!",
-};
+export const generateMetadata = gameMetadata("2048");
 
 export default function Game2048Page() {
   return (

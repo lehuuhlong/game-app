@@ -1,11 +1,7 @@
 import { GameMinesweeper } from "@/games/minesweeper";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Minesweeper — Game Portal",
-  description:
-    "Play the classic Minesweeper puzzle. Reveal cells, flag mines, and clear the board!",
-};
+export const generateMetadata = gameMetadata("minesweeper");
 
 export default function MinesweeperPage() {
   return (

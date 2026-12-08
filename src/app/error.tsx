@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { StatusScreen, AlertIcon } from "@/components/shared/StatusScreen";
 import { reportClientError } from "@/lib/reportClientError";
 
 /** Error boundary for every page below the root layout (the Navbar and Footer stay usable). */
 export default function RouteError({ error, retry }: { error: unknown; retry: () => void }) {
+  const t = useTranslations("status");
   // Server errors reach the client without their message; the digest matches the server log line.
   const digest =
     error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : undefined;
@@ -17,15 +19,15 @@ export default function RouteError({ error, retry }: { error: unknown; retry: ()
 
   return (
     <StatusScreen
-      code="Error"
-      title="Something went wrong"
-      message="This page stopped working. Your saved scores and progress are safe. Try again, or head back to the catalog."
+      code={t("errorCode")}
+      title={t("errorTitle")}
+      message={t("errorMessage")}
       icon={<AlertIcon />}
       actions={[
-        { label: "Try again", onClick: retry, primary: true },
-        { label: "Browse games", href: "/games" },
+        { label: t("tryAgain"), onClick: retry, primary: true },
+        { label: t("browseGames"), href: "/games" },
       ]}
-      footnote={digest ? `Reference ${digest}` : undefined}
+      footnote={digest ? t("reference", { digest }) : undefined}
     />
   );
 }

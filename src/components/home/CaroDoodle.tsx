@@ -6,6 +6,7 @@ import { chooseCaroMove } from "@/games/caro/caroBot";
 import { checkWin } from "@/games/caro/winDetection";
 import type { CellValue } from "@/games/caro/types";
 import { CurlyArrow, PenArrow } from "@/components/notebook/doodles";
+import { useTranslations } from "next-intl";
 
 /**
  * A Caro game played straight on the page's ruling: the visitor inks X, an easy bot answers
@@ -95,6 +96,7 @@ function CaroBoard({ size }: { size: number }) {
   const [announce, setAnnounce] = useState("");
   const [offset, setOffset] = useState<{ x: number; y: number } | null>(null);
   const [round, setRound] = useState(0);
+  const t = useTranslations("home.caro");
   const anchorRef = useRef<HTMLDivElement>(null);
   const cellRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const botTimer = useRef<number | null>(null);
@@ -134,16 +136,16 @@ function CaroBoard({ size }: { size: number }) {
       if (win) {
         setWinLine(win);
         setPhase("won");
-        setAnnounce(`You win with five in a row.`);
+        setAnnounce(t("srWin"));
         return;
       }
       if (next.every((r) => r.every(Boolean))) {
         setPhase("draw");
-        setAnnounce("The page is full. It's a draw.");
+        setAnnounce(t("srDraw"));
         return;
       }
       setPhase("bot");
-      setAnnounce(`You played row ${row + 1}, column ${col + 1}. The bot is thinking.`);
+      setAnnounce(t("srYouPlayed", { row: row + 1, col: col + 1 }));
       botTimer.current = window.setTimeout(() => {
         const reply = chooseCaroMove(next, "O", "easy");
         if (!reply) {
@@ -157,17 +159,17 @@ function CaroBoard({ size }: { size: number }) {
         if (lost) {
           setWinLine(lost);
           setPhase("lost");
-          setAnnounce(`The bot played row ${reply.row + 1}, column ${reply.col + 1} and made five in a row.`);
+          setAnnounce(t("srBotWon", { row: reply.row + 1, col: reply.col + 1 }));
         } else if (after.every((r) => r.every(Boolean))) {
           setPhase("draw");
-          setAnnounce("The page is full. It's a draw.");
+          setAnnounce(t("srDraw"));
         } else {
           setPhase("you");
-          setAnnounce(`The bot played row ${reply.row + 1}, column ${reply.col + 1}. Your move.`);
+          setAnnounce(t("srBotPlayed", { row: reply.row + 1, col: reply.col + 1 }));
         }
       }, BOT_DELAY_MS);
     },
-    [board, phase],
+    [board, phase, t],
   );
 
   const restart = () => {
@@ -176,7 +178,7 @@ function CaroBoard({ size }: { size: number }) {
     setPhase("you");
     setWinLine(null);
     setMoves(0);
-    setAnnounce("New game. Your move.");
+    setAnnounce(t("srNewGame"));
     setRound((r) => r + 1);
   };
 
@@ -221,8 +223,10 @@ function CaroBoard({ size }: { size: number }) {
   return (
     <div className="relative">
       <p className="mb-1 max-w-[384px] font-hand text-base font-semibold text-foreground-secondary">
-        You&apos;re <span className="font-bold text-accent">X</span>, the bot is <span className="font-bold text-pen">O</span>.
-        Five in a row wins.
+        {t.rich("intro", {
+          x: (chunks) => <span className="font-bold text-accent">{chunks}</span>,
+          o: (chunks) => <span className="font-bold text-pen">{chunks}</span>,
+        })}
       </p>
       {/* Layout box; the board inside is nudged onto the page ruling. */}
       <div ref={anchorRef} className="relative" style={{ width: px + CELL, height: px + CELL }}>
@@ -247,7 +251,7 @@ function CaroBoard({ size }: { size: number }) {
 
             <div
               role="grid"
-              aria-label={`Caro practice board, ${size} by ${size}. You play X.`}
+              aria-label={t("boardLabel", { size })}
               aria-rowcount={size}
               aria-colcount={size}
               onKeyDown={onKeyDown}
@@ -269,7 +273,7 @@ function CaroBoard({ size }: { size: number }) {
                         type="button"
                         role="gridcell"
                         tabIndex={isFocus ? 0 : -1}
-                        aria-label={`Row ${row + 1}, column ${col + 1}${v ? `, ${v}` : ", empty"}`}
+                        aria-label={v ? t("cellLabel", { row: row + 1, col: col + 1, mark: v }) : t("cellEmpty", { row: row + 1, col: col + 1 })}
                         aria-disabled={Boolean(v) || phase !== "you"}
                         onFocus={() => setFocus({ row, col })}
                         onClick={() => place(row, col)}
@@ -305,14 +309,14 @@ function CaroBoard({ size }: { size: number }) {
                   className="stamp stamp-in bg-paper/90 px-5 py-3 text-2xl [--stamp-delay:0.55s] [--stamp-rot:-8deg]"
                   style={phase === "won" ? undefined : { color: "var(--accent)" }}
                 >
-                  {phase === "won" ? "10/10" : phase === "lost" ? "Rematch?" : "Draw"}
+                  {phase === "won" ? "10/10" : phase === "lost" ? t("rematch") : t("draw")}
                 </span>
                 <div className="drop-in flex flex-wrap items-center justify-center gap-2 [--drop-delay:0.8s]">
                   <button type="button" onClick={restart} className="btn-pencil bg-paper">
-                    New game
+                    {t("newGame")}
                   </button>
                   <Link href="/games/caro" className="btn-ink">
-                    Full Caro
+                    {t("fullCaro")}
                   </Link>
                 </div>
               </div>
@@ -326,14 +330,14 @@ function CaroBoard({ size }: { size: number }) {
         {phase === "you" && moves === 0 && (
           <>
             <PenArrow className="h-4 w-9 -rotate-90 text-accent" />
-            <span className="text-accent">your move, tap any square</span>
+            <span className="text-accent">{t("firstMove")}</span>
           </>
         )}
-        {phase === "you" && moves > 0 && <span className="text-accent">your move</span>}
-        {phase === "bot" && <span className="text-pen">bot is thinking…</span>}
-        {phase === "won" && <span className="text-pen">five in a row in {moves} moves!</span>}
-        {phase === "lost" && <span className="text-foreground-secondary">the bot got five. one more?</span>}
-        {phase === "draw" && <span>page full, nobody wins</span>}
+        {phase === "you" && moves > 0 && <span className="text-accent">{t("yourMove")}</span>}
+        {phase === "bot" && <span className="text-pen">{t("thinking")}</span>}
+        {phase === "won" && <span className="text-pen">{t("won", { moves })}</span>}
+        {phase === "lost" && <span className="text-foreground-secondary">{t("lost")}</span>}
+        {phase === "draw" && <span>{t("full")}</span>}
       </p>
       <p className="sr-only" role="status" aria-live="polite">
         {announce}

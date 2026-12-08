@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/metadata";
 import { LiveMatches } from "@/components/spectate/LiveMatches";
 
-export const metadata: Metadata = {
-  title: "Live matches — Game Portal",
-  description: "Watch online Caro, Chess and Word Chain matches live, move by move.",
-};
+export const generateMetadata = pageMetadata("watch");
 
 export default function WatchPage() {
   return <LiveMatches />;

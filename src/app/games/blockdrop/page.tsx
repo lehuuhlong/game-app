@@ -1,17 +1,7 @@
 import { GameBlockDrop } from '@/games/blockdrop';
-import type { Metadata } from 'next';
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: 'Retro Block Drop — Classic Falling-Block Puzzle | Game Portal',
-  description:
-    'Stack falling retro blocks, rotate pieces, clear full lines, and conquer escalating speeds in this classic retro block-drop puzzle.',
-  openGraph: {
-    title: 'Retro Block Drop — Classic Falling-Block Puzzle',
-    description:
-      'Stack falling retro blocks, rotate pieces, clear full lines, and conquer escalating speeds.',
-    type: 'website',
-  },
-};
+export const generateMetadata = gameMetadata("blockdrop");
 
 export default function BlockDropPage() {
   return (

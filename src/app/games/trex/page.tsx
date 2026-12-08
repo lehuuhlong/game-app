@@ -1,11 +1,7 @@
 import { GameTrex } from "@/games/trex";
-import type { Metadata } from "next";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "T-Rex Runner — Game Portal",
-  description:
-    "Chrome's classic offline dinosaur game. Jump over cacti and dodge pterodactyls in this endless runner!",
-};
+export const generateMetadata = gameMetadata("trex");
 
 export default function TrexPage() {
   return (

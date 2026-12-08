@@ -1,11 +1,7 @@
 import { GamePikachu } from '@/games/pikachu';
-import type { Metadata } from 'next';
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: 'Pikachu (Onet Link) — Game Portal',
-  description:
-    'Play classic Pikachu / Onet Link pair matching game. Connect identical pairs with at most 2 bends, unlock combos, and beat the clock!',
-};
+export const generateMetadata = gameMetadata("pikachu");
 
 export default function PikachuPage() {
   return (

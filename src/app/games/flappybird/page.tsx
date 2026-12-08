@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
 import { GameFlappyBird } from "@/games/flappybird";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Flappy Bird — Game Portal",
-  description: "Flap through the pipes and chase a new high score in this fast-paced arcade classic.",
-};
+export const generateMetadata = gameMetadata("flappybird");
 
 export default function FlappyBirdPage() {
   return (

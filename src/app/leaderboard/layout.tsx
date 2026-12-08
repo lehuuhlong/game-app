@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: "Leaderboards — Game Portal",
-  description: "Top scores, fastest times and online duel records for every game on Game Portal.",
-};
+export const generateMetadata = pageMetadata("leaderboard");
 
 export default function LeaderboardLayout({ children }: { children: React.ReactNode }) {
   return children;

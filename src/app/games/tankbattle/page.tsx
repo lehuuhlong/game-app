@@ -1,20 +1,7 @@
-import type { Metadata } from 'next';
 import { GameTankBattle } from '@/games/tankbattle';
+import { gameMetadata } from "@/i18n/metadata";
 
-const TITLE = 'Cyber Tank — Game Portal';
-const DESCRIPTION =
-  'Pilot a hover tank through cyber grid sectors: capture uplinks, bank shells off steel pylons, outgun nine hostile unit types and bring down multi-phase boss cores while managing cannon heat.';
-
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  keywords: ['tank game', 'top-down shooter', 'browser game', 'arcade', 'single player'],
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    type: 'website',
-  },
-};
+export const generateMetadata = gameMetadata("tankbattle", { keywords: ['tank game', 'top-down shooter', 'browser game', 'arcade', 'single player'] });
 
 // The root layout already renders <main>; use a <div> here (no nested <main>).
 export default function TankBattlePage() {

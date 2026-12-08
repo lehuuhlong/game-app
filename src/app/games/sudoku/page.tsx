@@ -1,9 +1,7 @@
 import { GameSudoku } from "@/games/sudoku";
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata = {
-  title: "Sudoku | Game Portal",
-  description: "Play classic Sudoku online with difficulty levels and live validation.",
-};
+export const generateMetadata = gameMetadata("sudoku");
 
 export default function SudokuPage() {
   return (

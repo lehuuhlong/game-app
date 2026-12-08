@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
 import { GameNonogram } from '@/games/nonogram';
+import { gameMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = {
-  title: 'Neon Nonogram — Game Portal',
-  description:
-    'Deduce row and column number clues to illuminate hidden pixel art in this classic Japanese logic picture puzzle.',
-};
+export const generateMetadata = gameMetadata("nonogram");
 
 export default function NonogramPage() {
   return (

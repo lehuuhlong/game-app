@@ -14,6 +14,8 @@ import { GenreDot } from '@/components/wall/Genre';
 import { BTN_SMALL, FOCUS, HEADING, INPUT, LABEL, SEGMENTS, segment, type GenreId } from '@/components/wall/ui';
 import { GameNote } from '@/components/notebook/GameNote';
 import { Squiggle } from '@/components/notebook/doodles';
+import { useTranslations } from 'next-intl';
+import { useGameDescription } from '@/i18n/gameText';
 
 const GAME_DURATIONS: Record<string, string> = {
   '2048': '3–10m',
@@ -55,17 +57,14 @@ const LEGACY_FILTER: Record<string, string> = { arcade: 'arcade', puzzle: 'puzzl
 type Players = 'any' | 'solo' | 'multi';
 
 // "New" sits right after "All" and only appears while some game is inside the new window.
-const TABS: { id: string; label: string; genre?: GenreId }[] = [
-  { id: 'all', label: 'All games' },
-  ...(getNewGames().length > 0 ? [{ id: 'new', label: 'New' }] : []),
-  ...MODES.map((m) => ({ id: m.id, label: m.id === 'duels' ? 'Duels' : m.label, genre: m.id as GenreId })),
+// Labels come from `catalog.tabs.<id>`.
+const TABS: { id: string; genre?: GenreId }[] = [
+  { id: 'all' },
+  ...(getNewGames().length > 0 ? [{ id: 'new' }] : []),
+  ...MODES.map((m) => ({ id: m.id, genre: m.id as GenreId })),
 ];
 
-const PLAYERS: { id: Players; label: string }[] = [
-  { id: 'any', label: 'Any' },
-  { id: 'solo', label: 'Solo' },
-  { id: 'multi', label: '2+ players' },
-];
+const PLAYERS: Players[] = ['any', 'solo', 'multi'];
 
 function gamesForTab(id: string): GameInfo[] {
   if (id === 'new') return getNewGames();
@@ -79,6 +78,11 @@ function tabFromParams(params: URLSearchParams) {
   if (params.get('players') === 'multiplayer') return 'duels';
   const legacy = LEGACY_FILTER[(params.get('filter') ?? '').toLowerCase()];
   return legacy ?? 'all';
+}
+
+/** The first sentence of a description ("." or the CJK full stop "。"). */
+function firstSentence(text: string) {
+  return text.split(/(?<=[.!?])\s+|(?<=[。！？])/)[0];
 }
 
 function SearchIcon() {
@@ -101,6 +105,9 @@ function GamesCatalogContent({ params }: { params: Params }) {
   const tab = tabFromParams(new URLSearchParams(params.toString()));
   const [query, setQuery] = useState('');
   const [players, setPlayers] = useState<Players>('any');
+  const t = useTranslations('catalog');
+  const describe = useGameDescription();
+  const tabLabel = (id: string) => t(`tabs.${id as 'all'}`);
 
   const featured = useMemo(
     () => FEATURED_IDS.map((id) => GAMES.find((g) => g.id === id)).filter((g): g is GameInfo => Boolean(g)),
@@ -155,7 +162,7 @@ function GamesCatalogContent({ params }: { params: Params }) {
     chooseTab('all');
   };
 
-  const activeLabel = TABS.find((t) => t.id === tab)?.label ?? 'All games';
+  const activeLabel = tabLabel(TABS.some((x) => x.id === tab) ? tab : 'all');
 
   return (
     <div className="relative overflow-x-clip">
@@ -163,15 +170,19 @@ function GamesCatalogContent({ params }: { params: Params }) {
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
             <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
-              Games
+              {t('title')}
               <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
             </h1>
           </div>
           <p className="font-hand text-[17px] text-foreground-secondary">
-            <span className="font-bold tabular-nums text-pen">{GAMES.length}</span> games ·{' '}
-            <span className="font-bold tabular-nums text-pen">{MULTIPLAYER_GAMES.length}</span> with live rooms ·{' '}
+            {t.rich('summary', {
+              games: GAMES.length,
+              live: MULTIPLAYER_GAMES.length,
+              n: (chunks) => <span className="font-bold tabular-nums text-pen">{chunks}</span>,
+            })}{' '}
+            ·{' '}
             <Link href="/watch" className={`scribble-link font-bold text-accent ${FOCUS}`}>
-              {liveMatches > 0 ? `${liveMatches} live ${liveMatches === 1 ? 'match' : 'matches'} to watch` : 'Watch live matches'}
+              {liveMatches > 0 ? t('liveMatches', { count: liveMatches }) : t('watchLive')}
             </Link>
           </p>
         </div>
@@ -179,9 +190,9 @@ function GamesCatalogContent({ params }: { params: Params }) {
         <DailyBanner />
 
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-10 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-10">
-          <aside aria-label="Filters" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <aside aria-label={t('filters')} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <label className="relative block">
-              <span className="sr-only">Search games</span>
+              <span className="sr-only">{t('search')}</span>
               <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-foreground-muted">
                 <SearchIcon />
               </span>
@@ -189,55 +200,55 @@ function GamesCatalogContent({ params }: { params: Params }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search games"
+                placeholder={t('search')}
                 className={`${INPUT} pl-10`}
               />
             </label>
 
             <p className={`${LABEL} mt-7 hidden text-pen lg:block`} id="genre-label">
-              Genre
+              {t('genre')}
             </p>
             <div
               role="group"
               aria-labelledby="genre-label"
-              aria-label="Genre"
+              aria-label={t('genre')}
               className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
             >
-              {TABS.map((t) => {
-                const active = t.id === tab;
+              {TABS.map((item) => {
+                const active = item.id === tab;
                 return (
                   <button
-                    key={t.id}
+                    key={item.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => chooseTab(t.id)}
+                    onClick={() => chooseTab(item.id)}
                     className={`relative flex h-10 shrink-0 items-center gap-2.5 rounded-[8px] px-3 text-left font-hand text-[17px] font-bold transition-colors duration-200 max-lg:border max-lg:bg-surface max-lg:shadow-surface-sm lg:w-full ${FOCUS} ${
                       active ? 'text-foreground max-lg:border-transparent' : 'text-foreground-secondary hover:text-accent max-lg:border-border'
                     }`}
                   >
                     {active && <SegmentPill id="games-genre" className="rounded-[8px] lg:-rotate-[0.6deg]" />}
-                    <GenreDot genre={t.genre} color={t.genre ? undefined : 'var(--accent)'} size={9} className="relative" />
-                    <span className="relative flex-1 whitespace-nowrap">{t.label}</span>
-                    <span className="relative font-sans text-[12px] font-semibold tabular-nums text-foreground-muted">{counts[t.id]}</span>
+                    <GenreDot genre={item.genre} color={item.genre ? undefined : 'var(--accent)'} size={9} className="relative" />
+                    <span className="relative flex-1 whitespace-nowrap">{tabLabel(item.id)}</span>
+                    <span className="relative font-sans text-[12px] font-semibold tabular-nums text-foreground-muted">{counts[item.id]}</span>
                   </button>
                 );
               })}
             </div>
 
             <p className={`${LABEL} mt-7 hidden text-pen lg:block`} id="players-label">
-              Players
+              {t('players')}
             </p>
-            <div role="group" aria-label="Players" className={`${SEGMENTS} mt-4 w-full lg:mt-2`}>
+            <div role="group" aria-label={t('players')} className={`${SEGMENTS} mt-4 w-full lg:mt-2`}>
               {PLAYERS.map((p) => (
                 <button
-                  key={p.id}
+                  key={p}
                   type="button"
-                  aria-pressed={players === p.id}
-                  onClick={() => setPlayers(p.id)}
-                  className={`${segment(players === p.id)} flex-1 justify-center px-2`}
+                  aria-pressed={players === p}
+                  onClick={() => setPlayers(p)}
+                  className={`${segment(players === p)} flex-1 justify-center px-2`}
                 >
-                  {players === p.id && <SegmentPill id="games-players" />}
-                  <span className="relative">{p.label}</span>
+                  {players === p && <SegmentPill id="games-players" />}
+                  <span className="relative">{t(`playerFilter.${p}`)}</span>
                 </button>
               ))}
             </div>
@@ -247,7 +258,7 @@ function GamesCatalogContent({ params }: { params: Params }) {
             {!filtered && (
               <section aria-labelledby="featured-title" className="mb-14">
                 <h2 id="featured-title" className={`${HEADING} text-[26px] leading-tight`}>
-                  Teacher&apos;s picks
+                  {t('featured')}
                 </h2>
                 <ul className="-mx-4 mt-6 flex snap-x gap-5 overflow-x-auto scroll-px-4 px-4 pb-6 pt-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-3 [&::-webkit-scrollbar]:hidden">
                   {featured.map((g, i) => (
@@ -258,7 +269,7 @@ function GamesCatalogContent({ params }: { params: Params }) {
                         tilt={i % 2 ? 1.6 : -1.3}
                         index={i}
                         size="lg"
-                        blurb={g.description.split(/(?<=\.)\s/)[0]}
+                        blurb={firstSentence(describe(g))}
                         duel={MULTIPLAYER_GAMES.includes(g.id)}
                         liveRooms={roomsByGame[g.id]}
                         played={played.has(g.id)}
@@ -272,19 +283,19 @@ function GamesCatalogContent({ params }: { params: Params }) {
             <section aria-labelledby="library-title">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 id="library-title" className={`${HEADING} text-[26px] leading-tight`}>
-                  {filtered ? activeLabel : 'All games'}
+                  {filtered ? activeLabel : tabLabel('all')}
                 </h2>
                 <p className="font-hand text-[15px] text-foreground-secondary" aria-live="polite">
-                  <span className="font-bold tabular-nums text-pen">{library.length}</span> {library.length === 1 ? 'game' : 'games'} ·{' '}
-                  {tab === 'new' ? 'newest first' : 'A to Z'}
+                  {t.rich('count', { count: library.length, n: (chunks) => <span className="font-bold tabular-nums text-pen">{chunks}</span> })} ·{' '}
+                  {tab === 'new' ? t('newestFirst') : t('aToZ')}
                 </p>
               </div>
 
               {library.length === 0 ? (
                 <div className="mt-6 rounded-[12px] border-2 border-dashed border-border-hover bg-paper/70 px-6 py-12 text-center">
-                  <p className="font-hand text-xl font-bold text-foreground-secondary">No games match these filters.</p>
+                  <p className="font-hand text-xl font-bold text-foreground-secondary">{t('empty')}</p>
                   <button type="button" onClick={clearFilters} className={`${BTN_SMALL} mt-4`}>
-                    Clear filters
+                    {t('clear')}
                   </button>
                 </div>
               ) : (

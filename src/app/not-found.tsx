@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { StatusScreen, LostIcon } from "@/components/shared/StatusScreen";
 
-export const metadata: Metadata = {
-  title: "Page not found — Game Portal",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: t("notFoundTitle"),
+    robots: { index: false },
+  };
+}
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("status");
   return (
     <StatusScreen
       code="404"
-      title="This page does not exist"
-      message="The link may be old or mistyped. Every game is one click away from the catalog."
+      title={t("notFoundTitle")}
+      message={t("notFoundMessage")}
       icon={<LostIcon />}
       actions={[
-        { label: "Browse games", href: "/games", primary: true },
-        { label: "Home", href: "/" },
+        { label: t("browseGames"), href: "/games", primary: true },
+        { label: t("home"), href: "/" },
       ]}
     />
   );
