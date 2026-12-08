@@ -157,6 +157,11 @@ const EXACT: Record<string, string> = {
   "Give a reason (at least 3 characters)": "reasonRequired",
   "Admin access only": "adminOnly",
   "You cannot suspend your own account": "suspendSelf",
+  "The game server is offline.": "serverOffline",
+  "No answer from the game server.": "serverNoAnswer",
+  "Login failed": "loginFailed",
+  "Not logged in": "notSignedIn",
+  "Failed to change username": "renameFailed",
 };
 
 /** Messages with numbers: pattern, key, and the names of the captured values. */

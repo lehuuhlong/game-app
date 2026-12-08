@@ -914,7 +914,12 @@
     "friendLimit": "You already have {count} friends. Remove one to add another.",
     "outgoingLimit": "You have {count} requests waiting. Cancel some first.",
     "weeklyAttemptsUsed": "You have used all {count} attempts this week",
-    "usernameLength": "Username must be {min}–{max} characters"
+    "usernameLength": "Username must be {min}–{max} characters",
+    "serverOffline": "The game server is offline.",
+    "serverNoAnswer": "No answer from the game server.",
+    "loginFailed": "Login failed",
+    "notSignedIn": "Not logged in",
+    "renameFailed": "Failed to change username"
   },
   "resultNote": {
     "win": "Win",
@@ -960,6 +965,73 @@
       "request": "{name} sent you a friend request",
       "accepted": "{name} accepted your friend request",
       "declined": "{name} declined your invitation"
+    },
+    "button": {
+      "add": "Add friend",
+      "accept": "Accept friend request",
+      "cancelTitle": "Cancel the request",
+      "sent": "Request sent · Cancel",
+      "confirmRemove": "Remove {name} from friends?",
+      "keep": "Keep",
+      "friendsLabel": "Friends with {name}. Remove?",
+      "friends": "Friends"
+    },
+    "invite": {
+      "label": "Invitation from {name}",
+      "heading": "Invitation",
+      "text": "<b>{name}</b> invites you to {game}",
+      "room": "Room <c>{code}</c>",
+      "join": "Join",
+      "decline": "Decline"
+    },
+    "menu": {
+      "title": "Friends",
+      "buttonWaiting": "{count, plural, one {Friends, # request waiting} other {Friends, # requests waiting}}",
+      "manage": "Manage friends and sent requests",
+      "invite": "Invite friends",
+      "online": "{count} online"
+    },
+    "panel": {
+      "offline": "Offline",
+      "online": "Online",
+      "playing": "Playing {game}",
+      "waiting": "Waiting in a {game} room",
+      "inRoom": "In a {game} room",
+      "inviteSent": "Invitation sent",
+      "invite": "Invite<sr> {name}</sr>",
+      "join": "Join<sr> {name}'s room</sr>",
+      "watch": "Watch<sr> {name}</sr>",
+      "confirmRemove": "Remove {name}?",
+      "keep": "Keep",
+      "removeLabel": "Remove {name} from friends",
+      "removeTitle": "Remove friend",
+      "wantsFriends": "Wants to be friends",
+      "requestSent": "Request sent",
+      "accept": "Accept<sr> {name}</sr>",
+      "decline": "Decline<sr> {name}</sr>",
+      "cancel": "Cancel<sr> request to {name}</sr>",
+      "nowFriends": "You and {name} are now friends.",
+      "sentTo": "Request sent to {name}.",
+      "addHeading": "Add a friend",
+      "placeholder": "Player name",
+      "add": "Add",
+      "tryAgain": "Try again",
+      "loading": "Loading friends…",
+      "roomOpen": "Your {game} room <c>{code}</c> is open. Invite an online friend below.",
+      "requests": "Requests <n>{count}</n>",
+      "friends": "Friends <n>{count}</n>",
+      "onlineCount": "<n>{count}</n> online",
+      "empty": "No friends yet. Add a player by name above, or from their profile.",
+      "liveHint": "Live status appears when the game server is reachable.",
+      "sent": "Sent <n>{count}</n>"
+    },
+    "page": {
+      "title": "Friends",
+      "intro": "See who is online and what they play, invite friends into your room, or watch their matches.",
+      "loading": "Loading…",
+      "signInTitle": "Sign in to add friends.",
+      "signInText": "Then you can see when they are online and invite them into your rooms.",
+      "signIn": "Sign in"
     }
   }
 }

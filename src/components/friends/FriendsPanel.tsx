@@ -14,6 +14,8 @@ import type { FriendPresence } from "@/types/socket";
 import { useFriends, type FriendEntry } from "./FriendsProvider";
 import { FOCUS, INPUT, LABEL } from "@/components/wall/ui";
 import { inviteHref } from "./FriendInvites";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 const BTN_CTA = `btn-ink h-8 min-h-8 shrink-0 rounded-[8px] px-3 text-[12px] ${FOCUS}`;
 const BTN_GHOST = `btn-pencil h-8 min-h-8 shrink-0 rounded-[8px] border-[1.5px] px-3 text-[12px] ${FOCUS}`;
@@ -44,14 +46,16 @@ function Avatar({ entry, presence }: { entry: FriendEntry; presence?: FriendPres
   );
 }
 
-function statusLine(p: FriendPresence | undefined, live: boolean): string {
+type PanelT = ReturnType<typeof useTranslations<"friends.panel">>;
+
+function statusLine(t: PanelT, p: FriendPresence | undefined, live: boolean): string {
   if (!live || !p) return "";
-  if (!p.online) return "Offline";
-  if (!p.room) return "Online";
+  if (!p.online) return t("offline");
+  if (!p.room) return t("online");
   const game = getGameDisplayTitle(p.room.gameType);
-  if (p.room.status === "playing") return `Playing ${game}`;
-  if (p.room.status === "waiting") return `Waiting in a ${game} room`;
-  return `In a ${game} room`;
+  if (p.room.status === "playing") return t("playing", { game });
+  if (p.room.status === "waiting") return t("waiting", { game });
+  return t("inRoom", { game });
 }
 
 /** Playing first, then waiting in a room, then online, then offline; names A–Z within. */
@@ -64,6 +68,8 @@ function presenceRank(p: FriendPresence | undefined): number {
 
 function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean }) {
   const { presence, self, live, invite, remove } = useFriends();
+  const t = useTranslations("friends.panel");
+  const errorText = useErrorText();
   const p = presence[entry.userId];
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -74,13 +80,13 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
   const canJoin =
     live && p?.room?.status === "waiting" && p.room.players < p.room.maxPlayers && p.room.id !== myRoom?.id;
   const canWatch = live && p?.room?.status === "playing" && p.room.spectatable && p.room.id !== myRoom?.id;
-  const status = note ?? statusLine(p, live);
+  const status = note ? errorText(note) : statusLine(t, p, live);
 
   const doInvite = async () => {
     setBusy(true);
     const r = await invite(entry.userId);
     setBusy(false);
-    setNote(r.error ?? "Invitation sent");
+    setNote(r.error ?? t("inviteSent"));
   };
 
   return (
@@ -105,17 +111,17 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
       <div className="flex shrink-0 items-center gap-1.5">
         {canInvite && (
           <button type="button" className={BTN_CTA} disabled={busy} onClick={doInvite}>
-            Invite<span className="sr-only"> {entry.username}</span>
+            {t.rich("invite", { name: entry.username, sr: (c) => <span className="sr-only">{c}</span> })}
           </button>
         )}
         {!canInvite && canJoin && p?.room && (
           <Link href={inviteHref(p.room.gameType, p.room.id)} className={BTN_CTA}>
-            Join<span className="sr-only"> {entry.username}&apos;s room</span>
+            {t.rich("join", { name: entry.username, sr: (c) => <span className="sr-only">{c}</span> })}
           </Link>
         )}
         {!canInvite && canWatch && p?.room && (
           <Link href={`/watch/${p.room.gameType}/${encodeURIComponent(p.room.id)}`} className={BTN_GHOST}>
-            Watch<span className="sr-only"> {entry.username}</span>
+            {t.rich("watch", { name: entry.username, sr: (c) => <span className="sr-only">{c}</span> })}
           </Link>
         )}
         {!compact &&
@@ -132,18 +138,18 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
                   if (r.error) setNote(r.error);
                 }}
               >
-                Remove {entry.username}?
+                {t("confirmRemove", { name: entry.username })}
               </button>
               <button type="button" className={BTN_GHOST} onClick={() => setConfirming(false)}>
-                Keep
+                {t("keep")}
               </button>
             </>
           ) : (
             <button
               type="button"
               className={`${BTN_GHOST} !w-8 !border-border-hover !px-0 !text-foreground-muted hover:!border-pen hover:!bg-pen-light hover:!text-pen`}
-              aria-label={`Remove ${entry.username} from friends`}
-              title="Remove friend"
+              aria-label={t("removeLabel", { name: entry.username })}
+              title={t("removeTitle")}
               onClick={() => setConfirming(true)}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
@@ -158,6 +164,8 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
 
 function RequestRow({ entry, kind }: { entry: FriendEntry; kind: "incoming" | "outgoing" }) {
   const { accept, remove } = useFriends();
+  const t = useTranslations("friends.panel");
+  const errorText = useErrorText();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = async (fn: () => Promise<{ error?: string }>) => {
@@ -177,22 +185,22 @@ function RequestRow({ entry, kind }: { entry: FriendEntry; kind: "incoming" | "o
           {entry.username}
         </Link>
         <p className={`truncate font-hand text-[13.5px] leading-snug ${error ? "font-bold text-pen" : "text-foreground-muted"}`} aria-live="polite">
-          {error ?? (kind === "incoming" ? "Wants to be friends" : "Request sent")}
+          {error ? errorText(error) : kind === "incoming" ? t("wantsFriends") : t("requestSent")}
         </p>
       </div>
       <div className="flex shrink-0 gap-1.5">
         {kind === "incoming" ? (
           <>
             <button type="button" className={BTN_CTA} disabled={busy} onClick={() => run(() => accept(entry.userId))}>
-              Accept<span className="sr-only"> {entry.username}</span>
+              {t.rich("accept", { name: entry.username, sr: (c) => <span className="sr-only">{c}</span> })}
             </button>
             <button type="button" className={BTN_GHOST} disabled={busy} onClick={() => run(() => remove(entry.userId))}>
-              Decline<span className="sr-only"> {entry.username}</span>
+              {t.rich("decline", { name: entry.username, sr: (c) => <span className="sr-only">{c}</span> })}
             </button>
           </>
         ) : (
           <button type="button" className={BTN_GHOST} disabled={busy} onClick={() => run(() => remove(entry.userId))}>
-            Cancel<span className="sr-only"> request to {entry.username}</span>
+            {t.rich("cancel", { name: entry.username, sr: (c) => <span className="sr-only">{c}</span> })}
           </button>
         )}
       </div>
@@ -202,6 +210,8 @@ function RequestRow({ entry, kind }: { entry: FriendEntry; kind: "incoming" | "o
 
 function AddFriend() {
   const { request } = useFriends();
+  const t = useTranslations("friends.panel");
+  const errorText = useErrorText();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -213,16 +223,16 @@ function AddFriend() {
     setBusy(true);
     const r = await request(trimmed);
     setBusy(false);
-    if (r.error) setMsg({ ok: false, text: r.error });
+    if (r.error) setMsg({ ok: false, text: errorText(r.error) });
     else {
-      setMsg({ ok: true, text: r.state === "friends" ? `You and ${trimmed} are now friends.` : `Request sent to ${trimmed}.` });
+      setMsg({ ok: true, text: r.state === "friends" ? t("nowFriends", { name: trimmed }) : t("sentTo", { name: trimmed }) });
       setName("");
     }
   };
   return (
     <form onSubmit={submit} className="space-y-1.5">
       <label htmlFor={inputId} className={SECTION_LABEL}>
-        Add a friend
+        {t("addHeading")}
       </label>
       <div className="flex gap-2">
         <input
@@ -232,11 +242,11 @@ function AddFriend() {
           maxLength={30}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Player name"
+          placeholder={t("placeholder")}
           className={`${INPUT} !h-10 min-w-0 flex-1 !text-[14px]`}
         />
         <button type="submit" className={`${BTN_CTA} !h-10 !min-h-10 !px-4 !text-[13px]`} disabled={busy || !name.trim()}>
-          Add
+          {t("add")}
         </button>
       </div>
       <p role="status" className={`min-h-5 font-hand text-[14px] ${msg?.ok ? "text-foreground-secondary" : "font-bold text-pen"}`}>
@@ -248,6 +258,8 @@ function AddFriend() {
 
 export function FriendsPanel({ compact = false }: { compact?: boolean }) {
   const { lists, loadError, presence, self, live, refresh } = useFriends();
+  const t = useTranslations("friends.panel");
+  const errorText = useErrorText();
 
   const friends = useMemo(() => {
     if (!lists) return [];
@@ -261,14 +273,14 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
   if (!lists) {
     return loadError ? (
       <div className="space-y-2 py-2">
-        <p className="font-hand text-[16px] font-bold text-pen">{loadError}</p>
+        <p className="font-hand text-[16px] font-bold text-pen">{errorText(loadError)}</p>
         <button type="button" className={BTN_GHOST} onClick={() => void refresh()}>
-          Try again
+          {t("tryAgain")}
         </button>
       </div>
     ) : (
       <p className="py-4 font-hand text-[16px] text-foreground-muted motion-safe:animate-pulse" aria-busy="true">
-        Loading friends…
+        {t("loading")}
       </p>
     );
   }
@@ -280,15 +292,18 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
 
       {live && myRoom?.status === "waiting" && (
         <p className="rounded-[4px] bg-[rgb(255_219_51/0.34)] px-3 py-2 font-hand text-[14px] leading-snug text-foreground">
-          Your {getGameDisplayTitle(myRoom.gameType)} room <span className="font-mono font-bold tracking-wider text-accent">{myRoom.id}</span> is open.
-          Invite an online friend below.
+          {t.rich("roomOpen", {
+            game: getGameDisplayTitle(myRoom.gameType),
+            code: myRoom.id,
+            c: (c) => <span className="font-mono font-bold tracking-wider text-accent">{c}</span>,
+          })}
         </p>
       )}
 
       {lists.incoming.length > 0 && (
         <section aria-labelledby={`${uid}-requests`}>
           <h3 id={`${uid}-requests`} className={SECTION_LABEL}>
-            Requests <span className="tabular-nums">{lists.incoming.length}</span>
+            {t.rich("requests", { count: lists.incoming.length, n: (c) => <span className="tabular-nums">{c}</span> })}
           </h3>
           <ul className="divide-y divide-[color:var(--rule-major)]">
             {lists.incoming.map((r) => (
@@ -301,18 +316,18 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
       <section aria-labelledby={`${uid}-list`}>
         <h3 id={`${uid}-list`} className={`${SECTION_LABEL} flex items-baseline justify-between gap-3`}>
           <span>
-            Friends <span className="tabular-nums">{lists.friends.length}</span>
+            {t.rich("friends", { count: lists.friends.length, n: (c) => <span className="tabular-nums">{c}</span> })}
             {!compact && <span className="tabular-nums text-pen/70"> / {lists.maxFriends}</span>}
           </span>
           {onlineCount !== null && lists.friends.length > 0 && (
             <span className="text-[14px] font-normal normal-case tracking-normal text-foreground-muted">
-              <span className="font-bold tabular-nums text-accent">{onlineCount}</span> online
+              {t.rich("onlineCount", { count: onlineCount, n: (c) => <span className="font-bold tabular-nums text-accent">{c}</span> })}
             </span>
           )}
         </h3>
         {friends.length === 0 ? (
           <p className="py-3 font-hand text-[16px] text-foreground-muted">
-            No friends yet. Add a player by name above, or from their profile.
+            {t("empty")}
           </p>
         ) : (
           <ul className={`divide-y divide-[color:var(--rule-major)] ${compact ? "max-h-[min(22rem,50vh)] overflow-y-auto pr-1" : ""}`}>
@@ -322,14 +337,14 @@ export function FriendsPanel({ compact = false }: { compact?: boolean }) {
           </ul>
         )}
         {!live && lists.friends.length > 0 && (
-          <p className="mt-1 font-hand text-[13.5px] text-foreground-muted">Live status appears when the game server is reachable.</p>
+          <p className="mt-1 font-hand text-[13.5px] text-foreground-muted">{t("liveHint")}</p>
         )}
       </section>
 
       {!compact && lists.outgoing.length > 0 && (
         <section aria-labelledby={`${uid}-sent`}>
           <h3 id={`${uid}-sent`} className={SECTION_LABEL}>
-            Sent <span className="tabular-nums">{lists.outgoing.length}</span>
+            {t.rich("sent", { count: lists.outgoing.length, n: (c) => <span className="tabular-nums">{c}</span> })}
           </h3>
           <ul className="divide-y divide-[color:var(--rule-major)]">
             {lists.outgoing.map((r) => (

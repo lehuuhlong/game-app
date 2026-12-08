@@ -914,7 +914,12 @@
     "friendLimit": "Bạn đã có {count} người bạn. Hãy xóa bớt một người để thêm người mới.",
     "outgoingLimit": "Bạn đang có {count} lời mời chờ. Hãy hủy bớt trước.",
     "weeklyAttemptsUsed": "Bạn đã dùng hết {count} lượt thi tuần này",
-    "usernameLength": "Tên phải dài {min}–{max} ký tự"
+    "usernameLength": "Tên phải dài {min}–{max} ký tự",
+    "serverOffline": "Máy chủ game đang ngoại tuyến.",
+    "serverNoAnswer": "Máy chủ game không phản hồi.",
+    "loginFailed": "Đăng nhập thất bại",
+    "notSignedIn": "Bạn chưa đăng nhập",
+    "renameFailed": "Không đổi được tên"
   },
   "resultNote": {
     "win": "Thắng",
@@ -960,6 +965,73 @@
       "request": "{name} đã gửi lời mời kết bạn",
       "accepted": "{name} đã chấp nhận lời mời kết bạn",
       "declined": "{name} đã từ chối lời mời của bạn"
+    },
+    "button": {
+      "add": "Kết bạn",
+      "accept": "Chấp nhận kết bạn",
+      "cancelTitle": "Hủy lời mời",
+      "sent": "Đã gửi lời mời · Hủy",
+      "confirmRemove": "Xóa {name} khỏi danh sách bạn bè?",
+      "keep": "Giữ lại",
+      "friendsLabel": "Đang là bạn với {name}. Xóa?",
+      "friends": "Bạn bè"
+    },
+    "invite": {
+      "label": "Lời mời từ {name}",
+      "heading": "Lời mời",
+      "text": "<b>{name}</b> mời bạn chơi {game}",
+      "room": "Phòng <c>{code}</c>",
+      "join": "Vào",
+      "decline": "Từ chối"
+    },
+    "menu": {
+      "title": "Bạn bè",
+      "buttonWaiting": "Bạn bè, {count} lời mời đang chờ",
+      "manage": "Quản lý bạn bè và lời mời đã gửi",
+      "invite": "Mời bạn bè",
+      "online": "{count} đang online"
+    },
+    "panel": {
+      "offline": "Ngoại tuyến",
+      "online": "Đang online",
+      "playing": "Đang chơi {game}",
+      "waiting": "Đang chờ trong phòng {game}",
+      "inRoom": "Trong phòng {game}",
+      "inviteSent": "Đã gửi lời mời",
+      "invite": "Mời<sr> {name}</sr>",
+      "join": "Vào<sr> phòng của {name}</sr>",
+      "watch": "Xem<sr> {name}</sr>",
+      "confirmRemove": "Xóa {name}?",
+      "keep": "Giữ lại",
+      "removeLabel": "Xóa {name} khỏi bạn bè",
+      "removeTitle": "Xóa bạn",
+      "wantsFriends": "Muốn kết bạn",
+      "requestSent": "Đã gửi lời mời",
+      "accept": "Chấp nhận<sr> {name}</sr>",
+      "decline": "Từ chối<sr> {name}</sr>",
+      "cancel": "Hủy<sr> lời mời gửi {name}</sr>",
+      "nowFriends": "Bạn và {name} đã là bạn bè.",
+      "sentTo": "Đã gửi lời mời tới {name}.",
+      "addHeading": "Thêm bạn",
+      "placeholder": "Tên người chơi",
+      "add": "Thêm",
+      "tryAgain": "Thử lại",
+      "loading": "Đang tải bạn bè…",
+      "roomOpen": "Phòng {game} <c>{code}</c> của bạn đang mở. Mời một người bạn đang online bên dưới.",
+      "requests": "Lời mời <n>{count}</n>",
+      "friends": "Bạn bè <n>{count}</n>",
+      "onlineCount": "<n>{count}</n> đang online",
+      "empty": "Chưa có bạn nào. Thêm người chơi theo tên ở trên, hoặc từ trang cá nhân của họ.",
+      "liveHint": "Trạng thái trực tiếp hiện khi kết nối được máy chủ game.",
+      "sent": "Đã gửi <n>{count}</n>"
+    },
+    "page": {
+      "title": "Bạn bè",
+      "intro": "Xem ai đang online và chơi gì, mời bạn vào phòng của bạn, hoặc xem họ thi đấu.",
+      "loading": "Đang tải…",
+      "signInTitle": "Đăng nhập để kết bạn.",
+      "signInText": "Sau đó bạn sẽ thấy khi nào họ online và mời họ vào phòng.",
+      "signIn": "Đăng nhập"
     }
   }
 }

@@ -6,6 +6,7 @@ import { useAuth } from "./AuthProvider";
 import { PinField } from "./PinField";
 import { PenArrow } from "@/components/notebook/doodles";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 type Stage = "current" | "new" | "confirm";
 
@@ -26,6 +27,7 @@ export function PinDialog({
   const { user, setPin, logout } = useAuth();
   const hasPin = Boolean(user?.hasPin);
   const t = useTranslations("auth.pin");
+  const errorText = useErrorText();
   const [stage, setStage] = useState<Stage>(hasPin ? "current" : "new");
   const [value, setValue] = useState("");
   const [current, setCurrent] = useState("");
@@ -69,7 +71,7 @@ export function PinDialog({
     const res = await setPin(v, hasPin ? current : undefined);
     setBusy(false);
     if (res.error) {
-      setError(res.error);
+      setError(errorText(res.error));
       next(hasPin ? "current" : "new");
       return;
     }

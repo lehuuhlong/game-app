@@ -14,6 +14,7 @@ import { useAuth } from "@/components/auth";
 import { FriendsIcon } from "@/components/progress";
 import { useFriends } from "./FriendsProvider";
 import { FriendsPanel } from "./FriendsPanel";
+import { useTranslations } from "next-intl";
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -24,6 +25,7 @@ const OPEN_EVENT = "gp:open-friends";
 export function FriendsMenu() {
   const { user } = useAuth();
   const { lists } = useFriends();
+  const t = useTranslations("friends.menu");
   const pathname = usePathname() ?? "/";
   // Tracking the pathname where it was opened closes the popover on navigation.
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -69,8 +71,8 @@ export function FriendsMenu() {
         onClick={() => setOpenPath(open ? null : pathname)}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`Friends${waiting ? `, ${waiting} ${waiting === 1 ? "request" : "requests"} waiting` : ""}`}
-        title="Friends"
+        aria-label={waiting ? t("buttonWaiting", { count: waiting }) : t("title")}
+        title={t("title")}
         className={`relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-accent shadow-surface-sm transition-colors hover:border-accent ${FOCUS}`}
       >
         <FriendsIcon size={18} />
@@ -89,7 +91,7 @@ export function FriendsMenu() {
           <motion.div
             id={panelId}
             role="dialog"
-            aria-label="Friends"
+            aria-label={t("title")}
             initial={reduce ? false : { opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
@@ -103,7 +105,7 @@ export function FriendsMenu() {
                 onClick={() => setOpenPath(null)}
                 className={`inline-flex items-center gap-1.5 rounded font-hand text-[14px] font-bold text-accent hover:text-accent-hover ${FOCUS}`}
               >
-                Manage friends and sent requests
+                {t("manage")}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -119,6 +121,7 @@ export function FriendsMenu() {
 /** "Invite friends" while the player waits alone in their room and a friend is online. */
 export function InviteFriendsChip() {
   const { self, presence, live, lists } = useFriends();
+  const t = useTranslations("friends.menu");
   const reduce = useReducedMotion();
   const room = self?.room;
   const online = lists ? lists.friends.filter((f) => presence[f.userId]?.online).length : 0;
@@ -141,8 +144,8 @@ export function InviteFriendsChip() {
           className={`fixed bottom-4 left-1/2 z-[80] inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full border-2 border-accent bg-surface px-4 text-sm font-bold text-accent shadow-surface-lg transition-colors hover:bg-[var(--accent-light)] sm:left-4 sm:translate-x-0 ${FOCUS}`}
         >
           <FriendsIcon />
-          Invite friends
-          <span className="font-hand text-[14px] tabular-nums text-pen">{online} online</span>
+          {t("invite")}
+          <span className="font-hand text-[14px] tabular-nums text-pen">{t("online", { count: online })}</span>
         </motion.button>
       )}
     </AnimatePresence>

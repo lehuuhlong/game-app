@@ -7,6 +7,7 @@ import { useAuth } from "./AuthProvider";
 import { PinField } from "./PinField";
 import { PenArrow } from "@/components/notebook/doodles";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 export interface LoginModalProps {
   onSuccess?: () => void;
@@ -65,6 +66,7 @@ export function LoginModal({
 }: LoginModalProps) {
   const { login } = useAuth();
   const t = useTranslations("auth.login");
+  const errorText = useErrorText();
   const reduceMotion = useReducedMotion();
   const [username, setUsername] = useState(initialUsername ?? "");
   const [step, setStep] = useState<Step>(initialUsername ? "pin" : "name");
@@ -105,7 +107,7 @@ export function LoginModal({
     const result = await login(normalized);
     setIsSubmitting(false);
     if (result.error) {
-      setError(result.error);
+      setError(errorText(result.error));
       inputRef.current?.focus();
     } else if (result.step) {
       goTo(result.step);
@@ -137,7 +139,7 @@ export function LoginModal({
     const result = await login(normalized, value);
     setIsSubmitting(false);
     if (result.error) {
-      setError(result.error);
+      setError(errorText(result.error));
       setPin("");
       pinRef.current?.focus();
     } else {

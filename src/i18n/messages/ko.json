@@ -914,7 +914,12 @@
     "friendLimit": "이미 친구가 {count}명이에요. 새 친구를 추가하려면 한 명을 삭제하세요.",
     "outgoingLimit": "대기 중인 요청이 {count}개예요. 먼저 몇 개를 취소하세요.",
     "weeklyAttemptsUsed": "이번 주 도전 {count}번을 모두 썼어요",
-    "usernameLength": "이름은 {min}~{max}자여야 해요"
+    "usernameLength": "이름은 {min}~{max}자여야 해요",
+    "serverOffline": "게임 서버가 오프라인이에요.",
+    "serverNoAnswer": "게임 서버가 응답하지 않아요.",
+    "loginFailed": "로그인에 실패했어요",
+    "notSignedIn": "로그인하지 않았어요",
+    "renameFailed": "이름을 바꾸지 못했어요"
   },
   "resultNote": {
     "win": "승",
@@ -960,6 +965,73 @@
       "request": "{name}님이 친구 요청을 보냈어요",
       "accepted": "{name}님이 친구 요청을 수락했어요",
       "declined": "{name}님이 초대를 거절했어요"
+    },
+    "button": {
+      "add": "친구 추가",
+      "accept": "친구 요청 수락",
+      "cancelTitle": "요청 취소",
+      "sent": "요청 보냄 · 취소",
+      "confirmRemove": "{name}님을 친구에서 삭제할까요?",
+      "keep": "유지",
+      "friendsLabel": "{name}님과 친구예요. 삭제할까요?",
+      "friends": "친구"
+    },
+    "invite": {
+      "label": "{name}님의 초대",
+      "heading": "초대",
+      "text": "<b>{name}</b>님이 {game}에 초대했어요",
+      "room": "방 <c>{code}</c>",
+      "join": "참가",
+      "decline": "거절"
+    },
+    "menu": {
+      "title": "친구",
+      "buttonWaiting": "친구, 대기 중인 요청 {count}개",
+      "manage": "친구와 보낸 요청 관리",
+      "invite": "친구 초대",
+      "online": "{count}명 온라인"
+    },
+    "panel": {
+      "offline": "오프라인",
+      "online": "온라인",
+      "playing": "{game} 플레이 중",
+      "waiting": "{game} 방에서 대기 중",
+      "inRoom": "{game} 방에 있음",
+      "inviteSent": "초대를 보냈어요",
+      "invite": "초대<sr> {name}</sr>",
+      "join": "참가<sr> {name}님의 방</sr>",
+      "watch": "관전<sr> {name}</sr>",
+      "confirmRemove": "{name}님을 삭제할까요?",
+      "keep": "유지",
+      "removeLabel": "{name}님을 친구에서 삭제",
+      "removeTitle": "친구 삭제",
+      "wantsFriends": "친구가 되고 싶어 해요",
+      "requestSent": "요청 보냄",
+      "accept": "수락<sr> {name}</sr>",
+      "decline": "거절<sr> {name}</sr>",
+      "cancel": "취소<sr> {name}님에게 보낸 요청</sr>",
+      "nowFriends": "{name}님과 친구가 되었어요.",
+      "sentTo": "{name}님에게 요청을 보냈어요.",
+      "addHeading": "친구 추가",
+      "placeholder": "플레이어 이름",
+      "add": "추가",
+      "tryAgain": "다시 시도",
+      "loading": "친구 불러오는 중…",
+      "roomOpen": "{game} 방 <c>{code}</c>이 열려 있어요. 아래에서 온라인 친구를 초대하세요.",
+      "requests": "요청 <n>{count}</n>",
+      "friends": "친구 <n>{count}</n>",
+      "onlineCount": "<n>{count}</n>명 온라인",
+      "empty": "아직 친구가 없어요. 위에서 이름으로 추가하거나 프로필에서 추가하세요.",
+      "liveHint": "게임 서버에 연결되면 실시간 상태가 보여요.",
+      "sent": "보낸 요청 <n>{count}</n>"
+    },
+    "page": {
+      "title": "친구",
+      "intro": "누가 온라인인지, 무엇을 하는지 보고, 친구를 내 방에 초대하거나 경기를 관전하세요.",
+      "loading": "불러오는 중…",
+      "signInTitle": "로그인하고 친구를 추가하세요.",
+      "signInText": "친구가 온라인일 때 확인하고 방에 초대할 수 있어요.",
+      "signIn": "로그인"
     }
   }
 }

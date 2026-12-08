@@ -6,12 +6,16 @@
  */
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 import { BTN_SMALL } from "@/components/wall/ui";
 import { FriendsIcon } from "@/components/progress";
 import { useFriends } from "./FriendsProvider";
 
 export function FriendButton({ userId, username }: { userId: string; username: string }) {
   const { lists, relationOf, request, accept, remove } = useFriends();
+  const t = useTranslations("friends.button");
+  const errorText = useErrorText();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -33,21 +37,21 @@ export function FriendButton({ userId, username }: { userId: string; username: s
     button = (
       <button type="button" className={BTN_SMALL} disabled={busy} onClick={() => run(() => request(username))}>
         <FriendsIcon size={14} />
-        Add friend
+        {t("add")}
       </button>
     );
   } else if (relation === "incoming") {
     button = (
       <button type="button" className={BTN_SMALL} disabled={busy} onClick={() => run(() => accept(userId))}>
         <FriendsIcon size={14} />
-        Accept friend request
+        {t("accept")}
       </button>
     );
   } else if (relation === "outgoing") {
     button = (
-      <button type="button" className={BTN_SMALL} disabled={busy} onClick={() => run(() => remove(userId))} title="Cancel the request">
+      <button type="button" className={BTN_SMALL} disabled={busy} onClick={() => run(() => remove(userId))} title={t("cancelTitle")}>
         <FriendsIcon size={14} />
-        Request sent · Cancel
+        {t("sent")}
       </button>
     );
   } else if (confirmRemove) {
@@ -59,20 +63,20 @@ export function FriendButton({ userId, username }: { userId: string; username: s
           disabled={busy}
           onClick={() => run(() => remove(userId))}
         >
-          Remove {username} from friends?
+          {t("confirmRemove", { name: username })}
         </button>
         <button type="button" className={BTN_SMALL} onClick={() => setConfirmRemove(false)}>
-          Keep
+          {t("keep")}
         </button>
       </>
     );
   } else {
     button = (
-      <button type="button" className={BTN_SMALL} onClick={() => setConfirmRemove(true)} aria-label={`Friends with ${username}. Remove?`}>
+      <button type="button" className={BTN_SMALL} onClick={() => setConfirmRemove(true)} aria-label={t("friendsLabel", { name: username })}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
-        Friends
+        {t("friends")}
       </button>
     );
   }
@@ -82,7 +86,7 @@ export function FriendButton({ userId, username }: { userId: string; username: s
       {button}
       {error && (
         <span role="alert" className="self-center font-hand text-[14px] font-bold text-pen">
-          {error}
+          {errorText(error)}
         </span>
       )}
     </>
