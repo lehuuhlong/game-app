@@ -6,7 +6,7 @@ import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { ContinueOffer, useContinue } from '@/components/progress';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { Glyph } from '@/components/notebook/Glyph';
 
 const STORAGE_KEY = 'cyber-space-invaders-high-score';

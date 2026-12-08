@@ -24,7 +24,7 @@ python3 .claude/skills/verify-game/scripts/check_registration.py <game-id> <stat
 npx tsc --noEmit
 ```
 
-- `.next/types/validator.ts … Cannot find module '../../src/app/games/<x>/page.js'` = stale generated route types (an empty or deleted route folder; the registration script lists empty directories under “Workspace hygiene”). Not your bug: remove the empty folder or regenerate (`npx next typegen`), then re-run.
+- `.next/types/validator.ts … Cannot find module '../../src/app/[locale]/games/<x>/page.js'` = stale generated route types (an empty or deleted route folder; the registration script lists empty directories under “Workspace hygiene”). Not your bug: remove the empty folder or regenerate (`npx next typegen`), then re-run.
 - `.claude/` is not part of the TS program; templates there are `.tmpl` on purpose.
 
 ## 3. Lint — only the files you touched

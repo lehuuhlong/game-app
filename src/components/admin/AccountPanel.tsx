@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, INPUT, KIND_LABEL, LABEL, Section, formatWhen, gameName } from "./ui";
 

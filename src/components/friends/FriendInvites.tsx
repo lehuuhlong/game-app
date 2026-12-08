@@ -8,7 +8,7 @@
  */
 
 import { useEffect } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { getGameById, getGameDisplayTitle } from "@/config/games";
 import type { RoomInvite } from "@/types/socket";

@@ -7,7 +7,7 @@
  */
 
 import { useId, useMemo, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getGameDisplayTitle } from "@/config/games";
 import { playerHref } from "@/components/profile/records";
 import type { FriendPresence } from "@/types/socket";

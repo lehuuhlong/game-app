@@ -17,7 +17,7 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 | `src/games/<id>/use<Pascal>Engine.ts` (or `use<Pascal>Logic.ts`) | engine hook |
 | `src/games/<id>/Game<Pascal>.tsx` | UI + session/score lifecycle |
 | `src/games/<id>/index.ts` | `export { Game<Pascal> } from './Game<Pascal>';` |
-| `src/app/games/<id>/page.tsx` | English metadata; wrapper is a `<div>` (layout already has `<main>`) |
+| `src/app/[locale]/games/<id>/page.tsx` | English metadata; wrapper is a `<div>` (layout already has `<main>`) |
 
 ## 2. Registry & discovery — A B C ★
 
@@ -36,13 +36,13 @@ Legend: **A** score · **B** time-trial · **C** multiplayer · ★ required for
 },
 ```
 
-**`src/app/page.tsx`**
+**`src/app/[locale]/page.tsx`**
 
 - nothing required: the home page reads `GAMES` (new games show in "New in the notebook" through `getNewGames`, for 21 days after the `releasedAt` above).
 - optional: `HOT_GAME_IDS` (6 slots, drawn in this order as a pile of same-size sticky notes — ask before reordering).
 - graduating a teaser? remove its object from `COMING_SOON_GAMES`.
 
-**`src/app/games/page.tsx`** and **`src/components/landing/GameCard3D.tsx`** — both have a `GAME_DURATIONS` map (keep identical, en dash):
+**`src/app/[locale]/games/page.tsx`** and **`src/components/landing/GameCard3D.tsx`** — both have a `GAME_DURATIONS` map (keep identical, en dash):
 
 ```ts
   '<id>': '3–8m',
@@ -154,4 +154,4 @@ UserSchema.index({ <field>: -1 });                             (index; time-tria
 ## 7. Optional
 
 - `README.md` games table — ask the user before editing docs.
-- Leftover empty folders from earlier attempts (`find src -type d -empty`): an empty `src/app/games/<x>/` leaves stale `.next/types` and makes `tsc` fail.
+- Leftover empty folders from earlier attempts (`find src -type d -empty`): an empty `src/app/[locale]/games/<x>/` leaves stale `.next/types` and makes `tsc` fail.

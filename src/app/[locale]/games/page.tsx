@@ -1,12 +1,13 @@
 'use client';
 
 import { Suspense, useMemo, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { GAMES, MULTIPLAYER_GAMES, getNewGames, isNewGame, type GameInfo } from '@/config/games';
 import { useAuth } from '@/components/auth';
 import { buildRecords, type ProfileData } from '@/components/profile/records';
 import { MODES } from '@/components/landing/observatory/modes';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useArcadeLive } from '@/components/landing/observatory/useArcadeLive';
 import { DailyBanner } from '@/components/wall/DailyBanner';
 import { SegmentPill } from '@/components/wall/Segment';

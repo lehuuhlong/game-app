@@ -13,7 +13,7 @@
  *   <ContinueOffer controller={cont} />
  */
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CONTINUE_RULES, continueCost, normalizeStage } from "@/config/progression/continues";

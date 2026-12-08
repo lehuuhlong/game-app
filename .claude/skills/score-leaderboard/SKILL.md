@@ -98,7 +98,7 @@ When scoring or speed is rebalanced, recalibrate the rule in the same change (`b
 ## Leaderboard & profile
 
 - API `GET /api/leaderboard?game=<id>[&level=]` returns the top 10 with `$gt: 0` filters.
-- UI lives in `src/components/leaderboard/`: `board.ts` (which games have a board and how a row reads), `ChampionStage.tsx` (Rankings), `Rivalry.tsx` (Head-to-head), `Results.tsx` (Match history); `src/app/leaderboard/page.tsx` only holds the tabs and sends player clicks to the profile page `/players/[username]` (data + per-game record builders in `src/components/profile/records.ts`). Exact snippets: `.claude/skills/new-game/references/touchpoints.md` §5.
+- UI lives in `src/components/leaderboard/`: `board.ts` (which games have a board and how a row reads), `ChampionStage.tsx` (Rankings), `Rivalry.tsx` (Head-to-head), `Results.tsx` (Match history); `src/app/[locale]/leaderboard/page.tsx` only holds the tabs and sends player clicks to the profile page `/players/[username]` (data + per-game record builders in `src/components/profile/records.ts`). Exact snippets: `.claude/skills/new-game/references/touchpoints.md` §5.
 
 ## Troubleshooting
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useReducedMotion } from 'framer-motion';
 import { GAMES } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';

@@ -1,8 +1,9 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Link } from '@/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { playerHref } from '@/components/profile/records';
 import { ChampionStage } from '@/components/leaderboard/ChampionStage';
 import { Rivalry } from '@/components/leaderboard/Rivalry';

@@ -8,7 +8,7 @@ Example:
     python3 .claude/skills/new-game/scripts/scaffold.py tankbattle TankBattle "Cyber Tank 1990" bestScoreTankBattle
 
 Creates src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}
-and src/app/games/<id>/page.tsx, then lists the placeholders left to fill in by hand.
+and src/app/[locale]/games/<id>/page.tsx, then lists the placeholders left to fill in by hand.
 Never overwrites existing files. It does NOT register the game anywhere: follow
 references/touchpoints.md for that, then run verify-game/scripts/check_registration.py.
 
@@ -88,7 +88,7 @@ def main() -> int:
         return path.relative_to(root).as_posix()
 
     game_dir = root / "src" / "games" / args.game_id
-    route_dir = root / "src" / "app" / "games" / args.game_id
+    route_dir = root / "src" / "app" / "[locale]" / "games" / args.game_id
     plan = [
         ("types.ts.tmpl", game_dir / "types.ts"),
         ("sounds.ts.tmpl", game_dir / "sounds.ts"),

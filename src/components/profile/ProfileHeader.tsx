@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/components/auth';
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FOCUS, HEADING, INPUT } from '@/components/wall/ui';
 import { resizeAvatar } from '@/lib/resizeAvatar';

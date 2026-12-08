@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useSyncExternalStore } from 'react';
 import { dailyRuleFor } from '@/config/daily';
 import { getGameDisplayTitle } from '@/config/games';

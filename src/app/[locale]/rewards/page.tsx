@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useState, type ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useAuth, LoginModal } from "@/components/auth";
 import { useProgress, FramedAvatar, LockIcon, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
 import { useSeasonal } from "@/components/seasonal";

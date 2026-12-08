@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { chooseCaroMove } from "@/games/caro/caroBot";
 import { checkWin } from "@/games/caro/winDetection";
 import type { CellValue } from "@/games/caro/types";

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/components/auth';
 import { GAMES, getGameDisplayTitle } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';

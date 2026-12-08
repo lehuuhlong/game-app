@@ -5,7 +5,7 @@ import { useEggEngine } from "./useEggEngine";
 import { useAuth } from "@/components/auth";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useGameSession } from "@/hooks/useGameSession";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Glyph } from "@/components/notebook/Glyph";
 
 const STORAGE_KEY = "dino-egg-pop-high-score";

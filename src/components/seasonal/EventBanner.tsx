@@ -6,7 +6,7 @@
  * Event tab of /rewards.
  */
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useSyncExternalStore } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useProgressText } from "@/i18n/progressText";

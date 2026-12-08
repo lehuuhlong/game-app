@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { PenArrow } from '@/components/notebook/doodles';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth, LoginModal } from '@/components/auth';

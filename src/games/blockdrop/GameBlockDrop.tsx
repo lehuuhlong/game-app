@@ -15,7 +15,7 @@ import { useAuth } from '@/components/auth';
 import { useGameSession } from '@/hooks/useGameSession';
 import { localSeed } from '@/lib/seededRandom';
 import { ContinueOffer, useContinue } from '@/components/progress';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 
 function RotateCcwIcon({ size = 16 }: { size?: number }) {
   return (

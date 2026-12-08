@@ -13,7 +13,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { motion } from "framer-motion";
 import { useLine98, GamePhase, ScoreEvent, PreviewBall } from "./useLine98";
 import { BallColor, BOARD_SIZE, Coord, Cell } from "./types";

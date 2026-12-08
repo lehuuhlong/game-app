@@ -6,7 +6,7 @@
  * the day's board. A finished player can practise the same board (not saved).
  */
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth, LoginModal } from "@/components/auth";
 import { ArtNote } from "@/components/notebook/ArtNote";

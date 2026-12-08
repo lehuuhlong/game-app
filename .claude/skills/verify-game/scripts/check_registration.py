@@ -26,7 +26,7 @@ from pathlib import Path
 REPO_MARKER = Path("src", "config", "games.ts")
 
 GAMES_TS = "src/config/games.ts"
-HOME_PAGE = "src/app/page.tsx"
+HOME_PAGE = "src/app/[locale]/page.tsx"
 SESSION_ROUTE = "src/app/api/games/session/route.ts"
 SCORE_ROUTE = "src/app/api/users/[id]/score/route.ts"
 MATCHES_ROUTE = "src/app/api/matches/route.ts"
@@ -150,7 +150,7 @@ PRAGMA = "rules-ok"
 
 def source_files(root: Path, gid: str) -> list[Path]:
     files = [p for p in (root / "src" / "games" / gid).rglob("*") if p.suffix in (".ts", ".tsx")]
-    route = root / "src" / "app" / "games" / gid / "page.tsx"
+    route = root / "src" / "app" / "[locale]" / "games" / gid / "page.tsx"
     if route.is_file():
         files.append(route)
     return sorted(files)
@@ -254,11 +254,11 @@ def main() -> int:
 
     print("── Game folder & route")
     r.check((root / "src" / "games" / gid / "index.ts").is_file(), f"src/games/{gid}/index.ts", f"src/games/{gid}/index.ts missing")
-    r.check((root / "src" / "app" / "games" / gid / "page.tsx").is_file(), f"src/app/games/{gid}/page.tsx", f"src/app/games/{gid}/page.tsx missing")
+    r.check((root / "src" / "app" / "[locale]" / "games" / gid / "page.tsx").is_file(), f"src/app/[locale]/games/{gid}/page.tsx", f"src/app/[locale]/games/{gid}/page.tsx missing")
     r.check(
-        (root / "src" / "app" / "games" / gid / "opengraph-image.tsx").is_file(),
-        f"src/app/games/{gid}/opengraph-image.tsx (link preview)",
-        f"src/app/games/{gid}/opengraph-image.tsx missing: copy another game's and change the id (gameOgImage('{gid}'))",
+        (root / "src" / "app" / "[locale]" / "games" / gid / "opengraph-image.tsx").is_file(),
+        f"src/app/[locale]/games/{gid}/opengraph-image.tsx (link preview)",
+        f"src/app/[locale]/games/{gid}/opengraph-image.tsx missing: copy another game's and change the id (gameOgImage('{gid}'))",
     )
 
     print("── Registry & discovery")
@@ -271,7 +271,7 @@ def main() -> int:
         r.info("featured in HOT_GAME_IDS")
     if r.in_block(HOME_PAGE, "const COMING_SOON_GAMES", f"id: '{gid}'"):
         r.bad("still listed in COMING_SOON_GAMES (remove when graduating)")
-    r.need("src/app/games/page.tsx", f"'{gid}':", "GAME_DURATIONS (app/games/page.tsx)")
+    r.need("src/app/[locale]/games/page.tsx", f"'{gid}':", "GAME_DURATIONS (app/games/page.tsx)")
     r.need("src/components/landing/GameCard3D.tsx", f"'{gid}':", "GAME_DURATIONS (landing/GameCard3D.tsx)")
     r.need("src/components/landing/GameIcons.tsx", f"case '{gid}':", "getGameSvgIcon case (landing/GameIcons.tsx)")
     r.need("src/components/landing/GameVisualGraphic.tsx", f"id === '{gid}'", "preview graphic block (landing/GameVisualGraphic.tsx)")

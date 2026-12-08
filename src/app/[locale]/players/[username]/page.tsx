@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { Link } from '@/i18n/navigation';
+import { useParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useAuth } from '@/components/auth';
 import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, HEADING } from '@/components/wall/ui';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import type { GameInfo } from '@/config/games';

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useArcadeLive } from "@/components/landing/observatory/useArcadeLive";
 import { ArtNote } from "@/components/notebook/ArtNote";
 import { Squiggle } from "@/components/notebook/doodles";

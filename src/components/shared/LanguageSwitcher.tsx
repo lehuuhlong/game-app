@@ -1,15 +1,16 @@
 "use client";
 
 /**
- * Interface language picker. The choice is stored in the `NEXT_LOCALE` cookie (URLs carry no
- * locale), then the page refreshes so server components render in the new language too.
+ * Interface language picker. Opens the same page under the chosen language's URL (`/vi/games`;
+ * English has no prefix) and remembers the choice in the `NEXT_LOCALE` cookie, which the proxy
+ * reads to send a bare URL to that language.
  *
  * - `menu`: a navbar button with a popover list (desktop).
  * - `list`: an inline row of languages (mobile menu, footer).
  */
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { LOCALES, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, LOCALE_NAMES, LOCALE_SHORT, type Locale } from "@/i18n/config";
@@ -28,14 +29,15 @@ function GlobeIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-/** Stores the language and re-renders the page in it. */
+/** Stores the language and opens this page in it (query string kept). */
 function useSwitchLocale() {
   const router = useRouter();
+  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const switchTo = (next: Locale) => {
+    // Written first: the proxy sends a bare (English) URL to the cookie's language.
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
-    document.documentElement.lang = next;
-    startTransition(() => router.refresh());
+    startTransition(() => router.replace(`${pathname}${window.location.search}`, { locale: next, scroll: false }));
   };
   return { switchTo, pending };
 }

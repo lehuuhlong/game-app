@@ -3,8 +3,9 @@
  * `messages/en.json` first, and the other files translate it (a key missing from a translation
  * falls back to English at runtime; `check_messages.py` reports the gap).
  *
- * The chosen language lives in the `NEXT_LOCALE` cookie (no locale prefix in URLs). Without the
- * cookie, the browser's Accept-Language picks the closest supported language.
+ * The language is in the URL (`/vi/games`; English has no prefix, see routing.ts). The proxy
+ * remembers the last one in the `NEXT_LOCALE` cookie; without it, the browser's Accept-Language
+ * picks the closest supported language for a bare URL.
  */
 
 export const LOCALES = ["en", "vi", "zh", "ja", "ko"] as const;
@@ -41,6 +42,12 @@ export const OG_LOCALES: Record<Locale, string> = {
   ja: "ja_JP",
   ko: "ko_KR",
 };
+
+/** A page's path in one language: English bare, the others under their prefix (routing.ts). */
+export function localizedPath(path: string, locale: string): string {
+  if (locale === DEFAULT_LOCALE) return path;
+  return `/${locale}${path === "/" ? "" : path}`;
+}
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);

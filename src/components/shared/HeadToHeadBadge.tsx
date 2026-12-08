@@ -67,6 +67,7 @@ export function HeadToHeadBadge({
   gameType,
   compact = false,
 }: HeadToHeadBadgeProps) {
+  const t = useTranslations("h2h");
   const requestKey =
     player1 && player2 && player1 !== player2
       ? `${player1}\0${player2}\0${gameType ?? ""}`
@@ -111,7 +112,6 @@ export function HeadToHeadBadge({
     return null;
   }
 
-  const t = useTranslations("h2h");
   const loading = result?.key !== requestKey;
   const data = loading ? null : result?.data ?? null;
   const failed = loading ? false : result?.failed ?? false;

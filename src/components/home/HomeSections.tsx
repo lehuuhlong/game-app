@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState, type ReactNode } from "react";
 import { GAMES, getGameById, getNewGames, type GameInfo } from "@/config/games";
 import { dailyQuests, describeQuest } from "@/config/progression/quests";

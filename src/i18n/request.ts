@@ -40,15 +40,20 @@ function messagesFor(locale: Locale): Promise<Messages> {
   return pending;
 }
 
-/** The request's language: the picker's cookie, else the browser's Accept-Language. */
-async function resolveLocale(): Promise<Locale> {
+/**
+ * The request's language: the URL's locale segment for pages; for API routes (outside the
+ * locale routing) the `NEXT_LOCALE` cookie the proxy keeps in step with the URL, else the
+ * browser's Accept-Language.
+ */
+async function resolveLocale(requested: string | undefined): Promise<Locale> {
+  if (isLocale(requested)) return requested;
   const chosen = (await cookies()).get(LOCALE_COOKIE)?.value;
   if (isLocale(chosen)) return chosen;
   return matchAcceptLanguage((await headers()).get("accept-language")) ?? DEFAULT_LOCALE;
 }
 
-export default getRequestConfig(async () => {
-  const locale = await resolveLocale();
+export default getRequestConfig(async ({ requestLocale }) => {
+  const locale = await resolveLocale(await requestLocale);
   return {
     locale,
     messages: await messagesFor(locale),
