@@ -1033,5 +1033,165 @@
       "signInText": "Then you can see when they are online and invite them into your rooms.",
       "signIn": "Sign in"
     }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "viewsLabel": "Leaderboard views",
+    "views": {
+      "rankings": {
+        "label": "Rankings",
+        "short": "Rankings"
+      },
+      "h2h": {
+        "label": "Head-to-head",
+        "short": "Head-to-head"
+      },
+      "history": {
+        "label": "Match history",
+        "short": "History"
+      }
+    },
+    "board": {
+      "pts": "{value} pts",
+      "wins": "{count, plural, one {# win} other {# wins}}",
+      "record": "{rate}% · {total} played",
+      "elo": "{value} Elo",
+      "provisional": "{record} · provisional",
+      "peak": "{record} · peak {peak}",
+      "clearTime": "clear time",
+      "solvedIn": "{count} solved in {guesses}",
+      "shareOfWins": "{share}% of their wins",
+      "tile": "{tile} tile",
+      "accuracy": "{value}% accuracy",
+      "level": "level {level}",
+      "lead": {
+        "level": "Level with {name}",
+        "time": "{gap}s faster than {name}",
+        "wins": "{count, plural, one {# win} other {# wins}} clear of {name}",
+        "solves": "{gap} more than {name}",
+        "rating": "{gap} Elo above {name}",
+        "points": "{gap} pts clear of {name}"
+      },
+      "climb": {
+        "tied": "Tied with #{rank}",
+        "time": "{gap}s faster takes #{rank}",
+        "wins": "{count, plural, one {# win} other {# wins}} to #{rank}",
+        "solves": "{gap} more to #{rank}",
+        "rating": "{gap} Elo to #{rank}",
+        "points": "{gap} pts to #{rank}"
+      },
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "expert": "Expert",
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard",
+        "solo": "Solo",
+        "duel": "Duel wins",
+        "rating": "Rating",
+        "duelRating": "Duel rating",
+        "wins": "Wins",
+        "overall": "Overall",
+        "inN": "In {n}"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "Win a ranked duel to take #{place}",
+        "time": "Any clear takes #{place}",
+        "score": "Any score takes #{place}"
+      },
+      "placeNumber": "{place, selectordinal, one {#<s>st</s>} two {#<s>nd</s>} few {#<s>rd</s>} other {#<s>th</s>}}",
+      "you": "(you)",
+      "open": "Open",
+      "take": "Take #{place}",
+      "placeLabel": "{place, select, 1 {Champion} 2 {Runner-up} other {Third}}: {name}{you, select, yes { (you)} other {}}, {mark}",
+      "top10": "Top 10",
+      "ranked": "{count} ranked",
+      "youAre": "You are <b>#{rank}</b>",
+      "holdTitle": "You hold this title.",
+      "cta": {
+        "challenge": "Challenge",
+        "play": "Play",
+        "first": "Be the first",
+        "beat": "Beat the record"
+      },
+      "ctaIn": " in {game}",
+      "announceHeld": "{game}: held by {name}, {mark}.",
+      "announceVacant": "{game}: vacant.",
+      "standings": "{game} standings",
+      "titlesHeld": "You hold <b>{count}</b> {count, plural, one {title} other {titles}}",
+      "difficulty": "Difficulty",
+      "playersShown": "Players shown",
+      "everyone": "Everyone",
+      "friends": "Friends",
+      "loading": "Loading the standings…",
+      "unavailable": "The standings are unavailable right now.",
+      "tryAgain": "Try again",
+      "vacant": "Vacant",
+      "vacantFriends": "Neither you nor your friends have a record here yet.",
+      "vacantAll": "Nobody holds this title yet."
+    },
+    "picker": {
+      "holder": "#1 <b>{name}</b>",
+      "vacant": "Vacant",
+      "change": "Game: {game}. Change game",
+      "find": "Find a game",
+      "games": "Games",
+      "duels": "Duels",
+      "solo": "Solo"
+    },
+    "results": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "drewWith": "drew with",
+      "beat": "beat",
+      "h2h": "Head-to-head",
+      "filters": {
+        "all": "All",
+        "duels": "Duels",
+        "solo": "Solo"
+      },
+      "label": "Match history",
+      "show": "Show",
+      "loading": "Loading results…",
+      "unavailable": "Match history is unavailable right now. Games still work, so try again in a moment.",
+      "empty": "{filter, select, duels {No duel results yet.} solo {No solo results yet.} other {No results yet.}}",
+      "runs": "{count} runs",
+      "best": "best {score}",
+      "olderFailed": "Older results didn't load.",
+      "tryAgain": "Try again",
+      "loadOlder": "Load older results"
+    },
+    "rivalry": {
+      "changePlayer": "{name}, change player",
+      "choosePlayer": "Choose a player",
+      "searchReplace": "Search players to replace {name}",
+      "searchReplaceSide": "Search players for this side",
+      "searchPlaceholder": "Search players",
+      "openProfile": "Open {name}'s profile",
+      "section": "Head-to-head",
+      "duels": "{count, plural, one {# duel} other {# duels}}",
+      "drawn": "{count} drawn",
+      "lastMet": "last met {date}",
+      "vs": "vs",
+      "swap": "Swap sides",
+      "rivalsOf": "<b>{name}</b>'s rivals:",
+      "loading": "Reading the record…",
+      "error": "The record is unavailable right now.",
+      "retry": "Try again",
+      "pickDifferent": "Pick two different players.",
+      "pickTwo": "Pick two players to compare their record.",
+      "neverMet": "<a>{p1}</a> and <b>{p2}</b> have never met in a ranked duel.",
+      "startDuel": "Start a duel",
+      "byGame": "By game",
+      "played": "{count} played",
+      "lastMeetings": "Last meetings",
+      "draw": "Draw",
+      "won": "{name} won",
+      "rematch": "Rematch",
+      "rematchIn": "Rematch in {game}"
+    }
   }
 }

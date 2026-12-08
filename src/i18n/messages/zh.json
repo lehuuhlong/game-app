@@ -1033,5 +1033,165 @@
       "signInText": "然后你就能看到他们何时在线，并邀请他们进入你的房间。",
       "signIn": "登录"
     }
+  },
+  "leaderboard": {
+    "title": "排行榜",
+    "viewsLabel": "排行榜视图",
+    "views": {
+      "rankings": {
+        "label": "排名",
+        "short": "排名"
+      },
+      "h2h": {
+        "label": "交手",
+        "short": "交手"
+      },
+      "history": {
+        "label": "对局记录",
+        "short": "记录"
+      }
+    },
+    "board": {
+      "pts": "{value} 分",
+      "wins": "{count} 胜",
+      "record": "{rate}% · {total} 场",
+      "elo": "{value} Elo",
+      "provisional": "{record} · 暂定",
+      "peak": "{record} · 最高 {peak}",
+      "clearTime": "通关时间",
+      "solvedIn": "{guesses} 次内猜中 {count} 次",
+      "shareOfWins": "占其胜场的 {share}%",
+      "tile": "{tile} 方块",
+      "accuracy": "准确率 {value}%",
+      "level": "第 {level} 关",
+      "lead": {
+        "level": "与 {name} 持平",
+        "time": "比 {name} 快 {gap} 秒",
+        "wins": "领先 {name} {count} 胜",
+        "solves": "比 {name} 多 {gap} 次",
+        "rating": "比 {name} 高 {gap} Elo",
+        "points": "领先 {name} {gap} 分"
+      },
+      "climb": {
+        "tied": "与第 {rank} 名并列",
+        "time": "再快 {gap} 秒即可升至第 {rank} 名",
+        "wins": "再赢 {count} 场升至第 {rank} 名",
+        "solves": "再 {gap} 次升至第 {rank} 名",
+        "rating": "再 {gap} Elo 升至第 {rank} 名",
+        "points": "再 {gap} 分升至第 {rank} 名"
+      },
+      "levels": {
+        "beginner": "初级",
+        "intermediate": "中级",
+        "expert": "高级",
+        "easy": "简单",
+        "medium": "中等",
+        "hard": "困难",
+        "solo": "单人",
+        "duel": "对战胜场",
+        "rating": "等级分",
+        "duelRating": "对战等级分",
+        "wins": "胜场",
+        "overall": "总计",
+        "inN": "{n} 次内"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "赢一场排位对战即可拿下第 {place} 名",
+        "time": "任意通关即可拿下第 {place} 名",
+        "score": "任意得分即可拿下第 {place} 名"
+      },
+      "placeNumber": "{place}<s>名</s>",
+      "you": "（你）",
+      "open": "空缺",
+      "take": "拿下第 {place} 名",
+      "placeLabel": "{place, select, 1 {冠军} 2 {亚军} other {季军}}：{name}{you, select, yes {（你）} other {}}，{mark}",
+      "top10": "前 10 名",
+      "ranked": "{count} 人上榜",
+      "youAre": "你排在 <b>第 {rank} 名</b>",
+      "holdTitle": "这个头衔是你的。",
+      "cta": {
+        "challenge": "挑战",
+        "play": "开玩",
+        "first": "成为第一人",
+        "beat": "打破纪录"
+      },
+      "ctaIn": "（{game}）",
+      "announceHeld": "{game}：由 {name} 保持，{mark}。",
+      "announceVacant": "{game}：空缺。",
+      "standings": "{game} 排名",
+      "titlesHeld": "你拥有 <b>{count}</b> 个头衔",
+      "difficulty": "难度",
+      "playersShown": "显示的玩家",
+      "everyone": "所有人",
+      "friends": "好友",
+      "loading": "正在加载排名…",
+      "unavailable": "暂时无法获取排名。",
+      "tryAgain": "重试",
+      "vacant": "空缺",
+      "vacantFriends": "你和你的好友在这里还没有记录。",
+      "vacantAll": "还没有人拥有这个头衔。"
+    },
+    "picker": {
+      "holder": "第 1 名 <b>{name}</b>",
+      "vacant": "空缺",
+      "change": "游戏：{game}。切换游戏",
+      "find": "查找游戏",
+      "games": "游戏",
+      "duels": "对战",
+      "solo": "单人"
+    },
+    "results": {
+      "today": "今天",
+      "yesterday": "昨天",
+      "drewWith": "战平",
+      "beat": "击败",
+      "h2h": "交手记录",
+      "filters": {
+        "all": "全部",
+        "duels": "对战",
+        "solo": "单人"
+      },
+      "label": "对局记录",
+      "show": "显示",
+      "loading": "正在加载结果…",
+      "unavailable": "暂时无法获取对局记录。游戏仍可正常进行，请稍后再试。",
+      "empty": "{filter, select, duels {还没有对战结果。} solo {还没有单人结果。} other {还没有结果。}}",
+      "runs": "{count} 局",
+      "best": "最佳 {score}",
+      "olderFailed": "较早的结果加载失败。",
+      "tryAgain": "重试",
+      "loadOlder": "加载更早的结果"
+    },
+    "rivalry": {
+      "changePlayer": "{name}，更换玩家",
+      "choosePlayer": "选择玩家",
+      "searchReplace": "搜索玩家以替换 {name}",
+      "searchReplaceSide": "为这一方搜索玩家",
+      "searchPlaceholder": "搜索玩家",
+      "openProfile": "打开 {name} 的资料",
+      "section": "交锋记录",
+      "duels": "{count} 场对决",
+      "drawn": "{count} 平",
+      "lastMet": "上次交手 {date}",
+      "vs": "vs",
+      "swap": "交换双方",
+      "rivalsOf": "<b>{name}</b> 的对手：",
+      "loading": "正在读取记录…",
+      "error": "暂时无法查看记录。",
+      "retry": "重试",
+      "pickDifferent": "请选择两位不同的玩家。",
+      "pickTwo": "选择两位玩家比较战绩。",
+      "neverMet": "<a>{p1}</a> 和 <b>{p2}</b> 从未在排位对决中交手。",
+      "startDuel": "开始对决",
+      "byGame": "按游戏",
+      "played": "{count} 场",
+      "lastMeetings": "最近交手",
+      "draw": "平局",
+      "won": "{name} 获胜",
+      "rematch": "再战",
+      "rematchIn": "在 {game} 中再战"
+    }
   }
 }

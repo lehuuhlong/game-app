@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Link } from '@/i18n/navigation';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { motion } from 'framer-motion';
 import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
 import { useAuth } from '@/components/auth';
@@ -21,8 +21,11 @@ import {
   initialOf,
   isDuelBoard,
   leadLine,
+  levelLabel,
   toRow,
+  useBoardText,
   type BoardGame,
+  type BoardText,
   type BoardRow,
 } from './board';
 
@@ -31,13 +34,13 @@ type Boards = Record<string, BoardRow[] | 'error' | undefined>;
 
 const keyOf = (game: BoardGame, level?: string, friends = false) => `${game.id}:${level ?? ''}${friends ? ':friends' : ''}`;
 
-async function loadBoard(game: BoardGame, level?: string, friends = false): Promise<BoardRow[]> {
+async function loadBoard(game: BoardGame, text: BoardText, level?: string, friends = false): Promise<BoardRow[]> {
   // Friends boards are per player: never reuse a cached copy across accounts.
   const res = await fetch(boardUrl(game.id, level, friends), friends ? { cache: 'no-store' } : undefined);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   const list = Array.isArray(json.leaderboard) ? json.leaderboard : [];
-  return list.map((raw: Parameters<typeof toRow>[2]) => toRow(game, level, raw));
+  return list.map((raw: Parameters<typeof toRow>[2]) => toRow(game, level, raw, text));
 }
 
 function boardGenre(game: BoardGame): GenreId {
@@ -45,8 +48,6 @@ function boardGenre(game: BoardGame): GenreId {
   return info ? genreOf(info) : game.duel ? 'duels' : 'arcade';
 }
 
-const PLACE_NAME: Record<number, string> = { 1: 'Champion', 2: 'Runner-up', 3: 'Third' };
-const SUFFIX: Record<number, string> = { 1: 'st', 2: 'nd', 3: 'rd' };
 
 // The steps of the drawn podium, and the prize standing on each.
 const STEP_H: Record<number, string> = { 1: 'h-24 sm:h-32', 2: 'h-16 sm:h-[5.5rem]', 3: 'h-11 sm:h-16' };
@@ -84,10 +85,12 @@ function Avatar({ name, avatarUrl, size }: { name: string; avatarUrl: string | n
 /** The board's game as a sticky note slapped onto the page (a new note each time the game changes). */
 const isTimeTrial = (game: BoardGame) => game.id === 'minesweeper' || game.id === 'sudoku' || game.id === 'nonogram';
 
-function inviteText(game: BoardGame, place: number) {
-  if (game.duel) return `Win a ranked duel to take #${place}`;
-  if (isTimeTrial(game)) return `Any clear takes #${place}`;
-  return `Any score takes #${place}`;
+type StageT = ReturnType<typeof useTranslations<'leaderboard.stage'>>;
+
+function inviteText(t: StageT, game: BoardGame, place: number) {
+  if (game.duel) return t('invite.duel', { place });
+  if (isTimeTrial(game)) return t('invite.time', { place });
+  return t('invite.score', { place });
 }
 
 interface PodiumProps {
@@ -120,10 +123,12 @@ function GroundLine() {
  */
 function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
   const reduce = useHydratedReducedMotion();
+  const t = useTranslations('leaderboard.stage');
+  const text = useBoardText();
   const places = [2, 1, 3];
   const delay: Record<number, number> = { 3: 0.04, 2: 0.12, 1: 0.2 };
   const champion = rows[0];
-  const lead = champion ? leadLine(champion, rows[1]) : null;
+  const lead = champion ? leadLine(champion, rows[1], text) : null;
   return (
     <div className="mx-auto max-w-3xl px-1 sm:px-6">
       <ol className="grid grid-cols-3 items-end">
@@ -140,8 +145,7 @@ function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
               style={stepFill(place)}
             >
               <span className="font-hand text-[30px] font-bold leading-none text-accent sm:text-[42px]">
-                {place}
-                <span className="align-super text-[0.42em]">{SUFFIX[place]}</span>
+                {t.rich('placeNumber', { place, s: (c) => <span className="align-super text-[0.42em]">{c}</span> })}
               </span>
             </span>
           );
@@ -153,7 +157,7 @@ function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
               </span>
               <span className="mt-2 flex h-6 max-w-full items-center justify-center gap-1.5">
                 <span className={`truncate font-hand text-[14px] font-bold text-foreground sm:text-[17px] ${isMe ? 'hl' : ''}`}>{r.username}</span>
-                {isMe && <span className="hidden shrink-0 font-hand text-[13px] font-bold text-pen sm:inline">(you)</span>}
+                {isMe && <span className="hidden shrink-0 font-hand text-[13px] font-bold text-pen sm:inline">{t('you')}</span>}
               </span>
               <span className="font-mono text-[13px] font-bold leading-6 tabular-nums text-accent sm:text-[16px]">{r.primary}</span>
               <span className="hidden h-5 font-mono text-[11.5px] leading-5 tabular-nums text-foreground-muted sm:block">{r.detail ?? ''}</span>
@@ -162,9 +166,9 @@ function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
             <>
               <PrizeDoodle place={place} className={`${PRIZE_SIZE[place]} opacity-30`} />
               <span className="mt-1.5 h-[2.875rem] w-[2.875rem] rounded-full border-2 border-dashed border-border-hover sm:mt-2 sm:h-[4.375rem] sm:w-[4.375rem]" aria-hidden="true" />
-              <span className="mt-2 flex h-6 items-center font-hand text-[14px] font-bold text-foreground-muted sm:text-[16px]">Open</span>
+              <span className="mt-2 flex h-6 items-center font-hand text-[14px] font-bold text-foreground-muted sm:text-[16px]">{t('open')}</span>
               <Link href={game.route} className={`scribble-link font-hand text-[13px] font-bold leading-6 text-accent sm:text-[15px] ${FOCUS}`}>
-                Take #{place}
+                {t('take', { place })}
               </Link>
               <span className="hidden h-5 sm:block" />
             </>
@@ -181,7 +185,7 @@ function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
                 <button
                   type="button"
                   onClick={() => onOpenPlayer(r.username)}
-                  aria-label={`${PLACE_NAME[place]}: ${r.username}${isMe ? ' (you)' : ''}, ${r.primary}`}
+                  aria-label={t('placeLabel', { place, name: r.username, you: isMe ? 'yes' : 'no', mark: r.primary })}
                   className={`group flex w-full flex-col items-center rounded-t-lg text-center ${FOCUS}`}
                 >
                   <span className="flex w-full min-w-0 flex-col items-center px-1 pb-3 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover:-translate-y-1 sm:px-2">
@@ -215,6 +219,8 @@ function Podium({ game, rows, me, onOpenPlayer }: PodiumProps) {
  * line is highlighted.
  */
 function Table({ game, rows, me, onOpenPlayer, accent }: PodiumProps & { accent: string }) {
+  const t = useTranslations('leaderboard.stage');
+  const text = useBoardText();
   const rest = rows.filter((r) => r.rank > 3);
   const mine = me ? rows.find((r) => r.username === me) : undefined;
   const above = mine ? rows.find((r) => r.rank === mine.rank - 1) : undefined;
@@ -247,7 +253,7 @@ function Table({ game, rows, me, onOpenPlayer, accent }: PodiumProps & { accent:
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
                       <span className={`truncate text-[15px] font-semibold text-foreground ${isMe ? 'hl' : ''}`}>{r.username}</span>
-                      {isMe && <span className="shrink-0 font-hand text-[13px] font-bold text-pen">(you)</span>}
+                      {isMe && <span className="shrink-0 font-hand text-[13px] font-bold text-pen">{t('you')}</span>}
                     </span>
                     {r.detail && <span className="block truncate font-mono text-[12px] tabular-nums text-foreground-muted">{r.detail}</span>}
                   </span>
@@ -268,21 +274,21 @@ function Table({ game, rows, me, onOpenPlayer, accent }: PodiumProps & { accent:
               <span className="pr-1.5 text-right font-hand text-[19px] font-bold leading-none tabular-nums text-pen/60">{nextPlace}</span>
               <span className="ml-1.5 h-9 w-9 rounded-full border-[1.5px] border-dashed border-border-hover" aria-hidden="true" />
               <Link href={game.route} className={`scribble-link w-fit font-hand text-[16px] font-bold text-accent ${FOCUS}`}>
-                {inviteText(game, nextPlace)}
+                {inviteText(t, game, nextPlace)}
               </Link>
             </li>
           )}
         </ol>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 pl-[3.9rem] pr-4 font-hand text-[15px] text-foreground-muted sm:pl-[4.4rem] sm:pr-5">
-        <span className="tabular-nums">{capped ? 'Top 10' : `${rows.length} ranked`}</span>
+        <span className="tabular-nums">{capped ? t('top10') : t('ranked', { count: rows.length })}</span>
         {mine && mine.rank > 1 ? (
           <span className="text-foreground-secondary">
-            You are <span className="font-bold tabular-nums text-pen">#{mine.rank}</span>
-            {climbLine(mine, above) ? <span className="text-foreground-muted"> · {climbLine(mine, above)}</span> : null}
+            {t.rich('youAre', { rank: mine.rank, b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
+            {climbLine(mine, above, text) ? <span className="text-foreground-muted"> · {climbLine(mine, above, text)}</span> : null}
           </span>
         ) : mine ? (
-          <span className="font-bold text-pen">You hold this title.</span>
+          <span className="font-bold text-pen">{t('holdTitle')}</span>
         ) : null}
       </div>
     </div>
@@ -298,6 +304,9 @@ export function ChampionStage({
   params: Pick<URLSearchParams, 'get' | 'toString'>;
 }) {
   const { user } = useAuth();
+  const t = useTranslations('leaderboard.stage');
+  const tg = useTranslations('genres');
+  const text = useBoardText();
   const me = user?.username;
   const reduce = useHydratedReducedMotion();
   const router = useRouter();
@@ -348,13 +357,13 @@ export function ChampionStage({
   useEffect(() => {
     if (boards[key] !== undefined) return;
     let active = true;
-    loadBoard(game, level, friendsScope)
+    loadBoard(game, text, level, friendsScope)
       .then((rows) => active && setBoards((b) => ({ ...b, [key]: rows })))
       .catch(() => active && setBoards((b) => ({ ...b, [key]: 'error' })));
     return () => {
       active = false;
     };
-  }, [boards, game, key, level, friendsScope]);
+  }, [boards, game, key, level, friendsScope, text]);
 
   const retry = () =>
     setBoards((b) => {
@@ -376,21 +385,21 @@ export function ChampionStage({
   // Hold the label until the board resolves, so it never flips mid-load.
   const ctaLabel = !loaded
     ? shownGame.duel
-      ? 'Challenge'
-      : 'Play'
+      ? t('cta.challenge')
+      : t('cta.play')
     : !champion
-      ? 'Be the first'
+      ? t('cta.first')
       : shownGame.duel
-        ? 'Challenge'
-        : 'Beat the record';
+        ? t('cta.challenge')
+        : t('cta.beat');
   const announcement = !loaded
     ? ''
     : champion
-      ? `${game.title}: held by ${champion.username}, ${champion.primary}.`
-      : `${game.title}: vacant.`;
+      ? t('announceHeld', { game: game.title, name: champion.username, mark: champion.primary })
+      : t('announceVacant', { game: game.title });
 
   return (
-    <section aria-label={`${game.title} standings`} className="mx-auto max-w-5xl px-4 pb-24 pt-9 sm:px-6 sm:pt-11 lg:px-8">
+    <section aria-label={t('standings', { game: game.title })} className="mx-auto max-w-5xl px-4 pb-24 pt-9 sm:px-6 sm:pt-11 lg:px-8">
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
@@ -413,18 +422,18 @@ export function ChampionStage({
             }}
           />
           <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-[1.4rem]">
-            <GenrePill genre={genre}>{GENRES[genre].label}</GenrePill>
-            {shownGame.duel && genre !== 'duels' && <GenrePill genre="duels">Duel</GenrePill>}
+            <GenrePill genre={genre}>{tg(genre)}</GenrePill>
+            {shownGame.duel && genre !== 'duels' && <GenrePill genre="duels">{tg('duels')}</GenrePill>}
             {me && titlesHeld > 0 && (
               <span className="font-hand text-[15px] text-foreground-secondary">
-                You hold <span className="font-bold tabular-nums text-pen">{titlesHeld}</span> {titlesHeld === 1 ? 'title' : 'titles'}
+                {t.rich('titlesHeld', { count: titlesHeld, b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
               </span>
             )}
           </div>
         </div>
         <Link href={game.route} className={`${BTN_PRIMARY} shrink-0 max-sm:w-full`}>
           {ctaLabel}
-          <span className="sr-only"> in {game.title}</span>
+          <span className="sr-only">{t('ctaIn', { game: game.title })}</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
@@ -434,11 +443,11 @@ export function ChampionStage({
       {(game.levels || user) && (
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
           {game.levels ? (
-            <div role="group" aria-label="Difficulty" className={`${SEGMENTS} max-w-full overflow-x-auto [scrollbar-width:none]`}>
+            <div role="group" aria-label={t('difficulty')} className={`${SEGMENTS} max-w-full overflow-x-auto [scrollbar-width:none]`}>
               {game.levels.map((lv) => (
                 <button key={lv.id} type="button" aria-pressed={lv.id === level} onClick={() => navigate(game.id, lv.id)} className={segment(lv.id === level)}>
                   {lv.id === level && <SegmentPill id={`level-${game.id}`} />}
-                  <span className="relative">{lv.label}</span>
+                  <span className="relative">{levelLabel(game, lv, text)}</span>
                 </button>
               ))}
             </div>
@@ -446,13 +455,13 @@ export function ChampionStage({
             <span />
           )}
           {user && (
-            <div role="group" aria-label="Players shown" className={SEGMENTS}>
+            <div role="group" aria-label={t('playersShown')} className={SEGMENTS}>
               {(['all', 'friends'] as const).map((s) => {
                 const active = (s === 'friends') === friendsScope;
                 return (
                   <button key={s} type="button" aria-pressed={active} onClick={() => navigate(game.id, level, s)} className={segment(active)}>
                     {active && <SegmentPill id="board-scope" />}
-                    <span className="relative">{s === 'all' ? 'Everyone' : 'Friends'}</span>
+                    <span className="relative">{s === 'all' ? t('everyone') : t('friends')}</span>
                   </button>
                 );
               })}
@@ -470,7 +479,7 @@ export function ChampionStage({
       >
         {board === undefined ? (
           <div aria-busy="true">
-            <p className="sr-only">Loading the standings…</p>
+            <p className="sr-only">{t('loading')}</p>
             <div className="mx-auto max-w-3xl px-1 motion-safe:animate-pulse sm:px-6">
               <div className="grid grid-cols-3 items-end">
                 {[2, 1, 3].map((place) => (
@@ -486,9 +495,9 @@ export function ChampionStage({
           </div>
         ) : board === 'error' ? (
           <div className="sheet mx-auto max-w-xl rounded-[4px] px-6 py-8 text-center">
-            <p className="font-hand text-[18px] font-bold text-pen">The standings are unavailable right now.</p>
+            <p className="font-hand text-[18px] font-bold text-pen">{t('unavailable')}</p>
             <button type="button" onClick={retry} className={`${BTN_SMALL} mt-4`}>
-              Try again
+              {t('tryAgain')}
             </button>
           </div>
         ) : champion ? (
@@ -499,11 +508,11 @@ export function ChampionStage({
         ) : (
           <div className="mx-auto flex max-w-xl flex-col items-center gap-2 rounded-[6px] border-2 border-dashed border-border-hover bg-surface/70 px-6 py-10 text-center">
             <PrizeDoodle place={1} className="h-24 w-20 opacity-40" />
-            <p className={`${HEADING} mt-1 text-[28px] leading-none`}>Vacant</p>
+            <p className={`${HEADING} mt-1 text-[28px] leading-none`}>{t('vacant')}</p>
             <p className="mt-1 text-[15px] text-foreground-secondary">
-              {friendsScope ? 'Neither you nor your friends have a record here yet.' : 'Nobody holds this title yet.'}{' '}
+              {friendsScope ? t('vacantFriends') : t('vacantAll')}{' '}
               <Link href={game.route} className={`scribble-link font-bold text-accent ${FOCUS}`}>
-                {inviteText(shownGame, 1)}
+                {inviteText(t, shownGame, 1)}
               </Link>
             </p>
           </div>

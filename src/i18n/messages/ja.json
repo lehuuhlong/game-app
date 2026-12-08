@@ -1033,5 +1033,165 @@
       "signInText": "オンライン状況を確認したり、ルームに招待したりできます。",
       "signIn": "サインイン"
     }
+  },
+  "leaderboard": {
+    "title": "ランキング",
+    "viewsLabel": "ランキングの表示",
+    "views": {
+      "rankings": {
+        "label": "ランキング",
+        "short": "ランキング"
+      },
+      "h2h": {
+        "label": "対戦成績",
+        "short": "対戦成績"
+      },
+      "history": {
+        "label": "対戦履歴",
+        "short": "履歴"
+      }
+    },
+    "board": {
+      "pts": "{value} 点",
+      "wins": "{count} 勝",
+      "record": "{rate}% · {total} 戦",
+      "elo": "{value} Elo",
+      "provisional": "{record} · 暫定",
+      "peak": "{record} · 最高 {peak}",
+      "clearTime": "クリアタイム",
+      "solvedIn": "{guesses} 回で {count} 回正解",
+      "shareOfWins": "勝利の {share}%",
+      "tile": "{tile} タイル",
+      "accuracy": "命中率 {value}%",
+      "level": "レベル {level}",
+      "lead": {
+        "level": "{name} と同点",
+        "time": "{name} より {gap} 秒速い",
+        "wins": "{name} に {count} 勝差",
+        "solves": "{name} より {gap} 回多い",
+        "rating": "{name} より {gap} Elo 上",
+        "points": "{name} に {gap} 点差"
+      },
+      "climb": {
+        "tied": "{rank} 位と同タイム",
+        "time": "あと {gap} 秒速ければ {rank} 位",
+        "wins": "あと {count} 勝で {rank} 位",
+        "solves": "あと {gap} 回で {rank} 位",
+        "rating": "あと {gap} Elo で {rank} 位",
+        "points": "あと {gap} 点で {rank} 位"
+      },
+      "levels": {
+        "beginner": "初級",
+        "intermediate": "中級",
+        "expert": "上級",
+        "easy": "やさしい",
+        "medium": "ふつう",
+        "hard": "むずかしい",
+        "solo": "ソロ",
+        "duel": "対戦勝利数",
+        "rating": "レーティング",
+        "duelRating": "対戦レーティング",
+        "wins": "勝利数",
+        "overall": "総合",
+        "inN": "{n} 回"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "ランク戦に勝てば {place} 位",
+        "time": "クリアすれば {place} 位",
+        "score": "スコアを出せば {place} 位"
+      },
+      "placeNumber": "{place}<s>位</s>",
+      "you": "（あなた）",
+      "open": "空席",
+      "take": "{place} 位を狙う",
+      "placeLabel": "{place, select, 1 {チャンピオン} 2 {準優勝} other {3位}}：{name}{you, select, yes {（あなた）} other {}}、{mark}",
+      "top10": "トップ10",
+      "ranked": "{count} 人ランクイン",
+      "youAre": "あなたは <b>{rank} 位</b>",
+      "holdTitle": "このタイトルはあなたのものです。",
+      "cta": {
+        "challenge": "挑戦する",
+        "play": "プレイ",
+        "first": "一番乗りしよう",
+        "beat": "記録を破る"
+      },
+      "ctaIn": "（{game}）",
+      "announceHeld": "{game}：{name} が保持、{mark}。",
+      "announceVacant": "{game}：空席。",
+      "standings": "{game} の順位",
+      "titlesHeld": "<b>{count}</b> 個のタイトルを保持",
+      "difficulty": "難易度",
+      "playersShown": "表示するプレイヤー",
+      "everyone": "全員",
+      "friends": "フレンド",
+      "loading": "順位を読み込み中…",
+      "unavailable": "現在、順位を表示できません。",
+      "tryAgain": "もう一度",
+      "vacant": "空席",
+      "vacantFriends": "あなたもフレンドもまだ記録がありません。",
+      "vacantAll": "まだ誰もこのタイトルを持っていません。"
+    },
+    "picker": {
+      "holder": "1位 <b>{name}</b>",
+      "vacant": "空席",
+      "change": "ゲーム：{game}。ゲームを変更",
+      "find": "ゲームを探す",
+      "games": "ゲーム",
+      "duels": "対戦",
+      "solo": "ソロ"
+    },
+    "results": {
+      "today": "今日",
+      "yesterday": "昨日",
+      "drewWith": "と引き分け",
+      "beat": "に勝利",
+      "h2h": "対戦成績",
+      "filters": {
+        "all": "すべて",
+        "duels": "対戦",
+        "solo": "ソロ"
+      },
+      "label": "対戦履歴",
+      "show": "表示",
+      "loading": "結果を読み込み中…",
+      "unavailable": "現在、対戦履歴を表示できません。ゲームは遊べるので、少ししてからもう一度お試しください。",
+      "empty": "{filter, select, duels {対戦の結果はまだありません。} solo {ソロの結果はまだありません。} other {結果はまだありません。}}",
+      "runs": "{count} 回",
+      "best": "ベスト {score}",
+      "olderFailed": "以前の結果を読み込めませんでした。",
+      "tryAgain": "もう一度",
+      "loadOlder": "以前の結果を読み込む"
+    },
+    "rivalry": {
+      "changePlayer": "{name}、プレイヤーを変更",
+      "choosePlayer": "プレイヤーを選ぶ",
+      "searchReplace": "{name} と入れ替えるプレイヤーを検索",
+      "searchReplaceSide": "この側のプレイヤーを検索",
+      "searchPlaceholder": "プレイヤーを検索",
+      "openProfile": "{name} のプロフィールを開く",
+      "section": "対戦成績",
+      "duels": "{count} 戦",
+      "drawn": "{count} 引き分け",
+      "lastMet": "最後の対戦 {date}",
+      "vs": "vs",
+      "swap": "左右を入れ替え",
+      "rivalsOf": "<b>{name}</b> のライバル：",
+      "loading": "記録を読み込み中…",
+      "error": "現在、記録を表示できません。",
+      "retry": "もう一度",
+      "pickDifferent": "異なる2人のプレイヤーを選んでください。",
+      "pickTwo": "2人のプレイヤーを選んで成績を比べましょう。",
+      "neverMet": "<a>{p1}</a> と <b>{p2}</b> はランク戦で対戦したことがありません。",
+      "startDuel": "対戦を始める",
+      "byGame": "ゲーム別",
+      "played": "{count} 戦",
+      "lastMeetings": "最近の対戦",
+      "draw": "引き分け",
+      "won": "{name} の勝ち",
+      "rematch": "再戦",
+      "rematchIn": "{game} で再戦"
+    }
   }
 }

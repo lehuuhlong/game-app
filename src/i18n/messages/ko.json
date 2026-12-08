@@ -1033,5 +1033,165 @@
       "signInText": "친구가 온라인일 때 확인하고 방에 초대할 수 있어요.",
       "signIn": "로그인"
     }
+  },
+  "leaderboard": {
+    "title": "순위표",
+    "viewsLabel": "순위표 보기",
+    "views": {
+      "rankings": {
+        "label": "순위",
+        "short": "순위"
+      },
+      "h2h": {
+        "label": "상대 전적",
+        "short": "전적"
+      },
+      "history": {
+        "label": "경기 기록",
+        "short": "기록"
+      }
+    },
+    "board": {
+      "pts": "{value}점",
+      "wins": "{count}승",
+      "record": "{rate}% · {total}경기",
+      "elo": "{value} Elo",
+      "provisional": "{record} · 잠정",
+      "peak": "{record} · 최고 {peak}",
+      "clearTime": "클리어 시간",
+      "solvedIn": "{guesses}번 만에 {count}회 정답",
+      "shareOfWins": "승리의 {share}%",
+      "tile": "{tile} 타일",
+      "accuracy": "정확도 {value}%",
+      "level": "레벨 {level}",
+      "lead": {
+        "level": "{name}님과 동점",
+        "time": "{name}님보다 {gap}초 빠름",
+        "wins": "{name}님보다 {count}승 앞섬",
+        "solves": "{name}님보다 {gap}회 많음",
+        "rating": "{name}님보다 {gap} Elo 높음",
+        "points": "{name}님보다 {gap}점 앞섬"
+      },
+      "climb": {
+        "tied": "{rank}위와 동률",
+        "time": "{gap}초 더 빠르면 {rank}위",
+        "wins": "{count}승 더 하면 {rank}위",
+        "solves": "{gap}회 더 하면 {rank}위",
+        "rating": "{gap} Elo 더 올리면 {rank}위",
+        "points": "{gap}점 더 얻으면 {rank}위"
+      },
+      "levels": {
+        "beginner": "초급",
+        "intermediate": "중급",
+        "expert": "고급",
+        "easy": "쉬움",
+        "medium": "보통",
+        "hard": "어려움",
+        "solo": "솔로",
+        "duel": "대결 승리",
+        "rating": "레이팅",
+        "duelRating": "대결 레이팅",
+        "wins": "승리",
+        "overall": "전체",
+        "inN": "{n}번"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "랭크 대결에서 이기면 {place}위",
+        "time": "클리어만 하면 {place}위",
+        "score": "점수만 내면 {place}위"
+      },
+      "placeNumber": "{place}<s>위</s>",
+      "you": "(나)",
+      "open": "비어 있음",
+      "take": "{place}위 차지하기",
+      "placeLabel": "{place, select, 1 {챔피언} 2 {준우승} other {3위}}: {name}{you, select, yes { (나)} other {}}, {mark}",
+      "top10": "상위 10",
+      "ranked": "{count}명 순위",
+      "youAre": "나는 <b>{rank}위</b>",
+      "holdTitle": "이 타이틀은 내 거예요.",
+      "cta": {
+        "challenge": "도전",
+        "play": "플레이",
+        "first": "첫 번째가 되기",
+        "beat": "기록 깨기"
+      },
+      "ctaIn": " ({game})",
+      "announceHeld": "{game}: {name}님 보유, {mark}.",
+      "announceVacant": "{game}: 비어 있음.",
+      "standings": "{game} 순위",
+      "titlesHeld": "타이틀 <b>{count}</b>개 보유",
+      "difficulty": "난이도",
+      "playersShown": "표시할 플레이어",
+      "everyone": "전체",
+      "friends": "친구",
+      "loading": "순위 불러오는 중…",
+      "unavailable": "지금은 순위를 볼 수 없어요.",
+      "tryAgain": "다시 시도",
+      "vacant": "비어 있음",
+      "vacantFriends": "나와 친구 모두 아직 기록이 없어요.",
+      "vacantAll": "아직 이 타이틀을 가진 사람이 없어요."
+    },
+    "picker": {
+      "holder": "1위 <b>{name}</b>",
+      "vacant": "비어 있음",
+      "change": "게임: {game}. 게임 바꾸기",
+      "find": "게임 찾기",
+      "games": "게임",
+      "duels": "대결",
+      "solo": "솔로"
+    },
+    "results": {
+      "today": "오늘",
+      "yesterday": "어제",
+      "drewWith": "무승부",
+      "beat": "승리",
+      "h2h": "상대 전적",
+      "filters": {
+        "all": "전체",
+        "duels": "대결",
+        "solo": "솔로"
+      },
+      "label": "경기 기록",
+      "show": "보기",
+      "loading": "결과 불러오는 중…",
+      "unavailable": "지금은 경기 기록을 볼 수 없어요. 게임은 계속 할 수 있으니 잠시 후 다시 시도해 주세요.",
+      "empty": "{filter, select, duels {아직 대결 결과가 없어요.} solo {아직 솔로 결과가 없어요.} other {아직 결과가 없어요.}}",
+      "runs": "{count}판",
+      "best": "최고 {score}",
+      "olderFailed": "이전 결과를 불러오지 못했어요.",
+      "tryAgain": "다시 시도",
+      "loadOlder": "이전 결과 더 보기"
+    },
+    "rivalry": {
+      "changePlayer": "{name}, 플레이어 변경",
+      "choosePlayer": "플레이어 선택",
+      "searchReplace": "{name} 대신할 플레이어 검색",
+      "searchReplaceSide": "이쪽 플레이어 검색",
+      "searchPlaceholder": "플레이어 검색",
+      "openProfile": "{name}님의 프로필 열기",
+      "section": "상대 전적",
+      "duels": "{count}번 대결",
+      "drawn": "{count} 무승부",
+      "lastMet": "마지막 대결 {date}",
+      "vs": "vs",
+      "swap": "좌우 바꾸기",
+      "rivalsOf": "<b>{name}</b>의 라이벌:",
+      "loading": "전적을 불러오는 중…",
+      "error": "지금은 전적을 볼 수 없습니다.",
+      "retry": "다시 시도",
+      "pickDifferent": "서로 다른 두 플레이어를 고르세요.",
+      "pickTwo": "두 플레이어를 골라 전적을 비교하세요.",
+      "neverMet": "<a>{p1}</a>와(과) <b>{p2}</b>는 랭크 대결에서 만난 적이 없습니다.",
+      "startDuel": "대결 시작",
+      "byGame": "게임별",
+      "played": "{count}판",
+      "lastMeetings": "최근 대결",
+      "draw": "무승부",
+      "won": "{name} 승",
+      "rematch": "재대결",
+      "rematchIn": "{game}에서 재대결"
+    }
   }
 }

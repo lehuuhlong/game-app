@@ -1,9 +1,9 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { Link } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { playerHref } from '@/components/profile/records';
 import { ChampionStage } from '@/components/leaderboard/ChampionStage';
 import { Rivalry } from '@/components/leaderboard/Rivalry';
@@ -14,15 +14,12 @@ import { Squiggle } from '@/components/notebook/doodles';
 
 type View = 'rankings' | 'h2h' | 'history';
 
-const VIEWS: { id: View; label: string; short: string }[] = [
-  { id: 'rankings', label: 'Rankings', short: 'Rankings' },
-  { id: 'h2h', label: 'Head-to-head', short: 'Head-to-head' },
-  { id: 'history', label: 'Match history', short: 'History' },
-];
+const VIEWS: { id: View }[] = [{ id: 'rankings' }, { id: 'h2h' }, { id: 'history' }];
 
 type Params = Pick<URLSearchParams, 'get' | 'toString'>;
 
 function LeaderboardContent({ params }: { params: Params }) {
+  const t = useTranslations('leaderboard');
   const router = useRouter();
   const pathname = usePathname();
   const requested = params.get('view');
@@ -57,11 +54,11 @@ function LeaderboardContent({ params }: { params: Params }) {
       <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-x-6 gap-y-6 px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
         <div>
           <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
-            Leaderboard
+            {t('title')}
             <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
           </h1>
         </div>
-        <nav aria-label="Leaderboard views" className={SEGMENTS}>
+        <nav aria-label={t('viewsLabel')} className={SEGMENTS}>
           {VIEWS.map((v) => {
             const active = v.id === view;
             return (
@@ -74,8 +71,8 @@ function LeaderboardContent({ params }: { params: Params }) {
                 className={segment(active)}
               >
                 {active && <SegmentPill id="leaderboard-view" />}
-                <span className="relative sm:hidden">{v.short}</span>
-                <span className="relative hidden sm:inline">{v.label}</span>
+                <span className="relative sm:hidden">{t(`views.${v.id}.short`)}</span>
+                <span className="relative hidden sm:inline">{t(`views.${v.id}.label`)}</span>
               </Link>
             );
           })}

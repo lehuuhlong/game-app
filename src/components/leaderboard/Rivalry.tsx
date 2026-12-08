@@ -9,6 +9,7 @@ import { BTN_PRIMARY, BTN_SMALL, FOCUS, GENRES, HEADING, INPUT, genreOf } from '
 import { SegmentPill } from '@/components/wall/Segment';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
 import { initialOf } from './board';
+import { useLocale, useTranslations } from 'next-intl';
 
 const PANEL = 'sheet relative rounded-[4px]';
 const PANEL_TITLE = `${HEADING} text-[21px] leading-tight`;
@@ -40,7 +41,7 @@ interface H2HData {
   recentMatches: { id: string; gameType: string; outcome: 'p1' | 'p2' | 'draw'; createdAt: string }[];
 }
 
-const dateFmt = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const dateFmt = (iso: string, locale: string) => new Date(iso).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
 
 function ArtChip({ id }: { id: string }) {
   const ref = useRef<HTMLSpanElement | null>(null);
@@ -74,6 +75,7 @@ function Crown({ className = '' }: { className?: string }) {
  * Enter only accepts a highlighted result, so an unknown name never reaches the record.
  */
 function NamePicker({ value, side, onPick }: { value: string; side: 'left' | 'right'; onPick: (name: string) => void }) {
+  const t = useTranslations('leaderboard.rivalry');
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [results, setResults] = useState<string[]>([]);
@@ -129,10 +131,10 @@ function NamePicker({ value, side, onPick }: { value: string; side: 'left' | 'ri
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={value ? `${value}, change player` : 'Choose a player'}
+        aria-label={value ? t('changePlayer', { name: value }) : t('choosePlayer')}
         className={`group flex max-w-full items-center justify-center gap-2 border-b-2 border-dashed border-border-hover px-1 pb-1 transition-colors hover:border-current ${SIDE[side].text} ${align} ${FOCUS}`}
       >
-        <span className={`min-w-0 truncate font-hand text-[clamp(1.4rem,2.8vw,2.4rem)] font-bold leading-tight ${value ? '' : 'text-foreground-muted'}`}>{value || 'Choose a player'}</span>
+        <span className={`min-w-0 truncate font-hand text-[clamp(1.4rem,2.8vw,2.4rem)] font-bold leading-tight ${value ? '' : 'text-foreground-muted'}`}>{value || t('choosePlayer')}</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 opacity-60 group-hover:opacity-100" aria-hidden="true">
           <path d="M6 9l6 6 6-6" />
         </svg>
@@ -156,7 +158,7 @@ function NamePicker({ value, side, onPick }: { value: string; side: 'left' | 'ri
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 && show[active] ? optionId(active) : undefined}
-        aria-label={`Search players to replace ${value || 'this side'}`}
+        aria-label={value ? t('searchReplace', { name: value }) : t('searchReplaceSide')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => {
@@ -174,7 +176,7 @@ function NamePicker({ value, side, onPick }: { value: string; side: 'left' | 'ri
             choose(show[active]);
           }
         }}
-        placeholder="Search players"
+        placeholder={t('searchPlaceholder')}
         className={`${INPUT} h-10 text-[14px]`}
       />
       <ul id={listId} role="listbox" className={`absolute left-0 right-0 top-12 z-20 overflow-hidden rounded-[10px] border border-border bg-surface p-1 shadow-surface-lg ${show.length ? '' : 'hidden'}`}>
@@ -213,6 +215,7 @@ function Face({
   onPick: (n: string) => void;
   onOpen: (n: string) => void;
 }) {
+  const t = useTranslations('leaderboard.rivalry');
   return (
     <div className={`flex min-w-0 flex-col items-center gap-4 sm:flex-row ${side === 'right' ? 'sm:flex-row-reverse' : ''}`}>
       <span className="relative shrink-0">
@@ -221,7 +224,7 @@ function Face({
           type="button"
           disabled={!name}
           onClick={() => onOpen(name)}
-          aria-label={name ? `Open ${name}'s profile` : undefined}
+          aria-label={name ? t('openProfile', { name }) : undefined}
           className={`flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-[2.5px] bg-paper font-hand text-[34px] font-bold shadow-surface-md transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] enabled:hover:-rotate-3 sm:h-24 sm:w-24 sm:text-[40px] ${FOCUS} ${SIDE[side].text} ${
             name ? 'border-current' : 'border-dashed border-border-hover'
           } ${leading ? 'ring-[5px] ring-highlighter' : ''}`}
@@ -247,6 +250,8 @@ interface RivalryProps {
 
 export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
   const { user } = useAuth();
+  const t = useTranslations('leaderboard.rivalry');
+  const locale = useLocale();
   // Explicit picks; the parent remounts this view (via `key`) when it opens a new pair.
   const [p1Pick, setP1] = useState(initialP1 ?? '');
   const [p2Pick, setP2] = useState(initialP2 ?? '');
@@ -323,7 +328,7 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
   const rematchRoute = GAMES.find((g) => g.id === mostPlayed)?.route ?? '/games?genre=duels';
 
   return (
-    <section aria-label="Head-to-head" className="mx-auto max-w-5xl px-4 pb-24 pt-12 sm:px-6 lg:px-8">
+    <section aria-label={t('section')} className="mx-auto max-w-5xl px-4 pb-24 pt-12 sm:px-6 lg:px-8">
       <div className="grid grid-cols-2 items-center gap-x-4 gap-y-6 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-10">
         <Face
           name={p1}
@@ -342,13 +347,13 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
                 <span className={`text-accent ${w2 >= w1 ? '' : 'opacity-45'}`}>{w2}</span>
               </p>
               <p className="mt-3 font-hand text-[15px] tabular-nums text-foreground-muted">
-                {data.totalMatches} {data.totalMatches === 1 ? 'duel' : 'duels'}
-                {data.draws ? ` · ${data.draws} drawn` : ''}
-                {data.recentMatches[0] ? ` · last met ${dateFmt(data.recentMatches[0].createdAt)}` : ''}
+                {t('duels', { count: data.totalMatches })}
+                {data.draws ? ` · ${t('drawn', { count: data.draws })}` : ''}
+                {data.recentMatches[0] ? ` · ${t('lastMet', { date: dateFmt(data.recentMatches[0].createdAt, locale) })}` : ''}
               </p>
             </>
           ) : (
-            <p className="font-hand text-[34px] font-bold leading-none text-pen">vs</p>
+            <p className="font-hand text-[34px] font-bold leading-none text-pen">{t('vs')}</p>
           )}
           <button
             type="button"
@@ -357,7 +362,7 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
               setP2(p1);
             }}
             disabled={!p1 || !p2}
-            aria-label="Swap sides"
+            aria-label={t('swap')}
             className={`mx-auto mt-4 flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface text-accent shadow-surface-sm transition-[border-color,rotate] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] enabled:hover:rotate-180 enabled:hover:border-accent disabled:opacity-40 ${FOCUS}`}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -392,7 +397,7 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
       {rivals.length > 1 && (
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
           <span className="font-hand text-[16px] text-foreground-secondary">
-            <span className="font-bold text-pen">{p1}</span>&apos;s rivals:
+            {t.rich('rivalsOf', { name: p1, b: (c) => <span className="font-bold text-pen">{c}</span> })}
           </span>
           {rivals.slice(0, 6).map((r) => {
             const on = r.username === p2;
@@ -418,33 +423,38 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
       <div className="mt-12">
         {status === 'loading' && (
           <p className="text-center font-hand text-[17px] text-foreground-muted" aria-busy="true">
-            Reading the record…
+            {t('loading')}
           </p>
         )}
         {status === 'error' && (
           <div className="text-center">
-            <p className="font-hand text-[17px] font-bold text-pen">The record is unavailable right now.</p>
+            <p className="font-hand text-[17px] font-bold text-pen">{t('error')}</p>
             <button
               type="button"
               onClick={() => setAttempt((n) => n + 1)}
               className={`${BTN_SMALL} mt-3`}
             >
-              Try again
+              {t('retry')}
             </button>
           </div>
         )}
         {status === 'idle' && (
           <p className="text-center font-hand text-[17px] text-foreground-muted">
-            {p1 && p1 === p2 ? 'Pick two different players.' : 'Pick two players to compare their record.'}
+            {p1 && p1 === p2 ? t('pickDifferent') : t('pickTwo')}
           </p>
         )}
         {status === 'ready' && data && data.totalMatches === 0 && (
           <div className="mx-auto max-w-xl text-center">
             <p className="font-hand text-[19px] text-foreground-secondary">
-              <span className="font-bold text-pen">{p1}</span> and <span className="font-bold text-accent">{p2}</span> have never met in a ranked duel.
+              {t.rich('neverMet', {
+                p1,
+                p2,
+                a: (c) => <span className="font-bold text-pen">{c}</span>,
+                b: (c) => <span className="font-bold text-accent">{c}</span>,
+              })}
             </p>
             <Link href="/games?genre=duels" className={`${BTN_PRIMARY} mt-6`}>
-              <span>Start a duel</span>
+              <span>{t('startDuel')}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
@@ -454,7 +464,7 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
         {met && (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div className={`${PANEL} taped p-5 [--tape-rot:-2deg] sm:p-7`}>
-              <h2 className={PANEL_TITLE}>By game</h2>
+              <h2 className={PANEL_TITLE}>{t('byGame')}</h2>
               <ul className="mt-5 divide-y divide-[color:var(--rule-major)]">
                 {games.map(([gid, s]) => (
                   <li key={gid} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3 first:pt-0 last:pb-0">
@@ -465,7 +475,7 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
                     <span className="flex w-32 flex-col items-center gap-1.5 text-center sm:w-44">
                       <ArtChip id={gid} />
                       <span className="w-full truncate font-hand text-[15px] font-bold text-foreground">{getGameDisplayTitle(gid)}</span>
-                      <span className="font-mono text-[11.5px] tabular-nums text-foreground-muted">{s.total} played</span>
+                      <span className="font-mono text-[11.5px] tabular-nums text-foreground-muted">{t('played', { count: s.total })}</span>
                     </span>
                     <div className="flex items-center gap-3">
                       <span className="h-2.5 rounded-full" style={{ width: `${(s.p2Wins / maxGame) * 100}%`, minWidth: s.p2Wins ? 6 : 0, backgroundColor: SIDE.right.bar }} />
@@ -476,20 +486,20 @@ export function Rivalry({ initialP1, initialP2, onOpenPlayer }: RivalryProps) {
               </ul>
             </div>
             <div className={`${PANEL} taped p-5 [--tape-color:var(--tape-pink)] [--tape-rot:3deg] sm:p-7`}>
-              <h2 className={PANEL_TITLE}>Last meetings</h2>
+              <h2 className={PANEL_TITLE}>{t('lastMeetings')}</h2>
               <ol className="mt-4 divide-y divide-[color:var(--rule-major)]">
                 {data.recentMatches.slice(0, 5).map((m) => (
                   <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-4 py-3 text-[14px]">
                     <span className="truncate font-hand text-[15px] font-bold text-foreground">{getGameDisplayTitle(m.gameType)}</span>
                     <span className={`truncate font-semibold ${m.outcome === 'draw' ? 'text-foreground-muted' : m.outcome === 'p1' ? 'text-pen' : 'text-accent'}`}>
-                      {m.outcome === 'draw' ? 'Draw' : `${m.outcome === 'p1' ? data.player1.username : data.player2.username} won`}
+                      {m.outcome === 'draw' ? t('draw') : t('won', { name: m.outcome === 'p1' ? data.player1.username : data.player2.username })}
                     </span>
-                    <span className="font-mono text-[12px] tabular-nums text-foreground-muted">{dateFmt(m.createdAt)}</span>
+                    <span className="font-mono text-[12px] tabular-nums text-foreground-muted">{dateFmt(m.createdAt, locale)}</span>
                   </li>
                 ))}
               </ol>
               <Link href={rematchRoute} className={`${BTN_PRIMARY} mt-6`}>
-                <span>Rematch{mostPlayed ? ` in ${getGameDisplayTitle(mostPlayed)}` : ''}</span>
+                <span>{mostPlayed ? t('rematchIn', { game: getGameDisplayTitle(mostPlayed) }) : t('rematch')}</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>

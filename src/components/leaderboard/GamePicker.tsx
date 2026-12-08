@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { GAMES } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
@@ -29,6 +30,7 @@ interface GamePickerProps {
  * keys move, Enter picks, Escape closes and returns focus to the title.
  */
 export function GamePicker({ games, value, champions, onChange }: GamePickerProps) {
+  const t = useTranslations('leaderboard.picker');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -144,10 +146,10 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
                   <span className="mt-0.5 block truncate text-[12px] text-foreground-muted">
                     {holder ? (
                       <>
-                        #1 <span className="font-semibold text-foreground-secondary">{holder.username}</span>
+                        {t.rich('holder', { name: holder.username, b: (c) => <span className="font-semibold text-foreground-secondary">{c}</span> })}
                       </>
                     ) : champions ? (
-                      'Vacant'
+                      t('vacant')
                     ) : (
                       ' '
                     )}
@@ -172,7 +174,7 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`Game: ${current.title}. Change game`}
+        aria-label={t('change', { game: current.title })}
         onClick={() => (open ? close(false) : openPanel())}
         className={`group -ml-2 flex max-w-full items-center gap-2.5 rounded-[10px] px-2 py-1 text-left transition-colors duration-200 hover:bg-[var(--accent-light)] ${FOCUS} ${open ? 'bg-[var(--accent-light)]' : ''}`}
       >
@@ -201,7 +203,7 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
           >
             <div className="border-b border-border p-2">
               <label className="relative block">
-                <span className="sr-only">Find a game</span>
+                <span className="sr-only">{t('find')}</span>
                 <svg
                   width="15"
                   height="15"
@@ -229,14 +231,14 @@ export function GamePicker({ games, value, champions, onChange }: GamePickerProp
                     setActive(0);
                   }}
                   onKeyDown={onKey}
-                  placeholder="Find a game"
+                  placeholder={t('find')}
                   className={`${INPUT} h-10 pl-9 text-[14px]`}
                 />
               </label>
             </div>
-            <ul ref={listRef} id={listId} role="listbox" aria-label="Games" className="max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin]">
-              {renderGroup('Duels', duels, 0)}
-              {renderGroup('Solo', solo, duels.length)}
+            <ul ref={listRef} id={listId} role="listbox" aria-label={t('games')} className="max-h-[min(26rem,60vh)] overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin]">
+              {renderGroup(t('duels'), duels, 0)}
+              {renderGroup(t('solo'), solo, duels.length)}
               {ordered.length === 0 && <li className="px-3 py-6 text-center font-hand text-[15px] text-foreground-muted">No game matches “{query}”.</li>}
             </ul>
           </motion.div>

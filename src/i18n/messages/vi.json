@@ -1033,5 +1033,165 @@
       "signInText": "Sau đó bạn sẽ thấy khi nào họ online và mời họ vào phòng.",
       "signIn": "Đăng nhập"
     }
+  },
+  "leaderboard": {
+    "title": "Bảng xếp hạng",
+    "viewsLabel": "Các chế độ xem bảng xếp hạng",
+    "views": {
+      "rankings": {
+        "label": "Xếp hạng",
+        "short": "Xếp hạng"
+      },
+      "h2h": {
+        "label": "Đối đầu",
+        "short": "Đối đầu"
+      },
+      "history": {
+        "label": "Lịch sử trận đấu",
+        "short": "Lịch sử"
+      }
+    },
+    "board": {
+      "pts": "{value} điểm",
+      "wins": "{count} trận thắng",
+      "record": "{rate}% · {total} trận",
+      "elo": "{value} Elo",
+      "provisional": "{record} · tạm tính",
+      "peak": "{record} · cao nhất {peak}",
+      "clearTime": "thời gian hoàn thành",
+      "solvedIn": "{count} lần giải trong {guesses} lượt",
+      "shareOfWins": "{share}% số trận thắng",
+      "tile": "ô {tile}",
+      "accuracy": "độ chính xác {value}%",
+      "level": "màn {level}",
+      "lead": {
+        "level": "Ngang với {name}",
+        "time": "Nhanh hơn {name} {gap} giây",
+        "wins": "Hơn {name} {count} trận thắng",
+        "solves": "Hơn {name} {gap} lần",
+        "rating": "Hơn {name} {gap} Elo",
+        "points": "Hơn {name} {gap} điểm"
+      },
+      "climb": {
+        "tied": "Bằng hạng #{rank}",
+        "time": "Nhanh hơn {gap} giây để lên #{rank}",
+        "wins": "Còn {count} trận thắng để lên #{rank}",
+        "solves": "Còn {gap} lần để lên #{rank}",
+        "rating": "Còn {gap} Elo để lên #{rank}",
+        "points": "Còn {gap} điểm để lên #{rank}"
+      },
+      "levels": {
+        "beginner": "Dễ",
+        "intermediate": "Trung bình",
+        "expert": "Khó",
+        "easy": "Dễ",
+        "medium": "Vừa",
+        "hard": "Khó",
+        "solo": "Chơi đơn",
+        "duel": "Thắng đối kháng",
+        "rating": "Điểm Elo",
+        "duelRating": "Elo đối kháng",
+        "wins": "Trận thắng",
+        "overall": "Tổng",
+        "inN": "{n} lượt"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "Thắng một trận xếp hạng để giành hạng #{place}",
+        "time": "Hoàn thành bất kỳ là giành hạng #{place}",
+        "score": "Bất kỳ điểm nào cũng giành hạng #{place}"
+      },
+      "placeNumber": "<s></s>{place}",
+      "you": "(bạn)",
+      "open": "Còn trống",
+      "take": "Giành hạng #{place}",
+      "placeLabel": "{place, select, 1 {Vô địch} 2 {Á quân} other {Hạng ba}}: {name}{you, select, yes { (bạn)} other {}}, {mark}",
+      "top10": "Top 10",
+      "ranked": "{count} người xếp hạng",
+      "youAre": "Bạn đang ở <b>#{rank}</b>",
+      "holdTitle": "Bạn đang giữ danh hiệu này.",
+      "cta": {
+        "challenge": "Thách đấu",
+        "play": "Chơi",
+        "first": "Hãy là người đầu tiên",
+        "beat": "Phá kỷ lục"
+      },
+      "ctaIn": " trong {game}",
+      "announceHeld": "{game}: {name} đang giữ, {mark}.",
+      "announceVacant": "{game}: còn trống.",
+      "standings": "Bảng xếp hạng {game}",
+      "titlesHeld": "Bạn giữ <b>{count}</b> danh hiệu",
+      "difficulty": "Độ khó",
+      "playersShown": "Người chơi hiển thị",
+      "everyone": "Mọi người",
+      "friends": "Bạn bè",
+      "loading": "Đang tải bảng xếp hạng…",
+      "unavailable": "Hiện chưa tải được bảng xếp hạng.",
+      "tryAgain": "Thử lại",
+      "vacant": "Còn trống",
+      "vacantFriends": "Bạn và bạn bè chưa có kỷ lục nào ở đây.",
+      "vacantAll": "Chưa ai giữ danh hiệu này."
+    },
+    "picker": {
+      "holder": "#1 <b>{name}</b>",
+      "vacant": "Còn trống",
+      "change": "Game: {game}. Đổi game",
+      "find": "Tìm game",
+      "games": "Game",
+      "duels": "Đối kháng",
+      "solo": "Chơi đơn"
+    },
+    "results": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "drewWith": "hòa với",
+      "beat": "thắng",
+      "h2h": "Đối đầu",
+      "filters": {
+        "all": "Tất cả",
+        "duels": "Đối kháng",
+        "solo": "Chơi đơn"
+      },
+      "label": "Lịch sử trận đấu",
+      "show": "Hiển thị",
+      "loading": "Đang tải kết quả…",
+      "unavailable": "Hiện chưa tải được lịch sử trận đấu. Game vẫn chơi bình thường, hãy thử lại sau ít phút.",
+      "empty": "{filter, select, duels {Chưa có kết quả đối kháng.} solo {Chưa có kết quả chơi đơn.} other {Chưa có kết quả nào.}}",
+      "runs": "{count} lượt",
+      "best": "cao nhất {score}",
+      "olderFailed": "Không tải được kết quả cũ hơn.",
+      "tryAgain": "Thử lại",
+      "loadOlder": "Tải kết quả cũ hơn"
+    },
+    "rivalry": {
+      "changePlayer": "{name}, đổi người chơi",
+      "choosePlayer": "Chọn người chơi",
+      "searchReplace": "Tìm người chơi để thay {name}",
+      "searchReplaceSide": "Tìm người chơi cho bên này",
+      "searchPlaceholder": "Tìm người chơi",
+      "openProfile": "Mở hồ sơ của {name}",
+      "section": "Đối đầu",
+      "duels": "{count} trận đấu",
+      "drawn": "{count} hòa",
+      "lastMet": "gặp lần cuối {date}",
+      "vs": "vs",
+      "swap": "Đổi bên",
+      "rivalsOf": "Đối thủ của <b>{name}</b>:",
+      "loading": "Đang đọc thành tích…",
+      "error": "Hiện chưa xem được thành tích.",
+      "retry": "Thử lại",
+      "pickDifferent": "Hãy chọn hai người chơi khác nhau.",
+      "pickTwo": "Chọn hai người chơi để so thành tích.",
+      "neverMet": "<a>{p1}</a> và <b>{p2}</b> chưa từng gặp nhau trong trận xếp hạng.",
+      "startDuel": "Bắt đầu đấu",
+      "byGame": "Theo trò chơi",
+      "played": "{count} trận",
+      "lastMeetings": "Những lần gặp gần đây",
+      "draw": "Hòa",
+      "won": "{name} thắng",
+      "rematch": "Tái đấu",
+      "rematchIn": "Tái đấu {game}"
+    }
   }
 }
