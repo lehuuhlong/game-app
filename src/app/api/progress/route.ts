@@ -2,7 +2,7 @@
  * GET  /api/progress  → the signed-in player's rewards state (also unlocks retroactive
  *                       achievements and settles finished leaderboards)
  * POST /api/progress  → { action: 'checkin' | 'claimQuest' | 'reroll' | 'claimSeason' |
- *                         'claimEventQuest' | 'claimEventGift' | 'buy' | 'equip' | 'ackNotices', ... }
+ *                         'claimEventQuest' | 'claimEventGift' | 'buy' | 'equip' | 'showcase' | 'ackNotices', ... }
  * Both need the sign-in cookie (see src/lib/authSession.ts).
  */
 

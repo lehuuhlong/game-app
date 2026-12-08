@@ -13,7 +13,7 @@ export function alternates(path: string, locale: string): NonNullable<Metadata["
   return { canonical: localizedPath(path, locale), languages };
 }
 
-type PageKey = "games" | "leaderboard" | "daily" | "weekly" | "rewards" | "friends" | "watch" | "admin";
+type PageKey = "games" | "leaderboard" | "daily" | "weekly" | "rewards" | "friends" | "settings" | "watch" | "admin";
 
 /** `generateMetadata` for a site page: title and description from `meta.pages.<key>`. */
 export function pageMetadata(key: PageKey, extra: Metadata = {}) {

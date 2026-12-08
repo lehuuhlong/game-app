@@ -70,7 +70,8 @@ export interface IPlayerProgress extends Document {
     claimed: string[];
     gifts: number[];
   };
-  cosmetics: { owned: string[]; frame: string | null; title: string | null };
+  /** `badges`: up to MAX_SHOWCASE_BADGES unlocked achievement ids shown next to the player's name. */
+  cosmetics: { owned: string[]; frame: string | null; title: string | null; badges: string[] };
   trophies: { board: string; label: string; rank: number; at: Date }[];
   boards: string[];
   settled: string[];
@@ -170,6 +171,7 @@ const PlayerProgressSchema = new Schema<IPlayerProgress>(
       owned: { type: [String], default: ['title-rookie'] },
       frame: { type: String, default: null },
       title: { type: String, default: null },
+      badges: { type: [String], default: [] },
     },
     trophies: {
       type: [{ board: String, label: String, rank: Number, at: Date, _id: false }],

@@ -9,6 +9,7 @@ import BoardScore from '@/models/BoardScore';
 import { currentSeason } from '@/config/progression/seasons';
 import { getActiveEvent } from '@/config/progression/events';
 import { avatarSrc } from '@/lib/avatar';
+import { EMPTY_LOOK, looksOf } from '@/lib/progression/looks';
 import User from '@/models/User';
 
 export const dynamic = 'force-dynamic';
@@ -29,11 +30,12 @@ export async function GET(request: Request) {
     const byId = new Map(users.map((u) => [u._id.toString(), u]));
     // Suspended accounts (admin page) never rank.
     const rows = ranked.filter((r) => !byId.get(r.userId.toString())?.banned);
+    const looks = await looksOf(rows.map((r) => r.userId.toString()));
     return NextResponse.json({
       board,
       rows: rows.map((r, i) => {
         const u = byId.get(r.userId.toString());
-        return { rank: i + 1, userId: r.userId.toString(), username: u?.username ?? r.username, avatarUrl: u ? avatarSrc(u) : null, value: r.value };
+        return { rank: i + 1, userId: r.userId.toString(), username: u?.username ?? r.username, avatarUrl: u ? avatarSrc(u) : null, look: looks.get(r.userId.toString()) ?? EMPTY_LOOK, value: r.value };
       }),
     });
   } catch (err) {

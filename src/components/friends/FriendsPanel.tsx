@@ -16,32 +16,41 @@ import { FOCUS, INPUT, LABEL } from "@/components/wall/ui";
 import { inviteHref } from "./FriendInvites";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
+import { FramedAvatar, PlayerBadges, PlayerTitle } from "@/components/progress";
 
 const BTN_CTA = `btn-ink h-8 min-h-8 shrink-0 rounded-[8px] px-3 text-[12px] ${FOCUS}`;
 const BTN_GHOST = `btn-pencil h-8 min-h-8 shrink-0 rounded-[8px] border-[1.5px] px-3 text-[12px] ${FOCUS}`;
 const SECTION_LABEL = `${LABEL} text-pen`;
 
-/** Paper avatar in ink; a dot in the corner says online (ink) or away (graphite). */
+/** The friend's avatar in their equipped frame; a dot in the corner says online (ink) or away (graphite). */
 function Avatar({ entry, presence }: { entry: FriendEntry; presence?: FriendPresence }) {
-  const initial = Array.from(entry.username)[0]?.toUpperCase() ?? "?";
   return (
     <span className="relative shrink-0">
-      {entry.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- avatars are small data/API images
-        <img src={entry.avatarUrl} alt="" className="h-9 w-9 rounded-full border-[1.5px] border-accent object-cover" />
-      ) : (
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-accent bg-paper font-hand text-[16px] font-bold text-accent">
-          {initial}
-        </span>
-      )}
+      <FramedAvatar frameId={entry.look?.frame} avatarUrl={entry.avatarUrl} username={entry.username} size={entry.look?.frame ? 42 : 36} />
       {presence && (
         <span
           aria-hidden="true"
-          className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface ${
+          className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-surface ${
             presence.online ? "bg-accent" : "bg-border-hover"
           }`}
         />
       )}
+    </span>
+  );
+}
+
+/** Name, pinned badges and title: the look every player sees. */
+function NameLine({ entry }: { entry: FriendEntry }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <Link
+        href={playerHref(entry.username)}
+        className={`min-w-0 truncate rounded text-[14px] font-semibold text-foreground underline-offset-4 hover:text-accent hover:underline ${FOCUS}`}
+      >
+        {entry.username}
+      </Link>
+      <PlayerBadges ids={entry.look?.badges} size={14} />
+      <PlayerTitle id={entry.look?.title} className="hidden !text-[11px] sm:inline" />
     </span>
   );
 }
@@ -67,7 +76,7 @@ function presenceRank(p: FriendPresence | undefined): number {
 }
 
 function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean }) {
-  const { presence, self, live, invite, remove } = useFriends();
+  const { presence, self, live, invite, remove, unread, openChat } = useFriends();
   const t = useTranslations("friends.panel");
   const errorText = useErrorText();
   const p = presence[entry.userId];
@@ -93,12 +102,7 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
     <li className="flex items-center gap-3 py-2.5">
       <Avatar entry={entry} presence={live ? p : undefined} />
       <div className="min-w-0 flex-1">
-        <Link
-          href={playerHref(entry.username)}
-          className={`block truncate rounded text-[14px] font-semibold text-foreground underline-offset-4 hover:text-accent hover:underline ${FOCUS}`}
-        >
-          {entry.username}
-        </Link>
+        <NameLine entry={entry} />
         {status && (
           <p
             className={`truncate font-hand text-[13.5px] leading-snug ${p?.room?.status === "playing" && !note ? "font-bold text-accent" : "text-foreground-muted"}`}
@@ -109,6 +113,25 @@ function FriendRow({ entry, compact }: { entry: FriendEntry; compact: boolean })
         )}
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => openChat(entry.userId)}
+          aria-label={unread[entry.userId] ? t("chatUnread", { name: entry.username, count: unread[entry.userId] }) : t("chat", { name: entry.username })}
+          title={t("chatTitle")}
+          className={`${BTN_GHOST} relative !w-8 !px-0`}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z" />
+          </svg>
+          {unread[entry.userId] ? (
+            <span
+              aria-hidden="true"
+              className="absolute -right-1.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-pen px-1 font-mono text-[10px] font-bold tabular-nums text-white"
+            >
+              {unread[entry.userId] > 9 ? "9+" : unread[entry.userId]}
+            </span>
+          ) : null}
+        </button>
         {canInvite && (
           <button type="button" className={BTN_CTA} disabled={busy} onClick={doInvite}>
             {t.rich("invite", { name: entry.username, sr: (c) => <span className="sr-only">{c}</span> })}
@@ -178,12 +201,7 @@ function RequestRow({ entry, kind }: { entry: FriendEntry; kind: "incoming" | "o
     <li className="flex items-center gap-3 py-2.5">
       <Avatar entry={entry} />
       <div className="min-w-0 flex-1">
-        <Link
-          href={playerHref(entry.username)}
-          className={`block truncate rounded text-[14px] font-semibold text-foreground underline-offset-4 hover:text-accent hover:underline ${FOCUS}`}
-        >
-          {entry.username}
-        </Link>
+        <NameLine entry={entry} />
         <p className={`truncate font-hand text-[13.5px] leading-snug ${error ? "font-bold text-pen" : "text-foreground-muted"}`} aria-live="polite">
           {error ? errorText(error) : kind === "incoming" ? t("wantsFriends") : t("requestSent")}
         </p>

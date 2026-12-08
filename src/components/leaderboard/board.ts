@@ -7,6 +7,7 @@ import { GAMES, MULTIPLAYER_GAMES } from '@/config/games';
 import { isEloGame } from '@/config/elo';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import type { PlayerLook } from '@/lib/progression/looks';
 
 export interface BoardLevel {
   id: string;
@@ -27,6 +28,8 @@ export interface BoardRow {
   rank: number;
   username: string;
   avatarUrl: string | null;
+  /** Equipped frame and title and pinned badges, shown to everyone. */
+  look: PlayerLook | null;
   /** Headline figure, e.g. "15 wins" or "20,200 pts". */
   primary: string;
   /** Supporting figure, e.g. "56% · 27 played". */
@@ -143,7 +146,7 @@ export interface BoardText {
   num: (v: number) => string;
 }
 
-type RawRow = Record<string, unknown> & { rank: number; username: string; avatarUrl: string | null };
+type RawRow = Record<string, unknown> & { rank: number; username: string; avatarUrl: string | null; look?: PlayerLook | null };
 
 /** A difficulty tab's label in the interface language (`leaderboard.board.levels.*`). */
 export function levelLabel(game: BoardGame, level: BoardLevel, { t }: BoardText): string {
@@ -155,7 +158,7 @@ export function levelLabel(game: BoardGame, level: BoardLevel, { t }: BoardText)
 
 /** Reads one `/api/leaderboard` row for the given game (and level). */
 export function toRow(game: BoardGame, level: string | undefined, raw: RawRow, { t, num }: BoardText): BoardRow {
-  const base = { rank: raw.rank, username: raw.username, avatarUrl: raw.avatarUrl ?? null };
+  const base = { rank: raw.rank, username: raw.username, avatarUrl: raw.avatarUrl ?? null, look: raw.look ?? null };
   const pts = (v: number) => t('pts', { value: num(v) });
   const wins = (v: number) => t('wins', { count: v });
   const record = () => t('record', { rate: n(raw.winRate), total: n(raw.total) });

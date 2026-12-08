@@ -43,6 +43,10 @@
       },
       "admin": {
         "title": "Quản trị — Game Portal"
+      },
+      "settings": {
+        "title": "Cài đặt — Game Portal",
+        "description": "Tài khoản Game Portal của bạn: mã PIN, thiết bị, tên, ảnh đại diện, ngôn ngữ và trò chuyện."
       }
     }
   },
@@ -72,7 +76,15 @@
     "signInTitle": "Đăng nhập hoặc chọn tên người chơi",
     "avatarAlt": "Ảnh đại diện của {name}",
     "profileTitle": "{name} - Xem hồ sơ, thống kê và lịch sử",
-    "profileLabel": "{name} — Xem hồ sơ và thống kê"
+    "profileLabel": "{name} — Xem hồ sơ và thống kê",
+    "account": {
+      "button": "Menu tài khoản của {name}",
+      "label": "Tài khoản",
+      "level": "Cấp {level}",
+      "profile": "Hồ sơ",
+      "settings": "Cài đặt",
+      "signOut": "Đăng xuất"
+    }
   },
   "footer": {
     "label": "Chân trang",
@@ -841,7 +853,9 @@
       "empty": "Chưa có trận nào được ghi.",
       "emptyGame": "Chưa có trận {game} nào được ghi.",
       "loadingMore": "Đang tải…",
-      "more": "Tải thêm"
+      "more": "Tải thêm",
+      "capOwner": "Đang hiện {count} trận gần nhất của bạn. Người khác chỉ thấy {visitors} trận gần nhất.",
+      "capVisitor": "{count, plural, other {Đang hiện # trận gần nhất.}}"
     },
     "page": {
       "gamesPlayed": "Trò đã chơi",
@@ -866,6 +880,22 @@
     "meta": {
       "title": "{name} — Hồ sơ người chơi · Game Portal",
       "description": "Thành tích, sổ đối kháng và lịch sử trận đấu của {name} trên Game Portal."
+    },
+    "look": {
+      "heading": "Diện mạo của bạn",
+      "note": "Mọi người đều thấy khung, danh hiệu và huy hiệu của bạn trên hồ sơ, bảng xếp hạng và danh sách bạn bè.",
+      "shop": "Mua thêm ở cửa hàng",
+      "frame": "Khung",
+      "title": "Danh hiệu",
+      "none": "Không",
+      "noFrames": "Chưa có khung nào. Nhận từ mùa giải, sự kiện hoặc mua ở cửa hàng.",
+      "noTitles": "Chưa có danh hiệu nào.",
+      "badges": "Huy hiệu",
+      "badgesNote": "Ghim tối đa {max} thành tựu; chúng hiện cạnh tên bạn theo thứ tự này.",
+      "noBadges": "Mở khóa thành tựu để ghim ở đây.",
+      "save": "Lưu huy hiệu",
+      "saving": "Đang lưu…",
+      "undo": "Hoàn tác"
     }
   },
   "eventBanner": {
@@ -1079,7 +1109,16 @@
     "sessionRequired": "Cần có phiên chơi.",
     "unknownGame": "Không rõ trò chơi.",
     "sessionOwner": "Phiên chơi này thuộc về tài khoản khác.",
-    "unknownAction": "Thao tác không hợp lệ."
+    "unknownAction": "Thao tác không hợp lệ.",
+    "invalidBadges": "Huy hiệu không hợp lệ",
+    "badgeLocked": "Bạn chưa mở khóa huy hiệu này",
+    "tooManyBadges": "Chỉ chọn tối đa 3 huy hiệu",
+    "chatFriendsOnly": "Bạn chỉ có thể trò chuyện với bạn bè.",
+    "chatLength": "Hãy viết từ 1 đến 500 ký tự.",
+    "chatYouClosed": "Bạn đang tắt trò chuyện. Hãy bật lại trong Cài đặt.",
+    "chatTheyClosed": "Người chơi này không nhận tin nhắn.",
+    "chatTooFast": "Bạn gửi tin nhắn quá nhanh. Đợi một chút nhé.",
+    "setPinFirst": "Hãy đặt mã PIN trước"
   },
   "resultNote": {
     "win": "Thắng",
@@ -1124,7 +1163,8 @@
     "toasts": {
       "request": "{name} đã gửi lời mời kết bạn",
       "accepted": "{name} đã chấp nhận lời mời kết bạn",
-      "declined": "{name} đã từ chối lời mời của bạn"
+      "declined": "{name} đã từ chối lời mời của bạn",
+      "message": "Tin nhắn mới từ {name}"
     },
     "button": {
       "add": "Kết bạn",
@@ -1134,7 +1174,8 @@
       "confirmRemove": "Xóa {name} khỏi danh sách bạn bè?",
       "keep": "Giữ lại",
       "friendsLabel": "Đang là bạn với {name}. Xóa?",
-      "friends": "Bạn bè"
+      "friends": "Bạn bè",
+      "message": "Nhắn tin"
     },
     "invite": {
       "label": "Lời mời từ {name}",
@@ -1149,7 +1190,8 @@
       "buttonWaiting": "Bạn bè, {count} lời mời đang chờ",
       "manage": "Quản lý bạn bè và lời mời đã gửi",
       "invite": "Mời bạn bè",
-      "online": "{count} đang online"
+      "online": "{count} đang online",
+      "unread": "{count, plural, other {# tin nhắn chưa đọc}}"
     },
     "panel": {
       "offline": "Ngoại tuyến",
@@ -1183,7 +1225,10 @@
       "onlineCount": "<n>{count}</n> đang online",
       "empty": "Chưa có bạn nào. Thêm người chơi theo tên ở trên, hoặc từ trang cá nhân của họ.",
       "liveHint": "Trạng thái trực tiếp hiện khi kết nối được máy chủ game.",
-      "sent": "Đã gửi <n>{count}</n>"
+      "sent": "Đã gửi <n>{count}</n>",
+      "chat": "Trò chuyện với {name}",
+      "chatUnread": "{count, plural, other {Trò chuyện với {name}, # tin nhắn chưa đọc}}",
+      "chatTitle": "Trò chuyện"
     },
     "page": {
       "title": "Bạn bè",
@@ -1192,6 +1237,26 @@
       "signInTitle": "Đăng nhập để kết bạn.",
       "signInText": "Sau đó bạn sẽ thấy khi nào họ online và mời họ vào phòng.",
       "signIn": "Đăng nhập"
+    },
+    "chat": {
+      "title": "Trò chuyện",
+      "online": "Đang trực tuyến",
+      "offline": "Ngoại tuyến: họ sẽ xem sau",
+      "close": "Đóng trò chuyện",
+      "log": "Tin nhắn",
+      "earlier": "Xem tin nhắn cũ hơn",
+      "loading": "Đang tải tin nhắn…",
+      "empty": "Chưa có tin nhắn nào. Chào {name} đi!",
+      "you": "Bạn",
+      "seen": "đã xem",
+      "youClosed": "Bạn đang tắt trò chuyện.",
+      "openSettings": "Mở cài đặt",
+      "theyClosed": "Người chơi này hiện không nhận tin nhắn.",
+      "notFriends": "Bạn chỉ có thể trò chuyện với bạn bè.",
+      "label": "Tin nhắn gửi {name}",
+      "placeholder": "Viết tin nhắn…",
+      "send": "Gửi",
+      "sending": "Đang gửi…"
     }
   },
   "leaderboard": {
@@ -3672,6 +3737,68 @@
         "wantsRematch": "{name} muốn đấu lại.",
         "column": "đợt {wave} · {lost, select, yes {mất trạm} other {{shields} khiên}}"
       }
+    }
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "intro": "Tài khoản, bảo mật, trò chuyện và ngôn ngữ của bạn ở cùng một chỗ.",
+    "loading": "Đang tải…",
+    "signInTitle": "Đăng nhập để đổi cài đặt",
+    "signInText": "Tên, mã PIN, trò chuyện và thiết bị gắn với tài khoản của bạn.",
+    "signIn": "Đăng nhập",
+    "account": {
+      "title": "Tài khoản",
+      "avatar": "Ảnh đại diện",
+      "avatarHint": "Ảnh vuông là đẹp nhất; ảnh được thu nhỏ còn 256 px.",
+      "changeAvatar": "Đổi ảnh",
+      "uploading": "Đang tải lên…",
+      "avatarSaved": "Đã lưu ảnh đại diện.",
+      "name": "Tên người chơi",
+      "nameHint": "2–20 ký tự. Đường dẫn hồ sơ sẽ đổi theo.",
+      "saveName": "Lưu tên",
+      "saving": "Đang lưu…",
+      "renamed": "Tên mới của bạn là {name}.",
+      "look": "Khung, danh hiệu và huy hiệu",
+      "lookHint": "Chọn trên trang hồ sơ; mọi người đều thấy.",
+      "openProfile": "Sửa trên hồ sơ"
+    },
+    "security": {
+      "title": "Bảo mật",
+      "note": "Mã PIN 4 số bảo vệ điểm, xu và bạn bè của bạn.",
+      "pin": "Mã PIN",
+      "pinSet": "Tài khoản đã có mã PIN. Đổi PIN sẽ đăng xuất các thiết bị khác.",
+      "pinMissing": "Hãy đặt mã PIN để không ai dùng được tên của bạn.",
+      "changePin": "Đổi mã PIN",
+      "setPin": "Đặt mã PIN",
+      "others": "Thiết bị khác",
+      "othersHint": "Đăng nhập trên máy dùng chung hoặc bị mất? Hãy đăng xuất chúng; máy này vẫn giữ đăng nhập.",
+      "othersButton": "Đăng xuất thiết bị khác",
+      "currentPin": "Mã PIN của bạn",
+      "confirm": "Đăng xuất chúng",
+      "working": "Đang đăng xuất…",
+      "cancel": "Hủy",
+      "othersDone": "Xong. Mọi thiết bị khác đã bị đăng xuất."
+    },
+    "chat": {
+      "title": "Trò chuyện",
+      "note": "Chỉ bạn bè mới nhắn được cho bạn. Tin nhắn được giữ 90 ngày.",
+      "open": "Cho phép bạn bè nhắn tin",
+      "openHint": "Bạn bè có thể mở trò chuyện với bạn từ danh sách bạn bè hoặc hồ sơ.",
+      "closedHint": "Trò chuyện đang tắt: không ai nhắn được cho bạn và bạn cũng không nhắn được.",
+      "toasts": "Hiện thông báo khi có tin nhắn mới",
+      "toastsHint": "Chỉ trên thiết bị này.",
+      "friends": "Bạn bè",
+      "friendsHint": "Thêm bạn, trả lời lời mời và bắt đầu trò chuyện.",
+      "openFriends": "Mở bạn bè"
+    },
+    "language": {
+      "title": "Ngôn ngữ",
+      "note": "Ngôn ngữ giao diện; tên trò chơi giữ nguyên tiếng Anh."
+    },
+    "signOut": {
+      "title": "Đăng xuất",
+      "note": "Đăng xuất khỏi thiết bị này. Tiến trình vẫn được giữ trong tài khoản.",
+      "button": "Đăng xuất"
     }
   }
 }

@@ -17,6 +17,8 @@ export interface PublicProgress {
   level: number;
   frame: string | null;
   title: string | null;
+  /** Pinned achievement badges, in order. */
+  badges?: string[];
   streak: number;
   bestStreak: number;
   achievements: { id: string; at: number }[];

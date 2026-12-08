@@ -10,6 +10,7 @@ import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileRewards, usePublicProgress } from '@/components/profile/ProfileRewards';
 import { DuelLedger, Overview, PROFILE_PANEL, RecordGrid, WordleChart } from '@/components/profile/ProfileRecords';
 import { MatchHistory } from '@/components/profile/MatchHistory';
+import { LookEditor } from '@/components/profile/LookEditor';
 import { FriendButton } from '@/components/friends';
 import {
   buildRecords,
@@ -166,6 +167,8 @@ export default function PlayerPage() {
               <Overview items={overview} />
             </section>
 
+            {isOwner && <LookEditor />}
+
             <ProfileRewards data={rewards} />
 
             <RecordGrid records={records} />
@@ -175,7 +178,7 @@ export default function PlayerPage() {
               {wordle && <WordleChart distribution={wordleDistribution(profile)} played={wordlePlayed} />}
             </section>
 
-            <MatchHistory username={profile.username} profileIds={profileIds} onTotal={setMatchTotal} />
+            <MatchHistory username={profile.username} profileIds={profileIds} onTotal={setMatchTotal} isOwner={isOwner} />
           </>
         )}
       </div>

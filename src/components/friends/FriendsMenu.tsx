@@ -24,7 +24,7 @@ const OPEN_EVENT = "gp:open-friends";
 
 export function FriendsMenu() {
   const { user } = useAuth();
-  const { lists } = useFriends();
+  const { lists, unread } = useFriends();
   const t = useTranslations("friends.menu");
   const pathname = usePathname() ?? "/";
   // Tracking the pathname where it was opened closes the popover on navigation.
@@ -62,6 +62,11 @@ export function FriendsMenu() {
 
   if (!user) return null;
   const waiting = lists?.incoming.length ?? 0;
+  const messages = Object.values(unread).reduce((a, b) => a + b, 0);
+  const badge = waiting + messages;
+  const label = [waiting ? t("buttonWaiting", { count: waiting }) : t("title"), messages ? t("unread", { count: messages }) : ""]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <div ref={rootRef} className="relative">
@@ -71,17 +76,17 @@ export function FriendsMenu() {
         onClick={() => setOpenPath(open ? null : pathname)}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={waiting ? t("buttonWaiting", { count: waiting }) : t("title")}
+        aria-label={label}
         title={t("title")}
         className={`relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-accent shadow-surface-sm transition-colors hover:border-accent ${FOCUS}`}
       >
         <FriendsIcon size={18} />
-        {waiting > 0 && (
+        {badge > 0 && (
           <span
             aria-hidden="true"
             className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-pen px-1 text-[10px] font-bold tabular-nums text-white"
           >
-            {waiting > 9 ? "9+" : waiting}
+            {badge > 9 ? "9+" : badge}
           </span>
         )}
       </button>

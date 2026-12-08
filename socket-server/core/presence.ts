@@ -205,3 +205,30 @@ export function declineInvite(socket: GameSocket, io: GameIO, inviteId: unknown)
     s.emit("room_invite_declined", { username: me.username, roomId: inv.roomId });
   }
 }
+
+const CHAT_PINGS_PER_MINUTE = 40;
+const chatPingsSent = new Map<string, number[]>();
+
+/**
+ * chat_ping: a friend chat message was saved by the web app (POST /api/chat/<userId>); wake the
+ * friend's tabs and the sender's other tabs so they fetch it. The ping carries no text: the
+ * messages are only ever read from the web app, which checks the friendship again.
+ */
+export function chatPing(socket: GameSocket, io: GameIO, toUserId: unknown) {
+  const me = socket.data.account;
+  if (!me || typeof toUserId !== "string" || !socket.data.presenceFriends?.includes(toUserId)) return;
+  const now = Date.now();
+  const sent = (chatPingsSent.get(me.userId) ?? []).filter((t) => now - t < 60_000);
+  if (sent.length >= CHAT_PINGS_PER_MINUTE) return;
+  sent.push(now);
+  chatPingsSent.set(me.userId, sent);
+  for (const s of presenceSocketsOf(toUserId, io)) s.emit("chat_pinged", { peerId: me.userId, fromSelf: false });
+  for (const s of presenceSocketsOf(me.userId, io)) {
+    if (s.id !== socket.id) s.emit("chat_pinged", { peerId: toUserId, fromSelf: true });
+  }
+}
+
+/** Forget the chat ping counts of an account that has no sockets left. */
+export function forgetChatPings(userId: string) {
+  if (!accountSockets.has(userId)) chatPingsSent.delete(userId);
+}

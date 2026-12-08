@@ -92,6 +92,7 @@ export interface IUser extends Document {
   ratings?: Partial<Record<EloGame, IRating>>;
   banned?: boolean; // set from the admin page: hidden from leaderboards, scores refused
   bannedReason?: string | null; // admin note, never sent to clients
+  chatClosed?: boolean; // set from /settings: friends cannot send this player chat messages
   createdAt: Date;
   updatedAt: Date;
 }
@@ -216,6 +217,8 @@ const UserSchema = new Schema<IUser>(
     // No default: only suspended accounts carry the field (queries use `banned: { $ne: true }`).
     banned: { type: Boolean },
     bannedReason: { type: String, default: undefined, select: false },
+    // No default either: only players who closed their chat carry it.
+    chatClosed: { type: Boolean, select: false },
   },
   { timestamps: true },
 );

@@ -43,6 +43,10 @@
       },
       "admin": {
         "title": "Admin — Game Portal"
+      },
+      "settings": {
+        "title": "Settings — Game Portal",
+        "description": "Your Game Portal account: PIN, devices, name, avatar, language and chat."
       }
     }
   },
@@ -72,7 +76,15 @@
     "signInTitle": "Log in or choose a username",
     "avatarAlt": "{name} avatar",
     "profileTitle": "{name} - View profile, stats & history",
-    "profileLabel": "{name} — View profile and stats"
+    "profileLabel": "{name} — View profile and stats",
+    "account": {
+      "button": "Account menu for {name}",
+      "label": "Account",
+      "level": "Level {level}",
+      "profile": "Profile",
+      "settings": "Settings",
+      "signOut": "Sign out"
+    }
   },
   "footer": {
     "label": "Footer",
@@ -841,7 +853,9 @@
       "empty": "No matches recorded yet.",
       "emptyGame": "No {game} matches recorded yet.",
       "loadingMore": "Loading…",
-      "more": "Load more"
+      "more": "Load more",
+      "capOwner": "Showing your last {count} matches. Other players see your last {visitors}.",
+      "capVisitor": "{count, plural, one {Showing the last match.} other {Showing the last # matches.}}"
     },
     "page": {
       "gamesPlayed": "Games played",
@@ -866,6 +880,22 @@
     "meta": {
       "title": "{name} — Player profile · Game Portal",
       "description": "{name}'s records, duel ledger and match history on Game Portal."
+    },
+    "look": {
+      "heading": "Your look",
+      "note": "Everyone sees your frame, title and badges on your profile, the leaderboards and friend lists.",
+      "shop": "Get more in the shop",
+      "frame": "Frame",
+      "title": "Title",
+      "none": "None",
+      "noFrames": "No frames yet. Win them in seasons and events or buy them in the shop.",
+      "noTitles": "No titles yet.",
+      "badges": "Badges",
+      "badgesNote": "Pin up to {max} achievements; they show next to your name in this order.",
+      "noBadges": "Unlock achievements to pin them here.",
+      "save": "Save badges",
+      "saving": "Saving…",
+      "undo": "Undo"
     }
   },
   "eventBanner": {
@@ -1079,7 +1109,16 @@
     "sessionRequired": "Session token is required",
     "unknownGame": "Invalid or missing gameType",
     "sessionOwner": "User does not match game session owner",
-    "unknownAction": "Unknown action"
+    "unknownAction": "Unknown action",
+    "invalidBadges": "Invalid badges",
+    "badgeLocked": "You have not unlocked that badge",
+    "tooManyBadges": "Pick at most 3 badges",
+    "chatFriendsOnly": "You can only chat with friends.",
+    "chatLength": "Write between 1 and 500 characters.",
+    "chatYouClosed": "Your chat is turned off. Turn it on in Settings.",
+    "chatTheyClosed": "This player is not taking messages.",
+    "chatTooFast": "You are sending messages too fast. Wait a moment.",
+    "setPinFirst": "Set a PIN first"
   },
   "resultNote": {
     "win": "Win",
@@ -1124,7 +1163,8 @@
     "toasts": {
       "request": "{name} sent you a friend request",
       "accepted": "{name} accepted your friend request",
-      "declined": "{name} declined your invitation"
+      "declined": "{name} declined your invitation",
+      "message": "New message from {name}"
     },
     "button": {
       "add": "Add friend",
@@ -1134,7 +1174,8 @@
       "confirmRemove": "Remove {name} from friends?",
       "keep": "Keep",
       "friendsLabel": "Friends with {name}. Remove?",
-      "friends": "Friends"
+      "friends": "Friends",
+      "message": "Message"
     },
     "invite": {
       "label": "Invitation from {name}",
@@ -1149,7 +1190,8 @@
       "buttonWaiting": "{count, plural, one {Friends, # request waiting} other {Friends, # requests waiting}}",
       "manage": "Manage friends and sent requests",
       "invite": "Invite friends",
-      "online": "{count} online"
+      "online": "{count} online",
+      "unread": "{count, plural, one {# unread message} other {# unread messages}}"
     },
     "panel": {
       "offline": "Offline",
@@ -1183,7 +1225,10 @@
       "onlineCount": "<n>{count}</n> online",
       "empty": "No friends yet. Add a player by name above, or from their profile.",
       "liveHint": "Live status appears when the game server is reachable.",
-      "sent": "Sent <n>{count}</n>"
+      "sent": "Sent <n>{count}</n>",
+      "chat": "Chat with {name}",
+      "chatUnread": "{count, plural, one {Chat with {name}, # unread message} other {Chat with {name}, # unread messages}}",
+      "chatTitle": "Chat"
     },
     "page": {
       "title": "Friends",
@@ -1192,6 +1237,26 @@
       "signInTitle": "Sign in to add friends.",
       "signInText": "Then you can see when they are online and invite them into your rooms.",
       "signIn": "Sign in"
+    },
+    "chat": {
+      "title": "Chat",
+      "online": "Online",
+      "offline": "Offline: they will see it later",
+      "close": "Close chat",
+      "log": "Messages",
+      "earlier": "Show earlier messages",
+      "loading": "Loading messages…",
+      "empty": "No messages yet. Say hi to {name}!",
+      "you": "You",
+      "seen": "seen",
+      "youClosed": "Your chat is turned off.",
+      "openSettings": "Open settings",
+      "theyClosed": "This player is not taking messages right now.",
+      "notFriends": "You can only chat with friends.",
+      "label": "Message to {name}",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "sending": "Sending…"
     }
   },
   "leaderboard": {
@@ -3672,6 +3737,68 @@
         "wantsRematch": "{name} wants a rematch.",
         "column": "wave {wave} · {lost, select, yes {station lost} other {{shields} shields}}"
       }
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "Your account, security, chat and language in one place.",
+    "loading": "Loading…",
+    "signInTitle": "Sign in to change your settings",
+    "signInText": "Your name, PIN, chat and devices live with your account.",
+    "signIn": "Sign in",
+    "account": {
+      "title": "Account",
+      "avatar": "Avatar",
+      "avatarHint": "A square picture works best; it is shrunk to 256 px.",
+      "changeAvatar": "Change avatar",
+      "uploading": "Uploading…",
+      "avatarSaved": "Avatar saved.",
+      "name": "Player name",
+      "nameHint": "2–20 characters. Your profile link changes with it.",
+      "saveName": "Save name",
+      "saving": "Saving…",
+      "renamed": "You are now {name}.",
+      "look": "Frame, title and badges",
+      "lookHint": "Pick them on your profile; everyone sees them.",
+      "openProfile": "Edit on my profile"
+    },
+    "security": {
+      "title": "Security",
+      "note": "Your 4-digit PIN protects your scores, coins and friends.",
+      "pin": "PIN",
+      "pinSet": "Your account has a PIN. Changing it signs out your other devices.",
+      "pinMissing": "Set a PIN so nobody else can use your name.",
+      "changePin": "Change PIN",
+      "setPin": "Set a PIN",
+      "others": "Other devices",
+      "othersHint": "Signed in on a shared or lost device? Sign it out; this one stays signed in.",
+      "othersButton": "Sign out other devices",
+      "currentPin": "Your PIN",
+      "confirm": "Sign them out",
+      "working": "Signing out…",
+      "cancel": "Cancel",
+      "othersDone": "Done. Every other device is signed out."
+    },
+    "chat": {
+      "title": "Chat",
+      "note": "Only friends can write to you. Messages are kept for 90 days.",
+      "open": "Let friends message me",
+      "openHint": "Friends can open a chat with you from the friends list or your profile.",
+      "closedHint": "Your chat is off: nobody can write to you, and you cannot write either.",
+      "toasts": "Pop up a note for new messages",
+      "toastsHint": "On this device only.",
+      "friends": "Friends",
+      "friendsHint": "Add friends, answer requests and start a chat.",
+      "openFriends": "Open friends"
+    },
+    "language": {
+      "title": "Language",
+      "note": "The interface language; game names stay in English."
+    },
+    "signOut": {
+      "title": "Sign out",
+      "note": "Sign out of this device. Your progress stays with your account.",
+      "button": "Sign out"
     }
   }
 }

@@ -223,14 +223,20 @@ interface MatchHistoryProps {
   profileIds: string[];
   /** Called once with the player's total recorded matches (all games). */
   onTotal?: (total: number) => void;
+  /** The signed-in player's own profile (they see more of their history than visitors). */
+  isOwner?: boolean;
 }
 
-export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProps) {
+/** Matches visitors see of someone's history (the server's VISITOR_HISTORY). */
+const VISITOR_HISTORY = 5;
+
+export function MatchHistory({ username, profileIds, onTotal, isOwner = false }: MatchHistoryProps) {
   const [game, setGame] = useState('all');
   const [rows, setRows] = useState<MatchRow[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState<number | null>(null);
+  const [cap, setCap] = useState<number | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const t = useTranslations('profile.history');
 
@@ -248,6 +254,7 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
         setPage(nextPage);
         setTotalPages(data.pagination?.totalPages ?? 1);
         setTotal(data.pagination?.total ?? fresh.length);
+        setCap(typeof data.pagination?.historyCap === 'number' ? data.pagination.historyCap : null);
         if (gameType === 'all' && nextPage === 1) onTotal?.(data.pagination?.total ?? fresh.length);
         setStatus('ready');
       } catch (err) {
@@ -280,6 +287,11 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
                 ? t('countIn', { count: total, n: formatNumber(total), game: getGameDisplayTitle(game) })
                 : t('count', { count: total, n: formatNumber(total) })}
           </p>
+          {cap !== null && total !== null && total > 0 && (
+            <p className="mt-1 font-hand text-[14px] text-foreground-muted">
+              {isOwner ? t('capOwner', { count: cap, visitors: VISITOR_HISTORY }) : t('capVisitor', { count: Math.min(cap, total) })}
+            </p>
+          )}
         </div>
         <label className="relative block sm:w-56">
           <span className="sr-only">{t('filter')}</span>

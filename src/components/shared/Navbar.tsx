@@ -5,14 +5,14 @@ import { usePathname } from "@/i18n/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth, LoginModal } from "@/components/auth";
-import { playerHref } from "@/components/profile/records";
 import { getNewGames } from "@/config/games";
 import { BrandMark } from "./BrandMark";
-import { useProgress, CoinIcon, FlameIcon, FramedAvatar, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
+import { useProgress, CoinIcon, FlameIcon, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
 import { useSeasonal, EventStrip } from "@/components/seasonal";
 import { FriendsMenu } from "@/components/friends";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { AccountMenu } from "./AccountMenu";
 
 const navLinks = [
   { href: "/", key: "home" },
@@ -220,33 +220,6 @@ export function Navbar() {
   );
 }
 
-// ── Avatar Component ──────────────────────────────────────────────
-function UserAvatar({
-  avatarUrl,
-  initial,
-  username,
-}: {
-  avatarUrl: string | null;
-  initial: string;
-  username: string;
-}) {
-  const t = useTranslations("nav");
-  if (avatarUrl) {
-    return (
-      <img
-        src={avatarUrl}
-        alt={t("avatarAlt", { name: username })}
-        className="h-9 w-9 rounded-full border-2 border-accent object-cover"
-      />
-    );
-  }
-  return (
-    <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-accent bg-surface font-hand text-base font-bold text-accent">
-      {initial}
-    </div>
-  );
-}
-
 // ── Rewards chip & claimable dot ─────────────────────────────────
 function useClaimable() {
   const { progress } = useProgress();
@@ -332,7 +305,6 @@ function MobileRewardsRow({ onNavigate }: { onNavigate: () => void }) {
 // ── UserMenu ──────────────────────────────────────────────────────
 function UserMenu() {
   const { user } = useAuth();
-  const { progress } = useProgress();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const t = useTranslations("nav");
 
@@ -373,23 +345,5 @@ function UserMenu() {
     );
   }
 
-  const initial = Array.from(user.username)[0]?.toUpperCase() || "?";
-
-  return (
-    <Link
-      href={playerHref(user.username)}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-1 text-foreground-secondary transition-colors duration-200 hover:text-accent ${FOCUS}`}
-      title={t("profileTitle", { name: user.username })}
-      aria-label={t("profileLabel", { name: user.username })}
-    >
-      <span className="hidden max-w-[9rem] truncate font-hand text-base font-semibold md:inline">
-        {user.username}
-      </span>
-      {progress?.cosmetics.frame ? (
-        <FramedAvatar frameId={progress.cosmetics.frame} avatarUrl={user.avatarUrl} username={user.username} size={40} />
-      ) : (
-        <UserAvatar avatarUrl={user.avatarUrl} initial={initial} username={user.username} />
-      )}
-    </Link>
-  );
+  return <AccountMenu />;
 }

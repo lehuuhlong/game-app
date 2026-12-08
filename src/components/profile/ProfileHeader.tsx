@@ -8,7 +8,7 @@ import { resizeAvatar } from '@/lib/resizeAvatar';
 import type { ProfileData } from './records';
 
 
-import { FrameRing } from '@/components/progress';
+import { FrameRing, PlayerBadges } from '@/components/progress';
 import type { PublicProgress } from './ProfileRewards';
 import { useLocale, useTranslations } from 'next-intl';
 import { useErrorText } from '@/i18n/errorText';
@@ -186,6 +186,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
             <p className="mt-2.5 flex flex-wrap items-center gap-2.5">
               <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-4deg]">{t('level', { level: rewards.level })}</span>
               {rewards.title && <span className="font-hand text-[14px] font-bold uppercase tracking-[0.12em] text-foreground-secondary">{rewards.title}</span>}
+              <PlayerBadges ids={rewards.badges} size={24} />
             </p>
           )}
           {joined && !editing && <p className="mt-2 font-hand text-[15px] text-foreground-muted">{t('joined', { date: joined })}</p>}

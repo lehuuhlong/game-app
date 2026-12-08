@@ -13,7 +13,7 @@ import { FriendsIcon } from "@/components/progress";
 import { useFriends } from "./FriendsProvider";
 
 export function FriendButton({ userId, username }: { userId: string; username: string }) {
-  const { lists, relationOf, request, accept, remove } = useFriends();
+  const { lists, relationOf, request, accept, remove, openChat, unread } = useFriends();
   const t = useTranslations("friends.button");
   const errorText = useErrorText();
   const [busy, setBusy] = useState(false);
@@ -71,13 +71,23 @@ export function FriendButton({ userId, username }: { userId: string; username: s
       </>
     );
   } else {
+    const waiting = unread[userId] ?? 0;
     button = (
-      <button type="button" className={BTN_SMALL} onClick={() => setConfirmRemove(true)} aria-label={t("friendsLabel", { name: username })}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
-        {t("friends")}
-      </button>
+      <>
+        <button type="button" className={BTN_SMALL} onClick={() => openChat(userId)}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z" />
+          </svg>
+          {t("message")}
+          {waiting > 0 && <span className="font-mono text-[12px] font-bold tabular-nums text-pen">{waiting > 9 ? "9+" : waiting}</span>}
+        </button>
+        <button type="button" className={BTN_SMALL} onClick={() => setConfirmRemove(true)} aria-label={t("friendsLabel", { name: username })}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+          {t("friends")}
+        </button>
+      </>
     );
   }
 

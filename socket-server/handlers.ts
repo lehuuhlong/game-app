@@ -18,7 +18,9 @@ import { claimRoomCreation } from "./core/roomLimits";
 import { isDraining, isClosing, DRAINING_MESSAGE } from "./core/shutdown";
 import { dropSpectators, startSpectating, stopSpectating } from "./core/spectators";
 import {
+  chatPing,
   declineInvite,
+  forgetChatPings,
   playerSocketCount,
   schedulePresence,
   sendInvite,
@@ -317,6 +319,12 @@ export function registerSocketHandlers(io: GameIO): void {
       declineInvite(socket, io, inviteId);
     });
 
+    // ── Friends: chat (the web app stores the messages; this only wakes the other tabs) ──
+    socket.on("chat_ping", (data) => {
+      if (!socket.data.presenceSocket) return;
+      chatPing(socket, io, data?.toUserId);
+    });
+
     // ── Per-game events ──────────────────────────────────────────
     for (const gameModule of ALL_GAME_MODULES) {
       gameModule.registerEvents(socket, io, ctx);
@@ -382,6 +390,7 @@ export function registerSocketHandlers(io: GameIO): void {
     socket.on("disconnect", () => {
       console.log(`🔌 Client disconnected: ${socket.id}`);
       trackDisconnect(socket, io);
+      if (socket.data.account?.userId) forgetChatPings(socket.data.account.userId);
       io.emit("online_players_count", playerSocketCount(io));
       if (socket.data.spectating) {
         stopSpectating(socket, io);

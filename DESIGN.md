@@ -379,6 +379,7 @@ Current sliding indicators (keep this list up to date):
 | Rewards tabs (Today / Achievements / Season / Event / Shop) | `src/app/[locale]/rewards/page.tsx` | `SegmentPill` | `rewards-tab` | 520 / 40 / 0.9 |
 | Rewards achievements filter | `src/components/rewards/OtherTabs.tsx` | `SegmentPill` | `achievements-filter` | 520 / 40 / 0.9 |
 | Rewards equip pickers (frame, title) | `src/components/rewards/OtherTabs.tsx` | `SegmentPill` | `equip-frame`, `equip-title` | 520 / 40 / 0.9 |
+| Profile look editor (frame, title) | `src/components/profile/LookEditor.tsx` | `SegmentPill` | `look-frame`, `look-title` | 520 / 40 / 0.9 |
 | /games genre list and players filter | `src/app/[locale]/games/page.tsx` | `SegmentPill` | `games-genre`, `games-players` | 520 / 40 / 0.9 |
 | Leaderboard view tabs | `src/app/[locale]/leaderboard/page.tsx` | `SegmentPill` | `leaderboard-view` | 520 / 40 / 0.9 |
 | Leaderboard levels and Everyone / Friends scope | `src/components/leaderboard/ChampionStage.tsx` | `SegmentPill` | `level-<game>`, `board-scope` | 520 / 40 / 0.9 |

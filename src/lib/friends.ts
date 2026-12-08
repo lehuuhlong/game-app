@@ -9,6 +9,7 @@ import Friendship, { type FriendshipStatus } from '@/models/Friendship';
 import User from '@/models/User';
 import { avatarSrc } from '@/lib/avatar';
 import { sanitizeUsername, usernameKey } from '@/lib/username';
+import { EMPTY_LOOK, looksOf, type PlayerLook } from '@/lib/progression/looks';
 
 /** Accepted friends per account. */
 export const MAX_FRIENDS = 200;
@@ -21,6 +22,8 @@ export interface FriendEntry {
   userId: string;
   username: string;
   avatarUrl: string | null;
+  /** Equipped frame and title and pinned badges (src/lib/progression/looks.ts). */
+  look: PlayerLook;
   /** Accepted (friends) or sent (requests), ISO time. */
   since: string;
 }
@@ -76,6 +79,7 @@ export async function friendLists(userId: string) {
     ? await User.find({ _id: { $in: ids } }).select('username avatarVersion').lean()
     : [];
   const byId = new Map(users.map((u) => [String(u._id), u]));
+  const looks = await looksOf(ids);
 
   const friends: FriendEntry[] = [];
   const incoming: FriendEntry[] = [];
@@ -88,6 +92,7 @@ export async function friendLists(userId: string) {
       userId: id,
       username: u.username,
       avatarUrl: avatarSrc(u),
+      look: looks.get(id) ?? EMPTY_LOOK,
       since: new Date(d.status === 'accepted' ? (d.acceptedAt ?? d.createdAt) : d.createdAt).toISOString(),
     };
     if (d.status === 'accepted') friends.push(entry);
