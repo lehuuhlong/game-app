@@ -1193,5 +1193,153 @@
       "rematch": "再战",
       "rematchIn": "在 {game} 中再战"
     }
+  },
+  "rewards": {
+    "time": {
+      "now": "现在",
+      "dh": "{d}天{h}小时",
+      "hm": "{h}小时{m}分",
+      "ms": "{m}分{s}秒"
+    },
+    "countdown": {
+      "resets": "<b>{time}</b>后重置",
+      "newDay": "<b>{time}</b>后进入新的一天",
+      "ends": "<b>{time}</b>后结束",
+      "starts": "<b>{time}</b>后开始"
+    },
+    "done": "完成！",
+    "today": {
+      "streak": "{count} <s>天连续</s>",
+      "freezes": "{count} 张连续保护卡 · 每张可抵一天缺席",
+      "checkedIn": "今日已签到",
+      "checkingIn": "签到中...",
+      "checkIn": "签到",
+      "unlockHint": "今天完成一局即可解锁",
+      "cycleLabel": "7 天签到奖励",
+      "cycleDay": "第 {day} 天：{coins} 金币{state, select, collected {，已领取} next {，下一个} other {}}",
+      "day": "第 {day} 天",
+      "thisMonth": "本月",
+      "monthLabel": "本月已签到的日子",
+      "monthDayDone": "第 {day} 天，已签到",
+      "milestones": "每月里程碑",
+      "days": "{count} 天",
+      "reached": "，已达成",
+      "tier": "{tier, select, featured {每日挑战} easy {简单} medium {中等} hard {困难} weekly {每周} other {{tier}}}",
+      "claimed": "已领取",
+      "claiming": "领取中...",
+      "claimReward": "领取奖励",
+      "play": "玩 {game}",
+      "swapHint": "将此任务换成同等级的另一个（每天一次）",
+      "swap": "更换",
+      "prizeExtras": "{extra, select, both {以及“周冠军”称号和一座资料奖杯} title {以及“周冠军”称号} other {以及一座资料奖杯}}",
+      "finished": "你获得<n>第 {rank} 名</n>",
+      "claimPrize": "领取奖品",
+      "prizes": "锦标赛奖品",
+      "thisWeek": "本周锦标赛",
+      "checkInTitle": "每日签到",
+      "dailyQuests": "每日任务",
+      "claimedOf": "已领取 <b>{done}/{total}</b>",
+      "dailyBonus": "三个全部领取可额外获得 <coins></coins> 和 {xp} XP",
+      "playsToday": "今日游玩：{plays} · 游玩奖励 {xp}/{cap} XP",
+      "weeklyQuests": "每周任务",
+      "chest": "每周宝箱：领取全部每周任务",
+      "chestReward": "+{xp} XP · +1 保护卡"
+    },
+    "achievements": {
+      "title": "成就",
+      "unlocked": "已解锁 <b>{done}/{total}</b>",
+      "filter": "筛选成就",
+      "filters": {
+        "all": "全部",
+        "games": "游戏",
+        "milestones": "里程碑",
+        "secret": "隐藏"
+      },
+      "game": "游戏",
+      "everyGame": "所有游戏",
+      "gotIt": "已获得 · {date}"
+    },
+    "board": {
+      "empty": "榜上还没有人，来当第一个吧。",
+      "xp": "XP",
+      "pts": "分"
+    },
+    "season": {
+      "pass": "赛季通行证 · 免费",
+      "tier": "第 {tier} 级",
+      "xp": "{xp} 赛季 XP · 获得的每点 XP 都计入",
+      "claim": "领取 {count} 级",
+      "nothing": "暂无可领取",
+      "tiersLabel": "赛季通行证等级",
+      "tierPrize": "第 {tier} 级：{coins} 金币",
+      "tierPrizeCosmetic": "第 {tier} 级：{coins} 金币 + {cosmetic}",
+      "note": "第 15 级：赛季头像框。第 30 级：赛季称号。赛季榜前 3 名获得奖杯，第 1 名获得冠军称号。",
+      "board": "赛季排行榜"
+    },
+    "shop": {
+      "limited": "限定",
+      "kinds": {
+        "frame": "头像框",
+        "title": "称号"
+      },
+      "owned": "已拥有",
+      "buying": "购买中...",
+      "buy": "购买 · <coins></coins>",
+      "title": "商店",
+      "collection": "你的收藏",
+      "frame": "头像框",
+      "none": "无",
+      "noFrames": "还没有头像框：可以购买，或通过活动和赛季通行证获得。",
+      "title_": "资料称号",
+      "trophies": "奖杯",
+      "rank": "第 {rank} 名",
+      "noTrophies": "在赛季或活动排行榜进入前 3 名即可获得奖杯。"
+    },
+    "event": {
+      "title": "季节活动",
+      "none": "目前没有进行中的活动。",
+      "next": "下一个：<b>{name}</b>",
+      "dayOf": "第 <b>{day}</b> 天，共 {length} 天",
+      "giftOpened": "今日礼物已打开",
+      "openGift": "打开今日礼物 · {coins} 金币",
+      "play": "玩 {game}",
+      "calendar": "活动礼物日历",
+      "day": "第 {day} 天",
+      "dayPrize": "第 {day} 天：{prize}",
+      "frameNote": "打开第 {day} 天的礼物即可获得 {frame}。",
+      "quests": "活动任务",
+      "questsNote": "完成全部四个即可获得“{title}”称号",
+      "claimed": "已领取",
+      "claim": "领取",
+      "inProgress": "进行中",
+      "board": "排行榜 · {game}",
+      "best": "你的最佳：<b>{score}</b>",
+      "boardNote": "活动期间 {game} 的单局最佳成绩。活动结束时前 3 名获得奖杯和金币。",
+      "limited": "限定物品"
+    },
+    "page": {
+      "title": "奖励",
+      "signInPitch": "登录后即可每日签到、完成任务、解锁成就、提升赛季通行证并参加季节活动。",
+      "signIn": "登录",
+      "retry": "重试",
+      "loading": "正在加载奖励",
+      "sections": "奖励分区",
+      "tabs": {
+        "today": "今天",
+        "achievements": "成就",
+        "season": "赛季",
+        "event": "活动",
+        "shop": "商店"
+      },
+      "noTitle": "未装备称号",
+      "level": "等级 {level}",
+      "lv": "Lv",
+      "nextLevel": "下一级",
+      "maxLevel": "最高等级",
+      "changePin": "更改 PIN",
+      "setPin": "设置 PIN",
+      "noPin": "你的账号还没有 PIN，任何输入你用户名的人都能花掉你的金币。设置 4 位 PIN 保护你的奖励。",
+      "effects": "节日特效"
+    }
   }
 }

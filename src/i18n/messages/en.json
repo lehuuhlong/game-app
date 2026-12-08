@@ -1193,5 +1193,153 @@
       "rematch": "Rematch",
       "rematchIn": "Rematch in {game}"
     }
+  },
+  "rewards": {
+    "time": {
+      "now": "now",
+      "dh": "{d}d {h}h",
+      "hm": "{h}h {m}m",
+      "ms": "{m}m {s}s"
+    },
+    "countdown": {
+      "resets": "Resets in <b>{time}</b>",
+      "newDay": "New day in <b>{time}</b>",
+      "ends": "Ends in <b>{time}</b>",
+      "starts": "starts in <b>{time}</b>"
+    },
+    "done": "Done!",
+    "today": {
+      "streak": "{count} <s>day streak</s>",
+      "freezes": "{count, plural, one {# streak freeze} other {# streak freezes}} · a freeze covers one missed day",
+      "checkedIn": "Checked in today",
+      "checkingIn": "Checking in...",
+      "checkIn": "Check in",
+      "unlockHint": "Finish one game today to unlock",
+      "cycleLabel": "7-day check-in rewards",
+      "cycleDay": "Day {day}: {coins} coins{state, select, collected {, collected} next {, next} other {}}",
+      "day": "Day {day}",
+      "thisMonth": "This month",
+      "monthLabel": "Days checked in this month",
+      "monthDayDone": "Day {day}, checked in",
+      "milestones": "Monthly milestones",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "reached": ", reached",
+      "tier": "{tier, select, featured {Daily challenge} easy {easy} medium {medium} hard {hard} weekly {weekly} other {{tier}}}",
+      "claimed": "Claimed",
+      "claiming": "Claiming...",
+      "claimReward": "Claim reward",
+      "play": "Play {game}",
+      "swapHint": "Swap this quest for another of the same tier (once a day)",
+      "swap": "Swap",
+      "prizeExtras": "{extra, select, both {and the “Weekly Champion” title and a profile trophy} title {and the “Weekly Champion” title} other {and a profile trophy}}",
+      "finished": "You finished <n>#{rank}</n>",
+      "claimPrize": "Claim prize",
+      "prizes": "Tournament prizes",
+      "thisWeek": "This week’s tournament",
+      "checkInTitle": "Daily check-in",
+      "dailyQuests": "Daily quests",
+      "claimedOf": "<b>{done}/{total}</b> claimed",
+      "dailyBonus": "Claim all three for a bonus of <coins></coins> and {xp} XP",
+      "playsToday": "Plays today: {plays} · Play rewards {xp}/{cap} XP",
+      "weeklyQuests": "Weekly quests",
+      "chest": "Weekly chest: every weekly quest claimed",
+      "chestReward": "+{xp} XP · +1 freeze"
+    },
+    "achievements": {
+      "title": "Achievements",
+      "unlocked": "<b>{done}/{total}</b> unlocked",
+      "filter": "Filter achievements",
+      "filters": {
+        "all": "All",
+        "games": "Games",
+        "milestones": "Milestones",
+        "secret": "Secret"
+      },
+      "game": "Game",
+      "everyGame": "Every game",
+      "gotIt": "Got it · {date}"
+    },
+    "board": {
+      "empty": "No one on the board yet. Be the first.",
+      "xp": "XP",
+      "pts": "pts"
+    },
+    "season": {
+      "pass": "Season pass · free",
+      "tier": "Tier {tier}",
+      "xp": "{xp} season XP · every XP you earn counts",
+      "claim": "{count, plural, one {Claim # tier} other {Claim # tiers}}",
+      "nothing": "Nothing to claim",
+      "tiersLabel": "Season pass tiers",
+      "tierPrize": "Tier {tier}: {coins} coins",
+      "tierPrizeCosmetic": "Tier {tier}: {coins} coins + {cosmetic}",
+      "note": "Tier 15: season ring. Tier 30: season title. Top 3 on the season board win a trophy, #1 the champion title.",
+      "board": "Season leaderboard"
+    },
+    "shop": {
+      "limited": "Limited",
+      "kinds": {
+        "frame": "frame",
+        "title": "title"
+      },
+      "owned": "Owned",
+      "buying": "Buying...",
+      "buy": "Buy · <coins></coins>",
+      "title": "Shop",
+      "collection": "Your collection",
+      "frame": "Avatar frame",
+      "none": "None",
+      "noFrames": "No frames yet: buy one, or earn them from events and the season pass.",
+      "title_": "Profile title",
+      "trophies": "Trophies",
+      "rank": "Rank #{rank}",
+      "noTrophies": "Finish in the top 3 of a season or event leaderboard to win a trophy."
+    },
+    "event": {
+      "title": "Seasonal events",
+      "none": "No event is running right now.",
+      "next": "Next up: <b>{name}</b>",
+      "dayOf": "Day <b>{day}</b> of {length}",
+      "giftOpened": "Today's gift opened",
+      "openGift": "Open today's gift · {coins} coins",
+      "play": "Play {game}",
+      "calendar": "Event gift calendar",
+      "day": "Day {day}",
+      "dayPrize": "Day {day}: {prize}",
+      "frameNote": "Open the day {day} gift to get the {frame}.",
+      "quests": "Event quests",
+      "questsNote": "Finish all four for the “{title}” title",
+      "claimed": "Claimed",
+      "claim": "Claim",
+      "inProgress": "In progress",
+      "board": "Leaderboard · {game}",
+      "best": "Your best: <b>{score}</b>",
+      "boardNote": "Best single run in {game} during the event. Top 3 win a trophy and coins when the event ends.",
+      "limited": "Limited items"
+    },
+    "page": {
+      "title": "Rewards",
+      "signInPitch": "Sign in to check in every day, finish quests, unlock achievements, climb the season pass and join seasonal events.",
+      "signIn": "Sign in",
+      "retry": "Try again",
+      "loading": "Loading rewards",
+      "sections": "Rewards sections",
+      "tabs": {
+        "today": "Today",
+        "achievements": "Achievements",
+        "season": "Season",
+        "event": "Event",
+        "shop": "Shop"
+      },
+      "noTitle": "No title equipped",
+      "level": "Level {level}",
+      "lv": "Lv",
+      "nextLevel": "Next level",
+      "maxLevel": "Max level",
+      "changePin": "Change PIN",
+      "setPin": "Set a PIN",
+      "noPin": "Your account has no PIN yet, so anyone who types your username can spend your coins. Set a 4-digit PIN to keep your rewards safe.",
+      "effects": "Holiday effects"
+    }
   }
 }

@@ -9,6 +9,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CoinIcon } from "@/components/progress";
 import { FOCUS, HEADING, LABEL as HAND_LABEL } from "@/components/wall/ui";
+import { useLocale, useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 export const CARD = "sheet relative rounded-[6px]";
 export const LABEL = `${HAND_LABEL} text-foreground-muted`;
@@ -44,27 +46,32 @@ export function Bar({ value, max, className = "" }: { value: number; max: number
 }
 
 export function Coins({ n, className = "" }: { n: number; className?: string }) {
+  const locale = useLocale();
   return (
     <span className={`inline-flex items-center gap-1 font-mono font-bold tabular-nums text-foreground ${className}`}>
       <CoinIcon size={13} className="text-tape-gold" />
-      {n.toLocaleString("en-US")}
+      {n.toLocaleString(locale)}
     </span>
   );
 }
 
-function fmtLeft(ms: number) {
-  if (ms <= 0) return "now";
+type TimeT = ReturnType<typeof useTranslations<"rewards.time">>;
+
+function fmtLeft(ms: number, t: TimeT) {
+  if (ms <= 0) return t("now");
   const s = Math.floor(ms / 1000);
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (d > 0) return `${d}d ${h}h`;
-  if (h > 0) return `${h}h ${m}m`;
-  return `${m}m ${s % 60}s`;
+  if (d > 0) return t("dh", { d, h });
+  if (h > 0) return t("hm", { h, m });
+  return t("ms", { m, s: s % 60 });
 }
 
 /** "Resets in 3h 12m" style countdown (re-renders every 30 s). */
-export function Countdown({ to, prefix = "Resets in" }: { to: number; prefix?: string }) {
+export function Countdown({ to, kind = "resets" }: { to: number; kind?: "resets" | "newDay" | "ends" | "starts" }) {
+  const t = useTranslations("rewards.countdown");
+  const tt = useTranslations("rewards.time");
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30_000);
@@ -72,7 +79,7 @@ export function Countdown({ to, prefix = "Resets in" }: { to: number; prefix?: s
   }, []);
   return (
     <span className="font-hand text-[14px] tabular-nums text-foreground-muted">
-      {prefix} <span className="font-bold text-foreground-secondary">{fmtLeft(to - now)}</span>
+      {t.rich(kind, { time: fmtLeft(to - now, tt), b: (c) => <span className="font-bold text-foreground-secondary">{c}</span> })}
     </span>
   );
 }
@@ -92,19 +99,21 @@ export function useAction() {
 }
 
 export function ErrorNote({ error }: { error: string | null }) {
+  const errorText = useErrorText();
   if (!error) return null;
   return (
     <p role="alert" className="mt-3 rounded-[6px] border border-pen/30 bg-pen-light px-4 py-2.5 text-sm font-semibold text-pen">
-      {error}
+      {errorText(error)}
     </p>
   );
 }
 
 /** The red "Done!" stamp pressed onto finished quests and claimed rewards. */
-export function DoneStamp({ label = "Done!", className = "" }: { label?: string; className?: string }) {
+export function DoneStamp({ label, className = "" }: { label?: string; className?: string }) {
+  const t = useTranslations("rewards");
   return (
     <span aria-hidden="true" className={`stamp stamp-in pointer-events-none h-14 w-14 bg-paper/80 text-[13px] [--stamp-rot:-14deg] ${className}`}>
-      {label}
+      {label ?? t("done")}
     </span>
   );
 }

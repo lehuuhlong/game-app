@@ -1193,5 +1193,153 @@
       "rematch": "再戦",
       "rematchIn": "{game} で再戦"
     }
+  },
+  "rewards": {
+    "time": {
+      "now": "まもなく",
+      "dh": "{d}日{h}時間",
+      "hm": "{h}時間{m}分",
+      "ms": "{m}分{s}秒"
+    },
+    "countdown": {
+      "resets": "リセットまで <b>{time}</b>",
+      "newDay": "新しい日まで <b>{time}</b>",
+      "ends": "終了まで <b>{time}</b>",
+      "starts": "開始まで <b>{time}</b>"
+    },
+    "done": "完了！",
+    "today": {
+      "streak": "{count} <s>日連続</s>",
+      "freezes": "ストリーク保護 {count} 個 · 1個で1日の休みをカバー",
+      "checkedIn": "今日はチェックイン済み",
+      "checkingIn": "チェックイン中...",
+      "checkIn": "チェックイン",
+      "unlockHint": "今日1ゲーム終えると解放",
+      "cycleLabel": "7日間のチェックイン報酬",
+      "cycleDay": "{day}日目：{coins} コイン{state, select, collected {、受け取り済み} next {、次} other {}}",
+      "day": "{day}日目",
+      "thisMonth": "今月",
+      "monthLabel": "今月チェックインした日",
+      "monthDayDone": "{day}日目、チェックイン済み",
+      "milestones": "月間マイルストーン",
+      "days": "{count} 日",
+      "reached": "、達成",
+      "tier": "{tier, select, featured {デイリーチャレンジ} easy {やさしい} medium {ふつう} hard {むずかしい} weekly {ウィークリー} other {{tier}}}",
+      "claimed": "受け取り済み",
+      "claiming": "受け取り中...",
+      "claimReward": "報酬を受け取る",
+      "play": "{game} をプレイ",
+      "swapHint": "このクエストを同じランクの別のものに交換（1日1回）",
+      "swap": "交換",
+      "prizeExtras": "{extra, select, both {と「週間チャンピオン」の称号、プロフィールトロフィー} title {と「週間チャンピオン」の称号} other {とプロフィールトロフィー}}",
+      "finished": "あなたは<n>{rank}位</n>",
+      "claimPrize": "賞品を受け取る",
+      "prizes": "トーナメント賞品",
+      "thisWeek": "今週のトーナメント",
+      "checkInTitle": "デイリーチェックイン",
+      "dailyQuests": "デイリークエスト",
+      "claimedOf": "<b>{done}/{total}</b> 受け取り済み",
+      "dailyBonus": "3つすべて受け取るとボーナス <coins></coins> と {xp} XP",
+      "playsToday": "今日のプレイ：{plays} · プレイ報酬 {xp}/{cap} XP",
+      "weeklyQuests": "ウィークリークエスト",
+      "chest": "ウィークリー宝箱：週間クエストをすべて受け取る",
+      "chestReward": "+{xp} XP · 保護 +1"
+    },
+    "achievements": {
+      "title": "実績",
+      "unlocked": "<b>{done}/{total}</b> 解除",
+      "filter": "実績を絞り込む",
+      "filters": {
+        "all": "すべて",
+        "games": "ゲーム",
+        "milestones": "マイルストーン",
+        "secret": "シークレット"
+      },
+      "game": "ゲーム",
+      "everyGame": "すべてのゲーム",
+      "gotIt": "獲得 · {date}"
+    },
+    "board": {
+      "empty": "まだ誰もいません。最初の一人になろう。",
+      "xp": "XP",
+      "pts": "点"
+    },
+    "season": {
+      "pass": "シーズンパス · 無料",
+      "tier": "ティア {tier}",
+      "xp": "シーズン XP {xp} · 獲得した XP はすべて加算",
+      "claim": "{count} ティアを受け取る",
+      "nothing": "受け取れるものはありません",
+      "tiersLabel": "シーズンパスのティア",
+      "tierPrize": "ティア {tier}：{coins} コイン",
+      "tierPrizeCosmetic": "ティア {tier}：{coins} コイン + {cosmetic}",
+      "note": "ティア15：シーズンリング。ティア30：シーズン称号。シーズンランキング上位3人にトロフィー、1位にチャンピオン称号。",
+      "board": "シーズンランキング"
+    },
+    "shop": {
+      "limited": "限定",
+      "kinds": {
+        "frame": "フレーム",
+        "title": "称号"
+      },
+      "owned": "所持",
+      "buying": "購入中...",
+      "buy": "購入 · <coins></coins>",
+      "title": "ショップ",
+      "collection": "コレクション",
+      "frame": "アバターフレーム",
+      "none": "なし",
+      "noFrames": "フレームはまだありません。購入するか、イベントやシーズンパスで手に入れよう。",
+      "title_": "プロフィール称号",
+      "trophies": "トロフィー",
+      "rank": "{rank}位",
+      "noTrophies": "シーズンかイベントのランキングで上位3人に入るとトロフィー獲得。"
+    },
+    "event": {
+      "title": "季節イベント",
+      "none": "現在開催中のイベントはありません。",
+      "next": "次回：<b>{name}</b>",
+      "dayOf": "{length}日中 <b>{day}</b>日目",
+      "giftOpened": "今日のギフトは開封済み",
+      "openGift": "今日のギフトを開ける · {coins} コイン",
+      "play": "{game} をプレイ",
+      "calendar": "イベントギフトカレンダー",
+      "day": "{day}日目",
+      "dayPrize": "{day}日目：{prize}",
+      "frameNote": "{day}日目のギフトを開けると {frame} がもらえます。",
+      "quests": "イベントクエスト",
+      "questsNote": "4つすべて達成で「{title}」の称号",
+      "claimed": "受け取り済み",
+      "claim": "受け取る",
+      "inProgress": "進行中",
+      "board": "ランキング · {game}",
+      "best": "自己ベスト：<b>{score}</b>",
+      "boardNote": "イベント期間中の {game} の1回のベスト。イベント終了時に上位3人がトロフィーとコインを獲得。",
+      "limited": "限定アイテム"
+    },
+    "page": {
+      "title": "報酬",
+      "signInPitch": "サインインして毎日チェックイン、クエスト達成、実績解除、シーズンパス、季節イベントに参加しよう。",
+      "signIn": "サインイン",
+      "retry": "もう一度",
+      "loading": "報酬を読み込み中",
+      "sections": "報酬のセクション",
+      "tabs": {
+        "today": "今日",
+        "achievements": "実績",
+        "season": "シーズン",
+        "event": "イベント",
+        "shop": "ショップ"
+      },
+      "noTitle": "称号なし",
+      "level": "レベル {level}",
+      "lv": "Lv",
+      "nextLevel": "次のレベル",
+      "maxLevel": "最大レベル",
+      "changePin": "PIN を変更",
+      "setPin": "PIN を設定",
+      "noPin": "アカウントに PIN がないため、ユーザー名を入力すれば誰でもコインを使えてしまいます。4桁の PIN を設定して報酬を守りましょう。",
+      "effects": "ホリデー演出"
+    }
   }
 }

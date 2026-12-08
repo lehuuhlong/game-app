@@ -173,7 +173,7 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
     },
     trophies: p.trophies.map((t) => ({ board: t.board, label: text.board(t.board, t.label), rank: t.rank, at: new Date(t.at).getTime() })),
     /** Closed Weekly Tournament prizes to claim on /rewards. */
-    weeklyPrizes: (ctx.weeklyPrizes ?? []).map((w) => ({ ...w })),
+    weeklyPrizes: (ctx.weeklyPrizes ?? []).map((w) => ({ ...w, label: text.board(w.board, w.label) })),
     notices: p.notices.map((n) => {
       const line = n.msg?.t?.length ? text.notice(n.msg) : { title: n.title, detail: n.detail ?? null };
       return { kind: n.kind, title: line.title, detail: line.detail, coins: n.coins ?? 0, xp: n.xp ?? 0, at: new Date(n.at).getTime() };

@@ -1193,5 +1193,153 @@
       "rematch": "Tái đấu",
       "rematchIn": "Tái đấu {game}"
     }
+  },
+  "rewards": {
+    "time": {
+      "now": "ngay bây giờ",
+      "dh": "{d} ngày {h} giờ",
+      "hm": "{h} giờ {m} phút",
+      "ms": "{m} phút {s} giây"
+    },
+    "countdown": {
+      "resets": "Làm mới sau <b>{time}</b>",
+      "newDay": "Ngày mới sau <b>{time}</b>",
+      "ends": "Kết thúc sau <b>{time}</b>",
+      "starts": "bắt đầu sau <b>{time}</b>"
+    },
+    "done": "Xong!",
+    "today": {
+      "streak": "{count} <s>ngày liên tiếp</s>",
+      "freezes": "{count} lượt giữ chuỗi · mỗi lượt bù một ngày bỏ lỡ",
+      "checkedIn": "Đã điểm danh hôm nay",
+      "checkingIn": "Đang điểm danh...",
+      "checkIn": "Điểm danh",
+      "unlockHint": "Chơi xong một ván hôm nay để mở khóa",
+      "cycleLabel": "Phần thưởng điểm danh 7 ngày",
+      "cycleDay": "Ngày {day}: {coins} xu{state, select, collected {, đã nhận} next {, tiếp theo} other {}}",
+      "day": "Ngày {day}",
+      "thisMonth": "Tháng này",
+      "monthLabel": "Những ngày đã điểm danh tháng này",
+      "monthDayDone": "Ngày {day}, đã điểm danh",
+      "milestones": "Mốc trong tháng",
+      "days": "{count} ngày",
+      "reached": ", đã đạt",
+      "tier": "{tier, select, featured {Thử thách ngày} easy {dễ} medium {vừa} hard {khó} weekly {tuần} other {{tier}}}",
+      "claimed": "Đã nhận",
+      "claiming": "Đang nhận...",
+      "claimReward": "Nhận thưởng",
+      "play": "Chơi {game}",
+      "swapHint": "Đổi nhiệm vụ này lấy một nhiệm vụ cùng mức (mỗi ngày một lần)",
+      "swap": "Đổi",
+      "prizeExtras": "{extra, select, both {cùng danh hiệu “Vô địch tuần” và một cúp hồ sơ} title {cùng danh hiệu “Vô địch tuần”} other {cùng một cúp hồ sơ}}",
+      "finished": "Bạn về <n>hạng {rank}</n>",
+      "claimPrize": "Nhận giải",
+      "prizes": "Giải thưởng giải đấu",
+      "thisWeek": "Giải đấu tuần này",
+      "checkInTitle": "Điểm danh hằng ngày",
+      "dailyQuests": "Nhiệm vụ ngày",
+      "claimedOf": "Đã nhận <b>{done}/{total}</b>",
+      "dailyBonus": "Nhận đủ cả ba để được thưởng thêm <coins></coins> và {xp} XP",
+      "playsToday": "Lượt chơi hôm nay: {plays} · Thưởng chơi {xp}/{cap} XP",
+      "weeklyQuests": "Nhiệm vụ tuần",
+      "chest": "Rương tuần: nhận hết nhiệm vụ tuần",
+      "chestReward": "+{xp} XP · +1 lượt giữ chuỗi"
+    },
+    "achievements": {
+      "title": "Thành tích",
+      "unlocked": "Đã mở <b>{done}/{total}</b>",
+      "filter": "Lọc thành tích",
+      "filters": {
+        "all": "Tất cả",
+        "games": "Trò chơi",
+        "milestones": "Cột mốc",
+        "secret": "Bí mật"
+      },
+      "game": "Trò chơi",
+      "everyGame": "Mọi trò chơi",
+      "gotIt": "Đã đạt · {date}"
+    },
+    "board": {
+      "empty": "Chưa ai có tên trên bảng. Hãy là người đầu tiên.",
+      "xp": "XP",
+      "pts": "điểm"
+    },
+    "season": {
+      "pass": "Thẻ mùa · miễn phí",
+      "tier": "Bậc {tier}",
+      "xp": "{xp} XP mùa · mọi XP bạn kiếm đều được tính",
+      "claim": "Nhận {count} bậc",
+      "nothing": "Chưa có gì để nhận",
+      "tiersLabel": "Các bậc thẻ mùa",
+      "tierPrize": "Bậc {tier}: {coins} xu",
+      "tierPrizeCosmetic": "Bậc {tier}: {coins} xu + {cosmetic}",
+      "note": "Bậc 15: khung mùa. Bậc 30: danh hiệu mùa. Top 3 bảng mùa nhận cúp, hạng 1 nhận danh hiệu vô địch.",
+      "board": "Bảng xếp hạng mùa"
+    },
+    "shop": {
+      "limited": "Giới hạn",
+      "kinds": {
+        "frame": "khung",
+        "title": "danh hiệu"
+      },
+      "owned": "Đã có",
+      "buying": "Đang mua...",
+      "buy": "Mua · <coins></coins>",
+      "title": "Cửa hàng",
+      "collection": "Bộ sưu tập của bạn",
+      "frame": "Khung ảnh đại diện",
+      "none": "Không",
+      "noFrames": "Chưa có khung nào: hãy mua, hoặc nhận từ sự kiện và thẻ mùa.",
+      "title_": "Danh hiệu hồ sơ",
+      "trophies": "Cúp",
+      "rank": "Hạng {rank}",
+      "noTrophies": "Lọt top 3 bảng xếp hạng mùa hoặc sự kiện để nhận cúp."
+    },
+    "event": {
+      "title": "Sự kiện theo mùa",
+      "none": "Hiện không có sự kiện nào.",
+      "next": "Sắp tới: <b>{name}</b>",
+      "dayOf": "Ngày <b>{day}</b>/{length}",
+      "giftOpened": "Đã mở quà hôm nay",
+      "openGift": "Mở quà hôm nay · {coins} xu",
+      "play": "Chơi {game}",
+      "calendar": "Lịch quà sự kiện",
+      "day": "Ngày {day}",
+      "dayPrize": "Ngày {day}: {prize}",
+      "frameNote": "Mở quà ngày {day} để nhận {frame}.",
+      "quests": "Nhiệm vụ sự kiện",
+      "questsNote": "Hoàn thành cả bốn để nhận danh hiệu “{title}”",
+      "claimed": "Đã nhận",
+      "claim": "Nhận",
+      "inProgress": "Đang làm",
+      "board": "Bảng xếp hạng · {game}",
+      "best": "Tốt nhất của bạn: <b>{score}</b>",
+      "boardNote": "Lượt chơi tốt nhất trong {game} suốt sự kiện. Top 3 nhận cúp và xu khi sự kiện kết thúc.",
+      "limited": "Vật phẩm giới hạn"
+    },
+    "page": {
+      "title": "Phần thưởng",
+      "signInPitch": "Đăng nhập để điểm danh mỗi ngày, làm nhiệm vụ, mở khóa thành tích, leo thẻ mùa và tham gia sự kiện theo mùa.",
+      "signIn": "Đăng nhập",
+      "retry": "Thử lại",
+      "loading": "Đang tải phần thưởng",
+      "sections": "Các mục phần thưởng",
+      "tabs": {
+        "today": "Hôm nay",
+        "achievements": "Thành tích",
+        "season": "Mùa giải",
+        "event": "Sự kiện",
+        "shop": "Cửa hàng"
+      },
+      "noTitle": "Chưa đeo danh hiệu",
+      "level": "Cấp {level}",
+      "lv": "Cấp",
+      "nextLevel": "Cấp tiếp theo",
+      "maxLevel": "Cấp tối đa",
+      "changePin": "Đổi PIN",
+      "setPin": "Đặt PIN",
+      "noPin": "Tài khoản của bạn chưa có PIN, nên ai gõ tên bạn cũng có thể tiêu xu của bạn. Hãy đặt PIN 4 số để giữ an toàn phần thưởng.",
+      "effects": "Hiệu ứng lễ hội"
+    }
   }
 }

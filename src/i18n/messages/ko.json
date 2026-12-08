@@ -1193,5 +1193,153 @@
       "rematch": "재대결",
       "rematchIn": "{game}에서 재대결"
     }
+  },
+  "rewards": {
+    "time": {
+      "now": "지금",
+      "dh": "{d}일 {h}시간",
+      "hm": "{h}시간 {m}분",
+      "ms": "{m}분 {s}초"
+    },
+    "countdown": {
+      "resets": "<b>{time}</b> 후 초기화",
+      "newDay": "<b>{time}</b> 후 새로운 날",
+      "ends": "<b>{time}</b> 후 종료",
+      "starts": "<b>{time}</b> 후 시작"
+    },
+    "done": "완료!",
+    "today": {
+      "streak": "{count}<s>일 연속</s>",
+      "freezes": "연속 보호권 {count}개 · 1개로 빠진 하루를 메워요",
+      "checkedIn": "오늘 출석 완료",
+      "checkingIn": "출석 중...",
+      "checkIn": "출석하기",
+      "unlockHint": "오늘 한 판을 끝내면 열려요",
+      "cycleLabel": "7일 출석 보상",
+      "cycleDay": "{day}일차: 코인 {coins}개{state, select, collected {, 받음} next {, 다음} other {}}",
+      "day": "{day}일차",
+      "thisMonth": "이번 달",
+      "monthLabel": "이번 달 출석한 날",
+      "monthDayDone": "{day}일차, 출석함",
+      "milestones": "월간 목표",
+      "days": "{count}일",
+      "reached": "、달성",
+      "tier": "{tier, select, featured {일일 도전} easy {쉬움} medium {보통} hard {어려움} weekly {주간} other {{tier}}}",
+      "claimed": "받음",
+      "claiming": "받는 중...",
+      "claimReward": "보상 받기",
+      "play": "{game} 플레이",
+      "swapHint": "이 퀘스트를 같은 등급의 다른 퀘스트로 교체 (하루 한 번)",
+      "swap": "교체",
+      "prizeExtras": "{extra, select, both {그리고 “주간 챔피언” 칭호와 프로필 트로피} title {그리고 “주간 챔피언” 칭호} other {그리고 프로필 트로피}}",
+      "finished": "당신은 <n>{rank}위</n>",
+      "claimPrize": "상품 받기",
+      "prizes": "토너먼트 상품",
+      "thisWeek": "이번 주 토너먼트",
+      "checkInTitle": "매일 출석",
+      "dailyQuests": "일일 퀘스트",
+      "claimedOf": "<b>{done}/{total}</b> 받음",
+      "dailyBonus": "세 개 모두 받으면 보너스 <coins></coins>와 {xp} XP",
+      "playsToday": "오늘 플레이: {plays} · 플레이 보상 {xp}/{cap} XP",
+      "weeklyQuests": "주간 퀘스트",
+      "chest": "주간 상자: 주간 퀘스트 모두 받기",
+      "chestReward": "+{xp} XP · 보호권 +1"
+    },
+    "achievements": {
+      "title": "업적",
+      "unlocked": "<b>{done}/{total}</b> 달성",
+      "filter": "업적 필터",
+      "filters": {
+        "all": "전체",
+        "games": "게임",
+        "milestones": "이정표",
+        "secret": "비밀"
+      },
+      "game": "게임",
+      "everyGame": "모든 게임",
+      "gotIt": "달성 · {date}"
+    },
+    "board": {
+      "empty": "아직 아무도 없어요. 첫 번째가 되어 보세요.",
+      "xp": "XP",
+      "pts": "점"
+    },
+    "season": {
+      "pass": "시즌 패스 · 무료",
+      "tier": "{tier}단계",
+      "xp": "시즌 XP {xp} · 얻는 모든 XP가 반영돼요",
+      "claim": "{count}단계 받기",
+      "nothing": "받을 것이 없어요",
+      "tiersLabel": "시즌 패스 단계",
+      "tierPrize": "{tier}단계: 코인 {coins}개",
+      "tierPrizeCosmetic": "{tier}단계: 코인 {coins}개 + {cosmetic}",
+      "note": "15단계: 시즌 링. 30단계: 시즌 칭호. 시즌 순위 3위 안에 들면 트로피, 1위는 챔피언 칭호.",
+      "board": "시즌 순위표"
+    },
+    "shop": {
+      "limited": "한정",
+      "kinds": {
+        "frame": "프레임",
+        "title": "칭호"
+      },
+      "owned": "보유",
+      "buying": "구매 중...",
+      "buy": "구매 · <coins></coins>",
+      "title": "상점",
+      "collection": "내 컬렉션",
+      "frame": "아바타 프레임",
+      "none": "없음",
+      "noFrames": "아직 프레임이 없어요. 구매하거나 이벤트와 시즌 패스로 얻으세요.",
+      "title_": "프로필 칭호",
+      "trophies": "트로피",
+      "rank": "{rank}위",
+      "noTrophies": "시즌이나 이벤트 순위표 3위 안에 들면 트로피를 받아요."
+    },
+    "event": {
+      "title": "시즌 이벤트",
+      "none": "지금 진행 중인 이벤트가 없어요.",
+      "next": "다음: <b>{name}</b>",
+      "dayOf": "{length}일 중 <b>{day}</b>일차",
+      "giftOpened": "오늘 선물 열림",
+      "openGift": "오늘 선물 열기 · 코인 {coins}개",
+      "play": "{game} 플레이",
+      "calendar": "이벤트 선물 달력",
+      "day": "{day}일차",
+      "dayPrize": "{day}일차: {prize}",
+      "frameNote": "{day}일차 선물을 열면 {frame}을(를) 받아요.",
+      "quests": "이벤트 퀘스트",
+      "questsNote": "네 개 모두 끝내면 “{title}” 칭호",
+      "claimed": "받음",
+      "claim": "받기",
+      "inProgress": "진행 중",
+      "board": "순위표 · {game}",
+      "best": "내 최고: <b>{score}</b>",
+      "boardNote": "이벤트 기간 {game} 한 판 최고 기록. 이벤트가 끝나면 3위 안에 든 플레이어가 트로피와 코인을 받아요.",
+      "limited": "한정 아이템"
+    },
+    "page": {
+      "title": "보상",
+      "signInPitch": "로그인하고 매일 출석, 퀘스트 완료, 업적 달성, 시즌 패스 올리기, 시즌 이벤트에 참여하세요.",
+      "signIn": "로그인",
+      "retry": "다시 시도",
+      "loading": "보상 불러오는 중",
+      "sections": "보상 섹션",
+      "tabs": {
+        "today": "오늘",
+        "achievements": "업적",
+        "season": "시즌",
+        "event": "이벤트",
+        "shop": "상점"
+      },
+      "noTitle": "장착한 칭호 없음",
+      "level": "레벨 {level}",
+      "lv": "Lv",
+      "nextLevel": "다음 레벨",
+      "maxLevel": "최고 레벨",
+      "changePin": "PIN 변경",
+      "setPin": "PIN 설정",
+      "noPin": "계정에 PIN이 없어서 사용자 이름만 입력하면 누구나 코인을 쓸 수 있어요. 4자리 PIN을 설정해 보상을 지키세요.",
+      "effects": "명절 효과"
+    }
   }
 }
