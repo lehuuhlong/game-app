@@ -3,7 +3,7 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/components/auth';
-import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FOCUS, HEADING, INPUT } from '@/components/wall/ui';
+import { BTN_PRIMARY, BTN_PRIMARY_SMALL, BTN_SECONDARY, BTN_SMALL, FOCUS, HEADING, INPUT } from '@/components/wall/ui';
 import { resizeAvatar } from '@/lib/resizeAvatar';
 import type { ProfileData } from './records';
 
@@ -200,7 +200,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
 
       <div className="flex flex-wrap gap-2">
         {compareHref && (
-          <Link href={compareHref} className={`${BTN_PRIMARY} h-9 min-h-9 px-3.5 text-[13px]`}>
+          <Link href={compareHref} className={BTN_PRIMARY_SMALL}>
             {t('compare')}
           </Link>
         )}

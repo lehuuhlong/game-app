@@ -92,7 +92,7 @@ import { Squiggle } from '@/components/notebook/doodles';
 <p className="mt-7 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">{t('intro')}</p>
 ```
 
-**Buttons**: `BTN_PRIMARY` (ink), `BTN_SECONDARY` (pencil outline), `BTN_SMALL` (36px pencil). Icon-only buttons are 44px squares with a translated `aria-label` and a `title` naming the shortcut (`t('muteKey')` → `Mute (M)`):
+**Buttons**: `BTN_PRIMARY` (ink), `BTN_SECONDARY` (pencil outline), `BTN_SMALL` (36px pencil), `BTN_PRIMARY_SMALL` (36px ink, for a row of small buttons; never shrink `BTN_PRIMARY` with extra `h-9 px-3.5` classes, Tailwind's stylesheet order keeps `h-11 px-5`). Icon-only buttons are 44px squares with a translated `aria-label` and a `title` naming the shortcut (`t('muteKey')` → `Mute (M)`):
 
 ```ts
 const ICON_BTN = `inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-foreground-secondary shadow-surface-sm transition-colors hover:border-border-hover hover:text-accent ${FOCUS}`;

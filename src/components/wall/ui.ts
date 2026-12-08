@@ -55,6 +55,13 @@ export const BTN_SECONDARY = `btn-pencil h-11 px-5 text-[14px] ${FOCUS}`;
 
 export const BTN_SMALL = `btn-pencil h-9 min-h-9 border-[1.5px] px-3.5 text-[13px] ${FOCUS}`;
 
+/**
+ * The ink primary at BTN_SMALL's size, for a row of small buttons. Never shrink BTN_PRIMARY by
+ * appending `h-9 px-3.5 …`: Tailwind picks between two heights by stylesheet order, not class
+ * order, so its `h-11 px-5` still win. The lighter shadow keeps it level with its neighbours.
+ */
+export const BTN_PRIMARY_SMALL = `btn-ink h-9 min-h-9 px-3.5 text-[13px] shadow-[0_1px_2px_rgb(20_26_80/0.25)] ${FOCUS}`;
+
 /** Segmented control shell + item (view switchers, level chips, filters). The active item
  *  carries a SegmentPill: a highlighter swipe that slides between items. */
 export const SEGMENTS = 'inline-flex rounded-[10px] border border-border bg-surface p-1 shadow-surface-sm';

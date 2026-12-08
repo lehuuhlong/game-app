@@ -20,7 +20,7 @@ import { playerHref } from "@/components/profile/records";
 import { Squiggle } from "@/components/notebook/doodles";
 import { resizeAvatar } from "@/lib/resizeAvatar";
 import { useErrorText } from "@/i18n/errorText";
-import { BTN_PRIMARY, BTN_SMALL, FOCUS, HEADING, INPUT } from "@/components/wall/ui";
+import { BTN_PRIMARY, BTN_PRIMARY_SMALL, BTN_SMALL, FOCUS, HEADING, INPUT } from "@/components/wall/ui";
 
 const SHEET = "sheet relative rounded-[6px] p-5 sm:p-7";
 
@@ -216,7 +216,7 @@ function SecuritySection() {
   return (
     <Section id={headId} title={t("title")} note={t("note")}>
       <Row label={t("pin")} hint={user.hasPin ? t("pinSet") : t("pinMissing")}>
-        <button type="button" className={user.hasPin ? BTN_SMALL : `${BTN_PRIMARY} h-9 min-h-9 px-3.5 text-[13px]`} onClick={() => window.dispatchEvent(new CustomEvent("openPinDialog"))}>
+        <button type="button" className={user.hasPin ? BTN_SMALL : BTN_PRIMARY_SMALL} onClick={() => window.dispatchEvent(new CustomEvent("openPinDialog"))}>
           {user.hasPin ? t("changePin") : t("setPin")}
         </button>
       </Row>
@@ -250,7 +250,7 @@ function SecuritySection() {
             >
               <PinField ref={pinRef} label={t("currentPin")} value={pin} onChange={setPin} onComplete={(v) => void signOutOthers(v)} error={Boolean(msg && !msg.ok)} />
               <div className="flex gap-2">
-                <button type="submit" className={`${BTN_PRIMARY} h-9 min-h-9 px-3.5 text-[13px]`} disabled={busy || pin.length !== 4}>
+                <button type="submit" className={BTN_PRIMARY_SMALL} disabled={busy || pin.length !== 4}>
                   {busy ? t("working") : t("confirm")}
                 </button>
                 <button type="button" className={BTN_SMALL} onClick={() => setAsking(false)}>

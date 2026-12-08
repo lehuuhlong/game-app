@@ -12,7 +12,7 @@ import { Link } from '@/i18n/navigation';
 import { BadgeSticker, CheckIcon, FramedAvatar, useProgress } from '@/components/progress';
 import { SegmentPill } from '@/components/wall/Segment';
 import { useAuth } from '@/components/auth';
-import { BTN_PRIMARY, BTN_SMALL, FOCUS, HEADING, LABEL } from '@/components/wall/ui';
+import { BTN_PRIMARY_SMALL, BTN_SMALL, FOCUS, HEADING, LABEL } from '@/components/wall/ui';
 import { ErrorNote, useAction } from '@/components/rewards/ui';
 
 const MAX_BADGES = 3;
@@ -158,7 +158,7 @@ export function LookEditor() {
               )}
               <button
                 type="button"
-                className={`${BTN_PRIMARY} h-9 min-h-9 px-3.5 text-[13px]`}
+                className={BTN_PRIMARY_SMALL}
                 disabled={!dirty || busy !== null}
                 onClick={saveBadges}
               >
