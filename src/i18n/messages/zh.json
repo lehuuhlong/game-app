@@ -1050,7 +1050,8 @@
     "wordStartWith": "单词必须以“{start}”开头",
     "notEnglishWord": "“{word}”不是有效的英文单词。",
     "notVietnameseWord": "“{word}”不是有效的越南语复合词。",
-    "roomExpiredShort": "房间已过期。"
+    "roomExpiredShort": "房间已过期。",
+    "roomExpiredNobody": "房间已过期：3 分钟内无人加入。"
   },
   "resultNote": {
     "win": "胜",
@@ -3496,6 +3497,151 @@
         "aria": "生命耗尽",
         "title": "生命耗尽！",
         "body": "你在这道题里失误了 3 次。回顾棋盘或换个新网格重新开始！"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "第 {n} 波",
+        "waveClear": "第 {n} 波通过",
+        "clearLine": "+{bonus, number}  ·  准确率 {accuracy}%",
+        "heavy": "重型彗星来袭",
+        "lockOn": "输入以锁定",
+        "combo": "连击 {n}",
+        "pulse": "脉冲",
+        "attackSent": "已发动攻击",
+        "incoming": "来袭",
+        "split": "分裂",
+        "plusPulse": "+1 脉冲"
+      },
+      "lost": {
+        "connection": "连接已断开。服务器会把断线视为离开对局。",
+        "noResult": "服务器没有返回结果。你的连接可能已断开。",
+        "words": "词库加载失败。"
+      },
+      "announceRival": "对手 {name}：{lost, select, yes {基地失守} other {护盾 {shields}/3}}。",
+      "secondsLeft": "还剩 {n} 秒。",
+      "login": {
+        "duelTitle": "登录后对战",
+        "duelSubtitle": "选择一个用户名来创建或加入 1v1 房间。对战胜场会计入排行榜。",
+        "scoreSubtitle": "你获得了 {score, number} 分！选择一个用户名，保存到全球排行榜。"
+      },
+      "subtitle": "在彗星撞上基地之前打出上面的词。",
+      "wave": "波次",
+      "duelWins": "对战胜场",
+      "assist": {
+        "learn": "学习",
+        "hint": "提示",
+        "master": "大师"
+      },
+      "shieldsAria": "护盾 {n}/3",
+      "combo": "连击",
+      "pulseAria": "发射脉冲，剩余 {n}",
+      "pulseTitle": "脉冲 (Enter)",
+      "nextTarget": "下一个目标",
+      "nextTargetTitle": "下一个目标 (Tab)",
+      "resume": "继续",
+      "pause": "暂停",
+      "resumeKey": "继续 (Esc)",
+      "pauseKey": "暂停 (Esc)",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteShort": "静音",
+      "unmuteShort": "取消静音",
+      "vs": "对",
+      "rival": "对手",
+      "inputAria": "在这里输入彗星上的词",
+      "tapHint": "点击彗星锁定后输入",
+      "chooseWords": "选择词库",
+      "assistLevel": "辅助等级",
+      "assistDesc": {
+        "en": {
+          "learn": "英文单词显示在释义和音标下方。",
+          "hint": "释义和音标下方显示字母空格。彗星靠近时会揭示首字母，只得一半分。",
+          "master": "只有释义和空格：自己回想英文单词。"
+        },
+        "native": {
+          "learn": "每个词下方显示 {roman}。",
+          "hint": "音节空格。彗星靠近时会揭示首个音节，只得一半分。",
+          "master": "只有空格：自己回想 {roman}。"
+        }
+      },
+      "typingHint": {
+        "en": "每颗彗星显示越南语释义：输入英文单词。",
+        "ja": "输入罗马字（平文式；si、ti、tu、hu 也可以）。",
+        "zh": "输入不带声调的拼音（ü 用 v 或 u）。"
+      },
+      "scoreMult": "得分 <b>x{mult}</b>",
+      "playNow": "立即开始",
+      "wordsFailed": "词库加载失败",
+      "loadingWords": "正在加载词库",
+      "orPress": "或按 <k></k>",
+      "paused": "已暂停",
+      "pausedLine": "第 <b>{wave}</b> 波",
+      "stationLost": "基地失守",
+      "wpm": "词/分",
+      "acc": "准确率",
+      "changeWords": "更换词库",
+      "imeHint": "请使用拉丁字母键盘——输入罗马化拼写，而不是原文字。",
+      "keys": {
+        "type": "输入",
+        "next": "下一个目标",
+        "erase": "删除",
+        "pause": "暂停",
+        "pulse": "脉冲"
+      },
+      "touchHint": "点击彗星锁定 · Backspace 删除",
+      "wordLanguage": "词语语言",
+      "langs": {
+        "en": "英语",
+        "ja": "日语",
+        "zh": "中文"
+      },
+      "levelAria": "{lang} 等级",
+      "gameMode": "游戏模式",
+      "solo": "单人",
+      "duel": "1v1 对战",
+      "duelPanel": {
+        "title": "与对手对战",
+        "create": "创建房间",
+        "roomCode": "房间码",
+        "roomCodePlaceholder": "房间码",
+        "join": "加入",
+        "rules": "双方开局彗星相同。每 20 键连击，以及每击落一颗重型彗星，都会向对手送去一颗重型彗星（最多每 1.5 秒一颗）。基地失守即落败；3:00 后分数高者获胜。不能暂停：标签页隐藏 5 秒即判负。",
+        "startsIn": "对战倒计时",
+        "vs": "对阵 <b>{name}</b>",
+        "rival": "对手",
+        "countdownHint": "连击会向对面发送重型彗星。守住你的基地。",
+        "leaveForfeit": "离开（判负）",
+        "interrupted": "对战中断",
+        "backToLobby": "返回大厅",
+        "waitingResult": "正在等待结果…",
+        "leave": "离开",
+        "copied": "链接已复制",
+        "copyLink": "复制邀请链接",
+        "waitingRival": "正在等待对手加入…",
+        "rivalFound": "已找到对手，即将开始…",
+        "leaveRoom": "离开房间"
+      },
+      "result": {
+        "draw": "平局",
+        "victory": "胜利",
+        "defeat": "失败",
+        "rivalStation": "对手的基地失守了。",
+        "myStation": "你的基地失守了。",
+        "rivalLeft": "对手离开了对局。",
+        "iLeft": "你离开了对局。",
+        "rivalHid": "对手隐藏了游戏页面，判负。",
+        "iHid": "你的标签页隐藏太久：判负。",
+        "timeDraw": "时间到：平分秋色。",
+        "timeScore": "时间到：分数高者获胜。",
+        "you": "你",
+        "ready": "已准备",
+        "accept": "接受",
+        "rematch": "再战",
+        "rivalGone": "对手离开了房间。",
+        "waitingAccept": "正在等待 {name} 接受…",
+        "wantsRematch": "{name} 想要再战。",
+        "column": "第 {wave} 波 · {lost, select, yes {基地失守} other {护盾 {shields}}}"
       }
     }
   }

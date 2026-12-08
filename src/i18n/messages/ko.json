@@ -1050,7 +1050,8 @@
     "wordStartWith": "단어는 \"{start}\"(으)로 시작해야 해요",
     "notEnglishWord": "\"{word}\"은(는) 올바른 영어 단어가 아니에요.",
     "notVietnameseWord": "\"{word}\"은(는) 올바른 베트남어 합성어가 아니에요.",
-    "roomExpiredShort": "방이 만료됐어요."
+    "roomExpiredShort": "방이 만료됐어요.",
+    "roomExpiredNobody": "방이 만료됐어요: 3분 안에 아무도 들어오지 않았어요."
   },
   "resultNote": {
     "win": "승",
@@ -3496,6 +3497,151 @@
         "aria": "생명 소진",
         "title": "생명이 다 떨어졌어요!",
         "body": "이 퍼즐에서 3번 실수했어요. 보드를 다시 보거나 새 격자로 시작하세요!"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "웨이브 {n}",
+        "waveClear": "웨이브 {n} 클리어",
+        "clearLine": "+{bonus, number}  ·  정확도 {accuracy}%",
+        "heavy": "무거운 혜성 접근 중",
+        "lockOn": "입력해서 조준",
+        "combo": "콤보 {n}",
+        "pulse": "펄스",
+        "attackSent": "공격 전송",
+        "incoming": "접근 중",
+        "split": "분열",
+        "plusPulse": "+1 펄스"
+      },
+      "lost": {
+        "connection": "연결이 끊겼어요. 서버는 연결 끊김을 경기 이탈로 처리해요.",
+        "noResult": "서버에서 결과가 오지 않았어요. 연결이 끊겼을 수 있어요.",
+        "words": "단어 목록을 불러오지 못했어요."
+      },
+      "announceRival": "상대 {name}: {lost, select, yes {기지 상실} other {보호막 {shields}/3}}.",
+      "secondsLeft": "{n}초 남았어요.",
+      "login": {
+        "duelTitle": "로그인하고 대결하기",
+        "duelSubtitle": "사용자 이름을 정해 1v1 방을 만들거나 참가하세요. 대결 승리는 순위표에 올라가요.",
+        "scoreSubtitle": "{score, number}점을 얻었어요! 사용자 이름을 정해 순위표에 저장하세요."
+      },
+      "subtitle": "혜성이 기지에 닿기 전에 그 위의 단어를 입력하세요.",
+      "wave": "웨이브",
+      "duelWins": "대결 승리",
+      "assist": {
+        "learn": "학습",
+        "hint": "힌트",
+        "master": "마스터"
+      },
+      "shieldsAria": "보호막 {n}/3",
+      "combo": "콤보",
+      "pulseAria": "펄스 발사, {n}개 남음",
+      "pulseTitle": "펄스 (Enter)",
+      "nextTarget": "다음 목표",
+      "nextTargetTitle": "다음 목표 (Tab)",
+      "resume": "재개",
+      "pause": "일시 정지",
+      "resumeKey": "재개 (Esc)",
+      "pauseKey": "일시 정지 (Esc)",
+      "mute": "소리 끄기",
+      "unmute": "소리 켜기",
+      "muteShort": "음소거",
+      "unmuteShort": "음소거 해제",
+      "vs": "vs",
+      "rival": "상대",
+      "inputAria": "여기에 혜성 단어를 입력하세요",
+      "tapHint": "혜성을 눌러 조준하고 입력하세요",
+      "chooseWords": "단어를 고르세요",
+      "assistLevel": "도움 단계",
+      "assistDesc": {
+        "en": {
+          "learn": "영어 단어가 뜻과 IPA 아래에 표시돼요.",
+          "hint": "뜻과 IPA 아래에 글자 빈칸이 나와요. 가까이 온 혜성은 첫 글자를 보여 주지만 점수는 절반이에요.",
+          "master": "뜻과 빈칸만: 영어 단어를 스스로 떠올리세요."
+        },
+        "native": {
+          "learn": "단어마다 아래에 {roman}이 표시돼요.",
+          "hint": "음절 빈칸. 가까이 온 혜성은 첫 음절을 보여 주지만 점수는 절반이에요.",
+          "master": "빈칸만: {roman}을 스스로 떠올리세요."
+        }
+      },
+      "typingHint": {
+        "en": "혜성마다 베트남어 뜻이 나와요: 영어 단어를 입력하세요.",
+        "ja": "로마자로 입력하세요 (헵번식; si, ti, tu, hu도 가능).",
+        "zh": "성조 없는 병음으로 입력하세요 (ü는 v나 u)."
+      },
+      "scoreMult": "점수 <b>x{mult}</b>",
+      "playNow": "지금 플레이",
+      "wordsFailed": "단어를 불러오지 못했어요",
+      "loadingWords": "단어 불러오는 중",
+      "orPress": "또는 <k></k> 누르기",
+      "paused": "일시 정지",
+      "pausedLine": "웨이브 <b>{wave}</b>",
+      "stationLost": "기지 상실",
+      "wpm": "WPM",
+      "acc": "정확도",
+      "changeWords": "단어 바꾸기",
+      "imeHint": "라틴 자판을 사용하세요 — 원래 문자가 아니라 로마자로 입력하세요.",
+      "keys": {
+        "type": "입력",
+        "next": "다음 목표",
+        "erase": "지우기",
+        "pause": "일시 정지",
+        "pulse": "펄스"
+      },
+      "touchHint": "혜성을 눌러 조준 · Backspace로 지우기",
+      "wordLanguage": "단어 언어",
+      "langs": {
+        "en": "영어",
+        "ja": "일본어",
+        "zh": "중국어"
+      },
+      "levelAria": "{lang} 레벨",
+      "gameMode": "게임 모드",
+      "solo": "솔로",
+      "duel": "1v1 대결",
+      "duelPanel": {
+        "title": "상대와 대결",
+        "create": "방 만들기",
+        "roomCode": "방 코드",
+        "roomCodePlaceholder": "방 코드",
+        "join": "참가",
+        "rules": "양쪽 모두 같은 혜성으로 시작해요. 20키 콤보마다, 그리고 무거운 혜성을 쓰러뜨릴 때마다 상대에게 무거운 혜성을 보내요 (최대 1.5초에 하나). 기지를 잃으면 패배, 3:00이 지나면 점수가 높은 쪽이 이겨요. 일시 정지 없음: 탭을 5초 숨기면 기권이에요.",
+        "startsIn": "대결 시작까지",
+        "vs": "vs <b>{name}</b>",
+        "rival": "상대",
+        "countdownHint": "콤보로 무거운 혜성을 보내요. 기지를 지켜 내세요.",
+        "leaveForfeit": "나가기 (기권)",
+        "interrupted": "대결 중단",
+        "backToLobby": "로비로",
+        "waitingResult": "결과를 기다리는 중…",
+        "leave": "나가기",
+        "copied": "링크 복사됨",
+        "copyLink": "초대 링크 복사",
+        "waitingRival": "상대가 들어오기를 기다리는 중…",
+        "rivalFound": "상대를 찾았어요, 시작하는 중…",
+        "leaveRoom": "방 나가기"
+      },
+      "result": {
+        "draw": "무승부",
+        "victory": "승리",
+        "defeat": "패배",
+        "rivalStation": "상대의 기지가 무너졌어요.",
+        "myStation": "내 기지가 무너졌어요.",
+        "rivalLeft": "상대가 경기를 떠났어요.",
+        "iLeft": "경기를 떠났어요.",
+        "rivalHid": "상대가 게임을 숨겨 기권 처리됐어요.",
+        "iHid": "탭을 너무 오래 숨겨 기권 처리됐어요.",
+        "timeDraw": "시간 종료: 동점.",
+        "timeScore": "시간 종료: 점수가 높은 쪽 승리.",
+        "you": "나",
+        "ready": "준비됨",
+        "accept": "수락",
+        "rematch": "재대결",
+        "rivalGone": "상대가 방을 나갔어요.",
+        "waitingAccept": "{name}의 수락을 기다리는 중…",
+        "wantsRematch": "{name}이(가) 재대결을 원해요.",
+        "column": "웨이브 {wave} · {lost, select, yes {기지 상실} other {보호막 {shields}}}"
       }
     }
   }

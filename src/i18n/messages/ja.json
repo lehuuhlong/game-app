@@ -1050,7 +1050,8 @@
     "wordStartWith": "単語は「{start}」で始めてください",
     "notEnglishWord": "「{word}」は有効な英単語ではありません。",
     "notVietnameseWord": "「{word}」は有効なベトナム語の複合語ではありません。",
-    "roomExpiredShort": "ルームの有効期限が切れました。"
+    "roomExpiredShort": "ルームの有効期限が切れました。",
+    "roomExpiredNobody": "ルームの期限切れ：3 分以内に誰も参加しませんでした。"
   },
   "resultNote": {
     "win": "勝ち",
@@ -3496,6 +3497,151 @@
         "aria": "ライフ切れ",
         "title": "ライフがなくなった！",
         "body": "このパズルで 3 回ミスしました。盤面を見直すか、新しいグリッドでやり直そう！"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "ウェーブ {n}",
+        "waveClear": "ウェーブ {n} クリア",
+        "clearLine": "+{bonus, number}  ·  正確率 {accuracy}%",
+        "heavy": "重彗星が接近中",
+        "lockOn": "入力してロックオン",
+        "combo": "コンボ {n}",
+        "pulse": "パルス",
+        "attackSent": "攻撃送信",
+        "incoming": "接近中",
+        "split": "分裂",
+        "plusPulse": "+1 パルス"
+      },
+      "lost": {
+        "connection": "接続が切れました。サーバーは切断を対戦離脱として扱います。",
+        "noResult": "サーバーから結果が届きません。接続が切れた可能性があります。",
+        "words": "単語リストを読み込めませんでした。"
+      },
+      "announceRival": "ライバル {name}：{lost, select, yes {ステーション喪失} other {シールド {shields}/3}}。",
+      "secondsLeft": "残り {n} 秒。",
+      "login": {
+        "duelTitle": "ログインして対戦",
+        "duelSubtitle": "ユーザー名を決めて 1v1 ルームを作成・参加しよう。勝利はランキングに載ります。",
+        "scoreSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングに保存しよう。"
+      },
+      "subtitle": "彗星がステーションに届く前に、その単語を入力しよう。",
+      "wave": "ウェーブ",
+      "duelWins": "対戦勝利",
+      "assist": {
+        "learn": "学習",
+        "hint": "ヒント",
+        "master": "マスター"
+      },
+      "shieldsAria": "シールド {n}/3",
+      "combo": "コンボ",
+      "pulseAria": "パルス発射、残り {n}",
+      "pulseTitle": "パルス (Enter)",
+      "nextTarget": "次のターゲット",
+      "nextTargetTitle": "次のターゲット (Tab)",
+      "resume": "再開",
+      "pause": "一時停止",
+      "resumeKey": "再開 (Esc)",
+      "pauseKey": "一時停止 (Esc)",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteShort": "ミュート",
+      "unmuteShort": "ミュート解除",
+      "vs": "vs",
+      "rival": "ライバル",
+      "inputAria": "ここに彗星の単語を入力",
+      "tapHint": "彗星をタップして狙い、入力しよう",
+      "chooseWords": "単語を選ぼう",
+      "assistLevel": "アシストレベル",
+      "assistDesc": {
+        "en": {
+          "learn": "英単語が意味と IPA の下に表示されます。",
+          "hint": "意味と IPA の下に文字の空欄。近づいた彗星は最初の文字を見せますが、得点は半分。",
+          "master": "意味と空欄だけ：英単語を自分で思い出そう。"
+        },
+        "native": {
+          "learn": "各単語の下に {roman} が表示されます。",
+          "hint": "音節の空欄。近づいた彗星は最初の音節を見せますが、得点は半分。",
+          "master": "空欄だけ：{roman} を自分で思い出そう。"
+        }
+      },
+      "typingHint": {
+        "en": "各彗星にベトナム語の意味が出ます：英単語を入力しよう。",
+        "ja": "ローマ字で入力（ヘボン式。si, ti, tu, hu も可）。",
+        "zh": "声調なしのピンインで入力（ü は v か u）。"
+      },
+      "scoreMult": "スコア <b>x{mult}</b>",
+      "playNow": "今すぐ遊ぶ",
+      "wordsFailed": "単語を読み込めません",
+      "loadingWords": "単語を読み込み中",
+      "orPress": "または <k></k> を押す",
+      "paused": "一時停止",
+      "pausedLine": "ウェーブ <b>{wave}</b>",
+      "stationLost": "ステーション喪失",
+      "wpm": "WPM",
+      "acc": "正確率",
+      "changeWords": "単語を変える",
+      "imeHint": "ラテン文字の入力に切り替えて、元の文字ではなくローマ字で入力してください。",
+      "keys": {
+        "type": "入力",
+        "next": "次のターゲット",
+        "erase": "消す",
+        "pause": "一時停止",
+        "pulse": "パルス"
+      },
+      "touchHint": "彗星をタップで狙う · Backspace で消す",
+      "wordLanguage": "単語の言語",
+      "langs": {
+        "en": "英語",
+        "ja": "日本語",
+        "zh": "中国語"
+      },
+      "levelAria": "{lang} のレベル",
+      "gameMode": "ゲームモード",
+      "solo": "ソロ",
+      "duel": "1v1 対戦",
+      "duelPanel": {
+        "title": "ライバルと対戦",
+        "create": "ルームを作成",
+        "roomCode": "ルームコード",
+        "roomCodePlaceholder": "ルームコード",
+        "join": "参加",
+        "rules": "開始時の彗星は両者同じ。20 キーのコンボごと、また重彗星を倒すたびに、ライバルへ重彗星を送ります（最大 1.5 秒に 1 つ）。ステーションを失うと負け。3:00 経過後はスコアの高いほうが勝ち。一時停止なし：タブを 5 秒隠すと棄権です。",
+        "startsIn": "対戦開始まで",
+        "vs": "vs <b>{name}</b>",
+        "rival": "ライバル",
+        "countdownHint": "コンボで重彗星を送り込もう。ステーションを守り抜け。",
+        "leaveForfeit": "退出（棄権）",
+        "interrupted": "対戦が中断されました",
+        "backToLobby": "ロビーに戻る",
+        "waitingResult": "結果を待っています…",
+        "leave": "退出",
+        "copied": "リンクをコピーしました",
+        "copyLink": "招待リンクをコピー",
+        "waitingRival": "ライバルの参加を待っています…",
+        "rivalFound": "ライバルが見つかりました、開始します…",
+        "leaveRoom": "ルームを出る"
+      },
+      "result": {
+        "draw": "引き分け",
+        "victory": "勝利",
+        "defeat": "敗北",
+        "rivalStation": "ライバルのステーションが陥落した。",
+        "myStation": "あなたのステーションが陥落した。",
+        "rivalLeft": "ライバルが対戦を抜けた。",
+        "iLeft": "あなたは対戦を抜けた。",
+        "rivalHid": "ライバルがゲームを隠したため棄権。",
+        "iHid": "タブを長く隠しすぎたため棄権。",
+        "timeDraw": "時間切れ：同点。",
+        "timeScore": "時間切れ：スコアの高いほうが勝ち。",
+        "you": "あなた",
+        "ready": "準備完了",
+        "accept": "受ける",
+        "rematch": "再戦",
+        "rivalGone": "ライバルがルームを出ました。",
+        "waitingAccept": "{name} の承諾を待っています…",
+        "wantsRematch": "{name} が再戦を希望しています。",
+        "column": "ウェーブ {wave} · {lost, select, yes {ステーション喪失} other {シールド {shields}}}"
       }
     }
   }

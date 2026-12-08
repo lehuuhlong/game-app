@@ -5,6 +5,7 @@
 import { LANGUAGES } from './words';
 import type { Language, LanguageInfo } from './words';
 import { FOCUS_RING, SEGMENTED, segmentButton } from './ui';
+import { useTranslations } from 'next-intl';
 
 interface WordPickerProps {
   language: LanguageInfo;
@@ -13,9 +14,10 @@ interface WordPickerProps {
 }
 
 export function WordPicker({ language, levelId, onSelect }: WordPickerProps) {
+  const t = useTranslations('play.typecomet');
   return (
     <>
-      <div role="group" aria-label="Word language" className={`mt-3 grid-cols-3 ${SEGMENTED}`}>
+      <div role="group" aria-label={t('wordLanguage')} className={`mt-3 grid-cols-3 ${SEGMENTED}`}>
         {LANGUAGES.map((l) => {
           const active = l.id === language.id;
           return (
@@ -26,12 +28,12 @@ export function WordPicker({ language, levelId, onSelect }: WordPickerProps) {
               onClick={() => onSelect(l.id, active ? levelId : l.levels[0].id)}
               className={segmentButton(active)}
             >
-              {l.name}
+              {t(`langs.${l.id}`)}
             </button>
           );
         })}
       </div>
-      <div role="group" aria-label={`${language.name} level`} className="mt-3 flex flex-wrap justify-center gap-1.5">
+      <div role="group" aria-label={t('levelAria', { lang: t(`langs.${language.id}`) })} className="mt-3 flex flex-wrap justify-center gap-1.5">
         {language.levels.map((lv) => {
           const active = lv.id === levelId;
           return (
@@ -66,8 +68,9 @@ export function ModeTabs({
   onChange(mode: 'solo' | 'duel'): void;
   disabled?: boolean;
 }) {
+  const t = useTranslations('play.typecomet');
   return (
-    <div role="group" aria-label="Game mode" className={`mb-3 grid-cols-2 ${SEGMENTED}`}>
+    <div role="group" aria-label={t('gameMode')} className={`mb-3 grid-cols-2 ${SEGMENTED}`}>
       {(['solo', 'duel'] as const).map((m) => (
         <button
           key={m}
@@ -77,7 +80,7 @@ export function ModeTabs({
           onClick={() => onChange(m)}
           className={`${segmentButton(mode === m)} disabled:cursor-not-allowed disabled:opacity-40`}
         >
-          {m === 'solo' ? 'Solo' : '1v1 Duel'}
+          {m === 'solo' ? t('solo') : t('duel')}
         </button>
       ))}
     </div>

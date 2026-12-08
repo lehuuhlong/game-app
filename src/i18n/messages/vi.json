@@ -1050,7 +1050,8 @@
     "wordStartWith": "Từ phải bắt đầu bằng \"{start}\"",
     "notEnglishWord": "\"{word}\" không phải từ tiếng Anh hợp lệ.",
     "notVietnameseWord": "\"{word}\" không phải từ ghép tiếng Việt hợp lệ.",
-    "roomExpiredShort": "Phòng đã hết hạn."
+    "roomExpiredShort": "Phòng đã hết hạn.",
+    "roomExpiredNobody": "Phòng đã hết hạn: không ai vào trong 3 phút."
   },
   "resultNote": {
     "win": "Thắng",
@@ -3496,6 +3497,151 @@
         "aria": "Hết mạng",
         "title": "Hết mạng rồi!",
         "body": "Bạn đã sai 3 lần ở câu này. Xem lại bàn hoặc bắt đầu lại với lưới mới!"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "ĐỢT {n}",
+        "waveClear": "QUA ĐỢT {n}",
+        "clearLine": "+{bonus, number}  ·  chính xác {accuracy}%",
+        "heavy": "Sao chổi nặng đang tới",
+        "lockOn": "Gõ để khóa mục tiêu",
+        "combo": "COMBO {n}",
+        "pulse": "XUNG",
+        "attackSent": "ĐÃ GỬI ĐÒN",
+        "incoming": "ĐANG TỚI",
+        "split": "TÁCH",
+        "plusPulse": "+1 XUNG"
+      },
+      "lost": {
+        "connection": "Mất kết nối. Máy chủ tính mất kết nối là rời trận.",
+        "noResult": "Máy chủ chưa gửi kết quả. Có thể bạn đã mất kết nối.",
+        "words": "Không tải được danh sách từ."
+      },
+      "announceRival": "Đối thủ {name}: {lost, select, yes {mất trạm} other {{shields}/3 khiên}}.",
+      "secondsLeft": "Còn {n} giây.",
+      "login": {
+        "duelTitle": "Đăng nhập để đấu",
+        "duelSubtitle": "Chọn tên người dùng để tạo hoặc vào phòng 1v1. Trận thắng sẽ lên bảng xếp hạng.",
+        "scoreSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu lên bảng xếp hạng."
+      },
+      "subtitle": "Gõ từ trên mỗi sao chổi trước khi nó chạm tới trạm của bạn.",
+      "wave": "Đợt",
+      "duelWins": "Thắng đấu",
+      "assist": {
+        "learn": "Học",
+        "hint": "Gợi ý",
+        "master": "Thành thạo"
+      },
+      "shieldsAria": "{n}/3 khiên",
+      "combo": "Combo",
+      "pulseAria": "Bắn xung, còn {n}",
+      "pulseTitle": "Xung (Enter)",
+      "nextTarget": "Mục tiêu kế",
+      "nextTargetTitle": "Mục tiêu kế (Tab)",
+      "resume": "Tiếp tục",
+      "pause": "Tạm dừng",
+      "resumeKey": "Tiếp tục (Esc)",
+      "pauseKey": "Tạm dừng (Esc)",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteShort": "Tắt tiếng",
+      "unmuteShort": "Bật tiếng",
+      "vs": "đấu",
+      "rival": "Đối thủ",
+      "inputAria": "Gõ từ trên sao chổi tại đây",
+      "tapHint": "Chạm vào sao chổi để nhắm rồi gõ",
+      "chooseWords": "Chọn bộ từ",
+      "assistLevel": "Mức hỗ trợ",
+      "assistDesc": {
+        "en": {
+          "learn": "Từ tiếng Anh hiện dưới nghĩa và phiên âm IPA.",
+          "hint": "Ô trống từng chữ cái dưới nghĩa và IPA. Sao chổi đến gần sẽ lộ chữ đầu, chỉ được nửa điểm.",
+          "master": "Chỉ có nghĩa và ô trống: tự nhớ ra từ tiếng Anh."
+        },
+        "native": {
+          "learn": "{roman} hiện dưới mỗi từ.",
+          "hint": "Ô trống theo âm tiết. Sao chổi đến gần sẽ lộ âm tiết đầu, chỉ được nửa điểm.",
+          "master": "Chỉ có ô trống: tự nhớ ra {roman}."
+        }
+      },
+      "typingHint": {
+        "en": "Mỗi sao chổi hiện nghĩa tiếng Việt: gõ từ tiếng Anh.",
+        "ja": "Gõ romaji (Hepburn; si, ti, tu, hu cũng được).",
+        "zh": "Gõ pinyin không dấu (ü gõ là v hoặc u)."
+      },
+      "scoreMult": "Điểm <b>x{mult}</b>",
+      "playNow": "Chơi ngay",
+      "wordsFailed": "Không tải được từ",
+      "loadingWords": "Đang tải từ",
+      "orPress": "hoặc nhấn <k></k>",
+      "paused": "Tạm dừng",
+      "pausedLine": "Đợt <b>{wave}</b>",
+      "stationLost": "Mất trạm",
+      "wpm": "Từ/phút",
+      "acc": "Chính xác",
+      "changeWords": "Đổi bộ từ",
+      "imeHint": "Dùng bàn phím chữ Latin — gõ phiên âm La-tinh, không gõ chữ gốc.",
+      "keys": {
+        "type": "gõ",
+        "next": "mục tiêu kế",
+        "erase": "xóa",
+        "pause": "tạm dừng",
+        "pulse": "xung"
+      },
+      "touchHint": "Chạm vào sao chổi để nhắm · Backspace để xóa",
+      "wordLanguage": "Ngôn ngữ từ",
+      "langs": {
+        "en": "Tiếng Anh",
+        "ja": "Tiếng Nhật",
+        "zh": "Tiếng Trung"
+      },
+      "levelAria": "Cấp độ {lang}",
+      "gameMode": "Chế độ chơi",
+      "solo": "Chơi đơn",
+      "duel": "Đấu 1v1",
+      "duelPanel": {
+        "title": "Đấu với đối thủ",
+        "create": "Tạo phòng",
+        "roomCode": "Mã phòng",
+        "roomCodePlaceholder": "MÃ PHÒNG",
+        "join": "Vào",
+        "rules": "Hai bên có cùng loạt sao chổi mở đầu. Mỗi combo 20 phím và mỗi sao chổi nặng bạn hạ sẽ gửi một sao chổi nặng sang đối thủ (tối đa một cái mỗi 1,5 giây). Mất trạm là thua; sau 3:00 ai nhiều điểm hơn sẽ thắng. Không tạm dừng: ẩn tab quá 5 giây là xử thua.",
+        "startsIn": "Trận bắt đầu sau",
+        "vs": "đấu với <b>{name}</b>",
+        "rival": "đối thủ",
+        "countdownHint": "Combo sẽ gửi sao chổi nặng sang đối thủ. Giữ trạm của bạn an toàn.",
+        "leaveForfeit": "Rời (xử thua)",
+        "interrupted": "Trận đấu bị gián đoạn",
+        "backToLobby": "Về sảnh",
+        "waitingResult": "Đang chờ kết quả…",
+        "leave": "Rời",
+        "copied": "Đã chép liên kết",
+        "copyLink": "Chép liên kết mời",
+        "waitingRival": "Đang chờ đối thủ vào…",
+        "rivalFound": "Đã có đối thủ, đang bắt đầu…",
+        "leaveRoom": "Rời phòng"
+      },
+      "result": {
+        "draw": "Hòa",
+        "victory": "Chiến thắng",
+        "defeat": "Thất bại",
+        "rivalStation": "Trạm của đối thủ đã sụp.",
+        "myStation": "Trạm của bạn đã sụp.",
+        "rivalLeft": "Đối thủ đã rời trận.",
+        "iLeft": "Bạn đã rời trận.",
+        "rivalHid": "Đối thủ đã ẩn trò chơi và bị xử thua.",
+        "iHid": "Tab của bạn bị ẩn quá lâu: xử thua.",
+        "timeDraw": "Hết giờ: ngang điểm.",
+        "timeScore": "Hết giờ: ai nhiều điểm hơn thắng.",
+        "you": "Bạn",
+        "ready": "Sẵn sàng",
+        "accept": "Đồng ý",
+        "rematch": "Đấu lại",
+        "rivalGone": "Đối thủ đã rời phòng.",
+        "waitingAccept": "Đang chờ {name} đồng ý…",
+        "wantsRematch": "{name} muốn đấu lại.",
+        "column": "đợt {wave} · {lost, select, yes {mất trạm} other {{shields} khiên}}"
       }
     }
   }

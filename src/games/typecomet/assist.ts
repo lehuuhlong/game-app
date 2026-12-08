@@ -49,16 +49,3 @@ export function hidesAnswer(_lang: Language, assist: AssistId): boolean {
 export function showsIpa(lang: Language, assist: AssistId): boolean {
   return lang === 'en' && assist !== 'master';
 }
-
-/** One-line explanation for the start screen. */
-export function assistDescription(lang: Language, id: AssistId): string {
-  if (lang === 'en') {
-    if (id === 'learn') return 'The English word is shown under the meaning and IPA.';
-    if (id === 'hint') return 'Letter blanks under the meaning and IPA. A late comet reveals its first letter for half points.';
-    return 'Meaning and blanks only: recall the English word yourself.';
-  }
-  const roman = lang === 'ja' ? 'romaji' : 'pinyin';
-  if (id === 'learn') return `The ${roman} is shown under each word.`;
-  if (id === 'hint') return 'Syllable blanks. A late comet reveals its first syllable for half points.';
-  return `Blanks only: recall the ${roman} yourself.`;
-}

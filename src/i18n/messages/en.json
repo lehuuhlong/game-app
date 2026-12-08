@@ -1050,7 +1050,8 @@
     "wordStartWith": "Word must start with \"{start}\"",
     "notEnglishWord": "\"{word}\" is not a valid English word.",
     "notVietnameseWord": "\"{word}\" is not a valid Vietnamese compound word.",
-    "roomExpiredShort": "Room expired."
+    "roomExpiredShort": "Room expired.",
+    "roomExpiredNobody": "Room expired: nobody joined within 3 minutes."
   },
   "resultNote": {
     "win": "Win",
@@ -3496,6 +3497,151 @@
         "aria": "Out of lives",
         "title": "Out of lives!",
         "body": "You made 3 mistakes in this puzzle. Review the board or start fresh with a new grid!"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "WAVE {n}",
+        "waveClear": "WAVE {n} CLEAR",
+        "clearLine": "+{bonus, number}  ·  {accuracy}% accuracy",
+        "heavy": "Heavy comet incoming",
+        "lockOn": "Type to lock on",
+        "combo": "COMBO {n}",
+        "pulse": "PULSE",
+        "attackSent": "ATTACK SENT",
+        "incoming": "INCOMING",
+        "split": "SPLIT",
+        "plusPulse": "+1 PULSE"
+      },
+      "lost": {
+        "connection": "Connection lost. The server counts a dropped connection as leaving the match.",
+        "noResult": "No result from the server. Your connection may have dropped.",
+        "words": "The word list failed to load."
+      },
+      "announceRival": "Rival {name}: {lost, select, yes {station lost} other {{shields} of 3 shields}}.",
+      "secondsLeft": "{n} seconds left.",
+      "login": {
+        "duelTitle": "Sign in to duel",
+        "duelSubtitle": "Pick a username to create or join a 1v1 room. Duel wins go on the leaderboard.",
+        "scoreSubtitle": "You scored {score, number}! Pick a username to save it to the global leaderboard."
+      },
+      "subtitle": "Type the word on each comet before it reaches your station.",
+      "wave": "Wave",
+      "duelWins": "Duel wins",
+      "assist": {
+        "learn": "Learn",
+        "hint": "Hint",
+        "master": "Master"
+      },
+      "shieldsAria": "{n} of 3 shields",
+      "combo": "Combo",
+      "pulseAria": "Fire pulse, {n} left",
+      "pulseTitle": "Pulse (Enter)",
+      "nextTarget": "Next target",
+      "nextTargetTitle": "Next target (Tab)",
+      "resume": "Resume",
+      "pause": "Pause",
+      "resumeKey": "Resume (Esc)",
+      "pauseKey": "Pause (Esc)",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "muteShort": "Mute",
+      "unmuteShort": "Unmute",
+      "vs": "vs",
+      "rival": "Rival",
+      "inputAria": "Type the comet words here",
+      "tapHint": "Tap a comet to target it and type",
+      "chooseWords": "Choose your words",
+      "assistLevel": "Assist level",
+      "assistDesc": {
+        "en": {
+          "learn": "The English word is shown under the meaning and IPA.",
+          "hint": "Letter blanks under the meaning and IPA. A late comet reveals its first letter for half points.",
+          "master": "Meaning and blanks only: recall the English word yourself."
+        },
+        "native": {
+          "learn": "The {roman} is shown under each word.",
+          "hint": "Syllable blanks. A late comet reveals its first syllable for half points.",
+          "master": "Blanks only: recall the {roman} yourself."
+        }
+      },
+      "typingHint": {
+        "en": "Each comet shows a Vietnamese meaning: type the English word.",
+        "ja": "Type the romaji (Hepburn; si, ti, tu, hu also work).",
+        "zh": "Type toneless pinyin (ü as v or u)."
+      },
+      "scoreMult": "Score <b>x{mult}</b>",
+      "playNow": "Play now",
+      "wordsFailed": "Words failed to load",
+      "loadingWords": "Loading words",
+      "orPress": "or press <k></k>",
+      "paused": "Paused",
+      "pausedLine": "Wave <b>{wave}</b>",
+      "stationLost": "Station lost",
+      "wpm": "WPM",
+      "acc": "Acc",
+      "changeWords": "Change words",
+      "imeHint": "Use a Latin keyboard layout — type the romanization, not the native script.",
+      "keys": {
+        "type": "type",
+        "next": "next target",
+        "erase": "erase",
+        "pause": "pause",
+        "pulse": "pulse"
+      },
+      "touchHint": "Tap a comet to target it · Backspace erases",
+      "wordLanguage": "Word language",
+      "langs": {
+        "en": "English",
+        "ja": "Japanese",
+        "zh": "Chinese"
+      },
+      "levelAria": "{lang} level",
+      "gameMode": "Game mode",
+      "solo": "Solo",
+      "duel": "1v1 duel",
+      "duelPanel": {
+        "title": "Duel a rival",
+        "create": "Create room",
+        "roomCode": "Room code",
+        "roomCodePlaceholder": "ROOM CODE",
+        "join": "Join",
+        "rules": "Same opening comets for both. Every 20-key combo, and every heavy comet you type down, sends a heavy comet to your rival (at most one every 1.5 s). Lose your station and you lose; after 3:00 the higher score wins. No pausing: a tab hidden for 5 s forfeits.",
+        "startsIn": "Duel starts in",
+        "vs": "vs <b>{name}</b>",
+        "rival": "rival",
+        "countdownHint": "Combos send heavy comets across. Keep your station alive.",
+        "leaveForfeit": "Leave (forfeit)",
+        "interrupted": "Duel interrupted",
+        "backToLobby": "Back to lobby",
+        "waitingResult": "Waiting for the result…",
+        "leave": "Leave",
+        "copied": "Link copied",
+        "copyLink": "Copy invite link",
+        "waitingRival": "Waiting for a rival to join…",
+        "rivalFound": "Rival found, starting…",
+        "leaveRoom": "Leave room"
+      },
+      "result": {
+        "draw": "Draw",
+        "victory": "Victory",
+        "defeat": "Defeat",
+        "rivalStation": "Your rival's station fell.",
+        "myStation": "Your station fell.",
+        "rivalLeft": "Your rival left the match.",
+        "iLeft": "You left the match.",
+        "rivalHid": "Your rival hid their game and forfeited.",
+        "iHid": "Your tab was hidden too long: forfeited.",
+        "timeDraw": "Time's up: dead even.",
+        "timeScore": "Time's up: the higher score wins.",
+        "you": "You",
+        "ready": "Ready",
+        "accept": "Accept",
+        "rematch": "Rematch",
+        "rivalGone": "Your rival left the room.",
+        "waitingAccept": "Waiting for {name} to accept…",
+        "wantsRematch": "{name} wants a rematch.",
+        "column": "wave {wave} · {lost, select, yes {station lost} other {{shields} shields}}"
       }
     }
   }
