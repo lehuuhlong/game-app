@@ -10,6 +10,7 @@ import { GenrePill } from '@/components/wall/Genre';
 import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, GENRES, HEADING, LABEL, SEGMENTS, genreOf, segment } from '@/components/wall/ui';
 import { formatNumber, type GameRecord } from './records';
+import { useTranslations } from 'next-intl';
 
 /** Index card used by the profile's summary and breakdown blocks. */
 export const PROFILE_PANEL = 'sheet relative rounded-[6px]';
@@ -23,12 +24,8 @@ const TAPES = ['var(--tape)', 'var(--tape-pink)', 'var(--tape-blue)', 'var(--tap
 
 /* ── Record grid ─────────────────────────────────────────────────── */
 
-const FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'solo', label: 'Solo & arcade' },
-  { id: 'duel', label: 'Duels' },
-] as const;
-type Filter = (typeof FILTERS)[number]['id'];
+const FILTERS = ['all', 'solo', 'duel'] as const;
+type Filter = (typeof FILTERS)[number];
 
 function WinBar({ wins, total }: { wins: number; total: number }) {
   const pct = total > 0 ? (wins / total) * 100 : 0;
@@ -45,6 +42,8 @@ function RecordCard({ record, index }: { record: GameRecord; index: number }) {
   const reduce = useReducedMotion();
   usePausedSvg(artRef, reduce || !hovered);
 
+  const t = useTranslations('profile.records');
+  const tg = useTranslations('genres');
   const dim = !record.played;
   const game = GAMES.find((g) => g.id === record.id);
   const genre = game ? genreOf(game) : null;
@@ -62,7 +61,7 @@ function RecordCard({ record, index }: { record: GameRecord; index: number }) {
       href={record.route}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      aria-label={`${record.title}: ${record.headlineLabel} ${record.headline}. Play ${record.title}`}
+      aria-label={t('cardLabel', { game: record.title, label: t(`labels.${record.headlineLabel}`), value: record.headline })}
       className={`sheet lift group flex h-full flex-col rounded-[6px] [--lift-rot:0.4deg] ${FOCUS}`}
     >
       <div aria-hidden="true" className="relative px-3 pt-4">
@@ -79,7 +78,7 @@ function RecordCard({ record, index }: { record: GameRecord; index: number }) {
         </div>
         {dim && (
           <span className="absolute left-5 top-6 inline-flex h-6 -rotate-3 items-center rounded-[4px] border border-border bg-paper px-2 font-hand text-[13px] font-bold text-foreground-muted shadow-surface-sm">
-            Not played yet
+            {t('notPlayed')}
           </span>
         )}
       </div>
@@ -90,15 +89,15 @@ function RecordCard({ record, index }: { record: GameRecord; index: number }) {
             {record.title}
           </h3>
           {duel ? (
-            <GenrePill genre="duels">Duel</GenrePill>
+            <GenrePill genre="duels">{t('duel')}</GenrePill>
           ) : genre ? (
-            <GenrePill genre={genre}>{GENRES[genre].label}</GenrePill>
+            <GenrePill genre={genre}>{tg(genre)}</GenrePill>
           ) : null}
         </div>
 
         <div className="mt-3 flex items-baseline justify-between gap-3">
           <p className={`font-mono text-[26px] font-bold leading-none tabular-nums ${dim ? 'text-foreground-muted' : 'text-foreground'}`}>{record.headline}</p>
-          <p className="font-hand text-[13px] text-foreground-muted">{record.headlineLabel}</p>
+          <p className="font-hand text-[13px] text-foreground-muted">{t(`labels.${record.headlineLabel}`)}</p>
         </div>
 
         {duel && record.total !== undefined && record.total > 0 && (
@@ -111,7 +110,7 @@ function RecordCard({ record, index }: { record: GameRecord; index: number }) {
           <dl className="mt-auto grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2 pt-3">
             {record.lines.map((l) => (
               <div key={l.label} className="min-w-0 border-t border-dashed border-border-hover pt-2.5">
-                <dt className="truncate text-[12px] text-foreground-muted">{l.label}</dt>
+                <dt className="truncate text-[12px] text-foreground-muted">{t(`labels.${l.label}`)}</dt>
                 <dd className="mt-0.5 truncate font-mono text-[13px] font-semibold tabular-nums text-foreground-secondary">{l.value}</dd>
               </div>
             ))}
@@ -125,6 +124,7 @@ function RecordCard({ record, index }: { record: GameRecord; index: number }) {
 export function RecordGrid({ records }: { records: GameRecord[] }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [playedOnly, setPlayedOnly] = useState(false);
+  const t = useTranslations('profile.records');
 
   const counts = useMemo(
     () => ({
@@ -146,17 +146,17 @@ export function RecordGrid({ records }: { records: GameRecord[] }) {
     <section aria-labelledby="records-title" className="mt-14 sm:mt-16">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <h2 id="records-title" className={`${HEADING} text-[clamp(1.375rem,2.4vw,1.75rem)] leading-none`}>
-          Game records
+          {t('title')}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Filter records" className={`${SEGMENTS} max-w-full overflow-x-auto [scrollbar-width:none]`}>
-            {FILTERS.map((f) => {
-              const active = f.id === filter;
+          <div role="group" aria-label={t('filter')} className={`${SEGMENTS} max-w-full overflow-x-auto [scrollbar-width:none]`}>
+            {FILTERS.map((id) => {
+              const active = id === filter;
               return (
-                <button key={f.id} type="button" aria-pressed={active} onClick={() => setFilter(f.id)} className={`${segment(active)} gap-2`}>
+                <button key={id} type="button" aria-pressed={active} onClick={() => setFilter(id)} className={`${segment(active)} gap-2`}>
                   {active && <SegmentPill id="record-filter" />}
-                  <span className="relative">{f.label}</span>
-                  <span className={`relative font-mono text-[12px] tabular-nums ${active ? 'text-foreground-secondary' : 'text-foreground-muted'}`}>{counts[f.id]}</span>
+                  <span className="relative">{t(`filters.${id}`)}</span>
+                  <span className={`relative font-mono text-[12px] tabular-nums ${active ? 'text-foreground-secondary' : 'text-foreground-muted'}`}>{counts[id]}</span>
                 </button>
               );
             })}
@@ -168,13 +168,13 @@ export function RecordGrid({ records }: { records: GameRecord[] }) {
             <span aria-hidden="true" className={`relative h-4 w-7 rounded-full transition-colors duration-200 ${playedOnly ? 'bg-accent' : 'bg-border-hover'}`}>
               <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-[left] duration-200 ${playedOnly ? 'left-3.5' : 'left-0.5'}`} />
             </span>
-            Played only
+            {t('playedOnly')}
           </label>
         </div>
       </div>
 
       {shown.length === 0 ? (
-        <p className="py-10 font-hand text-[17px] text-foreground-muted">No records in this view yet.</p>
+        <p className="py-10 font-hand text-[17px] text-foreground-muted">{t('empty')}</p>
       ) : (
         <ul className="mt-7 grid grid-cols-1 gap-x-5 gap-y-6 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map((r, i) => (
@@ -194,24 +194,25 @@ export function DuelLedger({ records }: { records: GameRecord[] }) {
   const duels = records.filter((r) => r.kind === 'duel').sort((a, b) => (b.total ?? 0) - (a.total ?? 0));
   const max = Math.max(1, ...duels.map((d) => d.total ?? 0));
   const any = duels.some((d) => (d.total ?? 0) > 0);
+  const t = useTranslations('profile.records');
 
   return (
     <div className={`${PROFILE_PANEL} p-5 sm:p-7`}>
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className={PANEL_TITLE}>Duel ledger</h3>
+        <h3 className={PANEL_TITLE}>{t('ledger')}</h3>
         <p className="flex items-center gap-4 font-hand text-[14px] text-foreground-muted">
           <span className="flex items-center gap-1.5">
             <span className={`h-2 w-2 rounded-full ${WIN_BG}`} aria-hidden="true" />
-            Wins
+            {t('labels.wins')}
           </span>
           <span className="flex items-center gap-1.5">
             <span className={`h-2 w-2 rounded-full ${LOSS_BG}`} aria-hidden="true" />
-            Losses
+            {t('labels.losses')}
           </span>
         </p>
       </div>
       {!any ? (
-        <p className="mt-5 text-pretty font-hand text-[16px] text-foreground-muted">No duels yet. Open a room in Chess, Caro or Battleship and the ledger fills in.</p>
+        <p className="mt-5 text-pretty font-hand text-[16px] text-foreground-muted">{t('noDuels')}</p>
       ) : (
         <ul className="mt-6 space-y-3.5">
           {duels.map((d) => {
@@ -244,18 +245,19 @@ export function WordleChart({ distribution, played }: { distribution: number[]; 
   const solved = distribution.reduce((a, b) => a + b, 0);
   const max = Math.max(1, ...distribution);
   const avg = solved > 0 ? distribution.reduce((acc, c, i) => acc + c * (i + 1), 0) / solved : 0;
+  const t = useTranslations('profile.records');
 
   return (
     <div className={`${PROFILE_PANEL} p-5 sm:p-7`}>
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className={PANEL_TITLE}>Wordle guesses</h3>
-        {solved > 0 && <p className="font-hand text-[15px] tabular-nums text-foreground-muted">avg <span className="font-bold text-pen">{avg.toFixed(2)}</span></p>}
+        <h3 className={PANEL_TITLE}>{t('wordle')}</h3>
+        {solved > 0 && <p className="font-hand text-[15px] tabular-nums text-foreground-muted">{t.rich('avg', { avg: avg.toFixed(2), b: (c) => <span className="font-bold text-pen">{c}</span> })}</p>}
       </div>
       {played === 0 ? (
-        <p className="mt-5 text-pretty font-hand text-[16px] text-foreground-muted">No Wordle games yet. Solve one and your guess spread shows up here.</p>
+        <p className="mt-5 text-pretty font-hand text-[16px] text-foreground-muted">{t('noWordle')}</p>
       ) : (
         <>
-          <ol className="mt-6 space-y-2" aria-label="Wins by number of guesses">
+          <ol className="mt-6 space-y-2" aria-label={t('byGuesses')}>
             {distribution.map((count, i) => (
               <li key={i} className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-3">
                 <span className="font-hand text-[15px] font-bold tabular-nums text-pen">{i + 1}</span>
@@ -273,7 +275,7 @@ export function WordleChart({ distribution, played }: { distribution: number[]; 
             ))}
           </ol>
           <p className="mt-5 font-hand text-[15px] tabular-nums text-foreground-muted">
-            {formatNumber(solved)} solved of {formatNumber(played)} played
+            {t('solvedOf', { solved: formatNumber(solved), played: formatNumber(played) })}
           </p>
         </>
       )}

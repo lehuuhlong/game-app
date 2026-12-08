@@ -19,6 +19,7 @@ import {
   wordleDistribution,
   type ProfileData,
 } from '@/components/profile/records';
+import { useTranslations } from 'next-intl';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -28,6 +29,7 @@ const sameName = (a?: string | null, b?: string | null) =>
 export default function PlayerPage() {
   const params = useParams<{ username: string }>();
   const username = decodeURIComponent(params.username ?? '');
+  const t = useTranslations('profile.page');
   const router = useRouter();
   const { user, logout } = useAuth();
   const isOwner = sameName(user?.username, username);
@@ -85,12 +87,12 @@ export default function PlayerPage() {
     const wins = duels.reduce((a, d) => a + (d.wins ?? 0), 0);
     const total = duels.reduce((a, d) => a + (d.total ?? 0), 0);
     return [
-      { label: 'Games played', value: `${played}`, hint: `of ${records.length} with a record` },
-      { label: 'Duel record', value: total > 0 ? `${wins}–${total - wins}` : '—', hint: `${formatNumber(total)} duels` },
-      { label: 'Duel win rate', value: total > 0 ? `${Math.round((wins / total) * 100)}%` : '—', hint: 'across all duel games' },
-      { label: 'Matches', value: matchTotal === null ? '…' : formatNumber(matchTotal), hint: 'recorded, all games' },
+      { label: t('gamesPlayed'), value: `${played}`, hint: t('gamesPlayedHint', { total: records.length }) },
+      { label: t('duelRecord'), value: total > 0 ? `${wins}–${total - wins}` : '—', hint: t('duelsHint', { count: total, n: formatNumber(total) }) },
+      { label: t('duelWinRate'), value: total > 0 ? `${Math.round((wins / total) * 100)}%` : '—', hint: t('duelWinRateHint') },
+      { label: t('matches'), value: matchTotal === null ? '…' : formatNumber(matchTotal), hint: t('matchesHint') },
     ];
-  }, [records, matchTotal]);
+  }, [records, matchTotal, t]);
 
   const wordle = records.find((r) => r.id === 'wordle');
   const wordlePlayed = profile ? Math.max(profile.wordleTotal ?? 0, profile.wordleWins ?? 0) : 0;
@@ -105,11 +107,11 @@ export default function PlayerPage() {
           <svg width="18" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M24.5 8.5C18 7.2 11 7 3 8M7.5 3.3 2.5 8l5 4.7" />
           </svg>
-          Leaderboard
+          {t('back')}
         </Link>
 
         {status === 'loading' ? (
-          <div className={`${PROFILE_PANEL} mt-4 flex items-center gap-6 p-5 motion-safe:animate-pulse sm:p-8`} aria-busy="true" aria-label="Loading player profile">
+          <div className={`${PROFILE_PANEL} mt-4 flex items-center gap-6 p-5 motion-safe:animate-pulse sm:p-8`} aria-busy="true" aria-label={t('loading')}>
             <span className="h-20 w-20 shrink-0 rounded-full bg-border/70 sm:h-28 sm:w-28" />
             <div className="space-y-3">
               <span className="block h-9 w-56 max-w-full rounded-lg bg-border/70" />
@@ -119,27 +121,27 @@ export default function PlayerPage() {
         ) : status === 'missing' || status === 'error' || !profile ? (
           <div className="mt-12 max-w-xl">
             <h1 className={`${HEADING} text-[clamp(2rem,4vw,2.75rem)] leading-tight`}>
-              {status === 'error' ? 'Profile unavailable' : 'Player not found'}
+              {status === 'error' ? t('unavailable') : t('notFound')}
             </h1>
             <p className="mt-3 text-pretty font-hand text-[18px] text-foreground-secondary">
               {status === 'error'
-                ? 'The profile could not load right now. Check your connection and try again.'
-                : `No player is called “${username}”. They may have changed their name.`}
+                ? t('unavailableNote')
+                : t('notFoundNote', { name: username })}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               {status === 'error' && (
                 <button type="button" onClick={() => load()} className={BTN_PRIMARY}>
-                  Try again
+                  {t('retry')}
                 </button>
               )}
               <Link href="/leaderboard" className={BTN_SECONDARY}>
-                Browse the leaderboard
+                {t('browse')}
               </Link>
             </div>
           </div>
         ) : (
           <>
-            <section aria-label="Player summary" className={`${PROFILE_PANEL} taped-corners mt-6`}>
+            <section aria-label={t('summary')} className={`${PROFILE_PANEL} taped-corners mt-6`}>
               <ProfileHeader
                 rewards={rewards}
                 profile={profile}
@@ -168,7 +170,7 @@ export default function PlayerPage() {
 
             <RecordGrid records={records} />
 
-            <section aria-label="Breakdowns" className="mt-14 grid grid-cols-1 gap-4 sm:mt-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <section aria-label={t('breakdowns')} className="mt-14 grid grid-cols-1 gap-4 sm:mt-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
               <DuelLedger records={records} />
               {wordle && <WordleChart distribution={wordleDistribution(profile)} played={wordlePlayed} />}
             </section>

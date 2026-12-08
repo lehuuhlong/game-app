@@ -165,6 +165,7 @@ const EXACT: Record<string, string> = {
   "This game cannot be watched.": "cantWatchGame",
   "You are playing in this room.": "playingHere",
   "This match has too many spectators right now.": "tooManySpectators",
+  "Could not update the avatar": "avatarUpdateFailed",
 };
 
 /** Messages with numbers: pattern, key, and the names of the captured values. */
