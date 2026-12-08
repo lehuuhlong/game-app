@@ -3418,6 +3418,85 @@
         "empty": "Ô {n} trống"
       },
       "touchHint": "Kéo khối vào lưới, hoặc chạm vào khối rồi chạm vào ô"
+    },
+    "nonogram": {
+      "subtitle": "Suy luận từ các con số để thắp sáng lưới và hé lộ tranh pixel sinh động",
+      "selectDifficulty": "Chọn độ khó",
+      "livesPerGame": "3 mạng mỗi ván",
+      "levels": {
+        "easy": {
+          "name": "Dễ",
+          "desc": "Lưới 5×5 nhanh gọn. Hợp cho người mới và giải nhanh.",
+          "time": "~1 phút"
+        },
+        "medium": {
+          "name": "Vừa",
+          "desc": "Lưới 10×10 cân bằng. Suy luận chiến thuật thú vị với các dải nhiều ô.",
+          "time": "~3–5 phút"
+        },
+        "hard": {
+          "name": "Khó",
+          "desc": "Lưới 15×15 nâng cao. Đối chiếu logic sâu cho cao thủ giải đố.",
+          "time": "~8–12 phút"
+        }
+      },
+      "best": "Nhanh nhất",
+      "playLevel": "Chơi {level} ({size})",
+      "guide": {
+        "left": "Chuột trái:",
+        "fill": "Tô ô",
+        "right": "Chuột phải:",
+        "cross": "Đánh dấu X",
+        "lives": "3 mạng:",
+        "shake": "sai thì bàn rung"
+      },
+      "howToPlay": "Cách chơi",
+      "soundOn": "Âm thanh: bật",
+      "soundOff": "Âm thanh: tắt",
+      "dealing": "Đang chia bức tranh hôm nay…",
+      "close": "Đóng",
+      "rules": {
+        "objective": "<b>1. Mục tiêu:</b> Dùng các con số ở mỗi hàng và cột để suy ra và thắp sáng đúng các ô neon, hé lộ bức tranh pixel ẩn.",
+        "clues": "<b>2. Số gợi ý:</b> Mỗi số là một dải ô tô liền nhau trong hàng hoặc cột đó. Ví dụ, <code>3 1</code> nghĩa là 3 ô tô liền, sau đó ít nhất một ô trống, rồi 1 ô tô.",
+        "controls": "3. Điều khiển:",
+        "fill": "<b>Chuột trái / kéo:</b> tô ô bằng biểu tượng của bức tranh.",
+        "cross": "<b>Chuột phải / kéo:</b> đánh dấu X vào ô (loại trừ ô trống).",
+        "mistakes": "<b>4. Lỗi & tim:</b> Bạn có 3 tim. Tô hoặc đánh X sai mất 1 tim, bàn rung và ô được sửa tự động. Mất cả 3 tim là thua!",
+        "gotIt": "Hiểu rồi, chơi thôi!"
+      },
+      "backTitle": "Về chọn màn (Esc)",
+      "levelsLink": "Chọn màn",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "hud": {
+        "fill": "Chuột trái: tô",
+        "cross": "Chuột phải: đánh X"
+      },
+      "time": "Thời gian",
+      "bestTitle": "Thời gian giải nhanh nhất của bạn ở cỡ lưới này",
+      "livesAria": "Còn {left}/3 mạng",
+      "lifeLost": "−1 mạng",
+      "hints": {
+        "left": "Chuột trái: <b>tô ô</b>",
+        "right": "Chuột phải: <b>đánh X</b>",
+        "drag": "Kéo: <b>tô liên tục</b>"
+      },
+      "won": {
+        "aria": "Đã giải {title}",
+        "stamp": "Đã giải",
+        "title": "Đã giải {title}!",
+        "body": "Bạn đã hé lộ bức tranh pixel ẩn!",
+        "record": "Thời gian nhanh nhất mới!",
+        "stars": "{stars}/3 sao",
+        "next": "Chơi câu tiếp theo"
+      },
+      "mistakes": "Lỗi",
+      "changeLevel": "Đổi màn",
+      "lost": {
+        "aria": "Hết mạng",
+        "title": "Hết mạng rồi!",
+        "body": "Bạn đã sai 3 lần ở câu này. Xem lại bàn hoặc bắt đầu lại với lưới mới!"
+      }
     }
   }
 }

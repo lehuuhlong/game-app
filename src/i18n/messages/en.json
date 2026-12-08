@@ -3418,6 +3418,85 @@
         "empty": "Slot {n} empty"
       },
       "touchHint": "Drag a piece onto the grid, or tap a piece then tap a cell"
+    },
+    "nonogram": {
+      "subtitle": "Deduce numerical clues to illuminate the matrix & reveal lively pixel art",
+      "selectDifficulty": "Select difficulty",
+      "livesPerGame": "3 lives per game",
+      "levels": {
+        "easy": {
+          "name": "Easy",
+          "desc": "Quick & breezy 5×5 matrix. Perfect for beginners and fast arcade solves.",
+          "time": "~1 min"
+        },
+        "medium": {
+          "name": "Medium",
+          "desc": "Balanced 10×10 grid. Satisfying tactical deduction with multi-cell lines.",
+          "time": "~3–5 min"
+        },
+        "hard": {
+          "name": "Hard",
+          "desc": "Advanced 15×15 matrix. Deep logical cross-referencing for puzzle veterans.",
+          "time": "~8–12 min"
+        }
+      },
+      "best": "Best",
+      "playLevel": "Play {level} ({size})",
+      "guide": {
+        "left": "Left click:",
+        "fill": "Fill",
+        "right": "Right click:",
+        "cross": "Cross out",
+        "lives": "3 lives:",
+        "shake": "mistakes shake the board"
+      },
+      "howToPlay": "How to play",
+      "soundOn": "Sound: on",
+      "soundOff": "Sound: off",
+      "dealing": "Dealing today’s picture…",
+      "close": "Close",
+      "rules": {
+        "objective": "<b>1. Objective:</b> Use the numbers on each row and column to deduce and illuminate the correct neon cells, revealing a hidden pixel picture.",
+        "clues": "<b>2. Clue numbers:</b> Each number represents a consecutive run of filled cells in that row or column. For example, <code>3 1</code> means a group of 3 filled cells, followed by at least one empty cell, then 1 filled cell.",
+        "controls": "3. Controls:",
+        "fill": "<b>Left click / drag:</b> fill a cell with the picture's icon.",
+        "cross": "<b>Right click / drag:</b> mark a cell with a cross (rule out empty cells).",
+        "mistakes": "<b>4. Mistakes & hearts:</b> You start with 3 hearts. A wrong fill or cross costs 1 heart, shakes the board and corrects the cell. Lose all 3 and the game is over!",
+        "gotIt": "Got it, let's play!"
+      },
+      "backTitle": "Back to level select (Esc)",
+      "levelsLink": "Levels",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "hud": {
+        "fill": "Left click: fill",
+        "cross": "Right click: cross out"
+      },
+      "time": "Time",
+      "bestTitle": "Your best clear time for this grid size",
+      "livesAria": "{left} of 3 lives left",
+      "lifeLost": "−1 life",
+      "hints": {
+        "left": "Left click: <b>fill</b>",
+        "right": "Right click: <b>cross out</b>",
+        "drag": "Drag: <b>paint a line</b>"
+      },
+      "won": {
+        "aria": "{title} solved",
+        "stamp": "Solved",
+        "title": "{title} solved!",
+        "body": "You revealed the hidden pixel art!",
+        "record": "New fastest time!",
+        "stars": "{stars} of 3 stars",
+        "next": "Play next puzzle"
+      },
+      "mistakes": "Mistakes",
+      "changeLevel": "Change level",
+      "lost": {
+        "aria": "Out of lives",
+        "title": "Out of lives!",
+        "body": "You made 3 mistakes in this puzzle. Review the board or start fresh with a new grid!"
+      }
     }
   }
 }
