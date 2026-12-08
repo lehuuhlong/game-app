@@ -2,6 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 
 export type MatchOutcome = 'win' | 'loss' | 'draw';
 
@@ -10,8 +11,6 @@ const NOTE: Record<MatchOutcome, string> = {
   loss: 'var(--sticky-pink)',
   draw: 'var(--sticky)',
 };
-
-const STAMP: Record<MatchOutcome, string> = { win: 'Win', loss: 'Loss', draw: 'Draw' };
 
 /**
  * The end-of-match card of the duel games: a sticky note in the outcome's color, taped beside
@@ -32,6 +31,7 @@ export function ResultNote({
   className?: string;
 }) {
   const reduce = useReducedMotion();
+  const t = useTranslations('resultNote');
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 14, scale: 0.97 }}
@@ -45,7 +45,7 @@ export function ResultNote({
         aria-hidden="true"
         className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[15px] [--stamp-delay:0.15s] [--stamp-rot:14deg]"
       >
-        {STAMP[outcome]}
+        {t(outcome)}
       </span>
       <h3 className="font-hand text-[1.9rem] font-bold leading-none tracking-[-0.005em]">{title}</h3>
       {detail && <div className="mt-2 text-sm font-medium text-[#5b5230]">{detail}</div>}

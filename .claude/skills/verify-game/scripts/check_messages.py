@@ -31,8 +31,6 @@ MESSAGES = ROOT / "src" / "i18n" / "messages"
 CONFIG = ROOT / "src" / "i18n" / "config.ts"
 GAMES = ROOT / "src" / "config" / "games.ts"
 
-# "{name" at the start of an ICU argument: "{count}", "{count, plural, ...}", "{n, number}".
-ARGUMENT = re.compile(r"\{\s*([A-Za-z_][\w]*)\s*[,}]")
 TAG = re.compile(r"</?([A-Za-z][\w-]*)>")
 
 
@@ -57,8 +55,68 @@ def shape(value: object) -> str:
     return type(value).__name__
 
 
+def arguments(text: str) -> set[str]:
+    """ICU argument names: "{count}", "{n, number}", and those of plural/select branches.
+    Branch bodies ("{kind, select, Tier {Tier} other {Stage}}") are message text, not
+    arguments, so they are scanned as text."""
+    names: set[str] = set()
+    i = 0
+
+    def message(stop_at_close: bool) -> None:
+        nonlocal i
+        while i < len(text):
+            ch = text[i]
+            if ch == "{":
+                i += 1
+                argument()
+            elif ch == "}" and stop_at_close:
+                i += 1
+                return
+            else:
+                i += 1
+
+    def argument() -> None:
+        nonlocal i
+        end = i
+        while end < len(text) and text[end] not in ",}":
+            end += 1
+        name = text[i:end].strip()
+        if re.fullmatch(r"[A-Za-z_]\w*", name):
+            names.add(name)
+        i = end
+        if i < len(text) and text[i] == "}":
+            i += 1
+            return
+        i += 1  # the comma after the name
+        end = i
+        while end < len(text) and text[end] not in ",}":
+            end += 1
+        kind = text[i:end].strip()
+        i = end
+        if kind not in ("plural", "select", "selectordinal") or i >= len(text) or text[i] == "}":
+            depth = 1
+            while i < len(text) and depth:
+                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                i += 1
+            return
+        i += 1  # the comma after the type
+        while i < len(text):
+            ch = text[i]
+            if ch == "{":
+                i += 1
+                message(True)
+            elif ch == "}":
+                i += 1
+                return
+            else:
+                i += 1
+
+    message(False)
+    return names
+
+
 def tokens(text: str) -> tuple[set[str], set[str]]:
-    return set(ARGUMENT.findall(text)), set(TAG.findall(text))
+    return arguments(text), set(TAG.findall(text))
 
 
 def locales() -> list[str]:
