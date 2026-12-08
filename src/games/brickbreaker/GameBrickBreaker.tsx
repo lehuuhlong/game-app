@@ -1,15 +1,32 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBrickBreakerEngine, V_WIDTH, V_HEIGHT } from './useBrickBreakerEngine';
+import type { PowerUpType } from './types';
 import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { ContinueOffer, useContinue } from '@/components/progress';
 import { Glyph } from '@/components/notebook/Glyph';
+import { useTranslations } from 'next-intl';
 
 export function GameBrickBreaker() {
+  const t = useTranslations('play.brickbreaker');
+  const tc = useTranslations('play.common');
+  const bold = (chunks: React.ReactNode) => <strong className="text-slate-200">{chunks}</strong>;
+  const powerUpLabels = useMemo<Record<PowerUpType, string>>(
+    () => ({
+      laser: t('pickup.laser'),
+      multiball: t('pickup.multiball'),
+      expand: t('pickup.expand'),
+      fireball: t('pickup.fireball'),
+      slow: t('pickup.slow'),
+      life: t('pickup.life'),
+      bomb: t('pickup.bomb'),
+    }),
+    [t],
+  );
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession('brickbreaker');
 
@@ -26,7 +43,7 @@ export function GameBrickBreaker() {
     pauseGame,
     toggleMute,
     nextLevel,
-  } = useBrickBreakerEngine(userDbBest);
+  } = useBrickBreakerEngine(userDbBest, powerUpLabels);
   const cont = useContinue('brickbreaker', Boolean(user));
   const isOver = hudState.status === 'GAME_OVER';
 
@@ -355,8 +372,8 @@ export function GameBrickBreaker() {
       <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${(lastScoreRef.current || hudState.score).toLocaleString()}! Choose a username to save your score to the global leaderboard.`}
+          title={tc('saveTitle')}
+          subtitle={t('loginSubtitle', { score: lastScoreRef.current || hudState.score })}
           onSuccess={() => {
             setShowLogin(false);
           }}
@@ -371,7 +388,7 @@ export function GameBrickBreaker() {
             Brick Breaker
           </h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
-            Shatter glass bricks, master deflection angles, and chase high score combos.
+            {t('subtitle')}
           </p>
         </div>
 
@@ -379,7 +396,7 @@ export function GameBrickBreaker() {
         <div className="flex items-center gap-3">
           <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Score
+              {tc('score')}
             </span>
             <span className="font-mono text-lg font-bold text-foreground tabular-nums">
               {hudState.score.toLocaleString()}
@@ -387,7 +404,7 @@ export function GameBrickBreaker() {
           </div>
           <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Stage
+              {t('stage')}
             </span>
             <span className="font-mono text-lg font-bold text-foreground tabular-nums">
               {hudState.level}
@@ -395,7 +412,7 @@ export function GameBrickBreaker() {
           </div>
           <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Best
+              {tc('best')}
             </span>
             <span className="font-mono text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
               {displayHighScore.toLocaleString()}
@@ -414,14 +431,14 @@ export function GameBrickBreaker() {
           <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
             D
           </kbd>
-          <span>move</span>
+          <span>{t('bar.move')}</span>
           <span className="mx-1 text-border">|</span>
           <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-            Space
+            {tc('space')}
           </kbd>
-          <span>launch / laser</span>
+          <span>{t('bar.launch')}</span>
           <span className="mx-1 text-border">|</span>
-          <span>drag to steer</span>
+          <span>{t('bar.drag')}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -431,8 +448,8 @@ export function GameBrickBreaker() {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs font-medium transition-all cursor-pointer ${
               hudState.isMuted ? 'bg-pen-light text-pen' : 'text-foreground-secondary hover:bg-surface-hover hover:text-foreground'
             }`}
-            title={hudState.isMuted ? 'Unmute Sound' : 'Mute Sound'}
-            aria-label={hudState.isMuted ? 'Unmute sound' : 'Mute sound'}
+            title={hudState.isMuted ? t('unmute') : t('mute')}
+            aria-label={hudState.isMuted ? t('unmute') : t('mute')}
             aria-pressed={hudState.isMuted}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -458,7 +475,7 @@ export function GameBrickBreaker() {
               <polyline points="1 4 1 10 7 10" />
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
             </svg>
-            <span>Restart</span>
+            <span>{tc('restart')}</span>
           </button>
         </div>
       </div>
@@ -475,9 +492,9 @@ export function GameBrickBreaker() {
         >
           <div className="flex items-center gap-1.5">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Shields
+              {t('shields')}
             </span>
-            <div className="flex items-center gap-1" role="img" aria-label={`${hudState.lives} shields`}>
+            <div className="flex items-center gap-1" role="img" aria-label={t('shieldsAria', { count: hudState.lives })}>
               {[1, 2, 3, 4, 5].slice(0, Math.max(3, hudState.lives)).map((heartIndex) => (
                 <span
                   key={heartIndex}
@@ -501,17 +518,17 @@ export function GameBrickBreaker() {
           <div className="flex items-center gap-1.5">
             {hudState.activePowerups.laser > 0 && (
               <span className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-surface px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-accent shadow-surface-sm">
-                LASER {hudState.activePowerups.laser}s
+                {t('badge.laser', { s: hudState.activePowerups.laser })}
               </span>
             )}
             {hudState.activePowerups.expand > 0 && (
               <span className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-surface px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#9a6a06] shadow-surface-sm">
-                <Glyph name="arrows-h" size={11} /> EXPAND {hudState.activePowerups.expand}s
+                <Glyph name="arrows-h" size={11} /> {t('badge.expand', { s: hudState.activePowerups.expand })}
               </span>
             )}
             {hudState.activePowerups.fireball > 0 && (
               <span className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-surface px-2 py-0.5 font-mono text-[11px] font-bold text-pen shadow-surface-sm">
-                FIREBALL
+                {t('badge.fireball')}
               </span>
             )}
           </div>
@@ -542,7 +559,7 @@ export function GameBrickBreaker() {
               maxWidth: '100%',
               aspectRatio: `${V_WIDTH}/${V_HEIGHT}`,
             }}
-            aria-label="Neon Brick Breaker arena"
+            aria-label={t('arena')}
           />
 
         {/* ── Pre-game Overlay (Clean, Human-crafted, No AI Gradients) ─── */}
@@ -559,21 +576,21 @@ export function GameBrickBreaker() {
                   <Glyph name="brick" size={30} />
                 </div>
                 <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground">
-                  Ready to Break?
+                  {t('ready')}
                 </h2>
                 <p className="mt-1 text-[11px] leading-relaxed text-foreground-secondary">
-                  Shatter glass bricks, collect power-up modules, and master paddle deflection physics.
+                  {t('intro')}
                 </p>
 
                 {/* Controls breakdown */}
                 <div className="mt-3 p-2.5 rounded-xl border border-border bg-background-secondary/60 text-xs text-foreground-secondary space-y-1 text-left">
                   <div className="flex items-center justify-between">
-                    <span className="text-foreground-muted">Move Paddle:</span>
-                    <span className="font-mono text-[11px] text-foreground font-medium">[A] / [D] or Drag</span>
+                    <span className="text-foreground-muted">{t('introMove')}</span>
+                    <span className="font-mono text-[11px] text-foreground font-medium">{t('introMoveKeys')}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-foreground-muted">Launch & Fire:</span>
-                    <span className="font-mono text-[11px] text-foreground font-medium">[Space] or Click</span>
+                    <span className="text-foreground-muted">{t('introLaunch')}</span>
+                    <span className="font-mono text-[11px] text-foreground font-medium">{t('introLaunchKeys')}</span>
                   </div>
                 </div>
 
@@ -585,7 +602,7 @@ export function GameBrickBreaker() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                     <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
-                  <span>Start Game</span>
+                  <span>{tc('startGame')}</span>
                 </button>
 
                 <button
@@ -593,7 +610,7 @@ export function GameBrickBreaker() {
                   onClick={() => setShowGuide(true)}
                   className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
                 >
-                  <span>Rules &amp; Guide</span>
+                  <span>{t('rules')}</span>
                 </button>
               </div>
             </motion.div>
@@ -611,10 +628,10 @@ export function GameBrickBreaker() {
             >
               <div className="w-full max-w-[280px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
                 <h2 className="text-lg font-bold tracking-tight text-foreground">
-                  Game Paused
+                  {t('paused')}
                 </h2>
                 <p className="mt-1 text-xs text-foreground-secondary mb-4">
-                  Press [P] or click Resume to continue.
+                  {t('pausedHint')}
                 </p>
                 <div className="flex flex-col gap-2">
                   <button
@@ -622,21 +639,21 @@ export function GameBrickBreaker() {
                     onClick={pauseGame}
                     className="w-full rounded-xl bg-accent hover:bg-accent-hover px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                   >
-                    Resume
+                    {t('resume')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowGuide(true)}
                     className="w-full rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
                   >
-                    Rules &amp; Guide
+                    {t('rules')}
                   </button>
                   <button
                     type="button"
                     onClick={startGame}
                     className="w-full rounded-xl border border-border bg-surface hover:bg-surface-hover px-4 py-1.5 text-xs font-medium text-foreground-secondary hover:text-foreground transition-all cursor-pointer"
                   >
-                    Restart
+                    {tc('restart')}
                   </button>
                 </div>
               </div>
@@ -656,38 +673,38 @@ export function GameBrickBreaker() {
               <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
                 <div className="mb-1 flex justify-center text-[#c48a0c]"><Glyph name="trophy" size={26} /></div>
                 <h2 className="text-lg font-bold text-foreground tracking-tight">
-                  Stage {hudState.level} Complete!
+                  {t('clear.title', { stage: hudState.level })}
                 </h2>
                 <p className="text-xs text-foreground-secondary mt-0.5 mb-3">
                   {hudState.level === 15
-                    ? 'All 15 handcrafted stages cleared! Entering Endless Mode.'
+                    ? t('clear.campaign')
                     : hudState.level > 15
-                    ? 'Endless sector cleared. Power-up modules reset.'
-                    : 'Sector cleared. Power-up modules reset.'}
+                    ? t('clear.endless')
+                    : t('clear.normal')}
                 </p>
 
                 {/* Stats Summary */}
                 <div className="grid grid-cols-2 gap-2 text-center mb-3">
                   <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Sector Bonus</span>
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">{t('clear.bonus')}</span>
                     <span className="font-mono text-sm font-bold text-emerald-400">
                       +{(1000 * hudState.level).toLocaleString()}
                     </span>
                   </div>
                   <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Total Score</span>
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">{t('clear.total')}</span>
                     <span className="font-mono text-sm font-bold text-foreground">
                       {hudState.score.toLocaleString()}
                     </span>
                   </div>
                   <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Bricks Broken</span>
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">{t('bricksBroken')}</span>
                     <span className="font-mono text-xs font-semibold text-foreground-secondary">
                       {hudState.bricksBroken}
                     </span>
                   </div>
                   <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Max Combo</span>
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">{t('maxCombo')}</span>
                     <span className="font-mono text-xs font-semibold text-amber-400">
                       x{hudState.maxCombo}
                     </span>
@@ -699,7 +716,7 @@ export function GameBrickBreaker() {
                   onClick={nextLevel}
                   className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                 >
-                  <span>Continue to Stage {hudState.level + 1}</span>
+                  <span>{t('clear.next', { stage: hudState.level + 1 })}</span>
                   <span>▶</span>
                 </button>
               </div>
@@ -718,7 +735,7 @@ export function GameBrickBreaker() {
             >
               <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
                 <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-rose-400">
-                  Game Over
+                  {tc('gameOver')}
                 </div>
 
                 <div className="mt-2 text-3xl font-extrabold tracking-tight tabular-nums text-foreground">
@@ -726,19 +743,19 @@ export function GameBrickBreaker() {
                 </div>
 
                 <p className="mt-0.5 text-xs text-foreground-secondary">
-                  Best Score: <span className="font-bold text-accent tabular-nums">{displayHighScore.toLocaleString()}</span>
+                  {t('bestScore')} <span className="font-bold text-accent tabular-nums">{displayHighScore.toLocaleString()}</span>
                 </p>
 
                 {/* Stats Summary */}
                 <div className="grid grid-cols-2 gap-2 text-center my-3">
                   <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Stage Reached</span>
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">{t('stageReached')}</span>
                     <span className="font-mono text-xs font-bold text-foreground">
-                      Stage {hudState.level}
+                      {t('stageN', { stage: hudState.level })}
                     </span>
                   </div>
                   <div className="rounded-xl border border-border bg-background-secondary/60 p-2">
-                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">Bricks Broken</span>
+                    <span className="block text-[9px] font-semibold tracking-wider text-foreground-muted uppercase">{t('bricksBroken')}</span>
                     <span className="font-mono text-xs font-bold text-foreground">
                       {hudState.bricksBroken}
                     </span>
@@ -762,7 +779,7 @@ export function GameBrickBreaker() {
                     <polyline points="1 4 1 10 7 10" />
                     <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                   </svg>
-                  <span>Play Again</span>
+                  <span>{tc('playAgain')}</span>
                 </button>
               </div>
             </motion.div>
@@ -772,7 +789,7 @@ export function GameBrickBreaker() {
 
         {/* Mobile touch hint (Like Flappy Bird) */}
         <p className="sm:hidden text-xs text-foreground-muted text-center mt-3">
-          Touch and drag anywhere on screen to steer paddle • Tap to launch/fire
+          {t('touchHint')}
         </p>
       </div>
 
@@ -795,10 +812,10 @@ export function GameBrickBreaker() {
                   </span>
                   <div>
                     <h3 className="text-base sm:text-lg font-black tracking-wide text-white">
-                      HOW TO PLAY
+                      {t('guide.title')}
                     </h3>
                     <p className="text-[11px] text-slate-400">
-                      Master paddle angles, shatter bricks & chain combos
+                      {t('guide.subtitle')}
                     </p>
                   </div>
                 </div>
@@ -806,8 +823,8 @@ export function GameBrickBreaker() {
                 <button
                   onClick={() => setShowGuide(false)}
                   className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
-                  title="Close Guide"
-                  aria-label="Close guide"
+                  title={t('guide.close')}
+                  aria-label={t('guide.close')}
                 >
                   <Glyph name="close" size={14} />
                 </button>
@@ -823,7 +840,7 @@ export function GameBrickBreaker() {
                       : 'text-foreground-secondary hover:text-foreground'
                   }`}
                 >
-                  Basics
+                  {t('guide.tabs.basics')}
                 </button>
                 <button
                   onClick={() => setGuideTab('angles')}
@@ -833,7 +850,7 @@ export function GameBrickBreaker() {
                       : 'text-foreground-secondary hover:text-foreground'
                   }`}
                 >
-                  Angles
+                  {t('guide.tabs.angles')}
                 </button>
                 <button
                   onClick={() => setGuideTab('bricks')}
@@ -843,7 +860,7 @@ export function GameBrickBreaker() {
                       : 'text-foreground-secondary hover:text-foreground'
                   }`}
                 >
-                  Bricks
+                  {t('guide.tabs.bricks')}
                 </button>
                 <button
                   onClick={() => setGuideTab('powerups')}
@@ -853,7 +870,7 @@ export function GameBrickBreaker() {
                       : 'text-foreground-secondary hover:text-foreground'
                   }`}
                 >
-                  Power-ups
+                  {t('guide.tabs.powerups')}
                 </button>
               </div>
 
@@ -864,34 +881,34 @@ export function GameBrickBreaker() {
                   <div className="space-y-3">
                     <div className="rounded-2xl border border-sky-400/20 bg-sky-950/30 p-3.5">
                       <h4 className="font-bold text-sky-300 text-sm mb-1 flex items-center gap-1.5">
-                        <Glyph name="target" size={14} /> Primary Objective
+                        <Glyph name="target" size={14} /> {t('guide.objective')}
                       </h4>
                       <p className="text-slate-300 leading-relaxed text-[12px]">
-                        Deflect the glowing cyber balls with your paddle to shatter all destructible neon glass bricks. Clear every stage to progress through infinite cyber sectors!
+                        {t('guide.objectiveBody')}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
                         <div className="font-bold text-indigo-300 mb-1 flex items-center gap-1.5">
-                          <Glyph name="keyboard" size={14} /> Desktop Controls
+                          <Glyph name="keyboard" size={14} /> {t('guide.desktop')}
                         </div>
                         <ul className="space-y-1 text-slate-400 text-[11px]">
-                          <li>• <strong className="text-slate-200">[A] / [D]</strong> or <strong className="text-slate-200">[←] / [→]</strong>: Move Paddle</li>
-                          <li>• <strong className="text-slate-200">Mouse Drag</strong>: Direct paddle steering</li>
-                          <li>• <strong className="text-slate-200">[Space] / Click</strong>: Launch ball & Fire Lasers</li>
-                          <li>• <strong className="text-slate-200">[P]</strong>: Pause / Resume</li>
+                          <li>• {t.rich('guide.d1', { b: bold })}</li>
+                          <li>• {t.rich('guide.d2', { b: bold })}</li>
+                          <li>• {t.rich('guide.d3', { b: bold })}</li>
+                          <li>• {t.rich('guide.d4', { b: bold })}</li>
                         </ul>
                       </div>
 
                       <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
                         <div className="font-bold text-rose-300 mb-1 flex items-center gap-1.5">
-                          <Glyph name="phone" size={14} /> Mobile Controls
+                          <Glyph name="phone" size={14} /> {t('guide.mobile')}
                         </div>
                         <ul className="space-y-1 text-slate-400 text-[11px]">
-                          <li>• <strong className="text-slate-200">Touch & Drag</strong>: Smooth paddle tracking</li>
-                          <li>• <strong className="text-slate-200">LAUNCH / FIRE Button</strong>: Launch & blast lasers</li>
-                          <li>• <strong className="text-slate-200">Tap Screen</strong>: Fast one-tap laser firing</li>
+                          <li>• {t.rich('guide.m1', { b: bold })}</li>
+                          <li>• {t.rich('guide.m2', { b: bold })}</li>
+                          <li>• {t.rich('guide.m3', { b: bold })}</li>
                         </ul>
                       </div>
                     </div>
@@ -899,9 +916,9 @@ export function GameBrickBreaker() {
                     <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3 flex items-start gap-3">
                       <span className="text-rose-400"><Glyph name="heart" size={24} /></span>
                       <div className="text-[12px]">
-                        <strong className="text-slate-200 block mb-0.5">Shield System (Lives)</strong>
+                        <strong className="text-slate-200 block mb-0.5">{t('guide.shields')}</strong>
                         <p className="text-slate-400 leading-relaxed">
-                          You start with 3 heart shields. If all balls fall below the paddle, you lose 1 life and respawn a fresh ball. Game ends when all 3 shields shatter!
+                          {t('guide.shieldsBody')}
                         </p>
                       </div>
                     </div>
@@ -913,55 +930,55 @@ export function GameBrickBreaker() {
                   <div className="space-y-3">
                     <div className="rounded-2xl border border-amber-400/20 bg-amber-950/20 p-3.5">
                       <h4 className="font-bold text-amber-300 text-sm mb-1 flex items-center gap-1.5">
-                        <Glyph name="angle" size={14} /> Paddle Angle Physics
+                        <Glyph name="angle" size={14} /> {t('guide.angles')}
                       </h4>
                       <p className="text-slate-300 leading-relaxed text-[12px]">
-                        The ball does not bounce symmetrically! The trajectory depends on <strong>where the ball strikes your paddle</strong>.
+                        {t.rich('guide.anglesBody', { b: (c) => <strong>{c}</strong> })}
                       </p>
                     </div>
 
                     {/* Visual Angle Diagram */}
                     <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 flex flex-col items-center">
                       <div className="text-[10px] text-slate-400 uppercase tracking-wider mb-2 font-semibold">
-                        Paddle Deflection Diagram
+                        {t('guide.diagram')}
                       </div>
                       
                       <div className="relative w-full max-w-xs h-24 border-b-2 border-sky-400/50 flex items-end justify-between px-2 pb-1">
                         {/* Trajectory rays */}
                         <div className="absolute left-4 bottom-2 text-rose-300 text-[10px] font-mono flex flex-col items-center">
                           <span>↖ -68°</span>
-                          <span className="text-[9px] text-slate-500">Sharp Left</span>
+                          <span className="text-[9px] text-slate-500">{t('guide.sharpLeft')}</span>
                         </div>
                         <div className="absolute left-1/4 bottom-7 text-sky-300 text-[10px] font-mono">
                           <span>↖ -35°</span>
                         </div>
                         <div className="absolute left-1/2 -translate-x-1/2 bottom-12 text-emerald-300 text-[10px] font-mono flex flex-col items-center">
                           <span>↑ 90°</span>
-                          <span className="text-[9px] text-emerald-400">Vertical Safe</span>
+                          <span className="text-[9px] text-emerald-400">{t('guide.vertical')}</span>
                         </div>
                         <div className="absolute right-1/4 bottom-7 text-sky-300 text-[10px] font-mono">
                           <span>↗ +35°</span>
                         </div>
                         <div className="absolute right-4 bottom-2 text-rose-300 text-[10px] font-mono flex flex-col items-center">
                           <span>↗ +68°</span>
-                          <span className="text-[9px] text-slate-500">Sharp Right</span>
+                          <span className="text-[9px] text-slate-500">{t('guide.sharpRight')}</span>
                         </div>
                       </div>
 
                       {/* Paddle graphic representation */}
                       <div className="w-full max-w-xs mt-2 h-4 rounded-full border border-border bg-surface flex items-center justify-between px-3 text-[8px] font-bold text-foreground">
-                        <span className="text-rose-400">EDGE</span>
-                        <span className="text-emerald-400">SWEET SPOT</span>
-                        <span className="text-rose-400">EDGE</span>
+                        <span className="text-rose-400">{t('guide.edge')}</span>
+                        <span className="text-emerald-400">{t('guide.sweet')}</span>
+                        <span className="text-rose-400">{t('guide.edge')}</span>
                       </div>
                     </div>
 
                     <div className="space-y-2 text-[11px] text-slate-400">
                       <p>
-                        <Glyph name="bulb" size={12} className="text-amber-300" /> <strong className="text-slate-200">Center Hit:</strong> Returns the ball vertically into the center cluster.
+                        <Glyph name="bulb" size={12} className="text-amber-300" /> {t.rich('guide.center', { b: bold })}
                       </p>
                       <p>
-                        <Glyph name="bolt" size={12} className="text-amber-300" /> <strong className="text-slate-200">Edge Hit:</strong> Launches the ball at steep sideways angles — essential for slipping behind brick barricades and carving up the ceiling!
+                        <Glyph name="bolt" size={12} className="text-amber-300" /> {t.rich('guide.edgeHit', { b: bold })}
                       </p>
                     </div>
                   </div>
@@ -976,8 +993,8 @@ export function GameBrickBreaker() {
                           1
                         </div>
                         <div className="text-[11px]">
-                          <strong className="text-sky-300 block">Sky Glass (Normal)</strong>
-                          <span className="text-slate-400">1 hit to shatter • 100 pts</span>
+                          <strong className="text-sky-300 block">{t('guide.b.normal')}</strong>
+                          <span className="text-slate-400">{t('guide.b.normalBody')}</span>
                         </div>
                       </div>
 
@@ -986,8 +1003,8 @@ export function GameBrickBreaker() {
                           2
                         </div>
                         <div className="text-[11px]">
-                          <strong className="text-indigo-300 block">Lavender (Reinforced)</strong>
-                          <span className="text-slate-400">2 hits required • 200 pts</span>
+                          <strong className="text-indigo-300 block">{t('guide.b.strong')}</strong>
+                          <span className="text-slate-400">{t('guide.b.strongBody')}</span>
                         </div>
                       </div>
 
@@ -996,8 +1013,8 @@ export function GameBrickBreaker() {
                           <Glyph name="burst" size={14} />
                         </div>
                         <div className="text-[11px]">
-                          <strong className="text-rose-300 block">Blush (Explosive)</strong>
-                          <span className="text-slate-400">Chain blasts neighbors! • 300 pts</span>
+                          <strong className="text-rose-300 block">{t('guide.b.explosive')}</strong>
+                          <span className="text-slate-400">{t('guide.b.explosiveBody')}</span>
                         </div>
                       </div>
 
@@ -1006,8 +1023,8 @@ export function GameBrickBreaker() {
                           <Glyph name="shield" size={14} />
                         </div>
                         <div className="text-[11px]">
-                          <strong className="text-slate-300 block">Titanium Barrier</strong>
-                          <span className="text-slate-400">Indestructible • Deflects ball</span>
+                          <strong className="text-slate-300 block">{t('guide.b.steel')}</strong>
+                          <span className="text-slate-400">{t('guide.b.steelBody')}</span>
                         </div>
                       </div>
 
@@ -1016,16 +1033,16 @@ export function GameBrickBreaker() {
                           <Glyph name="star4" size={14} />
                         </div>
                         <div className="text-[11px]">
-                          <strong className="text-amber-300 block">Golden Star (Power-up)</strong>
-                          <span className="text-slate-400">Guaranteed to drop a special capsule! • 250 pts</span>
+                          <strong className="text-amber-300 block">{t('guide.b.star')}</strong>
+                          <span className="text-slate-400">{t('guide.b.starBody')}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
-                      <strong className="text-slate-200 text-[12px] mb-1 flex items-center gap-1.5"><span className="text-rose-300"><Glyph name="flame" size={13} /></span> Combo Multiplier</strong>
+                      <strong className="text-slate-200 text-[12px] mb-1 flex items-center gap-1.5"><span className="text-rose-300"><Glyph name="flame" size={13} /></span> {t('guide.combo')}</strong>
                       <p className="text-[11px] text-slate-400 leading-relaxed">
-                        Destroying multiple bricks in a single volley without the ball returning to the paddle multiplies points up to <strong className="text-amber-300">5.0x</strong>!
+                        {t.rich('guide.comboBody', { b: (c) => <strong className="text-amber-300">{c}</strong> })}
                       </p>
                     </div>
                   </div>
@@ -1038,48 +1055,48 @@ export function GameBrickBreaker() {
                       <div className="rounded-xl border border-pink-400/20 bg-pink-950/20 p-2.5 flex items-center gap-2.5">
                         <span className="text-pink-300"><Glyph name="bolt" size={16} /></span>
                         <div>
-                          <strong className="text-pink-300 block">Laser Cannons (3s)</strong>
-                          <span className="text-slate-400">Dual blasters. Shoot with Space or Tap!</span>
+                          <strong className="text-pink-300 block">{t('guide.p.laser')}</strong>
+                          <span className="text-slate-400">{t('guide.p.laserBody')}</span>
                         </div>
                       </div>
 
                       <div className="rounded-xl border border-sky-400/20 bg-sky-950/20 p-2.5 flex items-center gap-2.5">
                         <span className="text-sky-300"><Glyph name="star4" size={16} /></span>
                         <div>
-                          <strong className="text-sky-300 block">Multi-Ball</strong>
-                          <span className="text-slate-400">Spawns 2 extra balls simultaneously.</span>
+                          <strong className="text-sky-300 block">{t('guide.p.multi')}</strong>
+                          <span className="text-slate-400">{t('guide.p.multiBody')}</span>
                         </div>
                       </div>
 
                       <div className="rounded-xl border border-amber-400/20 bg-amber-950/20 p-2.5 flex items-center gap-2.5">
                         <span className="text-amber-300"><Glyph name="arrows-h" size={16} /></span>
                         <div>
-                          <strong className="text-amber-300 block">Expand Paddle (6s)</strong>
-                          <span className="text-slate-400">Increases paddle width by 40%.</span>
+                          <strong className="text-amber-300 block">{t('guide.p.expand')}</strong>
+                          <span className="text-slate-400">{t('guide.p.expandBody')}</span>
                         </div>
                       </div>
 
                       <div className="rounded-xl border border-rose-400/20 bg-rose-950/20 p-2.5 flex items-center gap-2.5">
                         <span className="text-rose-300"><Glyph name="flame" size={16} /></span>
                         <div>
-                          <strong className="text-rose-300 block">Fireball (5s)</strong>
-                          <span className="text-slate-400">Rips through bricks without bouncing.</span>
+                          <strong className="text-rose-300 block">{t('guide.p.fire')}</strong>
+                          <span className="text-slate-400">{t('guide.p.fireBody')}</span>
                         </div>
                       </div>
 
                       <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/20 p-2.5 flex items-center gap-2.5">
                         <span className="text-emerald-300"><Glyph name="hourglass" size={16} /></span>
                         <div>
-                          <strong className="text-emerald-300 block">Slow Motion (10s)</strong>
-                          <span className="text-slate-400">Calms ball speed for pinpoint aiming.</span>
+                          <strong className="text-emerald-300 block">{t('guide.p.slow')}</strong>
+                          <span className="text-slate-400">{t('guide.p.slowBody')}</span>
                         </div>
                       </div>
 
                       <div className="rounded-xl border border-rose-400/20 bg-rose-950/20 p-2.5 flex items-center gap-2.5">
                         <span className="text-rose-300"><Glyph name="heart" size={16} /></span>
                         <div>
-                          <strong className="text-rose-300 block">Shield Restore</strong>
-                          <span className="text-slate-400">Restores +1 heart shield (up to 5).</span>
+                          <strong className="text-rose-300 block">{t('guide.p.life')}</strong>
+                          <span className="text-slate-400">{t('guide.p.lifeBody')}</span>
                         </div>
                       </div>
                     </div>
@@ -1087,8 +1104,8 @@ export function GameBrickBreaker() {
                     <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-3 mt-2 flex items-center gap-2.5">
                       <span className="text-sky-300"><Glyph name="rocket" size={20} /></span>
                       <div className="text-[11px] text-slate-400">
-                        <strong className="text-slate-200 block">Ultra-Smooth Potato-Engine</strong>
-                        Zero shadow-blur overhead, batched rendering calls, and 120ms throttled HUD guarantee a solid 60 FPS on any laptop or mobile device!
+                        <strong className="text-slate-200 block">{t('guide.engine')}</strong>
+                        {t('guide.engineBody')}
                       </div>
                     </div>
                   </div>
@@ -1101,7 +1118,7 @@ export function GameBrickBreaker() {
                   onClick={() => setShowGuide(false)}
                   className="rounded-xl bg-accent hover:bg-accent-hover px-6 py-2 text-xs font-semibold text-white transition-colors cursor-pointer shadow-sm"
                 >
-                  Got It! Let&apos;s Play
+                  {t('guide.gotIt')}
                 </button>
               </div>
             </motion.div>
