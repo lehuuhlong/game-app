@@ -919,7 +919,10 @@
     "serverNoAnswer": "No answer from the game server.",
     "loginFailed": "Login failed",
     "notSignedIn": "Not logged in",
-    "renameFailed": "Failed to change username"
+    "renameFailed": "Failed to change username",
+    "cantWatchGame": "This game cannot be watched.",
+    "playingHere": "You are playing in this room.",
+    "tooManySpectators": "This match has too many spectators right now."
   },
   "resultNote": {
     "win": "Win",
@@ -1508,6 +1511,63 @@
     "meta": {
       "title": "{player}’s Daily Challenge replay, {day} — Game Portal",
       "description": "Watch a replay-verified Daily Challenge run step by step."
+    }
+  },
+  "watch": {
+    "reasons": {
+      "win": "five in a row",
+      "timeout": "on time",
+      "disconnect": "opponent left",
+      "checkmate": "checkmate",
+      "resign": "resignation",
+      "resignation": "resignation",
+      "stalemate": "stalemate",
+      "threefold": "threefold repetition",
+      "insufficient": "insufficient material",
+      "invalid": "invalid word",
+      "forfeit": "forfeit",
+      "draw": "draw"
+    },
+    "result": {
+      "boardFull": "Draw: the board is full",
+      "draw": "Draw",
+      "wins": "{name} wins"
+    },
+    "player": "Player {n}",
+    "status": {
+      "connecting": "Connecting to the match…",
+      "waiting": "Waiting for the match to start…",
+      "over": "Match over",
+      "closed": "The players left. This room is closed.",
+      "error": "This match can’t be watched."
+    },
+    "back": "Live matches",
+    "vs": "vs",
+    "onAir": "On air",
+    "spectating": "Spectating",
+    "room": "Room <code>{room}</code>",
+    "peopleWatching": "People watching",
+    "watching": "<b>{count}</b> watching",
+    "board": "Board",
+    "toMove": "to move",
+    "wordChain": "Word chain",
+    "toStart": "to start",
+    "seconds": "{s}s",
+    "vietnamese": "Vietnamese",
+    "english": "English",
+    "words": "<b>{count}</b> words",
+    "noWords": "No words yet.",
+    "serverOffline": "Game server offline",
+    "connecting": "Connecting…",
+    "intro": "Watch Caro, Chess and Word Chain matches as they are played.",
+    "looking": "Looking for matches…",
+    "unreachable": "The game server can’t be reached right now.",
+    "none": "No matches are being played right now.",
+    "startOne": "Start one yourself:",
+    "watch": "Watch",
+    "meta": {
+      "title": "Watching {game} — Game Portal",
+      "titleMatch": "Watching a match — Game Portal"
     }
   }
 }

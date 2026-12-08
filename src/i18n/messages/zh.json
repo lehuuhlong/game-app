@@ -919,7 +919,10 @@
     "serverNoAnswer": "游戏服务器无响应。",
     "loginFailed": "登录失败",
     "notSignedIn": "尚未登录",
-    "renameFailed": "无法更改用户名"
+    "renameFailed": "无法更改用户名",
+    "cantWatchGame": "此游戏无法观战。",
+    "playingHere": "你正在这个房间里游戏。",
+    "tooManySpectators": "这场比赛的观众太多了。"
   },
   "resultNote": {
     "win": "胜",
@@ -1508,6 +1511,63 @@
     "meta": {
       "title": "{player} 的每日挑战回放，{day} — Game Portal",
       "description": "逐步观看一局经回放验证的每日挑战。"
+    }
+  },
+  "watch": {
+    "reasons": {
+      "win": "五子连珠",
+      "timeout": "超时",
+      "disconnect": "对手离开",
+      "checkmate": "将死",
+      "resign": "认输",
+      "resignation": "认输",
+      "stalemate": "逼和",
+      "threefold": "三次重复",
+      "insufficient": "子力不足",
+      "invalid": "无效单词",
+      "forfeit": "弃权",
+      "draw": "平局"
+    },
+    "result": {
+      "boardFull": "平局：棋盘已满",
+      "draw": "平局",
+      "wins": "{name} 获胜"
+    },
+    "player": "玩家 {n}",
+    "status": {
+      "connecting": "正在连接比赛…",
+      "waiting": "等待比赛开始…",
+      "over": "比赛结束",
+      "closed": "玩家已离开，此房间已关闭。",
+      "error": "无法观看这场比赛。"
+    },
+    "back": "直播比赛",
+    "vs": "vs",
+    "onAir": "直播中",
+    "spectating": "观战中",
+    "room": "房间 <code>{room}</code>",
+    "peopleWatching": "观看人数",
+    "watching": "<b>{count}</b> 人观看",
+    "board": "棋盘",
+    "toMove": "该走",
+    "wordChain": "词语接龙",
+    "toStart": "先手",
+    "seconds": "{s}秒",
+    "vietnamese": "越南语",
+    "english": "英语",
+    "words": "<b>{count}</b> 个词",
+    "noWords": "还没有单词。",
+    "serverOffline": "游戏服务器离线",
+    "connecting": "连接中…",
+    "intro": "实时观看 Caro、Chess 和 Word Chain 的比赛。",
+    "looking": "正在寻找比赛…",
+    "unreachable": "目前无法连接游戏服务器。",
+    "none": "目前没有进行中的比赛。",
+    "startOne": "自己开一局：",
+    "watch": "观看",
+    "meta": {
+      "title": "观看 {game} — Game Portal",
+      "titleMatch": "观看比赛 — Game Portal"
     }
   }
 }

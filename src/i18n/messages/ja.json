@@ -919,7 +919,10 @@
     "serverNoAnswer": "ゲームサーバーから応答がありません。",
     "loginFailed": "サインインに失敗しました",
     "notSignedIn": "サインインしていません",
-    "renameFailed": "ユーザー名を変更できませんでした"
+    "renameFailed": "ユーザー名を変更できませんでした",
+    "cantWatchGame": "このゲームは観戦できません。",
+    "playingHere": "あなたはこのルームでプレイ中です。",
+    "tooManySpectators": "この試合は現在観戦者が多すぎます。"
   },
   "resultNote": {
     "win": "勝ち",
@@ -1508,6 +1511,63 @@
     "meta": {
       "title": "{player} のデイリーチャレンジ リプレイ、{day} — Game Portal",
       "description": "リプレイ検証済みのデイリーチャレンジを1手ずつ見よう。"
+    }
+  },
+  "watch": {
+    "reasons": {
+      "win": "5つ並び",
+      "timeout": "時間切れ",
+      "disconnect": "相手が退出",
+      "checkmate": "チェックメイト",
+      "resign": "投了",
+      "resignation": "投了",
+      "stalemate": "ステイルメイト",
+      "threefold": "千日手（3回反復）",
+      "insufficient": "駒不足",
+      "invalid": "無効な単語",
+      "forfeit": "不戦敗",
+      "draw": "引き分け"
+    },
+    "result": {
+      "boardFull": "引き分け：盤面が埋まりました",
+      "draw": "引き分け",
+      "wins": "{name} の勝ち"
+    },
+    "player": "プレイヤー {n}",
+    "status": {
+      "connecting": "試合に接続中…",
+      "waiting": "試合開始を待っています…",
+      "over": "試合終了",
+      "closed": "プレイヤーが退出しました。このルームは閉じられました。",
+      "error": "この試合は観戦できません。"
+    },
+    "back": "ライブマッチ",
+    "vs": "vs",
+    "onAir": "放送中",
+    "spectating": "観戦中",
+    "room": "ルーム <code>{room}</code>",
+    "peopleWatching": "観戦者数",
+    "watching": "<b>{count}</b> 人が観戦中",
+    "board": "盤面",
+    "toMove": "手番",
+    "wordChain": "しりとり",
+    "toStart": "先攻",
+    "seconds": "{s}秒",
+    "vietnamese": "ベトナム語",
+    "english": "英語",
+    "words": "<b>{count}</b> 語",
+    "noWords": "まだ単語がありません。",
+    "serverOffline": "ゲームサーバーがオフライン",
+    "connecting": "接続中…",
+    "intro": "Caro、Chess、Word Chain の試合をリアルタイムで観戦。",
+    "looking": "試合を探しています…",
+    "unreachable": "現在ゲームサーバーに接続できません。",
+    "none": "現在行われている試合はありません。",
+    "startOne": "自分で始めよう：",
+    "watch": "観戦",
+    "meta": {
+      "title": "{game} を観戦中 — Game Portal",
+      "titleMatch": "試合を観戦中 — Game Portal"
     }
   }
 }

@@ -919,7 +919,10 @@
     "serverNoAnswer": "Máy chủ game không phản hồi.",
     "loginFailed": "Đăng nhập thất bại",
     "notSignedIn": "Bạn chưa đăng nhập",
-    "renameFailed": "Không đổi được tên"
+    "renameFailed": "Không đổi được tên",
+    "cantWatchGame": "Không thể xem trò chơi này.",
+    "playingHere": "Bạn đang chơi trong phòng này.",
+    "tooManySpectators": "Trận này đang có quá nhiều người xem."
   },
   "resultNote": {
     "win": "Thắng",
@@ -1508,6 +1511,63 @@
     "meta": {
       "title": "Replay thử thách ngày của {player}, {day} — Game Portal",
       "description": "Xem từng bước một lượt thử thách ngày đã được kiểm chứng."
+    }
+  },
+  "watch": {
+    "reasons": {
+      "win": "5 quân liên tiếp",
+      "timeout": "hết giờ",
+      "disconnect": "đối thủ rời đi",
+      "checkmate": "chiếu hết",
+      "resign": "đầu hàng",
+      "resignation": "đầu hàng",
+      "stalemate": "hết nước đi",
+      "threefold": "lặp lại ba lần",
+      "insufficient": "không đủ quân chiếu hết",
+      "invalid": "từ không hợp lệ",
+      "forfeit": "xử thua",
+      "draw": "hòa"
+    },
+    "result": {
+      "boardFull": "Hòa: bàn cờ đã kín",
+      "draw": "Hòa",
+      "wins": "{name} thắng"
+    },
+    "player": "Người chơi {n}",
+    "status": {
+      "connecting": "Đang kết nối trận đấu…",
+      "waiting": "Đang chờ trận đấu bắt đầu…",
+      "over": "Trận đấu kết thúc",
+      "closed": "Người chơi đã rời đi. Phòng này đã đóng.",
+      "error": "Không thể xem trận này."
+    },
+    "back": "Trận đang diễn ra",
+    "vs": "vs",
+    "onAir": "Đang phát",
+    "spectating": "Đang xem",
+    "room": "Phòng <code>{room}</code>",
+    "peopleWatching": "Số người đang xem",
+    "watching": "<b>{count}</b> người xem",
+    "board": "Bàn cờ",
+    "toMove": "đến lượt",
+    "wordChain": "Chuỗi từ",
+    "toStart": "đi trước",
+    "seconds": "{s} giây",
+    "vietnamese": "Tiếng Việt",
+    "english": "Tiếng Anh",
+    "words": "<b>{count}</b> từ",
+    "noWords": "Chưa có từ nào.",
+    "serverOffline": "Máy chủ game đang tắt",
+    "connecting": "Đang kết nối…",
+    "intro": "Xem trực tiếp các trận Caro, Chess và Word Chain đang diễn ra.",
+    "looking": "Đang tìm trận…",
+    "unreachable": "Hiện không kết nối được máy chủ game.",
+    "none": "Hiện không có trận nào đang diễn ra.",
+    "startOne": "Tự mở một trận:",
+    "watch": "Xem",
+    "meta": {
+      "title": "Đang xem {game} — Game Portal",
+      "titleMatch": "Đang xem một trận — Game Portal"
     }
   }
 }

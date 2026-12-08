@@ -13,6 +13,8 @@ import { PlayerCard } from "@/games/chess/PlayerCard";
 import { MoveHistory } from "@/games/chess/MoveHistory";
 import type { ChessGameState, WordChainGameState } from "@/types/socket";
 import { FOCUS, HEADING, LABEL } from "@/components/wall/ui";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 /** Seat chip: paper, with a highlighter wash on the player to move. */
 const seatChip = (onTurn: boolean) =>
@@ -36,20 +38,29 @@ type Phase = "connecting" | "waiting" | "live" | "over" | "closed" | "error";
 const CARO_SIZE = 25;
 const emptyCaro = (): CellValue[][] => Array.from({ length: CARO_SIZE }, () => Array<CellValue>(CARO_SIZE).fill(null));
 
-const REASON: Record<string, string> = {
-  win: "five in a row",
-  timeout: "on time",
-  disconnect: "opponent left",
-  checkmate: "checkmate",
-  resign: "resignation",
-  resignation: "resignation",
-  stalemate: "stalemate",
-  threefold: "threefold repetition",
-  insufficient: "insufficient material",
-  invalid: "invalid word",
-  forfeit: "forfeit",
-  draw: "draw",
-};
+/** End reasons with a `watch.reasons.<key>` message. */
+const REASONS = new Set([
+  "win",
+  "timeout",
+  "disconnect",
+  "checkmate",
+  "resign",
+  "resignation",
+  "stalemate",
+  "threefold",
+  "insufficient",
+  "invalid",
+  "forfeit",
+  "draw",
+]);
+
+/** How a match ended: the winner's name (or seat when unnamed), or a draw. */
+interface MatchResult {
+  winner: string | null;
+  seat?: number;
+  reason: string | null;
+  boardFull?: boolean;
+}
 
 function EyeIcon() {
   return (
@@ -65,7 +76,9 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
   const [message, setMessage] = useState<string | null>(null);
   const [players, setPlayers] = useState<Seat[]>([]);
   const [spectators, setSpectators] = useState(0);
-  const [result, setResult] = useState<string | null>(null);
+  const [result, setResult] = useState<MatchResult | null>(null);
+  const t = useTranslations("watch");
+  const errorText = useErrorText();
   const [now, setNow] = useState(() => Date.now());
 
   // Caro
@@ -79,7 +92,6 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
 
   useEffect(() => {
     const socket = connectGameSocket();
-    const seatName = (list: Seat[], i: number) => list[i]?.username ?? (i === 0 ? "Player 1" : "Player 2");
     let seats: Seat[] = [];
     const setSeats = (list: { id: string; username: string }[]) => {
       seats = list.map((p) => ({ id: p.id, username: p.username }));
@@ -131,10 +143,11 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
         if (b && last && (winner === "X" || winner === "O") && reason === "win") {
           setWinLine(checkWin(b, last.x, last.y, winner) ?? []);
         }
+        const seat = winner === "X" ? 0 : 1;
         setResult(
           winner === "draw"
-            ? "Draw: the board is full"
-            : `${seatName(seats, winner === "X" ? 0 : 1)} wins${reason && REASON[reason] ? ` · ${REASON[reason]}` : ""}`
+            ? { winner: null, reason: null, boardFull: true }
+            : { winner: seats[seat]?.username ?? null, seat: seat + 1, reason: reason ?? null }
         );
         setPhase("over");
       });
@@ -151,7 +164,7 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
       socket.on("chess_game_over", ({ winner, reason, gameState }) => {
         setChess(gameState);
         const name = winner === "w" ? gameState.whitePlayer.username : winner === "b" ? gameState.blackPlayer.username : null;
-        setResult(name ? `${name} wins${REASON[reason] ? ` · ${REASON[reason]}` : ""}` : `Draw${REASON[reason] && reason !== "draw" ? ` · ${REASON[reason]}` : ""}`);
+        setResult({ winner: name, reason: name || reason !== "draw" ? reason : null });
         setPhase("over");
       });
     }
@@ -169,7 +182,7 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
       );
       socket.on("wc_game_over", ({ winnerName, reason, gameState }) => {
         setChain(gameState);
-        setResult(`${winnerName} wins${REASON[reason] ? ` · ${REASON[reason]}` : ""}`);
+        setResult({ winner: winnerName, reason });
         setPhase("over");
       });
     }
@@ -185,18 +198,29 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
   const title = getGameDisplayTitle(game);
   const names = players.map((p) => p.username);
 
+  const resultLine = (r: MatchResult) => {
+    if (r.boardFull) return t("result.boardFull");
+    const why = r.reason && REASONS.has(r.reason) ? ` · ${t(`reasons.${r.reason as "win"}`)}` : "";
+    if (r.winner === null && !r.seat) return `${t("result.draw")}${why}`;
+    return `${t("result.wins", { name: r.winner ?? t("player", { n: r.seat ?? 1 }) })}${why}`;
+  };
+
   const status =
     phase === "connecting"
-      ? "Connecting to the match…"
+      ? t("status.connecting")
       : phase === "waiting"
-      ? "Waiting for the match to start…"
+      ? t("status.waiting")
       : phase === "live"
       ? null
       : phase === "over"
-      ? result ?? "Match over"
+      ? result
+        ? resultLine(result)
+        : t("status.over")
       : phase === "closed"
-      ? "The players left. This room is closed."
-      : message ?? "This match can’t be watched.";
+      ? t("status.closed")
+      : message
+      ? errorText(message)
+      : t("status.error");
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pb-20 pt-6 sm:pt-10">
@@ -207,7 +231,7 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
         <svg width="18" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M24.5 8.5C18 7.2 11 7 3 8M7.5 3.3 2.5 8l5 4.7" />
         </svg>
-        Live matches
+        {t("back")}
       </Link>
 
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -215,7 +239,7 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
           <h1 className={`${HEADING} truncate text-[clamp(2rem,4.4vw,3rem)] leading-tight`}>
             {names.length >= 2 ? (
               <>
-                <span className="text-pen">{names[0]}</span> <span className="text-[0.55em] text-foreground-muted">vs</span> {names[1]}
+                <span className="text-pen">{names[0]}</span> <span className="text-[0.55em] text-foreground-muted">{t("vs")}</span> {names[1]}
               </>
             ) : (
               names[0] ?? title
@@ -223,12 +247,13 @@ export function SpectateView({ game, roomId }: { game: SpectateGame; roomId: str
           </h1>
           <p className={`${LABEL} mt-2 flex flex-wrap items-center gap-x-2 text-pen`}>
             {phase === "live" && <span className="h-2 w-2 rounded-full bg-pen motion-safe:animate-pulse" aria-hidden="true" />}
-            {phase === "live" ? "On air" : "Spectating"} · {title} · Room <span className="font-mono tracking-wider">{roomId}</span>
+            {phase === "live" ? t("onAir") : t("spectating")} · {title} ·{" "}
+            {t.rich("room", { room: roomId, code: (c) => <span className="font-mono tracking-wider">{c}</span> })}
           </p>
         </div>
-        <p className="flex shrink-0 items-center gap-2 font-hand text-[16px] text-foreground-muted" title="People watching">
+        <p className="flex shrink-0 items-center gap-2 font-hand text-[16px] text-foreground-muted" title={t("peopleWatching")}>
           <EyeIcon />
-          <span className="font-bold tabular-nums text-accent">{spectators}</span> watching
+          {t.rich("watching", { count: spectators, b: (c) => <span className="font-bold tabular-nums text-accent">{c}</span> })}
         </p>
       </header>
 
@@ -270,14 +295,15 @@ function CaroView({
   live: boolean;
 }) {
   const noop = useMemo(() => () => {}, []);
+  const t = useTranslations("watch");
   return (
-    <section className="flex flex-col gap-4" aria-label="Board">
+    <section className="flex flex-col gap-4" aria-label={t("board")}>
       <div className="flex flex-wrap gap-3 text-sm">
         {(["X", "O"] as const).map((s, i) => (
           <span key={s} className={seatChip(live && turn === s)}>
             <span className={`font-hand text-[18px] font-bold leading-none ${s === "X" ? "text-accent" : "text-pen"}`}>{s}</span>
             {players[i] ?? "—"}
-            {live && turn === s && <span className="font-hand text-[14px] font-bold text-pen">to move</span>}
+            {live && turn === s && <span className="font-hand text-[14px] font-bold text-pen">{t("toMove")}</span>}
           </span>
         ))}
       </div>
@@ -293,8 +319,9 @@ function ChessView({ state, now, live }: { state: ChessGameState; now: number; l
   const captured = (c: "w" | "b") => state.moveHistory.filter((m) => m.color === c && m.captured).map((m) => m.captured as string);
   const last = state.moveHistory[state.moveHistory.length - 1];
   const none = useMemo(() => ({ drop: () => false, moves: () => [] as string[] }), []);
+  const t = useTranslations("watch");
   return (
-    <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]" aria-label="Board">
+    <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]" aria-label={t("board")}>
       <div className="mx-auto flex w-full max-w-[34rem] flex-col gap-3">
         <PlayerCard
           username={state.blackPlayer.username}
@@ -335,8 +362,9 @@ function WordChainView({ state, players, now, live }: { state: WordChainGameStat
   const left =
     live && state.chain.length > 0 ? Math.max(0, Math.ceil(state.turnDuration - (now - state.turnStartedAt) / 1000)) : null;
   const words = [...state.chain].reverse();
+  const t = useTranslations("watch");
   return (
-    <section className="flex flex-col gap-4" aria-label="Word chain">
+    <section className="flex flex-col gap-4" aria-label={t("wordChain")}>
       <div className="flex flex-wrap gap-3 text-sm">
         {players.map((p) => {
           const onTurn = live && state.currentTurnPlayerId === p.id;
@@ -344,18 +372,19 @@ function WordChainView({ state, players, now, live }: { state: WordChainGameStat
             <span key={p.id} className={seatChip(onTurn)}>
               {p.username}
               {onTurn && (
-                <span className="font-mono text-xs font-bold tabular-nums text-pen">{left === null ? "to start" : `${left}s`}</span>
+                <span className="font-mono text-xs font-bold tabular-nums text-pen">{left === null ? t("toStart") : t("seconds", { s: left })}</span>
               )}
             </span>
           );
         })}
         <span className="inline-flex items-center px-1 py-1.5 font-hand text-[15px] text-foreground-muted">
-          {state.language === "vi" ? "Vietnamese" : "English"} · <span className="ml-1 font-bold tabular-nums text-accent">{state.chain.length}</span>&nbsp;words
+          {state.language === "vi" ? t("vietnamese") : t("english")} ·{" "}
+          {t.rich("words", { count: state.chain.length, b: (c) => <span className="ml-1 font-bold tabular-nums text-accent">{c}</span> })}
         </span>
       </div>
       <ol className="sheet relative divide-y divide-[color:var(--rule-major)] rounded-[4px]">
         {words.length === 0 ? (
-          <li className="px-4 py-3 font-hand text-[16px] text-foreground-muted">No words yet.</li>
+          <li className="px-4 py-3 font-hand text-[16px] text-foreground-muted">{t("noWords")}</li>
         ) : (
           words.slice(0, 40).map((w, i) => (
             <li

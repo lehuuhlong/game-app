@@ -5,6 +5,7 @@ import { useArcadeLive } from "@/components/landing/observatory/useArcadeLive";
 import { ArtNote } from "@/components/notebook/ArtNote";
 import { Squiggle } from "@/components/notebook/doodles";
 import { BTN_SMALL, FOCUS, HEADING, LABEL } from "@/components/wall/ui";
+import { useTranslations } from "next-intl";
 
 const STARTERS = [
   { id: "chess", title: "Chess", tilt: "[--note-rot:-3deg]" },
@@ -25,13 +26,14 @@ function EyeIcon() {
 export function LiveMatches() {
   const live = useArcadeLive();
   const matches = live.lobbies.filter((l) => l.spectatable && l.status === "playing");
+  const t = useTranslations("watch");
 
   return (
     <div className="relative overflow-x-clip">
       <div className="mx-auto flex max-w-4xl flex-col gap-10 px-4 pb-20 pt-8 sm:pt-12">
         <header>
           <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
-            Live matches
+            {t("back")}
             <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
           </h1>
           <p className="mt-6 flex items-center gap-2 font-hand text-[17px] font-bold text-pen">
@@ -41,23 +43,23 @@ export function LiveMatches() {
               }`}
               aria-hidden="true"
             />
-            {live.status === "live" ? "On air" : live.status === "offline" ? "Game server offline" : "Connecting…"}
+            {live.status === "live" ? t("onAir") : live.status === "offline" ? t("serverOffline") : t("connecting")}
           </p>
           <p className="mt-2 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">
-            Watch Caro, Chess and Word Chain matches as they are played.
+            {t("intro")}
           </p>
         </header>
 
         {live.loading ? (
           <p className="font-hand text-[17px] text-foreground-muted motion-safe:animate-pulse" aria-busy="true">
-            Looking for matches…
+            {t("looking")}
           </p>
         ) : matches.length === 0 ? (
           <section aria-labelledby="watch-empty" className="sheet taped relative rounded-[4px] px-5 pb-7 pt-6 [--tape-rot:-2deg] [--tape-w:96px] sm:px-8">
             <h2 id="watch-empty" className="font-hand text-[20px] font-bold leading-snug text-accent">
-              {live.status === "offline" ? "The game server can’t be reached right now." : "No matches are being played right now."}
+              {live.status === "offline" ? t("unreachable") : t("none")}
             </h2>
-            <p className="mt-1 font-hand text-[16px] text-foreground-muted">Start one yourself:</p>
+            <p className="mt-1 font-hand text-[16px] text-foreground-muted">{t("startOne")}</p>
             <ul className="mt-6 grid grid-cols-3 gap-4 sm:gap-8">
               {STARTERS.map((g) => (
                 <li key={g.id}>
@@ -84,7 +86,7 @@ export function LiveMatches() {
                     <p className="truncate text-[15px] font-semibold">
                       {names.length >= 2 ? (
                         <>
-                          <span className="text-pen">{names[0]}</span> <span className="font-hand font-bold text-foreground-muted">vs</span>{" "}
+                          <span className="text-pen">{names[0]}</span> <span className="font-hand font-bold text-foreground-muted">{t("vs")}</span>{" "}
                           <span className="text-accent">{names[1]}</span>
                         </>
                       ) : (
@@ -92,11 +94,13 @@ export function LiveMatches() {
                       )}
                     </p>
                     <p className="mt-0.5 truncate font-hand text-[14px] text-foreground-muted">
-                      {m.gameTitle} · <span className="font-bold tabular-nums text-foreground-secondary">{m.spectators ?? 0}</span> watching
+                      {m.gameTitle} ·{" "}
+                      {t.rich("watching", { count: m.spectators ?? 0, b: (c) => <span className="font-bold tabular-nums text-foreground-secondary">{c}</span> })}
                     </p>
                     <Link href={`/watch/${m.gameId}/${encodeURIComponent(m.roomCode)}`} className={`${BTN_SMALL} mt-3`}>
                       <EyeIcon />
-                      Watch<span className="sr-only"> {names.join(" vs ")}</span>
+                      {t("watch")}
+                      <span className="sr-only"> {names.join(` ${t("vs")} `)}</span>
                     </Link>
                   </div>
                 </li>

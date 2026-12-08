@@ -162,6 +162,9 @@ const EXACT: Record<string, string> = {
   "Login failed": "loginFailed",
   "Not logged in": "notSignedIn",
   "Failed to change username": "renameFailed",
+  "This game cannot be watched.": "cantWatchGame",
+  "You are playing in this room.": "playingHere",
+  "This match has too many spectators right now.": "tooManySpectators",
 };
 
 /** Messages with numbers: pattern, key, and the names of the captured values. */
