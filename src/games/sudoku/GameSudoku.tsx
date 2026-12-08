@@ -13,6 +13,7 @@ import { localSeed } from '@/lib/seededRandom';
 import { useDailyMode } from '@/components/daily/DailyContext';
 import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, LABEL } from '@/components/wall/ui';
+import { isTypingTarget } from '@/lib/keyTargets';
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -350,6 +351,7 @@ export function GameSudoku() {
   // Keyboard support
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the sign-in dialog or other text fields
       if (gameState !== 'playing') return;
       if (!selectedCell) return;
 

@@ -18,6 +18,7 @@ import {
   playStartSound,
   playTurnSound,
 } from "./sounds";
+import { isTypingTarget } from "@/lib/keyTargets";
 
 // ── Grid & Performance Constants ────────────────────────────────────────────
 export const GRID_SIZE = 20;
@@ -567,6 +568,7 @@ export function useSnakeEngine(
   // ── Keyboard Controls Listener ────────────────────────────────────────────
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the sign-in dialog or other text fields
       if (
         ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)
       ) {

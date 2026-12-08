@@ -11,6 +11,7 @@ import { useGameSession } from "@/hooks/useGameSession";
 import type { Direction } from "./types";
 import { localSeed } from "@/lib/seededRandom";
 import { useDailyMode } from "@/components/daily/DailyContext";
+import { isTypingTarget } from "@/lib/keyTargets";
 
 export function Game2048() {
   const {
@@ -172,6 +173,7 @@ export function Game2048() {
   // ── Keyboard Controls ──────────────────────────────────────────
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the sign-in dialog or other text fields
       const keyMap: Record<string, Direction> = {
         ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
         w: "up", s: "down", a: "left", d: "right",

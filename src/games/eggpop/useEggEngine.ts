@@ -36,6 +36,7 @@ import {
   getSoundMuted,
   setSoundMuted,
 } from "./utils/sound";
+import { isTypingTarget } from "@/lib/keyTargets";
 
 // ---------------------------------------------------------------------------
 // Constants & Types
@@ -1681,6 +1682,7 @@ export function useEggEngine(): UseEggEngineReturn {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return; // never hijack the sign-in dialog or other text fields
       if (e.key === "p" || e.key === "P") {
         togglePause();
       } else if (e.key === "m" || e.key === "M") {
