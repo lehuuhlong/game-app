@@ -278,6 +278,7 @@ export interface MonopolyChanceTarget {
 export interface MonopolyChanceEvent {
   title: string;
   description: string;
+  /** A Glyph name (src/components/notebook/Glyph.tsx), e.g. "bomb" or "coins". */
   icon: string;
   timestamp: number;
 }

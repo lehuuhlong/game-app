@@ -26,11 +26,10 @@ function Shell({ children }: { children: ReactNode }) {
   return <div className="relative min-h-screen overflow-x-clip">{children}</div>;
 }
 
-/** Kicker + hand-lettered title with a highlighter squiggle under it. */
+/** The hand-lettered title with a highlighter squiggle under it. */
 function Title() {
   return (
     <div>
-      <p className="font-hand text-base font-bold uppercase tracking-[0.14em] text-pen">Sticker book</p>
       <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
         Rewards
         <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />

@@ -21,13 +21,14 @@ const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outli
 function Page({
   id,
   title,
-  kicker,
+  note,
   aside,
   children,
 }: {
   id?: string;
   title: string;
-  kicker?: string;
+  /** A red-pen margin note written under the heading. */
+  note?: string;
   aside?: ReactNode;
   children: ReactNode;
 }) {
@@ -36,11 +37,11 @@ function Page({
     <section id={id} aria-labelledby={headingId} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          {kicker && <p className="font-hand text-base font-bold uppercase tracking-[0.14em] text-pen">{kicker}</p>}
           <h2 id={headingId} className="relative inline-block font-hand text-[clamp(1.9rem,3.6vw,2.6rem)] font-bold leading-tight text-accent">
             {title}
             <Squiggle className="absolute -bottom-2 left-0 h-3 w-full text-highlighter" draw={false} />
           </h2>
+          {note && <p className="mt-4 font-hand text-[17px] font-bold text-pen">{note}</p>}
         </div>
         {aside}
       </div>
@@ -81,7 +82,7 @@ export function Homework() {
   return (
     <Page
       id="homework"
-      kicker="Due before midnight"
+      note="Due before midnight"
       title="Today's homework"
       aside={
         <Link href="/rewards" className={`inline-flex min-h-11 items-center gap-2 font-hand text-lg font-bold text-accent ${FOCUS}`}>
@@ -147,7 +148,7 @@ export function HotGames({ ids }: { ids: string[] }) {
   return (
     <Page
       title="Everyone's playing"
-      kicker="Passed around the class"
+      note="Passed around the class"
       aside={
         <Link href="/games" className={`inline-flex min-h-11 items-center gap-2 font-hand text-lg font-bold text-accent ${FOCUS}`}>
           All {GAMES.length} games
@@ -197,7 +198,7 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
   return (
     <Page
       id="rooms"
-      kicker="Live"
+      note="Live"
       title="Rooms open now"
       aside={
         <Link href="/watch" className={`inline-flex min-h-11 items-center gap-2 font-hand text-lg font-bold text-accent ${FOCUS}`}>
@@ -286,10 +287,10 @@ export function NewArrivals() {
   const fresh = now ? getNewGames(now) : [];
   if (fresh.length === 0) return null;
   return (
-    <Page title="New in the notebook" kicker="Just added">
+    <Page title="New in the notebook" note="Just added">
       <ul className="grid gap-y-10 md:grid-cols-2 md:gap-x-10 md:gap-y-12">
         {fresh.slice(0, 4).map((g, i) => (
-          <li key={g.id} className={`relative hover:z-10 focus-within:z-10 ${i % 2 ? 'md:translate-y-8' : ''}`}>
+          <li key={g.id} className={`relative hover:z-10 focus-within:z-10 ${i % 2 ? 'md:translate-y-8' : ''} ${i >= 2 ? 'max-md:hidden' : ''}`}>
             <GameNote
               game={g}
               duration={GAME_DURATIONS[g.id]}
@@ -321,20 +322,20 @@ export interface UpcomingGame {
 export function ComingSoon({ games }: { games: UpcomingGame[] }) {
   if (games.length === 0) return null;
   return (
-    <Page title="Doodles for later" kicker="Coming soon">
-      <ul className="grid gap-6 md:grid-cols-3">
+    <Page title="Doodles for later" note="Coming soon">
+      <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
         {games.map((g, i) => (
           <li
             key={g.id}
-            className="relative rounded-[12px] border-2 border-dashed border-foreground-muted/50 bg-paper/70 p-5"
+            className="relative rounded-[12px] border-2 border-dashed border-foreground-muted/50 bg-paper/70 px-5 py-3 md:p-5"
             style={{ rotate: `${i % 2 ? 0.6 : -0.6}deg` }}
           >
-            <p className="font-hand text-sm font-bold uppercase tracking-[0.12em] text-foreground-muted">
+            <p className="font-hand text-2xl font-bold text-foreground-secondary">{g.title}</p>
+            <p className="font-hand text-[15px] font-bold text-foreground-muted">
               {g.category} · {g.status}
             </p>
-            <p className="mt-1 font-hand text-2xl font-bold text-foreground-secondary">{g.title}</p>
-            <p className="mt-2 text-sm leading-relaxed text-foreground-secondary">{g.description}</p>
-            <ul className="mt-3 space-y-1">
+            <p className="mt-2 hidden text-sm leading-relaxed text-foreground-secondary md:block">{g.description}</p>
+            <ul className="mt-3 hidden space-y-1 md:block">
               {g.features.map((f) => (
                 <li key={f} className="flex items-start gap-2 text-sm text-foreground-secondary">
                   <DoodleStar className="mt-0.5 h-4 w-4 shrink-0 text-foreground-muted" draw={false} />

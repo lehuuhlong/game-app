@@ -6,6 +6,7 @@ import { useAuth } from "@/components/auth";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useGameSession } from "@/hooks/useGameSession";
 import Link from "next/link";
+import { Glyph } from "@/components/notebook/Glyph";
 
 const STORAGE_KEY = "dino-egg-pop-high-score";
 
@@ -308,7 +309,7 @@ export function GameEggPop() {
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="text-xl">🦕</span>
+            <span className="text-emerald-500"><Glyph name="dino" size={24} /></span>
             <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
               Dino Egg Pop
             </h1>
@@ -356,7 +357,7 @@ export function GameEggPop() {
             {/* Level Badge */}
             <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center shadow-lg backdrop-blur">
               <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                <span>🦖</span> Level {state.stats.level}
+                <Glyph name="dino" size={12} /> Level {state.stats.level}
               </div>
               <div className="mt-1 truncate text-xs font-semibold text-gray-200">
                 {state.stats.levelName}
@@ -468,7 +469,7 @@ export function GameEggPop() {
                 Combo
               </div>
               <div className="mt-1 text-xl font-black text-purple-300">
-                {state.stats.combo > 1 ? `${state.stats.combo}x 🔥` : "—"}
+                {state.stats.combo > 1 ? <span className="inline-flex items-center gap-1">{state.stats.combo}x <Glyph name="flame" size={16} /></span> : "—"}
               </div>
             </div>
           </div>
@@ -494,7 +495,7 @@ export function GameEggPop() {
             {/* Start Screen Overlay */}
             {state.phase === "ready" && (
               <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/75 p-6 backdrop-blur-md">
-                <div className="mb-2 text-5xl">🦕</div>
+                <div className="mb-2 text-emerald-400"><Glyph name="dino" size={48} /></div>
                 <h2 className="mb-2 text-3xl font-black text-foreground">
                   Dino Egg Pop
                 </h2>
@@ -590,9 +591,9 @@ export function GameEggPop() {
 
                 {/* Secondary Details */}
                 <div className="mb-4 flex items-center justify-center gap-3 text-[11px] text-foreground-secondary">
-                  <span>Popped: <strong className="font-mono tabular-nums text-foreground">{state.stats.eggsPopped}</strong></span>
+                  <span className="inline-flex items-center gap-1"><Glyph name="burst" size={12} /> Popped: <strong className="font-mono tabular-nums text-foreground">{state.stats.eggsPopped}</strong></span>
                   <span aria-hidden="true">·</span>
-                  <span>Dropped: <strong className="font-mono tabular-nums text-foreground">{state.stats.clustersDropped}</strong></span>
+                  <span className="inline-flex items-center gap-1"><Glyph name="parachute" size={12} /> Dropped: <strong className="font-mono tabular-nums text-foreground">{state.stats.clustersDropped}</strong></span>
                 </div>
 
                 {/* Leaderboard / Auth Status */}
@@ -601,11 +602,11 @@ export function GameEggPop() {
                     onClick={() => setShowLogin(true)}
                     className="mb-4 flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/20 px-5 py-2 text-xs font-bold text-amber-300 transition-all hover:bg-amber-500/30 active:scale-95"
                   >
-                    Sign in to save high score
+                    <Glyph name="bolt" size={12} /> Sign in to save high score
                   </button>
                 ) : (
                   <div className="mb-4 flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1 text-[11px] font-semibold text-emerald-400">
-                    Score saved to the leaderboard
+                    <Glyph name="check" size={12} /> Score saved to the leaderboard
                   </div>
                 )}
 
@@ -633,7 +634,7 @@ export function GameEggPop() {
           <div className="hidden w-48 flex-col gap-3 lg:flex">
             <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs text-gray-400 backdrop-blur">
               <h3 className="mb-2.5 flex items-center gap-1.5 font-bold text-gray-200">
-                <span>🎯</span> How to Play
+                <Glyph name="target" size={13} /> How to Play
               </h3>
               <ul className="space-y-2">
                 <li className="flex items-start gap-1.5">

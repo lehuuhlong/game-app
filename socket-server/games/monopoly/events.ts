@@ -895,9 +895,9 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
       }
       mpLog(state, `🛡️ ${mpPlayer.username} activated Asset Shield on ${targetSpace.name}! It is now immune to attacks.`);
       state.lastChanceEvent = {
-        title: "🛡️ ASSET SHIELDED!",
+        title: "ASSET SHIELDED!",
         description: `${mpPlayer.username} protected ${targetSpace.name} with Energy Shield!`,
-        icon: "🛡️",
+        icon: "shield",
         timestamp: Date.now(),
       };
     } else if (chanceType === "demolish") {
@@ -931,9 +931,9 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
 
       mpLog(state, `💣 ${mpPlayer.username} demolished ${opponent.username}'s ${targetSpace.name}! Property returned to Bank.`);
       state.lastChanceEvent = {
-        title: "💣 CITY DEMOLISHED!",
+        title: "CITY DEMOLISHED!",
         description: `${mpPlayer.username} demolished ${opponent.username}'s ${targetSpace.name}!`,
-        icon: "💣",
+        icon: "bomb",
         timestamp: Date.now(),
       };
     } else if (chanceType === "blackout") {
@@ -956,9 +956,9 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
 
       mpLog(state, `⚡ ${mpPlayer.username} caused a Blackout in ${opponent.username}'s ${targetSpace.name}! Rent is now $0 for 3 laps past START.`);
       state.lastChanceEvent = {
-        title: "⚡ BLACKOUT TRIGGERED!",
+        title: "BLACKOUT TRIGGERED!",
         description: `Power cut in ${targetSpace.name} (Rent = $0) for 3 laps past START!`,
-        icon: "⚡",
+        icon: "bolt",
         timestamp: Date.now(),
       };
     } else if (chanceType === "downgrade") {
@@ -981,9 +981,9 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
       opponent.houseLevels[targetSpaceIndex] = currentLvl - 1;
       mpLog(state, `🔨 ${mpPlayer.username} downgraded ${opponent.username}'s ${targetSpace.name} from Lv.${currentLvl} to Lv.${currentLvl - 1}.`);
       state.lastChanceEvent = {
-        title: "🔨 BUILDING DOWNGRADED!",
+        title: "BUILDING DOWNGRADED!",
         description: `${targetSpace.name} downgraded to Lv.${currentLvl - 1}!`,
-        icon: "🔨",
+        icon: "hammer",
         timestamp: Date.now(),
       };
     }

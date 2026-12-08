@@ -982,7 +982,7 @@ export function GameBilliards() {
       {/* ── Bottom Single Unified Status / Turn Banner (in English) ── */}
       <div className="w-full min-h-[44px] flex items-center justify-center">
         {rulesState.ballInHand && !rulesState.gameOver && (multiplayer.room?.players.length ?? 0) >= 2 ? (
-          <div className="flex w-full max-w-[820px] flex-wrap items-center justify-between gap-3 rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-4 py-2">
+          <div className="flex w-full max-w-[820px] flex-wrap items-center justify-between gap-3 rounded-[4px] bg-[rgb(255_219_51/0.34)] px-4 py-2">
             <div className="flex items-center gap-2.5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1025,11 +1025,11 @@ export function GameBilliards() {
             )}
           </div>
         ) : foulFlash && foulMessage ? (
-          <div role="alert" className="rounded-[4px] border-l-[3px] border-pen bg-pen-light px-4 py-1.5 text-center font-hand text-[16px] font-bold text-pen">
+          <div role="alert" className="rounded-[4px] border border-pen/40 bg-pen-light px-4 py-1.5 text-center font-hand text-[16px] font-bold text-pen">
             {foulMessage}
           </div>
         ) : turnMessage && !gameOver && phase === "aiming" ? (
-          <div className="rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-4 py-1.5 text-center font-hand text-[16px] font-bold text-foreground">
+          <div className="rounded-[4px] bg-[rgb(255_219_51/0.34)] px-4 py-1.5 text-center font-hand text-[16px] font-bold text-foreground">
             {isCurrentTurnMine
               ? `Your turn (${turnMessage})`
               : `Opponent's turn (${turnMessage})`}

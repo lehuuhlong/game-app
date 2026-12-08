@@ -21,6 +21,7 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { localSeed } from "@/lib/seededRandom";
+import { Glyph } from "@/components/notebook/Glyph";
 
 /** Sticky-note colors of the strategy tips, in order. */
 const TIP_NOTES = ["var(--sticky)", "var(--sticky-blue)", "var(--sticky-green)"];
@@ -141,7 +142,7 @@ function ScoreBoard({
 }) {
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+      <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
           Score
         </span>
@@ -156,7 +157,7 @@ function ScoreBoard({
         </motion.span>
       </div>
 
-      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+      <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
           Best
         </span>
@@ -171,7 +172,7 @@ function ScoreBoard({
         </motion.span>
       </div>
 
-      <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px] shadow-surface-sm">
+      <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 sm:px-4 py-1.5 min-w-[74px] sm:min-w-[84px]">
         <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
           Moves
         </span>
@@ -305,11 +306,7 @@ function GameOverOverlay({
           href="/leaderboard?game=line98"
           className="btn-pencil mt-2.5 w-full text-sm"
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
-            <path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3" />
-          </svg>
-          View leaderboard
+          <Glyph name="trophy" size={15} /> View leaderboard
         </Link>
       </div>
     </div>
@@ -557,7 +554,7 @@ export function GameLine98() {
               <span className="hl font-bold text-foreground">
                 5+ same-color balls
               </span>{" "}
-              horizontally (↔), vertically (↕), or diagonally (⤢ ⤡) to score!
+              horizontally, vertically or diagonally to score!
             </p>
           </div>
 
@@ -582,7 +579,7 @@ export function GameLine98() {
             <span>empty cell</span>
             <span className="mx-1 text-border hidden sm:inline">|</span>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-foreground-secondary font-medium">
-              <span className="text-pen">↔ ↕ ⤢ ⤡</span>
+              <span className="inline-flex items-center gap-0.5 text-pen"><Glyph name="arrows-h" size={13} /><Glyph name="arrows-v" size={13} /><Glyph name="arrows-d1" size={13} /><Glyph name="arrows-d2" size={13} /></span>
               <span>5+ in line</span>
             </span>
           </div>
@@ -721,7 +718,7 @@ export function GameLine98() {
             [
               "01",
               "Straight & Diagonal",
-              "Align 5+ same-color balls horizontally (↔), vertically (↕), or diagonally (⤢ ⤡) to clear lines.",
+              "Align 5+ same-color balls horizontally, vertically or diagonally to clear lines.",
             ],
             [
               "02",

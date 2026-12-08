@@ -12,6 +12,8 @@ import { useNonogramEngine } from './useNonogramEngine';
 import * as Sounds from './sounds';
 import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, LABEL } from '@/components/wall/ui';
+import { PenArrow } from '@/components/notebook/doodles';
+import { Glyph } from '@/components/notebook/Glyph';
 
 // ── Difficulty Configurations (Unified Gentle Solid Palette, No Gradients) ───
 
@@ -124,6 +126,22 @@ function HeartGlyph({ lost }: { lost: boolean }) {
   );
 }
 
+function CloseGlyph() {
+  return (
+    <svg {...SVG} width={16} height={16} strokeWidth={2.2} aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+function StarGlyph() {
+  return (
+    <svg {...SVG} width={30} height={30} strokeWidth={1.4} aria-hidden="true">
+      <path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3.2Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 function LevelSelectScreen({
   selectedDifficulty,
   onSelectDifficulty,
@@ -230,7 +248,7 @@ function LevelSelectScreen({
       </button>
 
       {/* Mouse Guide Pill */}
-      <div className="mb-6 flex flex-wrap items-center justify-center gap-3 rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.22)] px-4 py-2.5 text-xs text-foreground-secondary">
+      <div className="mb-6 flex flex-wrap items-center justify-center gap-3 rounded-[4px] bg-[rgb(255_219_51/0.3)] px-4 py-2.5 text-xs text-foreground-secondary">
         <div className="flex items-center gap-1.5 font-medium">
           <span className="font-semibold text-accent">Left click:</span>
           <span className="text-foreground">Fill Icon</span>
@@ -238,7 +256,7 @@ function LevelSelectScreen({
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
           <span className="font-semibold text-pen">Right click:</span>
-          <span className="text-foreground">Mark ✕</span>
+          <span className="text-foreground">Cross out</span>
         </div>
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
@@ -588,7 +606,7 @@ export function GameNonogram() {
                     aria-label="Close"
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
                   >
-                    ✕
+                    <CloseGlyph />
                   </button>
                 </div>
 
@@ -602,10 +620,10 @@ export function GameNonogram() {
                   <p>
                     <strong>3. Controls:</strong>
                     <br />• <strong>Left Click / Drag:</strong> Fill cell with lively icon.
-                    <br />• <strong>Right Click / Drag:</strong> Mark cell with an ✕ (cross out empty cells).
+                    <br />• <strong>Right Click / Drag:</strong> Mark a cell with a cross (rule out empty cells).
                   </p>
                   <p>
-                    <strong>4. Mistakes & Hearts:</strong> You start with 3 lives (❤️ ❤️ ❤️). An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
+                    <strong>4. Mistakes & Hearts:</strong> You start with 3 hearts. An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
                   </p>
                 </div>
 
@@ -688,13 +706,13 @@ export function GameNonogram() {
           <div className="hidden sm:flex items-center gap-2 text-[11px] text-foreground-muted">
             <span className="text-accent font-semibold">Left click: fill</span>
             <span aria-hidden="true">·</span>
-            <span className="text-pen font-semibold">Right click: mark ✕</span>
+            <span className="text-pen font-semibold">Right click: cross out</span>
           </div>
 
           {/* Right Stats & Hearts */}
           <div className="flex items-center gap-2.5 ml-auto">
             {/* Timer */}
-            <div className="flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-2.5 py-1 shadow-surface-sm">
+            <div className="flex items-center gap-1.5 rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-2.5 py-1">
               <span className="text-accent">
                 <ClockGlyph />
               </span>
@@ -707,7 +725,7 @@ export function GameNonogram() {
             {/* Best Time */}
             {currentBestTime > 0 && (
               <div
-                className="flex items-center gap-1 rounded-[6px] border border-border bg-surface px-2.5 py-1 shadow-surface-sm"
+                className="flex items-center gap-1 rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-2.5 py-1"
                 title="Your best clear time for this grid size"
               >
                 <span className="text-[#c48a0c]">
@@ -925,9 +943,9 @@ export function GameNonogram() {
                             initial={{ scale: 0, rotate: -15 }}
                             animate={{ scale: 1, rotate: 0 }}
                             transition={{ type: 'spring', damping: 14, stiffness: 350 }}
-                            className={`${cellSizeConfig.iconSize} select-none pointer-events-none drop-shadow-sm`}
+                            className={`${cellSizeConfig.iconSize} flex select-none pointer-events-none text-accent`}
                           >
-                            {currentPuzzle.icon}
+                            <Glyph name={currentPuzzle.icon} className="h-[0.9em] w-[0.9em]" />
                           </motion.span>
                         )}
 
@@ -939,7 +957,7 @@ export function GameNonogram() {
                             transition={{ duration: 0.12 }}
                             className={`${cellSizeConfig.crossSize} text-rose-400 font-black select-none pointer-events-none drop-shadow-sm`}
                           >
-                            ✕
+                            <Glyph name="close" strokeWidth={3} className="h-[0.8em] w-[0.8em]" />
                           </motion.span>
                         )}
                       </div>
@@ -957,7 +975,7 @@ export function GameNonogram() {
         <div className="flex items-center gap-2">
           <span>Left Click: <strong className="text-foreground-secondary">Fill Icon</strong></span>
           <span>•</span>
-          <span>Right Click: <strong className="text-foreground-secondary">Mark ✕</strong></span>
+          <span>Right Click: <strong className="text-foreground-secondary">Cross Out</strong></span>
           <span>•</span>
           <span>Drag: <strong className="text-foreground-secondary">Continuous Paint</strong></span>
         </div>
@@ -990,8 +1008,8 @@ export function GameNonogram() {
                 Solved
               </span>
               {/* The revealed picture's icon */}
-              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-paper/80 text-4xl">
-                {currentPuzzle.icon}
+              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-paper/80 text-accent">
+                <Glyph name={currentPuzzle.icon} size={34} />
               </div>
 
               <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">
@@ -1021,7 +1039,7 @@ export function GameNonogram() {
                       starIdx <= stars ? 'text-[#c48a0c] scale-110' : 'text-[#5b5230]/25'
                     }`}
                   >
-                    ★
+                    <StarGlyph />
                   </span>
                 ))}
               </div>
@@ -1064,7 +1082,7 @@ export function GameNonogram() {
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>Play Next Puzzle</span>
-                  <span aria-hidden="true">&rarr;</span>
+                  <PenArrow className="h-3 w-6" draw={false} />
                 </button>
                 <button
                   type="button"
@@ -1110,7 +1128,7 @@ export function GameNonogram() {
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>Play Again</span>
-                  <span aria-hidden="true">&rarr;</span>
+                  <PenArrow className="h-3 w-6" draw={false} />
                 </button>
                 <button
                   type="button"
@@ -1146,7 +1164,7 @@ export function GameNonogram() {
                   aria-label="Close"
                   className={`flex h-9 w-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
                 >
-                  ✕
+                  <CloseGlyph />
                 </button>
               </div>
 
@@ -1160,10 +1178,10 @@ export function GameNonogram() {
                 <p>
                   <strong>3. Controls:</strong>
                   <br />• <strong>Left Click / Drag:</strong> Fill cell with lively icon.
-                  <br />• <strong>Right Click / Drag:</strong> Mark cell with an ✕ (cross out empty cells).
+                  <br />• <strong>Right Click / Drag:</strong> Mark a cell with a cross (rule out empty cells).
                 </p>
                 <p>
-                  <strong>4. Mistakes & Hearts:</strong> You start with 3 lives (❤️ ❤️ ❤️). An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
+                  <strong>4. Mistakes & Hearts:</strong> You start with 3 hearts. An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
                 </p>
               </div>
 

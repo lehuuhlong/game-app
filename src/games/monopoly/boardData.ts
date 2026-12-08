@@ -11,6 +11,7 @@
  */
 
 import type { MonopolyBoardSpace } from "@/types/socket";
+import type { GlyphName } from "@/components/notebook/Glyph";
 
 export const MONOPOLY_BOARD: MonopolyBoardSpace[] = [
   // ── Bottom row (0-8) ────────────────────────────────────────────
@@ -141,41 +142,30 @@ export const COLOR_GROUP_STYLES: Record<string, {
 
 /**
  * Business Tour Character Tokens & Positions in 4 Corners:
- *  - Player 1 (Top-Left): 🤠 Red / Cowboy
- *  - Player 2 (Top-Right): 👑 Yellow / King
- *  - Player 3 (Bottom-Left): 🐲 Green / Dragon
- *  - Player 4 (Bottom-Right): 🐼 Blue / Panda
+ *  - Player 1 (Top-Left): Red / Star
+ *  - Player 2 (Top-Right): Yellow / Crown
+ *  - Player 3 (Bottom-Left): Green / Flame
+ *  - Player 4 (Bottom-Right): Blue / Gem
  */
-export const TOKEN_STYLES: Record<string, { bg: string; ring: string; glow: string; badgeBg: string; text: string; emoji: string; avatar: string }> = {
-  red:    { bg: "bg-rose-500", ring: "ring-rose-400", glow: "shadow-rose-500/50", badgeBg: "bg-rose-500/20 text-rose-300 border-rose-500/30", text: "text-rose-400", emoji: "🔴", avatar: "🤠" },
-  blue:   { bg: "bg-sky-500", ring: "ring-sky-400", glow: "shadow-sky-500/50", badgeBg: "bg-sky-500/20 text-sky-300 border-sky-500/30", text: "text-sky-400", emoji: "🔵", avatar: "🐼" },
-  green:  { bg: "bg-emerald-500", ring: "ring-emerald-400", glow: "shadow-emerald-500/50", badgeBg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30", text: "text-emerald-400", emoji: "🟢", avatar: "🐲" },
-  yellow: { bg: "bg-amber-400", ring: "ring-amber-300", glow: "shadow-amber-400/50", badgeBg: "bg-amber-400/20 text-amber-300 border-amber-400/30", text: "text-amber-400", emoji: "🟡", avatar: "👑" },
+export const TOKEN_STYLES: Record<string, { bg: string; ring: string; glow: string; badgeBg: string; text: string; label: string; glyph: GlyphName }> = {
+  red:    { bg: "bg-rose-500", ring: "ring-rose-400", glow: "shadow-rose-500/50", badgeBg: "bg-rose-500/20 text-rose-300 border-rose-500/30", text: "text-rose-400", label: "Red", glyph: "star" },
+  blue:   { bg: "bg-sky-500", ring: "ring-sky-400", glow: "shadow-sky-500/50", badgeBg: "bg-sky-500/20 text-sky-300 border-sky-500/30", text: "text-sky-400", label: "Blue", glyph: "gem" },
+  green:  { bg: "bg-emerald-500", ring: "ring-emerald-400", glow: "shadow-emerald-500/50", badgeBg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30", text: "text-emerald-400", label: "Green", glyph: "flame" },
+  yellow: { bg: "bg-amber-400", ring: "ring-amber-300", glow: "shadow-amber-400/50", badgeBg: "bg-amber-400/20 text-amber-300 border-amber-400/30", text: "text-amber-400", label: "Yellow", glyph: "crown" },
 };
 
 /**
  * Business Tour Special Corner & Space Icons.
  */
-export const SPACE_ICONS: Record<string, string> = {
-  go:         "🚩",
-  jail:       "🏝️",
-  world_cup:  "🏆",
-  world_tour: "✈️",
-  chance:     "☸️",
-  tax:        "💸",
-  beach:      "",
+export const SPACE_ICONS: Record<string, GlyphName | undefined> = {
+  go:         "flag",
+  jail:       "island",
+  world_cup:  "trophy",
+  world_tour: "plane",
+  chance:     "question",
+  tax:        "cash",
 };
 
-/**
- * House level display helpers.
- */
-export const HOUSE_LEVEL_ICONS: Record<number, string> = {
-  0: "",
-  1: "🏠",
-  2: "🏠🏠",
-  3: "🏠🏠🏠",
-  4: "🏨",
-};
 
 export const HOUSE_LEVEL_LABELS: Record<number, string> = {
   0: "Empty Lot",

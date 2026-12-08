@@ -517,7 +517,7 @@ export function GameCaro() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-md mx-auto space-y-4"
+            className="sheet taped relative divide-y divide-dashed divide-border-hover [--tape-rot:2deg] [--tape-x:30%] w-full max-w-md mx-auto"
           >
             <BotSetupCard<Player>
               sides={[
@@ -526,10 +526,11 @@ export function GameCaro() {
               ]}
               defaultSide="X"
               signedIn={!!user}
+              section
               onStart={(level, symbol) => setBotGame({ level, symbol })}
             />
 
-            <div className="sheet relative space-y-4 rounded-[6px] p-5 sm:p-6">
+            <div className="relative space-y-4 p-5 sm:p-6">
               <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
               <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>
               <button onClick={handleCreateRoom} className={`${BTN_PRIMARY} w-full`}>
@@ -537,7 +538,7 @@ export function GameCaro() {
               </button>
             </div>
 
-            <div className="sheet relative space-y-3 rounded-[6px] p-5 sm:p-6">
+            <div className="relative space-y-3 p-5 sm:p-6">
               <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
               <div className="flex gap-2">
                 <input
@@ -693,7 +694,7 @@ export function GameCaro() {
                   const isMySymbol = symbol === mySymbolRef.current;
                   const isTurn = currentTurn === symbol && screen === "playing";
                   return (
-                    <div key={p.id} className={`flex items-center gap-3 rounded-[4px] border-l-[3px] px-3 py-2 transition-colors ${isTurn ? "border-pen bg-[rgb(255_219_51/0.3)]" : "border-transparent"}`}>
+                    <div key={p.id} className={`flex items-center gap-3 rounded-[4px] border px-3 py-2 transition-colors ${isTurn ? "border-pen/45 bg-[rgb(255_219_51/0.3)]" : "border-transparent"}`}>
                       <span className={`font-hand text-[22px] font-bold leading-none ${symbol === "X" ? "text-accent" : "text-pen"}`}>{symbol}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">

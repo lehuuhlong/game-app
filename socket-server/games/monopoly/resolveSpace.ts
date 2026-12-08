@@ -145,13 +145,13 @@ export function resolveSpace(
         state.turnPhase = "chance_target";
         state.pendingChanceTarget = {
           type: "demolish",
-          title: "💣 DEMOLISH CITY",
+          title: "DEMOLISH CITY",
           description: "Click an opponent's highlighted city on the board to demolish it!",
         };
         state.lastChanceEvent = {
-          title: "💣 DEMOLISH CARD!",
+          title: "DEMOLISH CARD!",
           description: `${player.username} drew Demolish City card!`,
-          icon: "💣",
+          icon: "bomb",
           timestamp: Date.now(),
         };
         mpLog(state, `❓💣 ${player.username} drew Demolish City card! Choosing a target...`);
@@ -159,9 +159,9 @@ export function resolveSpace(
       } else {
         player.balance += 200;
         state.lastChanceEvent = {
-          title: "💣 DEMOLISH BONUS",
+          title: "DEMOLISH BONUS",
           description: `No opponent cities to demolish — collected $200 bonus!`,
-          icon: "💰",
+          icon: "coins",
           timestamp: Date.now(),
         };
         mpLog(state, `❓💣 ${player.username} drew Demolish City card (No valid targets — received $200 bonus).`);
@@ -178,13 +178,13 @@ export function resolveSpace(
         state.turnPhase = "chance_target";
         state.pendingChanceTarget = {
           type: "blackout",
-          title: "⚡ CITY BLACKOUT",
+          title: "CITY BLACKOUT",
           description: "Click an opponent's city to cut power (Rent becomes $0 for 3 laps)!",
         };
         state.lastChanceEvent = {
-          title: "⚡ BLACKOUT CARD!",
+          title: "BLACKOUT CARD!",
           description: `${player.username} drew City Blackout card!`,
-          icon: "⚡",
+          icon: "bolt",
           timestamp: Date.now(),
         };
         mpLog(state, `❓⚡ ${player.username} drew City Blackout card! Choosing a target...`);
@@ -192,9 +192,9 @@ export function resolveSpace(
       } else {
         player.balance += 150;
         state.lastChanceEvent = {
-          title: "⚡ BLACKOUT BONUS",
+          title: "BLACKOUT BONUS",
           description: `No opponent cities for blackout — collected $150 bonus!`,
-          icon: "💰",
+          icon: "coins",
           timestamp: Date.now(),
         };
         mpLog(state, `❓⚡ ${player.username} drew City Blackout card (No valid targets — received $150 bonus).`);
@@ -215,13 +215,13 @@ export function resolveSpace(
         state.turnPhase = "chance_target";
         state.pendingChanceTarget = {
           type: "downgrade",
-          title: "🔨 DOWNGRADE BUILDING",
+          title: "DOWNGRADE BUILDING",
           description: "Click an opponent's city with houses to downgrade by 1 level!",
         };
         state.lastChanceEvent = {
-          title: "🔨 DOWNGRADE CARD!",
+          title: "DOWNGRADE CARD!",
           description: `${player.username} drew Downgrade Building card!`,
-          icon: "🔨",
+          icon: "hammer",
           timestamp: Date.now(),
         };
         mpLog(state, `❓🔨 ${player.username} drew Downgrade Building card! Choosing a target...`);
@@ -229,9 +229,9 @@ export function resolveSpace(
       } else {
         player.balance += 150;
         state.lastChanceEvent = {
-          title: "🔨 DOWNGRADE BONUS",
+          title: "DOWNGRADE BONUS",
           description: `No opponent buildings to downgrade — collected $150 bonus!`,
-          icon: "💰",
+          icon: "coins",
           timestamp: Date.now(),
         };
         mpLog(state, `❓🔨 ${player.username} drew Downgrade Building card (No valid targets — received $150 bonus).`);
@@ -246,13 +246,13 @@ export function resolveSpace(
         state.turnPhase = "chance_target";
         state.pendingChanceTarget = {
           type: "shield",
-          title: "🛡️ ASSET SHIELD",
+          title: "ASSET SHIELD",
           description: "Click 1 of your cities to protect with an Energy Shield!",
         };
         state.lastChanceEvent = {
-          title: "🛡️ ASSET SHIELD CARD!",
+          title: "ASSET SHIELD CARD!",
           description: `${player.username} drew Asset Shield card!`,
-          icon: "🛡️",
+          icon: "shield",
           timestamp: Date.now(),
         };
         mpLog(state, `❓🛡️ ${player.username} drew Asset Shield card! Choosing a city to protect...`);
@@ -260,9 +260,9 @@ export function resolveSpace(
       } else {
         player.balance += 200;
         state.lastChanceEvent = {
-          title: "🛡️ SHIELD BONUS",
+          title: "SHIELD BONUS",
           description: `No owned cities to shield — collected $200 bonus!`,
-          icon: "💰",
+          icon: "coins",
           timestamp: Date.now(),
         };
         mpLog(state, `❓🛡️ ${player.username} drew Asset Shield card (No owned cities — received $200 bonus).`);
@@ -274,9 +274,9 @@ export function resolveSpace(
       player.position = 24; // World Tour
       state.turnPhase = "world_tour";
       state.lastChanceEvent = {
-        title: "✈️ FREE FLIGHT TICKET!",
+        title: "FREE FLIGHT TICKET!",
         description: `${player.username} got a Free World Tour Flight ticket!`,
-        icon: "✈️",
+        icon: "plane",
         timestamp: Date.now(),
       };
       mpLog(state, `❓✈️ ${player.username} drew Free Flight Ticket — warped to World Tour!`);
@@ -289,9 +289,9 @@ export function resolveSpace(
       player.jailTurns = 0;
       player.doublesCount = 0;
       state.lastChanceEvent = {
-        title: "🏝️ LOST AT SEA!",
+        title: "LOST AT SEA!",
         description: `A sudden typhoon swept ${player.username} to Lost Island!`,
-        icon: "🏝️",
+        icon: "island",
         timestamp: Date.now(),
       };
       mpLog(state, `❓🏝️ ${player.username} drew Lost at Sea — sent to Lost Island!`);
@@ -300,16 +300,16 @@ export function resolveSpace(
 
     // Cash events
     const cashEventsMap: Record<string, { title: string; desc: string; icon: string; amount: number }> = {
-      dividend: { title: "💰 TECH STOCK DIVIDEND", desc: "Overseas tech stocks skyrocketed! Collect $200", icon: "💰", amount: 200 },
-      lottery: { title: "🏆 GRAND LOTTERY", desc: "Won the mega lottery jackpot! Collect $300", icon: "🏆", amount: 300 },
-      inheritance: { title: "🎁 FAMILY INHERITANCE", desc: "Received an inheritance from abroad! Collect $250", icon: "🎁", amount: 250 },
-      consultancy: { title: "💼 CONSULTANCY DEAL", desc: "Signed a corporate advising contract! Collect $150", icon: "💼", amount: 150 },
-      medical: { title: "🏥 MEDICAL & CLINIC BILLS", desc: "Emergency dental and health checkup fees. Pay $150", icon: "🏥", amount: -150 },
-      speeding: { title: "🚗 SPEEDING TICKET", desc: "Caught speeding in a sports car. Pay $100", icon: "🚗", amount: -100 },
-      renovation: { title: "🛠️ CITY RENOVATION TAX", desc: "Municipal street & infrastructure fee. Pay $120", icon: "🛠️", amount: -120 },
+      dividend: { title: "TECH STOCK DIVIDEND", desc: "Overseas tech stocks skyrocketed! Collect $200", icon: "coins", amount: 200 },
+      lottery: { title: "GRAND LOTTERY", desc: "Won the mega lottery jackpot! Collect $300", icon: "trophy", amount: 300 },
+      inheritance: { title: "FAMILY INHERITANCE", desc: "Received an inheritance from abroad! Collect $250", icon: "gift", amount: 250 },
+      consultancy: { title: "CONSULTANCY DEAL", desc: "Signed a corporate advising contract! Collect $150", icon: "briefcase", amount: 150 },
+      medical: { title: "MEDICAL & CLINIC BILLS", desc: "Emergency dental and health checkup fees. Pay $150", icon: "medical", amount: -150 },
+      speeding: { title: "SPEEDING TICKET", desc: "Caught speeding in a sports car. Pay $100", icon: "car", amount: -100 },
+      renovation: { title: "CITY RENOVATION TAX", desc: "Municipal street & infrastructure fee. Pay $120", icon: "wrench", amount: -120 },
     };
 
-    const cashEv = cashEventsMap[chosenCard] || { title: "💰 SURPRISE BONUS", desc: "Collect $100", icon: "💰", amount: 100 };
+    const cashEv = cashEventsMap[chosenCard] || { title: "SURPRISE BONUS", desc: "Collect $100", icon: "coins", amount: 100 };
     state.lastChanceEvent = {
       title: cashEv.title,
       description: cashEv.desc,
@@ -422,9 +422,9 @@ export function resolveSpace(
         }
         mpLog(state, `💡 Power restored in ${space.name}! Rent is active again.`);
         state.lastChanceEvent = {
-          title: "💡 POWER RESTORED!",
+          title: "POWER RESTORED!",
           description: `${player.username} visited ${space.name} — power restored!`,
-          icon: "💡",
+          icon: "bulb",
           timestamp: Date.now(),
         };
       }

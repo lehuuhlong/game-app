@@ -49,7 +49,7 @@ export function PlayerCard({
   return (
     <div
       className={`sheet relative flex items-center justify-between gap-3 rounded-[6px] p-3 transition-colors duration-300 ${
-        isCurrentTurn ? "border-l-[3px] border-l-pen" : ""
+        isCurrentTurn ? "!border-[1.5px] !border-pen" : ""
       }`}
     >
       {/* Left: Avatar & Name & Badges */}

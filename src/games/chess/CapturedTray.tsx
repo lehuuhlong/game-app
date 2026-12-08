@@ -1,26 +1,17 @@
 "use client";
 
 import React from "react";
+import { defaultPieces } from "react-chessboard";
 
 interface CapturedTrayProps {
   pieces: string[]; // e.g. ["p", "p", "n", "q"]
   color: "white" | "black";
 }
 
-const PIECE_SYMBOLS: Record<string, string> = {
-  p: "♟",
-  r: "♜",
-  n: "♞",
-  b: "♝",
-  q: "♛",
-  k: "♚",
-  P: "♙",
-  R: "♖",
-  N: "♘",
-  B: "♗",
-  Q: "♕",
-  K: "♔",
-};
+/** FEN letter -> react-chessboard piece key (lowercase = black), so the tray matches the board's pieces. */
+function pieceKey(p: string): string {
+  return `${p === p.toLowerCase() ? "b" : "w"}${p.toUpperCase()}`;
+}
 
 const PIECE_VALUES: Record<string, number> = {
   p: 1,
@@ -53,10 +44,10 @@ export function CapturedTray({ pieces }: CapturedTrayProps) {
         {pieces.map((p, idx) => (
           <span
             key={`${p}-${idx}`}
-            className="text-base leading-none select-none transition-transform hover:scale-125 text-foreground drop-shadow-sm"
+            className="block h-[18px] w-[18px] select-none transition-transform hover:scale-125"
             title={`Captured ${p.toUpperCase()}`}
           >
-            {PIECE_SYMBOLS[p] || p}
+            {defaultPieces[pieceKey(p)]?.({ svgStyle: { width: "100%", height: "100%" } }) ?? p}
           </span>
         ))}
       </div>

@@ -108,8 +108,8 @@ export default function AdminPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className={LABEL}>Operations</p>
-          <h1 className="mt-1 text-2xl font-bold text-foreground sm:text-3xl">Admin</h1>
+          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Admin</h1>
+          <p className={`${LABEL} mt-1`}>Operations</p>
         </div>
         <div className="flex items-center gap-3">
           <label htmlFor="admin-window" className="text-sm text-foreground-secondary">

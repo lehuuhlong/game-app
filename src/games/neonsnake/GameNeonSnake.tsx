@@ -207,7 +207,7 @@ export function GameNeonSnake() {
 
           {/* Scoreboard */}
           <div className="flex items-center gap-3">
-            <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+            <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Score
               </span>
@@ -215,7 +215,7 @@ export function GameNeonSnake() {
                 {gameState.score}
               </span>
             </div>
-            <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+            <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Best
               </span>
@@ -415,12 +415,12 @@ export function GameNeonSnake() {
             {/* ── Overlay: Paused ─────────────────────────────────────────── */}
             {gameState.status === "PAUSED" && (
               <div className="absolute inset-0 bg-background/85 flex flex-col items-center justify-center p-6 text-center z-10">
-                <span className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen mb-1">
-                  System Paused
-                </span>
-                <h2 className="text-2xl font-black text-foreground mb-4">
+                <h2 className="text-2xl font-black text-foreground">
                   Run Suspended
                 </h2>
+                <span className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen mt-1 mb-4">
+                  System Paused
+                </span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"

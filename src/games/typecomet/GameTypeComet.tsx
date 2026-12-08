@@ -1170,7 +1170,7 @@ export function GameTypeComet() {
 
 function StatCard({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="flex min-w-[76px] flex-col items-center rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:min-w-[84px] sm:px-4">
+    <div className="flex min-w-[76px] flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5 sm:min-w-[84px] sm:px-4">
       <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">{label}</span>
       <span className={`font-mono text-lg font-bold tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}>{value}</span>
     </div>

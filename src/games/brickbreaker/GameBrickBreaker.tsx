@@ -7,6 +7,7 @@ import { useAuth } from '@/components/auth';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { ContinueOffer, useContinue } from '@/components/progress';
+import { Glyph } from '@/components/notebook/Glyph';
 
 export function GameBrickBreaker() {
   const { user, refreshUser } = useAuth();
@@ -376,7 +377,7 @@ export function GameBrickBreaker() {
 
         {/* Scoreboard Cards */}
         <div className="flex items-center gap-3">
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Score
             </span>
@@ -384,7 +385,7 @@ export function GameBrickBreaker() {
               {hudState.score.toLocaleString()}
             </span>
           </div>
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Stage
             </span>
@@ -392,7 +393,7 @@ export function GameBrickBreaker() {
               {hudState.level}
             </span>
           </div>
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Best
             </span>
@@ -505,7 +506,7 @@ export function GameBrickBreaker() {
             )}
             {hudState.activePowerups.expand > 0 && (
               <span className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-surface px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#9a6a06] shadow-surface-sm">
-                ↔ EXPAND {hudState.activePowerups.expand}s
+                <Glyph name="arrows-h" size={11} /> EXPAND {hudState.activePowerups.expand}s
               </span>
             )}
             {hudState.activePowerups.fireball > 0 && (
@@ -554,8 +555,8 @@ export function GameBrickBreaker() {
               className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-[3px] p-4"
             >
               <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center text-foreground shadow-2xl backdrop-blur-md">
-                <div className="text-3xl" aria-hidden="true">
-                  🧱
+                <div className="flex justify-center text-accent">
+                  <Glyph name="brick" size={30} />
                 </div>
                 <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground">
                   Ready to Break?
@@ -653,7 +654,7 @@ export function GameBrickBreaker() {
               className="absolute inset-0 flex items-center justify-center bg-slate-950/75 backdrop-blur-[3px] p-4 z-20"
             >
               <div className="w-full max-w-[300px] rounded-2xl border border-border bg-surface/95 p-4 sm:p-5 text-center shadow-2xl backdrop-blur-md">
-                <div className="text-2xl mb-1">🏆</div>
+                <div className="mb-1 flex justify-center text-[#c48a0c]"><Glyph name="trophy" size={26} /></div>
                 <h2 className="text-lg font-bold text-foreground tracking-tight">
                   Stage {hudState.level} Complete!
                 </h2>
@@ -790,7 +791,7 @@ export function GameBrickBreaker() {
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300 font-bold text-base border border-sky-400/30">
-                    📖
+                    <Glyph name="book" size={16} />
                   </span>
                   <div>
                     <h3 className="text-base sm:text-lg font-black tracking-wide text-white">
@@ -806,8 +807,9 @@ export function GameBrickBreaker() {
                   onClick={() => setShowGuide(false)}
                   className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
                   title="Close Guide"
+                  aria-label="Close guide"
                 >
-                  ✕
+                  <Glyph name="close" size={14} />
                 </button>
               </div>
 
@@ -831,7 +833,7 @@ export function GameBrickBreaker() {
                       : 'text-foreground-secondary hover:text-foreground'
                   }`}
                 >
-                  Angles 📐
+                  Angles
                 </button>
                 <button
                   onClick={() => setGuideTab('bricks')}
@@ -862,7 +864,7 @@ export function GameBrickBreaker() {
                   <div className="space-y-3">
                     <div className="rounded-2xl border border-sky-400/20 bg-sky-950/30 p-3.5">
                       <h4 className="font-bold text-sky-300 text-sm mb-1 flex items-center gap-1.5">
-                        <span>🎯</span> Primary Objective
+                        <Glyph name="target" size={14} /> Primary Objective
                       </h4>
                       <p className="text-slate-300 leading-relaxed text-[12px]">
                         Deflect the glowing cyber balls with your paddle to shatter all destructible neon glass bricks. Clear every stage to progress through infinite cyber sectors!
@@ -872,7 +874,7 @@ export function GameBrickBreaker() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
                         <div className="font-bold text-indigo-300 mb-1 flex items-center gap-1.5">
-                          <span>💻</span> Desktop Controls
+                          <Glyph name="keyboard" size={14} /> Desktop Controls
                         </div>
                         <ul className="space-y-1 text-slate-400 text-[11px]">
                           <li>• <strong className="text-slate-200">[A] / [D]</strong> or <strong className="text-slate-200">[←] / [→]</strong>: Move Paddle</li>
@@ -884,7 +886,7 @@ export function GameBrickBreaker() {
 
                       <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
                         <div className="font-bold text-rose-300 mb-1 flex items-center gap-1.5">
-                          <span>📱</span> Mobile Controls
+                          <Glyph name="phone" size={14} /> Mobile Controls
                         </div>
                         <ul className="space-y-1 text-slate-400 text-[11px]">
                           <li>• <strong className="text-slate-200">Touch & Drag</strong>: Smooth paddle tracking</li>
@@ -895,7 +897,7 @@ export function GameBrickBreaker() {
                     </div>
 
                     <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3 flex items-start gap-3">
-                      <span className="text-2xl">❤️</span>
+                      <span className="text-rose-400"><Glyph name="heart" size={24} /></span>
                       <div className="text-[12px]">
                         <strong className="text-slate-200 block mb-0.5">Shield System (Lives)</strong>
                         <p className="text-slate-400 leading-relaxed">
@@ -911,7 +913,7 @@ export function GameBrickBreaker() {
                   <div className="space-y-3">
                     <div className="rounded-2xl border border-amber-400/20 bg-amber-950/20 p-3.5">
                       <h4 className="font-bold text-amber-300 text-sm mb-1 flex items-center gap-1.5">
-                        <span>📐</span> The Arkanoid Angle Physics
+                        <Glyph name="angle" size={14} /> Paddle Angle Physics
                       </h4>
                       <p className="text-slate-300 leading-relaxed text-[12px]">
                         The ball does not bounce symmetrically! The trajectory depends on <strong>where the ball strikes your paddle</strong>.
@@ -956,10 +958,10 @@ export function GameBrickBreaker() {
 
                     <div className="space-y-2 text-[11px] text-slate-400">
                       <p>
-                        💡 <strong className="text-slate-200">Center Hit:</strong> Returns the ball vertically into the center cluster.
+                        <Glyph name="bulb" size={12} className="text-amber-300" /> <strong className="text-slate-200">Center Hit:</strong> Returns the ball vertically into the center cluster.
                       </p>
                       <p>
-                        ⚡ <strong className="text-slate-200">Edge Hit:</strong> Launches the ball at steep sideways angles — essential for slipping behind brick barricades and carving up the ceiling!
+                        <Glyph name="bolt" size={12} className="text-amber-300" /> <strong className="text-slate-200">Edge Hit:</strong> Launches the ball at steep sideways angles — essential for slipping behind brick barricades and carving up the ceiling!
                       </p>
                     </div>
                   </div>
@@ -991,7 +993,7 @@ export function GameBrickBreaker() {
 
                       <div className="rounded-xl border border-rose-400/30 bg-rose-950/30 p-2.5 flex items-center gap-3">
                         <div className="h-6 w-10 rounded border border-rose-300 bg-rose-400/30 flex items-center justify-center text-xs text-rose-200">
-                          💥
+                          <Glyph name="burst" size={14} />
                         </div>
                         <div className="text-[11px]">
                           <strong className="text-rose-300 block">Blush (Explosive)</strong>
@@ -1001,7 +1003,7 @@ export function GameBrickBreaker() {
 
                       <div className="rounded-xl border border-slate-500/30 bg-slate-900/60 p-2.5 flex items-center gap-3">
                         <div className="h-6 w-10 rounded border border-slate-400 bg-slate-600/40 flex items-center justify-center text-xs text-slate-300">
-                          🛡️
+                          <Glyph name="shield" size={14} />
                         </div>
                         <div className="text-[11px]">
                           <strong className="text-slate-300 block">Titanium Barrier</strong>
@@ -1011,7 +1013,7 @@ export function GameBrickBreaker() {
 
                       <div className="rounded-xl border border-amber-400/30 bg-amber-950/30 p-2.5 flex items-center gap-3 sm:col-span-2">
                         <div className="h-6 w-10 rounded border border-amber-300 bg-amber-400/30 flex items-center justify-center text-xs text-amber-200">
-                          ✦
+                          <Glyph name="star4" size={14} />
                         </div>
                         <div className="text-[11px]">
                           <strong className="text-amber-300 block">Golden Star (Power-up)</strong>
@@ -1021,7 +1023,7 @@ export function GameBrickBreaker() {
                     </div>
 
                     <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-3">
-                      <strong className="text-slate-200 text-[12px] block mb-1">🔥 Combo Multiplier</strong>
+                      <strong className="text-slate-200 text-[12px] mb-1 flex items-center gap-1.5"><span className="text-rose-300"><Glyph name="flame" size={13} /></span> Combo Multiplier</strong>
                       <p className="text-[11px] text-slate-400 leading-relaxed">
                         Destroying multiple bricks in a single volley without the ball returning to the paddle multiplies points up to <strong className="text-amber-300">5.0x</strong>!
                       </p>
@@ -1034,7 +1036,7 @@ export function GameBrickBreaker() {
                   <div className="space-y-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                       <div className="rounded-xl border border-pink-400/20 bg-pink-950/20 p-2.5 flex items-center gap-2.5">
-                        <span className="text-base">⚡</span>
+                        <span className="text-pink-300"><Glyph name="bolt" size={16} /></span>
                         <div>
                           <strong className="text-pink-300 block">Laser Cannons (3s)</strong>
                           <span className="text-slate-400">Dual blasters. Shoot with Space or Tap!</span>
@@ -1042,7 +1044,7 @@ export function GameBrickBreaker() {
                       </div>
 
                       <div className="rounded-xl border border-sky-400/20 bg-sky-950/20 p-2.5 flex items-center gap-2.5">
-                        <span className="text-base">✦</span>
+                        <span className="text-sky-300"><Glyph name="star4" size={16} /></span>
                         <div>
                           <strong className="text-sky-300 block">Multi-Ball</strong>
                           <span className="text-slate-400">Spawns 2 extra balls simultaneously.</span>
@@ -1050,7 +1052,7 @@ export function GameBrickBreaker() {
                       </div>
 
                       <div className="rounded-xl border border-amber-400/20 bg-amber-950/20 p-2.5 flex items-center gap-2.5">
-                        <span className="text-base">↔</span>
+                        <span className="text-amber-300"><Glyph name="arrows-h" size={16} /></span>
                         <div>
                           <strong className="text-amber-300 block">Expand Paddle (6s)</strong>
                           <span className="text-slate-400">Increases paddle width by 40%.</span>
@@ -1058,7 +1060,7 @@ export function GameBrickBreaker() {
                       </div>
 
                       <div className="rounded-xl border border-rose-400/20 bg-rose-950/20 p-2.5 flex items-center gap-2.5">
-                        <span className="text-base">🔥</span>
+                        <span className="text-rose-300"><Glyph name="flame" size={16} /></span>
                         <div>
                           <strong className="text-rose-300 block">Fireball (5s)</strong>
                           <span className="text-slate-400">Rips through bricks without bouncing.</span>
@@ -1066,7 +1068,7 @@ export function GameBrickBreaker() {
                       </div>
 
                       <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/20 p-2.5 flex items-center gap-2.5">
-                        <span className="text-base">⏳</span>
+                        <span className="text-emerald-300"><Glyph name="hourglass" size={16} /></span>
                         <div>
                           <strong className="text-emerald-300 block">Slow Motion (10s)</strong>
                           <span className="text-slate-400">Calms ball speed for pinpoint aiming.</span>
@@ -1074,7 +1076,7 @@ export function GameBrickBreaker() {
                       </div>
 
                       <div className="rounded-xl border border-rose-400/20 bg-rose-950/20 p-2.5 flex items-center gap-2.5">
-                        <span className="text-base">❤️</span>
+                        <span className="text-rose-300"><Glyph name="heart" size={16} /></span>
                         <div>
                           <strong className="text-rose-300 block">Shield Restore</strong>
                           <span className="text-slate-400">Restores +1 heart shield (up to 5).</span>
@@ -1083,7 +1085,7 @@ export function GameBrickBreaker() {
                     </div>
 
                     <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-3 mt-2 flex items-center gap-2.5">
-                      <span className="text-xl">🚀</span>
+                      <span className="text-sky-300"><Glyph name="rocket" size={20} /></span>
                       <div className="text-[11px] text-slate-400">
                         <strong className="text-slate-200 block">Ultra-Smooth Potato-Engine</strong>
                         Zero shadow-blur overhead, batched rendering calls, and 120ms throttled HUD guarantee a solid 60 FPS on any laptop or mobile device!

@@ -417,8 +417,8 @@ function drawBallInHandOverlay(
 
   // Floating label badge
   const labelText = isDragging
-    ? isValid ? "✓ Release to place" : "✕ Overlapping ball!"
-    : isValid ? "🖐️ Drag to reposition" : "⚠️ Move to empty felt";
+    ? isValid ? "Release to place" : "Overlapping ball!"
+    : isValid ? "Drag to reposition" : "Move to empty felt";
 
   ctx.font = "bold 11px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";

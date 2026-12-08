@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { PenArrow } from '@/components/notebook/doodles';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth, LoginModal } from '@/components/auth';
 import { usePikachuLogic } from './usePikachuLogic';
@@ -510,7 +511,7 @@ export function GamePikachu() {
         {/* Scoreboard & Audio */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           {/* Score */}
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3.5 py-1.5 min-w-[70px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Score
             </span>
@@ -520,7 +521,7 @@ export function GamePikachu() {
           </div>
 
           {/* Best Score */}
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-3.5 py-1.5 min-w-[70px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3.5 py-1.5 min-w-[70px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Best
             </span>
@@ -657,7 +658,7 @@ export function GamePikachu() {
 
                 {/* Bento Stats */}
                 <div className="grid grid-cols-2 gap-2.5 mb-5 text-left">
-                  <div className="rounded-[6px] border border-border bg-surface p-3 shadow-surface-sm">
+                  <div className="rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3">
                     <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
                       Next Stage
                     </span>
@@ -665,7 +666,7 @@ export function GamePikachu() {
                       Level {savedProgress.nextLevelIdx + 1}: {getLevelConfig(savedProgress.nextLevelIdx).name}
                     </span>
                   </div>
-                  <div className="rounded-[6px] border border-border bg-surface p-3 shadow-surface-sm">
+                  <div className="rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3">
                     <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
                       Carried Score
                     </span>
@@ -673,7 +674,7 @@ export function GamePikachu() {
                       {savedProgress.score.toLocaleString()} pts
                     </span>
                   </div>
-                  <div className="rounded-[6px] border border-border bg-surface p-3 shadow-surface-sm">
+                  <div className="rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3">
                     <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
                       Hints Available
                     </span>
@@ -681,7 +682,7 @@ export function GamePikachu() {
                       {savedProgress.hintsLeft} / 3
                     </span>
                   </div>
-                  <div className="rounded-[6px] border border-border bg-surface p-3 shadow-surface-sm">
+                  <div className="rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3">
                     <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
                       Saved Time
                     </span>
@@ -850,7 +851,7 @@ export function GamePikachu() {
                       ? 'Enter Endless Mode (Level 7)'
                       : `Next: Level ${levelConfig.level + 1}`}
                   </span>
-                  <span aria-hidden="true">&rarr;</span>
+                  <PenArrow className="h-3 w-6" draw={false} />
                 </button>
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -972,7 +973,7 @@ export function GamePikachu() {
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>Enter Endless Mode (Level 7)</span>
-                  <span aria-hidden="true">&rarr;</span>
+                  <PenArrow className="h-3 w-6" draw={false} />
                 </button>
                 <button
                   type="button"

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Glyph } from '@/components/notebook/Glyph';
 import { ShipPlacement } from '@/types/socket';
 import {
   Shot,
@@ -223,13 +224,13 @@ export function Grid({
                       /* Sunk — skull on destroyed ship */
                       <div className="relative flex items-center justify-center">
                         <div className="w-5 h-5 rounded-sm bg-red-600/80 shadow-[0_0_12px_rgba(220,38,38,0.8)]" />
-                        <span className="absolute text-[10px]">💀</span>
+                        <Glyph name="skull" size={12} strokeWidth={2.2} className="absolute text-white" />
                       </div>
                     ) : (
                       /* Hit — fire */
                       <div className="relative flex items-center justify-center">
                         <div className="w-4 h-4 rounded-sm bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)] animate-pulse" />
-                        <span className="absolute text-[9px]">🔥</span>
+                        <Glyph name="flame" size={11} strokeWidth={2.2} className="absolute text-white" />
                       </div>
                     )}
                   </motion.div>

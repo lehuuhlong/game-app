@@ -226,22 +226,25 @@ export function DailyChallenge() {
         <header>
           <div className="flex items-start justify-between gap-5">
             <div className="min-w-0">
-              <p className={`${LABEL} flex items-center gap-2 text-pen`}>
-                <CalendarIcon />
-                Daily challenge
-              </p>
-              <p className="mt-1 font-hand text-[17px] text-foreground-secondary">{formatDay(state.day)}</p>
-              <h1 className={`${HEADING} relative mt-3 inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
+              <h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
                 {state.title}
                 <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
               </h1>
+              <p className="mt-6 flex flex-wrap items-center gap-x-2 font-hand text-[17px] text-foreground-secondary">
+                <span className="text-pen">
+                  <CalendarIcon />
+                </span>
+                <span className="font-bold text-pen">Daily challenge</span>
+                <span aria-hidden="true">·</span>
+                {formatDay(state.day)}
+              </p>
             </div>
             <ArtNote
               id={state.game}
               className="drop-in mt-2 w-[6.5rem] [--note-rot:3deg] [--tape-w:44px] sm:mt-0 sm:w-56 sm:[--tape-w:72px]"
             />
           </div>
-          <p className="mt-7 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">
+          <p className="mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">
             {state.goal} Same board for everyone, one ranked attempt. New challenge at 00:00 (UTC+7).
           </p>
           <ul className="mt-4 flex flex-wrap items-baseline gap-x-8 gap-y-2 font-hand text-[16px] text-foreground-muted">
@@ -264,7 +267,7 @@ export function DailyChallenge() {
         {mode && Game && (
           <section className="flex flex-col gap-4" aria-label={`${state.title} daily board`}>
             <div
-              className="rounded-[4px] border-l-[3px] border-pen bg-[rgb(255_219_51/0.28)] px-4 py-3 font-hand text-[16px] leading-snug text-foreground"
+              className="rounded-[4px] bg-[rgb(255_219_51/0.34)] px-4 py-3 font-hand text-[16px] leading-snug text-foreground"
               role="status"
             >
               {phase === "practice" ? (

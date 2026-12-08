@@ -32,15 +32,15 @@ export function GameAimTrainer() {
         
         {gameState === 'playing' && (
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:min-w-[76px] sm:px-4">
+            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5 sm:min-w-[76px] sm:px-4">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Score</span>
               <span className="font-mono text-lg font-bold tabular-nums text-foreground">{score}</span>
             </div>
-            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:min-w-[76px] sm:px-4">
+            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5 sm:min-w-[76px] sm:px-4">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Acc</span>
               <span className="font-mono text-lg font-bold tabular-nums text-accent">{accuracy}%</span>
             </div>
-            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border border-border bg-surface px-3 py-1.5 shadow-surface-sm sm:min-w-[76px] sm:px-4">
+            <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5 sm:min-w-[76px] sm:px-4">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Time</span>
               <span className={`font-mono text-lg font-bold tabular-nums ${timeLeft <= 5 ? 'text-pen' : 'text-foreground'}`}>{timeLeft}s</span>
             </div>

@@ -6,7 +6,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'easy_heart',
     title: 'Neon Heart',
-    icon: '❤️',
+    icon: 'heart',
     difficulty: 'EASY',
     width: 5,
     height: 5,
@@ -23,7 +23,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'easy_lightning',
     title: 'Cyber Bolt',
-    icon: '⚡',
+    icon: 'bolt',
     difficulty: 'EASY',
     width: 5,
     height: 5,
@@ -40,7 +40,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'easy_ghost',
     title: 'Arcade Ghost',
-    icon: '👻',
+    icon: 'ghost',
     difficulty: 'EASY',
     width: 5,
     height: 5,
@@ -57,7 +57,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'easy_star',
     title: 'Power Star',
-    icon: '⭐',
+    icon: 'star',
     difficulty: 'EASY',
     width: 5,
     height: 5,
@@ -76,7 +76,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'med_gamepad',
     title: 'Retro Gamepad',
-    icon: '🎮',
+    icon: 'gamepad',
     difficulty: 'MEDIUM',
     width: 10,
     height: 10,
@@ -98,7 +98,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'med_sword',
     title: 'Energy Sword',
-    icon: '🗡️',
+    icon: 'sword',
     difficulty: 'MEDIUM',
     width: 10,
     height: 10,
@@ -120,7 +120,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'med_diamond',
     title: 'Cyber Diamond',
-    icon: '💎',
+    icon: 'gem',
     difficulty: 'MEDIUM',
     width: 10,
     height: 10,
@@ -142,7 +142,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'med_cat',
     title: 'Neon Cat',
-    icon: '🐱',
+    icon: 'cat',
     difficulty: 'MEDIUM',
     width: 10,
     height: 10,
@@ -166,7 +166,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'hard_invader',
     title: 'Space Invader',
-    icon: '👾',
+    icon: 'invader',
     difficulty: 'HARD',
     width: 15,
     height: 15,
@@ -193,7 +193,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'hard_skull',
     title: 'Cyber Skull',
-    icon: '💀',
+    icon: 'skull',
     difficulty: 'HARD',
     width: 15,
     height: 15,
@@ -220,7 +220,7 @@ export const PUZZLES: Puzzle[] = [
   {
     id: 'hard_crown',
     title: 'Royal Crown',
-    icon: '👑',
+    icon: 'crown',
     difficulty: 'HARD',
     width: 15,
     height: 15,

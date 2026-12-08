@@ -172,7 +172,7 @@ export function GameTrex() {
 
           {/* Scoreboard */}
           <div className="flex items-center gap-3">
-            <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+            <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Score
               </span>
@@ -180,7 +180,7 @@ export function GameTrex() {
                 {gameState.score}
               </span>
             </div>
-            <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[80px] shadow-surface-sm">
+            <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
                 Best
               </span>

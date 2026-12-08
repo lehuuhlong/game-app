@@ -1,0 +1,1165 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T02:05:20+00:00",
+  "title": "Design System: Game Portal",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Notebook Paper",
+        "canonical": "oklch(98.7% 0.005 106.5)",
+        "purpose": "The page ground, ruled into ô-li squares.",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242422",
+          "#40403d",
+          "#5e5e5b",
+          "#80807d",
+          "#a5a5a2",
+          "#cbcbc8",
+          "#eeefec"
+        ]
+      },
+      "background-secondary": {
+        "role": "neutral",
+        "displayName": "Paper Well",
+        "canonical": "oklch(95.7% 0.009 100.0)",
+        "purpose": "Wells, skeletons and inset trays.",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252421",
+          "#40403b",
+          "#5f5e58",
+          "#81807a",
+          "#a5a59f",
+          "#cbcbc6",
+          "#efefeb"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "purpose": "Sheets, HUD boxes, inputs, segment trays, name tags.",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "surface-hover": {
+        "role": "neutral",
+        "displayName": "Card White Hover",
+        "canonical": "oklch(96.9% 0.008 98.9)",
+        "purpose": "Hover on card-white surfaces.",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252421",
+          "#40403c",
+          "#5e5e59",
+          "#81807b",
+          "#a5a5a0",
+          "#cbcbc7",
+          "#efeeeb"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(25.6% 0.015 291.0)",
+        "purpose": "Body text, 15.2:1 on paper.",
+        "tonalRamp": [
+          "#0b0b0f",
+          "#242329",
+          "#403f46",
+          "#5d5c65",
+          "#807f88",
+          "#a4a3ac",
+          "#cac9d1",
+          "#eeeef4"
+        ]
+      },
+      "foreground-secondary": {
+        "role": "neutral",
+        "displayName": "Graphite Soft",
+        "canonical": "oklch(41.0% 0.018 289.7)",
+        "purpose": "Secondary text, 8.5:1.",
+        "tonalRamp": [
+          "#0b0a0f",
+          "#24232a",
+          "#3f3f47",
+          "#5d5c67",
+          "#807f8a",
+          "#a4a3ae",
+          "#cac9d2",
+          "#eeedf5"
+        ]
+      },
+      "foreground-muted": {
+        "role": "neutral",
+        "displayName": "Graphite Faint",
+        "canonical": "oklch(50.4% 0.016 290.4)",
+        "purpose": "The floor for readable text, 5.7:1.",
+        "tonalRamp": [
+          "#0b0b0f",
+          "#242329",
+          "#3f3f46",
+          "#5d5c65",
+          "#807f89",
+          "#a4a3ac",
+          "#cac9d1",
+          "#eeeef4"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ballpoint Ink",
+        "canonical": "oklch(39.1% 0.162 269.6)",
+        "purpose": "Headings, links, focus rings and primary actions.",
+        "tonalRamp": [
+          "#030230",
+          "#111b58",
+          "#263783",
+          "#3d54b1",
+          "#5d78db",
+          "#84a0f7",
+          "#aec7ff",
+          "#d6edff"
+        ]
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Ballpoint Ink Deep",
+        "canonical": "oklch(33.4% 0.142 269.1)",
+        "purpose": "Ink hover and pressed states.",
+        "tonalRamp": [
+          "#03042c",
+          "#121d52",
+          "#28397b",
+          "#4057a7",
+          "#607ad0",
+          "#87a1ee",
+          "#b1c8ff",
+          "#d8edff"
+        ]
+      },
+      "ink-light": {
+        "role": "primary",
+        "displayName": "Ink Wash",
+        "canonical": "oklch(39.1% 0.162 269.6 / 0.08)",
+        "purpose": "Pencil-button hover and soft selection washes.",
+        "tonalRamp": [
+          "#030230",
+          "#111b58",
+          "#263783",
+          "#3d54b1",
+          "#5d78db",
+          "#84a0f7",
+          "#aec7ff",
+          "#d6edff"
+        ]
+      },
+      "pen": {
+        "role": "secondary",
+        "displayName": "Teacher's Red Pen",
+        "canonical": "oklch(56.4% 0.195 18.8)",
+        "purpose": "Scores, ranks, HUD labels, stamps, errors.",
+        "tonalRamp": [
+          "#2b0000",
+          "#530007",
+          "#7e001c",
+          "#ac1733",
+          "#d84353",
+          "#f8767d",
+          "#ffa6a8",
+          "#ffd1d2"
+        ]
+      },
+      "pen-hover": {
+        "role": "secondary",
+        "displayName": "Red Pen Deep",
+        "canonical": "oklch(50.5% 0.176 18.7)",
+        "purpose": "Pen hover; the pen inside a .sticky-note (4.6:1+).",
+        "tonalRamp": [
+          "#280000",
+          "#4f000a",
+          "#790920",
+          "#a52638",
+          "#d04d58",
+          "#f17c81",
+          "#ffaaac",
+          "#ffd4d5"
+        ]
+      },
+      "pen-light": {
+        "role": "secondary",
+        "displayName": "Red Pen Wash",
+        "canonical": "oklch(56.4% 0.195 18.8 / 0.08)",
+        "purpose": "Soft pen tint behind a mark.",
+        "tonalRamp": [
+          "#2b0000",
+          "#530007",
+          "#7e001c",
+          "#ac1733",
+          "#d84353",
+          "#f8767d",
+          "#ffa6a8",
+          "#ffd1d2"
+        ]
+      },
+      "highlighter": {
+        "role": "tertiary",
+        "displayName": "Highlighter",
+        "canonical": "oklch(89.6% 0.173 96.0 / 0.66)",
+        "purpose": "You / here / now: active nav, active segment, your row.",
+        "tonalRamp": [
+          "#180700",
+          "#352000",
+          "#563b00",
+          "#795900",
+          "#9e7d00",
+          "#bfa31f",
+          "#e1ca6c",
+          "#ffefa3"
+        ]
+      },
+      "sticky": {
+        "role": "tertiary",
+        "displayName": "Sticky Yellow",
+        "canonical": "oklch(92.0% 0.141 97.1)",
+        "purpose": "The default sticky note.",
+        "tonalRamp": [
+          "#150800",
+          "#312200",
+          "#513e00",
+          "#735c00",
+          "#977f00",
+          "#b9a548",
+          "#dccb81",
+          "#fdf0b2"
+        ]
+      },
+      "sticky-pink": {
+        "role": "tertiary",
+        "displayName": "Sticky Pink",
+        "canonical": "oklch(89.9% 0.056 1.6)",
+        "purpose": "Loss notes and pink game notes.",
+        "tonalRamp": [
+          "#16060a",
+          "#331c23",
+          "#54363e",
+          "#77515b",
+          "#9c737e",
+          "#be99a2",
+          "#e1c1c9",
+          "#ffe6ed"
+        ]
+      },
+      "sticky-blue": {
+        "role": "tertiary",
+        "displayName": "Sticky Blue",
+        "canonical": "oklch(91.4% 0.043 252.6)",
+        "purpose": "Strategy game notes.",
+        "tonalRamp": [
+          "#050c15",
+          "#1a2532",
+          "#334152",
+          "#4e5f74",
+          "#6f8298",
+          "#96a6ba",
+          "#bdccde",
+          "#e3f0ff"
+        ]
+      },
+      "sticky-green": {
+        "role": "tertiary",
+        "displayName": "Sticky Green",
+        "canonical": "oklch(92.3% 0.068 133.2)",
+        "purpose": "Win notes and puzzle game notes.",
+        "tonalRamp": [
+          "#050e01",
+          "#1b2911",
+          "#344628",
+          "#506540",
+          "#718961",
+          "#97ad89",
+          "#bfd2b3",
+          "#e5f5db"
+        ]
+      },
+      "sticky-peach": {
+        "role": "tertiary",
+        "displayName": "Sticky Peach",
+        "canonical": "oklch(91.2% 0.051 50.7)",
+        "purpose": "Arcade game notes.",
+        "tonalRamp": [
+          "#150702",
+          "#321f14",
+          "#523a2c",
+          "#745645",
+          "#987866",
+          "#bb9e8e",
+          "#dec5b7",
+          "#ffeade"
+        ]
+      },
+      "sticky-lilac": {
+        "role": "tertiary",
+        "displayName": "Sticky Lilac",
+        "canonical": "oklch(91.2% 0.042 300.8)",
+        "purpose": "Duel game notes.",
+        "tonalRamp": [
+          "#0d0914",
+          "#262130",
+          "#433c4f",
+          "#615970",
+          "#847b95",
+          "#a8a0b7",
+          "#cdc7db",
+          "#f1ebfc"
+        ]
+      },
+      "sticky-ink": {
+        "role": "neutral",
+        "displayName": "Note Ink",
+        "canonical": "oklch(26.9% 0.031 94.4)",
+        "purpose": "Text on a sticky note, 12:1 on yellow.",
+        "tonalRamp": [
+          "#0d0b04",
+          "#272418",
+          "#444031",
+          "#635e4b",
+          "#86806d",
+          "#a9a593",
+          "#cfcbbb",
+          "#f2efe2"
+        ]
+      },
+      "sticky-ink-secondary": {
+        "role": "neutral",
+        "displayName": "Note Ink Soft",
+        "canonical": "oklch(43.9% 0.052 95.0)",
+        "purpose": "Secondary lines on a note, 6.2:1.",
+        "tonalRamp": [
+          "#0f0b00",
+          "#29240f",
+          "#474026",
+          "#665e3e",
+          "#89805f",
+          "#ada587",
+          "#d1cbb1",
+          "#f4efd9"
+        ]
+      },
+      "rule-major": {
+        "role": "neutral",
+        "displayName": "Ô-li Square Rule",
+        "canonical": "oklch(56.6% 0.147 292.3 / 0.2)",
+        "purpose": "The 32px ruling squares; background art only.",
+        "tonalRamp": [
+          "#0f002a",
+          "#27154f",
+          "#432f78",
+          "#614ba2",
+          "#846ecb",
+          "#a796e9",
+          "#ccbfff",
+          "#efe5ff"
+        ]
+      },
+      "rule-minor": {
+        "role": "neutral",
+        "displayName": "Writing Line",
+        "canonical": "oklch(56.6% 0.147 292.3 / 0.08)",
+        "purpose": "The faint writing lines inside each square.",
+        "tonalRamp": [
+          "#0f002a",
+          "#27154f",
+          "#432f78",
+          "#614ba2",
+          "#846ecb",
+          "#a796e9",
+          "#ccbfff",
+          "#efe5ff"
+        ]
+      },
+      "margin-rule": {
+        "role": "neutral",
+        "displayName": "Margin Rule",
+        "canonical": "oklch(65.6% 0.161 10.1 / 0.8)",
+        "purpose": "The pink-red margin line down the left.",
+        "tonalRamp": [
+          "#250004",
+          "#4b0017",
+          "#741430",
+          "#9f2e4a",
+          "#c9526b",
+          "#ea8092",
+          "#ffacba",
+          "#ffd6e0"
+        ]
+      },
+      "card-rule": {
+        "role": "neutral",
+        "displayName": "Index Card Rule",
+        "canonical": "oklch(55.5% 0.118 264.7 / 0.11)",
+        "purpose": "Blue lines on a .sheet index card.",
+        "tonalRamp": [
+          "#010727",
+          "#10214b",
+          "#263d72",
+          "#3e5b9b",
+          "#5f7ec3",
+          "#87a4e2",
+          "#b1caff",
+          "#d9efff"
+        ]
+      },
+      "card-margin": {
+        "role": "neutral",
+        "displayName": "Index Card Margin",
+        "canonical": "oklch(65.6% 0.161 10.1 / 0.45)",
+        "purpose": "The pink margin line on a .sheet.",
+        "tonalRamp": [
+          "#250004",
+          "#4b0017",
+          "#741430",
+          "#9f2e4a",
+          "#c9526b",
+          "#ea8092",
+          "#ffacba",
+          "#ffd6e0"
+        ]
+      },
+      "tape": {
+        "role": "neutral",
+        "displayName": "Kraft Tape",
+        "canonical": "oklch(87.0% 0.044 92.7 / 0.8)",
+        "purpose": "Washi tape strips on .taped sheets.",
+        "tonalRamp": [
+          "#0f0b02",
+          "#292413",
+          "#463f2a",
+          "#665d43",
+          "#898064",
+          "#aca48c",
+          "#d1cab5",
+          "#f4eedc"
+        ]
+      },
+      "tape-pink": {
+        "role": "neutral",
+        "displayName": "Pink Tape",
+        "canonical": "oklch(81.8% 0.087 2.8 / 0.75)",
+        "purpose": "Washi tape variant.",
+        "tonalRamp": [
+          "#1b0209",
+          "#3b1621",
+          "#5e2f3c",
+          "#834959",
+          "#aa6b7c",
+          "#cb92a0",
+          "#edbbc7",
+          "#ffe2eb"
+        ]
+      },
+      "tape-blue": {
+        "role": "neutral",
+        "displayName": "Blue Tape",
+        "canonical": "oklch(80.9% 0.071 252.6 / 0.75)",
+        "purpose": "Washi tape variant.",
+        "tonalRamp": [
+          "#010b1b",
+          "#11253b",
+          "#29415d",
+          "#426082",
+          "#6383a8",
+          "#8ba7c9",
+          "#b5cdea",
+          "#dcf1ff"
+        ]
+      },
+      "tape-mint": {
+        "role": "neutral",
+        "displayName": "Mint Tape",
+        "canonical": "oklch(85.0% 0.068 159.2 / 0.75)",
+        "purpose": "Washi tape variant.",
+        "tonalRamp": [
+          "#001006",
+          "#0c2b1c",
+          "#244935",
+          "#3c6951",
+          "#5e8c72",
+          "#87b098",
+          "#b2d4c0",
+          "#daf7e5"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Pencil Line",
+        "canonical": "oklch(89.0% 0.012 101.5)",
+        "purpose": "Borders and dividers.",
+        "tonalRamp": [
+          "#0c0b08",
+          "#252420",
+          "#41403a",
+          "#5f5e57",
+          "#818179",
+          "#a6a59e",
+          "#cbcbc5",
+          "#efefe9"
+        ]
+      },
+      "border-hover": {
+        "role": "neutral",
+        "displayName": "Pencil Line Strong",
+        "canonical": "oklch(77.1% 0.014 102.1)",
+        "purpose": "Hovered borders.",
+        "tonalRamp": [
+          "#0c0b08",
+          "#25241f",
+          "#414039",
+          "#5f5e56",
+          "#828178",
+          "#a6a59d",
+          "#cbcbc4",
+          "#efefe9"
+        ]
+      },
+      "genre-arcade": {
+        "role": "tertiary",
+        "displayName": "Arcade Pencil",
+        "canonical": "oklch(65.1% 0.164 39.2)",
+        "purpose": "Genre dot, tag outline and bar only.",
+        "tonalRamp": [
+          "#260000",
+          "#4c0000",
+          "#751a00",
+          "#a03402",
+          "#cb5830",
+          "#eb8563",
+          "#ffb193",
+          "#ffdac1"
+        ]
+      },
+      "genre-puzzle": {
+        "role": "tertiary",
+        "displayName": "Puzzle Pencil",
+        "canonical": "oklch(60.2% 0.127 151.7)",
+        "purpose": "Genre dot, tag outline and bar only.",
+        "tonalRamp": [
+          "#001200",
+          "#002f0b",
+          "#004e22",
+          "#16703a",
+          "#3f945b",
+          "#71b784",
+          "#a0dbae",
+          "#ccfdd7"
+        ]
+      },
+      "genre-strategy": {
+        "role": "tertiary",
+        "displayName": "Strategy Pencil",
+        "canonical": "oklch(56.0% 0.123 247.4)",
+        "purpose": "Genre dot, tag outline and bar only.",
+        "tonalRamp": [
+          "#000a26",
+          "#00254a",
+          "#004270",
+          "#1a619a",
+          "#4085c1",
+          "#70aae0",
+          "#9fd0ff",
+          "#caf4ff"
+        ]
+      },
+      "genre-duels": {
+        "role": "tertiary",
+        "displayName": "Duels Pencil",
+        "canonical": "oklch(56.0% 0.176 320.0)",
+        "purpose": "Genre dot, tag outline and bar only.",
+        "tonalRamp": [
+          "#1b0024",
+          "#3b0347",
+          "#5e1c6d",
+          "#843695",
+          "#aa5abd",
+          "#cc85dc",
+          "#eeb1fb",
+          "#ffd9ff"
+        ]
+      },
+      "genre-words": {
+        "role": "tertiary",
+        "displayName": "Words Pencil",
+        "canonical": "oklch(67.8% 0.140 75.1)",
+        "purpose": "Genre dot, tag outline and bar only.",
+        "tonalRamp": [
+          "#1d0300",
+          "#3d1900",
+          "#613300",
+          "#874f00",
+          "#ad7200",
+          "#ce9a4c",
+          "#efc283",
+          "#ffe8b4"
+        ]
+      },
+      "tape-gold": {
+        "role": "tertiary",
+        "displayName": "Gold Tape",
+        "canonical": "oklch(79.7% 0.155 85.8)",
+        "purpose": "First place podium mark.",
+        "tonalRamp": [
+          "#1b0400",
+          "#3a1c00",
+          "#5c3700",
+          "#815400",
+          "#a77700",
+          "#c89e38",
+          "#e9c677",
+          "#ffebab"
+        ]
+      },
+      "tape-silver": {
+        "role": "tertiary",
+        "displayName": "Silver Tape",
+        "canonical": "oklch(74.1% 0.019 253.4)",
+        "purpose": "Second place podium mark.",
+        "tonalRamp": [
+          "#080b10",
+          "#20242a",
+          "#3a4048",
+          "#575e67",
+          "#79818b",
+          "#9ea5ae",
+          "#c5cbd3",
+          "#eaeff6"
+        ]
+      },
+      "tape-bronze": {
+        "role": "tertiary",
+        "displayName": "Bronze Tape",
+        "canonical": "oklch(67.2% 0.113 52.8)",
+        "purpose": "Third place podium mark.",
+        "tonalRamp": [
+          "#1e0200",
+          "#3f1600",
+          "#642f04",
+          "#8a4a1c",
+          "#b26d3f",
+          "#d3946d",
+          "#f4bd9c",
+          "#ffe4c7"
+        ]
+      },
+      "screen-background": {
+        "role": "neutral",
+        "displayName": "Screen Ground",
+        "canonical": "oklch(17.7% 0.034 269.6)",
+        "purpose": "Inside a .screen only.",
+        "tonalRamp": [
+          "#080b13",
+          "#1f2430",
+          "#3a3f4f",
+          "#565d70",
+          "#788094",
+          "#9da4b7",
+          "#c4cada",
+          "#e9eefc"
+        ]
+      },
+      "screen-background-secondary": {
+        "role": "neutral",
+        "displayName": "Screen Well",
+        "canonical": "oklch(20.8% 0.039 267.6)",
+        "purpose": "Inside a .screen only.",
+        "tonalRamp": [
+          "#070b15",
+          "#1e2431",
+          "#383f51",
+          "#555d73",
+          "#768097",
+          "#9ca4b9",
+          "#c3cadd",
+          "#e8eefe"
+        ]
+      },
+      "screen-surface": {
+        "role": "neutral",
+        "displayName": "Screen Surface",
+        "canonical": "oklch(23.1% 0.042 269.0)",
+        "purpose": "Cards and overlays inside a .screen.",
+        "tonalRamp": [
+          "#070b15",
+          "#1e2432",
+          "#383f52",
+          "#545d74",
+          "#768099",
+          "#9ca4bb",
+          "#c3cade",
+          "#e8eeff"
+        ]
+      },
+      "screen-surface-hover": {
+        "role": "neutral",
+        "displayName": "Screen Surface Hover",
+        "canonical": "oklch(27.7% 0.048 268.1)",
+        "purpose": "Inside a .screen only.",
+        "tonalRamp": [
+          "#070b17",
+          "#1d2334",
+          "#373f55",
+          "#535d77",
+          "#74809c",
+          "#9aa4be",
+          "#c1cae1",
+          "#e7eeff"
+        ]
+      },
+      "screen-foreground": {
+        "role": "neutral",
+        "displayName": "Screen Text",
+        "canonical": "oklch(96.8% 0.007 247.9)",
+        "purpose": "Text inside a .screen.",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222426",
+          "#3d4043",
+          "#5b5e61",
+          "#7d8184",
+          "#a2a5a8",
+          "#c8cbcd",
+          "#eceff1"
+        ]
+      },
+      "screen-foreground-secondary": {
+        "role": "neutral",
+        "displayName": "Screen Text Soft",
+        "canonical": "oklch(76.1% 0.034 262.7)",
+        "purpose": "Secondary text inside a .screen.",
+        "tonalRamp": [
+          "#070b13",
+          "#1e2430",
+          "#38404f",
+          "#545e70",
+          "#768194",
+          "#9ba5b7",
+          "#c2cbda",
+          "#e8effc"
+        ]
+      },
+      "screen-foreground-muted": {
+        "role": "neutral",
+        "displayName": "Screen Text Faint",
+        "canonical": "oklch(68.7% 0.039 261.2)",
+        "purpose": "Muted text inside a .screen.",
+        "tonalRamp": [
+          "#060b14",
+          "#1d2431",
+          "#364051",
+          "#525e72",
+          "#748197",
+          "#9aa5b9",
+          "#c1cbdc",
+          "#e6effe"
+        ]
+      },
+      "screen-accent": {
+        "role": "primary",
+        "displayName": "Screen Ink",
+        "canonical": "oklch(73.0% 0.139 267.9)",
+        "purpose": "Accent inside a .screen.",
+        "tonalRamp": [
+          "#02052b",
+          "#111e51",
+          "#273a7a",
+          "#3e58a5",
+          "#5e7bce",
+          "#86a2ec",
+          "#b0c9ff",
+          "#d8eeff"
+        ]
+      },
+      "screen-cta": {
+        "role": "primary",
+        "displayName": "Screen Button",
+        "canonical": "oklch(55.5% 0.172 269.0)",
+        "purpose": "Primary action inside a .screen (white 4.9:1).",
+        "tonalRamp": [
+          "#030133",
+          "#0f195b",
+          "#233687",
+          "#3a53b6",
+          "#5977e0",
+          "#819ffc",
+          "#abc7ff",
+          "#d4edff"
+        ]
+      },
+      "screen-cta-hover": {
+        "role": "primary",
+        "displayName": "Screen Button Hover",
+        "canonical": "oklch(50.9% 0.167 268.6)",
+        "purpose": "Inside a .screen only.",
+        "tonalRamp": [
+          "#020132",
+          "#0f1a5a",
+          "#233685",
+          "#3a54b3",
+          "#5978de",
+          "#81a0fa",
+          "#abc8ff",
+          "#d4edff"
+        ]
+      },
+      "screen-pen": {
+        "role": "secondary",
+        "displayName": "Screen Pen",
+        "canonical": "oklch(72.8% 0.171 13.6)",
+        "purpose": "Pen marks inside a .screen.",
+        "tonalRamp": [
+          "#270002",
+          "#4e0012",
+          "#770d29",
+          "#a32943",
+          "#ce4e63",
+          "#ee7d8b",
+          "#ffaab4",
+          "#ffd4db"
+        ]
+      },
+      "screen-border": {
+        "role": "neutral",
+        "displayName": "Screen Line",
+        "canonical": "oklch(30.2% 0.049 268.8)",
+        "purpose": "Borders inside a .screen.",
+        "tonalRamp": [
+          "#070a17",
+          "#1d2334",
+          "#373f55",
+          "#535d78",
+          "#75809d",
+          "#9aa4be",
+          "#c1cae1",
+          "#e7eeff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "the home hero line only."
+      },
+      "page-heading": {
+        "displayName": "Page Heading",
+        "purpose": "`/games`, `/leaderboard`, `/rewards`, `/friends`, `/daily`. It is often underlined with a highlighter `Squiggle` (`src/components/notebook/doodles.tsx`)."
+      },
+      "section-heading": {
+        "displayName": "Section Heading",
+        "purpose": "home sections and large page sections."
+      },
+      "game-title": {
+        "displayName": "Game Title",
+        "purpose": "the title row on every game page, with a one-line `text-sm text-foreground-secondary` pitch beneath."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "group names, notes under a heading, toast kinds. Never an eyebrow above a heading."
+      },
+      "hud-label": {
+        "displayName": "HUD Label",
+        "purpose": "The label above a HUD value: Mali 700, 12px, uppercase, tracking 0.1em, `text-pen`, over a `font-mono text-lg font-bold tabular-nums` value in a red-pen box."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text: Be Vietnam Pro 400, 14–15px, leading 1.6, `text-foreground-secondary`, max ~36rem measure."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "buttons, segments, inputs, table text."
+      },
+      "figures-paper": {
+        "displayName": "Figures on Paper",
+        "purpose": "Every figure on paper: `font-mono tabular-nums`, which renders Be Vietnam Pro with tabular digits."
+      },
+      "figures-screen": {
+        "displayName": "Figures in a Screen",
+        "purpose": "Every figure inside a .screen: `font-mono` re-points to Geist Mono there."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper",
+        "value": "1px 2px 0 rgb(52 44 20 / 0.07), 0 10px 18px -12px rgb(52 44 20 / 0.32)",
+        "purpose": "Resting .sheet index cards."
+      },
+      {
+        "name": "sm",
+        "value": "0 1px 2px rgb(52 44 20 / 0.08)",
+        "purpose": "Segment shells and inputs."
+      },
+      {
+        "name": "md",
+        "value": "0 1px 2px rgb(52 44 20 / 0.07), 0 6px 14px -6px rgb(52 44 20 / 0.2)",
+        "purpose": "Cards at rest."
+      },
+      {
+        "name": "lg",
+        "value": "0 2px 4px rgb(52 44 20 / 0.07), 0 14px 28px -10px rgb(52 44 20 / 0.26)",
+        "purpose": "Lifted cards on hover."
+      },
+      {
+        "name": "xl",
+        "value": "0 4px 8px rgb(52 44 20 / 0.08), 0 26px 48px -14px rgb(52 44 20 / 0.34)",
+        "purpose": "Modals."
+      },
+      {
+        "name": "sticky-note",
+        "value": "0 1px 2px rgb(80 64 0 / 0.12), 0 14px 24px -12px rgb(80 64 0 / 0.4)",
+        "purpose": "Every sticky note."
+      },
+      {
+        "name": "btn-ink",
+        "value": "0 1px 2px rgb(20 26 80 / 0.25), 0 8px 16px -8px rgb(20 26 80 / 0.55)",
+        "purpose": "Filled ink button."
+      },
+      {
+        "name": "btn-pen",
+        "value": "0 1px 2px rgb(90 10 20 / 0.25), 0 8px 16px -8px rgb(90 10 20 / 0.5)",
+        "purpose": "Filled pen button."
+      },
+      {
+        "name": "screen",
+        "value": "0 0 0 1px rgb(15 18 40 / 0.7), 0 3px 6px rgb(20 18 40 / 0.18), 0 26px 50px -18px rgb(20 18 40 / 0.5)",
+        "purpose": "Dark .screen arenas taped on the page."
+      },
+      {
+        "name": "highlight-ring",
+        "value": "0 0 0 4px rgb(255 219 51 / 0.5)",
+        "purpose": "Solid highlighter ring (not a blur glow)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Drawing, dropping, lifting, swiping."
+      },
+      {
+        "name": "ease-stamp",
+        "value": "cubic-bezier(0.3, 1.6, 0.45, 1)",
+        "purpose": "Overshoot for a number that just changed (.pop)."
+      },
+      {
+        "name": "transition-fast",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Colour and press feedback."
+      },
+      {
+        "name": "transition-base",
+        "value": "250ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Default state change."
+      },
+      {
+        "name": "transition-slow",
+        "value": "400ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Longer state changes such as panels opening."
+      },
+      {
+        "name": "write-in",
+        "value": "0.7s ease-out, opacity 0 + 10px rise",
+        "purpose": "Copy written onto the page at first paint."
+      },
+      {
+        "name": "drop-in",
+        "value": "0.55s ease-out, -16px + scale 1.03",
+        "purpose": "A note or card dropped onto the page."
+      },
+      {
+        "name": "stamp-in",
+        "value": "0.5s ease-out, scale 1.8 -> 0.92 -> 1",
+        "purpose": "Rubber stamp pressed on."
+      },
+      {
+        "name": "swipe-in",
+        "value": "0.6s ease-out, background-size 0% -> 100%",
+        "purpose": "Highlighter swiped left to right."
+      },
+      {
+        "name": "ink-draw",
+        "value": "0.45s ease-out, stroke-dashoffset 1 -> 0",
+        "purpose": "SVG doodles drawing themselves."
+      },
+      {
+        "name": "segment-slide",
+        "value": "spring stiffness 520, damping 40, mass 0.9",
+        "purpose": "SegmentPill highlighter sliding via shared layoutId."
+      },
+      {
+        "name": "wiggle",
+        "value": "0.45s ease-in-out, rotate base -> -3deg -> base",
+        "purpose": "Hover or attention wiggle on doodles and small marks."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "The primary action, one per view.",
+      "html": "<button class=\"ds-btn-ink\">Play Caro <svg width=\"28\" height=\"14\" viewBox=\"0 0 48 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 11c12-2 26-1.5 40-1\"/><path d=\"M34 3.5c3 2.5 6 4.6 9 6.3-3.4 1.8-6.4 4-9 6.6\"/></svg></button>",
+      "css": ".ds-btn-ink{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--cta,#26379a);color:var(--cta-foreground,#fff);font-family:var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);font-weight:700;font-size:14px;box-shadow:0 1px 2px rgb(20 26 80 / .25),0 8px 16px -8px rgb(20 26 80 / .55);transition:background-color .15s ease,translate .15s cubic-bezier(.16,1,.3,1),scale .15s cubic-bezier(.16,1,.3,1);cursor:pointer}.ds-btn-ink:hover{background:var(--cta-hover,#1b2a7e)}.ds-btn-ink:focus-visible{outline:2px solid var(--accent,#26379a);outline-offset:2px}.ds-btn-ink:active{translate:0 1px;scale:.97}"
+    },
+    {
+      "name": "Pencil Button",
+      "kind": "button",
+      "refersTo": "button-pencil",
+      "description": "Secondary action: ink outline on card white.",
+      "html": "<button class=\"ds-btn-pencil\">Rematch</button>",
+      "css": ".ds-btn-pencil{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid var(--accent,#26379a);border-radius:10px;background:var(--surface,#fff);color:var(--accent,#26379a);font-family:var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);font-weight:700;font-size:14px;transition:background-color .15s ease,scale .15s cubic-bezier(.16,1,.3,1);cursor:pointer}.ds-btn-pencil:hover{background:var(--accent-light,rgb(38 55 154 / .08))}.ds-btn-pencil:focus-visible{outline:2px solid var(--accent,#26379a);outline-offset:2px}.ds-btn-pencil:active{translate:0 1px;scale:.97}"
+    },
+    {
+      "name": "Pen Button",
+      "kind": "button",
+      "refersTo": "button-pen",
+      "description": "Red-pen action such as a coin continue.",
+      "html": "<button class=\"ds-btn-pen\">Continue</button>",
+      "css": ".ds-btn-pen{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--pen,#cf2f46);color:#fff;font-family:var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);font-weight:700;font-size:14px;box-shadow:0 1px 2px rgb(90 10 20 / .25),0 8px 16px -8px rgb(90 10 20 / .5);transition:background-color .15s ease,scale .15s cubic-bezier(.16,1,.3,1);cursor:pointer}.ds-btn-pen:hover{background:var(--pen-hover,#b3263b)}.ds-btn-pen:focus-visible{outline:2px solid var(--accent,#26379a);outline-offset:2px}.ds-btn-pen:active{translate:0 1px;scale:.97}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Card-white field with a pencil line that inks on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Room code\" />",
+      "css": ".ds-input{height:44px;width:100%;padding:0 14px;border:1px solid var(--border,#dcdbd2);border-radius:10px;background:var(--surface,#fff);color:var(--foreground,#23222a);font-family:var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);font-size:15px;box-shadow:0 1px 2px rgb(52 44 20 / .08);transition:border-color .2s}.ds-input::placeholder{color:var(--foreground-muted,#64636d)}.ds-input:hover{border-color:var(--border-hover,#b6b5ab)}.ds-input:focus-visible{border-color:var(--accent,#26379a);outline:2px solid var(--accent,#26379a);outline-offset:2px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segment-active",
+      "description": "Active item sits on a highlighter swipe that slides between items (SegmentPill, shared layoutId).",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button class=\"ds-seg-item is-active\" role=\"tab\" aria-selected=\"true\"><span class=\"ds-seg-pill\"></span><span>Easy</span></button><button class=\"ds-seg-item\" role=\"tab\">Medium</button><button class=\"ds-seg-item\" role=\"tab\">Hard</button></div>",
+      "css": ".ds-seg{display:inline-flex;padding:4px;border:1px solid var(--border,#dcdbd2);border-radius:10px;background:var(--surface,#fff);box-shadow:0 1px 2px rgb(52 44 20 / .08)}.ds-seg-item{position:relative;display:inline-flex;align-items:center;height:36px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--foreground-muted,#64636d);font-family:var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);font-size:13px;font-weight:600;cursor:pointer;transition:color .2s}.ds-seg-item>span:last-child{position:relative}.ds-seg-item:hover,.ds-seg-item.is-active{color:var(--foreground,#23222a)}.ds-seg-pill{position:absolute;inset:0;border-radius:7px;background:rgb(255 219 51 / .66)}.ds-seg-item:focus-visible{outline:2px solid var(--accent,#26379a);outline-offset:2px}"
+    },
+    {
+      "name": "Sheet Card",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Ruled index card with a pink margin line, taped to the page.",
+      "html": "<div class=\"ds-sheet\"><h3 class=\"ds-sheet-title\">Today's board</h3><p>Ranked by best score.</p></div>",
+      "css": ".ds-sheet{position:relative;padding:28px 20px 20px 28px;border:1px solid var(--border,#dcdbd2);border-radius:3px;background-color:var(--surface,#fff);background-image:linear-gradient(to right,transparent 9px,rgb(224 96 122 / .45) 9px,rgb(224 96 122 / .45) 10.5px,transparent 10.5px),repeating-linear-gradient(to bottom,transparent 0 27px,rgb(80 112 184 / .11) 27px 28px);background-position:0 0,0 6px;box-shadow:1px 2px 0 rgb(52 44 20 / .07),0 10px 18px -12px rgb(52 44 20 / .32);color:var(--foreground,#23222a);font-family:var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);font-size:15px;transition:translate .28s cubic-bezier(.16,1,.3,1),rotate .28s cubic-bezier(.16,1,.3,1)}.ds-sheet:hover{translate:0 -3px;rotate:-.5deg}.ds-sheet::before{content:'';position:absolute;top:-9px;left:50%;width:76px;height:20px;translate:-50% 0;rotate:-3deg;background:rgb(222 212 180 / .8)}.ds-sheet-title{margin:0 0 4px;font-family:var(--font-mali,'Mali',cursive);font-weight:700;font-size:24px;color:var(--accent,#26379a)}"
+    },
+    {
+      "name": "Lobby Sheet",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "A multiplayer lobby: one taped sheet split into play-vs-bot, create and join sections by dashed pencil rules, never a stack of cards.",
+      "html": "<div class=\"ds-lobby\"><section class=\"ds-lobby-section\"><h3 class=\"ds-lobby-title\">Play vs bot</h3><p class=\"ds-lobby-note\">Pick a level and play right away.</p><button class=\"ds-lobby-btn\">Start</button></section><section class=\"ds-lobby-section\"><h3 class=\"ds-lobby-title\">Create a room</h3><p class=\"ds-lobby-note\">Share the code with a friend.</p><button class=\"ds-lobby-btn\">Create Room</button></section><section class=\"ds-lobby-section\"><h3 class=\"ds-lobby-title\">Join a room</h3><div class=\"ds-lobby-row\"><input class=\"ds-lobby-input\" placeholder=\"Room code\" aria-label=\"Room code\"><button class=\"ds-lobby-btn\" style=\"width:auto;padding:0 18px\">Join</button></div></section></div>",
+      "css": ".ds-lobby{position:relative;max-width:420px;border:1px solid var(--border,#dcdbd2);border-radius:3px;background-color:var(--surface,#fff);background-image:linear-gradient(to right,transparent 9px,rgb(224 96 122 / .45) 9px,rgb(224 96 122 / .45) 10.5px,transparent 10.5px),repeating-linear-gradient(to bottom,transparent 0 27px,rgb(80 112 184 / .11) 27px 28px);background-position:0 0,0 6px;box-shadow:1px 2px 0 rgb(52 44 20 / .07),0 10px 18px -12px rgb(52 44 20 / .32);color:var(--foreground,#23222a);font-family:var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);font-size:15px}.ds-lobby::before{content:'';position:absolute;top:-10px;left:30%;width:84px;height:22px;background:rgb(222 212 180 / .8);rotate:2deg}.ds-lobby-section{padding:20px 20px 20px 28px}.ds-lobby-section + .ds-lobby-section{border-top:1px dashed var(--border-hover,#b6b5ab)}.ds-lobby-title{margin:0 0 4px;font-family:var(--font-mali,'Mali',cursive);font-size:24px;font-weight:700;line-height:1.25;color:var(--accent,#26379a)}.ds-lobby-note{margin:0 0 12px;color:var(--foreground-secondary,#4a4954)}.ds-lobby-btn{display:inline-flex;align-items:center;justify-content:center;height:44px;width:100%;border:0;border-radius:10px;background:var(--accent,#26379a);color:#fff;font:600 15px var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);cursor:pointer;box-shadow:0 1px 2px rgb(20 26 80 / .25),0 8px 16px -8px rgb(20 26 80 / .55);transition:background .15s cubic-bezier(.4,0,.2,1)}.ds-lobby-btn:hover{background:#1b2a7e}.ds-lobby-btn:focus-visible{outline:2px solid #26379a;outline-offset:2px}.ds-lobby-row{display:flex;gap:8px}.ds-lobby-input{flex:1;min-height:44px;padding:0 14px;border:1px solid var(--border,#dcdbd2);border-radius:10px;background:#fff;font:600 15px var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);letter-spacing:.12em;text-transform:uppercase}.ds-lobby-input:focus-visible{outline:2px solid #26379a;outline-offset:2px;border-color:#26379a}"
+    },
+    {
+      "name": "Result Note",
+      "kind": "custom",
+      "refersTo": "sticky-note",
+      "description": "End-of-game sticky note with a red circle stamp (Win, Loss, Draw, Clear, Solved).",
+      "html": "<div class=\"ds-note\" role=\"status\"><span class=\"ds-stamp\" aria-hidden=\"true\">Solved</span><h3 class=\"ds-note-title\">Nice work!</h3><p class=\"ds-note-detail\">Finished in 4:12</p></div>",
+      "css": ".ds-note{--pen:#b3263b;position:relative;max-width:260px;padding:28px 20px 20px;border-radius:2px;background:var(--sticky-green,#d4f0c2);color:#2b2614;text-align:center;rotate:-1deg;box-shadow:0 1px 2px rgb(80 64 0 / .12),0 14px 24px -12px rgb(80 64 0 / .4)}.ds-note::before{content:'';position:absolute;top:-9px;left:50%;width:76px;height:20px;translate:-50% 0;rotate:3deg;background:rgb(222 212 180 / .8)}.ds-note-title{margin:0;font-family:var(--font-mali,'Mali',cursive);font-weight:700;font-size:1.9rem;line-height:1}.ds-note-detail{margin:8px 0 0;font-size:14px;font-weight:500;color:#5b5230;font-variant-numeric:tabular-nums}.ds-stamp{position:absolute;right:-8px;top:-16px;display:grid;place-items:center;width:56px;height:56px;border:3px solid currentColor;border-radius:999px;background:rgb(251 251 247 / .85);color:var(--pen,#cf2f46);font-family:var(--font-mali,'Mali',cursive);font-weight:700;font-size:13px;rotate:14deg;animation:ds-stamp-in .5s cubic-bezier(.16,1,.3,1) .15s both}@keyframes ds-stamp-in{0%{opacity:0;scale:1.8}55%{opacity:1;scale:.92}100%{opacity:1;scale:1}}@media (prefers-reduced-motion:reduce){.ds-stamp{animation:none}}"
+    },
+    {
+      "name": "HUD Box",
+      "kind": "custom",
+      "refersTo": "hud-box",
+      "description": "Red-pen box for a HUD value, written on the page with no shadow.",
+      "html": "<div class=\"ds-hud\"><span class=\"ds-hud-label\">Score</span><span class=\"ds-hud-value\">1,280</span></div>",
+      "css": ".ds-hud{display:inline-flex;flex-direction:column;align-items:center;min-width:80px;padding:6px 16px;border:1.5px solid rgb(207 47 70 / .55);border-radius:6px;background:rgb(251 251 247 / .6)}.ds-hud-label{font-family:var(--font-mali,'Mali',cursive);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pen,#cf2f46)}.ds-hud-value{font-family:var(--font-num,'Be Vietnam Pro',sans-serif);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--foreground,#23222a)}"
+    },
+    {
+      "name": "Screen Arena",
+      "kind": "custom",
+      "refersTo": "screen",
+      "description": "Dark game screen taped onto the paper; the only dark surface.",
+      "html": "<div class=\"ds-screen\"><p>Canvas</p></div>",
+      "css": ".ds-screen{display:grid;place-items:center;min-height:180px;border-radius:16px;background:#0b1020;color:#f1f5f9;font-family:var(--font-geist-mono,monospace);box-shadow:0 0 0 1px rgb(15 18 40 / .7),0 3px 6px rgb(20 18 40 / .18),0 26px 50px -18px rgb(20 18 40 / .5)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Vở ô li",
+    "overview": "The whole portal is one sheet of a Vietnamese squared school notebook. The page is bright paper with violet ô-li ruling and a pink-red margin rule down the left. Headings and actions are written in ballpoint **ink** blue. Scores, ranks and stamps are marked in the teacher's red **pen**. Secondary text is graphite. A yellow **highlighter** marks \"you are here\". Games are doodled on **sticky notes**, cut sheets are stuck down with **washi tape**, and results come back with a red stamp. The one thing that is not paper is a **game screen**: arcade play areas are dark screens taped onto the page.\n\nThe notebook replaced the dark \"Restrained Dark Sanctuary\" look, its Observatory landing and its glass Wall in December 2026 (PR #63). Class and token names from the old system remain where code still uses them (`wall-glass`, `glass`, `SegmentPill` in `src/components/wall/`, `--wall-*` aliases). They now resolve to notebook values. Don't revive the old look through them.",
+    "keyCharacteristics": [
+      "Paper ground (`--paper` `#fbfbf7`) ruled into 32px ô-li squares, each split by three faint writing lines. The ruling scrolls with the content.",
+      "Two writing colours do all the work: **ink** `#26379a` for headings, links and primary actions, and **pen** `#cf2f46` for scores, ranks, labels and stamps.",
+      "Depth comes from paper physics: sheets cast soft warm shadows, sticky notes sit crooked, tape holds things down, and cards lift like a card picked up off the desk.",
+      "Hand-lettered Mali for headings, labels and stamps. Be Vietnam Pro for reading and UI text, so Vietnamese usernames render correctly.",
+      "Every animation is something drawn, stamped, stuck or swiped onto the page, and it ends in the resting state. Reduced motion jumps straight to that state."
+    ],
+    "rules": [
+      {
+        "name": "The Pencil Rule",
+        "body": "Genre pencils appear only as dots, tag outlines, bars, hatching inside doodles, and note colours. Never use them as text colour on paper, as an action colour, or behind running text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stable Numerics Rule",
+        "body": "Scores, timers, ranks, coins, counts and clocks use `font-mono tabular-nums` (or `.num`). Big result numerals may be Mali, but they still need `tabular-nums` when they change live.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hand-Only-For-Short Rule",
+        "body": "Mali is for a few words at a time: headings, labels, stamps, note titles, nav. Never set paragraphs, form fields or tables in it.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** build pages from the notebook pieces: paper, `.sheet`, `.sticky-note`, tape, the stamp, the highlighter, doodles and `GameNote`. Reuse the `src/components/wall/ui.ts` recipes for headings, labels, buttons, segments and inputs.",
+      "**Do** keep ink for headings, links and actions, and pen for scores, ranks, labels and stamps. The highlighter means \"you / here / now\".",
+      "**Do** use `bg-cta` / `.btn-ink` for the primary action, so a screen re-points it correctly.",
+      "**Do** use SVG icons drawn like pen strokes (24×24, `stroke=\"currentColor\"`, round caps) for every control.",
+      "**Do** reach for `Glyph` (`src/components/notebook/Glyph.tsx`, 24-unit line icons such as trophy, bolt, flame, shield, medal, mine, flag, dice, house and arrows) for icons inside game screens, HUD chips, guides and result overlays, and for the hand-drawn marks `PenArrow`, `Squiggle`, `Tally` and `DoodleStar` (`src/components/notebook/doodles.tsx`) on paper.",
+      "**Do** put every figure in `font-mono tabular-nums`.",
+      "**Do** tilt notes slightly and alternate the tilt across a row; keep text, inputs and tables straight.",
+      "**Do** slide the active marker of every tab bar and segmented control (shared `layoutId`, the springs above).",
+      "**Do** put dark-ground play areas in a `.screen` with `data-surface=\"arena\"` and `dark`, and keep everything around them on paper.",
+      "**Do** check 375px and desktop, keyboard only, and reduced motion."
+    ],
+    "donts": [
+      "**Don't** bring back the dark sanctuary: no page-level dark grounds, frosted glass panels, neon halos, `blur-3xl` lights or Saira display type. Screen tokens stay inside screens.",
+      "**Don't** use UI gradients. The only `linear-gradient`s are the paper ruling, the `.hl` swipe and the doodles' hatching. Don't add `bg-gradient-*`, gradient text or gradient buttons.",
+      "**Don't** use genre pencils or sticky colours as text colour, button fill or a background for paragraphs.",
+      "**Don't** set small pen text on a yellow surface that is not a `.sticky-note` (4:1); inside `.sticky-note` the pen is darkened for you.",
+      "**Don't** use emoji or unicode glyphs (★ ✓ → ⚡) as icons, controls or decoration, in the shell or inside game screens; draw them as SVG.",
+      "**Don't** put an eyebrow or kicker above a heading; write the note under it.",
+      "**Don't** put a coloured bar down one side of a rounded box; use a full border or a tint.",
+      "**Don't** set paragraphs, tables or inputs in Mali.",
+      "**Don't** add a second stamp, a second ink button group, or a red pen action beside a primary action in the same view.",
+      "**Don't** use black or coloured shadows on paper; use the warm `--shadow-*` tokens."
+    ]
+  }
+}

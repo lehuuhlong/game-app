@@ -7,6 +7,7 @@ import { LoginModal } from '@/components/auth/LoginModal';
 import { useGameSession } from '@/hooks/useGameSession';
 import { ContinueOffer, useContinue } from '@/components/progress';
 import Link from 'next/link';
+import { Glyph } from '@/components/notebook/Glyph';
 
 const STORAGE_KEY = 'cyber-space-invaders-high-score';
 
@@ -298,7 +299,7 @@ export function GameSpaceInvaders() {
 
         {/* Scoreboard Cards */}
         <div className="flex items-center gap-2.5 sm:gap-3 self-end sm:self-auto shrink-0">
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Score
             </span>
@@ -307,7 +308,7 @@ export function GameSpaceInvaders() {
             </span>
           </div>
 
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Level
             </span>
@@ -316,7 +317,7 @@ export function GameSpaceInvaders() {
             </span>
           </div>
 
-          <div className="flex flex-col items-center rounded-[6px] border border-border bg-surface px-4 py-1.5 min-w-[76px] sm:min-w-[84px] shadow-surface-sm">
+          <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[76px] sm:min-w-[84px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
               Best
             </span>
@@ -403,7 +404,7 @@ export function GameSpaceInvaders() {
                 }`}
               >
                 METEORS: {hudState.asteroidQuota.current} / {hudState.asteroidQuota.target}
-                {hudState.asteroidQuota.current >= hudState.asteroidQuota.target ? ' ✓' : ''}
+                {hudState.asteroidQuota.current >= hudState.asteroidQuota.target && <Glyph name="check" size={11} className="ml-1" />}
               </span>
             )}
             <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
@@ -617,7 +618,7 @@ export function GameSpaceInvaders() {
                 >
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
-                      <span>⚡</span>
+                      <Glyph name="bolt" size={11} />
                       <span>{hudState.activePowerups.tripleShot ? 'GOLDEN OVERDRIVE' : 'RAPID OVERDRIVE'}</span>
                     </span>
                     <span className={`tabular-nums ${
@@ -652,7 +653,7 @@ export function GameSpaceInvaders() {
                 >
                   <div className="flex items-center justify-between text-[10px] font-black font-mono leading-none mb-1">
                     <span className="flex items-center gap-1.5">
-                      <span>🔱</span>
+                      <Glyph name="trident" size={11} />
                       <span>{hudState.activePowerups.rapidFire ? 'GOLDEN TRIPLE' : 'TRIPLE LASER'}</span>
                     </span>
                     <span className={`tabular-nums ${
@@ -698,7 +699,7 @@ export function GameSpaceInvaders() {
               title="Fire Hyper Plasma Laser [E]"
             >
               <span className="flex items-center gap-1.5">
-                <span>⚡ HYPER</span>
+                <span className="flex items-center gap-1"><Glyph name="bolt" size={12} /> HYPER</span>
                 <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${
                   hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-500'
                 }`}>
@@ -849,7 +850,7 @@ export function GameSpaceInvaders() {
 
               {hudState.score >= displayHighScore && hudState.score > 0 && (
                 <div className="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black tracking-wider uppercase animate-bounce">
-                  🏆 New Personal Record!
+                  <Glyph name="trophy" size={13} /> New Personal Record!
                 </div>
               )}
 
@@ -912,7 +913,7 @@ export function GameSpaceInvaders() {
 
               {hudState.score >= displayHighScore && hudState.score > 0 && (
                 <div className="mb-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black tracking-wider uppercase shadow-[0_0_15px_rgba(245,158,11,0.3)] animate-bounce">
-                  🏆 New Personal Record!
+                  <Glyph name="trophy" size={13} /> New Personal Record!
                 </div>
               )}
 
@@ -1048,7 +1049,7 @@ export function GameSpaceInvaders() {
               title="Fire Hyper Plasma Laser [E]"
               aria-label="Fire Hyper Plasma Laser"
             >
-              <span className="text-2xl leading-none">⚡</span>
+              <Glyph name="bolt" size={24} />
               <span className="text-xs font-black uppercase tracking-wider">HYPER</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                 hudState.empAvailable > 0 ? 'bg-purple-500/30 text-purple-300' : 'bg-slate-800 text-slate-600'
@@ -1075,7 +1076,7 @@ export function GameSpaceInvaders() {
             }`}
             title={hudState.isEcoMode ? 'Eco Mode Active: 60 FPS' : 'Click to enable 60 FPS Eco Mode'}
           >
-            {hudState.isEcoMode ? '⚡ ECO (60 FPS)' : '🚀 HQ GRAPHICS'}
+            <span className="flex items-center gap-1.5">{hudState.isEcoMode ? <><Glyph name="bolt" size={12} /> ECO (60 FPS)</> : <><Glyph name="rocket" size={12} /> HQ GRAPHICS</>}</span>
           </button>
 
           {/* Mission Intel / Guide Modal Trigger */}
@@ -1084,7 +1085,7 @@ export function GameSpaceInvaders() {
             className="px-3 py-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground-secondary hover:text-foreground text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all shadow-xs"
             title="How to Play / Mission Intel"
           >
-            <span>❓</span>
+            <Glyph name="question" size={14} />
             <span>Mission Intel</span>
           </button>
         </div>
@@ -1173,8 +1174,9 @@ export function GameSpaceInvaders() {
               <button
                 onClick={() => setShowHowToPlay(false)}
                 className="w-8 h-8 rounded-xl border border-border bg-surface-hover flex items-center justify-center text-foreground-secondary hover:text-foreground active:scale-95 transition-all"
+                aria-label="Close mission intel"
               >
-                ✕
+                <Glyph name="close" size={14} />
               </button>
             </div>
 
@@ -1183,7 +1185,7 @@ export function GameSpaceInvaders() {
               {/* Mission Objective */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-1.5 flex items-center gap-1.5">
-                  <span>🎯 Endless Loop Campaign</span>
+                  <Glyph name="target" size={13} /><span>Endless Loop Campaign</span>
                 </h4>
                 <p>
                   Pilot freely across an <strong>infinite 50-level cosmic loop</strong> across 5 Sectors (Loop 2+ overclocks enemy speed and armor). Expect Mini-Bosses or Random Bonus Events every 5 levels, and colossal Sector Overlord Bosses every 10 levels!
@@ -1193,7 +1195,7 @@ export function GameSpaceInvaders() {
               {/* Combat Controls */}
               <div className="rounded-2xl bg-surface-secondary/40 border border-border/70 p-3.5 space-y-2">
                 <h4 className="text-xs font-black uppercase tracking-wider text-foreground mb-2 flex items-center gap-1.5">
-                  <span>🕹 Combat Controls</span>
+                  <Glyph name="joystick" size={13} /><span>Combat Controls</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
                   <div><span className="text-foreground font-bold">[WASD]</span> or <span className="text-foreground font-bold">Arrows</span></div>
@@ -1213,7 +1215,7 @@ export function GameSpaceInvaders() {
               {/* Alien Fleet Ranks */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-1.5">
-                  <span>🛸 Hostile Fleet Hierarchy</span>
+                  <Glyph name="ufo" size={13} /><span>Hostile Fleet Hierarchy</span>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                   <div className="p-2.5 rounded-xl border border-border bg-surface flex items-start gap-2.5">
@@ -1253,27 +1255,27 @@ export function GameSpaceInvaders() {
               {/* Power-Up Pods */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-1.5">
-                  <span>📦 Tactical Power-Up Drops &amp; Ship Tech</span>
+                  <Glyph name="box" size={13} /><span>Tactical Power-Up Drops &amp; Ship Tech</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold">⚡ RAP</span>
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold inline-flex items-center gap-1"><Glyph name="bolt" size={11} /> RAP</span>
                     <span>Rapid Overdrive (7.5s)</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">🔱 TRI</span>
+                    <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold inline-flex items-center gap-1"><Glyph name="trident" size={11} /> TRI</span>
                     <span>Triple / Golden Combo (8.5s)</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold">🚀 SPD</span>
+                    <span className="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold inline-flex items-center gap-1"><Glyph name="rocket" size={11} /> SPD</span>
                     <span>Turbo Speed +30% (9s)</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">🛡 SHD</span>
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold inline-flex items-center gap-1"><Glyph name="shield" size={11} /> SHD</span>
                     <span>+30 Shield Battery</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface border border-border flex items-center gap-2 col-span-2">
-                    <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold">⚡ HYP</span>
+                    <span className="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold inline-flex items-center gap-1"><Glyph name="bolt" size={11} /> HYP</span>
                     <span>+1 Hyper Plasma Laser Charge (3.0s Beam)</span>
                   </div>
                 </div>
@@ -1287,7 +1289,7 @@ export function GameSpaceInvaders() {
               {/* Scoring & Shield System */}
               <div className="rounded-2xl bg-surface-secondary/40 border border-border/70 p-3.5 space-y-1.5">
                 <h4 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                  <span>⚡ Combo Multiplier & Shielding</span>
+                  <Glyph name="bolt" size={13} /><span>Combo Multiplier &amp; Shielding</span>
                 </h4>
                 <p className="text-[11px]">
                   • <strong>Combo Multiplier</strong>: Destroy invaders in rapid succession to charge up your combo multiplier (up to <strong>x5</strong>). Watch the amber timer bar at the top—if it empties, the multiplier resets!
@@ -1300,10 +1302,10 @@ export function GameSpaceInvaders() {
               {/* Eco Mode / Low-End Hardware */}
               <div className="rounded-2xl bg-emerald-950/20 border border-emerald-500/30 p-3.5 space-y-1.5">
                 <h4 className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                  <span>⚡ Eco Mode for Smooth 60 FPS</span>
+                  <Glyph name="bolt" size={13} /><span>Eco Mode for Smooth 60 FPS</span>
                 </h4>
                 <p className="text-[11px]">
-                  Click the <strong>⚡ ECO</strong> button in the HUD header to disable heavy GPU blur filters and cap particles. This guarantees silky smooth 60 FPS gameplay on budget laptops and mobile devices!
+                  Click the <strong>ECO</strong> button in the HUD header to disable heavy GPU blur filters and cap particles. This guarantees silky smooth 60 FPS gameplay on budget laptops and mobile devices!
                 </p>
               </div>
             </div>

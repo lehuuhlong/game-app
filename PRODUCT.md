@@ -12,11 +12,11 @@ Casual players, friends, and puzzle enthusiasts looking for quick, frictionless 
 
 ## Product Purpose
 
-Provide an accessible, responsive, and crafted web portal for classic single-player logic/arcade games and real-time online multiplayer duels. Success means zero-friction onboarding, crisp low-latency gameplay, honest telemetry, and a cohesive Observatory + Arena experience across desktop and mobile.
+Provide an accessible, responsive, and crafted web portal for classic single-player logic/arcade games and real-time online multiplayer duels. Success means zero-friction onboarding, crisp low-latency gameplay, honest telemetry, and a cohesive "Vở ô li" notebook experience across desktop and mobile.
 
 ## Positioning
 
-A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-player puzzle, word, logic, reflex, and arcade games alongside **7 real-time multiplayer duel titles** (`Caro`, `Chess`, `Battleship`, `Word Chain`, `Monopoly`, `8 Ball Pool`, and `Keystroke Comet`)—under a cohesive **Observatory + Arena** architecture without passwords or downloads.
+A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-player puzzle, word, logic, reflex, and arcade games alongside **7 real-time multiplayer duel titles** (`Caro`, `Chess`, `Battleship`, `Word Chain`, `Monopoly`, `8 Ball Pool`, and `Keystroke Comet`)—drawn as one squared school notebook ("Vở ô li"), without passwords or downloads.
 
 ## Operating Context
 
@@ -36,7 +36,7 @@ A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-
 ## Brand Commitments
 
 - **Name**: Game Portal.
-- **Visual Feel**: Unified **Observatory + Arena** dark aesthetic — deep-space Observatory (`#03050b` ground, hairline rings, Saira extralight display, Instrument Gold wayfinding) for portal discovery (`/`, `/players/*`), the Wall (`/games`, `/leaderboard`, `/rewards`) for browsing and ranking, and the Abyssal Navy Arena (`#050a18` canvas, `#111827` slate surfaces, `GameStage`, Inter UI) for gameplay, anchored by a single steel-blue CTA (`#5070b8`).
+- **Visual Feel**: "Vở ô li", a squared school notebook (see `DESIGN.md`) — warm paper with a 32px ruling and a pink margin rule, Mali handwriting for headings, two inks (ink blue `#26379a` for actions, X and player 1; red pen `#cf2f46` for scores, stamps, O and player 2), a yellow highlighter for "you are here", ruled index cards, washi tape and pastel sticky notes for results and toasts. Video games play inside dark `.screen` arenas set into the page; paper games (Caro, Sudoku, Nonogram, Minesweeper, Wordle) are drawn on the sheet.
 - **Tone**: Calm, crisp, tactile, instrument-grade, and distraction-free.
 
 ## Evidence on Hand
@@ -49,7 +49,7 @@ A zero-friction, modern web gaming hub uniting **25 browser games**—18 single-
 
 1. **Zero-Friction Access**: Players launch any game or join a room within seconds—no lengthy forms, passwords, or blocking guest traps.
 2. **Instant & Responsive**: Viewport-fitted boards/canvases (`useViewportArena`), HiDPI rendering, zero-asset Web Audio (`useArcadeAudio`), and responsive socket sync.
-3. **Cohesive Polish**: Every game shares unified `GameStage` ergonomics while preserving its signature gameplay character.
+3. **Cohesive Polish**: Every game shares one notebook shell (Mali title, red-pen HUD boxes, a dark `.screen` for video games, sticky-note results, one-sheet lobbies) while preserving its signature gameplay character.
 4. **Touch & Desktop Parity**: `>= 44px` interactive targets, keyboard/arrow navigation, roving focus, and touch-ready controls across every view.
 5. **Fair & Transparent Play**: Honest server/socket status notices, anti-cheat session verification, clear rules drawers, and transparent leaderboard & head-to-head tracking.
 

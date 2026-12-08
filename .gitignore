@@ -34,7 +34,10 @@ next-env.d.ts
 # AI Agents & Assistants
 # ==========================================
 .gemini/
-.impeccable/
+# Impeccable: the design config and sidecar are shared; caches and per-developer files stay local
+.impeccable/*
+!.impeccable/config.json
+!.impeccable/design.json
 .cursor/
 .windsurf/
 

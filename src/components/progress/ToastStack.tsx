@@ -137,8 +137,8 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
         <NoticeIcon kind={toast.kind} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">{kindLabel(toast.kind)}</p>
         <p className="truncate font-hand text-[17px] font-bold leading-snug">{toast.title}</p>
+        <p className="font-hand text-[13px] font-bold text-pen">{kindLabel(toast.kind)}</p>
         {toast.detail && <p className="mt-0.5 line-clamp-2 text-xs text-[#5b5230]">{toast.detail}</p>}
         {(toast.coins || toast.xp) ? (
           <p className="mt-1.5 flex items-center gap-3 font-mono text-xs font-bold tabular-nums text-[#5b5230]">

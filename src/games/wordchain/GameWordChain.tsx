@@ -151,9 +151,9 @@ useEffect(() => {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full max-w-md mx-auto space-y-4 mt-8"
+            className="sheet taped relative divide-y divide-dashed divide-border-hover [--tape-rot:2deg] [--tape-x:30%] w-full max-w-md mx-auto mt-8"
           >
-            <div className="sheet relative space-y-4 rounded-[6px] p-5 sm:p-6">
+            <div className="relative space-y-4 p-5 sm:p-6">
               <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
               
               <div className="space-y-2">
@@ -185,7 +185,7 @@ useEffect(() => {
               </button>
             </div>
 
-            <div className="sheet relative space-y-3 rounded-[6px] p-5 sm:p-6">
+            <div className="relative space-y-3 p-5 sm:p-6">
               <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
               <div className="flex gap-2">
                 <input
@@ -312,7 +312,7 @@ useEffect(() => {
                     <motion.div 
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                       role="alert"
-                      className="mb-2 rounded-[4px] border-l-[3px] border-pen bg-pen-light px-3 py-1.5 font-hand text-[15px] font-bold text-pen"
+                      className="mb-2 rounded-[4px] border border-pen/40 bg-pen-light px-3 py-1.5 font-hand text-[15px] font-bold text-pen"
                     >
                       {rejectMsg}
                     </motion.div>
@@ -437,7 +437,7 @@ useEffect(() => {
                   const isTurn = p.id === currentTurnPlayerId && screen === "playing";
                   const isMe = p.id === myPlayerId;
                   return (
-                    <div key={p.id} className={`flex items-center gap-3 rounded-[4px] border-l-[3px] px-3 py-2 transition-colors ${isTurn ? "border-pen bg-[rgb(255_219_51/0.3)]" : "border-transparent"}`}>
+                    <div key={p.id} className={`flex items-center gap-3 rounded-[4px] border px-3 py-2 transition-colors ${isTurn ? "border-pen/45 bg-[rgb(255_219_51/0.3)]" : "border-transparent"}`}>
                       <div className={`h-2.5 w-2.5 rounded-full ${isTurn ? "bg-pen motion-safe:animate-pulse" : "bg-foreground-muted"}`} />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">

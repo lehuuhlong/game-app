@@ -1,5 +1,6 @@
 import { Clues, Difficulty, Puzzle } from './types';
 import type { Rng } from '@/lib/seededRandom';
+import type { GlyphName } from '@/components/notebook/Glyph';
 
 /**
  * Computes consecutive line clues from a 2D binary solution array.
@@ -198,7 +199,10 @@ const NEON_PALETTES = [
   { accentColor: '#ec4899', glowColor: 'rgba(236, 72, 153, 0.6)' }, // pink-500
 ];
 
-const ICONS = ['👾', '🚀', '💎', '🛡️', '⚡', '🤖', '👑', '🔮', '🛸', '🎯', '⚔️', '🪐', '🔥', '💠', '⭐', '❤️'];
+const ICONS: GlyphName[] = [
+  'invader', 'rocket', 'gem', 'shield', 'bolt', 'robot', 'crown', 'orb',
+  'ufo', 'target', 'sword', 'planet', 'flame', 'star4', 'star', 'heart',
+];
 
 const TITLE_PREFIXES = ['Cyber', 'Neon', 'Quantum', 'Pixel', 'Astro', 'Vortex', 'Hyper', 'Glitch', 'Solar', 'Pulse', 'Cosmic', 'Shadow'];
 const TITLE_SUFFIXES = ['Sprite', 'Relic', 'Core', 'Sigil', 'Matrix', 'Artifact', 'Crest', 'Shield', 'Beacon', 'Rune', 'Crystal', 'Emblem'];

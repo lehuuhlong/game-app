@@ -22,9 +22,10 @@ function isArenaRoute(pathname: string) {
   return /^\/games\/.+/.test(pathname);
 }
 
-function UpArrow() {
+/** Hand-drawn arrow; points up, or left with `-rotate-90`. */
+function UpArrow({ className }: { className?: string }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d="M12 19.5c-.2-4.9 0-9.9.1-14.6M6.6 10.2c1.9-1.9 3.6-3.6 5.5-5.4 1.8 1.9 3.6 3.6 5.4 5.5" />
     </svg>
   );
@@ -39,8 +40,9 @@ export function Footer() {
       <footer className="relative border-t border-border bg-paper">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
-            <Link href="/games" className={LINK}>
-              ← All games
+            <Link href="/games" className={`${LINK} gap-1`}>
+              <UpArrow className="-rotate-90" />
+              All games
             </Link>
             <Link href="/leaderboard" className={LINK}>
               Leaderboard

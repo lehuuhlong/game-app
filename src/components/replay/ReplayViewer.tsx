@@ -187,9 +187,7 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 pb-20 pt-6 sm:pt-10">
       {back}
       <header>
-        <p className={`${LABEL} text-pen`}>Daily replay</p>
-        <p className="mt-1 font-hand text-[17px] text-foreground-secondary">{formatDay(data.day)}</p>
-        <h1 className={`${HEADING} mt-2 text-[clamp(2rem,4.4vw,3rem)] leading-tight`}>
+        <h1 className={`${HEADING} text-[clamp(2rem,4.4vw,3rem)] leading-tight`}>
           <Link href={`/players/${encodeURIComponent(data.player)}`} className={`rounded underline-offset-[6px] hover:underline ${FOCUS}`}>
             {data.player}
           </Link>
@@ -198,6 +196,7 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
         <p className="mt-2 font-hand text-[17px] text-foreground-secondary">
           <span className="font-bold tabular-nums text-pen">{resultLine(data)}</span>
           {data.difficulty ? ` · ${data.difficulty[0].toUpperCase()}${data.difficulty.slice(1)}` : ''}
+          {' · '}Daily replay, {formatDay(data.day)}
         </p>
       </header>
 
