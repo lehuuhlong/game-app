@@ -2517,6 +2517,127 @@
           "eight": "số 8"
         }
       }
+    },
+    "pikachu": {
+      "level": "Màn {level}",
+      "levelNamed": "Màn {level}: {name}",
+      "levels": {
+        "l1": {
+          "name": "Khởi nguyên Neon",
+          "desc": "Bàn cổ điển, không trọng lực. Hãy làm chủ các góc rẽ!"
+        },
+        "l2": {
+          "name": "Rơi xuống",
+          "desc": "Trọng lực kéo xuống! Ô phía trên rơi xuống khi có chỗ trống."
+        },
+        "l3": {
+          "name": "Trôi sang trái",
+          "desc": "Trọng lực dồn sang trái! Bàn liên tục bị nén về bên trái."
+        },
+        "l4": {
+          "name": "Dồn sang phải",
+          "desc": "Trọng lực dồn sang phải! Hãy đoán trước ô sẽ dịch đi đâu."
+        },
+        "l5": {
+          "name": "Xoáy vào giữa",
+          "desc": "Trọng lực hút vào giữa! Nửa trên và nửa dưới dồn lại với nhau."
+        },
+        "l6": {
+          "name": "Hỗn loạn Cyber",
+          "desc": "Thử thách tối thượng! Đủ 36 biểu tượng sinh vật với trọng lực hướng lên."
+        }
+      },
+      "endlessName": "{name} (Vòng {loop})",
+      "endlessDesc": "[Vòng vô tận {loop}] {desc}",
+      "endless": {
+        "down": {
+          "name": "Rơi xuống",
+          "desc": "Trọng lực hướng xuống kéo các ô về đáy khi có chỗ trống."
+        },
+        "left": {
+          "name": "Trôi sang trái",
+          "desc": "Trọng lực hướng trái liên tục nén bàn về bên trái."
+        },
+        "right": {
+          "name": "Dồn sang phải",
+          "desc": "Trọng lực hướng phải kéo mọi ô về mép phải."
+        },
+        "centerV": {
+          "name": "Xoáy vào giữa",
+          "desc": "Nửa trên và nửa dưới dồn về giữa theo chiều dọc."
+        },
+        "centerH": {
+          "name": "Kẹp ngang",
+          "desc": "Các cột trái và phải dồn về giữa theo chiều ngang."
+        },
+        "up": {
+          "name": "Bay lên",
+          "desc": "Trọng lực hướng lên thử thách phản xạ khi các ô dịch lên trên."
+        }
+      },
+      "notice": {
+        "levelStart": "Màn {level}: {name}!",
+        "autoShuffle": "Hết nước đi! Đang tự xáo bàn...",
+        "noMoves": "Không còn nước đi! Đang xáo bàn...",
+        "reshuffled": "Đã xáo lại bàn!",
+        "resumed": "Tiếp tục màn {level}!",
+        "saved": "Đã lưu tiến trình! Bạn có thể chơi tiếp từ màn {level} bất cứ lúc nào."
+      },
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "timeLeft": "Thời gian còn lại",
+      "pts": "{n, number} điểm",
+      "justNow": "Vừa xong",
+      "resume": {
+        "stamp": "Đã lưu",
+        "title": "Chơi tiếp lượt của bạn",
+        "body": "Chào mừng trở lại! Bạn đã vượt màn {level}. Chơi tiếp từ chỗ đã dừng?",
+        "next": "Màn tiếp theo",
+        "carried": "Điểm mang theo",
+        "hints": "Gợi ý còn lại",
+        "savedAt": "Lưu lúc",
+        "continue": "Chơi tiếp màn {level}",
+        "newGame": "Chơi ván mới (màn 1)"
+      },
+      "paused": "Tạm dừng",
+      "resumeGame": "Chơi tiếp",
+      "pairsLeft": "Số cặp còn:",
+      "pairs": "{count, plural, other {# cặp}}",
+      "howTo": "Nối 2 ô giống nhau với tối đa 2 lần rẽ",
+      "hintTitle": "Gợi ý (tối đa 3 lần mỗi lượt chơi)",
+      "hint": "Gợi ý",
+      "cleared": {
+        "stamp": "Qua",
+        "title": "Đã qua màn {level}!",
+        "campaign": "Chúc mừng! Bạn đã chinh phục chiến dịch chính! Sẵn sàng cho chế độ Vô tận chưa?",
+        "endless": "Bậc thầy vòng vô tận! Bạn đã hoàn thành {name}.",
+        "normal": "Bạn đã chinh phục thành công {name}.",
+        "timeBonus": "Thưởng thời gian",
+        "total": "Tổng điểm",
+        "next": "Tiếp: màn {level}",
+        "saved": "Đã lưu!",
+        "save": "Lưu tiến trình",
+        "saveExit": "Lưu & thoát"
+      },
+      "endlessCta": "Vào chế độ Vô tận (màn 7)",
+      "finalScore": "Điểm cuối",
+      "over": {
+        "aria": "Hết giờ",
+        "stamp": "Hết giờ!",
+        "title": "Hết giờ!",
+        "body": "Bạn đã đến màn {level} ({name})."
+      },
+      "victory": {
+        "aria": "Đã qua mọi màn",
+        "title": "Bậc thầy Onet!",
+        "body": "Tuyệt vời! Bạn đã chinh phục cả 6 màn của Pikachu!",
+        "again": "Chơi lại từ màn 1"
+      },
+      "login": {
+        "title": "Đã qua màn!",
+        "over": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu điểm lên bảng xếp hạng.",
+        "cleared": "Đã vượt màn {level} với {score, number} điểm! Chọn tên người dùng để lưu tiến trình."
+      }
     }
   }
 }

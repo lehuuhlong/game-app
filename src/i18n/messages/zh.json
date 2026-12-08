@@ -2517,6 +2517,127 @@
           "eight": "8 号"
         }
       }
+    },
+    "pikachu": {
+      "level": "第 {level} 关",
+      "levelNamed": "第 {level} 关：{name}",
+      "levels": {
+        "l1": {
+          "name": "霓虹起源",
+          "desc": "经典棋盘，没有重力。掌握转角吧！"
+        },
+        "l2": {
+          "name": "下坠",
+          "desc": "重力向下！空出位置时上方的牌会落下。"
+        },
+        "l3": {
+          "name": "向左漂移",
+          "desc": "重力向左！棋盘不断向左压缩。"
+        },
+        "l4": {
+          "name": "向右涌动",
+          "desc": "重力向右！预判牌的位移。"
+        },
+        "l5": {
+          "name": "向内漩涡",
+          "desc": "重力指向中心！上下两半向中间汇聚。"
+        },
+        "l6": {
+          "name": "赛博混沌",
+          "desc": "终极试炼！全部 36 种生物图案，重力向上。"
+        }
+      },
+      "endlessName": "{name}（第 {loop} 轮）",
+      "endlessDesc": "[无尽第 {loop} 轮] {desc}",
+      "endless": {
+        "down": {
+          "name": "下坠",
+          "desc": "向下的重力在空出位置时把牌拉到底部。"
+        },
+        "left": {
+          "name": "向左漂移",
+          "desc": "向左的重力不断把棋盘压向左侧。"
+        },
+        "right": {
+          "name": "向右涌动",
+          "desc": "向右的重力把所有牌拉向右边缘。"
+        },
+        "centerV": {
+          "name": "向内漩涡",
+          "desc": "上下两半向垂直中心汇聚。"
+        },
+        "centerH": {
+          "name": "水平夹击",
+          "desc": "左右两侧的列向水平中心压缩。"
+        },
+        "up": {
+          "name": "上升冲刺",
+          "desc": "向上的重力让牌向上移动，考验你的反应。"
+        }
+      },
+      "notice": {
+        "levelStart": "第 {level} 关：{name}！",
+        "autoShuffle": "没有可走的了！正在自动洗牌……",
+        "noMoves": "没有可用的走法！正在洗牌……",
+        "reshuffled": "已重新洗牌！",
+        "resumed": "继续第 {level} 关！",
+        "saved": "进度已保存！随时可以从第 {level} 关继续。"
+      },
+      "mute": "静音",
+      "unmute": "取消静音",
+      "timeLeft": "剩余时间",
+      "pts": "{n, number} 分",
+      "justNow": "刚刚",
+      "resume": {
+        "stamp": "已保存",
+        "title": "继续你的进度",
+        "body": "欢迎回来！你已通过第 {level} 关。要从上次的地方继续吗？",
+        "next": "下一关",
+        "carried": "累计分数",
+        "hints": "可用提示",
+        "savedAt": "保存时间",
+        "continue": "从第 {level} 关继续",
+        "newGame": "开始新游戏（第 1 关）"
+      },
+      "paused": "已暂停",
+      "resumeGame": "继续游戏",
+      "pairsLeft": "剩余对数：",
+      "pairs": "{count, plural, other {# 对}}",
+      "howTo": "用最多 2 次转弯连接 2 张相同的牌",
+      "hintTitle": "提示（每局最多 3 次）",
+      "hint": "提示",
+      "cleared": {
+        "stamp": "通关",
+        "title": "第 {level} 关通过！",
+        "campaign": "恭喜！你征服了主线关卡！准备好进入无尽模式了吗？",
+        "endless": "无尽循环大师！你完成了 {name}。",
+        "normal": "你成功征服了 {name}。",
+        "timeBonus": "时间奖励",
+        "total": "总分",
+        "next": "下一关：第 {level} 关",
+        "saved": "已保存！",
+        "save": "保存进度",
+        "saveExit": "保存并退出"
+      },
+      "endlessCta": "进入无尽模式（第 7 关）",
+      "finalScore": "最终得分",
+      "over": {
+        "aria": "时间到",
+        "stamp": "时间到！",
+        "title": "时间到！",
+        "body": "你到达了第 {level} 关（{name}）。"
+      },
+      "victory": {
+        "aria": "全部关卡通过",
+        "title": "连连看大师！",
+        "body": "太厉害了！你征服了 Pikachu 的全部 6 关！",
+        "again": "从第 1 关重新开始"
+      },
+      "login": {
+        "title": "关卡通过！",
+        "over": "你获得了 {score, number} 分！选择一个用户名，把分数保存到排行榜。",
+        "cleared": "以 {score, number} 分通过第 {level} 关！选择一个用户名来保存进度。"
+      }
     }
   }
 }

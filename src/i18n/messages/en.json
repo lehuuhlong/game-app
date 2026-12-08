@@ -2517,6 +2517,127 @@
           "eight": "eight"
         }
       }
+    },
+    "pikachu": {
+      "level": "Level {level}",
+      "levelNamed": "Level {level}: {name}",
+      "levels": {
+        "l1": {
+          "name": "Neon Genesis",
+          "desc": "Classic board with no gravity. Master the turning angles!"
+        },
+        "l2": {
+          "name": "Downfall Shift",
+          "desc": "Gravity pulls downward! Upper tiles fall when space opens."
+        },
+        "l3": {
+          "name": "Leftward Drift",
+          "desc": "Gravity shifts leftward! The grid constantly compresses to the left."
+        },
+        "l4": {
+          "name": "Rightward Surge",
+          "desc": "Gravity shifts rightward! Anticipate tile displacement."
+        },
+        "l5": {
+          "name": "Vortex Inward",
+          "desc": "Gravity pulls toward center! Top and bottom halves converge."
+        },
+        "l6": {
+          "name": "Cyber Chaos",
+          "desc": "The ultimate trial! All 36 creature symbols with upward gravity."
+        }
+      },
+      "endlessName": "{name} (Loop {loop})",
+      "endlessDesc": "[Endless Loop {loop}] {desc}",
+      "endless": {
+        "down": {
+          "name": "Downfall Shift",
+          "desc": "Downward gravity pulls tiles to the bottom as space opens."
+        },
+        "left": {
+          "name": "Leftward Drift",
+          "desc": "Leftward gravity constantly compresses the grid to the left."
+        },
+        "right": {
+          "name": "Rightward Surge",
+          "desc": "Rightward gravity pulls all tiles toward the right border."
+        },
+        "centerV": {
+          "name": "Vortex Inward",
+          "desc": "Top and bottom halves converge toward the vertical center."
+        },
+        "centerH": {
+          "name": "Horizontal Pinch",
+          "desc": "Left and right columns compress toward the horizontal center."
+        },
+        "up": {
+          "name": "Ascension Rush",
+          "desc": "Upward gravity challenges your reflex with upward displacement."
+        }
+      },
+      "notice": {
+        "levelStart": "Level {level}: {name}!",
+        "autoShuffle": "No moves left! Auto-shuffling board...",
+        "noMoves": "No available moves! Shuffling...",
+        "reshuffled": "Board reshuffled!",
+        "resumed": "Resumed Level {level}!",
+        "saved": "Progress saved! You can resume from Level {level} anytime."
+      },
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "timeLeft": "Time left",
+      "pts": "{n, number} pts",
+      "justNow": "Just now",
+      "resume": {
+        "stamp": "Saved",
+        "title": "Resume your run",
+        "body": "Welcome back! You conquered Level {level}. Continue where you left off?",
+        "next": "Next stage",
+        "carried": "Carried score",
+        "hints": "Hints available",
+        "savedAt": "Saved",
+        "continue": "Continue at Level {level}",
+        "newGame": "Start a new game (Level 1)"
+      },
+      "paused": "Paused",
+      "resumeGame": "Resume game",
+      "pairsLeft": "Pairs left:",
+      "pairs": "{count, plural, one {# pair} other {# pairs}}",
+      "howTo": "Connect 2 identical tiles with at most 2 turns",
+      "hintTitle": "Hint (max 3 for the run)",
+      "hint": "Hint",
+      "cleared": {
+        "stamp": "Clear",
+        "title": "Level {level} cleared!",
+        "campaign": "Congratulations! You conquered the main campaign! Ready for Endless Mode?",
+        "endless": "Endless loop master! You completed {name}.",
+        "normal": "You have successfully conquered {name}.",
+        "timeBonus": "Time bonus",
+        "total": "Total score",
+        "next": "Next: Level {level}",
+        "saved": "Saved!",
+        "save": "Save progress",
+        "saveExit": "Save & exit"
+      },
+      "endlessCta": "Enter Endless Mode (Level 7)",
+      "finalScore": "Final score",
+      "over": {
+        "aria": "Time's up",
+        "stamp": "Time!",
+        "title": "Time's up!",
+        "body": "You reached Level {level} ({name})."
+      },
+      "victory": {
+        "aria": "All stages cleared",
+        "title": "Onet master!",
+        "body": "Incredible! You have conquered all 6 stages of Pikachu!",
+        "again": "Play again from Level 1"
+      },
+      "login": {
+        "title": "Level cleared!",
+        "over": "You scored {score, number} points! Choose a username to save your score to the leaderboard.",
+        "cleared": "Level {level} conquered with {score, number} points! Choose a username to save your progress."
+      }
     }
   }
 }

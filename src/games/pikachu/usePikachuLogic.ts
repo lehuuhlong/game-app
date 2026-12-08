@@ -26,6 +26,11 @@ import {
 
 export type PikachuGameStatus = 'ready' | 'playing' | 'paused' | 'level_cleared' | 'game_over' | 'victory';
 
+/** Toast notices, translated by the screen. */
+export type PikachuNotice =
+  | { key: 'levelStart' | 'resumed' | 'saved'; level: number }
+  | { key: 'autoShuffle' | 'noMoves' | 'reshuffled' };
+
 export function usePikachuLogic() {
   const [levelIdx, setLevelIdx] = useState(0);
   const currentConfig: LevelConfig = getLevelConfig(levelIdx);
@@ -43,7 +48,7 @@ export function usePikachuLogic() {
   const [shufflesLeft, setShufflesLeft] = useState(INITIAL_SHUFFLES);
   const [isMuted, setIsMuted] = useState(false);
   const [status, setStatus] = useState<PikachuGameStatus>('ready');
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<PikachuNotice | null>(null);
   const [savedProgress, setSavedProgress] = useState<PikachuSaveData | null>(null);
 
   const comboTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -57,7 +62,7 @@ export function usePikachuLogic() {
     removalTimerRef.current = null;
   }, []);
 
-  const showNotification = useCallback((msg: string, duration = 2000) => {
+  const showNotification = useCallback((msg: PikachuNotice, duration = 2000) => {
     setMessage(msg);
     if (messageTimeoutRef.current) clearTimeout(messageTimeoutRef.current);
     messageTimeoutRef.current = setTimeout(() => setMessage(null), duration);
@@ -114,7 +119,7 @@ export function usePikachuLogic() {
       setCombo(0);
       setScore(carryOverScore);
       setStatus('playing');
-      showNotification(`Level ${config.level}: ${config.name}!`, 2500);
+      showNotification({ key: 'levelStart', level: config.level }, 2500);
     },
     [showNotification, cancelPendingRemoval]
   );
@@ -302,7 +307,7 @@ export function usePikachuLogic() {
             const available = findAvailableMove(updated);
             if (!available) {
               // Auto-shuffle if locked
-              showNotification('No moves left! Auto-shuffling board...', 2000);
+              showNotification({ key: 'autoShuffle' }, 2000);
               playShuffleSound(isMuted);
               updated = shuffleBoard(updated);
             }
@@ -336,7 +341,7 @@ export function usePikachuLogic() {
     const available = findAvailableMove(board);
     if (!available) {
       // If no moves, force shuffle
-      showNotification('No available moves! Shuffling...', 1500);
+      showNotification({ key: 'noMoves' }, 1500);
       playShuffleSound(isMuted);
       setBoard((prev) => shuffleBoard(prev));
       return;
@@ -372,7 +377,7 @@ export function usePikachuLogic() {
     playShuffleSound(isMuted);
     setSelectedCell(null);
     setBoard((prev) => shuffleBoard(prev));
-    showNotification('Board reshuffled!', 1500);
+    showNotification({ key: 'reshuffled' }, 1500);
   }, [status, shufflesLeft, isMuted, showNotification]);
 
   // ── 7. Pause / Resume / Mute Controls ───────────────────────────────
@@ -400,7 +405,7 @@ export function usePikachuLogic() {
         return;
       }
       startLevel(target.nextLevelIdx, target.score, target.hintsLeft);
-      showNotification(`Resumed Level ${target.nextLevelIdx + 1}!`, 2500);
+      showNotification({ key: 'resumed', level: target.nextLevelIdx + 1 }, 2500);
     },
     [savedProgress, startLevel, showNotification]
   );

@@ -148,14 +148,15 @@ export function isValidSaveData(data: unknown): data is PikachuSaveData {
 /**
  * Human-friendly English relative or formatted date for UI displays.
  */
-export function formatSavedTime(timestamp: number): string {
-  if (!timestamp) return 'Just now';
+export function formatSavedTime(timestamp: number, locale: string, justNow: string): string {
+  if (!timestamp) return justNow;
   const diffSec = Math.max(0, Math.round((Date.now() - timestamp) / 1000));
-  if (diffSec < 60) return 'Just now';
+  if (diffSec < 60) return justNow;
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'narrow' });
   const diffMin = Math.round(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 60) return rtf.format(-diffMin, 'minute');
   const diffHours = Math.round(diffMin / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffHours < 24) return rtf.format(-diffHours, 'hour');
   const date = new Date(timestamp);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }

@@ -2517,6 +2517,127 @@
           "eight": "8번"
         }
       }
+    },
+    "pikachu": {
+      "level": "레벨 {level}",
+      "levelNamed": "레벨 {level}: {name}",
+      "levels": {
+        "l1": {
+          "name": "네온 제네시스",
+          "desc": "중력이 없는 클래식 보드. 꺾는 각도를 익혀 보세요!"
+        },
+        "l2": {
+          "name": "낙하 이동",
+          "desc": "중력이 아래로 작용합니다! 빈자리가 생기면 위쪽 타일이 떨어집니다."
+        },
+        "l3": {
+          "name": "왼쪽 표류",
+          "desc": "중력이 왼쪽으로! 판이 계속 왼쪽으로 압축됩니다."
+        },
+        "l4": {
+          "name": "오른쪽 쇄도",
+          "desc": "중력이 오른쪽으로! 타일 이동을 예측하세요."
+        },
+        "l5": {
+          "name": "안쪽 소용돌이",
+          "desc": "중력이 가운데로! 위아래 절반이 모입니다."
+        },
+        "l6": {
+          "name": "사이버 카오스",
+          "desc": "최후의 시련! 36가지 생물 기호 전부에 위쪽 중력까지."
+        }
+      },
+      "endlessName": "{name} (루프 {loop})",
+      "endlessDesc": "[무한 루프 {loop}] {desc}",
+      "endless": {
+        "down": {
+          "name": "낙하 이동",
+          "desc": "아래쪽 중력이 빈자리가 생기면 타일을 바닥으로 끌어내립니다."
+        },
+        "left": {
+          "name": "왼쪽 표류",
+          "desc": "왼쪽 중력이 판을 계속 왼쪽으로 압축합니다."
+        },
+        "right": {
+          "name": "오른쪽 쇄도",
+          "desc": "오른쪽 중력이 모든 타일을 오른쪽 끝으로 끌어당깁니다."
+        },
+        "centerV": {
+          "name": "안쪽 소용돌이",
+          "desc": "위아래 절반이 세로 중앙으로 모입니다."
+        },
+        "centerH": {
+          "name": "수평 압착",
+          "desc": "좌우 열이 가로 중앙으로 압축됩니다."
+        },
+        "up": {
+          "name": "상승 러시",
+          "desc": "위쪽 중력으로 타일이 위로 밀려 반사 신경을 시험합니다."
+        }
+      },
+      "notice": {
+        "levelStart": "레벨 {level}: {name}!",
+        "autoShuffle": "더 둘 수가 없어요! 보드를 자동으로 섞는 중...",
+        "noMoves": "가능한 수가 없어요! 섞는 중...",
+        "reshuffled": "보드를 다시 섞었어요!",
+        "resumed": "레벨 {level} 이어하기!",
+        "saved": "진행 상황을 저장했어요! 언제든 레벨 {level}부터 이어 할 수 있어요."
+      },
+      "mute": "소리 끄기",
+      "unmute": "소리 켜기",
+      "timeLeft": "남은 시간",
+      "pts": "{n, number}점",
+      "justNow": "방금",
+      "resume": {
+        "stamp": "저장됨",
+        "title": "이어서 하기",
+        "body": "다시 오셨네요! 레벨 {level}을 깼어요. 멈춘 곳부터 계속할까요?",
+        "next": "다음 스테이지",
+        "carried": "이월 점수",
+        "hints": "남은 힌트",
+        "savedAt": "저장 시각",
+        "continue": "레벨 {level}부터 계속",
+        "newGame": "새 게임 시작 (레벨 1)"
+      },
+      "paused": "일시 정지",
+      "resumeGame": "게임 재개",
+      "pairsLeft": "남은 쌍:",
+      "pairs": "{count, plural, other {#쌍}}",
+      "howTo": "같은 타일 2개를 최대 2번 꺾어 연결하세요",
+      "hintTitle": "힌트 (한 판에 최대 3번)",
+      "hint": "힌트",
+      "cleared": {
+        "stamp": "클리어",
+        "title": "레벨 {level} 클리어!",
+        "campaign": "축하해요! 메인 캠페인을 정복했어요! 무한 모드에 도전할까요?",
+        "endless": "무한 루프의 달인! {name}을(를) 완료했어요.",
+        "normal": "{name}을(를) 정복했어요.",
+        "timeBonus": "시간 보너스",
+        "total": "총점",
+        "next": "다음: 레벨 {level}",
+        "saved": "저장했어요!",
+        "save": "진행 상황 저장",
+        "saveExit": "저장 후 나가기"
+      },
+      "endlessCta": "무한 모드 시작 (레벨 7)",
+      "finalScore": "최종 점수",
+      "over": {
+        "aria": "시간 종료",
+        "stamp": "종료!",
+        "title": "시간 종료!",
+        "body": "레벨 {level}({name})까지 도달했어요."
+      },
+      "victory": {
+        "aria": "모든 스테이지 클리어",
+        "title": "Onet 마스터!",
+        "body": "대단해요! Pikachu의 6개 스테이지를 모두 정복했어요!",
+        "again": "레벨 1부터 다시 하기"
+      },
+      "login": {
+        "title": "레벨 클리어!",
+        "over": "{score, number}점을 얻었어요! 사용자 이름을 정해 순위표에 점수를 저장하세요.",
+        "cleared": "{score, number}점으로 레벨 {level} 정복! 사용자 이름을 정해 진행 상황을 저장하세요."
+      }
     }
   }
 }
