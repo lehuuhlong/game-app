@@ -1462,5 +1462,52 @@
     "rankedNote": "<n>{count}</n> người được xếp hạng · lượt tốt nhất, kiểm chứng bằng replay",
     "empty": "Tuần này chưa có kết quả. Hãy là người đầu tiên lên bảng.",
     "you": "(bạn)"
+  },
+  "replay": {
+    "next": "Tiếp",
+    "tray": "Khay",
+    "result": {
+      "outOfGuesses": "Hết lượt đoán",
+      "unfinished": "Chưa hoàn thành",
+      "points": "{points} điểm",
+      "solvedIn": "Giải trong {time}",
+      "solvedInGuesses": "Giải sau {guesses}/6 lượt · {time}"
+    },
+    "back": "Thử thách ngày",
+    "loading": "Đang tải replay…",
+    "keptNote": "Replay chỉ được lưu cho các lượt đã kiểm chứng, hoàn thành từ khi có tính năng replay.",
+    "dailyReplay": "Replay thử thách ngày, {date}",
+    "cantPlay": "Không phát lại được lượt này ({reason}).",
+    "section": "Replay",
+    "pts": "{score} điểm",
+    "finishedOnly": "Trò này chỉ lưu lưới đã hoàn thành, không lưu từng nước.",
+    "position": "Vị trí replay",
+    "first": "Bước đầu",
+    "previous": "Bước trước",
+    "pause": "Tạm dừng",
+    "play": "Phát",
+    "nextStep": "Bước sau",
+    "last": "Bước cuối",
+    "speed": "Tốc độ phát",
+    "keys": "Space phát/dừng · ← → từng bước · Shift + ← → mười bước",
+    "caption": {
+      "openingBoard": "Bàn ban đầu",
+      "openingGrid": "Lưới ban đầu",
+      "openingTray": "Khay ban đầu",
+      "emptyWell": "Giếng trống",
+      "emptyBoard": "Bàn trống",
+      "solvedGrid": "Lưới đã giải",
+      "move2048": "Nước {n} · {dir, select, L {Trái} R {Phải} U {Lên} other {Xuống}}",
+      "moveLine98": "Nước {n} · {from} → {to}",
+      "sudokuEntry": "Lần điền {n} · {value} ở {cell}{errors, plural, =0 {} other { · # lỗi}}",
+      "sudokuClear": "Lần điền {n} · xóa {cell}{errors, plural, =0 {} other { · # lỗi}}",
+      "minesAction": "Thao tác {n} · {action, select, r {Mở {cell}} f {Cắm cờ {cell}} c {Mở quanh {cell}} other {Chơi tiếp}}",
+      "piece": "Khối {n} · {lines} hàng{out, select, yes { · chạm đỉnh} other {}}",
+      "guess": "Lượt đoán {n} · {word}"
+    },
+    "meta": {
+      "title": "Replay thử thách ngày của {player}, {day} — Game Portal",
+      "description": "Xem từng bước một lượt thử thách ngày đã được kiểm chứng."
+    }
   }
 }

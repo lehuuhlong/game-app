@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import type { Frame, ReplayMeta } from '@/lib/replay/frames';
 import { BLOCKS } from '@/games/blockdrop/constants';
 import { PALETTE } from '@/games/latticeburst/config';
+import { useTranslations } from 'next-intl';
 
 /**
  * Read-only boards for the replay viewer: one small renderer per game, drawn from a frame
@@ -157,6 +158,7 @@ function BoardMinesweeper({ view, meta }: { view: Extract<Frame['view'], { kind:
 
 // ── Block Drop ────────────────────────────────────────────────────
 function BoardBlockDrop({ view, meta }: { view: Extract<Frame['view'], { kind: 'blockdrop' }>; meta: ReplayMeta }) {
+  const t = useTranslations('replay');
   return (
     <div className="flex items-start gap-4">
       <div className={`${BOARD} w-[min(15rem,60vw)] gap-[2px] p-[2px]`} style={grid(meta.cols)}>
@@ -165,7 +167,7 @@ function BoardBlockDrop({ view, meta }: { view: Extract<Frame['view'], { kind: '
         ))}
       </div>
       <div className="text-xs text-foreground-muted">
-        <p className="font-semibold uppercase tracking-[0.12em]">Next</p>
+        <p className="font-semibold uppercase tracking-[0.12em]">{t('next')}</p>
         <div className="mt-2 flex h-14 w-14 items-center justify-center rounded-lg border border-border bg-background-secondary">
           {view.next && <PieceGlyph matrix={BLOCKS[view.next].matrix} color={BLOCKS[view.next].color} />}
         </div>
@@ -191,6 +193,7 @@ function PieceGlyph({ matrix, color }: { matrix: number[][]; color: string }) {
 
 // ── Lattice Burst ─────────────────────────────────────────────────
 function BoardLatticeBurst({ view, meta }: { view: Extract<Frame['view'], { kind: 'latticeburst' }>; meta: ReplayMeta }) {
+  const t = useTranslations('replay');
   return (
     <div className="flex w-full max-w-[24rem] flex-col items-center gap-4">
       <div className={`${BOARD} w-full`} style={grid(meta.cols)}>
@@ -198,7 +201,7 @@ function BoardLatticeBurst({ view, meta }: { view: Extract<Frame['view'], { kind
           <div key={i} className={`${CELL}`} style={{ background: c ? PALETTE[c - 1] : 'rgb(255 255 255 / 0.03)' }} />
         ))}
       </div>
-      <div className="flex w-full justify-center gap-4" aria-label="Tray">
+      <div className="flex w-full justify-center gap-4" aria-label={t('tray')}>
         {view.tray.map((p, i) => (
           <div key={i} className="flex h-16 w-16 items-center justify-center rounded-lg border border-border bg-background-secondary">
             {p && (

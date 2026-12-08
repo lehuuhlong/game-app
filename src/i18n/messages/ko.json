@@ -1462,5 +1462,52 @@
     "rankedNote": "<n>{count}</n>명 순위 · 최고 도전, 리플레이 검증",
     "empty": "이번 주는 아직 결과가 없어요. 첫 번째로 올라 보세요.",
     "you": "(나)"
+  },
+  "replay": {
+    "next": "다음",
+    "tray": "트레이",
+    "result": {
+      "outOfGuesses": "추측 기회 소진",
+      "unfinished": "끝내지 못함",
+      "points": "{points}점",
+      "solvedIn": "{time} 만에 해결",
+      "solvedInGuesses": "{guesses}/6번 만에 해결 · {time}"
+    },
+    "back": "일일 도전",
+    "loading": "리플레이 불러오는 중…",
+    "keptNote": "리플레이는 기능이 추가된 뒤 끝낸 검증된 플레이만 저장돼요.",
+    "dailyReplay": "일일 리플레이, {date}",
+    "cantPlay": "이 플레이는 다시 볼 수 없어요 ({reason}).",
+    "section": "리플레이",
+    "pts": "{score}점",
+    "finishedOnly": "이 게임은 완성된 판만 저장하고 수마다 저장하지 않아요.",
+    "position": "재생 위치",
+    "first": "첫 단계",
+    "previous": "이전 단계",
+    "pause": "일시정지",
+    "play": "재생",
+    "nextStep": "다음 단계",
+    "last": "마지막 단계",
+    "speed": "재생 속도",
+    "keys": "Space 재생/일시정지 · ← → 한 단계 · Shift + ← → 열 단계",
+    "caption": {
+      "openingBoard": "시작 판",
+      "openingGrid": "시작 격자",
+      "openingTray": "시작 트레이",
+      "emptyWell": "빈 우물",
+      "emptyBoard": "빈 판",
+      "solvedGrid": "푼 격자",
+      "move2048": "{n}수 · {dir, select, L {왼쪽} R {오른쪽} U {위} other {아래}}",
+      "moveLine98": "{n}수 · {from} → {to}",
+      "sudokuEntry": "{n}번째 입력 · {cell}에 {value}{errors, plural, =0 {} other { · 실수 #개}}",
+      "sudokuClear": "{n}번째 입력 · {cell} 지움{errors, plural, =0 {} other { · 실수 #개}}",
+      "minesAction": "{n}번째 동작 · {action, select, r {{cell} 열기} f {{cell} 깃발} c {{cell} 주변 열기} other {계속}}",
+      "piece": "{n}번째 조각 · {lines}줄{out, select, yes { · 꼭대기 도달} other {}}",
+      "guess": "{n}번째 추측 · {word}"
+    },
+    "meta": {
+      "title": "{player}님의 일일 도전 리플레이, {day} — Game Portal",
+      "description": "리플레이로 검증된 일일 도전 플레이를 단계별로 보세요."
+    }
   }
 }

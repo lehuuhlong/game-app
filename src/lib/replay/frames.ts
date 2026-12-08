@@ -36,8 +36,28 @@ export interface Frame {
   view: FrameView;
   /** Running score (score games). */
   score?: number;
-  /** What just happened ("Move 12 · Left"). */
-  caption: string;
+  /** What just happened ("Move 12 · Left"): a `replay.caption.<key>` message and its values. */
+  caption: Caption;
+}
+
+export type CaptionKey =
+  | 'openingBoard'
+  | 'openingGrid'
+  | 'openingTray'
+  | 'emptyWell'
+  | 'emptyBoard'
+  | 'solvedGrid'
+  | 'move2048'
+  | 'moveLine98'
+  | 'sudokuEntry'
+  | 'sudokuClear'
+  | 'minesAction'
+  | 'piece'
+  | 'guess';
+
+export interface Caption {
+  key: CaptionKey;
+  values?: Record<string, string | number>;
 }
 
 /** Fixed data of a replay that every frame shares (board size, givens, clues…). */
@@ -61,8 +81,6 @@ export interface StoredReplay {
   wordle?: ReplayMeta['wordle'] | null;
 }
 
-const DIRECTION_LABEL: Record<string, string> = { L: 'Left', R: 'Right', U: 'Up', D: 'Down' };
-const MINES_ACTION: Record<string, string> = { r: 'Reveal', f: 'Flag', c: 'Chord', v: 'Continue' };
 const cell = (r: number, c: number) => `${String.fromCharCode(65 + c)}${r + 1}`;
 
 function build2048(s: StoredReplay): BuiltReplay {
@@ -73,7 +91,7 @@ function build2048(s: StoredReplay): BuiltReplay {
     frames.push({
       view: { kind: '2048', cells: grid.flat().map((t) => t?.value ?? 0) },
       score,
-      caption: i === 0 ? 'Opening board' : `Move ${i} · ${DIRECTION_LABEL[moves[i - 1]] ?? ''}`,
+      caption: i === 0 ? { key: 'openingBoard' } : { key: 'move2048', values: { n: i, dir: moves[i - 1] ?? '' } },
     });
   });
   return run.ok ? { ok: true, frames, meta: { rows: 4, cols: 4 } } : { ok: false, reason: run.reason ?? 'Replay failed' };
@@ -92,7 +110,10 @@ function buildLine98(s: StoredReplay): BuiltReplay {
         move: move ? [move[0].row * 9 + move[0].col, move[1].row * 9 + move[1].col] : null,
       },
       score,
-      caption: i === 0 ? 'Opening board' : `Move ${i} · ${cell(move![0].row, move![0].col)} → ${cell(move![1].row, move![1].col)}`,
+      caption:
+        i === 0
+          ? { key: 'openingBoard' }
+          : { key: 'moveLine98', values: { n: i, from: cell(move![0].row, move![0].col), to: cell(move![1].row, move![1].col) } },
     });
   });
   return run.ok ? { ok: true, frames, meta: { rows: 9, cols: 9 } } : { ok: false, reason: run.reason ?? 'Replay failed' };
@@ -102,12 +123,15 @@ function buildSudoku(s: StoredReplay): BuiltReplay {
   const difficulty = (s.difficulty ?? 'medium') as SudokuDifficulty;
   const entries = Array.isArray(s.log.entries) ? s.log.entries : [];
   const { puzzle, solved } = dealSudoku(s.seed, difficulty);
-  const frames: Frame[] = [{ view: { kind: 'sudoku', cells: puzzle.flat(), last: null }, caption: 'Opening grid' }];
+  const frames: Frame[] = [{ view: { kind: 'sudoku', cells: puzzle.flat(), last: null }, caption: { key: 'openingGrid' } }];
   const run = replaySudoku(s.seed, difficulty, entries, (board, errors, [r, c, v]) => {
     const n = frames.length;
     frames.push({
       view: { kind: 'sudoku', cells: board.flat(), last: r * 9 + c },
-      caption: `Entry ${n} · ${v === 0 ? `cleared ${cell(r, c)}` : `${v} at ${cell(r, c)}`}${errors ? ` · ${errors} mistake${errors === 1 ? '' : 's'}` : ''}`,
+      caption:
+        v === 0
+          ? { key: 'sudokuClear', values: { n, cell: cell(r, c), errors } }
+          : { key: 'sudokuEntry', values: { n, value: v, cell: cell(r, c), errors } },
     });
   });
   if (!run.ok) return { ok: false, reason: run.reason ?? 'Replay failed' };
@@ -145,7 +169,9 @@ function buildMinesweeper(s: StoredReplay): BuiltReplay {
     const n = frames.length;
     frames.push({
       view: { kind: 'minesweeper', cells: encodeMines(state), last: action ? action[1] * preset.cols + action[2] : null },
-      caption: action ? `Action ${n} · ${MINES_ACTION[action[0]] ?? ''}${action[0] === 'v' ? '' : ` ${cell(action[1], action[2])}`}` : 'Opening board',
+      caption: action
+        ? { key: 'minesAction', values: { n, action: action[0], cell: action[0] === 'v' ? '' : cell(action[1], action[2]) } }
+        : { key: 'openingBoard' },
     });
   });
   return run.ok ? { ok: true, frames, meta: { rows: preset.rows, cols: preset.cols } } : { ok: false, reason: run.reason ?? 'Replay failed' };
@@ -154,13 +180,13 @@ function buildMinesweeper(s: StoredReplay): BuiltReplay {
 function buildBlockDrop(s: StoredReplay): BuiltReplay {
   const locks = Array.isArray(s.log.locks) ? s.log.locks : [];
   const empty: CellValue[] = new Array(BOARD_WIDTH * BOARD_HEIGHT).fill(0);
-  const frames: Frame[] = [{ view: { kind: 'blockdrop', cells: empty, next: null }, score: 0, caption: 'Empty well' }];
+  const frames: Frame[] = [{ view: { kind: 'blockdrop', cells: empty, next: null }, score: 0, caption: { key: 'emptyWell' } }];
   const run = replayBlockDrop(s.seed, locks, Number.MAX_SAFE_INTEGER, (board, score, lines, next) => {
     const n = frames.length;
     frames.push({
       view: { kind: 'blockdrop', cells: board.flat(), next },
       score,
-      caption: `Piece ${n} · ${lines} line${lines === 1 ? '' : 's'}${next === null ? ' · topped out' : ''}`,
+      caption: { key: 'piece', values: { n, lines, out: next === null ? 'yes' : 'no' } },
     });
   });
   return run.ok
@@ -176,7 +202,7 @@ function buildLatticeBurst(s: StoredReplay): BuiltReplay {
     frames.push({
       view: { kind: 'latticeburst', cells: [...cells], tray: tray.map((p) => (p ? { ...p } : null)) },
       score,
-      caption: n === 0 ? 'Opening tray' : `Piece ${n} · ${lines} line${lines === 1 ? '' : 's'}`,
+      caption: n === 0 ? { key: 'openingTray' } : { key: 'piece', values: { n, lines, out: 'no' } },
     });
   };
   const full = replayRun(s.seed, log, (st) => push(st.board, st.tray, st.score, st.lines));
@@ -189,7 +215,7 @@ function buildNonogram(s: StoredReplay): BuiltReplay {
   const filled = typeof s.log.filled === 'string' ? s.log.filled : '';
   return {
     ok: true,
-    frames: [{ view: { kind: 'nonogram', cells: filled }, caption: 'Solved grid' }],
+    frames: [{ view: { kind: 'nonogram', cells: filled }, caption: { key: 'solvedGrid' } }],
     meta: { rows: puzzle.height, cols: puzzle.width, solution: puzzle.solution.flat() },
   };
 }
@@ -197,8 +223,10 @@ function buildNonogram(s: StoredReplay): BuiltReplay {
 function buildWordle(s: StoredReplay): BuiltReplay {
   const w = s.wordle;
   if (!w) return { ok: false, reason: 'No guesses' };
-  const frames: Frame[] = [{ view: { kind: 'wordle', rows: 0 }, caption: 'Empty board' }];
-  w.rows.forEach((r, i) => frames.push({ view: { kind: 'wordle', rows: i + 1 }, caption: `Guess ${i + 1} · ${r.guess.toUpperCase()}` }));
+  const frames: Frame[] = [{ view: { kind: 'wordle', rows: 0 }, caption: { key: 'emptyBoard' } }];
+  w.rows.forEach((r, i) =>
+    frames.push({ view: { kind: 'wordle', rows: i + 1 }, caption: { key: 'guess', values: { n: i + 1, word: r.guess.toUpperCase() } } })
+  );
   return { ok: true, frames, meta: { rows: 6, cols: 5, wordle: w } };
 }
 

@@ -1462,5 +1462,52 @@
     "rankedNote": "<n>{count}</n> ranked · best attempt, replay-verified",
     "empty": "No results yet this week. Be the first on the board.",
     "you": "(you)"
+  },
+  "replay": {
+    "next": "Next",
+    "tray": "Tray",
+    "result": {
+      "outOfGuesses": "Out of guesses",
+      "unfinished": "Did not finish",
+      "points": "{points} points",
+      "solvedIn": "Solved in {time}",
+      "solvedInGuesses": "Solved in {guesses}/6 · {time}"
+    },
+    "back": "Daily Challenge",
+    "loading": "Loading replay…",
+    "keptNote": "Replays are kept for verified runs finished since replays were added.",
+    "dailyReplay": "Daily replay, {date}",
+    "cantPlay": "This run can’t be played back ({reason}).",
+    "section": "Replay",
+    "pts": "{score} pts",
+    "finishedOnly": "This game keeps only the finished grid, not each move.",
+    "position": "Replay position",
+    "first": "First step",
+    "previous": "Previous step",
+    "pause": "Pause",
+    "play": "Play",
+    "nextStep": "Next step",
+    "last": "Last step",
+    "speed": "Playback speed",
+    "keys": "Space plays or pauses · ← → step · Shift + ← → ten steps",
+    "caption": {
+      "openingBoard": "Opening board",
+      "openingGrid": "Opening grid",
+      "openingTray": "Opening tray",
+      "emptyWell": "Empty well",
+      "emptyBoard": "Empty board",
+      "solvedGrid": "Solved grid",
+      "move2048": "Move {n} · {dir, select, L {Left} R {Right} U {Up} other {Down}}",
+      "moveLine98": "Move {n} · {from} → {to}",
+      "sudokuEntry": "Entry {n} · {value} at {cell}{errors, plural, =0 {} one { · # mistake} other { · # mistakes}}",
+      "sudokuClear": "Entry {n} · cleared {cell}{errors, plural, =0 {} one { · # mistake} other { · # mistakes}}",
+      "minesAction": "Action {n} · {action, select, r {Reveal {cell}} f {Flag {cell}} c {Chord {cell}} other {Continue}}",
+      "piece": "Piece {n} · {lines, plural, one {# line} other {# lines}}{out, select, yes { · topped out} other {}}",
+      "guess": "Guess {n} · {word}"
+    },
+    "meta": {
+      "title": "{player}’s Daily Challenge replay, {day} — Game Portal",
+      "description": "Watch a replay-verified Daily Challenge run step by step."
+    }
   }
 }

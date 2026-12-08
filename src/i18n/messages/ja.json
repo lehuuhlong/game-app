@@ -1462,5 +1462,52 @@
     "rankedNote": "<n>{count}</n> 人がランク入り · ベスト挑戦、リプレイ検証済み",
     "empty": "今週はまだ結果がありません。最初にランク入りしよう。",
     "you": "（あなた）"
+  },
+  "replay": {
+    "next": "次",
+    "tray": "トレイ",
+    "result": {
+      "outOfGuesses": "回答回数切れ",
+      "unfinished": "未完了",
+      "points": "{points} 点",
+      "solvedIn": "{time} で解決",
+      "solvedInGuesses": "{guesses}/6 回で正解 · {time}"
+    },
+    "back": "デイリーチャレンジ",
+    "loading": "リプレイを読み込み中…",
+    "keptNote": "リプレイは、リプレイ機能の追加後に完了した検証済みのプレイだけが保存されます。",
+    "dailyReplay": "デイリーリプレイ、{date}",
+    "cantPlay": "このプレイは再生できません（{reason}）。",
+    "section": "リプレイ",
+    "pts": "{score} 点",
+    "finishedOnly": "このゲームは完成した盤面だけを保存し、各手は保存しません。",
+    "position": "再生位置",
+    "first": "最初の手",
+    "previous": "前の手",
+    "pause": "一時停止",
+    "play": "再生",
+    "nextStep": "次の手",
+    "last": "最後の手",
+    "speed": "再生速度",
+    "keys": "Space で再生/一時停止 · ← → 1手 · Shift + ← → 10手",
+    "caption": {
+      "openingBoard": "初期盤面",
+      "openingGrid": "初期グリッド",
+      "openingTray": "初期トレイ",
+      "emptyWell": "空のウェル",
+      "emptyBoard": "空の盤面",
+      "solvedGrid": "解いたグリッド",
+      "move2048": "{n}手目 · {dir, select, L {左} R {右} U {上} other {下}}",
+      "moveLine98": "{n}手目 · {from} → {to}",
+      "sudokuEntry": "{n}回目の入力 · {cell} に {value}{errors, plural, =0 {} other { · ミス #}}",
+      "sudokuClear": "{n}回目の入力 · {cell} を消去{errors, plural, =0 {} other { · ミス #}}",
+      "minesAction": "{n}回目の操作 · {action, select, r {{cell} を開く} f {{cell} に旗} c {{cell} 周りを開く} other {続行}}",
+      "piece": "{n}個目のピース · {lines} ライン{out, select, yes { · 積み上がり} other {}}",
+      "guess": "{n}回目の回答 · {word}"
+    },
+    "meta": {
+      "title": "{player} のデイリーチャレンジ リプレイ、{day} — Game Portal",
+      "description": "リプレイ検証済みのデイリーチャレンジを1手ずつ見よう。"
+    }
   }
 }

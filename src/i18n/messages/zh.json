@@ -1462,5 +1462,52 @@
     "rankedNote": "<n>{count}</n> 人上榜 · 最佳挑战，经回放验证",
     "empty": "本周还没有成绩，来当第一个上榜的人吧。",
     "you": "（你）"
+  },
+  "replay": {
+    "next": "下一个",
+    "tray": "托盘",
+    "result": {
+      "outOfGuesses": "猜测次数用完",
+      "unfinished": "未完成",
+      "points": "{points} 分",
+      "solvedIn": "用时 {time} 解开",
+      "solvedInGuesses": "{guesses}/6 次猜中 · {time}"
+    },
+    "back": "每日挑战",
+    "loading": "正在加载回放…",
+    "keptNote": "只保存回放功能上线后完成并经验证的对局。",
+    "dailyReplay": "每日挑战回放，{date}",
+    "cantPlay": "此对局无法回放（{reason}）。",
+    "section": "回放",
+    "pts": "{score} 分",
+    "finishedOnly": "此游戏只保存完成后的网格，不保存每一步。",
+    "position": "回放位置",
+    "first": "第一步",
+    "previous": "上一步",
+    "pause": "暂停",
+    "play": "播放",
+    "nextStep": "下一步",
+    "last": "最后一步",
+    "speed": "播放速度",
+    "keys": "空格键播放或暂停 · ← → 单步 · Shift + ← → 十步",
+    "caption": {
+      "openingBoard": "初始盘面",
+      "openingGrid": "初始网格",
+      "openingTray": "初始托盘",
+      "emptyWell": "空井",
+      "emptyBoard": "空盘面",
+      "solvedGrid": "已解网格",
+      "move2048": "第 {n} 步 · {dir, select, L {左} R {右} U {上} other {下}}",
+      "moveLine98": "第 {n} 步 · {from} → {to}",
+      "sudokuEntry": "第 {n} 次填写 · {cell} 填 {value}{errors, plural, =0 {} other { · # 个错误}}",
+      "sudokuClear": "第 {n} 次填写 · 清除 {cell}{errors, plural, =0 {} other { · # 个错误}}",
+      "minesAction": "第 {n} 次操作 · {action, select, r {翻开 {cell}} f {插旗 {cell}} c {双击 {cell}} other {继续}}",
+      "piece": "第 {n} 块 · {lines} 行{out, select, yes { · 堆到顶了} other {}}",
+      "guess": "第 {n} 次猜测 · {word}"
+    },
+    "meta": {
+      "title": "{player} 的每日挑战回放，{day} — Game Portal",
+      "description": "逐步观看一局经回放验证的每日挑战。"
+    }
   }
 }
