@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, type MouseEvent } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { type GameInfo } from '@/config/games';
 import { getGameSvgIcon } from './GameIcons';
 import { GameVisualGraphic } from './GameVisualGraphic';

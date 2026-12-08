@@ -376,11 +376,11 @@ Current sliding indicators (keep this list up to date):
 | Control | File | Indicator | `layoutId` | Spring |
 |---|---|---|---|---|
 | Navbar links | `src/components/shared/Navbar.tsx` | skewed highlighter swipe | `nav-indicator` | 380 / 32 |
-| Rewards tabs (Today / Achievements / Season / Event / Shop) | `src/app/rewards/page.tsx` | `SegmentPill` | `rewards-tab` | 520 / 40 / 0.9 |
+| Rewards tabs (Today / Achievements / Season / Event / Shop) | `src/app/[locale]/rewards/page.tsx` | `SegmentPill` | `rewards-tab` | 520 / 40 / 0.9 |
 | Rewards achievements filter | `src/components/rewards/OtherTabs.tsx` | `SegmentPill` | `achievements-filter` | 520 / 40 / 0.9 |
 | Rewards equip pickers (frame, title) | `src/components/rewards/OtherTabs.tsx` | `SegmentPill` | `equip-frame`, `equip-title` | 520 / 40 / 0.9 |
-| /games genre list and players filter | `src/app/games/page.tsx` | `SegmentPill` | `games-genre`, `games-players` | 520 / 40 / 0.9 |
-| Leaderboard view tabs | `src/app/leaderboard/page.tsx` | `SegmentPill` | `leaderboard-view` | 520 / 40 / 0.9 |
+| /games genre list and players filter | `src/app/[locale]/games/page.tsx` | `SegmentPill` | `games-genre`, `games-players` | 520 / 40 / 0.9 |
+| Leaderboard view tabs | `src/app/[locale]/leaderboard/page.tsx` | `SegmentPill` | `leaderboard-view` | 520 / 40 / 0.9 |
 | Leaderboard levels and Everyone / Friends scope | `src/components/leaderboard/ChampionStage.tsx` | `SegmentPill` | `level-<game>`, `board-scope` | 520 / 40 / 0.9 |
 | Leaderboard rivalry and results filters | `Rivalry.tsx`, `Results.tsx` in `src/components/leaderboard/` | `SegmentPill` | `rivals-<player>`, `results-filter` | 520 / 40 / 0.9 |
 | Profile records filter | `src/components/profile/ProfileRecords.tsx` | `SegmentPill` | `record-filter` | 520 / 40 / 0.9 |

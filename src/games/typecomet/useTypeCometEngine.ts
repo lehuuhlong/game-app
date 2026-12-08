@@ -27,7 +27,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Comet, CometKind, FloatingText, GameStatus, HudState, Particle, Shot, Star } from './types';
 import * as Sfx from './sounds';
-import { COLORS, renderFrame, STATION, V_HEIGHT, V_WIDTH } from './render';
+import { COLORS, EN_LABELS, renderFrame, STATION, V_HEIGHT, V_WIDTH } from './render';
+import type { CometLabels } from './render';
 import { hidesAnswer } from './assist';
 import { completionExtensions, feedKey, lastKeyInFirstChunk, pickTarget, targetKey, unfeedKey } from './typing';
 import { comboMultiplier, computeAccuracy, computeWpm, SCORING, waveClearBonus, waveSpec } from './waves';
@@ -83,8 +84,12 @@ export interface DuelStart {
   initial?: { score: number; shields: number; wave: number };
 }
 
-export function useTypeCometEngine(externalHighScore = 0) {
+export function useTypeCometEngine(externalHighScore = 0, labels: CometLabels = EN_LABELS) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const labelsRef = useRef(labels);
+  useEffect(() => {
+    labelsRef.current = labels;
+  }, [labels]);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   // ── Hot-path refs ────────────────────────────────────────────────────────────
@@ -450,7 +455,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
   const sendAttack = useCallback(
     (x: number, y: number) => {
       if (!duelRef.current) return;
-      if (duelRef.current.onAttack()) floatText('ATTACK SENT', x, y, COLORS.accent);
+      if (duelRef.current.onAttack()) floatText(labelsRef.current.attackSent, x, y, COLORS.accent);
     },
     [floatText],
   );
@@ -461,7 +466,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
       if (!duelRef.current || (statusRef.current !== 'PLAYING' && statusRef.current !== 'WAVE_CLEAR')) return;
       const n = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
       incomingRef.current = Math.min(CONFIG.maxIncoming, incomingRef.current + n);
-      floatText('INCOMING', V_WIDTH / 2, 64, COLORS.danger);
+      floatText(labelsRef.current.incoming, V_WIDTH / 2, 64, COLORS.danger);
     },
     [floatText],
   );
@@ -619,7 +624,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
       Sfx.playDestroySound(heavy, panOf(c.x));
       if (heavy && withFragments && !c.attack) {
         for (const p of fragmentPoints(c.x, c.y, waveSpec(waveRef.current).fragments)) spawnComet('fragment', p);
-        floatText('SPLIT', c.x, c.y + c.radius + 18, COLORS.heavy);
+        floatText(labelsRef.current.split, c.x, c.y + c.radius + 18, COLORS.heavy);
       }
     },
     [floatText, spawnBurst, spawnComet],
@@ -649,7 +654,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
     lastAccRef.current = computeAccuracy(waveCorrectRef.current, waveWrongRef.current);
     if (wave % CONFIG.pulseEveryWaves === 0 && pulsesRef.current < CONFIG.maxPulses) {
       pulsesRef.current += 1;
-      floatText('+1 PULSE', V_WIDTH / 2, V_HEIGHT * 0.36 + 58);
+      floatText(labelsRef.current.plusPulse, V_WIDTH / 2, V_HEIGHT * 0.36 + 58);
     }
     lockedIdRef.current = null;
     shotsRef.current = [];
@@ -825,6 +830,7 @@ export function useTypeCometEngine(externalHighScore = 0) {
       const spec = waveSpec(waveRef.current);
       const src = sourceRef.current;
       renderFrame(ctx, {
+        labels: labelsRef.current,
         status: statusRef.current,
         lang: src?.lang ?? 'en',
         assist: src?.assist ?? 'learn',

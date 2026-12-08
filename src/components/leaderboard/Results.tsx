@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { GAMES, MULTIPLAYER_GAMES, getGameDisplayTitle } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
 import { BTN_SECONDARY, FOCUS, GENRES, HEADING, SEGMENTS, genreOf, segment } from '@/components/wall/ui';
@@ -39,16 +40,18 @@ const PAGE = 100;
 // Time trials record seconds: the best run is the lowest.
 const TIMED = new Set(['minesweeper', 'sudoku', 'nonogram']);
 
-function dayLabel(iso: string, now: Date) {
+type ResultsT = ReturnType<typeof useTranslations<'leaderboard.results'>>;
+
+function dayLabel(iso: string, now: Date, t: ResultsT, locale: string) {
   const d = new Date(iso);
   const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((start(now) - start(d)) / 86400000);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Yesterday';
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  if (diff === 0) return t('today');
+  if (diff === 1) return t('yesterday');
+  return d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const timeOf = (iso: string, locale: string) => new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
 
 /** The game's doodle on its sticky-note color, stuck on a little crooked. */
 function Thumb({ id, tilt }: { id: string; tilt: number }) {
@@ -88,6 +91,7 @@ function Name({ player, bright, onOpen }: { player: MatchPlayer; bright: boolean
 }
 
 function Duel({ m, onOpen, onCompare }: { m: Match; onOpen: (u: string) => void; onCompare: (a: string, b: string) => void }) {
+  const t = useTranslations('leaderboard.results');
   const [a, b] = m.players;
   const draw = m.players.every((p) => p.result === 'draw');
   const aWon = a.result === 'win';
@@ -108,7 +112,7 @@ function Duel({ m, onOpen, onCompare }: { m: Match; onOpen: (u: string) => void;
       </span>
       <span className="flex min-w-0 items-center gap-1.5 text-[14px]">
         <Name player={left} bright onOpen={onOpen} />
-        <span className="font-hand text-[15px] text-foreground-muted">{draw ? 'drew with' : 'beat'}</span>
+        <span className="font-hand text-[15px] text-foreground-muted">{draw ? t('drewWith') : t('beat')}</span>
         <Name player={right} bright={draw} onOpen={onOpen} />
       </span>
       {humans && (
@@ -117,7 +121,7 @@ function Duel({ m, onOpen, onCompare }: { m: Match; onOpen: (u: string) => void;
           onClick={() => onCompare(left.username, right.username)}
           className={`rounded font-hand text-[14px] font-bold text-foreground-muted underline decoration-border-hover decoration-dotted decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent ${FOCUS}`}
         >
-          Head-to-head
+          {t('h2h')}
         </button>
       )}
     </div>
@@ -130,6 +134,8 @@ interface ResultsProps {
 }
 
 export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
+  const t = useTranslations('leaderboard.results');
+  const locale = useLocale();
   const [matches, setMatches] = useState<Match[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -176,7 +182,7 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
         prev.match.players.length === 1 &&
         prev.match.gameType === m.gameType &&
         prev.match.players[0].username === m.players[0].username &&
-        dayLabel(prev.match.createdAt, now) === dayLabel(m.createdAt, now);
+        dayLabel(prev.match.createdAt, now, t, locale) === dayLabel(m.createdAt, now, t, locale);
       if (sameRun) {
         prev.runs += 1;
         const s = m.players[0].score;
@@ -190,23 +196,23 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
     }
     const byDay: { day: string; entries: Entry[] }[] = [];
     for (const e of entries) {
-      const day = dayLabel(e.match.createdAt, now);
+      const day = dayLabel(e.match.createdAt, now, t, locale);
       const last = byDay[byDay.length - 1];
       if (last?.day === day) last.entries.push(e);
       else byDay.push({ day, entries: [e] });
     }
     return byDay;
-  }, [matches, filter]);
+  }, [matches, filter, t, locale]);
 
   const FILTERS: { id: Filter; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'duels', label: 'Duels' },
-    { id: 'solo', label: 'Solo' },
+    { id: 'all', label: t('filters.all') },
+    { id: 'duels', label: t('filters.duels') },
+    { id: 'solo', label: t('filters.solo') },
   ];
 
   return (
-    <section aria-label="Match history" className="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
-      <div role="group" aria-label="Show" className={SEGMENTS}>
+    <section aria-label={t('label')} className="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
+      <div role="group" aria-label={t('show')} className={SEGMENTS}>
         {FILTERS.map((f) => (
           <button key={f.id} type="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)} className={segment(f.id === filter)}>
             {f.id === filter && <SegmentPill id="results-filter" />}
@@ -217,14 +223,14 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
 
       {status === 'loading' && matches.length === 0 && (
         <p className="mt-10 font-hand text-[17px] text-foreground-muted" aria-busy="true">
-          Loading results…
+          {t('loading')}
         </p>
       )}
       {status === 'error' && matches.length === 0 && (
-        <p className="mt-10 font-hand text-[17px] text-foreground-secondary">Match history is unavailable right now. Games still work, so try again in a moment.</p>
+        <p className="mt-10 font-hand text-[17px] text-foreground-secondary">{t('unavailable')}</p>
       )}
       {status === 'ready' && groups.length === 0 && (
-        <p className="mt-10 font-hand text-[17px] text-foreground-muted">No {filter === 'all' ? '' : filter === 'duels' ? 'duel ' : 'solo '}results yet.</p>
+        <p className="mt-10 font-hand text-[17px] text-foreground-muted">{t('empty', { filter })}</p>
       )}
 
       <div className="mt-9 space-y-12">
@@ -246,18 +252,18 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
                     key={id}
                     className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-[color:var(--rule-major)] py-3 pl-4 pr-4 last:border-b-0 [contain-intrinsic-size:auto_76px] [content-visibility:auto] sm:grid-cols-[4.5rem_auto_minmax(0,1fr)_auto] sm:gap-5 sm:pl-3 sm:pr-5"
                   >
-                    <span className="hidden text-right font-hand text-[14px] font-bold tabular-nums text-foreground-muted sm:block">{timeOf(m.createdAt)}</span>
+                    <span className="hidden text-right font-hand text-[14px] font-bold tabular-nums text-foreground-muted sm:block">{timeOf(m.createdAt, locale)}</span>
                     <Thumb id={m.gameType} tilt={i % 2 ? 1.5 : -1.5} />
                     <div className="min-w-0">
                       <p className="truncate font-hand text-[16px] font-bold text-foreground">
                         {getGameDisplayTitle(m.gameType)}
-                        <span className="ml-2 font-hand text-[13px] font-bold tabular-nums text-foreground-muted sm:hidden">{timeOf(m.createdAt)}</span>
+                        <span className="ml-2 font-hand text-[13px] font-bold tabular-nums text-foreground-muted sm:hidden">{timeOf(m.createdAt, locale)}</span>
                       </p>
                       <div className="mt-1">
                         {solo ? (
                           <span className="flex min-w-0 items-center gap-1.5 text-[14px]">
                             <Name player={p} bright onOpen={onOpenPlayer} />
-                            {runs > 1 && <span className="font-hand text-[15px] text-foreground-muted">· {runs} runs</span>}
+                            {runs > 1 && <span className="font-hand text-[15px] text-foreground-muted">· {t('runs', { count: runs })}</span>}
                           </span>
                         ) : (
                           <Duel m={m} onOpen={onOpenPlayer} onCompare={onCompare} />
@@ -266,7 +272,9 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
                     </div>
                     <span className="text-right font-mono text-[15px] font-bold tabular-nums text-accent">
                       {solo && typeof (runs > 1 ? best : p.score) === 'number'
-                        ? `${runs > 1 ? 'best ' : ''}${(runs > 1 ? best! : p.score!).toLocaleString('en-US')}`
+                        ? runs > 1
+                          ? t('best', { score: best!.toLocaleString(locale) })
+                          : p.score!.toLocaleString(locale)
                         : null}
                     </span>
                   </li>
@@ -279,9 +287,9 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
 
       {status === 'error' && matches.length > 0 && (
         <p className="mt-8 font-hand text-[17px] text-foreground-secondary">
-          Older results didn&apos;t load.{' '}
+          {t('olderFailed')}{' '}
           <button type="button" onClick={() => setAttempt((n) => n + 1)} className={`scribble-link font-bold text-accent ${FOCUS}`}>
-            Try again
+            {t('tryAgain')}
           </button>
         </p>
       )}
@@ -292,7 +300,7 @@ export function Results({ onOpenPlayer, onCompare }: ResultsProps) {
           onClick={() => setPage((n) => n + 1)}
           className={`${BTN_SECONDARY} mt-8`}
         >
-          Load older results
+          {t('loadOlder')}
         </button>
       )}
     </section>

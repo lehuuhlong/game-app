@@ -6,6 +6,8 @@
  */
 
 import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useProgressText } from '@/i18n/progressText';
 import { ACHIEVEMENT_BY_ID } from '@/config/progression/achievements';
 import { StarIcon, FlameIcon } from '@/components/progress';
 import { PrizeDoodle } from '@/components/notebook/Prize';
@@ -23,6 +25,8 @@ export interface PublicProgress {
 
 export function usePublicProgress(username: string | null | undefined) {
   const [data, setData] = useState<PublicProgress | null>(null);
+  // The title and trophy names arrive in the interface language.
+  const locale = useLocale();
   useEffect(() => {
     if (!username) return;
     let cancelled = false;
@@ -37,7 +41,7 @@ export function usePublicProgress(username: string | null | undefined) {
       cancelled = true;
       window.removeEventListener('userProfileUpdated', load);
     };
-  }, [username]);
+  }, [username, locale]);
   return data;
 }
 
@@ -45,6 +49,8 @@ export function usePublicProgress(username: string | null | undefined) {
 const TIER: Record<string, string> = { bronze: '#a0622f', silver: '#66717f', gold: '#a77c0d', secret: '#6a5bb5' };
 
 export function ProfileRewards({ data }: { data: PublicProgress | null }) {
+  const t = useTranslations('profile.rewards');
+  const text = useProgressText();
   if (!data || (!data.achievements.length && !data.trophies.length)) return null;
   const recent = [...data.achievements].sort((a, b) => b.at - a.at).slice(0, 18);
   const gold = data.achievements.filter((a) => ACHIEVEMENT_BY_ID.get(a.id)?.tier === 'gold').length;
@@ -52,27 +58,24 @@ export function ProfileRewards({ data }: { data: PublicProgress | null }) {
     <section aria-labelledby="profile-rewards" className="sheet relative mt-6 rounded-[6px] p-5 sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="profile-rewards" className={`${HEADING} text-[21px] leading-tight`}>
-          Achievements
+          {t('heading')}
         </h2>
         <p className="flex items-center gap-4 font-hand text-[15px] tabular-nums text-foreground-muted">
-          <span>
-            <span className="font-bold text-pen">{data.achievements.length}</span> unlocked
-          </span>
-          <span>
-            <span className="font-bold text-pen">{gold}</span> gold
-          </span>
+          <span>{t.rich('unlocked', { count: data.achievements.length, b: (c) => <span className="font-bold text-pen">{c}</span> })}</span>
+          <span>{t.rich('gold', { count: gold, b: (c) => <span className="font-bold text-pen">{c}</span> })}</span>
           <span className="inline-flex items-center gap-1">
-            <FlameIcon size={14} className="text-pen" /> best streak <span className="font-bold text-pen">{data.bestStreak}</span>
+            <FlameIcon size={14} className="text-pen" />
+            {t.rich('bestStreak', { count: data.bestStreak, b: (c) => <span className="font-bold text-pen">{c}</span> })}
           </span>
         </p>
       </div>
       {data.trophies.length > 0 && (
         <ul className="mt-5 flex flex-wrap gap-3">
-          {data.trophies.map((t, i) => (
+          {data.trophies.map((trophy, i) => (
             <li key={i} className="inline-flex items-center gap-2.5 rounded-[6px] border border-border bg-surface py-1.5 pl-2 pr-3.5 shadow-surface-sm">
-              <PrizeDoodle place={t.rank} className="h-9 w-8" />
-              <span className="font-hand text-[15px] font-bold text-accent">{t.label}</span>
-              <span className="font-hand text-[14px] font-bold text-pen">#{t.rank}</span>
+              <PrizeDoodle place={trophy.rank} className="h-9 w-8" />
+              <span className="font-hand text-[15px] font-bold text-accent">{trophy.label}</span>
+              <span className="font-hand text-[14px] font-bold text-pen">{text.rank(trophy.rank)}</span>
             </li>
           ))}
         </ul>
@@ -92,8 +95,8 @@ export function ProfileRewards({ data }: { data: PublicProgress | null }) {
                 <StarIcon size={15} />
               </span>
               <div className="min-w-0">
-                <p className="truncate font-hand text-[15px] font-bold text-accent">{def.name}</p>
-                <p className="truncate text-[12.5px] text-foreground-muted">{def.description}</p>
+                <p className="truncate font-hand text-[15px] font-bold text-accent">{text.achievementName(def.id)}</p>
+                <p className="truncate text-[12.5px] text-foreground-muted">{text.achievementDescription(def.id)}</p>
               </div>
             </li>
           );

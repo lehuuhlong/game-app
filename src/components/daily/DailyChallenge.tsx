@@ -6,7 +6,7 @@
  * the day's board. A finished player can practise the same board (not saved).
  */
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth, LoginModal } from "@/components/auth";
 import { ArtNote } from "@/components/notebook/ArtNote";
@@ -15,6 +15,9 @@ import { BTN_PRIMARY, BTN_SECONDARY, FOCUS, HEADING, LABEL } from "@/components/
 import type { DailyState } from "@/lib/daily";
 import { DailyProvider, type DailyMode } from "./DailyContext";
 import { DAILY_GAME_COMPONENTS } from "./dailyGames";
+import { useLocale, useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
+import { useDailyGoal } from "@/i18n/useDailyGoal";
 
 type Phase = "idle" | "ranked" | "practice";
 
@@ -28,15 +31,19 @@ export function formatTime(sec: number | null): string {
   return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function formatResult(metric: DailyState["metric"], r: { score: number | null; timeSec: number | null; guesses: number | null }): string {
-  if (metric === "score") return (r.score ?? 0).toLocaleString("en-US");
+export function formatResult(
+  metric: DailyState["metric"],
+  r: { score: number | null; timeSec: number | null; guesses: number | null },
+  locale = "en-US",
+): string {
+  if (metric === "score") return (r.score ?? 0).toLocaleString(locale);
   if (metric === "time") return formatTime(r.timeSec);
   return r.guesses ? `${r.guesses}/6 · ${formatTime(r.timeSec)}` : "—";
 }
 
-function formatDay(day: string): string {
+function formatDay(day: string, locale: string): string {
   const [y, m, d] = day.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale === "en" ? "en-GB" : locale, {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",
@@ -82,13 +89,15 @@ export function MarginLine() {
   );
 }
 
-function outcomeLine(state: DailyState): string {
+type DailyT = ReturnType<typeof useTranslations<"daily">>;
+
+function outcomeLine(state: DailyState, t: DailyT): string {
   const me = state.me;
   if (!me) return "";
-  if (me.outcome === "ranked") return `Rank ${me.rank} of ${state.ranked}`;
-  if (me.outcome === "unverified") return "Not ranked: the run could not be verified";
-  if (state.metric === "guesses") return "Out of guesses: no rank today";
-  return state.game === "minesweeper" ? "Hit a mine: no rank today" : "Not solved: no rank today";
+  if (me.outcome === "ranked") return t("outcome.ranked", { rank: me.rank ?? 0, of: state.ranked });
+  if (me.outcome === "unverified") return t("outcome.unverified");
+  if (state.metric === "guesses") return t("outcome.guesses");
+  return state.game === "minesweeper" ? t("outcome.mine") : t("outcome.unsolved");
 }
 
 type Loaded = { state: DailyState; error: null } | { state: null; error: string };
@@ -113,6 +122,10 @@ export function DailyChallenge() {
   const [startError, setStartError] = useState<string | null>(null);
   const [showLogin, setShowLogin] = useState(false);
   const [practiceKey, setPracticeKey] = useState(0);
+  const t = useTranslations("daily");
+  const locale = useLocale();
+  const errorText = useErrorText();
+  const dailyGoal = useDailyGoal();
 
   const apply = useCallback((r: Loaded) => {
     if (r.state) setState(r.state);
@@ -186,13 +199,13 @@ export function DailyChallenge() {
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         {loadError ? (
           <div className="space-y-4">
-            <p className="font-hand text-[18px] font-bold text-pen">{loadError}</p>
+            <p className="font-hand text-[18px] font-bold text-pen">{errorText(loadError)}</p>
             <button type="button" onClick={() => void load()} className={BTN_SECONDARY}>
-              Try again
+              {t("retry")}
             </button>
           </div>
         ) : (
-          <p className="font-hand text-[18px] text-foreground-muted motion-safe:animate-pulse">Loading today’s challenge…</p>
+          <p className="font-hand text-[18px] text-foreground-muted motion-safe:animate-pulse">{t("loading")}</p>
         )}
       </div>
     );
@@ -205,9 +218,11 @@ export function DailyChallenge() {
   const canWatch = finished;
 
   const rules = [
-    `Everyone plays the same ${state.title} board today${state.difficulty ? ` (${state.difficulty})` : ""}.`,
-    "You get one ranked attempt. Starting a new game or leaving the page ends it.",
-    "Coin continues are off. Finishing earns coins, more for a longer streak.",
+    state.difficulty
+      ? t("rules.sameBoardLevel", { game: state.title, level: t("difficulty", { level: state.difficulty }) })
+      : t("rules.sameBoard", { game: state.title }),
+    t("rules.oneAttempt"),
+    t("rules.noContinues"),
   ];
 
   return (
@@ -215,8 +230,8 @@ export function DailyChallenge() {
       <div className="mx-auto flex max-w-4xl flex-col gap-10 px-4 pb-20 pt-8 sm:gap-12 sm:pt-12">
         {showLogin && (
           <LoginModal
-            title="Sign in to play"
-            subtitle="The Daily Challenge ranks signed-in players. Your result, streak and coins are saved to your account."
+            title={t("login.title")}
+            subtitle={t("login.subtitle")}
             onSuccess={() => setShowLogin(false)}
             onClose={() => setShowLogin(false)}
           />
@@ -234,9 +249,9 @@ export function DailyChallenge() {
                 <span className="text-pen">
                   <CalendarIcon />
                 </span>
-                <span className="font-bold text-pen">Daily challenge</span>
+                <span className="font-bold text-pen">{t("label")}</span>
                 <span aria-hidden="true">·</span>
-                {formatDay(state.day)}
+                {formatDay(state.day, locale)}
               </p>
             </div>
             <ArtNote
@@ -245,18 +260,17 @@ export function DailyChallenge() {
             />
           </div>
           <p className="mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-foreground-secondary">
-            {state.goal} Same board for everyone, one ranked attempt. New challenge at 00:00 (UTC+7).
+            {dailyGoal({ id: state.game, goal: state.goal })} {t("intro")}
           </p>
           <ul className="mt-4 flex flex-wrap items-baseline gap-x-8 gap-y-2 font-hand text-[16px] text-foreground-muted">
             <li>
-              <span className="mr-1.5 text-[26px] font-bold leading-none tabular-nums text-pen">{state.players}</span>
-              {state.players === 1 ? "player" : "players"} today
+              {t.rich("players", { count: state.players, n: (c) => <span className="mr-1.5 text-[26px] font-bold leading-none tabular-nums text-pen">{c}</span> })}
             </li>
             {user && (
               <li className="inline-flex items-baseline gap-1.5">
                 <FlameIcon className="self-center text-pen" />
                 <span>
-                  <span className="text-[26px] font-bold leading-none tabular-nums text-pen">{state.streak}</span>-day streak
+                  {t.rich("streak", { count: state.streak, n: (c) => <span className="text-[26px] font-bold leading-none tabular-nums text-pen">{c}</span> })}
                 </span>
               </li>
             )}
@@ -265,27 +279,32 @@ export function DailyChallenge() {
 
         {/* ── Playing ──────────────────────────────────────────── */}
         {mode && Game && (
-          <section className="flex flex-col gap-4" aria-label={`${state.title} daily board`}>
+          <section className="flex flex-col gap-4" aria-label={t("boardLabel", { game: state.title })}>
             <div
               className="rounded-[4px] bg-[rgb(255_219_51/0.34)] px-4 py-3 font-hand text-[16px] leading-snug text-foreground"
               role="status"
             >
               {phase === "practice" ? (
-                <>Practice on today’s board. Nothing is saved.</>
+                t("status.practice")
               ) : finished && me ? (
                 <span className="flex flex-wrap items-center justify-between gap-3">
                   <span>
-                    Finished: <span className="font-mono font-bold tabular-nums text-accent">{formatResult(state.metric, me)}</span> · {outcomeLine(state)} ·{" "}
-                    <span className="font-bold tabular-nums text-pen">+{me.coins}</span> coins
+                    {t.rich("status.finished", {
+                      result: formatResult(state.metric, me, locale),
+                      outcome: outcomeLine(state, t),
+                      coins: me.coins,
+                      r: (c) => <span className="font-mono font-bold tabular-nums text-accent">{c}</span>,
+                      n: (c) => <span className="font-bold tabular-nums text-pen">{c}</span>,
+                    })}
                   </span>
                   <a href="#daily-board" className={`scribble-link font-bold text-accent ${FOCUS}`}>
-                    See the board
+                    {t("seeBoard")}
                   </a>
                 </span>
               ) : forfeited ? (
-                <>Your ranked attempt ended when you started a new game. You are practising: nothing is saved.</>
+                t("status.forfeited")
               ) : (
-                <>Ranked attempt in progress. Starting a new game or leaving this page ends it.</>
+                t("status.ranked")
               )}
             </div>
             <DailyProvider value={mode}>
@@ -299,7 +318,7 @@ export function DailyChallenge() {
           <section aria-labelledby="daily-rules" className="sheet taped relative rounded-[4px] [--tape-rot:-2deg] [--tape-w:96px]">
             <MarginLine />
             <h2 id="daily-rules" className="border-b border-[color:var(--rule-major)] py-3 pl-[3.9rem] pr-4 font-hand text-[19px] font-bold text-accent sm:pl-[4.4rem]">
-              How today works
+              {t("rules.title")}
             </h2>
             <ol>
               {rules.map((rule, i) => (
@@ -315,19 +334,19 @@ export function DailyChallenge() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4 pl-[3.9rem] pr-4 sm:pl-[4.4rem] sm:pr-6">
               {user ? (
                 <button type="button" onClick={start} className={BTN_PRIMARY}>
-                  Start today’s challenge
+                  {t("start")}
                 </button>
               ) : (
                 <>
                   <button type="button" onClick={() => setShowLogin(true)} className={BTN_PRIMARY} disabled={isLoading}>
-                    Sign in to play
+                    {t("login.title")}
                   </button>
-                  <span className="font-hand text-[15px] text-foreground-muted">Your result and streak are saved to your account.</span>
+                  <span className="font-hand text-[15px] text-foreground-muted">{t("savedNote")}</span>
                 </>
               )}
               {startError && (
                 <p className="w-full font-hand text-[15px] font-bold text-pen" role="alert">
-                  {startError}
+                  {errorText(startError)}
                 </p>
               )}
             </div>
@@ -338,7 +357,7 @@ export function DailyChallenge() {
         {!mode && user && me?.status === "started" && (
           <section className="sticky-note relative max-w-xl px-5 py-4 [--note-color:var(--sticky-pink)] [--note-rot:-1deg]">
             <p className="font-hand text-[17px] leading-snug">
-              Your attempt today was started but not finished, so it has no result. Come back tomorrow for a new board.
+              {t("unfinished")}
             </p>
           </section>
         )}
@@ -357,24 +376,24 @@ export function DailyChallenge() {
                     aria-hidden="true"
                     className="stamp stamp-in h-[4.75rem] w-[4.75rem] shrink-0 bg-paper/80 text-[14px] text-foreground-muted [--stamp-rot:-12deg]"
                   >
-                    No rank
+                    {t("noRank")}
                   </span>
                 )}
                 <div className="min-w-0">
                   <h2 id="daily-result" className={`${LABEL} text-pen`}>
-                    Your result
+                    {t("yourResult")}
                   </h2>
                   <p className="mt-1 font-mono text-[clamp(2rem,5vw,2.75rem)] font-bold leading-none tabular-nums text-accent">
-                    {formatResult(state.metric, me)}
+                    {formatResult(state.metric, me, locale)}
                   </p>
                   <p className="mt-2 font-hand text-[16px] text-foreground-secondary">
-                    {outcomeLine(state)} ·{" "}
+                    {outcomeLine(state, t)} ·{" "}
                     <span className="whitespace-nowrap">
-                      <span className="font-bold tabular-nums text-pen">+{me.coins}</span> coins
+                      {t.rich("coins", { coins: me.coins, n: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
                     </span>{" "}
                     ·{" "}
                     <span className="whitespace-nowrap">
-                      <span className="font-bold tabular-nums text-pen">{me.streak}</span>-day streak
+                      {t.rich("streak", { count: me.streak, n: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
                     </span>
                   </p>
                 </div>
@@ -382,16 +401,16 @@ export function DailyChallenge() {
               <div className="flex flex-wrap gap-3 border-t border-dashed border-border pt-5">
                 {canPractise && (
                   <button type="button" onClick={practise} className={BTN_PRIMARY}>
-                    Practise this board
+                    {t("practise")}
                   </button>
                 )}
                 {me.outcome !== "unverified" && (
                   <Link href={replayHref(state.day, user.username)} className={BTN_SECONDARY}>
-                    Watch your run
+                    {t("watchYours")}
                   </Link>
                 )}
                 <Link href={`/games/${state.game}`} className={BTN_SECONDARY}>
-                  Play {state.title}
+                  {t("play", { game: state.title })}
                 </Link>
               </div>
             </div>
@@ -402,17 +421,17 @@ export function DailyChallenge() {
         <section id="daily-board" aria-labelledby="daily-board-title">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             <h2 id="daily-board-title" className={`${HEADING} text-[clamp(1.5rem,2.6vw,1.9rem)] leading-none`}>
-              Today’s board
+              {t("board")}
             </h2>
             <p className="font-hand text-[15px] text-foreground-muted">
-              <span className="font-bold tabular-nums text-pen">{state.ranked}</span> ranked · replay-verified results only
+              {t.rich("rankedNote", { count: state.ranked, n: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
             </p>
           </div>
           <div className="sheet relative rounded-[4px]">
             <MarginLine />
             {state.board.length === 0 ? (
               <p className="py-5 pl-[3.9rem] pr-4 font-hand text-[17px] text-foreground-muted sm:pl-[4.4rem]">
-                No results yet today. Be the first on the board.
+                {t("empty")}
               </p>
             ) : (
               <ol>
@@ -429,14 +448,14 @@ export function DailyChallenge() {
                         className={`min-w-0 truncate rounded pl-1 text-[15px] font-semibold text-foreground underline-offset-4 transition-colors duration-200 hover:text-accent hover:underline ${FOCUS}`}
                       >
                         <span className={mine ? "hl" : ""}>{r.username}</span>
-                        {mine && <span className="ml-2 font-hand text-[13px] font-bold text-pen">(you)</span>}
+                        {mine && <span className="ml-2 font-hand text-[13px] font-bold text-pen">{t("you")}</span>}
                       </Link>
-                      <span className="text-right font-mono text-[15px] font-bold tabular-nums text-accent">{formatResult(state.metric, r)}</span>
+                      <span className="text-right font-mono text-[15px] font-bold tabular-nums text-accent">{formatResult(state.metric, r, locale)}</span>
                       {canWatch ? (
                         <Link
                           href={replayHref(state.day, r.username)}
-                          aria-label={`Watch ${r.username}’s run`}
-                          title="Watch replay"
+                          aria-label={t("watchRun", { name: r.username })}
+                          title={t("watchReplay")}
                           className={`-my-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface text-accent transition-colors duration-200 hover:border-accent hover:bg-[var(--accent-light)] ${FOCUS}`}
                         >
                           <PlayIcon />

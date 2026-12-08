@@ -1,11 +1,13 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { buildReplay, type StoredReplay } from '@/lib/replay/frames';
 import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, HEADING, LABEL, SEGMENTS, segment } from '@/components/wall/ui';
 import { ReplayBoard } from './ReplayBoards';
+import { useLocale, useTranslations } from 'next-intl';
+import { useErrorText } from '@/i18n/errorText';
 
 /**
  * /daily/replay/<day>/<player>: plays back one verified Daily Challenge run. The run is fetched
@@ -58,16 +60,18 @@ function formatTime(sec: number | null): string {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
 
-function resultLine(d: ReplayResponse): string {
-  if (d.outcome === 'lost') return d.metric === 'guesses' ? 'Out of guesses' : 'Did not finish';
-  if (d.metric === 'score') return `${(d.score ?? 0).toLocaleString('en-US')} points`;
-  if (d.metric === 'time') return `Solved in ${formatTime(d.timeSec)}`;
-  return `Solved in ${d.guesses}/6 · ${formatTime(d.timeSec)}`;
+type ReplayT = ReturnType<typeof useTranslations<'replay'>>;
+
+function resultLine(d: ReplayResponse, t: ReplayT, locale: string): string {
+  if (d.outcome === 'lost') return d.metric === 'guesses' ? t('result.outOfGuesses') : t('result.unfinished');
+  if (d.metric === 'score') return t('result.points', { points: (d.score ?? 0).toLocaleString(locale) });
+  if (d.metric === 'time') return t('result.solvedIn', { time: formatTime(d.timeSec) });
+  return t('result.solvedInGuesses', { guesses: d.guesses ?? 0, time: formatTime(d.timeSec) });
 }
 
-function formatDay(day: string): string {
+function formatDay(day: string, locale: string): string {
   const [y, m, d] = day.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale === 'en' ? 'en-GB' : locale, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 const isTyping = (t: EventTarget | null) =>
@@ -92,6 +96,10 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
+  const t = useTranslations('replay');
+  const td = useTranslations('daily');
+  const locale = useLocale();
+  const errorText = useErrorText();
 
   useEffect(() => {
     let alive = true;
@@ -156,14 +164,14 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
       <svg width="18" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M24.5 8.5C18 7.2 11 7 3 8M7.5 3.3 2.5 8l5 4.7" />
       </svg>
-      Daily Challenge
+      {t('back')}
     </Link>
   );
 
   if (!loaded) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-20 text-center font-hand text-[18px] text-foreground-muted motion-safe:animate-pulse" aria-busy="true">
-        Loading replay…
+        {t('loading')}
       </div>
     );
   }
@@ -174,9 +182,9 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
       <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 pb-20 pt-6 sm:pt-10">
         {back}
         <div className="sticky-note relative max-w-xl px-6 py-5 [--note-color:var(--sticky-pink)] [--note-rot:-1deg]" role="alert">
-          <p className="font-hand text-[19px] font-bold leading-snug">{message}</p>
+          <p className="font-hand text-[19px] font-bold leading-snug">{errorText(message)}</p>
           {loaded.kind === 'error' && loaded.status === 404 && (
-            <p className="mt-1 font-hand text-[16px] leading-snug opacity-80">Replays are kept for verified runs finished since replays were added.</p>
+            <p className="mt-1 font-hand text-[16px] leading-snug opacity-80">{t('keptNote')}</p>
           )}
         </div>
       </div>
@@ -194,24 +202,25 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
           <span className="text-[0.6em] text-foreground-muted"> · {data.title}</span>
         </h1>
         <p className="mt-2 font-hand text-[17px] text-foreground-secondary">
-          <span className="font-bold tabular-nums text-pen">{resultLine(data)}</span>
-          {data.difficulty ? ` · ${data.difficulty[0].toUpperCase()}${data.difficulty.slice(1)}` : ''}
-          {' · '}Daily replay, {formatDay(data.day)}
+          <span className="font-bold tabular-nums text-pen">{resultLine(data, t, locale)}</span>
+          {data.difficulty ? ` · ${td('difficulty', { level: data.difficulty })}` : ''}
+          {' · '}
+          {t('dailyReplay', { date: formatDay(data.day, locale) })}
         </p>
       </header>
 
       {!built.ok ? (
         <div className="sticky-note relative max-w-xl px-6 py-5 [--note-color:var(--sticky-pink)] [--note-rot:-1deg]" role="alert">
-          <p className="font-hand text-[18px] font-bold leading-snug">This run can’t be played back ({built.reason}).</p>
+          <p className="font-hand text-[18px] font-bold leading-snug">{t('cantPlay', { reason: built.reason })}</p>
         </div>
       ) : (
-        <section className="sheet taped relative flex flex-col items-center gap-5 rounded-[4px] p-4 [--tape-rot:-2deg] [--tape-w:96px] sm:p-6" aria-label="Replay">
+        <section className="sheet taped relative flex flex-col items-center gap-5 rounded-[4px] p-4 [--tape-rot:-2deg] [--tape-w:96px] sm:p-6" aria-label={t('section')}>
           <div className="flex w-full items-baseline justify-between gap-4">
             <p className="min-w-0 truncate font-hand text-[16px] text-foreground-secondary" aria-live="polite">
-              {frame.caption}
+              {t(`caption.${frame.caption.key}`, frame.caption.values ?? {})}
             </p>
             <p className="shrink-0 font-mono text-[14px] tabular-nums">
-              {frame.score !== undefined && <span className="mr-3 font-bold text-accent">{frame.score.toLocaleString('en-US')} pts</span>}
+              {frame.score !== undefined && <span className="mr-3 font-bold text-accent">{t('pts', { score: frame.score.toLocaleString(locale) })}</span>}
               {last > 0 && (
                 <span className="text-foreground-muted">
                   {at} / {last}
@@ -225,7 +234,7 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
             <ReplayBoard frame={frame} meta={built.meta} />
           </div>
           {last === 0 && (
-            <p className="text-center font-hand text-[14px] text-foreground-muted">This game keeps only the finished grid, not each move.</p>
+            <p className="text-center font-hand text-[14px] text-foreground-muted">{t('finishedOnly')}</p>
           )}
 
           {last > 0 && (
@@ -239,33 +248,33 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
                   setPlaying(false);
                   setIndex(Number(e.target.value));
                 }}
-                aria-label="Replay position"
+                aria-label={t('position')}
                 className="w-full accent-cta"
               />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <button type="button" className={BTN} onClick={() => step(-last)} disabled={at === 0} aria-label="First step">
+                  <button type="button" className={BTN} onClick={() => step(-last)} disabled={at === 0} aria-label={t('first')}>
                     <Icon d={ICON.first} />
                   </button>
-                  <button type="button" className={BTN} onClick={() => step(-1)} disabled={at === 0} aria-label="Previous step">
+                  <button type="button" className={BTN} onClick={() => step(-1)} disabled={at === 0} aria-label={t('previous')}>
                     <Icon d={ICON.back} />
                   </button>
                   <button
                     type="button"
                     onClick={toggle}
-                    aria-label={playing ? 'Pause' : 'Play'}
+                    aria-label={playing ? t('pause') : t('play')}
                     className={`btn-ink h-11 min-h-11 w-14 rounded-full px-0 ${FOCUS}`}
                   >
                     <Icon d={playing ? ICON.pause : ICON.play} />
                   </button>
-                  <button type="button" className={BTN} onClick={() => step(1)} disabled={at === last} aria-label="Next step">
+                  <button type="button" className={BTN} onClick={() => step(1)} disabled={at === last} aria-label={t('nextStep')}>
                     <Icon d={ICON.forward} />
                   </button>
-                  <button type="button" className={BTN} onClick={() => step(last)} disabled={at === last} aria-label="Last step">
+                  <button type="button" className={BTN} onClick={() => step(last)} disabled={at === last} aria-label={t('last')}>
                     <Icon d={ICON.last} />
                   </button>
                 </div>
-                <div className={SEGMENTS} role="radiogroup" aria-label="Playback speed">
+                <div className={SEGMENTS} role="radiogroup" aria-label={t('speed')}>
                   {SPEEDS.map((s) => (
                     <button
                       key={s}
@@ -281,7 +290,7 @@ export function ReplayViewer({ day, player }: { day: string; player: string }) {
                   ))}
                 </div>
               </div>
-              <p className="font-hand text-[14px] text-foreground-muted">Space plays or pauses · ← → step · Shift + ← → ten steps</p>
+              <p className="font-hand text-[14px] text-foreground-muted">{t('keys')}</p>
             </div>
           )}
         </section>

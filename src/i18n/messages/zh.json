@@ -1,0 +1,3673 @@
+{
+  "common": {
+    "skipToContent": "跳到主要内容",
+    "closeDialog": "关闭对话框"
+  },
+  "language": {
+    "label": "语言",
+    "button": "语言：{name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — 畅玩 2048、五子棋等游戏",
+    "siteDescription": "现代网页游戏平台。畅玩经典益智游戏，冲击排行榜，与好友实时对战。",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "页面不存在 — Game Portal",
+    "pages": {
+      "games": {
+        "title": "全部游戏 — Game Portal",
+        "description": "浏览 Game Portal 的所有游戏：益智、街机、文字游戏和实时在线对战。"
+      },
+      "leaderboard": {
+        "title": "排行榜 — Game Portal",
+        "description": "Game Portal 每款游戏的最高分、最快用时和在线对战战绩。"
+      },
+      "daily": {
+        "title": "每日挑战 — Game Portal",
+        "description": "每天一局共享棋盘：所有人玩同一道谜题或同一轮计分，各玩一次，当日榜单只收录经过回放验证的成绩。保持连续天数可获得额外金币。"
+      },
+      "weekly": {
+        "title": "每周锦标赛 — Game Portal",
+        "description": "每周一款游戏，所有人使用相同的棋盘，各有五次排名机会。你经过回放验证的最好成绩决定排名，一周结束时整张榜单都能获得奖励。"
+      },
+      "rewards": {
+        "title": "奖励 — Game Portal",
+        "description": "每日签到、每日与每周任务、成就、赛季通行证、季节活动以及装扮商店。"
+      },
+      "friends": {
+        "title": "好友 — Game Portal",
+        "description": "你在 Game Portal 的好友：谁在线、在玩什么，以及进入你房间的邀请。"
+      },
+      "watch": {
+        "title": "直播对局 — Game Portal",
+        "description": "实时观看在线五子棋、国际象棋和单词接龙对局，一步一步看。"
+      },
+      "admin": {
+        "title": "管理后台 — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "首页",
+    "games": "游戏",
+    "daily": "每日",
+    "weekly": "每周",
+    "leaderboard": "排行榜",
+    "rewards": "奖励",
+    "watchLive": "观看直播",
+    "mainLabel": "主导航",
+    "mobileLabel": "移动端导航",
+    "brandHome": "Game Portal 首页",
+    "newInline": "+{count} 新",
+    "newSr": "（{count} 款新游戏）",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "rewardsReadySr": "（有奖励可领取）",
+    "rewardsTitle": "{coins} 金币 · 连续 {streak} 天 · 等级 {level}",
+    "rewardsLabel": "奖励：{coins} 金币，连续 {streak} 天，等级 {level}",
+    "rewardsLabelReady": "奖励：{coins} 金币，连续 {streak} 天，等级 {level}，有奖励可领取",
+    "coins": "{count, number} 金币",
+    "streak": "连续 {count} 天",
+    "level": "Lv {level}",
+    "signIn": "登录",
+    "signInTitle": "登录或选择用户名",
+    "avatarAlt": "{name} 的头像",
+    "profileTitle": "{name} - 查看资料、数据和历史",
+    "profileLabel": "{name} — 查看资料和数据"
+  },
+  "footer": {
+    "label": "页脚",
+    "allGames": "全部游戏",
+    "top": "顶部",
+    "backToTop": "回到顶部",
+    "blurb": "来自笔记本最后几页的 {games} 款游戏，其中 {live} 款支持在线房间。无需下载，无需密码。"
+  },
+  "status": {
+    "notFoundTitle": "此页面不存在",
+    "notFoundMessage": "链接可能已过期或输错了。每款游戏都能在游戏目录里一键找到。",
+    "browseGames": "浏览游戏",
+    "home": "首页",
+    "errorCode": "错误",
+    "errorTitle": "出了点问题",
+    "errorMessage": "此页面停止运行了。你已保存的分数和进度都很安全。请重试，或返回游戏目录。",
+    "tryAgain": "重试",
+    "reference": "参考编号 {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "画在<nb><hl>笔记本</hl></nb>最后几页的游戏，现在上线了。",
+      "intro": "{count} 款经典游戏，打开浏览器就能玩：Caro（五子棋）、国际象棋、扫雷、数独、方块消除等等。用房间码和好友对战。无需下载，无需密码。",
+      "playCaro": "玩 Caro",
+      "browseAll": "浏览全部 {count} 款游戏",
+      "serverNapping": "游戏服务器正在打盹。单人游戏仍可正常游玩。",
+      "countingOnline": "正在统计在线人数…",
+      "playersOnline": "<n>{count}</n> 名玩家在线",
+      "roomsOpen": "{count} 个房间开放中"
+    },
+    "dailyNote": {
+      "label": "每日挑战",
+      "today": "今天",
+      "board": "挑战",
+      "title": "每日<nb>{game}</nb>",
+      "oneBoard": "每天一局共享棋盘。",
+      "sameBoard": "所有人同一局，只有一次排名机会。",
+      "newBoardIn": "<b>{time}</b> 后更新",
+      "play": "玩今天的挑战"
+    },
+    "hiScores": {
+      "title": "高分榜",
+      "resting": "排行榜在休息，稍后再试。",
+      "empty": "还没有分数，来当第一名吧！",
+      "full": "完整排行榜"
+    },
+    "homework": {
+      "title": "今日作业",
+      "note": "午夜前交",
+      "handIn": "去奖励页交作业",
+      "done": "完成",
+      "progress": "进度 {progress}",
+      "play": "开始",
+      "playGame": "玩 {game}",
+      "signIn": "登录后即可保留打勾记录并领取金币。"
+    },
+    "hot": {
+      "title": "大家都在玩",
+      "note": "全班传着玩",
+      "all": "全部 {count} 款游戏"
+    },
+    "rooms": {
+      "title": "开放中的房间",
+      "note": "实时",
+      "watch": "观看对局",
+      "offline": "在线房间暂时无法使用。单人游戏仍可正常游玩——过几分钟再来对战吧。",
+      "loading": "正在点名…",
+      "empty": "还没有人在等待。开一个房间，把房间码发给好友：",
+      "host": "创建{game}房间",
+      "hostedBy": "房主 {name}",
+      "copied": "已复制！",
+      "copyFailed": "复制失败",
+      "copyCode": "复制房间码 {code}",
+      "join": "加入"
+    },
+    "newArrivals": {
+      "title": "笔记本新内容",
+      "note": "刚刚加入",
+      "cta": "试玩"
+    },
+    "comingSoon": {
+      "title": "以后再画的涂鸦",
+      "note": "即将推出",
+      "games": {
+        "signalbastion": {
+          "category": "策略",
+          "status": "开发中",
+          "description": "在六边形网格上守住中继网络，抵御无人机群。放置并连接炮塔，用墙壁改变敌群路线，并在波次之间升级。",
+          "features": [
+            "六边形网格放置，路径实时更新",
+            "六种炮塔，升级相互联动",
+            "无尽模式，每周更换种子"
+          ]
+        },
+        "pulselanes": {
+          "category": "节奏",
+          "status": "原型",
+          "description": "跟着浏览器里实时合成的配乐，在四条轨道上击打音符。随着节奏加快，保持连击不断。",
+          "features": [
+            "程序生成的 Web Audio 曲目",
+            "按难度调整的判定窗口",
+            "排行榜分数挑战"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "纸牌",
+          "status": "计划中",
+          "description": "太空中的悠闲接龙：用尽可能少的步数，把漂流的纸牌列收进四个站点。",
+          "features": [
+            "所有玩家共享的每日牌局",
+            "无限撤销，按步数计分",
+            "支持键盘和触屏拖动"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "轮到你了<dot>。</dot>",
+      "pick": "选一款游戏",
+      "today": "今日挑战"
+    },
+    "caro": {
+      "intro": "你执 <x>X</x>，电脑执 <o>O</o>。五子连珠获胜。",
+      "boardLabel": "Caro 练习棋盘，{size} x {size}。你执 X。",
+      "cellLabel": "第 {row} 行，第 {col} 列，{mark}",
+      "cellEmpty": "第 {row} 行，第 {col} 列，空",
+      "rematch": "再来一局？",
+      "draw": "平局",
+      "newGame": "新对局",
+      "fullCaro": "完整版 Caro",
+      "firstMove": "轮到你了，点任意格子",
+      "yourMove": "轮到你了",
+      "thinking": "电脑思考中…",
+      "won": "{moves} 步五子连珠！",
+      "lost": "电脑连成五子了。再来一局？",
+      "full": "棋盘下满，无人获胜",
+      "srWin": "你五子连珠，获胜了。",
+      "srDraw": "棋盘已满，平局。",
+      "srYouPlayed": "你下在第 {row} 行第 {col} 列。电脑思考中。",
+      "srBotWon": "电脑下在第 {row} 行第 {col} 列，连成五子。",
+      "srBotPlayed": "电脑下在第 {row} 行第 {col} 列。轮到你了。",
+      "srNewGame": "新对局，轮到你了。"
+    }
+  },
+  "quests": {
+    "plays": "完成 {count} 局游戏",
+    "playsGame": "{count, plural, one {玩一局{game}} other {玩 # 局{game}}}",
+    "score": "在一局{game}中得到 {count}+ 分",
+    "distinct": "玩 {count} 款不同的游戏",
+    "winsGame": "赢一局{game}（人机或在线）",
+    "wins": "{count, plural, one {战胜人机或对手一次} other {战胜人机或对手 # 次}}",
+    "minutes": "游玩 {count} 分钟",
+    "dailyQuests": "完成 {count} 个每日任务",
+    "checkins": "签到 {count} 天"
+  },
+  "dailyGoals": {
+    "2048": "最高分获胜。",
+    "sudoku": "最快解出者获胜。中等难度。",
+    "line98": "最高分获胜。",
+    "minesweeper": "最快清完者获胜。中级棋盘。",
+    "latticeburst": "最高分获胜。",
+    "wordle": "猜测次数最少者获胜，相同则比速度。",
+    "blockdrop": "最高分获胜。",
+    "nonogram": "最快解出者获胜。中等图案。"
+  },
+  "dailyBanner": {
+    "label": "每日挑战",
+    "today": "今天：<b>{game}</b>。所有人同一局，只有一次排名机会。",
+    "generic": "每天一局共享棋盘，一次排名机会，一条要保持的连续记录。",
+    "play": "玩今天的挑战"
+  },
+  "genres": {
+    "arcade": "街机",
+    "puzzle": "益智",
+    "strategy": "策略",
+    "duels": "对战",
+    "words": "文字"
+  },
+  "players": {
+    "solo": "单人",
+    "exact": "{count} 人",
+    "range": "{min}–{max} 人",
+    "minutes": "{value} 分钟"
+  },
+  "gameNote": {
+    "played": "玩过",
+    "playedTitle": "你在这款游戏中已有记录",
+    "roomsOpen": "{count} 个房间开放中",
+    "new": "新！"
+  },
+  "catalog": {
+    "title": "游戏",
+    "summary": "<n>{games}</n> 款游戏 · <n>{live}</n> 款支持在线房间",
+    "liveMatches": "{count} 场直播对局可观看",
+    "watchLive": "观看直播对局",
+    "filters": "筛选",
+    "search": "搜索游戏",
+    "genre": "类型",
+    "players": "玩家人数",
+    "tabs": {
+      "all": "全部游戏",
+      "new": "新游戏",
+      "arcade": "街机",
+      "puzzle": "益智",
+      "strategy": "策略",
+      "duels": "对战",
+      "words": "文字"
+    },
+    "playerFilter": {
+      "any": "不限",
+      "solo": "单人",
+      "multi": "2 人以上"
+    },
+    "featured": "老师推荐",
+    "count": "<n>{count}</n> 款游戏",
+    "newestFirst": "最新优先",
+    "aToZ": "按字母排序",
+    "empty": "没有符合筛选条件的游戏。",
+    "clear": "清除筛选"
+  },
+  "auth": {
+    "login": {
+      "helloIm": "你好，我是",
+      "newPlayer": "新玩家",
+      "title": "输入你的名字",
+      "subtitle": "选择一个用户名来保存分数并登上排行榜",
+      "pinTitle": "输入 PIN 码",
+      "pinSubtitle": "欢迎回来，{name}。请输入你的 4 位 PIN 码。",
+      "createTitle": "保护你的账号",
+      "createSubtitle": "新玩家“{name}”：设置一个 4 位 PIN 码，别人就无法使用你的名字。",
+      "confirmTitle": "确认 PIN 码",
+      "confirmSubtitle": "再输入一次同样的 4 位数字。",
+      "continue": "继续",
+      "next": "下一步",
+      "createAccount": "创建账号",
+      "signIn": "登录",
+      "close": "关闭登录对话框",
+      "username": "用户名",
+      "placeholder": "你的用户名...",
+      "pin": "PIN 码",
+      "newPin": "新 PIN 码",
+      "repeatPin": "再次输入 PIN 码",
+      "differentName": "换一个名字",
+      "saving": "保存中...",
+      "errorEmpty": "请输入用户名。",
+      "errorLength": "用户名长度须为 {min}–{max} 个字符。",
+      "errorDigits": "请输入完整的 4 位数字。",
+      "errorMismatch": "两次 PIN 码不一致，请重新设置。",
+      "hintName": "2–20 个字符，区分大小写（例如 \"long\" 和 \"Long\" 是两个不同的账号）。新玩家需要设置 4 位 PIN 码。",
+      "hintPin": "PIN 码连续输错五次，账号将被锁定 15 分钟。"
+    },
+    "pin": {
+      "savedTitle": "PIN 码已保存",
+      "changeTitle": "修改 PIN 码",
+      "protectTitle": "保护你的账号",
+      "savedDesc": "从现在起，用这个名字登录需要输入你的 PIN 码。其他设备已退出登录。",
+      "currentDesc": "输入当前的 PIN 码。",
+      "newDesc": "设置新的 4 位 PIN 码。",
+      "requiredDesc": "你的账号还没有 PIN 码，因此无法保存任何数据。设置一个 4 位 PIN 码，继续以你的身份游戏。",
+      "protectDesc": "任何人输入你的用户名都能以你的身份游戏。添加 4 位 PIN 码，只有你自己能用。",
+      "confirmDesc": "再输入一次同样的 4 位数字。",
+      "close": "关闭 PIN 码对话框",
+      "done": "完成",
+      "currentPin": "当前 PIN 码",
+      "newPin": "新 PIN 码",
+      "repeatPin": "再次输入 PIN 码",
+      "saving": "保存中...",
+      "save": "保存 PIN 码",
+      "next": "下一步",
+      "signOut": "退出登录",
+      "errorDigits": "请输入完整的 4 位数字。",
+      "errorMismatch": "两次 PIN 码不一致，请重试。"
+    }
+  },
+  "games": {
+    "2048": {
+      "description": "在网格上滑动数字方块，把它们合并起来，拼出 2048。一款需要策略也讲运气的单人益智游戏。"
+    },
+    "billiards": {
+      "description": "经典 8 球台球，采用 Matter.js 真实物理。用球杆瞄准，打进你的球，最后打进 8 号球获胜，支持在线对战和本地双人模式。"
+    },
+    "flappybird": {
+      "description": "点击扇动翅膀，穿过无尽的管道。掌握节奏，穿过越来越窄的缝隙，冲击你的最高分。"
+    },
+    "caro": {
+      "description": "经典五子连珠策略游戏。和朋友在同一台设备上对弈，或在线实时对战。"
+    },
+    "minesweeper": {
+      "description": "翻开安全的格子，穿越雷区。用逻辑推理标记地雷，在不踩雷的情况下清空棋盘！"
+    },
+    "wordle": {
+      "description": "在 6 次之内猜出一个 5 个字母的单词。每次猜测都会给出线索——绿色、黄色或灰色——帮你破解答案。"
+    },
+    "sudoku": {
+      "description": "填满 9x9 网格，使每一列、每一行以及每个 3x3 宫格都包含 1 到 9 的全部数字。"
+    },
+    "wordchain": {
+      "description": "快节奏的多人文字游戏。接龙规则：下一个单词必须以上一个单词的最后一个字母开头。支持英语和越南语！"
+    },
+    "aimtrainer": {
+      "description": "测试你的反应和精准度。在 60 秒内尽可能多地击中目标，并查看你的点击准确率。"
+    },
+    "monopoly": {
+      "description": "经典地产交易桌游。掷骰子、买地产、收租金，在 2–4 人实时对局中让对手破产。"
+    },
+    "chess": {
+      "description": "王者的策略游戏。标准国际象棋规则的实时双人对战，每方 15 分钟棋钟，并以 FEN 同步棋局。"
+    },
+    "pikachu": {
+      "description": "传奇的三折线动物连连看。用畅通无阻的连线连接相同的图块，触发连击闪电风暴，赶在倒计时结束前完成。"
+    },
+    "line98": {
+      "description": "经典彩色连珠益智游戏。在 9×9 棋盘上移动彩球，让 5 个以上同色球连成一线。交叉连线可得连击分，越长奖励越多！"
+    },
+    "neonsnake": {
+      "description": "经典贪吃蛇的高速赛博朋克版本。在霓虹网格上穿行，吞下发光的能量块，把反应速度推向极限。"
+    },
+    "blockdrop": {
+      "description": "经典下落方块益智游戏，配上闪亮的 3D 宝石。旋转方块、填满整行、消除行数，挑战越来越快的下落速度。"
+    },
+    "eggpop": {
+      "description": "经典史前泡泡龙。瞄准并借墙反弹，让 3 个以上同色恐龙蛋相连即可消除，并在蛋落地前触发连锁掉落！"
+    },
+    "nonogram": {
+      "description": "经典日式数字填图逻辑游戏。根据行列的数字线索填满霓虹格子，揭开隐藏的像素画，在不出错的前提下赶在时间结束前完成。"
+    },
+    "spaceinvaders": {
+      "description": "复古街机太空射击游戏。抵御一波波赛博外星舰队保卫地球，躲开俯冲轰炸，收集 EMP 道具，消灭无畏舰首领。"
+    },
+    "typecomet": {
+      "description": "轨道上的打字防御街机游戏。用首字母锁定下落的彗星，打出整个单词将其击落，在一波波重型彗星中守护你的空间站：根据越南语释义和音标打英语单词，或输入日语罗马字、汉语拼音。也可以开 1v1 房间：连击会把重型彗星送给对手。"
+    },
+    "brickbreaker": {
+      "description": "高速街机体素打砖块。反弹激光充能球，收集多球道具，解锁火箭发射器，击碎坚不可摧的砖块首领。"
+    },
+    "tankbattle": {
+      "description": "赛博网格上的俯视角悬浮坦克竞技场。占领上行站，让炮弹在钢墙上反弹，控制炮管热量，迎战九种敌方单位——从带护盾的壁垒到会闪现的幻影——每第 4 个区域还有多阶段首领核心。"
+    },
+    "mazemuncher": {
+      "description": "每一关都驾驶无人机穿过全新的随机迷宫。连续收集数据块形成连击，避开四个巡逻的哨兵，再进入超载状态在它们重组前将其击倒。"
+    },
+    "latticeburst": {
+      "description": "每次把三个方块拖到 8×8 网格上，填满整行整列即可爆破。连续消除可提升连击倍率，存档的对局随时都能继续。"
+    },
+    "trex": {
+      "description": "Chrome 经典的离线小恐龙游戏。跳过仙人掌，躲开翼龙，在这场无尽奔跑中冲击最高分！"
+    },
+    "battleship": {
+      "description": "投入战术海战。巧妙部署你的舰队，在这款经典实时多人游戏中击沉敌舰。"
+    }
+  },
+  "progress": {
+    "achievements": {
+      "names": {
+        "flappybird-score-1": "起飞",
+        "flappybird-score-2": "管道梦想",
+        "flappybird-score-3": "羽量级传奇",
+        "trex-score-1": "第一步",
+        "trex-score-2": "仙人掌闪避者",
+        "trex-score-3": "拒绝灭绝",
+        "2048-score-1": "合并学徒",
+        "2048-score-2": "方块战术家",
+        "2048-score-3": "网格大师",
+        "neonsnake-score-1": "幼蛇",
+        "neonsnake-score-2": "长尾巴",
+        "neonsnake-score-3": "无尽盘绕",
+        "blockdrop-score-1": "堆叠者",
+        "blockdrop-score-2": "消行者",
+        "blockdrop-score-3": "落块建筑师",
+        "eggpop-score-1": "敲蛋手",
+        "eggpop-score-2": "连锁爆破手",
+        "eggpop-score-3": "清巢者",
+        "brickbreaker-score-1": "敲砖手",
+        "brickbreaker-score-2": "破墙者",
+        "brickbreaker-score-3": "挡板大师",
+        "spaceinvaders-score-1": "学员",
+        "spaceinvaders-score-2": "舰队王牌",
+        "spaceinvaders-score-3": "行星守护者",
+        "typecomet-score-1": "敲键手",
+        "typecomet-score-2": "彗星召唤者",
+        "typecomet-score-3": "键击传奇",
+        "tankbattle-score-1": "履带新兵",
+        "tankbattle-score-2": "区域突破者",
+        "tankbattle-score-3": "钢铁指挥官",
+        "mazemuncher-score-1": "比特啃食者",
+        "mazemuncher-score-2": "迷宫奔跑者",
+        "mazemuncher-score-3": "核心吞噬者",
+        "latticeburst-score-1": "火花",
+        "latticeburst-score-2": "连锁反应",
+        "latticeburst-score-3": "网格贤者",
+        "line98-score-1": "排成一线",
+        "line98-score-2": "色彩编织者",
+        "line98-score-3": "98 大师",
+        "pikachu-score-1": "寻对者",
+        "pikachu-score-2": "配对高手",
+        "pikachu-score-3": "连线传奇",
+        "aimtrainer-score-1": "稳定之手",
+        "aimtrainer-score-2": "神射手",
+        "aimtrainer-score-3": "百发百中",
+        "caro-wins-1": "五子连珠",
+        "caro-wins-2": "棋盘战术家",
+        "caro-wins-3": "Caro 大师",
+        "chess-wins-1": "将死",
+        "chess-wins-2": "开局理论",
+        "chess-wins-3": "国际象棋大师",
+        "battleship-wins-1": "第一轮齐射",
+        "battleship-wins-2": "舰队上将",
+        "battleship-wins-3": "海洋霸主",
+        "monopoly-wins-1": "第一张地契",
+        "monopoly-wins-2": "地产大亨",
+        "monopoly-wins-3": "商业巨子",
+        "wordchain-wins-1": "文字匠",
+        "wordchain-wins-2": "接龙守护者",
+        "wordchain-wins-3": "词汇冠军",
+        "billiards-wins-1": "完美开球",
+        "billiards-wins-2": "袋口猎手",
+        "billiards-wins-3": "球台大师",
+        "typecomet-wins-1": "决斗者",
+        "typecomet-wins-2": "飞速手指",
+        "typecomet-wins-3": "决斗冠军",
+        "wordle-wins-1": "五个字母",
+        "wordle-wins-2": "单词侦探",
+        "wordle-wins-3": "Wordle 贤者",
+        "minesweeper-clear-msBestBeginner": "安全排查",
+        "minesweeper-clear-msBestIntermediate": "雷区行者",
+        "minesweeper-clear-msBestExpert": "炸弹低语者",
+        "sudoku-clear-sudokuBestEasy": "数字新手",
+        "sudoku-clear-sudokuBestMedium": "网格逻辑家",
+        "sudoku-clear-sudokuBestHard": "数独宗师",
+        "nonogram-clear-nonogramBestEasy": "像素画家",
+        "nonogram-clear-nonogramBestMedium": "解图者",
+        "nonogram-clear-nonogramBestHard": "数织艺术家",
+        "meta-plays-1": "热身",
+        "meta-plays-2": "常客",
+        "meta-plays-3": "马拉松选手",
+        "meta-explorer-1": "好奇宝宝",
+        "meta-explorer-2": "探险家",
+        "meta-explorer-3": "全收集达人",
+        "meta-rival-1": "首胜",
+        "meta-rival-2": "挑战者",
+        "meta-rival-3": "冠军",
+        "meta-streak-1": "一周连续",
+        "meta-streak-2": "一月连续",
+        "meta-streak-3": "从未中断",
+        "meta-level-1": "新星",
+        "meta-level-2": "老练",
+        "meta-level-3": "精英",
+        "meta-quests-1": "跑腿达人",
+        "meta-quests-2": "任务猎人",
+        "meta-quests-3": "任务传奇",
+        "meta-minutes-1": "满一小时",
+        "meta-minutes-2": "专注玩家",
+        "meta-minutes-3": "终身玩家",
+        "meta-events-1": "节日气氛",
+        "meta-events-2": "庆典常客",
+        "meta-events-3": "每个节日",
+        "secret-wordle-ace": "一杆进洞",
+        "secret-2048-tile": "那个数字",
+        "secret-night-owl": "夜猫子",
+        "secret-second-wind": "重振旗鼓",
+        "secret-collector": "收藏家"
+      },
+      "hidden": "继续游戏即可发现",
+      "desc": {
+        "score": "在{game}中得到 {target}+ 分",
+        "wins": "赢得 {target} 局{game}",
+        "winsWordle": "解出 {target} 个 Wordle",
+        "winsTypecomet": "赢得 {target} 场 Keystroke Comet 对决",
+        "clear": "以{level}难度通关{game}",
+        "meta": {
+          "plays": "完成 {target} 局游戏",
+          "explorer": "玩 {target} 款不同的游戏",
+          "rival": "赢得 {target} 场在线对局",
+          "streak": "达成连续签到 {target} 天",
+          "level": "达到玩家等级 {target}",
+          "quests": "完成 {target} 个任务",
+          "minutes": "累计游玩 {target} 分钟",
+          "events": "参加 {target} 次季节活动"
+        },
+        "secret": {
+          "secret-wordle-ace": "第一次猜测就解出 Wordle",
+          "secret-2048-tile": "拼出 2048 方块",
+          "secret-night-owl": "在午夜到凌晨 4 点之间完成一局游戏",
+          "secret-second-wind": "使用续关让一局继续",
+          "secret-collector": "拥有 10 件装扮"
+        }
+      },
+      "levels": {
+        "msBestBeginner": "初级",
+        "msBestIntermediate": "中级",
+        "msBestExpert": "高级",
+        "sudokuBestEasy": "简单",
+        "sudokuBestMedium": "中等",
+        "sudokuBestHard": "困难",
+        "nonogramBestEasy": "简单",
+        "nonogramBestMedium": "中等",
+        "nonogramBestHard": "困难"
+      },
+      "tiers": {
+        "bronze": "铜",
+        "silver": "银",
+        "gold": "金",
+        "secret": "秘密"
+      }
+    },
+    "cosmetics": {
+      "frame-steel": "钢之环",
+      "frame-orbit": "轨道之环",
+      "frame-bronze": "青铜之环",
+      "frame-silver": "白银之环",
+      "frame-gold": "黄金之环",
+      "title-enthusiast": "街机爱好者",
+      "title-strategist": "战略家",
+      "title-speedrunner": "速通玩家",
+      "title-high-roller": "豪掷玩家",
+      "title-rookie": "新人",
+      "frame-calendar": "忠实之环",
+      "title-regular": "常客",
+      "title-weekly-champion": "每周冠军",
+      "frame-frost": "霜之环",
+      "frame-holly": "冬青之环",
+      "title-snow-runner": "雪地奔跑者",
+      "frame-firework": "烟花之环",
+      "title-countdown": "倒计时英雄",
+      "frame-blossom": "梅花之环",
+      "frame-envelope": "红包之环",
+      "title-lucky-star": "幸运星",
+      "frame-heart": "甜心之环",
+      "title-sweetheart": "甜心",
+      "frame-flower": "玫瑰之环",
+      "title-bloom": "盛放",
+      "frame-star": "金星之环",
+      "title-unity": "团结",
+      "frame-banner": "国庆之环",
+      "title-patriot": "国家之星",
+      "frame-sun": "阳光之环",
+      "title-summer": "夏日微风",
+      "frame-lantern": "灯笼之环",
+      "frame-moon": "满月之环",
+      "title-lantern": "提灯人",
+      "frame-pumpkin": "丰收之环",
+      "title-night-wanderer": "夜行者",
+      "seasonRing": "第 {n} 赛季之环",
+      "seasonChampion": "第 {n} 赛季冠军",
+      "seasonVeteran": "第 {n} 赛季老兵"
+    },
+    "season": "第 {n} 赛季",
+    "chips": {
+      "christmas": "冬日",
+      "newyear": "新年",
+      "tet": "春节",
+      "valentine": "情人节",
+      "womensday": "妇女节",
+      "reunification": "30/4",
+      "summer": "夏日",
+      "nationalday": "2/9",
+      "midautumn": "中秋",
+      "halloween": "万圣节"
+    },
+    "events": {
+      "tet": {
+        "name": "农历新年",
+        "tagline": "每天拆一个红包，冲击春季排行榜。"
+      },
+      "midautumn": {
+        "name": "中秋节",
+        "tagline": "提灯赏月：在满月下领取月饼礼物。"
+      },
+      "newyear": {
+        "name": "新年倒计时",
+        "tagline": "用一波奖励迎接新年。"
+      },
+      "christmas": {
+        "name": "冬日灯火",
+        "tagline": "整个十二月，降临节日历的每扇门后都有礼物。"
+      },
+      "valentine": {
+        "name": "情人节周",
+        "tagline": "和特别的人一起玩街机。"
+      },
+      "womensday": {
+        "name": "国际妇女节",
+        "tagline": "3 月 8 日，为每位玩家送上鲜花。"
+      },
+      "womensday-oct": {
+        "name": "越南妇女节",
+        "tagline": "10 月 20 日，为每位玩家送上鲜花。"
+      },
+      "reunification": {
+        "name": "统一节与劳动节",
+        "tagline": "30/4 和 1/5 的游戏长假。"
+      },
+      "summer": {
+        "name": "暑假",
+        "tagline": "放假啦：两周阳光加成。"
+      },
+      "nationalday": {
+        "name": "国庆节",
+        "tagline": "用金星奖励庆祝 2/9。"
+      },
+      "halloween": {
+        "name": "丰收之夜",
+        "tagline": "秋叶与夜间游戏的惊悚一周。"
+      }
+    },
+    "eventQuests": {
+      "plays": "活动期间完成 {count} 局游戏",
+      "checkins": "在 {count} 个活动日签到",
+      "dailyQuests": "活动期间完成 {count} 个每日任务",
+      "featured": "在 {game} 中得到 {target}+ 分"
+    },
+    "boards": {
+      "weekly": "每周 {game} · {date} 那一周",
+      "event": "{year} {name}"
+    },
+    "secretName": "隐藏成就",
+    "notices": {
+      "unlocked": "解锁 {name}",
+      "level": "等级 {level}",
+      "levelUp": "你升级了",
+      "questComplete": "任务完成",
+      "claimReward": "领取奖励吧",
+      "botWinsMaxed": "今日人机胜场已达上限",
+      "botWinsMaxedDetail": "每天只计 {count} 次人机胜场；在线胜场始终计入",
+      "streakSaved": "连签已保住",
+      "freezesUsed": "使用了 {count} 次连签冻结",
+      "checkinDay": "第 {day} 天签到",
+      "streakDays": "连续 {count} 天",
+      "welcomeBack": "欢迎回来",
+      "welcomeBackDetail": "回归礼物",
+      "monthDays": "本月 {count} 天",
+      "monthMilestone": "每月签到里程碑",
+      "questReward": "任务奖励",
+      "dailySweep": "每日全清",
+      "dailySweepDetail": "三个每日任务全部完成",
+      "weeklyChest": "每周宝箱",
+      "weeklyChestDetail": "所有每周任务完成 · +1 连签冻结",
+      "tier": "第 {tier} 级",
+      "eventQuestReward": "活动任务奖励",
+      "eventComplete": "{name} 完成",
+      "eventCompleteDetail": "所有活动任务完成",
+      "eventGift": "{name} · 第 {day} 天礼物",
+      "bought": "已购买 {name}",
+      "coinsSpent": "−{count} 金币",
+      "rank": "第 {rank} 名",
+      "weeklyPrize": "每周锦标赛奖励",
+      "finalReward": "最终排行榜奖励",
+      "dailyChallenge": "每日挑战"
+    }
+  },
+  "toasts": {
+    "kinds": {
+      "achievement": "成就解锁",
+      "level": "升级",
+      "quest": "任务",
+      "checkin": "签到",
+      "event": "活动",
+      "trophy": "排行榜",
+      "season": "赛季通行证",
+      "friends": "好友",
+      "rewards": "奖励"
+    },
+    "xp": "+{xp} 经验",
+    "dismiss": "关闭通知"
+  },
+  "profile": {
+    "rewards": {
+      "heading": "成就",
+      "unlocked": "已解锁 <b>{count}</b>",
+      "gold": "金 <b>{count}</b>",
+      "bestStreak": "最长连签 <b>{count}</b>"
+    },
+    "records": {
+      "cardLabel": "{game}：{label} {value}。玩 {game}",
+      "notPlayed": "还没玩过",
+      "duel": "对战",
+      "title": "游戏记录",
+      "filter": "筛选记录",
+      "filters": {
+        "all": "全部",
+        "solo": "单人与街机",
+        "duel": "对战"
+      },
+      "playedOnly": "只看玩过的",
+      "empty": "此视图中还没有记录。",
+      "ledger": "对战记录",
+      "noDuels": "还没有对战。在 Chess、Caro 或 Battleship 中开个房间，记录就会出现。",
+      "wordle": "Wordle 猜测次数",
+      "avg": "平均 <b>{avg}</b>",
+      "noWordle": "还没玩过 Wordle。解开一局后，这里会显示你的猜测分布。",
+      "byGuesses": "按猜测次数统计的胜局",
+      "solvedOf": "{played} 局中解开 {solved} 局",
+      "labels": {
+        "rating": "等级分",
+        "peak": "最高",
+        "wins": "胜",
+        "losses": "负",
+        "played": "场次",
+        "topTile": "最大方块",
+        "topLevel": "最高关卡",
+        "accuracy": "准确率",
+        "duelWins": "对战胜场",
+        "duels": "对战",
+        "duelRating": "对战等级分",
+        "grid5": "5×5",
+        "grid10": "10×10",
+        "grid15": "15×15",
+        "bestScore": "最高分",
+        "beginner": "初级",
+        "intermediate": "中级",
+        "expert": "专家",
+        "easy": "简单",
+        "medium": "中等",
+        "hard": "困难",
+        "solved": "已解开",
+        "winRate": "胜率",
+        "fastestClear": "最快通关",
+        "solveRate": "解开率"
+      }
+    },
+    "header": {
+      "changeAvatar": "更换头像",
+      "newName": "新用户名",
+      "saving": "保存中…",
+      "save": "保存",
+      "cancel": "取消",
+      "you": "这是你",
+      "level": "Lv {level}",
+      "joined": "加入于 {date}",
+      "compare": "和我比较",
+      "rename": "改名",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "copyLink": "复制链接",
+      "logout": "退出登录"
+    },
+    "history": {
+      "difficulty": "{level, select, easy {简单} medium {中等} hard {困难} beginner {初级} intermediate {中级} expert {专家} other {普通}}",
+      "level": "第 {n} 关",
+      "wave": "第 {n} 波",
+      "duel": "对战",
+      "sector": "第 {n} 区",
+      "stage": "第 {n} 关",
+      "lines": "{count} 行",
+      "moves": "{count} 步",
+      "accuracy": "准确率 {pct}%",
+      "tile": "方块 {n}",
+      "soloRun": "单人游戏",
+      "vs": "对阵 {names}",
+      "solo": "单人",
+      "vsLabel": "对阵",
+      "bot": "{name}（机器人）",
+      "practiceHint": "与机器人的练习赛，不计入排行榜。",
+      "practice": "练习",
+      "pts": "分",
+      "result": "{result, select, win {胜} draw {平} loss {负} other {已玩}}",
+      "ratingAfter": "本场后等级分：{rating}",
+      "title": "比赛记录",
+      "count": "{count, plural, other {已记录 {n} 场比赛}}",
+      "countIn": "{count, plural, other {{game} 共 {n} 场}}",
+      "filter": "按游戏筛选",
+      "allGames": "所有游戏",
+      "error": "无法加载比赛记录。",
+      "retry": "重试",
+      "loading": "正在加载比赛",
+      "empty": "还没有比赛记录。",
+      "emptyGame": "还没有 {game} 的比赛记录。",
+      "loadingMore": "加载中…",
+      "more": "加载更多"
+    },
+    "page": {
+      "gamesPlayed": "玩过的游戏",
+      "gamesPlayedHint": "共 {total} 款有记录",
+      "duelRecord": "对战战绩",
+      "duelsHint": "{count, plural, other {{n} 场对战}}",
+      "duelWinRate": "对战胜率",
+      "duelWinRateHint": "所有对战游戏",
+      "matches": "比赛",
+      "matchesHint": "已记录，所有游戏",
+      "back": "排行榜",
+      "loading": "正在加载玩家资料",
+      "unavailable": "资料不可用",
+      "notFound": "找不到该玩家",
+      "unavailableNote": "暂时无法加载资料。请检查网络后重试。",
+      "notFoundNote": "没有名为“{name}”的玩家，对方可能已改名。",
+      "retry": "重试",
+      "browse": "浏览排行榜",
+      "summary": "玩家概览",
+      "breakdowns": "详细统计"
+    },
+    "meta": {
+      "title": "{name} — 玩家资料 · Game Portal",
+      "description": "{name} 在 Game Portal 上的记录、对战战绩和比赛历史。"
+    }
+  },
+  "eventBanner": {
+    "daysLeft": "还剩 {count} 天",
+    "starts": "{date} 开始",
+    "dates": "日期",
+    "featured": "精选游戏",
+    "rewards": "奖励",
+    "rewardsText": "每日礼物 · 限定装扮",
+    "open": "打开活动",
+    "play": "玩 {game}"
+  },
+  "continueOffer": {
+    "title": "继续这一局？",
+    "stage": "{kind, select, Tier {阶段} Level {等级} Wave {波次} Sector {区域} Difficulty {难度} other {关卡}} <n>{stage}</n> · 每局只能续一次",
+    "youHave": "你有 {coins}",
+    "continuing": "正在继续...",
+    "pay": "花 <coin></coin> <n>{cost}</n> 继续",
+    "notEnough": "金币不足：去奖励页赚取更多",
+    "end": "结束本局"
+  },
+  "errors": {
+    "server": "服务器错误",
+    "generic": "出错了",
+    "actionFailed": "操作失败",
+    "network": "网络错误",
+    "networkRetry": "网络错误，请重试。",
+    "invalidRequest": "请求无效",
+    "tooMany": "请求过多",
+    "tooManySlow": "请求过多，请放慢速度。",
+    "tooManyWait": "请求过多，请等一分钟。",
+    "tooManyAttempts": "尝试次数过多，请等一分钟。",
+    "tooManySignIns": "登录尝试过多，请等一分钟。",
+    "tooManyPinNetwork": "此网络的 PIN 尝试过多，请稍后再试。",
+    "pinLocked": "PIN 错误次数过多，此账号已锁定 15 分钟。",
+    "tooManySessions": "开局过于频繁，请放慢速度。",
+    "tooManyMatches": "提交对局过于频繁，请放慢速度。",
+    "tooManyRenewals": "续期过于频繁，请放慢速度。",
+    "tooManyScores": "分数提交过于频繁，请放慢速度。",
+    "tooManyGuesses": "猜得太快了，请放慢速度。",
+    "tooManySimultaneous": "同时更新过多，请重试",
+    "tooManyRooms": "创建房间过多，请等一分钟。",
+    "signInAgain": "请重新登录",
+    "signInAccountAgain": "请重新登录此账号",
+    "pinChanged": "你的 PIN 已更改，请重新登录",
+    "differentPlayer": "已登录为其他玩家",
+    "accountNotFound": "找不到账号",
+    "userNotFound": "找不到用户",
+    "playerNotFound": "找不到玩家。",
+    "noPlayerName": "没有这个名字的玩家。",
+    "suspended": "此账号已被停用",
+    "needsPin": "保存进度前请为此账号设置 4 位 PIN",
+    "pinDigits": "PIN 必须是 4 位数字",
+    "pinEasy": "这个 PIN 太容易猜到，请换一个。",
+    "pinWrongCurrent": "当前 PIN 不正确",
+    "legacyClosed": "此账号没有 PIN，只能在以前登录过的设备上打开。",
+    "usernameJustTaken": "这个用户名刚被占用，请改为登录。",
+    "usernameTaken": "用户名已被占用",
+    "usernameRequired": "请输入用户名",
+    "usernameChars": "用户名只能使用字母、数字、空格和 . _ -",
+    "usernameLetter": "用户名至少需要一个字母或数字",
+    "imageTooLarge": "图片太大，请选择更小的图片。",
+    "imageUnder15": "图片必须小于 15 MB",
+    "chooseImage": "请选择图片文件",
+    "notImage": "无法将此文件读取为图片",
+    "noImageProcessing": "此浏览器不支持图片处理",
+    "avatarType": "头像必须是 PNG、JPEG、WebP 或 GIF 图片",
+    "avatarFailed": "头像更新失败",
+    "sessionExpired": "游戏会话已过期，请开始新游戏。",
+    "runTooOld": "这局太久了，无法记录，请开始新游戏。",
+    "runTooOldContinue": "这局太久了，无法继续，请开始新游戏。",
+    "scoreRecorded": "本局分数已记录",
+    "matchRecorded": "本局对战已记录",
+    "scoreFailed": "分数保存失败",
+    "matchFailed": "对局记录失败",
+    "sessionFailed": "游戏会话初始化失败",
+    "renewFailed": "游戏会话续期失败",
+    "leaderboardFailed": "排行榜加载失败",
+    "matchesFailed": "对局加载失败",
+    "activityFailed": "动态加载失败",
+    "rivalsFailed": "对手加载失败",
+    "h2hFailed": "无法计算交手记录",
+    "friendsFailed": "好友加载失败",
+    "rewardsFailed": "奖励加载失败",
+    "continueFailed": "无法继续",
+    "accountFailed": "账号加载失败",
+    "searchFailed": "搜索失败",
+    "signInBot": "请登录以记录人机对局",
+    "checkedIn": "今天已签到",
+    "checkinLocked": "今天完成一局即可签到",
+    "questNotFound": "找不到任务",
+    "questNotDone": "任务尚未完成",
+    "rewardClaimed": "奖励已领取",
+    "nothingToClaim": "暂无可领取的奖励",
+    "questSwapDone": "已完成的任务不能更换",
+    "questSwapped": "今天已经更换过任务",
+    "invalidTier": "等级无效",
+    "tierNotReached": "尚未达到该等级",
+    "tierClaimed": "该等级奖励已领取",
+    "noEvent": "当前没有活动",
+    "eventQuestNotFound": "找不到活动任务",
+    "eventQuestNotDone": "活动任务尚未完成",
+    "noGift": "今天没有礼物",
+    "giftOpened": "今天的礼物已经打开了",
+    "notForSale": "此物品目前不出售",
+    "alreadyOwned": "你已经拥有它了",
+    "notEnoughCoins": "金币不足",
+    "notOwned": "你没有这个物品",
+    "invalidSlot": "槽位无效",
+    "invalidItem": "物品无效",
+    "noPrize": "那一周没有奖品",
+    "prizeClaimed": "奖品已领取",
+    "weekOpen": "本周尚未结束",
+    "noContinues": "此游戏不能续关",
+    "noContinuesLeft": "本局已没有续关次数",
+    "noContinuesDaily": "每日挑战不能续关",
+    "noContinuesWeekly": "每周锦标赛不能续关",
+    "runOtherPlayer": "这局属于其他玩家",
+    "runExpired": "这局已过期",
+    "signInDaily": "登录后即可参加每日挑战",
+    "signInWeekly": "登录后即可参加每周锦标赛",
+    "dailyPlayed": "你今天已经玩过每日挑战了",
+    "notDailyGame": "这不是今天每日挑战的游戏",
+    "notWeeklyGame": "这不是本周锦标赛的游戏",
+    "dailyFailed": "每日挑战加载失败",
+    "weeklyFailed": "每周锦标赛加载失败",
+    "attemptFailed": "无法开始本次挑战",
+    "replayFailed": "回放加载失败",
+    "noReplay": "该玩家没有回放",
+    "unknownReplay": "未知的回放",
+    "replayLocked": "完成今天的每日挑战后才能观看今天的回放",
+    "wordNotInList": "单词不在词表中",
+    "noGuesses": "没有猜测次数了",
+    "alreadyWon": "这局已经赢了",
+    "guessFailed": "无法检查猜测",
+    "requestSent": "请求已发送。",
+    "alreadyFriends": "你们已经是好友了。",
+    "thatsYou": "那是你自己。",
+    "friendLimitOther": "该玩家的好友已达上限。",
+    "requestsFull": "该玩家目前无法接收更多请求。",
+    "requestChanged": "该请求已变化，请刷新后重试。",
+    "requestGone": "该请求已不存在。",
+    "inviteFailed": "邀请发送失败。",
+    "roomCodeEmpty": "请输入房间码。",
+    "roomCodeLength": "房间码由 6 个字母或数字组成。",
+    "roomNotFound": "找不到房间。",
+    "roomFull": "房间已满。",
+    "roomStarted": "这个房间的游戏已经开始了。",
+    "nameInRoom": "房间里已有同名玩家。",
+    "hostOnly": "只有房主可以开始游戏。",
+    "roomExpired": "房间已过期：3 分钟内未开始游戏。",
+    "leaveToWatch": "离开自己的房间才能观看其他对局。",
+    "serverRestarting": "服务器正在重启，请稍后再试。",
+    "opponentLeft": "对手已断开连接。",
+    "cannotRestart": "无法重新开始：对手已离开房间。",
+    "cannotWatch": "无法观看这场对局。",
+    "notYourTurn": "还没轮到你",
+    "invalidMove": "无效的走法",
+    "invalidFleet": "舰队布置无效。",
+    "wordUsed": "这个词已经用过了！",
+    "wordEmpty": "单词不能为空。",
+    "waitingOpponent": "等待对手加入...",
+    "reasonRequired": "请填写理由（至少 3 个字符）",
+    "adminOnly": "仅限管理员",
+    "suspendSelf": "你不能停用自己的账号",
+    "tooManyPinsWait": "PIN 错误次数过多，请 {count} 分钟后再试。",
+    "pinWrongLeft": "PIN 错误，还剩 {count} 次机会。",
+    "friendLimit": "你已有 {count} 位好友。删除一位才能添加新好友。",
+    "outgoingLimit": "你有 {count} 个请求在等待，请先取消一些。",
+    "weeklyAttemptsUsed": "你本周的 {count} 次挑战已全部用完",
+    "usernameLength": "用户名长度须为 {min}–{max} 个字符",
+    "serverOffline": "游戏服务器离线。",
+    "serverNoAnswer": "游戏服务器无响应。",
+    "loginFailed": "登录失败",
+    "notSignedIn": "尚未登录",
+    "renameFailed": "无法更改用户名",
+    "cantWatchGame": "此游戏无法观战。",
+    "playingHere": "你正在这个房间里游戏。",
+    "tooManySpectators": "这场比赛的观众太多了。",
+    "avatarUpdateFailed": "无法更新头像",
+    "wordStartLetter": "单词必须以字母“{letter}”开头",
+    "wordStartWith": "单词必须以“{start}”开头",
+    "notEnglishWord": "“{word}”不是有效的英文单词。",
+    "notVietnameseWord": "“{word}”不是有效的越南语复合词。",
+    "roomExpiredShort": "房间已过期。",
+    "roomExpiredNobody": "房间已过期：3 分钟内无人加入。",
+    "mpSellTurn": "只能在自己的回合出售地产。",
+    "mpWorldCupNow": "现在无法选择世界杯主办地。",
+    "mpChanceNow": "现在无法选择机会卡目标。",
+    "mpTourNow": "现在无法使用环球旅行。",
+    "mpBadDestination": "目的地无效。不能停在角落、机会或税务格。",
+    "mpBadSell": "无法出售该地产。",
+    "mpPickDemolish": "必须选择一块对手的地产来拆除。",
+    "mpPickOpponent": "必须选择一块对手的地产。",
+    "mpNothingToSkip": "没有可跳过的操作。",
+    "mpNoHouses": "该地产没有可降级的房屋。",
+    "mpOwnedOther": "该地产已被他人拥有。",
+    "mpOwned": "该地产已有主人。",
+    "mpShieldDemolish": "该地产受护盾保护，无法拆除！",
+    "mpShieldBlackout": "该地产受护盾保护，不受停电影响！",
+    "mpShield": "该地产受护盾保护！",
+    "mpNotForSale": "该格无法购买。",
+    "mpNoUpgrade": "该格无法升级。",
+    "mpOwnOnly": "只能选择自己的地产。",
+    "mpShieldOwn": "只能给自己的地产加护盾。",
+    "mpNotYours": "你不拥有该地产。",
+    "sessionInvalid": "游戏会话无效。",
+    "sessionRequired": "需要游戏会话。",
+    "unknownGame": "未知的游戏。",
+    "sessionOwner": "该游戏会话属于其他账号。",
+    "unknownAction": "未知操作。"
+  },
+  "resultNote": {
+    "win": "胜",
+    "loss": "负",
+    "draw": "平"
+  },
+  "botSetup": {
+    "title": "人机对战",
+    "intro": "和电脑练习。对局会保存到你的对战记录，但不计入排行榜。",
+    "difficulty": "难度",
+    "levels": {
+      "easy": "简单",
+      "medium": "中等",
+      "hard": "困难"
+    },
+    "hints": {
+      "easy": "会犯错，适合学习",
+      "medium": "下得稳健，但看不到深层战术",
+      "hard": "会往后算好几步"
+    },
+    "youPlay": "你执",
+    "yourSide": "你的一方",
+    "start": "开始练习",
+    "signInHint": "登录后可将人机对局保存到对战记录。",
+    "save": {
+      "saving": "正在保存到对战记录...",
+      "saved": "已保存到对战记录，不计排名。",
+      "failed": "无法将这局保存到记录中。",
+      "guest": "登录后可将人机对局保存到对战记录。"
+    }
+  },
+  "h2h": {
+    "loading": "正在加载交手记录…",
+    "unavailable": "暂无与 {name} 的交手记录",
+    "first": "首次对阵 <b>{name}</b>",
+    "label": "交手",
+    "wins": "{count}胜",
+    "losses": "{count}负",
+    "draws": "{count}平"
+  },
+  "friends": {
+    "toasts": {
+      "request": "{name} 向你发送了好友请求",
+      "accepted": "{name} 接受了你的好友请求",
+      "declined": "{name} 拒绝了你的邀请"
+    },
+    "button": {
+      "add": "加好友",
+      "accept": "接受好友请求",
+      "cancelTitle": "取消请求",
+      "sent": "已发送请求 · 取消",
+      "confirmRemove": "将 {name} 从好友中删除？",
+      "keep": "保留",
+      "friendsLabel": "已与 {name} 成为好友。删除？",
+      "friends": "好友"
+    },
+    "invite": {
+      "label": "来自 {name} 的邀请",
+      "heading": "邀请",
+      "text": "<b>{name}</b> 邀请你玩 {game}",
+      "room": "房间 <c>{code}</c>",
+      "join": "加入",
+      "decline": "拒绝"
+    },
+    "menu": {
+      "title": "好友",
+      "buttonWaiting": "好友，{count} 个请求待处理",
+      "manage": "管理好友和已发送的请求",
+      "invite": "邀请好友",
+      "online": "{count} 在线"
+    },
+    "panel": {
+      "offline": "离线",
+      "online": "在线",
+      "playing": "正在玩 {game}",
+      "waiting": "在 {game} 房间等待中",
+      "inRoom": "在 {game} 房间中",
+      "inviteSent": "邀请已发送",
+      "invite": "邀请<sr> {name}</sr>",
+      "join": "加入<sr> {name} 的房间</sr>",
+      "watch": "观战<sr> {name}</sr>",
+      "confirmRemove": "删除 {name}？",
+      "keep": "保留",
+      "removeLabel": "将 {name} 从好友中删除",
+      "removeTitle": "删除好友",
+      "wantsFriends": "想加你为好友",
+      "requestSent": "请求已发送",
+      "accept": "接受<sr> {name}</sr>",
+      "decline": "拒绝<sr> {name}</sr>",
+      "cancel": "取消<sr> 发给 {name} 的请求</sr>",
+      "nowFriends": "你和 {name} 已成为好友。",
+      "sentTo": "已向 {name} 发送请求。",
+      "addHeading": "添加好友",
+      "placeholder": "玩家名",
+      "add": "添加",
+      "tryAgain": "重试",
+      "loading": "正在加载好友…",
+      "roomOpen": "你的 {game} 房间 <c>{code}</c> 已开放。在下面邀请在线好友吧。",
+      "requests": "请求 <n>{count}</n>",
+      "friends": "好友 <n>{count}</n>",
+      "onlineCount": "<n>{count}</n> 在线",
+      "empty": "还没有好友。在上方按名字添加玩家，或从他们的主页添加。",
+      "liveHint": "连接到游戏服务器后会显示实时状态。",
+      "sent": "已发送 <n>{count}</n>"
+    },
+    "page": {
+      "title": "好友",
+      "intro": "看看谁在线、在玩什么，邀请好友进入你的房间，或观看他们的对局。",
+      "loading": "加载中…",
+      "signInTitle": "登录后即可添加好友。",
+      "signInText": "然后你就能看到他们何时在线，并邀请他们进入你的房间。",
+      "signIn": "登录"
+    }
+  },
+  "leaderboard": {
+    "title": "排行榜",
+    "viewsLabel": "排行榜视图",
+    "views": {
+      "rankings": {
+        "label": "排名",
+        "short": "排名"
+      },
+      "h2h": {
+        "label": "交手",
+        "short": "交手"
+      },
+      "history": {
+        "label": "对局记录",
+        "short": "记录"
+      }
+    },
+    "board": {
+      "pts": "{value} 分",
+      "wins": "{count} 胜",
+      "record": "{rate}% · {total} 场",
+      "elo": "{value} Elo",
+      "provisional": "{record} · 暂定",
+      "peak": "{record} · 最高 {peak}",
+      "clearTime": "通关时间",
+      "solvedIn": "{guesses} 次内猜中 {count} 次",
+      "shareOfWins": "占其胜场的 {share}%",
+      "tile": "{tile} 方块",
+      "accuracy": "准确率 {value}%",
+      "level": "第 {level} 关",
+      "lead": {
+        "level": "与 {name} 持平",
+        "time": "比 {name} 快 {gap} 秒",
+        "wins": "领先 {name} {count} 胜",
+        "solves": "比 {name} 多 {gap} 次",
+        "rating": "比 {name} 高 {gap} Elo",
+        "points": "领先 {name} {gap} 分"
+      },
+      "climb": {
+        "tied": "与第 {rank} 名并列",
+        "time": "再快 {gap} 秒即可升至第 {rank} 名",
+        "wins": "再赢 {count} 场升至第 {rank} 名",
+        "solves": "再 {gap} 次升至第 {rank} 名",
+        "rating": "再 {gap} Elo 升至第 {rank} 名",
+        "points": "再 {gap} 分升至第 {rank} 名"
+      },
+      "levels": {
+        "beginner": "初级",
+        "intermediate": "中级",
+        "expert": "高级",
+        "easy": "简单",
+        "medium": "中等",
+        "hard": "困难",
+        "solo": "单人",
+        "duel": "对战胜场",
+        "rating": "等级分",
+        "duelRating": "对战等级分",
+        "wins": "胜场",
+        "overall": "总计",
+        "inN": "{n} 次内"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "赢一场排位对战即可拿下第 {place} 名",
+        "time": "任意通关即可拿下第 {place} 名",
+        "score": "任意得分即可拿下第 {place} 名"
+      },
+      "placeNumber": "{place}<s>名</s>",
+      "you": "（你）",
+      "open": "空缺",
+      "take": "拿下第 {place} 名",
+      "placeLabel": "{place, select, 1 {冠军} 2 {亚军} other {季军}}：{name}{you, select, yes {（你）} other {}}，{mark}",
+      "top10": "前 10 名",
+      "ranked": "{count} 人上榜",
+      "youAre": "你排在 <b>第 {rank} 名</b>",
+      "holdTitle": "这个头衔是你的。",
+      "cta": {
+        "challenge": "挑战",
+        "play": "开玩",
+        "first": "成为第一人",
+        "beat": "打破纪录"
+      },
+      "ctaIn": "（{game}）",
+      "announceHeld": "{game}：由 {name} 保持，{mark}。",
+      "announceVacant": "{game}：空缺。",
+      "standings": "{game} 排名",
+      "titlesHeld": "你拥有 <b>{count}</b> 个头衔",
+      "difficulty": "难度",
+      "playersShown": "显示的玩家",
+      "everyone": "所有人",
+      "friends": "好友",
+      "loading": "正在加载排名…",
+      "unavailable": "暂时无法获取排名。",
+      "tryAgain": "重试",
+      "vacant": "空缺",
+      "vacantFriends": "你和你的好友在这里还没有记录。",
+      "vacantAll": "还没有人拥有这个头衔。"
+    },
+    "picker": {
+      "holder": "第 1 名 <b>{name}</b>",
+      "vacant": "空缺",
+      "change": "游戏：{game}。切换游戏",
+      "find": "查找游戏",
+      "games": "游戏",
+      "duels": "对战",
+      "solo": "单人"
+    },
+    "results": {
+      "today": "今天",
+      "yesterday": "昨天",
+      "drewWith": "战平",
+      "beat": "击败",
+      "h2h": "交手记录",
+      "filters": {
+        "all": "全部",
+        "duels": "对战",
+        "solo": "单人"
+      },
+      "label": "对局记录",
+      "show": "显示",
+      "loading": "正在加载结果…",
+      "unavailable": "暂时无法获取对局记录。游戏仍可正常进行，请稍后再试。",
+      "empty": "{filter, select, duels {还没有对战结果。} solo {还没有单人结果。} other {还没有结果。}}",
+      "runs": "{count} 局",
+      "best": "最佳 {score}",
+      "olderFailed": "较早的结果加载失败。",
+      "tryAgain": "重试",
+      "loadOlder": "加载更早的结果"
+    },
+    "rivalry": {
+      "changePlayer": "{name}，更换玩家",
+      "choosePlayer": "选择玩家",
+      "searchReplace": "搜索玩家以替换 {name}",
+      "searchReplaceSide": "为这一方搜索玩家",
+      "searchPlaceholder": "搜索玩家",
+      "openProfile": "打开 {name} 的资料",
+      "section": "交锋记录",
+      "duels": "{count} 场对决",
+      "drawn": "{count} 平",
+      "lastMet": "上次交手 {date}",
+      "vs": "vs",
+      "swap": "交换双方",
+      "rivalsOf": "<b>{name}</b> 的对手：",
+      "loading": "正在读取记录…",
+      "error": "暂时无法查看记录。",
+      "retry": "重试",
+      "pickDifferent": "请选择两位不同的玩家。",
+      "pickTwo": "选择两位玩家比较战绩。",
+      "neverMet": "<a>{p1}</a> 和 <b>{p2}</b> 从未在排位对决中交手。",
+      "startDuel": "开始对决",
+      "byGame": "按游戏",
+      "played": "{count} 场",
+      "lastMeetings": "最近交手",
+      "draw": "平局",
+      "won": "{name} 获胜",
+      "rematch": "再战",
+      "rematchIn": "在 {game} 中再战"
+    }
+  },
+  "rewards": {
+    "time": {
+      "now": "现在",
+      "dh": "{d}天{h}小时",
+      "hm": "{h}小时{m}分",
+      "ms": "{m}分{s}秒"
+    },
+    "countdown": {
+      "resets": "<b>{time}</b>后重置",
+      "newDay": "<b>{time}</b>后进入新的一天",
+      "ends": "<b>{time}</b>后结束",
+      "starts": "<b>{time}</b>后开始"
+    },
+    "done": "完成！",
+    "today": {
+      "streak": "{count} <s>天连续</s>",
+      "freezes": "{count} 张连续保护卡 · 每张可抵一天缺席",
+      "checkedIn": "今日已签到",
+      "checkingIn": "签到中...",
+      "checkIn": "签到",
+      "unlockHint": "今天完成一局即可解锁",
+      "cycleLabel": "7 天签到奖励",
+      "cycleDay": "第 {day} 天：{coins} 金币{state, select, collected {，已领取} next {，下一个} other {}}",
+      "day": "第 {day} 天",
+      "thisMonth": "本月",
+      "monthLabel": "本月已签到的日子",
+      "monthDayDone": "第 {day} 天，已签到",
+      "milestones": "每月里程碑",
+      "days": "{count} 天",
+      "reached": "，已达成",
+      "tier": "{tier, select, featured {每日挑战} easy {简单} medium {中等} hard {困难} weekly {每周} other {{tier}}}",
+      "claimed": "已领取",
+      "claiming": "领取中...",
+      "claimReward": "领取奖励",
+      "play": "玩 {game}",
+      "swapHint": "将此任务换成同等级的另一个（每天一次）",
+      "swap": "更换",
+      "prizeExtras": "{extra, select, both {以及“周冠军”称号和一座资料奖杯} title {以及“周冠军”称号} other {以及一座资料奖杯}}",
+      "finished": "你获得<n>第 {rank} 名</n>",
+      "claimPrize": "领取奖品",
+      "prizes": "锦标赛奖品",
+      "thisWeek": "本周锦标赛",
+      "checkInTitle": "每日签到",
+      "dailyQuests": "每日任务",
+      "claimedOf": "已领取 <b>{done}/{total}</b>",
+      "dailyBonus": "三个全部领取可额外获得 <coins></coins> 和 {xp} XP",
+      "playsToday": "今日游玩：{plays} · 游玩奖励 {xp}/{cap} XP",
+      "weeklyQuests": "每周任务",
+      "chest": "每周宝箱：领取全部每周任务",
+      "chestReward": "+{xp} XP · +1 保护卡"
+    },
+    "achievements": {
+      "title": "成就",
+      "unlocked": "已解锁 <b>{done}/{total}</b>",
+      "filter": "筛选成就",
+      "filters": {
+        "all": "全部",
+        "games": "游戏",
+        "milestones": "里程碑",
+        "secret": "隐藏"
+      },
+      "game": "游戏",
+      "everyGame": "所有游戏",
+      "gotIt": "已获得 · {date}"
+    },
+    "board": {
+      "empty": "榜上还没有人，来当第一个吧。",
+      "xp": "XP",
+      "pts": "分"
+    },
+    "season": {
+      "pass": "赛季通行证 · 免费",
+      "tier": "第 {tier} 级",
+      "xp": "{xp} 赛季 XP · 获得的每点 XP 都计入",
+      "claim": "领取 {count} 级",
+      "nothing": "暂无可领取",
+      "tiersLabel": "赛季通行证等级",
+      "tierPrize": "第 {tier} 级：{coins} 金币",
+      "tierPrizeCosmetic": "第 {tier} 级：{coins} 金币 + {cosmetic}",
+      "note": "第 15 级：赛季头像框。第 30 级：赛季称号。赛季榜前 3 名获得奖杯，第 1 名获得冠军称号。",
+      "board": "赛季排行榜"
+    },
+    "shop": {
+      "limited": "限定",
+      "kinds": {
+        "frame": "头像框",
+        "title": "称号"
+      },
+      "owned": "已拥有",
+      "buying": "购买中...",
+      "buy": "购买 · <coins></coins>",
+      "title": "商店",
+      "collection": "你的收藏",
+      "frame": "头像框",
+      "none": "无",
+      "noFrames": "还没有头像框：可以购买，或通过活动和赛季通行证获得。",
+      "title_": "资料称号",
+      "trophies": "奖杯",
+      "rank": "第 {rank} 名",
+      "noTrophies": "在赛季或活动排行榜进入前 3 名即可获得奖杯。"
+    },
+    "event": {
+      "title": "季节活动",
+      "none": "目前没有进行中的活动。",
+      "next": "下一个：<b>{name}</b>",
+      "dayOf": "第 <b>{day}</b> 天，共 {length} 天",
+      "giftOpened": "今日礼物已打开",
+      "openGift": "打开今日礼物 · {coins} 金币",
+      "play": "玩 {game}",
+      "calendar": "活动礼物日历",
+      "day": "第 {day} 天",
+      "dayPrize": "第 {day} 天：{prize}",
+      "frameNote": "打开第 {day} 天的礼物即可获得 {frame}。",
+      "quests": "活动任务",
+      "questsNote": "完成全部四个即可获得“{title}”称号",
+      "claimed": "已领取",
+      "claim": "领取",
+      "inProgress": "进行中",
+      "board": "排行榜 · {game}",
+      "best": "你的最佳：<b>{score}</b>",
+      "boardNote": "活动期间 {game} 的单局最佳成绩。活动结束时前 3 名获得奖杯和金币。",
+      "limited": "限定物品"
+    },
+    "page": {
+      "title": "奖励",
+      "signInPitch": "登录后即可每日签到、完成任务、解锁成就、提升赛季通行证并参加季节活动。",
+      "signIn": "登录",
+      "retry": "重试",
+      "loading": "正在加载奖励",
+      "sections": "奖励分区",
+      "tabs": {
+        "today": "今天",
+        "achievements": "成就",
+        "season": "赛季",
+        "event": "活动",
+        "shop": "商店"
+      },
+      "noTitle": "未装备称号",
+      "level": "等级 {level}",
+      "lv": "Lv",
+      "nextLevel": "下一级",
+      "maxLevel": "最高等级",
+      "changePin": "更改 PIN",
+      "setPin": "设置 PIN",
+      "noPin": "你的账号还没有 PIN，任何输入你用户名的人都能花掉你的金币。设置 4 位 PIN 保护你的奖励。",
+      "effects": "节日特效"
+    }
+  },
+  "daily": {
+    "retry": "重试",
+    "loading": "正在加载今日挑战…",
+    "difficulty": "{level, select, easy {简单} medium {中等} hard {困难} intermediate {中级} expert {专家} beginner {初级} other {{level}}}",
+    "rules": {
+      "sameBoard": "今天所有人玩同一个 {game} 盘面。",
+      "sameBoardLevel": "今天所有人玩同一个 {game} 盘面（{level}）。",
+      "oneAttempt": "你只有一次排位机会。开始新游戏或离开页面都会结束它。",
+      "noContinues": "不能用金币续关。完成即可获得金币，连续天数越长越多。",
+      "title": "今日玩法"
+    },
+    "login": {
+      "title": "登录后游玩",
+      "subtitle": "每日挑战只为已登录玩家排名。你的成绩、连续天数和金币会保存到账号中。"
+    },
+    "label": "每日挑战",
+    "intro": "所有人同一盘面，一次排位机会。新挑战于 00:00（UTC+7）开始。",
+    "players": "今日 <n>{count}</n> 位玩家",
+    "streak": "连续 <n>{count}</n> 天",
+    "boardLabel": "{game} 每日盘面",
+    "status": {
+      "practice": "在今日盘面练习。不会保存任何记录。",
+      "finished": "已完成：<r>{result}</r> · {outcome} · <n>+{coins}</n> 金币",
+      "forfeited": "你开始了新游戏，排位机会已结束。现在是练习：不会保存任何记录。",
+      "ranked": "排位进行中。开始新游戏或离开本页都会结束它。"
+    },
+    "seeBoard": "查看榜单",
+    "start": "开始今日挑战",
+    "savedNote": "你的成绩和连续天数会保存到账号中。",
+    "unfinished": "你今天的挑战已开始但未完成，因此没有成绩。明天再来挑战新盘面吧。",
+    "noRank": "无排名",
+    "yourResult": "你的成绩",
+    "coins": "<n>+{coins}</n> 金币",
+    "practise": "练习这个盘面",
+    "watchYours": "观看你的对局",
+    "play": "玩 {game}",
+    "board": "今日榜单",
+    "rankedNote": "<n>{count}</n> 人上榜 · 仅限经回放验证的成绩",
+    "empty": "今天还没有成绩，来当第一个上榜的人吧。",
+    "you": "（你）",
+    "watchRun": "观看 {name} 的对局",
+    "watchReplay": "观看回放",
+    "outcome": {
+      "ranked": "第 {rank} 名，共 {of} 人",
+      "unverified": "未排名：无法验证此对局",
+      "guesses": "猜测次数用完：今天没有排名",
+      "mine": "踩到地雷：今天没有排名",
+      "unsolved": "未解开：今天没有排名"
+    }
+  },
+  "weekly": {
+    "weekOf": "{from} – {to} 这一周",
+    "daysClock": "{d}天 {clock}",
+    "note": {
+      "unused": "未使用",
+      "unfinished": "未完成",
+      "lost": "无成绩",
+      "late": "截止之后",
+      "unverified": "未验证"
+    },
+    "allUsedWeek": "本周 {max} 次机会已全部用完。",
+    "retry": "重试",
+    "loading": "正在加载本周锦标赛…",
+    "difficulty": "{level, select, easy {简单} medium {中等} hard {困难} intermediate {中级} expert {专家} beginner {初级} other {{level}}}",
+    "rules": {
+      "sameBoards": "本周所有人玩同样的 {count} 个 {game} 盘面：第 1 次挑战对所有人都是同一盘面，第 2 次是下一个，依此类推。",
+      "sameBoardsLevel": "本周所有人玩同样的 {count} 个 {game} 盘面（{level}）：第 1 次挑战对所有人都是同一盘面，第 2 次是下一个，依此类推。",
+      "best": "你有 {count} 次排位机会。取最佳成绩；成绩相同时先达成者排名更高。",
+      "restart": "开始新游戏或离开页面会结束当前挑战。不能用金币续关。",
+      "close": "每周日 24:00（UTC+7）截止。之后在奖励页领取奖品。",
+      "title": "本周规则"
+    },
+    "login": {
+      "title": "登录后游玩",
+      "subtitle": "每周锦标赛只为已登录玩家排名。你的挑战和奖品会保存到账号中。"
+    },
+    "label": "每周锦标赛",
+    "intro": "所有人同样的盘面，{count} 次中取最佳。本周结束时全榜都有奖品。",
+    "players": "本周 <n>{count}</n> 位玩家",
+    "closedSettling": "已截止 · 正在结算奖品",
+    "closesIn": "<b>{time}</b>后截止",
+    "attemptLabel": "{game} 锦标赛第 {n} 次挑战",
+    "attemptFinished": "第 {n} 次挑战完成：<r>{result}</r>",
+    "youAre": "你本周排名<b>第 {rank}</b>",
+    "startAttempt": "开始第 {n} 次挑战",
+    "seeBoard": "查看榜单",
+    "forfeited": "你开始了新游戏，第 {n} 次挑战已结束。现在是练习：不会保存任何记录。",
+    "inProgress": "第 {n}/{max} 次挑战进行中。开始新游戏或离开本页都会结束它。",
+    "yourAttempts": "你的挑战",
+    "left": "剩余 <b>{left}</b>/{max} 次",
+    "place": "排名<b>第 {rank}</b>",
+    "attempt": "第 {n} 次",
+    "attemptLower": "第 {n} 次",
+    "playing": "游戏中…",
+    "bestAttempt": "最佳挑战",
+    "best": "最佳",
+    "startFirst": "开始第一次挑战",
+    "closed": "本周已截止。",
+    "allUsed": "你已用完全部 {max} 次机会。下周见。",
+    "practise": "练习 {game}",
+    "savedNote": "你的挑战和奖品会保存到账号中。",
+    "prizes": "奖品",
+    "prizeLabels": {
+      "first": "第 1 名",
+      "second": "第 2 名",
+      "third": "第 3 名",
+      "top10": "第 4–10 名",
+      "everyone": "所有上榜玩家"
+    },
+    "prizeCoins": "<b>{coins}</b> 金币",
+    "prizeTitle": "“周冠军”称号",
+    "prizeTrophy": "资料奖杯",
+    "lastWeek": "上周 · {game}",
+    "lastWeekMe": "你获得第 <b>{rank}</b> 名（共 {of} 人）：<b>+{coins}</b> 金币{extra, select, both {、周冠军称号和一座奖杯} title {、周冠军称号} trophy {和一座奖杯} other {}}。",
+    "claimed": "已领取。",
+    "claimOnRewards": "到奖励页领取",
+    "board": "本周榜单",
+    "rankedNote": "<n>{count}</n> 人上榜 · 最佳挑战，经回放验证",
+    "empty": "本周还没有成绩，来当第一个上榜的人吧。",
+    "you": "（你）"
+  },
+  "replay": {
+    "next": "下一个",
+    "tray": "托盘",
+    "result": {
+      "outOfGuesses": "猜测次数用完",
+      "unfinished": "未完成",
+      "points": "{points} 分",
+      "solvedIn": "用时 {time} 解开",
+      "solvedInGuesses": "{guesses}/6 次猜中 · {time}"
+    },
+    "back": "每日挑战",
+    "loading": "正在加载回放…",
+    "keptNote": "只保存回放功能上线后完成并经验证的对局。",
+    "dailyReplay": "每日挑战回放，{date}",
+    "cantPlay": "此对局无法回放（{reason}）。",
+    "section": "回放",
+    "pts": "{score} 分",
+    "finishedOnly": "此游戏只保存完成后的网格，不保存每一步。",
+    "position": "回放位置",
+    "first": "第一步",
+    "previous": "上一步",
+    "pause": "暂停",
+    "play": "播放",
+    "nextStep": "下一步",
+    "last": "最后一步",
+    "speed": "播放速度",
+    "keys": "空格键播放或暂停 · ← → 单步 · Shift + ← → 十步",
+    "caption": {
+      "openingBoard": "初始盘面",
+      "openingGrid": "初始网格",
+      "openingTray": "初始托盘",
+      "emptyWell": "空井",
+      "emptyBoard": "空盘面",
+      "solvedGrid": "已解网格",
+      "move2048": "第 {n} 步 · {dir, select, L {左} R {右} U {上} other {下}}",
+      "moveLine98": "第 {n} 步 · {from} → {to}",
+      "sudokuEntry": "第 {n} 次填写 · {cell} 填 {value}{errors, plural, =0 {} other { · # 个错误}}",
+      "sudokuClear": "第 {n} 次填写 · 清除 {cell}{errors, plural, =0 {} other { · # 个错误}}",
+      "minesAction": "第 {n} 次操作 · {action, select, r {翻开 {cell}} f {插旗 {cell}} c {双击 {cell}} other {继续}}",
+      "piece": "第 {n} 块 · {lines} 行{out, select, yes { · 堆到顶了} other {}}",
+      "guess": "第 {n} 次猜测 · {word}"
+    },
+    "meta": {
+      "title": "{player} 的每日挑战回放，{day} — Game Portal",
+      "description": "逐步观看一局经回放验证的每日挑战。"
+    }
+  },
+  "watch": {
+    "reasons": {
+      "win": "五子连珠",
+      "timeout": "超时",
+      "disconnect": "对手离开",
+      "checkmate": "将死",
+      "resign": "认输",
+      "resignation": "认输",
+      "stalemate": "逼和",
+      "threefold": "三次重复",
+      "insufficient": "子力不足",
+      "invalid": "无效单词",
+      "forfeit": "弃权",
+      "draw": "平局"
+    },
+    "result": {
+      "boardFull": "平局：棋盘已满",
+      "draw": "平局",
+      "wins": "{name} 获胜"
+    },
+    "player": "玩家 {n}",
+    "status": {
+      "connecting": "正在连接比赛…",
+      "waiting": "等待比赛开始…",
+      "over": "比赛结束",
+      "closed": "玩家已离开，此房间已关闭。",
+      "error": "无法观看这场比赛。"
+    },
+    "back": "直播比赛",
+    "vs": "vs",
+    "onAir": "直播中",
+    "spectating": "观战中",
+    "room": "房间 <code>{room}</code>",
+    "peopleWatching": "观看人数",
+    "watching": "<b>{count}</b> 人观看",
+    "board": "棋盘",
+    "toMove": "该走",
+    "wordChain": "词语接龙",
+    "toStart": "先手",
+    "seconds": "{s}秒",
+    "vietnamese": "越南语",
+    "english": "英语",
+    "words": "<b>{count}</b> 个词",
+    "noWords": "还没有单词。",
+    "serverOffline": "游戏服务器离线",
+    "connecting": "连接中…",
+    "intro": "实时观看 Caro、Chess 和 Word Chain 的比赛。",
+    "looking": "正在寻找比赛…",
+    "unreachable": "目前无法连接游戏服务器。",
+    "none": "目前没有进行中的比赛。",
+    "startOne": "自己开一局：",
+    "watch": "观看",
+    "meta": {
+      "title": "观看 {game} — Game Portal",
+      "titleMatch": "观看比赛 — Game Portal"
+    }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "回放不一致",
+      "score_rejected": "分数被拒",
+      "match_rejected": "比赛被拒",
+      "server_error": "服务器错误",
+      "client_error": "页面错误"
+    },
+    "code": "管理",
+    "home": "首页",
+    "signIn": {
+      "title": "登录以继续",
+      "message": "管理页面仅对已列出且设置了 PIN 的管理员账号开放。",
+      "modal": "管理员登录"
+    },
+    "denied": {
+      "title": "仅限管理员",
+      "message": "此账号不是管理员，或需要设置 PIN 并重新登录。"
+    },
+    "title": "管理",
+    "subtitle": "运营",
+    "window": "时间范围",
+    "lastDays": "最近 {count} 天",
+    "refresh": "刷新",
+    "loadError": "无法加载概览。请检查数据库后刷新。",
+    "tiles": {
+      "accounts": "账号",
+      "new": "新增 {count}",
+      "withoutPin": "无 PIN",
+      "legacyEnds": "仅用户名登录于 {date} 结束",
+      "suspended": "已封禁",
+      "matches": "比赛（24 小时）",
+      "replayMode": "回放模式",
+      "errors": "错误",
+      "errorsNote": "服务器 {server} · 客户端 {client}"
+    },
+    "fairPlay": {
+      "title": "各游戏公平性",
+      "hint": "计数局数来自奖励日志（已登录玩家）。多局回放均无不一致的游戏即可使用 REPLAY_MODE=enforce。",
+      "columns": {
+        "game": "游戏",
+        "runs": "计数局数",
+        "mismatches": "回放不一致",
+        "rate": "不一致率",
+        "scoreRejections": "分数被拒",
+        "matchRejections": "比赛被拒"
+      },
+      "empty": "此时间范围内没有对局或拒绝记录。",
+      "replayed": "已回放"
+    },
+    "recent": {
+      "title": "最近事件",
+      "hint": "最新在前，保留 30 天。",
+      "empty": "还没有记录。",
+      "open": "打开账号"
+    },
+    "log": {
+      "title": "管理日志",
+      "hint": "在本页所做的每项更改。",
+      "empty": "还没有管理操作。"
+    },
+    "accounts": {
+      "searchFailed": "搜索失败",
+      "loadFailed": "无法加载账号",
+      "confirm": {
+        "ban": "封禁 {name}？对方将从所有排行榜移除且无法保存分数。",
+        "unban": "恢复 {name}？",
+        "reset": "将 {name} 的 {field} 重置为 0？此操作无法撤销。",
+        "rename": "将 {name} 改名为 {newName}？"
+      },
+      "actionFailed": "操作失败",
+      "saved": "已保存。",
+      "title": "账号",
+      "hint": "按名称或 id 查找玩家。每项更改都需要理由，并会写入管理日志。",
+      "query": "名称或账号 id",
+      "search": "搜索",
+      "noResults": "未找到账号。",
+      "suspended": "已封禁",
+      "pin": "PIN",
+      "noPin": "无 PIN",
+      "joined": "加入于 {date}",
+      "suspendedFor": "已封禁：{reason}",
+      "noReason": "未记录原因",
+      "active": "正常",
+      "pinSet": "已设置 PIN",
+      "profile": "资料",
+      "close": "关闭",
+      "stats": "统计（非零）",
+      "noStats": "还没有统计。",
+      "reason": "原因（必填）",
+      "reasonPlaceholder": "例如：不可能的 2048 分数、回放不一致",
+      "restore": "恢复账号",
+      "suspend": "封禁账号",
+      "statToReset": "要重置的统计",
+      "statToResetPick": "选择要重置的统计…",
+      "reset": "重置为 0",
+      "newName": "新名称",
+      "rename": "改名",
+      "events": "此账号的事件",
+      "noEvents": "最近 30 天没有。",
+      "actions": "对此账号的管理操作",
+      "none": "无。"
+    }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "保存你的分数！",
+      "saveSubtitle": "你得了 {score} 分！输入用户名即可保存到排行榜。",
+      "or": "或",
+      "toMove": "移动",
+      "newGame": "新游戏",
+      "overStamp": "结束",
+      "scoreLine": "分数：<b>{score}</b>",
+      "gameOver": "游戏结束",
+      "finalScore": "最终得分：<b>{score}</b>",
+      "tryAgain": "再试一次",
+      "score": "分数",
+      "best": "最佳",
+      "moves": "步数",
+      "space": "空格",
+      "restart": "重新开始",
+      "playAgain": "再玩一次",
+      "startGame": "开始游戏",
+      "speedUp": "速度会随进度提升",
+      "newHighScore": "新纪录",
+      "bestLine": "最佳：<b>{score}</b>",
+      "movesLine": "步数：<b>{moves}</b>",
+      "viewLeaderboard": "查看排行榜",
+      "click": "点击"
+    },
+    "2048": {
+      "tagline": "合并方块，冲向 <b>2048！</b>",
+      "swipe": "滑动来移动方块",
+      "reached": "你达到了 <b>{tile}</b>！",
+      "keepGoing": "继续"
+    },
+    "trex": {
+      "tagline": "Chrome 经典的<b>离线恐龙游戏</b>，全新演绎。",
+      "jump": "跳跃",
+      "duck": "下蹲",
+      "tapJump": "点击跳跃",
+      "canvasOver": "游 戏 结 束",
+      "canvasRestart": "按空格或点击重新开始",
+      "canvasStart": "按空格或点击开始"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {白金奖牌} gold {金牌} silver {银牌} other {铜牌}}",
+      "tagline": "穿越管道，掌握节奏，冲击最高分。",
+      "flap": "扇翅",
+      "touch": "触摸飞行",
+      "arena": "Flappy Bird 游戏区",
+      "ready": "准备起飞？",
+      "readyHint": "按空格、↑ 或点击任意处扇翅，穿过管道。",
+      "tapHint": "点击屏幕任意处扇翅",
+      "tips": {
+        "timing": {
+          "title": "时机就是一切",
+          "copy": "不要狂点——让小鸟稍微下沉，保持平稳的上下节奏。"
+        },
+        "ahead": {
+          "title": "向前看",
+          "copy": "把目光放在下一个管道缺口，而不是只盯着小鸟。"
+        },
+        "dynamic": {
+          "title": "动态挑战",
+          "copy": "分数越高，速度越快，管道缺口越窄。"
+        }
+      }
+    },
+    "line98": {
+      "combo": "连击！",
+      "tagline": "把 <b>5 个以上同色球</b>横、竖或斜着连成一线即可得分！",
+      "ball": "球",
+      "emptyCell": "空格",
+      "inLine": "5 个以上连线",
+      "tapHint": "点一个球，再点空格来移动",
+      "tips": {
+        "lines": {
+          "title": "横竖斜",
+          "copy": "把 5 个以上同色球横、竖或斜着连成一线即可消除。"
+        },
+        "ghost": {
+          "title": "幽灵球",
+          "copy": "发光的小点预示即将出现的球。把球移到小点上就能让它换个位置！"
+        },
+        "combo": {
+          "title": "连击与奖励",
+          "copy": "同时消除交叉的线（如十字或 X 形）会让分数翻倍并获得免费步数。"
+        }
+      }
+    },
+    "wordle": {
+      "subtitle": "在 6 次内猜出 5 个字母的单词",
+      "toast": {
+        "notEnoughLetters": "字母不够",
+        "notInList": "单词不在词表中",
+        "checkFailed": "无法检查该单词，请重试。"
+      },
+      "stampWon": "猜中",
+      "stampLost": "哎呀",
+      "wonTitle": "恭喜！",
+      "lostTitle": "下次好运！",
+      "wonLine": "你用了 {count, plural, other {# 次}}猜中！",
+      "lostLine": "答案是 <word></word>",
+      "saved": "胜利已保存到排行榜",
+      "newWord": "新单词",
+      "loginSubtitle": "登录后可将 Wordle 胜利保存到排行榜！",
+      "legend": {
+        "correct": "位置正确",
+        "present": "位置不对",
+        "absent": "不在单词中"
+      },
+      "keys": {
+        "enter": "确定",
+        "backspace": "删除"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "左键翻开 · 右键插旗 · 点击数字快速翻开",
+      "levels": {
+        "beginner": "初级",
+        "intermediate": "中级",
+        "expert": "高级"
+      },
+      "levelSub": "{rows}×{cols} · {mines} 个雷",
+      "minesLeft": "剩余地雷",
+      "restart": "重新开始",
+      "time": "时间",
+      "stampWon": "扫清",
+      "stampLost": "轰",
+      "won": "你赢了！",
+      "lost": "游戏结束！",
+      "clearedIn": "用时 {time} 扫清",
+      "hitMine": "你踩到地雷了！",
+      "saved": "成绩已保存",
+      "switchTitle": "游戏进行中",
+      "switchBody": "切换到<level></level>将结束当前对局。继续吗？",
+      "keepPlaying": "继续游戏",
+      "switch": "切换",
+      "loginSubtitle": "登录后可将 Minesweeper 用时保存到排行榜！",
+      "mobileHint": "长按格子插旗",
+      "cell": {
+        "mine": "地雷",
+        "flag": "旗",
+        "wrongFlag": "插错的旗",
+        "label": "第 {row} 行第 {col} 列"
+      }
+    },
+    "sudoku": {
+      "subtitle": "在每行、每列和每个 3×3 宫中填入 1–9",
+      "chooseLevel": "选择难度",
+      "levels": {
+        "easy": "简单",
+        "medium": "中等",
+        "hard": "困难"
+      },
+      "levelHints": {
+        "easy": "已填 {filled} 格，适合新手。",
+        "medium": "已填 {filled} 格，挑战适中。",
+        "hard": "已填 {filled} 格，适合老手。"
+      },
+      "levelTime": "约 {minutes} 分钟",
+      "dealing": "正在发放今日谜题…",
+      "menu": "菜单",
+      "new": "新局",
+      "keysHint": "方向键移动 · N 切换笔记 · Backspace 删除",
+      "stamp": "已解",
+      "solved": "解出来了！",
+      "difficultyLine": "难度：<level></level>",
+      "lostLine": "你出错了 {count} 次，下次好运！",
+      "loginSubtitle": "登录后可将 Sudoku 用时保存到排行榜！",
+      "pad": {
+        "erase": "擦除",
+        "toggleNotes": "切换笔记模式",
+        "notesOn": "笔记 开",
+        "notesOff": "笔记 关"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "提升鼠标精准度与速度",
+      "acc": "命中",
+      "time": "时间",
+      "seconds": "{s}秒",
+      "start": "开始训练",
+      "stamp": "时间到",
+      "timesUp": "时间到！",
+      "accuracy": "命中率",
+      "mainMenu": "主菜单"
+    },
+    "room": {
+      "loginTitle": "输入用户名",
+      "loginSubtitle": "需要用户名才能玩 {game}",
+      "loginSubtitleOnline": "需要用户名才能在线玩 {game}",
+      "createTitle": "创建房间",
+      "createBody": "开始新游戏，把房间码分享给朋友。",
+      "createBodyMany": "开始新游戏，把房间码分享给朋友们。",
+      "create": "创建房间",
+      "joinTitle": "加入房间",
+      "codePlaceholder": "房间码...",
+      "join": "加入",
+      "code": "房间码",
+      "copy": "复制房间码",
+      "share": "分享给你的朋友",
+      "shareMany": "分享给你的朋友们",
+      "closesSoon": "若 3 分钟内未开局，房间将关闭",
+      "cancel": "取消",
+      "waiting": "等待对手...",
+      "waitingStart": "等待对手开始...",
+      "waitingPlayers": "等待玩家...",
+      "connected": "2/2 名玩家已连接",
+      "opponentLeftWaiting": "对手已离开，正在等待其他玩家...",
+      "opponentLeft": "对手已离开。",
+      "rematch": "再来一局",
+      "playAgain": "再玩一次",
+      "leave": "离开",
+      "leaveRoom": "离开房间",
+      "leaveGame": "离开对局",
+      "room": "房间",
+      "you": "（你）",
+      "yourTurn": "轮到你",
+      "opponentTurn": "对手回合",
+      "firstMoveMine": "请走第一步！",
+      "firstMoveTheirs": "等待第一步…",
+      "victory": "胜利！",
+      "defeat": "失败",
+      "drawGame": "平局",
+      "seconds": "{s}秒",
+      "moves": "步数",
+      "opponentLeftWin": "对手离开了比赛——你赢了！",
+      "youLeft": "你离开了比赛。",
+      "practice": "练习",
+      "unranked": "不计排名",
+      "status": "状态",
+      "botThinking": "{bot} 正在思考…",
+      "changeDifficulty": "更改难度",
+      "confirmLeave": "离开这局吗？",
+      "confirmResign": "认输？本局将记为失败。",
+      "resign": "认输",
+      "botNames": {
+        "easy": "简单机器人",
+        "medium": "中等机器人",
+        "hard": "困难机器人"
+      },
+      "youName": "你",
+      "draw": "平局",
+      "victoryPlain": "胜利",
+      "resigned": "你认输了。",
+      "connectedSoon": "2/2 名玩家已连接——即将开始！"
+    },
+    "caro": {
+      "subtitleBot": "连成 5 子获胜——人机练习 • 不限时",
+      "subtitle": "连成 5 子获胜——在线对战或人机练习 • 在线每回合 {seconds} 秒",
+      "sideX": "X（先手）",
+      "sideO": "O（后手）",
+      "result": {
+        "draw": "平局！",
+        "timeoutWin": "对手超时——你赢了！",
+        "disconnectWin": "对手离开了比赛——你赢了！",
+        "fiveWin": "你连成五子获胜！",
+        "timeoutLoss": "你超时了——你输了。",
+        "disconnectLoss": "你离开了比赛。",
+        "fiveLoss": "对手连成了五子。"
+      },
+      "bot": {
+        "full": "棋盘已满。",
+        "win": "你连成五子击败了{bot}。",
+        "loss": "{bot}连成了五子。"
+      }
+    },
+    "chess": {
+      "subtitleBot": "标准规则 • 人机练习 • 不限时",
+      "subtitle": "标准规则 • 在线双人或人机练习 • 在线每人 15:00",
+      "white": "白方",
+      "black": "黑方",
+      "opponent": "对手",
+      "player1": "玩家 1",
+      "player2": "玩家 2",
+      "totalMoves": "总步数",
+      "rematch": "再来一局（交换颜色）",
+      "backToLobby": "返回大厅",
+      "currentStatus": "当前状态",
+      "yourTurnCheck": "轮到你——你被将军了！",
+      "yourTurnMove": "轮到你——请走棋",
+      "waitingCheck": "等待对手（被将军）",
+      "waitingMove": "等待对手…",
+      "waitingJoin": "等待对手加入...",
+      "resignTitle": "认输吗？",
+      "resignBody": "认输将立即判对手获胜。",
+      "resignYes": "确认认输",
+      "practiceVs": "与{bot}练习",
+      "youPlayed": "你执",
+      "end": {
+        "checkmateWin": "将死获胜！你将死了对手。",
+        "checkmateLoss": "被将死——你的王被将死了。",
+        "stalemate": "逼和——无合法着法。",
+        "threefold": "三次重复局面和棋。",
+        "insufficient": "子力不足和棋——双方都无法将死。",
+        "resignationWin": "胜利——对手认输了。",
+        "resignationLoss": "失败——你认输了。",
+        "timeoutWin": "超时获胜——对手时间用尽。",
+        "timeoutLoss": "超时失败——你的时间用尽。",
+        "disconnectWin": "胜利——对手断开连接。",
+        "disconnectLoss": "失败——你断开了连接。",
+        "draw": "比赛以平局结束。",
+        "won": "你赢了！",
+        "drawn": "对局以平局结束。",
+        "lost": "对手赢了。"
+      },
+      "bot": {
+        "checkmateWin": "你将死了{bot}。",
+        "checkmateLoss": "{bot}将死了你。",
+        "stalemate": "逼和：已无合法着法。",
+        "threefold": "三次重复局面和棋。",
+        "insufficient": "子力不足和棋。",
+        "draw": "五十步规则和棋。"
+      },
+      "history": {
+        "title": "走棋记录",
+        "count": "{count, plural, other {# 步}}",
+        "empty": "走棋将显示在这里"
+      },
+      "captured": {
+        "none": "尚未吃子",
+        "piece": "吃掉 {piece}"
+      },
+      "card": {
+        "whitePieces": "白棋",
+        "blackPieces": "黑棋",
+        "you": "你",
+        "activeClock": "计时中",
+        "remainingClock": "剩余时间"
+      }
+    },
+    "battleship": {
+      "subtitle": "战略海战——击沉所有敌舰即可获胜",
+      "you": "你",
+      "enemy": "敌方",
+      "phase": {
+        "placement": "部署舰队",
+        "myTurn": "轮到你——开火！",
+        "enemyTurn": "敌方回合",
+        "over": "游戏结束"
+      },
+      "stampWin": "胜",
+      "stampLoss": "负",
+      "defeat": "失败！",
+      "sankAll": "你击沉了全部敌舰！",
+      "sankYours": "{name} 击沉了你的全部舰队。",
+      "yourFleet": "你的舰队",
+      "fleetStatus": "舰队状态",
+      "afloat": "{left}/{total} 艘尚存",
+      "sunk": "已沉",
+      "direction": "方向",
+      "vertical": "竖向",
+      "horizontal": "横向",
+      "tip": "<b>提示：</b>按 <kbd>Space</kbd> 或在棋盘上<b>右键</b>旋转舰船方向。",
+      "unplaced": "未部署舰船",
+      "dragHint": "拖动或点击棋盘",
+      "size": "长度：{n}",
+      "okStamp": "好",
+      "allPlaced": "全部舰船已部署！",
+      "rotate": "旋转（{dir}）",
+      "dirV": "竖",
+      "dirH": "横",
+      "reset": "重置",
+      "waitingEnemy": "等待敌方…",
+      "lockReady": "锁定舰队并准备",
+      "placeMore": "再部署 {count, plural, other {# 艘舰船}}",
+      "enemyWaters": "敌方海域",
+      "enemyFleet": "敌方舰队",
+      "remaining": "剩余 {left}/{total}",
+      "ships": {
+        "carrier": "航空母舰",
+        "battleship": "战列舰",
+        "cruiser": "巡洋舰",
+        "submarine": "潜艇",
+        "destroyer": "驱逐舰"
+      },
+      "cell": {
+        "firing": "开火中...",
+        "miss": "未命中",
+        "sunk": "击沉！",
+        "hit": "命中！"
+      }
+    },
+    "wordchain": {
+      "subtitle": "接龙单词。每回合 20 秒，别超时！",
+      "language": "语言",
+      "langs": {
+        "en": "英语",
+        "vi": "越南语"
+      },
+      "languageLine": "语言：{lang}",
+      "emptyChain": "链条为空",
+      "youStart": "轮到你了！输入任意有效单词开始。",
+      "mustStart": "单词必须以 <hint></hint> 开头",
+      "placeholderStart": "输入第一个单词...",
+      "placeholderNext": "以“{hint}”开头的单词...",
+      "opponentTyping": "对手正在输入...",
+      "send": "发送",
+      "chainLength": "链长",
+      "result": {
+        "disconnectWin": "对手离开了比赛——你赢了！",
+        "disconnectLoss": "你离开了比赛。",
+        "timeoutWin": "对手超时——你赢了！",
+        "timeoutLoss": "你超时了——你输了。",
+        "invalidWin": "对手使用了无效单词——你赢了！",
+        "invalidLoss": "无效单词——你输了。",
+        "plainWin": "你赢了！",
+        "plainLoss": "你输了。"
+      }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "拆除城市",
+          "demolishCard": "拆除卡！",
+          "demolishBonus": "拆除奖励",
+          "cityBlackout": "城市停电",
+          "blackoutCard": "停电卡！",
+          "blackoutBonus": "停电奖励",
+          "downgradeBuilding": "降级建筑",
+          "downgradeCard": "降级卡！",
+          "downgradeBonus": "降级奖励",
+          "assetShield": "资产护盾",
+          "assetShieldCard": "资产护盾卡！",
+          "shieldBonus": "护盾奖励",
+          "freeFlight": "免费机票！",
+          "lostAtSea": "海上迷航！",
+          "dividend": "科技股分红",
+          "lottery": "超级彩票",
+          "inheritance": "家族遗产",
+          "consultancy": "咨询合同",
+          "medical": "医疗账单",
+          "speeding": "超速罚单",
+          "renovation": "城市改造税",
+          "surprise": "意外奖金",
+          "powerRestored": "恢复供电！",
+          "shielded": "资产已受保护！",
+          "demolished": "城市已拆除！",
+          "blackoutTriggered": "已触发停电！",
+          "downgraded": "建筑已降级！"
+        },
+        "desc": {
+          "pickDemolish": "点击对手高亮的城市将其拆除！",
+          "bonusDemolish": "没有可拆除的对手城市——获得 $200 奖励！",
+          "pickBlackout": "点击对手的城市断电（3 圈内租金为 $0）！",
+          "bonusBlackout": "没有可停电的对手城市——获得 $150 奖励！",
+          "pickDowngrade": "点击对手有房屋的城市将其降一级！",
+          "bonusDowngrade": "没有可降级的对手建筑——获得 $150 奖励！",
+          "pickShield": "点击你的 1 座城市，用能量护盾保护它！",
+          "bonusShield": "没有可保护的城市——获得 $200 奖励！",
+          "dividend": "海外科技股暴涨！获得 $200",
+          "lottery": "中了超级大奖！获得 $300",
+          "inheritance": "收到海外遗产！获得 $250",
+          "consultancy": "签下企业咨询合同！获得 $150",
+          "medical": "紧急牙科和体检费用。支付 $150",
+          "speeding": "开跑车超速被抓。支付 $100",
+          "renovation": "市政道路与基础设施费。支付 $120",
+          "surprise": "获得 $100",
+          "drewDemolish": "{name} 抽到了拆除城市卡！",
+          "drewBlackout": "{name} 抽到了城市停电卡！",
+          "drewDowngrade": "{name} 抽到了降级建筑卡！",
+          "drewShield": "{name} 抽到了资产护盾卡！",
+          "freeFlight": "{name} 获得了一张环球旅行免费机票！",
+          "lostAtSea": "一场突如其来的台风把 {name} 卷到了失落之岛！",
+          "powerRestored": "{name} 到访 {city}——恢复供电！",
+          "shielded": "{name} 用能量护盾保护了 {city}！",
+          "demolished": "{name} 拆除了 {owner} 的 {city}！",
+          "blackoutTriggered": "{city} 停电（租金 = $0），持续经过起点 3 圈！",
+          "downgraded": "{city} 降级到 {level} 级！"
+        }
+      },
+      "spaces": {
+        "go": "起点",
+        "jail": "失落之岛",
+        "world_cup": "世界杯",
+        "world_tour": "环球旅行",
+        "chance": "机会",
+        "tax": "税"
+      },
+      "cell": {
+        "target": "选择 {city}",
+        "hostWorldCup": "在 {city} 举办世界杯",
+        "flyTo": "飞往 {city}",
+        "owner": "拥有者：{color}",
+        "worldCupHost": "世界杯主办城市：租金 ×2！",
+        "shielded": "受资产护盾保护",
+        "blackout": "停电：租金为 $0！（还剩 {laps} 圈）",
+        "setBonus": "垄断整组：租金 ×1.5",
+        "worldCupBonus": "世界杯：租金 ×2"
+      },
+      "tokens": {
+        "red": "红",
+        "blue": "蓝",
+        "green": "绿",
+        "yellow": "黄"
+      },
+      "groups": {
+        "brown": "棕色",
+        "light_blue": "浅蓝",
+        "pink": "粉色",
+        "orange": "橙色",
+        "red": "红色",
+        "yellow": "黄色",
+        "green": "绿色",
+        "dark_blue": "深蓝",
+        "beach": "海滩"
+      },
+      "celebration": {
+        "title": "垄断达成！",
+        "owner": "拥有者",
+        "body": "已集齐整组 <group></group>！",
+        "tap": "点击任意处继续"
+      },
+      "bankrupt": {
+        "title": "破产！",
+        "eliminated": "出局",
+        "body": "资金耗尽无法支付，已经破产！",
+        "declaring": "正在宣布结果..."
+      },
+      "dice": {
+        "rolling": "掷骰中...",
+        "doubles": "双骰！"
+      },
+      "card": {
+        "you": "你",
+        "jail": "岛上",
+        "turn": "回合"
+      },
+      "levels": {
+        "0": "空地",
+        "1": "1 级房屋",
+        "2": "2 级房屋",
+        "3": "3 级房屋",
+        "4": "酒店"
+      },
+      "build": {
+        "buyTitle": "购买并建造",
+        "upgradeTitle": "升级地产",
+        "newPurchase": "新购入",
+        "yourCash": "你的现金",
+        "lv": "{level} 级",
+        "built": "已建",
+        "cost": "花费：${amount}",
+        "secondVisit": "第 2 次到访才可",
+        "buyLv": "购买 {level} 级",
+        "buildLv": "建造 {level} 级",
+        "noCash": "现金不足",
+        "skip": "跳过建造"
+      },
+      "pass": "放弃",
+      "startBonus": "{name} 经过起点：+$250 薪水！",
+      "winnerFallback": "胜者",
+      "wins": "获胜！",
+      "opponentLeft": "对手离开了比赛",
+      "playAgainRematch": "再玩一次（再战）",
+      "rollingDice": "正在掷骰子...",
+      "moving": "移动中...",
+      "target": {
+        "apply": "点击棋盘上高亮的城市以使用！",
+        "worldCupTitle": "选择世界杯主办城市",
+        "worldCupBody": "点击你高亮的一处地产来举办世界杯！",
+        "worldCupNote": "主办地产的租金将翻倍（×2）！",
+        "worldTourTitle": "环球旅行航班",
+        "worldTourBody": "点击任意高亮的城市或海滩前往！",
+        "worldTourNote": "经过起点可获得 +$250 薪水"
+      },
+      "rollDice": "掷骰子",
+      "buy": {
+        "title": "停在无主地产",
+        "price": "价格：${amount}",
+        "buy": "购买",
+        "cantAfford": "买不起"
+      },
+      "debt": {
+        "title": "需要还债",
+        "owe": "在 {place} 欠款 ${amount}",
+        "cash": "你的现金：${amount}",
+        "pay": "还债（${amount}）",
+        "need": "还差 ${amount}！在右侧面板出售地产。",
+        "concede": "认输并破产"
+      },
+      "waitingFor": "等待 {name}...",
+      "unknown": "未知",
+      "room": "房间",
+      "rematch": "再战",
+      "leave": "离开",
+      "players": "玩家（{count}）",
+      "myProperties": "我的地产（{count}）",
+      "value": "价值：${amount}",
+      "sellTitle": "以 ${amount} 出售 {city}（价值的 80%）",
+      "sell": "出售 +${amount}",
+      "lobby": {
+        "subtitle": "实时多人地产交易——2 至 4 名玩家",
+        "needMore": "{count}/4 名玩家——等待更多人...",
+        "hostCanStart": "{count}/4 名玩家——房主可以开始！",
+        "host": "（房主）",
+        "start": "开始游戏（{count}/4）"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "开球时打进 8 号球！犯规——对手获得自由球。",
+        "scratch": "白球落袋！对手获得自由球。",
+        "mustHitEight": "犯规！必须先击中 8 号球。对手获得自由球。",
+        "openTableEight": "犯规！未分组时不能先击中 8 号球。对手获得自由球。",
+        "noBreakPot": "开球未进球，换人。",
+        "noPot": "未进球，换人。",
+        "opponentLeftWin": "对手离开了比赛——你赢了！",
+        "youLeft": "你离开了比赛。",
+        "winEightOnBreak": "玩家 {n} 开球打进了 8 号球！",
+        "eightTooEarly": "玩家 {n} 过早打进了 8 号球！",
+        "scratchOnEight": "玩家 {n} 打进 8 号球时白球落袋！",
+        "legalEight": "玩家 {n} 合法打进了 8 号球！",
+        "eightBeforeClear": "玩家 {n} 在清完本组球前打进了 8 号球！",
+        "missedAll": "犯规！玩家 {n} 未击中任何球。对手获得自由球。",
+        "wrongBallFirst": "犯规！先击中了{wrong}（应为{needed}）。对手获得自由球。",
+        "assignedBySolid": "玩家 {n} 打进了全色球——玩家 1：{p1}，玩家 2：{p2}！",
+        "assignedByStripe": "玩家 {n} 打进了花色球——玩家 1：{p1}，玩家 2：{p2}！",
+        "assigned": "已分组——玩家 1：{p1}，玩家 2：{p2}！",
+        "niceBreak": "漂亮的开球！玩家 {n} 打进了 {count, plural, other {# 个球}}。继续！",
+        "pottedContinue": "玩家 {n} 打进了 {count, plural, other {# 个球}}。继续！",
+        "pottedOpponent": "玩家 {n} 打进了对手的球，换人。",
+        "pottedOne": "玩家 {n} 打进一球。继续！",
+        "alsoPotted": "（另打进 {count, plural, other {# 个对手的球}}）",
+        "words": {
+          "eightBall": "8 号球",
+          "solid": "全色球",
+          "stripe": "花色球",
+          "solids": "全色球",
+          "stripes": "花色球"
+        }
+      },
+      "subtitle": "经典 8 球台球 • 实时 1 对 1 在线对战",
+      "roomBadge": "房间 <code></code>",
+      "playingAs": "你是{seat}，对手 {opponent}",
+      "seatHost": "玩家 1（房主）",
+      "seatGuest": "玩家 2（访客）",
+      "player1": "玩家 1",
+      "player2": "玩家 2",
+      "opponent": "对手",
+      "copied": "已复制",
+      "table": "8 Ball Pool 球桌",
+      "youWon": "你赢了！",
+      "nameWon": "{name} 获胜！",
+      "opponentDisconnected": "对手断开连接",
+      "matchFinished": "比赛结束",
+      "backToLobby": "返回大厅",
+      "ballInHand": "自由球——{turn}",
+      "yourTurnCap": "轮到你",
+      "nameTurn": "{name} 的回合",
+      "legal": "位置合法",
+      "overlaps": "与球或球袋重叠",
+      "releaseHere": "松开以将白球放在这里。",
+      "moveOpen": "移到空位，不能与其他球重叠。",
+      "dragOrClick": "拖动白球或点击台面任意处重新放置。",
+      "opponentPlacing": "对手正在重新放置白球...",
+      "confirmTitle": "确认放置（Space 或 Enter）",
+      "invalidTitle": "放置位置无效",
+      "confirm": "确认放置",
+      "invalid": "位置无效",
+      "yourTurnMsg": "轮到你（{message}）",
+      "opponentTurnMsg": "对手回合（{message}）",
+      "youWonReason": "你赢了！——{reason}",
+      "opponentWonReason": "对手赢了！——{reason}",
+      "inMotion": "球在滚动...",
+      "breakShot": "轮到你——开球：拖动白球瞄准击球",
+      "aimShot": "轮到你——点击并拖动白球瞄准击球",
+      "waitingStrike": "等待 {name} 击球...",
+      "lobby": {
+        "createBody": "生成专属房间码并分享给朋友即可在线对战。",
+        "shareBody": "把下面的房间码分享给对手即可开始。",
+        "copiedLong": "已复制到剪贴板！",
+        "status": {
+          "waitingJoin": "等待对手加入...",
+          "joined": "{name} 已加入！比赛即将开始...",
+          "opponentLeftRoom": "对手离开了房间。"
+        }
+      },
+      "gauge": {
+        "label": "球杆力度条",
+        "waiting": "等待对手回合",
+        "help": "点击并向下拖动蓄力，松开击球",
+        "power": "力度",
+        "wait": "等待回合",
+        "release": "松开！",
+        "pull": "向下拉"
+      },
+      "canvas": {
+        "release": "松开放置",
+        "overlap": "与球重叠！",
+        "drag": "拖动重新放置",
+        "empty": "移到空位"
+      },
+      "tray": {
+        "label": "玩家记分板与进球架",
+        "p1": "P1",
+        "p2": "P2",
+        "you": "你",
+        "turn": "回合",
+        "target": "目标",
+        "eightBall": "8 号球",
+        "sunk": "已进 {count}/15",
+        "solids": "全色球",
+        "stripes": "花色球",
+        "open": "未分组",
+        "socket": "{num} 号球（{group}）",
+        "targetGroup": "目标"
+      },
+      "ball": {
+        "title": "{number} 号球（{type}）",
+        "types": {
+          "cue": "白球",
+          "solid": "全色",
+          "stripe": "花色",
+          "eight": "8 号"
+        }
+      }
+    },
+    "pikachu": {
+      "level": "第 {level} 关",
+      "levelNamed": "第 {level} 关：{name}",
+      "levels": {
+        "l1": {
+          "name": "霓虹起源",
+          "desc": "经典棋盘，没有重力。掌握转角吧！"
+        },
+        "l2": {
+          "name": "下坠",
+          "desc": "重力向下！空出位置时上方的牌会落下。"
+        },
+        "l3": {
+          "name": "向左漂移",
+          "desc": "重力向左！棋盘不断向左压缩。"
+        },
+        "l4": {
+          "name": "向右涌动",
+          "desc": "重力向右！预判牌的位移。"
+        },
+        "l5": {
+          "name": "向内漩涡",
+          "desc": "重力指向中心！上下两半向中间汇聚。"
+        },
+        "l6": {
+          "name": "赛博混沌",
+          "desc": "终极试炼！全部 36 种生物图案，重力向上。"
+        }
+      },
+      "endlessName": "{name}（第 {loop} 轮）",
+      "endlessDesc": "[无尽第 {loop} 轮] {desc}",
+      "endless": {
+        "down": {
+          "name": "下坠",
+          "desc": "向下的重力在空出位置时把牌拉到底部。"
+        },
+        "left": {
+          "name": "向左漂移",
+          "desc": "向左的重力不断把棋盘压向左侧。"
+        },
+        "right": {
+          "name": "向右涌动",
+          "desc": "向右的重力把所有牌拉向右边缘。"
+        },
+        "centerV": {
+          "name": "向内漩涡",
+          "desc": "上下两半向垂直中心汇聚。"
+        },
+        "centerH": {
+          "name": "水平夹击",
+          "desc": "左右两侧的列向水平中心压缩。"
+        },
+        "up": {
+          "name": "上升冲刺",
+          "desc": "向上的重力让牌向上移动，考验你的反应。"
+        }
+      },
+      "notice": {
+        "levelStart": "第 {level} 关：{name}！",
+        "autoShuffle": "没有可走的了！正在自动洗牌……",
+        "noMoves": "没有可用的走法！正在洗牌……",
+        "reshuffled": "已重新洗牌！",
+        "resumed": "继续第 {level} 关！",
+        "saved": "进度已保存！随时可以从第 {level} 关继续。"
+      },
+      "mute": "静音",
+      "unmute": "取消静音",
+      "timeLeft": "剩余时间",
+      "pts": "{n, number} 分",
+      "justNow": "刚刚",
+      "resume": {
+        "stamp": "已保存",
+        "title": "继续你的进度",
+        "body": "欢迎回来！你已通过第 {level} 关。要从上次的地方继续吗？",
+        "next": "下一关",
+        "carried": "累计分数",
+        "hints": "可用提示",
+        "savedAt": "保存时间",
+        "continue": "从第 {level} 关继续",
+        "newGame": "开始新游戏（第 1 关）"
+      },
+      "paused": "已暂停",
+      "resumeGame": "继续游戏",
+      "pairsLeft": "剩余对数：",
+      "pairs": "{count, plural, other {# 对}}",
+      "howTo": "用最多 2 次转弯连接 2 张相同的牌",
+      "hintTitle": "提示（每局最多 3 次）",
+      "hint": "提示",
+      "cleared": {
+        "stamp": "通关",
+        "title": "第 {level} 关通过！",
+        "campaign": "恭喜！你征服了主线关卡！准备好进入无尽模式了吗？",
+        "endless": "无尽循环大师！你完成了 {name}。",
+        "normal": "你成功征服了 {name}。",
+        "timeBonus": "时间奖励",
+        "total": "总分",
+        "next": "下一关：第 {level} 关",
+        "saved": "已保存！",
+        "save": "保存进度",
+        "saveExit": "保存并退出"
+      },
+      "endlessCta": "进入无尽模式（第 7 关）",
+      "finalScore": "最终得分",
+      "over": {
+        "aria": "时间到",
+        "stamp": "时间到！",
+        "title": "时间到！",
+        "body": "你到达了第 {level} 关（{name}）。"
+      },
+      "victory": {
+        "aria": "全部关卡通过",
+        "title": "连连看大师！",
+        "body": "太厉害了！你征服了 Pikachu 的全部 6 关！",
+        "again": "从第 1 关重新开始"
+      },
+      "login": {
+        "title": "关卡通过！",
+        "over": "你获得了 {score, number} 分！选择一个用户名，把分数保存到排行榜。",
+        "cleared": "以 {score, number} 分通过第 {level} 关！选择一个用户名来保存进度。"
+      }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "丛林幼崽",
+        "l2": "迅猛龙斥候",
+        "l3": "霸王龙猎手",
+        "l4": "顶级掠食者",
+        "l5": "陨石幸存者"
+      },
+      "level": "等级 {level}",
+      "levelNamed": "等级 {level}：{name}",
+      "canvas": {
+        "ceilingSliding": "天花板正在下滑！",
+        "dropIn": "{seconds} 秒后下降",
+        "danger": "危险区域",
+        "next": "下一个",
+        "dropping": "下降中！",
+        "fouls": "失误",
+        "ceilingDropped": "天花板下降了！",
+        "timeUp": "时间到！天花板下降中……",
+        "missed": "射偏了！天花板下降中……",
+        "combo": "+{points}（{mult} 倍连击！）",
+        "timeBonus": "+{seconds} 秒！",
+        "levelUp": "等级 {level}：{name}！",
+        "dropBonus": "+{points} 掉落奖励！",
+        "allCleared": "所有蛋都清除了！+1000",
+        "victory": "胜利！",
+        "gameOver": "游戏结束",
+        "score": "分数：{score}",
+        "stats": "消除：{popped}  •  掉落：{dropped}  •  最高连击：{combo}x",
+        "playAgain": "点击再玩一次",
+        "paused": "已暂停",
+        "pausedHint": "按 P 或点击继续"
+      },
+      "loginSubtitle": "你在 Dino Egg Pop 中获得了 {score, number} 分！选择一个用户名，把分数保存到排行榜。",
+      "back": "返回游戏列表",
+      "leaderboard": "排行榜",
+      "mute": "静音 (M)",
+      "unmute": "取消静音 (M)",
+      "pauseKey": "暂停 (P)",
+      "resumeKey": "继续 (P)",
+      "restartKey": "重新开始 (R)",
+      "dropIn": "下降倒计时",
+      "timeOnPop": "消除加时",
+      "missTolerance": "可失误次数",
+      "combo": "连击",
+      "intro": "用鼠标瞄准，借墙反弹，凑齐 3 个或更多同色的蛋！",
+      "playNow": "立即开始",
+      "paused": "游戏已暂停",
+      "pausedHint": "按 P 或点击下方继续",
+      "resume": "继续",
+      "victoryTitle": "胜利！全部清除",
+      "victoryBody": "射得漂亮！你清除了盘面上所有的蛋。",
+      "reached": "到达等级 {level}（{name}）！",
+      "maxCombo": "最高连击",
+      "popped": "消除：",
+      "dropped": "掉落：",
+      "signIn": "登录以保存最高分",
+      "saved": "分数已保存到排行榜",
+      "howTo": {
+        "title": "玩法",
+        "aim": "<b>没有瞄准线</b>：经典街机玩法，全凭眼力和直觉。转动炮管吧！",
+        "timer": "<b>下降计时</b>：计时归零或失误用完时，天花板会下滑！",
+        "bonus": "<b>+时间奖励</b>：消除三连组合可增加 2–4 秒！",
+        "levels": "<b>等级提升</b>：分数越高，会解锁紫色和橙色的蛋，下降也更快！",
+        "danger": "<b>危险区域</b>：别让蛋越过底部的红线！"
+      },
+      "keys": {
+        "title": "键盘快捷键",
+        "pause": "暂停 / 继续",
+        "mute": "切换静音"
+      }
+    },
+    "neonsnake": {
+      "loginSubtitle": "你在 Neon Snake 中获得了 {score} 分！登录即可把分数保存到排行榜。",
+      "subtitle": "在网格中穿行，吸收能量方块，冲击最高分。",
+      "steer": "转向",
+      "pauseHint": "暂停",
+      "pause": "暂停",
+      "resume": "继续",
+      "pauseKey": "暂停（空格）",
+      "resumeKey": "继续（空格）",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteKey": "静音 (M)",
+      "unmuteKey": "取消静音 (M)",
+      "ready": "准备好出发了吗？",
+      "intro": "引导你的霓虹蛇穿越赛博网格。吸收发光的能量方块，别撞到边界或自己的身体。",
+      "start": "开始",
+      "suspended": "本局已暂停",
+      "systemPaused": "系统已暂停",
+      "quit": "退出",
+      "reason": {
+        "wall": "撞到边界",
+        "self": "撞到自己",
+        "victory": "征服赛博空间——胜利！",
+        "lost": "信号丢失"
+      },
+      "length": "长度",
+      "move": {
+        "up": "向上",
+        "left": "向左",
+        "right": "向右",
+        "down": "向下"
+      }
+    },
+    "blockdrop": {
+      "saveTitle": "保存你的最高分！",
+      "loginSubtitle": "太棒了！你获得了 {score, number} 分，消除了 {lines, plural, other {# 行}}！立即登录，把分数保存到全球排行榜。",
+      "subtitle": "堆叠方块，消除整行，挑战不断提升的速度",
+      "pause": "暂停",
+      "resume": "继续游戏",
+      "pauseKey": "暂停游戏 (P)",
+      "resumeKey": "继续游戏 (P)",
+      "restart": "重新开始",
+      "bestLabel": "最高：",
+      "level": "等级",
+      "speed": "速度：{n}x",
+      "lines": "行数",
+      "toNext": "距下一级：{n}",
+      "clear": {
+        "quad": "四行消除！+800",
+        "triple": "三行消除！+500",
+        "double": "双行消除！+300",
+        "single": "消除一行！+100"
+      },
+      "paused": "已暂停",
+      "pausedHint": "喘口气吧。按 P 或下方按钮继续。",
+      "overBody": "方块堆到顶了！",
+      "signIn": "登录以保存最高分",
+      "saving": "正在保存分数……",
+      "saved": "分数已保存到排行榜",
+      "saveError": "无法保存分数",
+      "leaderboard": "排行榜",
+      "next": "下一个方块",
+      "pieces": {
+        "I": "天际长梁",
+        "J": "钴蓝钩",
+        "L": "琥珀角",
+        "O": "太阳方块",
+        "S": "翡翠蛇",
+        "T": "紫晶冠",
+        "Z": "红宝石折"
+      },
+      "controls": "操作",
+      "keys": {
+        "move": "移动",
+        "rotate": "旋转",
+        "softDrop": "软降",
+        "hardDrop": "硬降",
+        "left": "向左",
+        "right": "向右"
+      }
+    },
+    "brickbreaker": {
+      "pickup": {
+        "laser": "激光炮",
+        "multiball": "多球",
+        "expand": "加长挡板",
+        "fireball": "火球",
+        "slow": "慢动作",
+        "life": "额外生命",
+        "bomb": "赛博炸弹"
+      },
+      "loginSubtitle": "你获得了 {score, number} 分！选择一个用户名，把分数保存到全球排行榜。",
+      "subtitle": "击碎玻璃砖，掌握反弹角度，追求高分连击。",
+      "stage": "关卡",
+      "bar": {
+        "move": "移动",
+        "launch": "发射 / 激光",
+        "drag": "拖动来控制"
+      },
+      "mute": "静音",
+      "unmute": "取消静音",
+      "shields": "护盾",
+      "shieldsAria": "{count, plural, other {# 个护盾}}",
+      "badge": {
+        "laser": "激光 {s}s",
+        "expand": "加长 {s}s",
+        "fireball": "火球"
+      },
+      "arena": "Brick Breaker 游戏区",
+      "ready": "准备好开砸了吗？",
+      "intro": "击碎玻璃砖，收集强化道具，掌握挡板反弹的物理规律。",
+      "introMove": "移动挡板：",
+      "introMoveKeys": "[A] / [D] 或拖动",
+      "introLaunch": "发射与开火：",
+      "introLaunchKeys": "[空格] 或点击",
+      "rules": "规则与指南",
+      "paused": "游戏已暂停",
+      "pausedHint": "按 [P] 或点击继续。",
+      "resume": "继续",
+      "clear": {
+        "title": "第 {stage} 关完成！",
+        "campaign": "15 个精心设计的关卡全部通过！进入无尽模式。",
+        "endless": "无尽区域已清除。强化道具已重置。",
+        "normal": "区域已清除。强化道具已重置。",
+        "bonus": "区域奖励",
+        "total": "总分",
+        "next": "进入第 {stage} 关"
+      },
+      "bricksBroken": "击碎砖块",
+      "maxCombo": "最高连击",
+      "bestScore": "最高分：",
+      "stageReached": "到达关卡",
+      "stageN": "第 {stage} 关",
+      "touchHint": "在屏幕任意位置按住拖动来控制挡板 • 轻点发射/开火",
+      "guide": {
+        "title": "玩法说明",
+        "subtitle": "掌握挡板角度，击碎砖块，打出连击",
+        "close": "关闭指南",
+        "tabs": {
+          "basics": "基础",
+          "angles": "角度",
+          "bricks": "砖块",
+          "powerups": "强化道具"
+        },
+        "objective": "主要目标",
+        "objectiveBody": "用挡板反弹发光的球，击碎所有可破坏的玻璃砖。通过每一关，深入无尽的区域！",
+        "desktop": "电脑操作",
+        "d1": "<b>[A] / [D]</b> 或 <b>[←] / [→]</b>：移动挡板",
+        "d2": "<b>鼠标拖动</b>：直接控制挡板",
+        "d3": "<b>[空格] / 点击</b>：发射球并开火激光",
+        "d4": "<b>[P]</b>：暂停 / 继续",
+        "mobile": "手机操作",
+        "m1": "<b>按住拖动</b>：挡板平滑跟随",
+        "m2": "<b>发射 / 开火按钮</b>：发射球与激光",
+        "m3": "<b>轻点屏幕</b>：一点即发激光",
+        "shields": "护盾系统（生命）",
+        "shieldsBody": "你一开始有 3 个爱心护盾。所有球都掉到挡板下方时，会失去 1 条命并重新发球。护盾全部碎裂时游戏结束！",
+        "angles": "挡板角度物理",
+        "anglesBody": "球的反弹并不对称！轨迹取决于<b>球打在挡板上的位置</b>。",
+        "diagram": "挡板反弹示意图",
+        "sharpLeft": "急左",
+        "vertical": "垂直向上",
+        "sharpRight": "急右",
+        "edge": "边缘",
+        "sweet": "最佳点",
+        "center": "<b>中间击球：</b>把球垂直送回中央的砖块群。",
+        "edgeHit": "<b>边缘击球：</b>让球以陡峭的角度斜飞——绕到砖墙后方、从顶部突破的关键！",
+        "b": {
+          "normal": "天空玻璃（普通）",
+          "normalBody": "击中 1 次即碎 • 100 分",
+          "strong": "薰衣草（加固）",
+          "strongBody": "需要击中 2 次 • 200 分",
+          "explosive": "腮红（爆炸）",
+          "explosiveBody": "连锁炸毁相邻砖块！• 300 分",
+          "steel": "钛合金屏障",
+          "steelBody": "无法摧毁 • 会反弹球",
+          "star": "金星（强化道具）",
+          "starBody": "必定掉落特殊胶囊！• 250 分"
+        },
+        "combo": "连击倍数",
+        "comboBody": "在球回到挡板之前一次击碎多块砖，分数最高可乘以 <b>5.0x</b>！",
+        "p": {
+          "laser": "激光炮（3 秒）",
+          "laserBody": "双联炮。按空格或轻点射击！",
+          "multi": "多球",
+          "multiBody": "同时多出 2 个球。",
+          "expand": "加长挡板（6 秒）",
+          "expandBody": "挡板加宽 40%。",
+          "fire": "火球（5 秒）",
+          "fireBody": "直接穿透砖块，不会反弹。",
+          "slow": "慢动作（10 秒）",
+          "slowBody": "减慢球速，便于精准瞄准。",
+          "life": "护盾恢复",
+          "lifeBody": "恢复 +1 个爱心护盾（最多 5 个）。"
+        },
+        "engine": "任何设备都流畅",
+        "engineBody": "不用阴影模糊、批量绘制、HUD 每 120 毫秒更新一次，在任何笔记本或手机上都能稳定 60 FPS！",
+        "gotIt": "明白了！开玩吧"
+      }
+    },
+    "spaceinvaders": {
+      "fx": {
+        "ufoRush": "奖励事件：UFO 宝藏冲刺！",
+        "meteorEvent": "特殊事件：陨石交叉火力！",
+        "cometEvent": "特殊事件：彗星风暴！",
+        "eco": "节能模式（60 FPS）",
+        "hq": "高画质",
+        "hyper": "超级等离子激光！（3.0 秒）",
+        "golden": "黄金三连超频！",
+        "triple": "三连激光（8.5 秒）",
+        "rapid": "急速超频（7.5 秒）",
+        "turbo": "涡轮加速 +30%（9 秒）",
+        "shieldUp": "+30 护盾",
+        "hyperUp": "+1 超级激光",
+        "shipUp": "+1 额外战机",
+        "damagedReset": "战机受损！武器重置",
+        "damaged": "战机受损！",
+        "quota": "指标完成！清除剩余威胁",
+        "mystery": "发现神秘飞船！",
+        "overdrive": "超频启动！",
+        "cloak": "隐身启动",
+        "sniper": "狙击伏击！",
+        "p2a": "第 2 阶段：集束迫击炮与僚机！",
+        "p2b": "第 2 阶段：太阳耀斑光束横扫！",
+        "p2c": "第 2 阶段：嗜血蜂群！",
+        "p2d": "第 2 阶段：剪刀矩阵与闪现！",
+        "p2e": "第 2 阶段：四重死光与漩涡！",
+        "p3a": "第 3 阶段：攻城超频弹幕！",
+        "p3b": "第 3 阶段：超新星炼狱！",
+        "p3c": "第 3 阶段：超音速俯冲闪击！",
+        "p3d": "第 3 阶段：次元风暴！",
+        "p3e": "第 3 阶段：虚空堡垒崩塌！",
+        "escort": "护卫无人机增援",
+        "emp": "EMP 脉冲！",
+        "apex": "顶点爆破！",
+        "blink": "量子闪现！",
+        "blinkAmbush": "量子闪现伏击！",
+        "warp": "曲速跃迁！",
+        "singularity": "超大质量奇点坍缩！",
+        "squadron": "中队已歼灭！清除剩余陨石",
+        "shieldDestroyed": "护盾已摧毁！",
+        "hitSolar": "太阳耀斑光束！-45 护盾",
+        "hitScissorSolar": "剪刀太阳光束！-45 护盾",
+        "hitScissor": "被剪刀激光击中！-45 护盾",
+        "hitVoid": "被虚空巨型光束击中！-50 护盾",
+        "hitOrbital": "被轨道打击击中！-48 护盾",
+        "asteroidBelt": "小行星带！",
+        "meteorCrossfire": "陨石交叉火力！",
+        "looped": "{name} [第{loop}轮]",
+        "weapon": "武器升级：LV.{level}！",
+        "loop": "第 {loop} 轮开始！敌方舰队已超频",
+        "mainBoss": "主首领：{name}",
+        "miniBoss": "小首领：{name}",
+        "special": "特殊：{name}",
+        "sectorOverlord": "第 {sector} 星区霸主",
+        "levelCleared": "第 {level} 关通过！",
+        "levelStart": "第 {level} 关：{name}",
+        "overlordDown": "霸主已摧毁！+{points}",
+        "miniBossDown": "小首领已摧毁！+{points}",
+        "shieldHit": "护盾 -{n}"
+      },
+      "names": {
+        "frontier": "轨道边境",
+        "solarForge": "太阳熔炉",
+        "crimsonNebula": "绯红星云",
+        "quantumRift": "量子裂隙",
+        "voidCitadel": "虚空堡垒",
+        "vanguard": "轨道先锋",
+        "asteroidBelt": "小行星带",
+        "meteorCrossfire": "陨石交叉火力",
+        "chevron": "V 形楔阵",
+        "vortex": "轨道漩涡",
+        "twinFlank": "双翼侧翼",
+        "serpent": "蛇形车队",
+        "diamond": "钻石要塞",
+        "sniperMatrix": "狙击矩阵",
+        "bastion": "堡垒盾墙",
+        "bomberHive": "轰炸机巢",
+        "pincer": "钳形扫荡",
+        "dive": "俯冲中队",
+        "interceptor": "拦截机群",
+        "phalanx": "战术方阵",
+        "ufoRush": "UFO 宝藏冲刺",
+        "cometStorm": "彗星风暴试炼",
+        "ironLeviathan": "钢铁利维坦",
+        "solarHydra": "太阳九头蛇",
+        "crimsonOverlord": "绯红霸主",
+        "quantumChimera": "量子奇美拉",
+        "omegaVoid": "欧米伽虚空皇帝",
+        "vulture": "秃鹫拦截机",
+        "sunflare": "日焰护卫舰",
+        "bloodhawk": "血鹰护卫舰",
+        "voidStalker": "虚空潜行者",
+        "abyssal": "深渊守卫",
+        "railguns": "动能轨道炮",
+        "fanVolleys": "九头蛇扇形齐射",
+        "spiral": "螺旋弹幕",
+        "quantumBlink": "量子闪现",
+        "singularity": "引力奇点",
+        "needle": "双针扫射",
+        "flak": "高射炮爆发",
+        "zigzag": "之字扫射",
+        "cloak": "光学隐身",
+        "barrier": "轨道屏障"
+      },
+      "subtitle": "守卫地球轨道，躲避俯冲轰炸，击败首领。",
+      "bar": {
+        "arrows": "方向键",
+        "move": "移动",
+        "autoFire": "自动射击",
+        "continuous": "持续",
+        "hyper": "超级激光",
+        "touch": "按住拖动来滑行"
+      },
+      "level": "关卡",
+      "fleet": "舰队",
+      "shield": "护盾",
+      "combo": "连击 x{n}",
+      "killsLine": "击杀：{n}",
+      "loop": "第 {n} 轮",
+      "sector": "第 {n} 星区：{name}",
+      "meteors": "陨石：{current} / {target}",
+      "weapon": "武器 LV.{n}",
+      "bossPhase": "{name} // 第 {phase} 阶段",
+      "skill": {
+        "escort": "小首领护卫",
+        "radial": "超频环射",
+        "fortress": "装甲要塞",
+        "barrage": "环形弹幕",
+        "core": "超频虚空核心"
+      },
+      "pw": {
+        "hyper": "超级激光",
+        "turbo": "涡轮加速 +30%",
+        "goldenOverdrive": "黄金超频",
+        "rapid": "急速超频",
+        "goldenTriple": "黄金三连",
+        "triple": "三连激光"
+      },
+      "fireHyperKey": "发射超级等离子激光 [E]",
+      "fireHyper": "发射超级等离子激光",
+      "hyper": "超级",
+      "intro": "驾驶地球最强的拦截机，迎战赛博外星舰队。躲避俯冲轰炸，击败无畏舰首领！",
+      "dossier": {
+        "flight": "飞行：",
+        "flightKeys": "[WASD] / 方向键 / 触摸",
+        "blaster": "等离子炮：",
+        "blasterKeys": "持续自动射击",
+        "hyper": "超级激光（3 秒）：",
+        "hyperKeys": "[E] 键",
+        "pause": "暂停："
+      },
+      "launch": "启动战机",
+      "intel": "情报与指南",
+      "signIn": "登录以将最高分记录到排行榜",
+      "paused": "任务已暂停",
+      "pausedHint": "按 [P]、[Escape] 或点击继续返回战斗",
+      "resume": "继续任务",
+      "restart": "重新开始任务",
+      "victory": {
+        "title": "战役完成",
+        "body": "全部 50 关和星区霸主都已击败！"
+      },
+      "finalScore": "最终得分",
+      "levels": "关卡",
+      "kills": "击杀",
+      "wave": "波次",
+      "record": "个人新纪录！",
+      "leaderboard": "排行榜",
+      "over": {
+        "title": "防线被突破",
+        "body": "你的战机在守卫地球轨道时被击毁！",
+        "again": "再次出击"
+      },
+      "move": {
+        "up": "向上",
+        "left": "向左",
+        "right": "向右",
+        "down": "向下"
+      },
+      "autoFireBadge": "自动射击",
+      "dragHint1": "拖动画面",
+      "dragHint2": "或方向键",
+      "ready": "{n} 就绪",
+      "beam": "3 秒光束",
+      "ecoOn": "节能模式已开启：60 FPS",
+      "ecoOff": "点击开启 60 FPS 节能模式",
+      "eco": "节能（60 FPS）",
+      "hq": "高画质",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "pauseKey": "暂停 [P]",
+      "guide": {
+        "open": "玩法 / 任务情报",
+        "button": "任务情报",
+        "title": "任务情报",
+        "subtitle": "Cyber Space Invaders 作战指南",
+        "close": "关闭任务情报",
+        "campaign": "无尽循环战役",
+        "campaignBody": "在 5 个星区间飞越<b>无尽的 50 关循环</b>（第 2 轮起敌人更快更硬）。每 5 关会遇到小首领或随机奖励事件，每 10 关迎来巨大的星区霸主！",
+        "controls": "战斗操作",
+        "c1": "<b>[WASD]</b> 或 <b>方向键</b>",
+        "c1d": "自由 2D 飞行",
+        "c2d": "持续激光炮",
+        "c3d": "超级等离子激光（3.0 秒）",
+        "c4d": "暂停任务",
+        "mobile": "* 在手机上，可在画面任意位置拖动来滑行，或使用四方向键。",
+        "fleet": "敌方舰队等级",
+        "f1": "侦察机与巡洋舰",
+        "f1d": "灵活的楔形与蛇形编队，沿弧线俯冲轰炸。",
+        "f2": "装甲堡垒",
+        "f2d": "重盾兵守卫着第 2 星区及以后舰队的前线。",
+        "f3": "集束轰炸机与狙击手",
+        "f3d": "三向轰炸机和紫色神射手，开火前会先发出警示。",
+        "f4": "小首领与星区霸主",
+        "f4d": "第 5、15、25、35、45 关出现小首领/事件；第 10、20、30、40、50 关出现巨型首领。",
+        "drops": "强化道具掉落与战机科技",
+        "d1": "急速超频（7.5 秒）",
+        "d2": "三连 / 黄金组合（8.5 秒）",
+        "d3": "涡轮加速 +30%（9 秒）",
+        "d4": "+30 护盾电量",
+        "d5": "+1 次超级等离子激光（3.0 秒光束）",
+        "n1": "<b>关卡多样</b>：穿越轨道漩涡、狙击矩阵、堡垒盾墙、轰炸机巢和陨石交叉风暴。",
+        "n2": "<b>道具磁吸与追踪导弹</b>：附近的强化道具会自动飞向战机，每 4.2 秒发射两枚小型导弹。",
+        "n3": "<b>武器升级（LV.1–3）</b>：坚持 5 关即可升级主炮（损失一架战机会退回 LV.1 双激光）。",
+        "comboTitle": "连击倍数与护盾",
+        "combo": "<b>连击倍数</b>：快速连续击毁敌人来累积倍数（最高 <b>x5</b>）。留意顶部的琥珀色计时条——清空时倍数会重置！",
+        "shield": "<b>能量护盾</b>：护盾会吸收敌方激光伤害。护盾归零后，再被击中就会损失一架战机。",
+        "ecoTitle": "节能模式，流畅 60 FPS",
+        "eco": "点击游戏下方的 <b>节能</b> 按钮，关闭高负载的模糊效果并限制粒子，让入门笔记本和手机也能流畅运行 60 FPS！",
+        "ok": "明白，准备出发！"
+      }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "超频",
+        "ricochet": "弹射+",
+        "repair": "维修",
+        "emp": "EMP 脉冲",
+        "barrier": "屏障",
+        "scatter": "散射",
+        "warning": "警告 · 发现敌方核心",
+        "sector": "第 {n} 区",
+        "phase": "第 {n} 阶段",
+        "uplink": "上行站 +{points}",
+        "bossDown": "{name} 已击破 +{points, number}"
+      },
+      "bosses": "首领",
+      "sectors": {
+        "boot": "引导扇区",
+        "relay": "中继十字",
+        "pylon": "塔架场",
+        "siege": "攻城场",
+        "firewall": "防火墙",
+        "cache": "缓存金库",
+        "capacitor": "电容组",
+        "prism": "棱镜井",
+        "phase": "相位门",
+        "core": "核心转储",
+        "kernel": "内核之桥",
+        "archive": "深层档案库"
+      },
+      "loginSubtitle": "你获得了 {score, number} 分！选择一个用户名，保存到全球排行榜。",
+      "subtitle": "夺取上行站，借钢墙弹射，击毁首领核心。",
+      "sector": "区域",
+      "bar": {
+        "move": "移动",
+        "arrows": "方向键",
+        "mouse": "鼠标",
+        "fire": "射击",
+        "pause": "暂停"
+      },
+      "restartTitle": "重新开始 (R)：进行中的一局会结束并被记录",
+      "console": "Cyber Tank 控制台",
+      "arena": "Cyber Tank 战场",
+      "idle": {
+        "title": "部署到网格",
+        "body": "占领所有上行站并消灭全部敌人即可通过区域。炮弹碰到钢墙会反弹一次；数据块会被打碎。射击会积累热量，过热会锁住炮管。",
+        "boss": "每 4 个区域出现一次<b>首领核心</b>。核心发红光时攻击；白色表示有护盾。"
+      },
+      "hostiles": "敌人",
+      "playNow": "立即开始",
+      "orPress": "或按 <k></k>",
+      "paused": "已暂停",
+      "resume": "继续",
+      "pause": "暂停",
+      "keys": {
+        "resume": "继续",
+        "mute": "静音"
+      },
+      "clear": {
+        "title": "第 {sector} 区通过",
+        "time": "用时",
+        "clearBonus": "通关奖励",
+        "timeBonus": "时间奖励",
+        "noDamage": "无伤",
+        "bossBonus": "首领奖励",
+        "next": "下一区域"
+      },
+      "kills": "击杀",
+      "newBest": "新纪录",
+      "bestLabel": "最高：",
+      "maxCombo": "最高连击",
+      "stick": {
+        "move": "移动",
+        "moveAria": "移动摇杆",
+        "aim": "瞄准 + 射击",
+        "aimAria": "瞄准射击摇杆",
+        "hint": "左摇杆移动 · 右摇杆瞄准射击 · 或按住战场向某处开火"
+      },
+      "standby": "待命",
+      "uplinks": "上行站",
+      "uplinksAria": "已占领上行站 {captured}/{total}",
+      "hostilesAria": "{count, plural, other {剩余 # 个敌人}}",
+      "boss": {
+        "incoming": "来袭",
+        "shielded": "护盾中",
+        "destroyed": "已击毁",
+        "tag": "首领",
+        "phaseAria": "第 {phase}/{phases} 阶段",
+        "hullOf": "{name} 的装甲",
+        "hull": "首领装甲"
+      },
+      "hull": "装甲",
+      "hullAria": "装甲 {hull}/{max}",
+      "lives": "生命",
+      "livesAria": "{count, plural, other {# 条命}}",
+      "heat": "热量",
+      "lock": "锁定",
+      "heatAria": "炮管热量",
+      "overheated": "过热，炮管已锁定",
+      "combo": "连击",
+      "powerUps": "强化道具",
+      "power": {
+        "overclock": "超频",
+        "ricochet": "弹射+",
+        "barrier": "屏障",
+        "scatter": "散射"
+      },
+      "powerActive": "{label} 生效中，剩余 {secs} 秒",
+      "powerInactive": "{label} 未生效",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteKey": "静音 (M)",
+      "unmuteKey": "取消静音 (M)",
+      "enemies": {
+        "skitter": {
+          "name": "疾行者",
+          "desc": "快速无人机"
+        },
+        "bulwark": {
+          "name": "壁垒",
+          "desc": "正面有护盾"
+        },
+        "mortar": {
+          "name": "迫击炮",
+          "desc": "抛射炮弹"
+        },
+        "hunter": {
+          "name": "猎手",
+          "desc": "红色瞄准线"
+        },
+        "ram": {
+          "name": "冲撞者",
+          "desc": "直线冲锋"
+        },
+        "sapper": {
+          "name": "工兵",
+          "desc": "布雷"
+        },
+        "splitter": {
+          "name": "分裂者",
+          "desc": "一分为二"
+        },
+        "warden": {
+          "name": "守卫",
+          "desc": "为队友加护盾"
+        },
+        "phantom": {
+          "name": "幻影",
+          "desc": "闪现、狙击"
+        }
+      }
+    },
+    "mazemuncher": {
+      "canvas": {
+        "extraLife": "额外生命",
+        "streak": "×{mult} 连吃"
+      },
+      "announce": {
+        "cleared": "第 {level} 关通过。得分 {score, number}。",
+        "over": "游戏结束。得分 {score, number}，第 {level} 关。"
+      },
+      "loginSubtitle": "你获得了 {score, number} 分！选择一个用户名，保存到全球排行榜。",
+      "subtitle": "连续吃掉每个数据点。超载后反击哨兵。",
+      "streakAria": "连吃倍率 ×{mult}",
+      "stage": "关卡",
+      "stageN": "第 {level} 关",
+      "alert": "警报",
+      "alertSurge": "警报激增",
+      "lives": "生命",
+      "livesAria": "{count, plural, other {# 条命}}",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteKey": "静音 (M)",
+      "unmuteKey": "取消静音 (M)",
+      "pauseGame": "暂停游戏",
+      "resumeGame": "继续游戏",
+      "pauseKey": "暂停 (P)",
+      "resumeKey": "继续 (P)",
+      "restartKey": "重新开始 (R)",
+      "arena": "Neon Maze Muncher 游戏区",
+      "idle": {
+        "title": "清空迷宫",
+        "body": "每关都是新迷宫。在四个哨兵从充电节点出发巡逻时，收集所有数据点。保持移动来累积连吃。"
+      },
+      "legend": {
+        "bit": "数据点 × 连吃",
+        "core": "超载核心",
+        "takedown": "连续击倒",
+        "shard": "奖励碎片"
+      },
+      "playNow": "立即开始",
+      "orPress": "或按 <k></k>",
+      "paused": "已暂停",
+      "pausedLine": "第 {level} 关 · {score, number} 分",
+      "resume": "继续",
+      "clear": {
+        "title": "第 {level} 关通过",
+        "bonus": "通关奖励",
+        "next": "下一个迷宫：哨兵更快，警报更长，超载更短。",
+        "button": "下一关"
+      },
+      "newBest": "新纪录",
+      "bits": "数据点",
+      "takedowns": "击倒",
+      "shards": "碎片",
+      "keys": {
+        "arrows": "方向键",
+        "steer": "转向",
+        "start": "开始",
+        "pause": "暂停",
+        "restart": "重新开始",
+        "mute": "静音"
+      },
+      "pad": {
+        "label": "方向键盘",
+        "up": "上",
+        "left": "左",
+        "right": "右",
+        "down": "下",
+        "hint": "在迷宫上滑动或使用方向键盘"
+      }
+    },
+    "latticeburst": {
+      "boardAria": "{size}×{size} 网格棋盘，已填 {filled} 格",
+      "announce": {
+        "over": "没有空位了。最终得分 {score, number}。",
+        "cleared": "已放置。消除 {lines, plural, other {# 行}}，加 {gained, number} 分。得分 {score, number}。",
+        "placed": "已放置，加 {gained, number} 分。得分 {score, number}。"
+      },
+      "loginSubtitle": "你获得了 {score, number} 分！选择一个用户名，保存到全球排行榜。",
+      "subtitle": "摆放方块，填满行和列，连环爆破。",
+      "heat": "热度",
+      "peakHeat": "最高热度",
+      "keys": {
+        "drag": "拖动方块",
+        "select": "选择",
+        "aim": "瞄准",
+        "place": "放置"
+      },
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteKey": "静音 (M)",
+      "unmuteKey": "取消静音 (M)",
+      "boardCleared": "清空棋盘",
+      "saved": {
+        "title": "欢迎回来",
+        "dead": "保存的这局已无步可走。结束它来记录分数。",
+        "body": "上一局已保存。要从上次的地方继续吗？",
+        "finish": "结束本局",
+        "continue": "继续"
+      },
+      "pieces": "方块",
+      "lines": "行数",
+      "idle": {
+        "title": "准备好了吗？",
+        "body": "把三个方块拖到网格上。填满的行和列会爆破。一次消除多行可提升倍率热度。进度会自动保存。"
+      },
+      "playNow": "立即开始",
+      "confirm": {
+        "title": "重新开始？",
+        "thisRun": "本局（{score, number} 分）将在此结束。",
+        "savedRun": "已保存的这局（{score, number} 分）将在此结束。",
+        "stillSaved": "其分数仍会保存到排行榜。",
+        "keep": "继续玩",
+        "back": "返回"
+      },
+      "over": {
+        "title": "没有空位了",
+        "best": "最高：<b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "方块 {n}，{blocks} 格{state, select, selected {，已选中} stuck {，无处可放} other {}}",
+        "empty": "第 {n} 格为空"
+      },
+      "touchHint": "把方块拖到网格上，或先点方块再点格子"
+    },
+    "nonogram": {
+      "subtitle": "根据数字线索点亮网格，揭开生动的像素画",
+      "selectDifficulty": "选择难度",
+      "livesPerGame": "每局 3 条命",
+      "levels": {
+        "easy": {
+          "name": "简单",
+          "desc": "轻快的 5×5 网格。适合新手和快速解题。",
+          "time": "约 1 分钟"
+        },
+        "medium": {
+          "name": "中等",
+          "desc": "均衡的 10×10 网格。多格线索带来满足的推理。",
+          "time": "约 3–5 分钟"
+        },
+        "hard": {
+          "name": "困难",
+          "desc": "进阶 15×15 网格。为解谜老手准备的深度逻辑交叉推理。",
+          "time": "约 8–12 分钟"
+        }
+      },
+      "best": "最佳",
+      "playLevel": "开始 {level}（{size}）",
+      "guide": {
+        "left": "左键：",
+        "fill": "填充",
+        "right": "右键：",
+        "cross": "打叉",
+        "lives": "3 条命：",
+        "shake": "出错会震动棋盘"
+      },
+      "howToPlay": "玩法",
+      "soundOn": "声音：开",
+      "soundOff": "声音：关",
+      "dealing": "正在发放今天的图案…",
+      "close": "关闭",
+      "rules": {
+        "objective": "<b>1. 目标：</b>利用每行每列的数字推理出正确的霓虹格并点亮，揭开隐藏的像素图。",
+        "clues": "<b>2. 数字线索：</b>每个数字代表该行或列中一段连续的填充格。例如 <code>3 1</code> 表示先有 3 个连续填充格，接着至少一个空格，再有 1 个填充格。",
+        "controls": "3. 操作：",
+        "fill": "<b>左键 / 拖动：</b>用图案图标填充格子。",
+        "cross": "<b>右键 / 拖动：</b>给格子打叉（排除空格）。",
+        "mistakes": "<b>4. 失误与红心：</b>开局有 3 颗心。填错或叉错会失去 1 颗心，棋盘震动并自动纠正该格。3 颗心全部失去即失败！",
+        "gotIt": "明白了，开始吧！"
+      },
+      "backTitle": "返回关卡选择 (Esc)",
+      "levelsLink": "关卡",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "hud": {
+        "fill": "左键：填充",
+        "cross": "右键：打叉"
+      },
+      "time": "用时",
+      "bestTitle": "你在此尺寸网格的最快完成时间",
+      "livesAria": "剩余 {left}/3 条命",
+      "lifeLost": "−1 命",
+      "hints": {
+        "left": "左键：<b>填充</b>",
+        "right": "右键：<b>打叉</b>",
+        "drag": "拖动：<b>连续涂抹</b>"
+      },
+      "won": {
+        "aria": "{title} 已解开",
+        "stamp": "解开",
+        "title": "{title} 解开了！",
+        "body": "你揭开了隐藏的像素画！",
+        "record": "新的最快纪录！",
+        "stars": "{stars}/3 颗星",
+        "next": "下一题"
+      },
+      "mistakes": "失误",
+      "changeLevel": "更换关卡",
+      "lost": {
+        "aria": "生命耗尽",
+        "title": "生命耗尽！",
+        "body": "你在这道题里失误了 3 次。回顾棋盘或换个新网格重新开始！"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "第 {n} 波",
+        "waveClear": "第 {n} 波通过",
+        "clearLine": "+{bonus, number}  ·  准确率 {accuracy}%",
+        "heavy": "重型彗星来袭",
+        "lockOn": "输入以锁定",
+        "combo": "连击 {n}",
+        "pulse": "脉冲",
+        "attackSent": "已发动攻击",
+        "incoming": "来袭",
+        "split": "分裂",
+        "plusPulse": "+1 脉冲"
+      },
+      "lost": {
+        "connection": "连接已断开。服务器会把断线视为离开对局。",
+        "noResult": "服务器没有返回结果。你的连接可能已断开。",
+        "words": "词库加载失败。"
+      },
+      "announceRival": "对手 {name}：{lost, select, yes {基地失守} other {护盾 {shields}/3}}。",
+      "secondsLeft": "还剩 {n} 秒。",
+      "login": {
+        "duelTitle": "登录后对战",
+        "duelSubtitle": "选择一个用户名来创建或加入 1v1 房间。对战胜场会计入排行榜。",
+        "scoreSubtitle": "你获得了 {score, number} 分！选择一个用户名，保存到全球排行榜。"
+      },
+      "subtitle": "在彗星撞上基地之前打出上面的词。",
+      "wave": "波次",
+      "duelWins": "对战胜场",
+      "assist": {
+        "learn": "学习",
+        "hint": "提示",
+        "master": "大师"
+      },
+      "shieldsAria": "护盾 {n}/3",
+      "combo": "连击",
+      "pulseAria": "发射脉冲，剩余 {n}",
+      "pulseTitle": "脉冲 (Enter)",
+      "nextTarget": "下一个目标",
+      "nextTargetTitle": "下一个目标 (Tab)",
+      "resume": "继续",
+      "pause": "暂停",
+      "resumeKey": "继续 (Esc)",
+      "pauseKey": "暂停 (Esc)",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muteShort": "静音",
+      "unmuteShort": "取消静音",
+      "vs": "对",
+      "rival": "对手",
+      "inputAria": "在这里输入彗星上的词",
+      "tapHint": "点击彗星锁定后输入",
+      "chooseWords": "选择词库",
+      "assistLevel": "辅助等级",
+      "assistDesc": {
+        "en": {
+          "learn": "英文单词显示在释义和音标下方。",
+          "hint": "释义和音标下方显示字母空格。彗星靠近时会揭示首字母，只得一半分。",
+          "master": "只有释义和空格：自己回想英文单词。"
+        },
+        "native": {
+          "learn": "每个词下方显示 {roman}。",
+          "hint": "音节空格。彗星靠近时会揭示首个音节，只得一半分。",
+          "master": "只有空格：自己回想 {roman}。"
+        }
+      },
+      "typingHint": {
+        "en": "每颗彗星显示越南语释义：输入英文单词。",
+        "ja": "输入罗马字（平文式；si、ti、tu、hu 也可以）。",
+        "zh": "输入不带声调的拼音（ü 用 v 或 u）。"
+      },
+      "scoreMult": "得分 <b>x{mult}</b>",
+      "playNow": "立即开始",
+      "wordsFailed": "词库加载失败",
+      "loadingWords": "正在加载词库",
+      "orPress": "或按 <k></k>",
+      "paused": "已暂停",
+      "pausedLine": "第 <b>{wave}</b> 波",
+      "stationLost": "基地失守",
+      "wpm": "词/分",
+      "acc": "准确率",
+      "changeWords": "更换词库",
+      "imeHint": "请使用拉丁字母键盘——输入罗马化拼写，而不是原文字。",
+      "keys": {
+        "type": "输入",
+        "next": "下一个目标",
+        "erase": "删除",
+        "pause": "暂停",
+        "pulse": "脉冲"
+      },
+      "touchHint": "点击彗星锁定 · Backspace 删除",
+      "wordLanguage": "词语语言",
+      "langs": {
+        "en": "英语",
+        "ja": "日语",
+        "zh": "中文"
+      },
+      "levelAria": "{lang} 等级",
+      "gameMode": "游戏模式",
+      "solo": "单人",
+      "duel": "1v1 对战",
+      "duelPanel": {
+        "title": "与对手对战",
+        "create": "创建房间",
+        "roomCode": "房间码",
+        "roomCodePlaceholder": "房间码",
+        "join": "加入",
+        "rules": "双方开局彗星相同。每 20 键连击，以及每击落一颗重型彗星，都会向对手送去一颗重型彗星（最多每 1.5 秒一颗）。基地失守即落败；3:00 后分数高者获胜。不能暂停：标签页隐藏 5 秒即判负。",
+        "startsIn": "对战倒计时",
+        "vs": "对阵 <b>{name}</b>",
+        "rival": "对手",
+        "countdownHint": "连击会向对面发送重型彗星。守住你的基地。",
+        "leaveForfeit": "离开（判负）",
+        "interrupted": "对战中断",
+        "backToLobby": "返回大厅",
+        "waitingResult": "正在等待结果…",
+        "leave": "离开",
+        "copied": "链接已复制",
+        "copyLink": "复制邀请链接",
+        "waitingRival": "正在等待对手加入…",
+        "rivalFound": "已找到对手，即将开始…",
+        "leaveRoom": "离开房间"
+      },
+      "result": {
+        "draw": "平局",
+        "victory": "胜利",
+        "defeat": "失败",
+        "rivalStation": "对手的基地失守了。",
+        "myStation": "你的基地失守了。",
+        "rivalLeft": "对手离开了对局。",
+        "iLeft": "你离开了对局。",
+        "rivalHid": "对手隐藏了游戏页面，判负。",
+        "iHid": "你的标签页隐藏太久：判负。",
+        "timeDraw": "时间到：平分秋色。",
+        "timeScore": "时间到：分数高者获胜。",
+        "you": "你",
+        "ready": "已准备",
+        "accept": "接受",
+        "rematch": "再战",
+        "rivalGone": "对手离开了房间。",
+        "waitingAccept": "正在等待 {name} 接受…",
+        "wantsRematch": "{name} 想要再战。",
+        "column": "第 {wave} 波 · {lost, select, yes {基地失守} other {护盾 {shields}}}"
+      }
+    }
+  }
+}

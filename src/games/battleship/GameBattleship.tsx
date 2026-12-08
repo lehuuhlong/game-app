@@ -11,10 +11,15 @@ import { HeadToHeadBadge } from '@/components/shared/HeadToHeadBadge';
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 import { useRoomDeepLink } from '@/lib/roomDeepLink';
 import { isTypingTarget } from '@/lib/keyTargets';
+import { useTranslations } from 'next-intl';
+import { useErrorText } from '@/i18n/errorText';
 
 type Screen = 'lobby' | 'waiting' | 'playing' | 'finished';
 
 export function GameBattleship() {
+    const t = useTranslations('play.battleship');
+    const tr = useTranslations('play.room');
+    const errorText = useErrorText();
   const { user, isLoading } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [screenState, setScreenState] = useState<Screen>('lobby');
@@ -28,7 +33,7 @@ export function GameBattleship() {
   const [joinInput, setJoinInput] = useState('');
   const [joinError, setJoinError] = useState('');
   const [copied, setCopied] = useState(false);
-  const [statusMsg, setStatusMsg] = useState('Waiting for opponent...');
+  const [statusMsg, setStatusMsg] = useState<'waiting' | 'connected'>('waiting');
   const [roomId, setRoomId] = useState('');
 
   const {
@@ -131,7 +136,7 @@ export function GameBattleship() {
   // Status message
   useEffect(() => {
     if (room) {
-      setStatusMsg(room.players.length < 2 ? 'Waiting for opponent...' : '2/2 players connected');
+      setStatusMsg(room.players.length < 2 ? 'waiting' : 'connected');
     }
   }, [room?.players.length]);
 
@@ -168,7 +173,7 @@ export function GameBattleship() {
     setRoomId('');
     setJoinInput('');
     setJoinError('');
-    setStatusMsg('Waiting for opponent...');
+    setStatusMsg('waiting');
   };
 
   const handleRematch = () => {
@@ -186,8 +191,8 @@ export function GameBattleship() {
     <>
       {showLogin && (
         <LoginModal
-          title="Enter your username"
-          subtitle="You need a username to play Battleship"
+          title={tr("loginTitle")}
+          subtitle={tr("loginSubtitle", { game: "Battleship" })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -200,7 +205,7 @@ export function GameBattleship() {
             Battle<span className="text-pen">ship</span>
           </h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
-            Strategic naval warfare — sink all enemy ships to win
+            {t('subtitle')}
           </p>
         </div>
 
@@ -212,25 +217,25 @@ export function GameBattleship() {
             className="sheet taped relative divide-y divide-dashed divide-border-hover [--tape-rot:2deg] [--tape-x:30%] w-full max-w-md mx-auto"
           >
             <div className="relative space-y-4 p-5 sm:p-6">
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
-              <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("createTitle")}</h2>
+              <p className="text-sm text-foreground-secondary">{tr("createBody")}</p>
               <button
                 onClick={handleCreateRoom}
                 className={`${BTN_PRIMARY} w-full`}
               >
-                Create Room
+                {tr("create")}
               </button>
             </div>
 
             <div className="relative space-y-3 p-5 sm:p-6">
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("joinTitle")}</h2>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={joinInput}
                   onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
-                  placeholder="Room code..."
+                  placeholder={tr("codePlaceholder")}
                   maxLength={6}
                   className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
                 />
@@ -238,10 +243,10 @@ export function GameBattleship() {
                   onClick={handleJoinRoom}
                   className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                 >
-                  Join
+                  {tr("join")}
                 </button>
               </div>
-              {(joinError || hookJoinError) && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{joinError || hookJoinError}</p>}
+              {(joinError || hookJoinError) && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{errorText(joinError || hookJoinError)}</p>}
             </div>
           </motion.div>
         )}
@@ -255,10 +260,10 @@ export function GameBattleship() {
           >
             <div className="sheet taped relative space-y-5 rounded-[6px] p-8">
               <div className="mx-auto h-12 w-12 rounded-full border-[3px] border-accent border-t-transparent motion-safe:animate-spin" />
-              <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>{statusMsg}</h2>
+              <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>{tr(statusMsg)}</h2>
 
               <div className="sticky-note relative mx-auto max-w-xs p-5 [--note-rot:-1.5deg]">
-                <p className={`${LABEL} mb-1 text-[#5b5230]`}>Room code</p>
+                <p className={`${LABEL} mb-1 text-[#5b5230]`}>{tr("code")}</p>
                 <div className="flex items-center justify-center gap-3">
                   <p className="text-4xl font-extrabold text-accent font-mono tracking-widest">{roomId}</p>
                   <button
@@ -268,8 +273,8 @@ export function GameBattleship() {
                       setTimeout(() => setCopied(false), 2000);
                     }}
                     className={`rounded-[8px] border-[1.5px] border-accent/40 bg-paper/70 p-2 text-accent transition-colors hover:bg-paper ${FOCUS}`}
-                    title="Copy Room Code"
-                    aria-label="Copy room code"
+                    title={tr("copy")}
+                    aria-label={tr("copy")}
                   >
                     {copied ? (
                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -278,8 +283,8 @@ export function GameBattleship() {
                     )}
                   </button>
                 </div>
-                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">Share it with your friend</p>
-                <p className="mt-1 font-hand text-[14px] font-bold text-pen">The room closes in 3 minutes if the match does not start</p>
+                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">{tr("share")}</p>
+                <p className="mt-1 font-hand text-[14px] font-bold text-pen">{tr("closesSoon")}</p>
               </div>
 
               <div className="space-y-1 text-sm text-foreground-secondary">
@@ -287,13 +292,13 @@ export function GameBattleship() {
                   <div key={p.id} className="flex items-center justify-center gap-2">
                     <div className="h-2 w-2 rounded-full bg-accent" />
                     <span>{p.username}</span>
-                    {p.id === playerId && <span className="text-xs text-foreground-muted">(you)</span>}
+                    {p.id === playerId && <span className="text-xs text-foreground-muted">{tr("you")}</span>}
                   </div>
                 ))}
               </div>
 
               <button onClick={handleLeaveRoom} className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}>
-                Cancel
+                {tr("cancel")}
               </button>
             </div>
           </motion.div>
@@ -314,7 +319,7 @@ export function GameBattleship() {
                 <div>
                   <h2 className="font-hand text-[22px] font-bold leading-none text-accent">Battleship</h2>
                   <div className="flex items-center gap-2">
-                    <p className={`${LABEL} text-foreground-muted`}>Room <span className="font-mono text-accent">{roomId}</span></p>
+                    <p className={`${LABEL} text-foreground-muted`}>{tr("room")} <span className="font-mono text-accent">{roomId}</span></p>
                     {user?.username && opponent?.username && (
                       <HeadToHeadBadge
                         player1={user.username}
@@ -343,7 +348,7 @@ export function GameBattleship() {
                           : 'text-pen'
                         : 'text-foreground-muted'
                     }`}>
-                      {p.id === playerId ? 'You' : 'Enemy'}
+                      {p.id === playerId ? t('you') : t('enemy')}
                     </span>
                     <span className="text-sm font-bold text-foreground">{p.username}</span>
                   </div>
@@ -359,7 +364,7 @@ export function GameBattleship() {
                       : 'border-pen/40 bg-pen-light text-pen'
                     : 'border-border bg-surface text-foreground-muted'
               }`}>
-                {phase === 'placement' ? 'Place your fleet' : phase === 'battle' ? (isMyTurn ? 'Your turn — fire!' : 'Enemy turn') : 'Game over'}
+                {phase === 'placement' ? t('phase.placement') : phase === 'battle' ? (isMyTurn ? t('phase.myTurn') : t('phase.enemyTurn')) : t('phase.over')}
               </div>
             </div>
 
@@ -379,20 +384,20 @@ export function GameBattleship() {
                   >
                     <div className="flex items-center gap-5">
                       <span aria-hidden="true" className="stamp stamp-in h-16 w-16 shrink-0 bg-paper/85 text-[17px] [--stamp-delay:0.2s] [--stamp-rot:-12deg]">
-                        {winner.id === playerId ? 'Win' : 'Loss'}
+                        {winner.id === playerId ? t('stampWin') : t('stampLoss')}
                       </span>
                       <div>
                         <h2 className="font-hand text-[2.2rem] font-bold leading-none">
-                          {winner.id === playerId ? 'Victory!' : 'Defeat!'}
+                          {winner.id === playerId ? tr('victory') : t('defeat')}
                         </h2>
                         <p className="mt-1.5 font-medium text-[#5b5230]">
                           {winner.id === playerId
                             ? endReason === 'disconnect'
-                              ? 'Opponent left the match — you win!'
-                              : 'You sank the entire enemy fleet!'
+                              ? tr('opponentLeftWin')
+                              : t('sankAll')
                             : endReason === 'disconnect'
-                            ? 'You left the match.'
-                            : `${winner.name} sank your entire fleet.`}
+                            ? tr('youLeft')
+                            : t('sankYours', { name: winner.name })}
                         </p>
                       </div>
                     </div>
@@ -402,7 +407,7 @@ export function GameBattleship() {
                       disabled={!room || room.players.length < 2}
                       className={`${BTN_PRIMARY} w-full px-8 md:w-auto`}
                     >
-                      {room && room.players.length >= 2 ? 'Play Again' : 'Waiting for opponent...'}
+                      {room && room.players.length >= 2 ? tr('playAgain') : tr('waiting')}
                     </button>
                   </div>
                 </motion.div>
@@ -414,7 +419,7 @@ export function GameBattleship() {
               {/* LEFT: Your Fleet */}
               <div className="flex flex-col gap-4 w-full max-w-[390px]">
                 <h3 className={`${LABEL} text-center text-pen`}>
-                  Your fleet
+                  {t('yourFleet')}
                 </h3>
                 <Grid
                   ships={phase === 'placement' ? placedShips : (myState?.ships || [])}
@@ -455,15 +460,15 @@ export function GameBattleship() {
                   return (
                     <div className="sheet relative space-y-3 rounded-[6px] p-4">
                       <div className="flex items-center justify-between">
-                        <p className={`${LABEL} text-pen`}>Fleet status</p>
+                        <p className={`${LABEL} text-pen`}>{t('fleetStatus')}</p>
                         <span className="font-hand text-[14px] font-bold text-accent">
-                          {shipsWithLiveHits.filter(s => s.liveHits < s.length).length}/{shipsWithLiveHits.length} afloat
+                          {t('afloat', { left: shipsWithLiveHits.filter(s => s.liveHits < s.length).length, total: shipsWithLiveHits.length })}
                         </span>
                       </div>
                       <div className="grid grid-cols-1 gap-1.5">
                         {shipsWithLiveHits.map((ship) => {
                           const isSunk = ship.liveHits >= ship.length;
-                          const label = SHIPS_CONFIG.find(s => s.type === ship.type)?.label || (ship.type.charAt(0).toUpperCase() + ship.type.slice(1));
+                          const label = t(`ships.${ship.type}`);
                           return (
                             <div
                               key={ship.type}
@@ -487,7 +492,7 @@ export function GameBattleship() {
                                     />
                                   ))}
                                 </div>
-                                {isSunk && <span className="ml-1 font-hand text-[13px] font-bold">sunk</span>}
+                                {isSunk && <span className="ml-1 font-hand text-[13px] font-bold">{t('sunk')}</span>}
                               </div>
                             </div>
                           );
@@ -509,21 +514,24 @@ export function GameBattleship() {
                     {/* Orientation & Tips */}
                     <div className="mb-2 rounded-[4px] bg-[rgb(255_219_51/0.3)] p-3.5">
                       <div className="mb-2 flex items-center justify-between">
-                        <span className="font-hand text-[15px] font-bold text-foreground">Direction</span>
+                        <span className="font-hand text-[15px] font-bold text-foreground">{t('direction')}</span>
                         <span className="rounded-[6px] border-[1.5px] border-accent/40 bg-surface px-2 py-0.5 font-hand text-[14px] font-bold text-accent">
-                          {isVertical ? 'Vertical' : 'Horizontal'}
+                          {isVertical ? t('vertical') : t('horizontal')}
                         </span>
                       </div>
                       <p className="text-[12px] leading-relaxed text-foreground-secondary">
-                        <strong className="text-foreground">Tip:</strong> Press <kbd className="px-1.5 py-0.5 bg-surface border border-border rounded font-mono shadow-sm mx-0.5">Space</kbd> or <strong className="text-foreground">Right-Click</strong> on the board to rotate ship orientation.
+                        {t.rich('tip', {
+                          b: (chunks) => <strong className="text-foreground">{chunks}</strong>,
+                          kbd: (chunks) => <kbd className="px-1.5 py-0.5 bg-surface border border-border rounded font-mono shadow-sm mx-0.5">{chunks}</kbd>,
+                        })}
                       </p>
                     </div>
 
                     {/* Unplaced Ships List */}
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <p className={`${LABEL} text-pen`}>Unplaced ships</p>
-                        <span className="font-hand text-[13px] text-foreground-muted">Drag or click the board</span>
+                        <p className={`${LABEL} text-pen`}>{t('unplaced')}</p>
+                        <span className="font-hand text-[13px] text-foreground-muted">{t('dragHint')}</span>
                       </div>
                       
                       <div className="flex flex-col gap-3 min-h-[160px]">
@@ -541,8 +549,8 @@ export function GameBattleship() {
                               className={`flex items-center justify-between rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-3 ${!myState?.ready ? 'lift cursor-grab active:cursor-grabbing' : ''}`}
                             >
                               <div className="flex flex-col">
-                                <span className="text-sm font-bold text-foreground">{ship.label}</span>
-                                <span className="text-xs text-foreground-muted">Size: {ship.length}</span>
+                                <span className="text-sm font-bold text-foreground">{t(`ships.${ship.type}`)}</span>
+                                <span className="text-xs text-foreground-muted">{t('size', { n: ship.length })}</span>
                               </div>
                               {/* Preview of ship */}
                               <div className="flex flex-row gap-0.5">
@@ -555,8 +563,8 @@ export function GameBattleship() {
                         })}
                         {allShipsPlaced && (
                           <div className="flex flex-1 flex-col items-center justify-center rounded-[6px] border-2 border-dashed border-border p-4 text-center">
-                            <span className="stamp stamp-in h-12 w-12 bg-paper/80 text-[13px] [--stamp-rot:-10deg]" aria-hidden="true">OK</span>
-                            <span className="mt-2 font-hand text-[17px] font-bold text-accent">All ships placed!</span>
+                            <span className="stamp stamp-in h-12 w-12 bg-paper/80 text-[13px] [--stamp-rot:-10deg]" aria-hidden="true">{t('okStamp')}</span>
+                            <span className="mt-2 font-hand text-[17px] font-bold text-accent">{t('allPlaced')}</span>
                           </div>
                         )}
                       </div>
@@ -569,7 +577,7 @@ export function GameBattleship() {
                         className={`btn-pencil h-10 min-h-10 px-3 text-[13px] ${FOCUS}`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-                        Rotate ({isVertical ? 'V' : 'H'})
+                        {t('rotate', { dir: isVertical ? t('dirV') : t('dirH') })}
                       </button>
                       <button
                         onClick={resetPlacement}
@@ -577,7 +585,7 @@ export function GameBattleship() {
                         className={`inline-flex h-10 min-h-10 items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-border bg-surface px-3 text-[13px] font-bold text-foreground-secondary transition-colors hover:border-pen hover:text-pen disabled:pointer-events-none disabled:opacity-40 ${FOCUS}`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path></svg>
-                        Reset
+                        {t('reset')}
                       </button>
                     </div>
 
@@ -586,7 +594,7 @@ export function GameBattleship() {
                       disabled={!allShipsPlaced || myState?.ready}
                       className={`${BTN_PRIMARY} mt-2 w-full`}
                     >
-                      {myState?.ready ? 'Waiting for the enemy…' : allShipsPlaced ? 'Lock fleet & ready' : `Place ${SHIPS_CONFIG.length - placedShips.length} more ship(s)`}
+                      {myState?.ready ? t('waitingEnemy') : allShipsPlaced ? t('lockReady') : t('placeMore', { count: SHIPS_CONFIG.length - placedShips.length })}
                     </button>
                   </motion.div>
                 </div>
@@ -597,7 +605,7 @@ export function GameBattleship() {
                   className="flex flex-col gap-4 w-full max-w-[390px]"
                 >
                   <h3 className={`${LABEL} text-center text-pen`}>
-                    Enemy waters
+                    {t('enemyWaters')}
                   </h3>
                   <Grid
                     shots={localShots}
@@ -611,9 +619,9 @@ export function GameBattleship() {
                   {/* Enemy Fleet Tracker */}
                   <div className="sheet relative space-y-3 rounded-[6px] p-4">
                     <div className="flex items-center justify-between">
-                      <p className={`${LABEL} text-pen`}>Enemy fleet</p>
+                      <p className={`${LABEL} text-pen`}>{t('enemyFleet')}</p>
                       <span className="font-hand text-[14px] font-bold text-accent">
-                        {SHIPS_CONFIG.length - enemySunkTypes.length}/{SHIPS_CONFIG.length} remaining
+                        {t('remaining', { left: SHIPS_CONFIG.length - enemySunkTypes.length, total: SHIPS_CONFIG.length })}
                       </span>
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
@@ -627,7 +635,7 @@ export function GameBattleship() {
                             }`}
                           >
                             <span className={`font-bold ${isSunk ? 'line-through decoration-2' : ''}`}>
-                              {ship.label}
+                              {t(`ships.${ship.type}`)}
                             </span>
                             <div className="flex items-center gap-1.5">
                               <div className={`flex gap-1 ${isSunk ? 'opacity-40' : ''}`}>
@@ -642,7 +650,7 @@ export function GameBattleship() {
                                   />
                                 ))}
                               </div>
-                              {isSunk && <span className="ml-1 font-hand text-[13px] font-bold">sunk</span>}
+                              {isSunk && <span className="ml-1 font-hand text-[13px] font-bold">{t('sunk')}</span>}
                             </div>
                           </div>
                         );
@@ -658,7 +666,7 @@ export function GameBattleship() {
               onClick={handleLeaveRoom}
               className={`rounded-[10px] border-[1.5px] border-border bg-surface px-6 py-2 text-sm font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
             >
-              Leave Room
+              {tr('leaveRoom')}
             </button>
 
           </div>

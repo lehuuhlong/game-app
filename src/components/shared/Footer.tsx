@@ -1,22 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { GAMES, MULTIPLAYER_GAMES } from "@/config/games";
+import { useTranslations } from "next-intl";
 import { BrandMark } from "./BrandMark";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const LINK =
   "inline-flex min-h-11 items-center font-hand text-[17px] font-semibold text-foreground-secondary transition-colors duration-200 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const FOOTER_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/games", label: "Games" },
-  { href: "/daily", label: "Daily" },
-  { href: "/weekly", label: "Weekly" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/rewards", label: "Rewards" },
-  { href: "/watch", label: "Watch live" },
-];
+  { href: "/", key: "home" },
+  { href: "/games", key: "games" },
+  { href: "/daily", key: "daily" },
+  { href: "/weekly", key: "weekly" },
+  { href: "/leaderboard", key: "leaderboard" },
+  { href: "/rewards", key: "rewards" },
+  { href: "/watch", key: "watchLive" },
+] as const;
 
 function isArenaRoute(pathname: string) {
   return /^\/games\/.+/.test(pathname);
@@ -34,6 +36,8 @@ function UpArrow({ className }: { className?: string }) {
 export function Footer() {
   const pathname = usePathname() ?? "/";
   const year = new Date().getUTCFullYear();
+  const t = useTranslations("footer");
+  const tn = useTranslations("nav");
 
   if (isArenaRoute(pathname)) {
     return (
@@ -42,16 +46,16 @@ export function Footer() {
           <div className="flex items-center gap-6">
             <Link href="/games" className={`${LINK} gap-1`}>
               <UpArrow className="-rotate-90" />
-              All games
+              {t("allGames")}
             </Link>
             <Link href="/leaderboard" className={LINK}>
-              Leaderboard
+              {tn("leaderboard")}
             </Link>
           </div>
           <div className="flex items-center gap-5">
             <p className="text-xs tabular-nums text-foreground-muted">© {year}</p>
             <a href="#top" className={`${LINK} gap-1.5`}>
-              Top <UpArrow />
+              {t("top")} <UpArrow />
             </a>
           </div>
         </div>
@@ -66,24 +70,25 @@ export function Footer() {
           <div className="max-w-xs">
             <BrandMark />
             <p className="mt-3 text-sm leading-relaxed text-foreground-secondary">
-              {GAMES.length} games from the back of the notebook, {MULTIPLAYER_GAMES.length} with live rooms.
-              No downloads, no passwords.
+              {t("blurb", { games: GAMES.length, live: MULTIPLAYER_GAMES.length })}
             </p>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 sm:flex sm:flex-wrap sm:items-center sm:gap-x-7">
+          <nav aria-label={t("label")} className="grid grid-cols-2 gap-x-8 sm:flex sm:flex-wrap sm:items-center sm:gap-x-7">
             {FOOTER_LINKS.map((l) => (
               <Link key={l.href} href={l.href} className={LINK}>
-                {l.label}
+                {tn(l.key)}
               </Link>
             ))}
           </nav>
         </div>
 
+        <LanguageSwitcher variant="list" className="mt-6 -ml-2" />
+
         <div className="mt-8 flex flex-col gap-2 border-t border-dashed border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs tabular-nums text-foreground-muted">© {year} Hoang Long</p>
           <a href="#top" className={`${LINK} gap-1.5`}>
-            Back to top <UpArrow />
+            {t("backToTop")} <UpArrow />
           </a>
         </div>
       </div>

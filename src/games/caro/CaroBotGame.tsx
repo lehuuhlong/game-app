@@ -10,11 +10,11 @@ import { BotSaveNote, type BotSaveState } from "@/components/shared/BotSetupCard
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS, LABEL } from "@/components/wall/ui";
 import {
-  botDisplayName,
   createBotGameId,
   recordBotMatch,
   type BotLevel,
 } from "@/lib/botMatch";
+import { useTranslations } from "next-intl";
 
 const GRID_SIZE = 25;
 /** Minimum time the bot "thinks" so its reply doesn't feel instant. */
@@ -35,7 +35,9 @@ interface CaroBotGameProps {
 export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
   const { user } = useAuth();
   const botSymbol: Player = playerSymbol === "X" ? "O" : "X";
-  const botName = botDisplayName(level);
+  const t = useTranslations("play.caro");
+  const tr = useTranslations("play.room");
+  const botName = tr(`botNames.${level}`);
 
   const [board, setBoard] = useState<CellValue[][]>(makeEmptyBoard);
   const [turn, setTurn] = useState<Player>("X");
@@ -156,25 +158,25 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
   };
 
   const isMyTurn = !outcome && turn === playerSymbol;
-  const resultTitle = outcome === "win" ? "Victory" : outcome === "loss" ? "Defeat" : "Draw";
+  const resultTitle = outcome === "win" ? tr("victoryPlain") : outcome === "loss" ? tr("defeat") : tr("draw");
   const resultDetail =
     endReason === "resignation"
-      ? "You resigned."
+      ? tr("resigned")
       : endReason === "full"
-      ? "The board is full."
+      ? t("bot.full")
       : outcome === "win"
-      ? `You beat the ${botName} with five in a row.`
-      : `The ${botName} made five in a row.`;
+      ? t("bot.win", { bot: botName })
+      : t("bot.loss", { bot: botName });
 
   const sidePlayers: { symbol: Player; name: string; isBot: boolean }[] = [
     {
       symbol: "X",
-      name: playerSymbol === "X" ? user?.username || "You" : botName,
+      name: playerSymbol === "X" ? user?.username || tr("youName") : botName,
       isBot: botSymbol === "X",
     },
     {
       symbol: "O",
-      name: playerSymbol === "O" ? user?.username || "You" : botName,
+      name: playerSymbol === "O" ? user?.username || tr("youName") : botName,
       isBot: botSymbol === "O",
     },
   ];
@@ -197,17 +199,17 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
           <ResultNote outcome={outcome} title={resultTitle} detail={resultDetail}>
             <BotSaveNote state={saveState} />
             <button type="button" onClick={handlePlayAgain} className={`${BTN_PRIMARY} w-full`}>
-              Play Again
+              {tr("playAgain")}
             </button>
             <button type="button" onClick={onExit} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
-              Change Difficulty
+              {tr("changeDifficulty")}
             </button>
           </ResultNote>
         ) : (
           <div className="sheet relative rounded-[6px] p-4 text-center" aria-live="polite">
-            <p className={`${LABEL} mb-1 text-foreground-muted`}>Status</p>
+            <p className={`${LABEL} mb-1 text-foreground-muted`}>{tr("status")}</p>
             <p className={`font-hand text-[18px] font-bold ${isMyTurn ? "text-accent" : "text-pen"}`}>
-              {isMyTurn ? <span className="hl">Your turn</span> : `${botName} is thinking…`}
+              {isMyTurn ? <span className="hl">{tr("yourTurn")}</span> : tr("botThinking", { bot: botName })}
             </p>
           </div>
         )}
@@ -215,10 +217,10 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
         <div className="sheet relative space-y-3 rounded-[6px] p-4">
           <div className="flex items-center justify-between">
             <span className={`${LABEL} text-pen`}>
-              Practice
+              {tr("practice")}
             </span>
             <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[12px] uppercase tracking-[0.08em] [--stamp-rot:-4deg]">
-              Unranked
+              {tr("unranked")}
             </span>
           </div>
           {sidePlayers.map((p) => {
@@ -237,7 +239,7 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
                 </span>
                 <p className="flex-1 min-w-0 text-sm font-semibold text-foreground truncate">
                   {p.name}{" "}
-                  {!p.isBot && <span className="text-xs text-foreground-muted font-normal">(you)</span>}
+                  {!p.isBot && <span className="text-xs text-foreground-muted font-normal">{tr("you")}</span>}
                 </p>
               </div>
             );
@@ -245,7 +247,7 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
         </div>
 
         <div className="sheet relative rounded-[6px] p-4">
-          <p className={`${LABEL} mb-1 text-pen`}>Moves</p>
+          <p className={`${LABEL} mb-1 text-pen`}>{tr("moves")}</p>
           <p className="text-2xl font-extrabold text-foreground font-mono tabular-nums">{moveCount}</p>
         </div>
 
@@ -253,7 +255,7 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
           (confirmResign ? (
             <div className="sticky-note relative space-y-2 p-3 [--note-color:var(--sticky-pink)] [--note-rot:-0.6deg]">
               <p className="text-center font-hand text-[16px] font-bold">
-                {moveCount === 0 ? "Leave this game?" : "Resign? This game is saved as a loss."}
+                {moveCount === 0 ? tr("confirmLeave") : tr("confirmResign")}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -261,14 +263,14 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
                   onClick={() => setConfirmResign(false)}
                   className={`btn-pencil h-10 min-h-10 px-2 text-[13px] ${FOCUS}`}
                 >
-                  Cancel
+                  {tr("cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={handleResign}
                   className={`btn-pen h-10 min-h-10 px-2 text-[13px] ${FOCUS}`}
                 >
-                  {moveCount === 0 ? "Leave" : "Resign"}
+                  {moveCount === 0 ? tr("leave") : tr("resign")}
                 </button>
               </div>
             </div>
@@ -278,7 +280,7 @@ export function CaroBotGame({ level, playerSymbol, onExit }: CaroBotGameProps) {
               onClick={() => setConfirmResign(true)}
               className={`w-full rounded-[10px] border-[1.5px] border-border bg-surface py-2 text-sm font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
             >
-              {moveCount === 0 ? "Leave Game" : "Resign"}
+              {moveCount === 0 ? tr("leaveGame") : tr("resign")}
             </button>
           ))}
       </div>

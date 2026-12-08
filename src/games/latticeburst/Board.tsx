@@ -6,6 +6,7 @@ import { Block } from './Block';
 import { GRID } from './config';
 import type { Board as BoardCells, Piece } from './types';
 import type { BurstFx } from './useLatticeBurstLogic';
+import { useTranslations } from 'next-intl';
 
 export interface Ghost {
   piece: Piece;
@@ -83,6 +84,7 @@ export const Board = memo(
     { board, size, ghost, fx, cursor, onCellClick, onCellHover, onLeave },
     ref,
   ) {
+    const t = useTranslations('play.latticeburst');
     const { cell, step } = boardMetrics(size);
     const reduceMotion = useReducedMotion();
 
@@ -103,7 +105,7 @@ export const Board = memo(
         style={{ width: size, height: size, padding: GAP }}
         onPointerLeave={onLeave}
         role="group"
-        aria-label={`Lattice board, ${GRID} by ${GRID}, ${board.filter((v) => v > 0).length} cells filled`}
+        aria-label={t('boardAria', { size: GRID, filled: board.filter((v) => v > 0).length })}
       >
         <div className="grid" style={{ gridTemplateColumns: `repeat(${GRID}, ${cell}px)`, gap: GAP }}>
           {board.map((color, i) => {

@@ -26,6 +26,7 @@ import type {
   LetterStatus,
   KeyboardStatus,
   GameStatus,
+  WordleToast,
 } from "./types";
 import { MAX_GUESSES, WORD_LENGTH } from "./types";
 import { VALID_GUESSES, getRandomSolution } from "./dictionary";
@@ -113,7 +114,7 @@ export function useWordle({ getToken }: { getToken: () => Promise<string | null>
 
   // ── Show Toast ──────────────────────────────────────────────────
 
-  const showToast = useCallback((message: string, duration = 2000) => {
+  const showToast = useCallback((message: WordleToast, duration = 2000) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setState((prev) => ({ ...prev, toast: message }));
     toastTimerRef.current = setTimeout(() => {
@@ -240,11 +241,11 @@ export function useWordle({ getToken }: { getToken: () => Promise<string | null>
     if (gameStatus !== "playing" || pendingRef.current) return;
 
     if (currentGuess.length < WORD_LENGTH) {
-      showToast("Not enough letters");
+      showToast("notEnoughLetters");
       return;
     }
     if (!VALID_GUESSES.has(currentGuess)) {
-      showToast("Word not in list");
+      showToast("notInList");
       return;
     }
 
@@ -256,7 +257,7 @@ export function useWordle({ getToken }: { getToken: () => Promise<string | null>
         pendingRef.current = false;
         setPending(false);
         if (result) applyResult(currentGuess, result);
-        else showToast("Could not check the word. Try again.");
+        else showToast("checkFailed");
       });
   }, [state, check, applyResult, showToast]);
 

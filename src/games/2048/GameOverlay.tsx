@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FOCUS } from "@/components/wall/ui";
+import { useTranslations } from "next-intl";
 
 interface GameOverlayProps {
   status: "playing" | "won" | "lost";
@@ -19,6 +20,8 @@ export function GameOverlay({
   onRestart,
   onContinue,
 }: GameOverlayProps) {
+  const t = useTranslations("play.2048");
+  const tc = useTranslations("play.common");
   if (status === "playing") return null;
 
   return (
@@ -51,33 +54,33 @@ export function GameOverlay({
             aria-hidden="true"
             className="stamp stamp-in absolute -right-3 -top-4 h-14 w-14 bg-paper/85 text-[14px] tabular-nums [--stamp-delay:0.25s] [--stamp-rot:12deg]"
           >
-            {status === "won" ? winTile.toLocaleString() : "Over"}
+            {status === "won" ? winTile.toLocaleString() : tc("overStamp")}
           </span>
           {status === "won" ? (
             <>
               <h2 className="font-hand text-[1.9rem] font-bold leading-none">
-                You reached <span className="hl">{winTile.toLocaleString()}</span>!
+                {t.rich("reached", { tile: winTile.toLocaleString(), b: (c) => <span className="hl">{c}</span> })}
               </h2>
               <p className="text-sm text-[#5b5230]">
-                Score: <span className="font-mono font-bold tabular-nums text-[#2b2614]">{score.toLocaleString()}</span>
+                {tc.rich("scoreLine", { score: score.toLocaleString(), b: (c) => <span className="font-mono font-bold tabular-nums text-[#2b2614]">{c}</span> })}
               </p>
               <div className="mt-1 flex gap-3">
                 <button onClick={onContinue} className={`btn-ink h-11 px-5 text-[14px] ${FOCUS}`}>
-                  Keep Going
+                  {t("keepGoing")}
                 </button>
                 <button onClick={onRestart} className={`btn-pencil h-11 px-5 text-[14px] ${FOCUS}`}>
-                  New Game
+                  {tc("newGame")}
                 </button>
               </div>
             </>
           ) : (
             <>
-              <h2 className="font-hand text-[1.9rem] font-bold leading-none">Game Over</h2>
+              <h2 className="font-hand text-[1.9rem] font-bold leading-none">{tc("gameOver")}</h2>
               <p className="text-sm text-[#5b5230]">
-                Final score: <span className="font-mono font-bold tabular-nums text-[#2b2614]">{score.toLocaleString()}</span>
+                {tc.rich("finalScore", { score: score.toLocaleString(), b: (c) => <span className="font-mono font-bold tabular-nums text-[#2b2614]">{c}</span> })}
               </p>
               <button onClick={onRestart} className={`btn-ink mt-1 h-11 px-6 text-[14px] ${FOCUS}`}>
-                Try Again
+                {tc("tryAgain")}
               </button>
             </>
           )}

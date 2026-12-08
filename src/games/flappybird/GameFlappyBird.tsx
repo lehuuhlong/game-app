@@ -6,11 +6,14 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { ContinueOffer, useContinue } from "@/components/progress";
+import { useTranslations } from "next-intl";
 
 /** Sticky-note colors of the strategy tips, in order. */
 const TIP_NOTES = ["var(--sticky)", "var(--sticky-blue)", "var(--sticky-green)"];
 
 export function GameFlappyBird() {
+  const t = useTranslations("play.flappybird");
+  const tc = useTranslations("play.common");
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession("flappybird");
   const {
@@ -29,7 +32,7 @@ export function GameFlappyBird() {
 
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
-  const lastScoreRef = useRef(0);
+  const [loginScore, setLoginScore] = useState(0);
   const [showLogin, setShowLogin] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const wasPlayingRef = useRef(false);
@@ -104,9 +107,12 @@ export function GameFlappyBird() {
   // ── Login prompt on game over if not logged in ──────────────────
   useEffect(() => {
     if (gameState.isGameOver) {
-      lastScoreRef.current = gameState.score;
       if (!user && gameState.score > 0) {
-        const t = setTimeout(() => setShowLogin(true), 650);
+        const score = gameState.score;
+        const t = setTimeout(() => {
+          setLoginScore(score);
+          setShowLogin(true);
+        }, 650);
         return () => clearTimeout(t);
       }
     } else {
@@ -184,10 +190,10 @@ export function GameFlappyBird() {
 
   // Medal for score milestones
   const getMedalBadge = (score: number) => {
-    if (score >= 50) return { name: "Platinum Medal", color: "text-cyan-300 border-cyan-300/40" };
-    if (score >= 30) return { name: "Gold Medal", color: "text-amber-300 border-amber-300/40" };
-    if (score >= 15) return { name: "Silver Medal", color: "text-slate-300 border-slate-300/40" };
-    if (score >= 5) return { name: "Bronze Medal", color: "text-orange-300 border-orange-300/40" };
+    if (score >= 50) return { name: t("medal", { kind: "platinum" }), color: "text-cyan-300 border-cyan-300/40" };
+    if (score >= 30) return { name: t("medal", { kind: "gold" }), color: "text-amber-300 border-amber-300/40" };
+    if (score >= 15) return { name: t("medal", { kind: "silver" }), color: "text-slate-300 border-slate-300/40" };
+    if (score >= 5) return { name: t("medal", { kind: "bronze" }), color: "text-orange-300 border-orange-300/40" };
     return null;
   };
 
@@ -198,8 +204,8 @@ export function GameFlappyBird() {
       <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${lastScoreRef.current || gameState.score}! Enter a username to save it to the global leaderboard.`}
+          title={tc("saveTitle")}
+          subtitle={tc("saveSubtitle", { score: loginScore || gameState.score })}
           onSuccess={() => {
             setShowLogin(false);
           }}
@@ -215,7 +221,7 @@ export function GameFlappyBird() {
               Flappy Bird
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
-              Weave through pipes, master your rhythm, and chase your high score.
+              {t("tagline")}
             </p>
           </div>
 
@@ -223,7 +229,7 @@ export function GameFlappyBird() {
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-                Score
+                {tc("score")}
               </span>
               <span className="font-mono text-lg font-bold text-foreground tabular-nums">
                 {gameState.score}
@@ -231,7 +237,7 @@ export function GameFlappyBird() {
             </div>
             <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-                Best
+                {tc("best")}
               </span>
               <span className="font-mono text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
                 {displayHighScore}
@@ -244,7 +250,7 @@ export function GameFlappyBird() {
         <div className="w-full flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-foreground-muted">
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              Space
+              {tc("space")}
             </kbd>
             <span>/</span>
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
@@ -254,9 +260,9 @@ export function GameFlappyBird() {
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
               W
             </kbd>
-            <span>flap</span>
+            <span>{t("flap")}</span>
             <span className="mx-1 text-border">|</span>
-            <span>touch to fly</span>
+            <span>{t("touch")}</span>
           </div>
 
           <button
@@ -276,7 +282,7 @@ export function GameFlappyBird() {
               <polyline points="1 4 1 10 7 10" />
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
             </svg>
-            Restart
+            {tc("restart")}
           </button>
         </div>
 
@@ -303,7 +309,7 @@ export function GameFlappyBird() {
                 width: config.canvasWidth * canvasScale,
                 height: config.canvasHeight * canvasScale,
               }}
-              aria-label="Flappy Bird game arena"
+              aria-label={t("arena")}
             />
 
             {/* Pre-game Overlay */}
@@ -325,15 +331,15 @@ export function GameFlappyBird() {
                     <circle cx="14.5" cy="11" r="0.9" fill="currentColor" />
                     <path d="M18 12.5l3.5 1-3.4 1.3" />
                   </svg>
-                  <h2 className="mt-2 font-hand text-2xl font-bold text-foreground">Ready to fly?</h2>
+                  <h2 className="mt-2 font-hand text-2xl font-bold text-foreground">{t("ready")}</h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-foreground-secondary">
-                    Press Space, ↑, or tap anywhere to flap upwards through the pipes.
+                    {t("readyHint")}
                   </p>
                   <button type="button" onClick={startGame} className="btn-ink mt-5 w-full">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5 3 19 12 5 21 5 3" />
                     </svg>
-                    Start Game
+                    {tc("startGame")}
                   </button>
                 </div>
               </div>
@@ -344,11 +350,11 @@ export function GameFlappyBird() {
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/50 p-6">
                 <div className="pointer-events-auto w-full max-w-[310px] rounded-2xl border border-border bg-surface/95 p-6 text-center shadow-xl animate-in fade-in zoom-in-95 duration-200">
                   <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
-                    Game over
+                    {tc("gameOver")}
                   </p>
 
                   {gameState.isNewHighScore && (
-                    <p className="stamp stamp-in mt-2 inline-block text-xs">New high score</p>
+                    <p className="stamp stamp-in mt-2 inline-block text-xs">{tc("newHighScore")}</p>
                   )}
 
                   <div className="mt-3 font-mono text-5xl font-bold tabular-nums text-foreground">
@@ -366,7 +372,7 @@ export function GameFlappyBird() {
                   )}
 
                   <p className="mt-2 text-xs font-medium text-foreground-secondary">
-                    Best: <span className="font-mono font-bold tabular-nums text-accent">{displayHighScore}</span>
+                    {tc.rich("bestLine", { score: displayHighScore, b: (c) => <span className="font-mono font-bold tabular-nums text-accent">{c}</span> })}
                   </p>
 
                   <button type="button" onClick={startGame} className="btn-ink mt-5 w-full">
@@ -382,7 +388,7 @@ export function GameFlappyBird() {
                       <polyline points="1 4 1 10 7 10" />
                       <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                     </svg>
-                    Play Again
+                    {tc("playAgain")}
                   </button>
                 </div>
               </div>
@@ -392,7 +398,7 @@ export function GameFlappyBird() {
 
         {/* ── Mobile hint ─────────────────────────────────────────── */}
         <p className="sm:hidden text-xs text-foreground-muted text-center">
-          Tap anywhere on screen to flap
+          {t("tapHint")}
         </p>
 
         {/* ── Speed indicator ─────────────────────────────────────── */}
@@ -401,7 +407,7 @@ export function GameFlappyBird() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
-            <span>Speed increases as you progress</span>
+            <span>{tc("speedUp")}</span>
           </div>
         )}
 
@@ -410,18 +416,18 @@ export function GameFlappyBird() {
           {[
             [
               "01",
-              "Timing is Everything",
-              "Don't spam taps — let the bird dip slightly to maintain smooth vertical rhythm.",
+              t("tips.timing.title"),
+              t("tips.timing.copy"),
             ],
             [
               "02",
-              "Look Ahead",
-              "Focus your eyes on the next pipe opening rather than just staring at the bird.",
+              t("tips.ahead.title"),
+              t("tips.ahead.copy"),
             ],
             [
               "03",
-              "Dynamic Challenge",
-              "Speed accelerates and pipe gaps narrow gradually as your score climbs.",
+              t("tips.dynamic.title"),
+              t("tips.dynamic.copy"),
             ],
           ].map(([number, title, copy], i) => (
             <div

@@ -19,7 +19,7 @@ A score game touches **~22 existing files plus 6 new ones**. Missing one fails s
 
 ## 1. Pin down the spec (ask only what you can't infer)
 
-- `game-id`: lowercase letters/digits, no separators (`towerdefense`). `PascalName` (`TowerDefense`). Title. If it is in `COMING_SOON_GAMES` (`src/app/page.tsx`), reuse that id/title/description.
+- `game-id`: lowercase letters/digits, no separators (`towerdefense`). `PascalName` (`TowerDefense`). Title. If it is in `COMING_SOON_GAMES` (`src/app/[locale]/page.tsx`), reuse that id/title/description.
 - **Persistence category** — decides the wiring:
 
 | Category | Examples to copy | Metric | User field(s) |
@@ -42,7 +42,7 @@ python3 .claude/skills/new-game/scripts/scaffold.py <game-id> <PascalName> "<Tit
 # e.g. python3 .claude/skills/new-game/scripts/scaffold.py towerdefense TowerDefense "Neon Bastion" bestScoreTowerDefense
 ```
 
-Creates `src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}` and `src/app/games/<id>/{page.tsx, opengraph-image.tsx}` (the link-preview image, drawn by `src/lib/og.tsx` from the registry entry and the `GameIcons.tsx` icon; never overwrites; rejects titles with quotes, backslashes, braces or angle brackets, and turns `'` into `’`). The generated files pass the repo's ESLint (React Compiler rules) as-is, and `tsc` as soon as `<statField>` is added to `AuthUser` in the registration step (until then tsc reports it missing — expected). Keep their structure:
+Creates `src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}` and `src/app/[locale]/games/<id>/{page.tsx, opengraph-image.tsx}` (the link-preview image, drawn by `src/lib/og.tsx` from the registry entry and the `GameIcons.tsx` icon; never overwrites; rejects titles with quotes, backslashes, braces or angle brackets, and turns `'` into `’`). The generated files pass the repo's ESLint (React Compiler rules) as-is, and `tsc` as soon as `<statField>` is added to `AuthUser` in the registration step (until then tsc reports it missing — expected). Keep their structure:
 
 - **Refs for the hot path, React state only for the HUD** (`syncHud()` on events + every 120 ms while playing).
 - **One rAF loop**, scheduled at the top of `frame()` inside `try/catch`; cancelled in cleanup; effect deps are stable `useCallback`s.
@@ -69,7 +69,7 @@ Add `case '<id>':` to `validateGameScore` in `src/lib/gameSecurity.ts`, derived 
 ```bash
 python3 .claude/skills/verify-game/scripts/check_registration.py <id> <statField> --strict   # exit 0: all touchpoints + no ⚠ code-rule warnings
 npx tsc --noEmit
-npx eslint src/games/<id> src/app/games/<id> <other changed files>        # never `npm run lint`
+npx eslint src/games/<id> src/app/[locale]/games/<id> <other changed files>        # never `npm run lint`
 ```
 
 Then `npm run build` and a browser pass (desktop + 375 px): start, pause, die, game over, restart, mute, logged-in save (PATCH 200 + POST /api/matches 201), leaderboard tab, profile modal, guest login prompt.

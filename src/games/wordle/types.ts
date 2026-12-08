@@ -2,6 +2,9 @@
  * Wordle type definitions.
  */
 
+/** Toast shown under the title (a play.wordle.toast key) */
+export type WordleToast = "notEnoughLetters" | "notInList" | "checkFailed";
+
 /** Feedback color for each letter in a guess */
 export type LetterStatus = "correct" | "present" | "absent" | "empty";
 
@@ -32,8 +35,8 @@ export interface WordleState {
   solution: string | null;
   /** Per-key feedback for the on-screen keyboard */
   keyboardStatus: KeyboardStatus;
-  /** Toast message to show (e.g. "Not in word list") */
-  toast: string | null;
+  /** Toast to show, as a play.wordle.toast key */
+  toast: WordleToast | null;
 }
 
 export const MAX_GUESSES = 6;

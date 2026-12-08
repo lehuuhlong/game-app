@@ -2,6 +2,7 @@
 
 import React from "react";
 import { defaultPieces } from "react-chessboard";
+import { useTranslations } from "next-intl";
 
 interface CapturedTrayProps {
   pieces: string[]; // e.g. ["p", "p", "n", "q"]
@@ -27,10 +28,11 @@ const PIECE_VALUES: Record<string, number> = {
 };
 
 export function CapturedTray({ pieces }: CapturedTrayProps) {
+  const t = useTranslations("play.chess.captured");
   if (!pieces || pieces.length === 0) {
     return (
       <div className="h-5 flex items-center text-[11px] text-foreground-muted italic">
-        No captures yet
+        {t("none")}
       </div>
     );
   }
@@ -45,7 +47,7 @@ export function CapturedTray({ pieces }: CapturedTrayProps) {
           <span
             key={`${p}-${idx}`}
             className="block h-[18px] w-[18px] select-none transition-transform hover:scale-125"
-            title={`Captured ${p.toUpperCase()}`}
+            title={t("piece", { piece: p.toUpperCase() })}
           >
             {defaultPieces[pieceKey(p)]?.({ svgStyle: { width: "100%", height: "100%" } }) ?? p}
           </span>

@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 /**
  * The logo: one ô-li square from the notebook with a Caro move inked in it, the visitor's
@@ -44,10 +45,11 @@ export function BrandOrb({
 
 /** Logo square with the hand-lettered wordmark, shared by the header and footer. */
 export function BrandMark({ className = "" }: { className?: string }) {
+  const t = useTranslations("nav");
   return (
     <Link
       href="/"
-      aria-label="Game Portal home"
+      aria-label={t("brandHome")}
       className={`group inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${className}`}
     >
       <BrandOrb className="transition-transform duration-300 group-hover:-rotate-6" />

@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import type { MultiplayerScreen } from "../useBilliardsMultiplayer";
+import type { BilliardsStatus, MultiplayerScreen } from "../useBilliardsMultiplayer";
 import type { Room } from "@/types/socket";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from "@/components/wall/ui";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 interface BilliardsLobbyProps {
   screen: MultiplayerScreen;
   roomId: string;
   room: Room | null;
-  statusMsg: string;
+  statusMsg: BilliardsStatus | null;
   error: string | null;
   joinError: string | null;
   /** The join input (kept by GameBilliards, which fills it from an invite link). */
@@ -34,6 +36,9 @@ export function BilliardsLobby({
   onJoinRoom,
   onLeaveRoom,
 }: BilliardsLobbyProps) {
+  const t = useTranslations("play.billiards.lobby");
+  const tr = useTranslations("play.room");
+  const errorText = useErrorText();
   const [copied, setCopied] = useState(false);
 
   const handleCopyCode = async () => {
@@ -65,7 +70,7 @@ export function BilliardsLobby({
           role="alert"
           className="sticky-note relative px-4 py-3 text-center font-hand text-[16px] font-bold [--note-color:var(--sticky-pink)] [--note-rot:-0.8deg]"
         >
-          {error}
+          {errorText(error)}
         </motion.div>
       )}
 
@@ -79,9 +84,9 @@ export function BilliardsLobby({
           {/* Create a room */}
           <div className="relative space-y-4 p-5 sm:p-6">
             <div>
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("createTitle")}</h2>
               <p className="mt-2 text-sm text-foreground-secondary">
-                Generate a unique room code and share it with your friend to play online.
+                {t("createBody")}
               </p>
             </div>
             <button
@@ -89,19 +94,19 @@ export function BilliardsLobby({
               onClick={onCreateRoom}
               className={`${BTN_PRIMARY} w-full`}
             >
-              Create Room
+              {tr("create")}
             </button>
           </div>
 
           {/* Join a room */}
           <div className="relative space-y-3 p-5 sm:p-6">
-            <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
+            <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("joinTitle")}</h2>
             <form onSubmit={handleJoinSubmit} className="flex gap-2">
               <input
                 type="text"
                 value={joinInput}
                 onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
-                placeholder="Room code..."
+                placeholder={tr("codePlaceholder")}
                 maxLength={6}
                 className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
               />
@@ -110,11 +115,11 @@ export function BilliardsLobby({
                 disabled={!joinInput.trim()}
                 className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
               >
-                Join
+                {tr("join")}
               </button>
             </form>
             {joinError && (
-              <p role="alert" className="font-hand text-[15px] font-bold text-pen">{joinError}</p>
+              <p role="alert" className="font-hand text-[15px] font-bold text-pen">{errorText(joinError)}</p>
             )}
           </div>
         </motion.div>
@@ -131,16 +136,22 @@ export function BilliardsLobby({
 
           <div>
             <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>
-              {statusMsg || "Waiting for opponent..."}
+              {!statusMsg
+                ? tr("waiting")
+                : statusMsg.key === "opponentLeftWaiting"
+                ? tr("opponentLeftWaiting")
+                : statusMsg.key === "joined"
+                ? t("status.joined", { name: statusMsg.name })
+                : t(`status.${statusMsg.key}`)}
             </h2>
             <p className="mt-1 text-sm text-foreground-secondary">
-              Share the code below with your opponent to start the game.
+              {t("shareBody")}
             </p>
           </div>
 
           <div className="sticky-note relative mx-auto max-w-xs p-5 [--note-rot:-1.5deg]">
             <p className={`${LABEL} mb-1 text-[#5b5230]`}>
-              Room code
+              {tr("code")}
             </p>
             <div className="flex items-center justify-center gap-3">
               <span className="font-mono text-4xl font-extrabold tracking-widest text-accent">
@@ -150,8 +161,8 @@ export function BilliardsLobby({
                 type="button"
                 onClick={handleCopyCode}
                 className={`rounded-[8px] border-[1.5px] border-accent/40 bg-paper/70 p-2 text-accent transition-colors hover:bg-paper ${FOCUS}`}
-                title="Copy Room Code"
-                aria-label="Copy room code"
+                title={tr("copy")}
+                aria-label={tr("copy")}
               >
                 {copied ? (
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -167,7 +178,7 @@ export function BilliardsLobby({
             </div>
             {copied && (
               <p className="mt-2 font-hand text-[15px] font-bold text-accent" role="status">
-                Copied to clipboard!
+                {t("copiedLong")}
               </p>
             )}
           </div>
@@ -177,7 +188,7 @@ export function BilliardsLobby({
             onClick={onLeaveRoom}
             className={`w-full rounded-[10px] border-[1.5px] border-border bg-surface py-2.5 text-sm font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
           >
-            Leave Room
+            {tr("leaveRoom")}
           </button>
         </motion.div>
       )}

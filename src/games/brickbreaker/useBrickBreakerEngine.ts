@@ -794,8 +794,13 @@ function createAmbientStars(count = 20): AmbientStar[] {
   return stars;
 }
 
-export function useBrickBreakerEngine(initialHighScore = 0) {
+export function useBrickBreakerEngine(initialHighScore = 0, powerUpLabels?: Record<PowerUpType, string>) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  // Pick-up text in the player's language (the screen passes it in).
+  const powerUpLabelsRef = useRef(powerUpLabels);
+  useEffect(() => {
+    powerUpLabelsRef.current = powerUpLabels;
+  }, [powerUpLabels]);
 
   // ── Engine Refs for Hot-Path 60fps Loop ───────────────────────────────────
   const runIdRef = useRef<number>(0);
@@ -1091,7 +1096,7 @@ export function useBrickBreakerEngine(initialHighScore = 0) {
   const applyPowerUp = useCallback(
     (item: PowerUpItem) => {
       playPowerupCollectSound();
-      spawnFloatingText(item.label, item.x, item.y - 10, item.color);
+      spawnFloatingText(powerUpLabelsRef.current?.[item.type] ?? item.label, item.x, item.y - 10, item.color);
 
       switch (item.type) {
         case 'laser': {

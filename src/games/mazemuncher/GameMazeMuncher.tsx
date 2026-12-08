@@ -13,7 +13,7 @@
  * all on the run's token.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
@@ -24,6 +24,7 @@ import { ContinueOffer, useContinue } from '@/components/progress';
 import { CONFIG } from './config';
 import type { Dir, RunSnapshot } from './types';
 import { useMazeMuncherEngine, V_HEIGHT, V_WIDTH } from './useMazeMuncherEngine';
+import { useTranslations } from 'next-intl';
 
 const GAME_ID = 'mazemuncher';
 const ARENA_MAX_WIDTH = 460; // CSS px
@@ -60,6 +61,12 @@ interface RunStats {
 }
 
 export function GameMazeMuncher() {
+  const t = useTranslations('play.mazemuncher');
+  const tc = useTranslations('play.common');
+  const labels = useMemo(
+    () => ({ extraLife: t('canvas.extraLife'), streak: (mult: number) => t('canvas.streak', { mult }) }),
+    [t],
+  );
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreMazeMuncher ?? 0;
@@ -218,7 +225,7 @@ export function GameMazeMuncher() {
   const cont = useContinue(GAME_ID, Boolean(user));
   const offerOpen = cont.phase === 'offering' || cont.phase === 'paying';
   const { canvasRef, hud, startGame, revive, nextStage, togglePause, toggleMute, steer } =
-    useMazeMuncherEngine(dbBest, !showLogin && !offerOpen, { onRunAbandoned }); // hotkeys off while a modal is open
+    useMazeMuncherEngine(dbBest, !showLogin && !offerOpen, { onRunAbandoned, labels }); // hotkeys off while a modal is open
 
   // ── Offer a coin continue before a lost run is final ──
   const isOver = hud.status === 'GAME_OVER';
@@ -245,9 +252,9 @@ export function GameMazeMuncher() {
   const canPause = hud.status === 'PLAYING' || hud.status === 'PAUSED';
   const announcement =
     hud.status === 'STAGE_CLEAR'
-      ? `Stage ${hud.level} cleared. Score ${hud.score.toLocaleString()}.`
+      ? t('announce.cleared', { level: hud.level, score: hud.score })
       : hud.status === 'GAME_OVER'
-        ? `Game over. Score ${hud.score.toLocaleString()}, stage ${hud.level}.`
+        ? t('announce.over', { level: hud.level, score: hud.score })
         : '';
 
   // ── Responsive arena: fit the container width and the viewport height (minus the chrome) ──
@@ -399,8 +406,8 @@ export function GameMazeMuncher() {
       <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${hud.score.toLocaleString()}! Pick a username to save it to the global leaderboard.`}
+          title={tc('saveTitle')}
+          subtitle={t('loginSubtitle', { score: hud.score })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -418,39 +425,39 @@ export function GameMazeMuncher() {
               Neon Maze Muncher
             </h1>
             <p className="mt-1 text-pretty text-sm text-foreground-secondary">
-              Keep a streak through every bit. Overcharge to take the sentinels down.
+              {t('subtitle')}
             </p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <StatCard
-              label="Score"
+              label={tc('score')}
               value={hud.score.toLocaleString()}
               badge={hud.multiplier > 1 ? `×${hud.multiplier}` : undefined}
-              badgeLabel={`Streak multiplier ×${hud.multiplier}`}
+              badgeLabel={t('streakAria', { mult: hud.multiplier })}
             />
             <StatCard
-              label="Stage"
+              label={t('stage')}
               value={String(hud.level)}
-              badge={hud.surge ? 'Alert' : undefined}
-              badgeLabel="Alert surge"
+              badge={hud.surge ? t('alert') : undefined}
+              badgeLabel={t('alertSurge')}
               badgeNeutral
             />
-            <StatCard label="Best" value={displayBest.toLocaleString()} accent />
+            <StatCard label={tc('best')} value={displayBest.toLocaleString()} accent />
           </div>
         </div>
 
         <div ref={containerRef} className="flex w-full scroll-mt-[72px] flex-col items-center">
           {/* 2. Status bar: lives + actions, aligned to the arena edges */}
           <div className="mb-3 flex items-center justify-between gap-3" style={{ width: arenaWidth }}>
-            <Lives count={hud.lives} />
+            <Lives count={hud.lives} label={t('lives')} aria={t('livesAria', { count: Math.max(0, Math.min(CONFIG.maxLives, hud.lives)) })} />
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={toggleMute}
                 className={BTN_ICON}
-                aria-label={hud.isMuted ? 'Unmute sound' : 'Mute sound'}
+                aria-label={hud.isMuted ? t('unmute') : t('mute')}
                 aria-pressed={hud.isMuted}
-                title={hud.isMuted ? 'Unmute (M)' : 'Mute (M)'}
+                title={hud.isMuted ? t('unmuteKey') : t('muteKey')}
               >
                 {hud.isMuted ? <IconMuted /> : <IconSound />}
               </button>
@@ -459,15 +466,15 @@ export function GameMazeMuncher() {
                 onClick={togglePause}
                 disabled={!canPause}
                 className={BTN_ICON}
-                aria-label={hud.status === 'PAUSED' ? 'Resume game' : 'Pause game'}
-                title={hud.status === 'PAUSED' ? 'Resume (P)' : 'Pause (P)'}
+                aria-label={hud.status === 'PAUSED' ? t('resumeGame') : t('pauseGame')}
+                title={hud.status === 'PAUSED' ? t('resumeKey') : t('pauseKey')}
               >
                 {hud.status === 'PAUSED' ? <IconPlay /> : <IconPause />}
               </button>
-              <button type="button" onClick={startGame} className={BTN_SECONDARY} title="Restart (R)">
+              <button type="button" onClick={startGame} className={BTN_SECONDARY} title={t('restartKey')}>
                 <IconRestart />
-                <span className="hidden sm:inline">Restart</span>
-                <span className="sr-only sm:hidden">Restart</span>
+                <span className="hidden sm:inline">{tc('restart')}</span>
+                <span className="sr-only sm:hidden">{tc('restart')}</span>
               </button>
             </div>
           </div>
@@ -488,7 +495,7 @@ export function GameMazeMuncher() {
               onPointerCancel={handlePointerEnd}
               className="block touch-none select-none"
               style={{ width: arenaWidth, height: arenaHeight }}
-              aria-label="Neon Maze Muncher arena"
+              aria-label={t('arena')}
               role="img"
             />
 
@@ -505,7 +512,7 @@ export function GameMazeMuncher() {
                   aria-hidden="true"
                 >
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">
-                    Stage {hud.level}
+                    {t('stageN', { level: hud.level })}
                   </span>
                   <motion.span
                     key={hud.countdown}
@@ -524,23 +531,22 @@ export function GameMazeMuncher() {
               {hud.status === 'IDLE' && (
                 <motion.div key="idle" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
-                    <h2 className="text-xl font-bold tracking-tight text-foreground">Clear the maze</h2>
+                    <h2 className="text-xl font-bold tracking-tight text-foreground">{t('idle.title')}</h2>
                     <p className="mt-1.5 text-pretty text-xs leading-relaxed text-foreground-secondary">
-                      Every stage is a new maze. Collect every data bit while four sentinels patrol from their
-                      charging nodes. Keep moving to build a streak.
+                      {t('idle.body')}
                     </p>
                     <ul className="mt-4 space-y-2 text-left text-xs text-foreground-secondary">
-                      <LegendRow icon={<LegendBit />} label="Data bit × streak" value="5–15" />
-                      <LegendRow icon={<LegendCore />} label="Overcharge core" value="25" />
-                      <LegendRow icon={<LegendSentinel />} label="Takedown chain" value="150–1,000" />
-                      <LegendRow icon={<LegendShard />} label="Bonus shard" value="250–3,000" />
+                      <LegendRow icon={<LegendBit />} label={t('legend.bit')} value="5–15" />
+                      <LegendRow icon={<LegendCore />} label={t('legend.core')} value="25" />
+                      <LegendRow icon={<LegendSentinel />} label={t('legend.takedown')} value="150–1,000" />
+                      <LegendRow icon={<LegendShard />} label={t('legend.shard')} value="250–3,000" />
                     </ul>
                     <button type="button" onClick={startGame} className={`${BTN_PRIMARY} mt-5 w-full`}>
                       <IconPlay />
-                      <span>Play Now</span>
+                      <span>{t('playNow')}</span>
                     </button>
                     <p className="mt-2.5 hidden text-[11px] text-foreground-secondary sm:block">
-                      or press <Kbd>Space</Kbd>
+                      {t.rich('orPress', { k: () => <Kbd>{tc('space')}</Kbd> })}
                     </p>
                   </motion.div>
                 </motion.div>
@@ -549,18 +555,18 @@ export function GameMazeMuncher() {
               {hud.status === 'PAUSED' && (
                 <motion.div key="paused" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
-                    <h2 className="text-lg font-bold tracking-tight text-foreground">Paused</h2>
+                    <h2 className="text-lg font-bold tracking-tight text-foreground">{t('paused')}</h2>
                     <p className="mt-1 text-xs text-foreground-secondary">
-                      Stage {hud.level} · {hud.score.toLocaleString()} pts
+                      {t('pausedLine', { level: hud.level, score: hud.score })}
                     </p>
                     <div className="mt-4 flex flex-col gap-2">
                       <button type="button" onClick={togglePause} className={`${BTN_PRIMARY} w-full`}>
                         <IconPlay />
-                        <span>Resume</span>
+                        <span>{t('resume')}</span>
                       </button>
                       <button type="button" onClick={startGame} className={`${BTN_SECONDARY} w-full`}>
                         <IconRestart />
-                        <span>Restart</span>
+                        <span>{tc('restart')}</span>
                       </button>
                     </div>
                   </motion.div>
@@ -570,22 +576,22 @@ export function GameMazeMuncher() {
               {hud.status === 'STAGE_CLEAR' && (
                 <motion.div key={`clear-${hud.level}`} {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
-                    <h2 className="text-lg font-bold tracking-tight text-foreground">Stage {hud.level} cleared</h2>
+                    <h2 className="text-lg font-bold tracking-tight text-foreground">{t('clear.title', { level: hud.level })}</h2>
                     <p className="mt-1 text-xs text-foreground-secondary">
-                      Clear bonus{' '}
+                      {t('clear.bonus')}{' '}
                       <span className="font-mono font-semibold tabular-nums text-accent">
                         +{hud.lastClearBonus.toLocaleString()}
                       </span>
                     </p>
                     <div className="mt-4 grid grid-cols-2 gap-2">
-                      <MiniStat label="Score" value={hud.score.toLocaleString()} />
-                      <MiniStat label="Lives" value={String(hud.lives)} />
+                      <MiniStat label={tc('score')} value={hud.score.toLocaleString()} />
+                      <MiniStat label={t('lives')} value={String(hud.lives)} />
                     </div>
                     <p className="mt-3 text-[11px] text-foreground-secondary">
-                      Next maze: faster sentinels, longer alerts, shorter overcharge.
+                      {t('clear.next')}
                     </p>
                     <button type="button" onClick={nextStage} className={`${BTN_PRIMARY} mt-4 w-full`}>
-                      <span>Next Stage</span>
+                      <span>{t('clear.button')}</span>
                       <IconArrow dir={3} />
                     </button>
                     {!reduceMotion && (
@@ -605,18 +611,18 @@ export function GameMazeMuncher() {
               {hud.status === 'GAME_OVER' && (
                 <motion.div key="over" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
-                    <h2 className="text-lg font-bold tracking-tight text-foreground">Game Over</h2>
+                    <h2 className="text-lg font-bold tracking-tight text-foreground">{tc('gameOver')}</h2>
                     <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums tracking-tight text-foreground">
                       {hud.score.toLocaleString()}
                     </div>
                     <p className="mt-1 flex items-center justify-center gap-2 text-xs text-foreground-secondary">
                       {isNewBest ? (
                         <span className="inline-flex items-center rounded-full border border-accent/40 px-2.5 py-0.5 text-[11px] font-semibold text-accent">
-                          New best
+                          {t('newBest')}
                         </span>
                       ) : (
                         <span>
-                          Best{' '}
+                          {tc('best')}{' '}
                           <span className="font-mono font-bold tabular-nums text-accent">
                             {displayBest.toLocaleString()}
                           </span>
@@ -624,14 +630,14 @@ export function GameMazeMuncher() {
                       )}
                     </p>
                     <div className="mt-4 grid grid-cols-2 gap-2">
-                      <MiniStat label="Stage" value={String(hud.level)} />
-                      <MiniStat label="Bits" value={hud.bitsEaten.toLocaleString()} />
-                      <MiniStat label="Takedowns" value={String(hud.takedowns)} />
-                      <MiniStat label="Shards" value={String(hud.shardsEaten)} />
+                      <MiniStat label={t('stage')} value={String(hud.level)} />
+                      <MiniStat label={t('bits')} value={hud.bitsEaten.toLocaleString()} />
+                      <MiniStat label={t('takedowns')} value={String(hud.takedowns)} />
+                      <MiniStat label={t('shards')} value={String(hud.shardsEaten)} />
                     </div>
                     <button type="button" onClick={startGame} className={`${BTN_PRIMARY} mt-4 w-full`}>
                       <IconRestart />
-                      <span>Play Again</span>
+                      <span>{tc('playAgain')}</span>
                     </button>
                   </motion.div>
                 </motion.div>
@@ -641,49 +647,49 @@ export function GameMazeMuncher() {
 
           {/* 4a. Keyboard hints (desktop) */}
           <div className="mt-3 hidden flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-xs text-foreground-secondary sm:flex">
-            <Kbd>Arrows</Kbd>
-            <span>or</span>
+            <Kbd>{t('keys.arrows')}</Kbd>
+            <span>{tc('or')}</span>
             <Kbd>WASD</Kbd>
-            <span>steer</span>
+            <span>{t('keys.steer')}</span>
             <Divider />
-            <Kbd>Space</Kbd>
+            <Kbd>{tc('space')}</Kbd>
             <span>/</span>
             <Kbd>Enter</Kbd>
-            <span>start</span>
+            <span>{t('keys.start')}</span>
             <Divider />
             <Kbd>P</Kbd>
-            <span>pause</span>
+            <span>{t('keys.pause')}</span>
             <Divider />
             <Kbd>R</Kbd>
-            <span>restart</span>
+            <span>{t('keys.restart')}</span>
             <Divider />
             <Kbd>M</Kbd>
-            <span>mute</span>
+            <span>{t('keys.mute')}</span>
           </div>
 
           {/* 4b. Touch D-pad (≥ 56 px targets, same path as the keyboard) */}
-          <div className="mt-4 grid grid-cols-3 grid-rows-3 gap-2 sm:hidden" aria-label="Direction pad" role="group">
+          <div className="mt-4 grid grid-cols-3 grid-rows-3 gap-2 sm:hidden" aria-label={t('pad.label')} role="group">
             <span />
-            <PadButton label="Up" onPointerDown={padPress(0)} onClick={padClick(0)}>
+            <PadButton label={t('pad.up')} onPointerDown={padPress(0)} onClick={padClick(0)}>
               <IconArrow dir={0} />
             </PadButton>
             <span />
-            <PadButton label="Left" onPointerDown={padPress(1)} onClick={padClick(1)}>
+            <PadButton label={t('pad.left')} onPointerDown={padPress(1)} onClick={padClick(1)}>
               <IconArrow dir={1} />
             </PadButton>
             <span className="flex items-center justify-center" aria-hidden="true">
               <span className="h-1.5 w-1.5 rounded-full bg-border-hover" />
             </span>
-            <PadButton label="Right" onPointerDown={padPress(3)} onClick={padClick(3)}>
+            <PadButton label={t('pad.right')} onPointerDown={padPress(3)} onClick={padClick(3)}>
               <IconArrow dir={3} />
             </PadButton>
             <span />
-            <PadButton label="Down" onPointerDown={padPress(2)} onClick={padClick(2)}>
+            <PadButton label={t('pad.down')} onPointerDown={padPress(2)} onClick={padClick(2)}>
               <IconArrow dir={2} />
             </PadButton>
             <span />
           </div>
-          <p className="mt-3 text-center text-xs text-foreground-secondary sm:hidden">Swipe on the maze or use the pad</p>
+          <p className="mt-3 text-center text-xs text-foreground-secondary sm:hidden">{t('pad.hint')}</p>
         </div>
       </div>
     </>
@@ -734,11 +740,11 @@ function MiniStat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Lives({ count }: { count: number }) {
+function Lives({ count, label, aria }: { count: number; label: string; aria: string }) {
   const shown = Math.max(0, Math.min(CONFIG.maxLives, count));
   return (
-    <div className="flex min-h-11 items-center gap-2" aria-label={`Lives: ${shown}`} role="img">
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">Lives</span>
+    <div className="flex min-h-11 items-center gap-2" aria-label={aria} role="img">
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary">{label}</span>
       <span className="flex items-center gap-1">
         {Array.from({ length: CONFIG.maxLives }, (_, i) => (
           <svg

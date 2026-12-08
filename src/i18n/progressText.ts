@@ -1,0 +1,206 @@
+/**
+ * Progression copy (achievements, cosmetics, events, seasons, quests and reward notices) in
+ * the interface language. The config files keep the English names for logs and the admin
+ * pages; this module rebuilds each line from ids and numbers with the `progress` and `quests`
+ * messages. The server uses it through `getProgressText()` (serialize.ts), the client through
+ * `useProgressText()`.
+ */
+
+import { useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { getGameDisplayTitle } from "@/config/games";
+import { ACHIEVEMENT_BY_ID } from "@/config/progression/achievements";
+import { getCosmetic } from "@/config/progression/cosmetics";
+import type { ThemeId } from "@/config/progression/events";
+import { isWeekKey, weekStartMs, weeklyRuleFor } from "@/config/weekly";
+
+/** One piece of a notice line: a `progress.notices` message and/or a named thing. */
+export interface NoticePart {
+  /** Key under `progress.notices`; a referenced name below arrives as `{name}`. */
+  k?: string;
+  v?: Record<string, string | number>;
+  /** Achievement name / achievement description. */
+  a?: string;
+  ad?: string;
+  /** Cosmetic, event (id) and season (number) names. */
+  c?: string;
+  e?: string;
+  s?: number;
+  /** A trophy board, e.g. `season:s3`. */
+  b?: string;
+  /** A daily or weekly quest line. */
+  q?: { kind: string; target: number; game?: string | null };
+}
+
+/** Title and detail of a notice, each joined with " · ". */
+export interface NoticeMsg {
+  t: NoticePart[];
+  d?: NoticePart[];
+}
+
+type Values = Record<string, string | number>;
+/** A translator over the whole message tree (keys checked by check_messages.py, not tsc). */
+export interface LooseTranslator {
+  (key: string, values?: Values): string;
+  has(key: string): boolean;
+}
+
+const ACHIEVEMENT_ID = /^(.+)-(score|wins)-(\d)$/;
+
+export function progressText(t: LooseTranslator, locale: string) {
+  const num = (n: number) => new Intl.NumberFormat(locale).format(n);
+  const tr = (key: string, values?: Values, fallback = "") => (t.has(key) ? t(key, values) : fallback);
+
+  const cosmetic = (id: string | null | undefined): string | null => {
+    const def = getCosmetic(id);
+    if (!def || !id) return null;
+    const season = /^s(\d{1,3})-(frame|title|champion)$/.exec(id);
+    if (season) {
+      const key = season[2] === "frame" ? "seasonRing" : season[2] === "champion" ? "seasonChampion" : "seasonVeteran";
+      return tr(`progress.cosmetics.${key}`, { n: Number(season[1]) }, def.name);
+    }
+    return tr(`progress.cosmetics.${id}`, undefined, def.name);
+  };
+
+  const eventKey = (id: string, theme?: string) => {
+    if (/^womensday-oct-/.test(id)) return "womensday-oct";
+    return theme ?? id.replace(/-\d{4}$/, "");
+  };
+  const eventName = (ev: { id: string; theme?: string; name?: string }) =>
+    tr(`progress.events.${eventKey(ev.id, ev.theme)}.name`, undefined, ev.name ?? ev.id);
+  const eventTagline = (ev: { id: string; theme?: string; tagline?: string }) =>
+    tr(`progress.events.${eventKey(ev.id, ev.theme)}.tagline`, undefined, ev.tagline ?? "");
+
+  const season = (n: number) => tr("progress.season", { n }, `Season ${n}`);
+
+  const achievementName = (id: string) => {
+    const def = ACHIEVEMENT_BY_ID.get(id);
+    return tr(`progress.achievements.names.${id}`, undefined, def?.name ?? id);
+  };
+
+  const achievementDescription = (id: string) => {
+    const def = ACHIEVEMENT_BY_ID.get(id);
+    if (!def) return "";
+    const target = num(def.target);
+    const game = def.game ? getGameDisplayTitle(def.game) : "";
+    const base = "progress.achievements.desc";
+    if (def.secret) return tr(`${base}.secret.${id}`, undefined, def.description);
+    const meta = /^meta-(.+)-\d$/.exec(id);
+    if (meta) return tr(`${base}.meta.${meta[1]}`, { target }, def.description);
+    if (/-clear-/.test(id)) {
+      const level = tr(`progress.achievements.levels.${def.stat}`, undefined, def.stat);
+      return tr(`${base}.clear`, { game, level }, def.description);
+    }
+    const m = ACHIEVEMENT_ID.exec(id);
+    if (m?.[2] === "score") return tr(`${base}.score`, { target, game }, def.description);
+    if (m?.[2] === "wins") {
+      if (def.game === "wordle") return tr(`${base}.winsWordle`, { target }, def.description);
+      if (def.game === "typecomet") return tr(`${base}.winsTypecomet`, { target }, def.description);
+      return tr(`${base}.wins`, { target, game }, def.description);
+    }
+    return def.description;
+  };
+
+  const quest = (q: { kind: string; target: number; game?: string | null }, fallback = "") => {
+    const game = q.game ? getGameDisplayTitle(q.game) : "";
+    const count = q.target;
+    switch (q.kind) {
+      case "plays":
+        return tr("quests.plays", { count }, fallback);
+      case "plays_game":
+        return tr("quests.playsGame", { count, game }, fallback);
+      case "score":
+        return tr("quests.score", { count: num(count), game }, fallback);
+      case "distinct":
+        return tr("quests.distinct", { count }, fallback);
+      case "wins":
+        return game ? tr("quests.winsGame", { game }, fallback) : tr("quests.wins", { count }, fallback);
+      case "minutes":
+        return tr("quests.minutes", { count }, fallback);
+      case "daily_quests":
+        return tr("quests.dailyQuests", { count }, fallback);
+      case "checkins":
+        return tr("quests.checkins", { count }, fallback);
+      default:
+        return fallback;
+    }
+  };
+
+  const eventQuest = (q: { kind: string; target: number }, featuredGame: string, fallback: string) => {
+    const base = "progress.eventQuests";
+    if (q.kind === "plays") return tr(`${base}.plays`, { count: q.target }, fallback);
+    if (q.kind === "checkins") return tr(`${base}.checkins`, { count: q.target }, fallback);
+    if (q.kind === "daily_quests") return tr(`${base}.dailyQuests`, { count: q.target }, fallback);
+    return tr(`${base}.featured`, { target: num(q.target), game: getGameDisplayTitle(featuredGame) }, fallback);
+  };
+
+  const board = (id: string, fallback: string) => {
+    const [kind, key = ""] = id.split(":");
+    if (kind === "season") {
+      const n = Number(key.slice(1));
+      return Number.isInteger(n) && n > 0 ? season(n) : fallback;
+    }
+    if (kind === "event") {
+      const year = /-(\d{4})$/.exec(key)?.[1];
+      return year ? tr("progress.boards.event", { name: eventName({ id: key }), year }, fallback) : fallback;
+    }
+    if (kind === "weekly" && isWeekKey(key)) {
+      // The week's Monday, shown as a calendar day (the key is already a Vietnam date).
+      const date = new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "short" }).format(weekStartMs(key) + 7 * 3600000);
+      return tr("progress.boards.weekly", { game: getGameDisplayTitle(weeklyRuleFor(key).id), date }, fallback);
+    }
+    return fallback;
+  };
+
+  const part = (p: NoticePart): string => {
+    const ref =
+      p.a !== undefined
+        ? achievementName(p.a)
+        : p.ad !== undefined
+        ? achievementDescription(p.ad)
+        : p.c !== undefined
+        ? cosmetic(p.c) ?? p.c
+        : p.e !== undefined
+        ? eventName({ id: p.e })
+        : p.s !== undefined
+        ? season(p.s)
+        : p.b !== undefined
+        ? board(p.b, p.b)
+        : p.q
+        ? quest(p.q)
+        : "";
+    if (!p.k) return ref;
+    const values: Values = { ...(p.v ?? {}) };
+    if (ref) values.name = ref;
+    return tr(`progress.notices.${p.k}`, values, ref);
+  };
+  const line = (parts: NoticePart[] | undefined) => (parts ?? []).map(part).filter(Boolean).join(" · ");
+
+  return {
+    num,
+    cosmetic,
+    eventName,
+    eventTagline,
+    chip: (theme: ThemeId, fallback: string) => tr(`progress.chips.${theme}`, undefined, fallback),
+    season,
+    achievementName,
+    achievementDescription,
+    secretName: () => tr("progress.secretName", undefined, "Secret achievement"),
+    secretDescription: () => tr("progress.achievements.hidden", undefined, "Keep playing to discover it"),
+    rank: (rank: number) => tr("progress.notices.rank", { rank }, `#${rank}`),
+    tier: (tier: string) => tr(`progress.achievements.tiers.${tier}`, undefined, tier),
+    quest,
+    eventQuest,
+    board,
+    notice: (msg: NoticeMsg) => ({ title: line(msg.t), detail: line(msg.d) || null }),
+  };
+}
+
+export type ProgressText = ReturnType<typeof progressText>;
+
+/** Client hook: the same helpers in the current interface language. */
+export function useProgressText(): ProgressText {
+  const t = useTranslations();
+  const locale = useLocale();
+  return useMemo(() => progressText(t as unknown as LooseTranslator, locale), [t, locale]);
+}

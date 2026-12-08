@@ -1,0 +1,3673 @@
+{
+  "common": {
+    "skipToContent": "メインコンテンツへスキップ",
+    "closeDialog": "ダイアログを閉じる"
+  },
+  "language": {
+    "label": "言語",
+    "button": "言語：{name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — 2048、五目並べなどをプレイ",
+    "siteDescription": "モダンなウェブゲームポータル。定番パズルを遊び、ランキングで競い、友だちとリアルタイムで対戦しよう。",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "ページが見つかりません — Game Portal",
+    "pages": {
+      "games": {
+        "title": "すべてのゲーム — Game Portal",
+        "description": "Game Portal の全ゲーム一覧：パズル、アーケード、ことばゲーム、リアルタイムのオンライン対戦。"
+      },
+      "leaderboard": {
+        "title": "ランキング — Game Portal",
+        "description": "Game Portal の全ゲームのハイスコア、最速タイム、オンライン対戦成績。"
+      },
+      "daily": {
+        "title": "デイリーチャレンジ — Game Portal",
+        "description": "1日1回の共通盤面：全員が同じパズルやスコアランに1回だけ挑み、その日のランキングはリプレイで検証された結果だけを並べます。連続記録を伸ばすとボーナスコインがもらえます。"
+      },
+      "weekly": {
+        "title": "ウィークリートーナメント — Game Portal",
+        "description": "週に1つのゲーム、全員共通の盤面、5回のランク挑戦。リプレイで検証されたベスト記録で順位が決まり、週の締めくくりにランキング全体に賞品が配られます。"
+      },
+      "rewards": {
+        "title": "報酬 — Game Portal",
+        "description": "毎日のチェックイン、デイリー・ウィークリークエスト、実績、シーズンパス、季節イベント、着せ替えショップ。"
+      },
+      "friends": {
+        "title": "フレンド — Game Portal",
+        "description": "Game Portal のフレンド：誰がオンラインか、何を遊んでいるか、あなたのルームへの招待。"
+      },
+      "watch": {
+        "title": "ライブ対局 — Game Portal",
+        "description": "オンラインの五目並べ、チェス、しりとりの対局を一手ずつライブ観戦。"
+      },
+      "admin": {
+        "title": "管理 — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "ホーム",
+    "games": "ゲーム",
+    "daily": "デイリー",
+    "weekly": "ウィークリー",
+    "leaderboard": "ランキング",
+    "rewards": "報酬",
+    "watchLive": "ライブ観戦",
+    "mainLabel": "メイン",
+    "mobileLabel": "モバイルナビゲーション",
+    "brandHome": "Game Portal ホーム",
+    "newInline": "+{count} 新着",
+    "newSr": "（新着 {count} 件）",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "rewardsReadySr": "（受け取れる報酬があります）",
+    "rewardsTitle": "{coins} コイン · {streak} 日連続 · レベル {level}",
+    "rewardsLabel": "報酬：{coins} コイン、{streak} 日連続、レベル {level}",
+    "rewardsLabelReady": "報酬：{coins} コイン、{streak} 日連続、レベル {level}、受け取れる報酬あり",
+    "coins": "{count, number} コイン",
+    "streak": "{count} 日連続",
+    "level": "Lv {level}",
+    "signIn": "ログイン",
+    "signInTitle": "ログインまたはユーザー名を選ぶ",
+    "avatarAlt": "{name} のアバター",
+    "profileTitle": "{name} - プロフィール・成績・履歴を見る",
+    "profileLabel": "{name} — プロフィールと成績を見る"
+  },
+  "footer": {
+    "label": "フッター",
+    "allGames": "すべてのゲーム",
+    "top": "トップ",
+    "backToTop": "トップへ戻る",
+    "blurb": "ノートの最後のページから生まれた {games} のゲーム、うち {live} はオンラインルーム対応。ダウンロードもパスワードも不要。"
+  },
+  "status": {
+    "notFoundTitle": "このページは存在しません",
+    "notFoundMessage": "リンクが古いか、入力が間違っているかもしれません。どのゲームもゲーム一覧からワンクリックです。",
+    "browseGames": "ゲームを見る",
+    "home": "ホーム",
+    "errorCode": "エラー",
+    "errorTitle": "問題が発生しました",
+    "errorMessage": "このページが動かなくなりました。保存済みのスコアと進行状況は無事です。もう一度試すか、ゲーム一覧に戻ってください。",
+    "tryAgain": "もう一度試す",
+    "reference": "参照番号 {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "<nb><hl>ノート</hl>の</nb>最後のページで遊んだゲームが、オンラインに。",
+      "intro": "ブラウザで遊べる {count} の定番ゲーム：Caro（五目並べ）、チェス、マインスイーパー、数独、ブロック落としなど。ルームコードで友だちと対戦。ダウンロードもパスワードも不要。",
+      "playCaro": "Caro で遊ぶ",
+      "browseAll": "全 {count} ゲームを見る",
+      "serverNapping": "ゲームサーバーはお昼寝中です。ひとり用ゲームはそのまま遊べます。",
+      "countingOnline": "オンライン人数を数えています…",
+      "playersOnline": "<n>{count}</n> 人がオンライン",
+      "roomsOpen": "{count} ルーム募集中"
+    },
+    "dailyNote": {
+      "label": "デイリーチャレンジ",
+      "today": "今日",
+      "board": "チャレンジ",
+      "title": "デイリー<nb>{game}</nb>",
+      "oneBoard": "1日1回の共通盤面。",
+      "sameBoard": "全員同じ盤面、ランク挑戦は1回だけ。",
+      "newBoardIn": "次の盤面まで <b>{time}</b>",
+      "play": "今日の盤面で遊ぶ"
+    },
+    "hiScores": {
+      "title": "ハイスコア",
+      "resting": "スコアはお休み中です。しばらくしてからまた試してください。",
+      "empty": "まだスコアがありません。一番乗りしよう！",
+      "full": "ランキングをすべて見る"
+    },
+    "homework": {
+      "title": "今日の宿題",
+      "note": "締め切りは真夜中",
+      "handIn": "報酬ページで提出する",
+      "done": "完了",
+      "progress": "進捗 {progress}",
+      "play": "遊ぶ",
+      "playGame": "{game} で遊ぶ",
+      "signIn": "ログインするとチェックを残してコインを受け取れます。"
+    },
+    "hot": {
+      "title": "みんなが遊んでいる",
+      "note": "クラス中で回し読み",
+      "all": "全 {count} ゲーム"
+    },
+    "rooms": {
+      "title": "募集中のルーム",
+      "note": "ライブ",
+      "watch": "対局を観戦する",
+      "offline": "オンラインルームは現在利用できません。ひとり用ゲームはそのまま遊べます — 数分後にまた対戦してみてください。",
+      "loading": "出欠を確認しています…",
+      "empty": "まだ誰も待っていません。ルームを作って、コードを友だちに送ろう：",
+      "host": "{game} のルームを作る",
+      "hostedBy": "ホスト {name}",
+      "copied": "コピーしました！",
+      "copyFailed": "コピーできませんでした",
+      "copyCode": "ルームコード {code} をコピー",
+      "join": "参加"
+    },
+    "newArrivals": {
+      "title": "ノートの新入り",
+      "note": "追加されたばかり",
+      "cta": "遊んでみる"
+    },
+    "comingSoon": {
+      "title": "あとで描く落書き",
+      "note": "近日公開",
+      "games": {
+        "signalbastion": {
+          "category": "ストラテジー",
+          "status": "開発中",
+          "description": "六角形グリッドの中継ネットワークをドローンの群れから守り抜こう。タレットを置いてつなぎ、壁で群れのルートを曲げ、ウェーブの合間に強化する。",
+          "features": [
+            "リアルタイム経路の六角グリッド配置",
+            "連動強化できる6種類のタレット",
+            "週替わりシードのエンドレスモード"
+          ]
+        },
+        "pulselanes": {
+          "category": "リズム",
+          "status": "プロトタイプ",
+          "description": "ブラウザ内で合成されるサウンドトラックに合わせて、4つのレーンでノーツを叩こう。テンポが上がってもコンボを切らさずに。",
+          "features": [
+            "手続き生成の Web Audio 楽曲",
+            "難易度ごとに調整した判定幅",
+            "ランキングでスコアアタック"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "カード",
+          "status": "計画中",
+          "description": "宇宙で楽しむ穏やかなソリティア：漂うカードの列を、できるだけ少ない手数で4つのステーションに片付けよう。",
+          "features": [
+            "全プレイヤー共通のデイリー配札",
+            "無制限のやり直し、手数でスコア",
+            "キーボードとタッチのドラッグ操作"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "あなたの番<dot>。</dot>",
+      "pick": "ゲームを選ぶ",
+      "today": "今日の盤面"
+    },
+    "caro": {
+      "intro": "あなたは <x>X</x>、ボットは <o>O</o>。5つ並べたら勝ち。",
+      "boardLabel": "Caro の練習盤、{size} x {size}。あなたは X。",
+      "cellLabel": "{row} 行 {col} 列、{mark}",
+      "cellEmpty": "{row} 行 {col} 列、空き",
+      "rematch": "もう一回？",
+      "draw": "引き分け",
+      "newGame": "新しいゲーム",
+      "fullCaro": "Caro 本編へ",
+      "firstMove": "あなたの番、好きなマスをタップ",
+      "yourMove": "あなたの番",
+      "thinking": "ボットが考え中…",
+      "won": "{moves} 手で5つ並んだ！",
+      "lost": "ボットが5つ並べた。もう一回？",
+      "full": "マスが埋まって、勝者なし",
+      "srWin": "5つ並べてあなたの勝ちです。",
+      "srDraw": "マスがすべて埋まりました。引き分けです。",
+      "srYouPlayed": "あなたは {row} 行 {col} 列に置きました。ボットが考えています。",
+      "srBotWon": "ボットが {row} 行 {col} 列に置き、5つ並べました。",
+      "srBotPlayed": "ボットが {row} 行 {col} 列に置きました。あなたの番です。",
+      "srNewGame": "新しいゲーム。あなたの番です。"
+    }
+  },
+  "quests": {
+    "plays": "{count} ゲームを最後まで遊ぶ",
+    "playsGame": "{count, plural, one {{game} を1回遊ぶ} other {{game} を # 回遊ぶ}}",
+    "score": "{game} の1回のランで {count} 点以上を取る",
+    "distinct": "{count} 種類のゲームを遊ぶ",
+    "winsGame": "{game} で1回勝つ（ボットまたはオンライン）",
+    "wins": "{count, plural, one {ボットかライバルに1回勝つ} other {ボットかライバルに # 回勝つ}}",
+    "minutes": "{count} 分間遊ぶ",
+    "dailyQuests": "デイリークエストを {count} 個達成する",
+    "checkins": "{count} 日チェックインする"
+  },
+  "dailyGoals": {
+    "2048": "最高スコアの人が勝ち。",
+    "sudoku": "最速で解いた人が勝ち。中級の盤面。",
+    "line98": "最高スコアの人が勝ち。",
+    "minesweeper": "最速でクリアした人が勝ち。中級の盤面。",
+    "latticeburst": "最高スコアの人が勝ち。",
+    "wordle": "推測回数が最も少ない人が勝ち。同数なら速さで決定。",
+    "blockdrop": "最高スコアの人が勝ち。",
+    "nonogram": "最速で解いた人が勝ち。中級の絵。"
+  },
+  "dailyBanner": {
+    "label": "デイリーチャレンジ",
+    "today": "今日：<b>{game}</b>。全員同じ盤面、ランク挑戦は1回だけ。",
+    "generic": "1日1回の共通盤面、ランク挑戦は1回、続けたい連続記録。",
+    "play": "今日の盤面で遊ぶ"
+  },
+  "genres": {
+    "arcade": "アーケード",
+    "puzzle": "パズル",
+    "strategy": "ストラテジー",
+    "duels": "対戦",
+    "words": "ことば"
+  },
+  "players": {
+    "solo": "ひとり",
+    "exact": "{count} 人",
+    "range": "{min}–{max} 人",
+    "minutes": "{value} 分"
+  },
+  "gameNote": {
+    "played": "プレイ済み",
+    "playedTitle": "このゲームに記録があります",
+    "roomsOpen": "{count} ルーム募集中",
+    "new": "新作！"
+  },
+  "catalog": {
+    "title": "ゲーム",
+    "summary": "<n>{games}</n> ゲーム · オンラインルーム対応 <n>{live}</n>",
+    "liveMatches": "観戦できるライブ対局 {count} 件",
+    "watchLive": "ライブ対局を観戦",
+    "filters": "絞り込み",
+    "search": "ゲームを検索",
+    "genre": "ジャンル",
+    "players": "人数",
+    "tabs": {
+      "all": "すべてのゲーム",
+      "new": "新作",
+      "arcade": "アーケード",
+      "puzzle": "パズル",
+      "strategy": "ストラテジー",
+      "duels": "対戦",
+      "words": "ことば"
+    },
+    "playerFilter": {
+      "any": "すべて",
+      "solo": "ひとり",
+      "multi": "2人以上"
+    },
+    "featured": "先生のおすすめ",
+    "count": "<n>{count}</n> ゲーム",
+    "newestFirst": "新しい順",
+    "aToZ": "A〜Z 順",
+    "empty": "条件に合うゲームがありません。",
+    "clear": "絞り込みを解除"
+  },
+  "auth": {
+    "login": {
+      "helloIm": "こんにちは、わたしは",
+      "newPlayer": "新しいプレイヤー",
+      "title": "名前を入力",
+      "subtitle": "ユーザー名を決めると、スコアが保存されランキングに載ります",
+      "pinTitle": "PIN を入力",
+      "pinSubtitle": "おかえりなさい、{name} さん。4桁の PIN を入力してください。",
+      "createTitle": "アカウントを守る",
+      "createSubtitle": "新しいプレイヤー「{name}」：4桁の PIN を決めて、他の人にあなたの名前を使われないようにしましょう。",
+      "confirmTitle": "PIN の確認",
+      "confirmSubtitle": "同じ4桁をもう一度入力してください。",
+      "continue": "続ける",
+      "next": "次へ",
+      "createAccount": "アカウントを作成",
+      "signIn": "ログイン",
+      "close": "ログインダイアログを閉じる",
+      "username": "ユーザー名",
+      "placeholder": "あなたのユーザー名...",
+      "pin": "PIN",
+      "newPin": "新しい PIN",
+      "repeatPin": "PIN をもう一度",
+      "differentName": "別の名前を使う",
+      "saving": "保存中...",
+      "errorEmpty": "ユーザー名を入力してください。",
+      "errorLength": "ユーザー名は {min}〜{max} 文字にしてください。",
+      "errorDigits": "4桁すべて入力してください。",
+      "errorMismatch": "PIN が一致しません。もう一度 PIN を決めてください。",
+      "hintName": "2〜20文字、大文字と小文字は区別されます（例：\"long\" と \"Long\" は別のアカウント）。新しいプレイヤーは4桁の PIN を決めます。",
+      "hintPin": "PIN を5回間違えると、アカウントは15分間ロックされます。"
+    },
+    "pin": {
+      "savedTitle": "PIN を保存しました",
+      "changeTitle": "PIN を変更",
+      "protectTitle": "アカウントを守る",
+      "savedDesc": "これからは、このプレイヤーとしてログインするには PIN が必要です。他の端末はログアウトされました。",
+      "currentDesc": "現在の PIN を入力してください。",
+      "newDesc": "新しい4桁の PIN を決めてください。",
+      "requiredDesc": "このアカウントにはまだ PIN がないため、何も保存できません。4桁の PIN を決めて、自分として遊び続けましょう。",
+      "protectDesc": "あなたのユーザー名を入力すれば、誰でもあなたとして遊べてしまいます。4桁の PIN を追加して、自分だけが使えるようにしましょう。",
+      "confirmDesc": "同じ4桁をもう一度入力してください。",
+      "close": "PIN ダイアログを閉じる",
+      "done": "完了",
+      "currentPin": "現在の PIN",
+      "newPin": "新しい PIN",
+      "repeatPin": "PIN をもう一度",
+      "saving": "保存中...",
+      "save": "PIN を保存",
+      "next": "次へ",
+      "signOut": "ログアウト",
+      "errorDigits": "4桁すべて入力してください。",
+      "errorMismatch": "PIN が一致しません。もう一度試してください。"
+    }
+  },
+  "games": {
+    "2048": {
+      "description": "グリッド上の数字タイルをスライドして合体させ、2048 のタイルを目指そう。戦略と運が試されるひとり用パズル。"
+    },
+    "billiards": {
+      "description": "Matter.js のリアルな物理で遊ぶ定番の8ボールビリヤード。キューで狙って自分のボールを落とし、最後に8番を沈めれば勝ち。オンライン対戦とローカル2人プレイに対応。"
+    },
+    "flappybird": {
+      "description": "タップで羽ばたいて、終わりのないパイプの間をすり抜けよう。リズムをつかみ、狭くなる隙間を生き延びて、ベストスコアを目指せ。"
+    },
+    "caro": {
+      "description": "5つ並べたら勝ちの定番ストラテジーゲーム。同じ端末で友だちと遊ぶことも、オンラインでリアルタイム対戦することもできます。"
+    },
+    "minesweeper": {
+      "description": "安全なマスを開けて地雷原を進もう。論理で地雷に旗を立て、爆発させずに盤面をクリアしよう！"
+    },
+    "wordle": {
+      "description": "5文字の単語を6回以内に当てよう。推測するたびに緑・黄・灰色のヒントが出て、答えに近づけます。"
+    },
+    "sudoku": {
+      "description": "9x9 のマスを埋め、各列・各行・各 3x3 ブロックに 1〜9 の数字がすべて入るようにしよう。"
+    },
+    "wordchain": {
+      "description": "スピード勝負のマルチプレイヤーことばゲーム。前の単語の最後の文字から始まる単語をつなげていこう。英語とベトナム語に対応！"
+    },
+    "aimtrainer": {
+      "description": "反射神経と正確さを試そう。60秒でできるだけ多くの的を撃ち抜き、クリックの命中率をチェック。"
+    },
+    "monopoly": {
+      "description": "定番の不動産取引ボードゲーム。サイコロを振って土地を買い、家賃を集め、2〜4人のリアルタイム対戦で相手を破産させよう。"
+    },
+    "chess": {
+      "description": "王者の戦略ゲーム。標準ルールのチェスでリアルタイム2人対戦、持ち時間は各15分、盤面は FEN で同期。"
+    },
+    "pikachu": {
+      "description": "伝説の3本線どうぶつ四川省。障害物のない線で同じ牌のペアをつなぎ、コンボの稲妻を起こし、タイマーに勝とう。"
+    },
+    "line98": {
+      "description": "定番のカラーラインズパズル。9×9 の盤面でボールを動かし、同じ色を5個以上並べよう。交差するラインでコンボ、長さでボーナス！"
+    },
+    "neonsnake": {
+      "description": "定番スネークゲームを高速サイバーパンクにアレンジ。ネオンのグリッドを這い回り、光るエネルギーセルを吸収し、反射神経を限界まで追い込もう。"
+    },
+    "blockdrop": {
+      "description": "輝く3Dの宝石で遊ぶ定番の落ちものパズル。ピースを回転させて列をそろえ、ラインを消し、どんどん速くなる落下スピードに挑もう。"
+    },
+    "eggpop": {
+      "description": "定番の原始時代バブルシューター。狙って壁に跳ね返し、同じ色の恐竜のたまごを3つ以上そろえて割ろう。地面に届く前に連鎖落下を起こせ！"
+    },
+    "nonogram": {
+      "description": "定番の日本発ロジックパズル。行と列の数字のヒントからネオンのマスを塗り、隠されたドット絵を浮かび上がらせ、ミスなく時間内に完成させよう。"
+    },
+    "spaceinvaders": {
+      "description": "レトロアーケードのスペースシューティング。サイバーエイリアン艦隊の波状攻撃から地球を守り、急降下爆撃をかわし、EMP パワーアップを集めて、ドレッドノートのボスを撃破しよう。"
+    },
+    "typecomet": {
+      "description": "軌道上のタイピング防衛アーケード。落ちてくる彗星を最初の文字でロックオンし、単語を打ち込んで撃ち落とし、重い彗星の波からステーションを守ろう：ベトナム語の意味と発音記号から英単語を、または日本語のローマ字、中国語のピンインを入力。1v1 ルームでは、コンボで重い彗星をライバルに送り込めます。"
+    },
+    "brickbreaker": {
+      "description": "高速アーケードのボクセルブロック崩し。レーザーをまとった球を打ち返し、マルチボールを集め、ロケットランチャーを解放して、壊れないブロックのボスを打ち砕こう。"
+    },
+    "tankbattle": {
+      "description": "サイバーグリッド上の見下ろし型ホバータンク・アリーナ。アップリンクを占拠し、鋼の壁で砲弾を跳ね返し、砲身の熱を管理しながら、シールド持ちのブルワークから瞬間移動するファントムまで9種類の敵と戦おう。4セクターごとに多段階のボスコアが登場。"
+    },
+    "mazemuncher": {
+      "description": "ステージごとに新しく生成される迷路でドローンを操縦しよう。データビットを連続で取ってストリークをつなぎ、巡回する4体の番人をすり抜け、オーバーチャージで再生する前に倒そう。"
+    },
+    "latticeburst": {
+      "description": "一度に3つのピースを 8×8 の格子にドラッグし、そろった行と列を一気に消そう。連続で消すとストリーク倍率が上がり、保存したプレイはいつでも再開できます。"
+    },
+    "trex": {
+      "description": "Chrome でおなじみのオフライン恐竜ゲーム。サボテンを飛び越え、翼竜をかわして、終わりなきランでハイスコアを狙おう！"
+    },
+    "battleship": {
+      "description": "戦術的な海戦に挑もう。艦隊を巧みに配置し、定番のリアルタイム対戦ゲームで敵艦を撃沈しよう。"
+    }
+  },
+  "progress": {
+    "achievements": {
+      "names": {
+        "flappybird-score-1": "リフトオフ",
+        "flappybird-score-2": "パイプの夢",
+        "flappybird-score-3": "フェザー級の伝説",
+        "trex-score-1": "はじめの一歩",
+        "trex-score-2": "サボテンよけ名人",
+        "trex-score-3": "絶滅回避",
+        "2048-score-1": "合体見習い",
+        "2048-score-2": "タイル戦術家",
+        "2048-score-3": "グリッドマスター",
+        "neonsnake-score-1": "ちびヘビ",
+        "neonsnake-score-2": "ロングテール",
+        "neonsnake-score-3": "果てなきとぐろ",
+        "blockdrop-score-1": "積み上げ屋",
+        "blockdrop-score-2": "ラインブレイカー",
+        "blockdrop-score-3": "落下の建築家",
+        "eggpop-score-1": "たまご割り",
+        "eggpop-score-2": "まとめて割り屋",
+        "eggpop-score-3": "巣の掃除人",
+        "brickbreaker-score-1": "レンガたたき",
+        "brickbreaker-score-2": "壁の破壊者",
+        "brickbreaker-score-3": "パドルの名手",
+        "spaceinvaders-score-1": "候補生",
+        "spaceinvaders-score-2": "艦隊のエース",
+        "spaceinvaders-score-3": "惑星の守護者",
+        "typecomet-score-1": "キーたたき",
+        "typecomet-score-2": "彗星を呼ぶ者",
+        "typecomet-score-3": "打鍵の伝説",
+        "tankbattle-score-1": "キャタピラ新兵",
+        "tankbattle-score-2": "セクター突破者",
+        "tankbattle-score-3": "鋼鉄の司令官",
+        "mazemuncher-score-1": "ビットかじり",
+        "mazemuncher-score-2": "迷路ランナー",
+        "mazemuncher-score-3": "コアを喰らう者",
+        "latticeburst-score-1": "スパーク",
+        "latticeburst-score-2": "連鎖反応",
+        "latticeburst-score-3": "格子の賢者",
+        "line98-score-1": "整列",
+        "line98-score-2": "色を織る者",
+        "line98-score-3": "98 の達人",
+        "pikachu-score-1": "ペア探し",
+        "pikachu-score-2": "縁結び",
+        "pikachu-score-3": "つなぎの伝説",
+        "aimtrainer-score-1": "ブレない手",
+        "aimtrainer-score-2": "名射手",
+        "aimtrainer-score-3": "ピンポイント",
+        "caro-wins-1": "五目並べ",
+        "caro-wins-2": "盤上の戦術家",
+        "caro-wins-3": "Caro グランドマスター",
+        "chess-wins-1": "チェックメイト",
+        "chess-wins-2": "定跡",
+        "chess-wins-3": "チェスのグランドマスター",
+        "battleship-wins-1": "最初の斉射",
+        "battleship-wins-2": "艦隊提督",
+        "battleship-wins-3": "七つの海の覇者",
+        "monopoly-wins-1": "初めての権利書",
+        "monopoly-wins-2": "不動産王",
+        "monopoly-wins-3": "大富豪",
+        "wordchain-wins-1": "言葉の職人",
+        "wordchain-wins-2": "しりとりの番人",
+        "wordchain-wins-3": "語彙の王者",
+        "billiards-wins-1": "クリーンブレイク",
+        "billiards-wins-2": "ポケットハンター",
+        "billiards-wins-3": "テーブルの達人",
+        "typecomet-wins-1": "デュエリスト",
+        "typecomet-wins-2": "高速の指",
+        "typecomet-wins-3": "デュエル王者",
+        "wordle-wins-1": "5つの文字",
+        "wordle-wins-2": "ことばの探偵",
+        "wordle-wins-3": "Wordle の賢者",
+        "minesweeper-clear-msBestBeginner": "安全確認",
+        "minesweeper-clear-msBestIntermediate": "地雷原の歩行者",
+        "minesweeper-clear-msBestExpert": "爆弾ささやき人",
+        "sudoku-clear-sudokuBestEasy": "数字の初心者",
+        "sudoku-clear-sudokuBestMedium": "グリッドの論理家",
+        "sudoku-clear-sudokuBestHard": "数独の師範",
+        "nonogram-clear-nonogramBestEasy": "ドット絵師",
+        "nonogram-clear-nonogramBestMedium": "絵解き人",
+        "nonogram-clear-nonogramBestHard": "ノノグラムの芸術家",
+        "meta-plays-1": "ウォーミングアップ",
+        "meta-plays-2": "常連",
+        "meta-plays-3": "マラソンランナー",
+        "meta-explorer-1": "好奇心",
+        "meta-explorer-2": "探検家",
+        "meta-explorer-3": "コンプリート主義者",
+        "meta-rival-1": "初勝利",
+        "meta-rival-2": "挑戦者",
+        "meta-rival-3": "チャンピオン",
+        "meta-streak-1": "1週間連続",
+        "meta-streak-2": "1か月連続",
+        "meta-streak-3": "途切れぬ記録",
+        "meta-level-1": "期待の新星",
+        "meta-level-2": "ベテラン",
+        "meta-level-3": "エリート",
+        "meta-quests-1": "お使い係",
+        "meta-quests-2": "クエストハンター",
+        "meta-quests-3": "クエストの伝説",
+        "meta-minutes-1": "1時間突破",
+        "meta-minutes-2": "熱心",
+        "meta-minutes-3": "生涯プレイヤー",
+        "meta-events-1": "お祭り気分",
+        "meta-events-2": "お祝い好き",
+        "meta-events-3": "すべての祝日",
+        "secret-wordle-ace": "ホールインワン",
+        "secret-2048-tile": "あの数字",
+        "secret-night-owl": "夜ふかし",
+        "secret-second-wind": "セカンドウィンド",
+        "secret-collector": "コレクター"
+      },
+      "hidden": "遊び続けると見つかります",
+      "desc": {
+        "score": "{game} で {target} 点以上を取る",
+        "wins": "{game} で {target} 回勝つ",
+        "winsWordle": "Wordle を {target} 回解く",
+        "winsTypecomet": "Keystroke Comet の対戦で {target} 回勝つ",
+        "clear": "{game} を{level}でクリア",
+        "meta": {
+          "plays": "{target} ゲームを最後まで遊ぶ",
+          "explorer": "{target} 種類のゲームを遊ぶ",
+          "rival": "オンライン対戦で {target} 回勝つ",
+          "streak": "{target} 日連続チェックインを達成",
+          "level": "プレイヤーレベル {target} に到達",
+          "quests": "クエストを {target} 個達成",
+          "minutes": "合計 {target} 分遊ぶ",
+          "events": "季節イベントに {target} 回参加"
+        },
+        "secret": {
+          "secret-wordle-ace": "1回目の推測で Wordle を解く",
+          "secret-2048-tile": "2048 のタイルを作る",
+          "secret-night-owl": "深夜0時から午前4時の間にゲームを終える",
+          "secret-second-wind": "コンティニューでランを続ける",
+          "secret-collector": "着せ替えアイテムを10個持つ"
+        }
+      },
+      "levels": {
+        "msBestBeginner": "初級",
+        "msBestIntermediate": "中級",
+        "msBestExpert": "上級",
+        "sudokuBestEasy": "かんたん",
+        "sudokuBestMedium": "ふつう",
+        "sudokuBestHard": "むずかしい",
+        "nonogramBestEasy": "かんたん",
+        "nonogramBestMedium": "ふつう",
+        "nonogramBestHard": "むずかしい"
+      },
+      "tiers": {
+        "bronze": "ブロンズ",
+        "silver": "シルバー",
+        "gold": "ゴールド",
+        "secret": "シークレット"
+      }
+    },
+    "cosmetics": {
+      "frame-steel": "スチールの輪",
+      "frame-orbit": "オービットの輪",
+      "frame-bronze": "ブロンズの輪",
+      "frame-silver": "シルバーの輪",
+      "frame-gold": "ゴールドの輪",
+      "title-enthusiast": "アーケード好き",
+      "title-strategist": "策略家",
+      "title-speedrunner": "スピードランナー",
+      "title-high-roller": "ハイローラー",
+      "title-rookie": "ルーキー",
+      "frame-calendar": "皆勤の輪",
+      "title-regular": "常連",
+      "title-weekly-champion": "ウィークリー王者",
+      "frame-frost": "霜の輪",
+      "frame-holly": "ヒイラギの輪",
+      "title-snow-runner": "雪原ランナー",
+      "frame-firework": "花火の輪",
+      "title-countdown": "カウントダウンの英雄",
+      "frame-blossom": "梅の花の輪",
+      "frame-envelope": "お年玉の輪",
+      "title-lucky-star": "ラッキースター",
+      "frame-heart": "スイートハートの輪",
+      "title-sweetheart": "スイートハート",
+      "frame-flower": "バラの輪",
+      "title-bloom": "満開",
+      "frame-star": "金星の輪",
+      "title-unity": "団結",
+      "frame-banner": "建国記念日の輪",
+      "title-patriot": "国の星",
+      "frame-sun": "晴れの輪",
+      "title-summer": "夏のそよ風",
+      "frame-lantern": "ランタンの輪",
+      "frame-moon": "満月の輪",
+      "title-lantern": "灯籠を持つ者",
+      "frame-pumpkin": "収穫の輪",
+      "title-night-wanderer": "夜の放浪者",
+      "seasonRing": "シーズン {n} の輪",
+      "seasonChampion": "シーズン {n} 王者",
+      "seasonVeteran": "シーズン {n} のベテラン"
+    },
+    "season": "シーズン {n}",
+    "chips": {
+      "christmas": "冬",
+      "newyear": "新年",
+      "tet": "テト",
+      "valentine": "バレンタイン",
+      "womensday": "女性の日",
+      "reunification": "30/4",
+      "summer": "夏",
+      "nationalday": "2/9",
+      "midautumn": "中秋",
+      "halloween": "ハロウィン"
+    },
+    "events": {
+      "tet": {
+        "name": "旧正月",
+        "tagline": "毎日お年玉を開けて、春のランキングを目指そう。"
+      },
+      "midautumn": {
+        "name": "中秋節",
+        "tagline": "ランタンを掲げて、満月の下で月餅のプレゼントを集めよう。"
+      },
+      "newyear": {
+        "name": "年越しカウントダウン",
+        "tagline": "ごほうびいっぱいで新年を迎えよう。"
+      },
+      "christmas": {
+        "name": "冬のイルミネーション",
+        "tagline": "12月のあいだ、アドベントカレンダーの扉ごとにプレゼント。"
+      },
+      "valentine": {
+        "name": "バレンタインウィーク",
+        "tagline": "特別な人とアーケードを楽しもう。"
+      },
+      "womensday": {
+        "name": "国際女性デー",
+        "tagline": "3月8日、すべてのプレイヤーに花を。"
+      },
+      "womensday-oct": {
+        "name": "ベトナム女性の日",
+        "tagline": "10月20日、すべてのプレイヤーに花を。"
+      },
+      "reunification": {
+        "name": "南部解放記念日とメーデー",
+        "tagline": "30/4 と 1/5 のゲーム三昧の連休。"
+      },
+      "summer": {
+        "name": "夏休み",
+        "tagline": "学校はお休み：2週間の夏のボーナス。"
+      },
+      "nationalday": {
+        "name": "建国記念日",
+        "tagline": "金の星のごほうびで 2/9 をお祝い。"
+      },
+      "halloween": {
+        "name": "収穫の夜",
+        "tagline": "落ち葉と夜のゲームの不気味な一週間。"
+      }
+    },
+    "eventQuests": {
+      "plays": "イベント期間中に {count} ゲームをプレイ",
+      "checkins": "イベント期間中に {count} 日チェックイン",
+      "dailyQuests": "イベント期間中にデイリークエストを {count} 個達成",
+      "featured": "{game} で {target} 点以上"
+    },
+    "boards": {
+      "weekly": "週間 {game} · {date} の週",
+      "event": "{year} {name}"
+    },
+    "secretName": "シークレット実績",
+    "notices": {
+      "unlocked": "{name} をアンロック",
+      "level": "レベル {level}",
+      "levelUp": "レベルアップしました",
+      "questComplete": "クエスト達成",
+      "claimReward": "報酬を受け取ろう",
+      "botWinsMaxed": "今日のボット勝利は上限です",
+      "botWinsMaxedDetail": "ボットへの勝利は1日 {count} 回まで。オンラインの勝利は常にカウントされます",
+      "streakSaved": "連続記録を守りました",
+      "freezesUsed": "連続記録フリーズを {count} 回使用",
+      "checkinDay": "{day} 日目のチェックイン",
+      "streakDays": "{count} 日連続",
+      "welcomeBack": "おかえりなさい",
+      "welcomeBackDetail": "おかえりギフト",
+      "monthDays": "今月 {count} 日",
+      "monthMilestone": "月間チェックインの節目",
+      "questReward": "クエスト報酬",
+      "dailySweep": "デイリー制覇",
+      "dailySweepDetail": "デイリークエスト3つをすべて達成",
+      "weeklyChest": "ウィークリー宝箱",
+      "weeklyChestDetail": "ウィークリークエストをすべて達成 · 連続記録フリーズ +1",
+      "tier": "ティア {tier}",
+      "eventQuestReward": "イベントクエスト報酬",
+      "eventComplete": "{name} 達成",
+      "eventCompleteDetail": "イベントクエストをすべて達成",
+      "eventGift": "{name} · {day} 日目のプレゼント",
+      "bought": "{name} を購入",
+      "coinsSpent": "−{count} コイン",
+      "rank": "{rank} 位",
+      "weeklyPrize": "ウィークリー大会の賞品",
+      "finalReward": "最終ランキング報酬",
+      "dailyChallenge": "デイリーチャレンジ"
+    }
+  },
+  "toasts": {
+    "kinds": {
+      "achievement": "実績解除",
+      "level": "レベルアップ",
+      "quest": "クエスト",
+      "checkin": "チェックイン",
+      "event": "イベント",
+      "trophy": "ランキング",
+      "season": "シーズンパス",
+      "friends": "フレンド",
+      "rewards": "報酬"
+    },
+    "xp": "+{xp} XP",
+    "dismiss": "通知を閉じる"
+  },
+  "profile": {
+    "rewards": {
+      "heading": "実績",
+      "unlocked": "<b>{count}</b> 個解除",
+      "gold": "ゴールド <b>{count}</b>",
+      "bestStreak": "最長連続 <b>{count}</b>"
+    },
+    "records": {
+      "cardLabel": "{game}：{label} {value}。{game} をプレイ",
+      "notPlayed": "未プレイ",
+      "duel": "対戦",
+      "title": "ゲーム記録",
+      "filter": "記録を絞り込む",
+      "filters": {
+        "all": "すべて",
+        "solo": "ソロ＆アーケード",
+        "duel": "対戦"
+      },
+      "playedOnly": "プレイ済みのみ",
+      "empty": "この表示にはまだ記録がありません。",
+      "ledger": "対戦成績表",
+      "noDuels": "まだ対戦がありません。Chess、Caro、Battleship でルームを開くと記録されます。",
+      "wordle": "Wordle の回答数",
+      "avg": "平均 <b>{avg}</b>",
+      "noWordle": "Wordle はまだ未プレイ。1問解くとここに回答数の分布が表示されます。",
+      "byGuesses": "回答数ごとの勝利数",
+      "solvedOf": "{played} 回中 {solved} 回正解",
+      "labels": {
+        "rating": "レーティング",
+        "peak": "最高",
+        "wins": "勝ち",
+        "losses": "負け",
+        "played": "対戦数",
+        "topTile": "最大タイル",
+        "topLevel": "最高レベル",
+        "accuracy": "命中率",
+        "duelWins": "対戦勝利",
+        "duels": "対戦",
+        "duelRating": "対戦レーティング",
+        "grid5": "5×5",
+        "grid10": "10×10",
+        "grid15": "15×15",
+        "bestScore": "ベストスコア",
+        "beginner": "初級",
+        "intermediate": "中級",
+        "expert": "上級",
+        "easy": "やさしい",
+        "medium": "ふつう",
+        "hard": "むずかしい",
+        "solved": "正解",
+        "winRate": "勝率",
+        "fastestClear": "最速クリア",
+        "solveRate": "正解率"
+      }
+    },
+    "header": {
+      "changeAvatar": "アバターを変更",
+      "newName": "新しいユーザー名",
+      "saving": "保存中…",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "you": "あなたです",
+      "level": "Lv {level}",
+      "joined": "{date} に参加",
+      "compare": "自分と比べる",
+      "rename": "名前を変更",
+      "copied": "コピーしました",
+      "copyFailed": "コピー失敗",
+      "copyLink": "リンクをコピー",
+      "logout": "ログアウト"
+    },
+    "history": {
+      "difficulty": "{level, select, easy {やさしい} medium {ふつう} hard {むずかしい} beginner {初級} intermediate {中級} expert {上級} other {ノーマル}}",
+      "level": "レベル {n}",
+      "wave": "ウェーブ {n}",
+      "duel": "対戦",
+      "sector": "セクター {n}",
+      "stage": "ステージ {n}",
+      "lines": "{count} ライン",
+      "moves": "{count} 手",
+      "accuracy": "命中率 {pct}%",
+      "tile": "タイル {n}",
+      "soloRun": "ソロプレイ",
+      "vs": "vs {names}",
+      "solo": "ソロ",
+      "vsLabel": "vs",
+      "bot": "{name}（ボット）",
+      "practiceHint": "ボットとの練習試合。ランキングには含まれません。",
+      "practice": "練習",
+      "pts": "点",
+      "result": "{result, select, win {勝ち} draw {引き分け} loss {負け} other {プレイ済み}}",
+      "ratingAfter": "この試合後のレーティング：{rating}",
+      "title": "対戦履歴",
+      "count": "{count, plural, other {{n} 試合を記録}}",
+      "countIn": "{count, plural, other {{game} で {n} 試合}}",
+      "filter": "ゲームで絞り込む",
+      "allGames": "すべてのゲーム",
+      "error": "対戦履歴を読み込めませんでした。",
+      "retry": "もう一度",
+      "loading": "試合を読み込み中",
+      "empty": "まだ記録された試合はありません。",
+      "emptyGame": "{game} の記録された試合はまだありません。",
+      "loadingMore": "読み込み中…",
+      "more": "さらに読み込む"
+    },
+    "page": {
+      "gamesPlayed": "プレイしたゲーム",
+      "gamesPlayedHint": "記録のある {total} 本中",
+      "duelRecord": "対戦成績",
+      "duelsHint": "{count, plural, other {{n} 対戦}}",
+      "duelWinRate": "対戦勝率",
+      "duelWinRateHint": "すべての対戦ゲーム",
+      "matches": "試合数",
+      "matchesHint": "記録済み、全ゲーム",
+      "back": "ランキング",
+      "loading": "プレイヤープロフィールを読み込み中",
+      "unavailable": "プロフィールを表示できません",
+      "notFound": "プレイヤーが見つかりません",
+      "unavailableNote": "現在プロフィールを読み込めません。接続を確認してもう一度お試しください。",
+      "notFoundNote": "「{name}」という名前のプレイヤーはいません。名前を変更した可能性があります。",
+      "retry": "もう一度",
+      "browse": "ランキングを見る",
+      "summary": "プレイヤー概要",
+      "breakdowns": "内訳"
+    },
+    "meta": {
+      "title": "{name} — プレイヤープロフィール · Game Portal",
+      "description": "Game Portal での {name} の記録、対戦成績、対戦履歴。"
+    }
+  },
+  "eventBanner": {
+    "daysLeft": "残り {count} 日",
+    "starts": "{date} 開始",
+    "dates": "期間",
+    "featured": "注目ゲーム",
+    "rewards": "報酬",
+    "rewardsText": "毎日のプレゼント · 限定アイテム",
+    "open": "イベントを開く",
+    "play": "{game} をプレイ"
+  },
+  "continueOffer": {
+    "title": "このランを続けますか？",
+    "stage": "{kind, select, Tier {ティア} Level {レベル} Wave {ウェーブ} Sector {セクター} Difficulty {難易度} other {ステージ}} <n>{stage}</n> · コンティニューは1ランに1回",
+    "youHave": "所持 {coins}",
+    "continuing": "続行中...",
+    "pay": "<coin></coin> <n>{cost}</n> で続ける",
+    "notEnough": "コインが足りません：報酬で集めよう",
+    "end": "ランを終える"
+  },
+  "errors": {
+    "server": "サーバーエラー",
+    "generic": "問題が発生しました",
+    "actionFailed": "操作に失敗しました",
+    "network": "ネットワークエラー",
+    "networkRetry": "ネットワークエラー。もう一度お試しください。",
+    "invalidRequest": "無効なリクエストです",
+    "tooMany": "リクエストが多すぎます",
+    "tooManySlow": "リクエストが多すぎます。少しペースを落としてください。",
+    "tooManyWait": "リクエストが多すぎます。1分待ってください。",
+    "tooManyAttempts": "試行回数が多すぎます。1分待ってください。",
+    "tooManySignIns": "サインインの試行が多すぎます。1分待ってください。",
+    "tooManyPinNetwork": "このネットワークからの PIN 試行が多すぎます。後でもう一度お試しください。",
+    "pinLocked": "PIN の誤りが多すぎます。このアカウントは15分間ロックされます。",
+    "tooManySessions": "ゲームの開始が多すぎます。少しペースを落としてください。",
+    "tooManyMatches": "試合結果の送信が多すぎます。少しペースを落としてください。",
+    "tooManyRenewals": "セッションの更新が多すぎます。少しペースを落としてください。",
+    "tooManyScores": "スコア更新が多すぎます。少しペースを落としてください。",
+    "tooManyGuesses": "推測が多すぎます。少しペースを落としてください。",
+    "tooManySimultaneous": "同時更新が多すぎます。もう一度お試しください",
+    "tooManyRooms": "ルームの作成が多すぎます。1分待ってください。",
+    "signInAgain": "もう一度サインインしてください",
+    "signInAccountAgain": "このアカウントにもう一度サインインしてください",
+    "pinChanged": "PIN が変更されました。もう一度サインインしてください",
+    "differentPlayer": "別のプレイヤーでサインインしています",
+    "accountNotFound": "アカウントが見つかりません",
+    "userNotFound": "ユーザーが見つかりません",
+    "playerNotFound": "プレイヤーが見つかりません。",
+    "noPlayerName": "その名前のプレイヤーはいません。",
+    "suspended": "このアカウントは停止されています",
+    "needsPin": "進行状況を保存する前に、このアカウントに4桁の PIN を設定してください",
+    "pinDigits": "PIN はちょうど4桁の数字にしてください",
+    "pinEasy": "その PIN は推測されやすいです。別の PIN を選んでください。",
+    "pinWrongCurrent": "現在の PIN が違います",
+    "legacyClosed": "このアカウントには PIN がなく、以前サインインした端末からしか開けません。",
+    "usernameJustTaken": "そのユーザー名はたった今使われました。サインインしてください。",
+    "usernameTaken": "そのユーザー名は使われています",
+    "usernameRequired": "ユーザー名を入力してください",
+    "usernameChars": "ユーザー名には文字、数字、スペース、. _ - のみ使えます",
+    "usernameLetter": "ユーザー名には文字か数字が1つ以上必要です",
+    "imageTooLarge": "画像が大きすぎます。小さい画像を選んでください。",
+    "imageUnder15": "画像は15 MB未満にしてください",
+    "chooseImage": "画像ファイルを選んでください",
+    "notImage": "このファイルは画像として読み込めません",
+    "noImageProcessing": "このブラウザでは画像処理を利用できません",
+    "avatarType": "アバターは PNG、JPEG、WebP、GIF 画像にしてください",
+    "avatarFailed": "アバターを更新できませんでした",
+    "sessionExpired": "ゲームセッションの期限が切れました。新しいゲームを始めてください。",
+    "runTooOld": "このランは古すぎて記録できません。新しいゲームを始めてください。",
+    "runTooOldContinue": "このランは古すぎて続けられません。新しいゲームを始めてください。",
+    "scoreRecorded": "このセッションのスコアは記録済みです",
+    "matchRecorded": "このセッションの試合は記録済みです",
+    "scoreFailed": "スコアを保存できませんでした",
+    "matchFailed": "試合を記録できませんでした",
+    "sessionFailed": "ゲームセッションを開始できませんでした",
+    "renewFailed": "ゲームセッションを更新できませんでした",
+    "leaderboardFailed": "ランキングを読み込めませんでした",
+    "matchesFailed": "試合を読み込めませんでした",
+    "activityFailed": "アクティビティを読み込めませんでした",
+    "rivalsFailed": "ライバルを読み込めませんでした",
+    "h2hFailed": "対戦成績を計算できませんでした",
+    "friendsFailed": "フレンドを読み込めませんでした",
+    "rewardsFailed": "報酬を読み込めませんでした",
+    "continueFailed": "続行できませんでした",
+    "accountFailed": "アカウントを読み込めませんでした",
+    "searchFailed": "検索に失敗しました",
+    "signInBot": "ボット戦を記録するにはサインインしてください",
+    "checkedIn": "今日はチェックイン済みです",
+    "checkinLocked": "今日1ゲーム終えるとチェックインできます",
+    "questNotFound": "クエストが見つかりません",
+    "questNotDone": "クエストはまだ達成していません",
+    "rewardClaimed": "報酬は受け取り済みです",
+    "nothingToClaim": "まだ受け取れるものはありません",
+    "questSwapDone": "達成済みのクエストは入れ替えられません",
+    "questSwapped": "今日はすでにクエストを入れ替えました",
+    "invalidTier": "無効なティアです",
+    "tierNotReached": "まだこのティアに達していません",
+    "tierClaimed": "このティアは受け取り済みです",
+    "noEvent": "開催中のイベントはありません",
+    "eventQuestNotFound": "イベントクエストが見つかりません",
+    "eventQuestNotDone": "イベントクエストはまだ達成していません",
+    "noGift": "今日のプレゼントはありません",
+    "giftOpened": "今日のプレゼントは開封済みです",
+    "notForSale": "このアイテムは現在販売していません",
+    "alreadyOwned": "すでに持っています",
+    "notEnoughCoins": "コインが足りません",
+    "notOwned": "このアイテムを持っていません",
+    "invalidSlot": "無効なスロットです",
+    "invalidItem": "無効なアイテムです",
+    "noPrize": "その週の賞品はありません",
+    "prizeClaimed": "賞品は受け取り済みです",
+    "weekOpen": "今週はまだ終わっていません",
+    "noContinues": "このゲームにはコンティニューがありません",
+    "noContinuesLeft": "このランのコンティニューは残っていません",
+    "noContinuesDaily": "デイリーチャレンジではコンティニューできません",
+    "noContinuesWeekly": "ウィークリー大会ではコンティニューできません",
+    "runOtherPlayer": "このランは別のプレイヤーのものです",
+    "runExpired": "このランは期限切れです",
+    "signInDaily": "デイリーチャレンジに参加するにはサインインしてください",
+    "signInWeekly": "ウィークリー大会に参加するにはサインインしてください",
+    "dailyPlayed": "今日のデイリーチャレンジはプレイ済みです",
+    "notDailyGame": "これは今日のデイリーチャレンジのゲームではありません",
+    "notWeeklyGame": "これは今週の大会のゲームではありません",
+    "dailyFailed": "デイリーチャレンジを読み込めませんでした",
+    "weeklyFailed": "ウィークリー大会を読み込めませんでした",
+    "attemptFailed": "挑戦を開始できませんでした",
+    "replayFailed": "リプレイを読み込めませんでした",
+    "noReplay": "このプレイヤーのリプレイはありません",
+    "unknownReplay": "不明なリプレイです",
+    "replayLocked": "今日のリプレイを見るには、今日のデイリーチャレンジを終えてください",
+    "wordNotInList": "単語リストにありません",
+    "noGuesses": "推測回数が残っていません",
+    "alreadyWon": "このゲームはすでにクリアしています",
+    "guessFailed": "推測を確認できませんでした",
+    "requestSent": "リクエストは送信済みです。",
+    "alreadyFriends": "すでにフレンドです。",
+    "thatsYou": "それはあなたです。",
+    "friendLimitOther": "このプレイヤーはフレンド上限に達しています。",
+    "requestsFull": "このプレイヤーは今これ以上リクエストを受け付けられません。",
+    "requestChanged": "リクエストが変わりました。更新してもう一度お試しください。",
+    "requestGone": "そのリクエストはもうありません。",
+    "inviteFailed": "招待を送れませんでした。",
+    "roomCodeEmpty": "ルームコードを入力してください。",
+    "roomCodeLength": "ルームコードは6文字の英数字です。",
+    "roomNotFound": "ルームが見つかりません。",
+    "roomFull": "ルームは満員です。",
+    "roomStarted": "このルームではすでにゲームが始まっています。",
+    "nameInRoom": "同じ名前のプレイヤーがすでにルームにいます。",
+    "hostOnly": "ゲームを開始できるのはホストだけです。",
+    "roomExpired": "ルームの期限切れ：3分以内にゲームが始まりませんでした。",
+    "leaveToWatch": "他の試合を観戦するには自分のルームを出てください。",
+    "serverRestarting": "サーバーを再起動しています。少ししてからもう一度お試しください。",
+    "opponentLeft": "対戦相手の接続が切れました。",
+    "cannotRestart": "再戦できません：対戦相手がルームを出ました。",
+    "cannotWatch": "この試合は観戦できません。",
+    "notYourTurn": "あなたの番ではありません",
+    "invalidMove": "無効な手です",
+    "invalidFleet": "艦隊の配置が無効です。",
+    "wordUsed": "この単語はもう使われています！",
+    "wordEmpty": "単語を入力してください。",
+    "waitingOpponent": "対戦相手の参加を待っています...",
+    "reasonRequired": "理由を入力してください（3文字以上）",
+    "adminOnly": "管理者専用です",
+    "suspendSelf": "自分のアカウントは停止できません",
+    "tooManyPinsWait": "PIN の誤りが多すぎます。{count} 分後にもう一度お試しください。",
+    "pinWrongLeft": "PIN が違います。残り {count} 回です。",
+    "friendLimit": "フレンドはすでに {count} 人います。追加するには1人削除してください。",
+    "outgoingLimit": "{count} 件のリクエストが保留中です。先にいくつか取り消してください。",
+    "weeklyAttemptsUsed": "今週の {count} 回の挑戦をすべて使いました",
+    "usernameLength": "ユーザー名は {min}〜{max} 文字にしてください",
+    "serverOffline": "ゲームサーバーがオフラインです。",
+    "serverNoAnswer": "ゲームサーバーから応答がありません。",
+    "loginFailed": "サインインに失敗しました",
+    "notSignedIn": "サインインしていません",
+    "renameFailed": "ユーザー名を変更できませんでした",
+    "cantWatchGame": "このゲームは観戦できません。",
+    "playingHere": "あなたはこのルームでプレイ中です。",
+    "tooManySpectators": "この試合は現在観戦者が多すぎます。",
+    "avatarUpdateFailed": "アバターを更新できませんでした",
+    "wordStartLetter": "単語は「{letter}」で始めてください",
+    "wordStartWith": "単語は「{start}」で始めてください",
+    "notEnglishWord": "「{word}」は有効な英単語ではありません。",
+    "notVietnameseWord": "「{word}」は有効なベトナム語の複合語ではありません。",
+    "roomExpiredShort": "ルームの有効期限が切れました。",
+    "roomExpiredNobody": "ルームの期限切れ：3 分以内に誰も参加しませんでした。",
+    "mpSellTurn": "土地は自分の番にしか売れません。",
+    "mpWorldCupNow": "今はワールドカップの開催地を選べません。",
+    "mpChanceNow": "今はチャンスの対象を選べません。",
+    "mpTourNow": "今はワールドツアーで移動できません。",
+    "mpBadDestination": "行き先が無効です。角、チャンス、税金のマスには止まれません。",
+    "mpBadSell": "この土地は売れません。",
+    "mpPickDemolish": "取り壊す相手の土地を選んでください。",
+    "mpPickOpponent": "相手の土地を選んでください。",
+    "mpNothingToSkip": "スキップする操作がありません。",
+    "mpNoHouses": "この土地には格下げできる建物がありません。",
+    "mpOwnedOther": "この土地はすでに他の人のものです。",
+    "mpOwned": "この土地はすでに所有されています。",
+    "mpShieldDemolish": "この土地はシールドで守られていて取り壊せません！",
+    "mpShieldBlackout": "この土地はシールドで守られ、停電の影響を受けません！",
+    "mpShield": "この土地はシールドで守られています！",
+    "mpNotForSale": "このマスは購入できません。",
+    "mpNoUpgrade": "このマスはアップグレードできません。",
+    "mpOwnOnly": "自分の土地しか選べません。",
+    "mpShieldOwn": "シールドは自分の土地にしか使えません。",
+    "mpNotYours": "この土地はあなたのものではありません。",
+    "sessionInvalid": "ゲームセッションが無効です。",
+    "sessionRequired": "ゲームセッションが必要です。",
+    "unknownGame": "不明なゲームです。",
+    "sessionOwner": "このゲームセッションは別のアカウントのものです。",
+    "unknownAction": "不明な操作です。"
+  },
+  "resultNote": {
+    "win": "勝ち",
+    "loss": "負け",
+    "draw": "引分"
+  },
+  "botSetup": {
+    "title": "ボットと対戦",
+    "intro": "コンピューターと練習しよう。対戦は履歴に残りますが、ランキングには反映されません。",
+    "difficulty": "難易度",
+    "levels": {
+      "easy": "やさしい",
+      "medium": "ふつう",
+      "hard": "むずかしい"
+    },
+    "hints": {
+      "easy": "ミスもする、練習向き",
+      "medium": "堅実だが深い戦術は見逃す",
+      "hard": "数手先まで読む"
+    },
+    "youPlay": "あなたの手番",
+    "yourSide": "あなたの陣営",
+    "start": "練習を始める",
+    "signInHint": "サインインするとボット戦が対戦履歴に残ります。",
+    "save": {
+      "saving": "対戦履歴に保存中...",
+      "saved": "対戦履歴に保存しました。ランキング対象外です。",
+      "failed": "この対戦を履歴に保存できませんでした。",
+      "guest": "サインインするとボット戦が対戦履歴に残ります。"
+    }
+  },
+  "h2h": {
+    "loading": "対戦成績を読み込み中…",
+    "unavailable": "{name} との対戦成績はありません",
+    "first": "<b>{name}</b> との初対戦",
+    "label": "対戦",
+    "wins": "{count}勝",
+    "losses": "{count}敗",
+    "draws": "{count}分"
+  },
+  "friends": {
+    "toasts": {
+      "request": "{name} からフレンド申請が届きました",
+      "accepted": "{name} がフレンド申請を承認しました",
+      "declined": "{name} が招待を断りました"
+    },
+    "button": {
+      "add": "フレンド申請",
+      "accept": "フレンド申請を承認",
+      "cancelTitle": "申請を取り消す",
+      "sent": "申請済み · 取り消す",
+      "confirmRemove": "{name} をフレンドから外しますか？",
+      "keep": "そのまま",
+      "friendsLabel": "{name} とフレンドです。外しますか？",
+      "friends": "フレンド"
+    },
+    "invite": {
+      "label": "{name} からの招待",
+      "heading": "招待",
+      "text": "<b>{name}</b> から {game} への招待",
+      "room": "ルーム <c>{code}</c>",
+      "join": "参加",
+      "decline": "断る"
+    },
+    "menu": {
+      "title": "フレンド",
+      "buttonWaiting": "フレンド、{count} 件の申請",
+      "manage": "フレンドと送った申請を管理",
+      "invite": "フレンドを招待",
+      "online": "{count} 人オンライン"
+    },
+    "panel": {
+      "offline": "オフライン",
+      "online": "オンライン",
+      "playing": "{game} をプレイ中",
+      "waiting": "{game} のルームで待機中",
+      "inRoom": "{game} のルームにいます",
+      "inviteSent": "招待を送りました",
+      "invite": "招待<sr> {name}</sr>",
+      "join": "参加<sr> {name} のルーム</sr>",
+      "watch": "観戦<sr> {name}</sr>",
+      "confirmRemove": "{name} を外しますか？",
+      "keep": "そのまま",
+      "removeLabel": "{name} をフレンドから外す",
+      "removeTitle": "フレンドを外す",
+      "wantsFriends": "フレンドになりたがっています",
+      "requestSent": "申請済み",
+      "accept": "承認<sr> {name}</sr>",
+      "decline": "断る<sr> {name}</sr>",
+      "cancel": "取り消す<sr> {name} への申請</sr>",
+      "nowFriends": "{name} とフレンドになりました。",
+      "sentTo": "{name} に申請を送りました。",
+      "addHeading": "フレンドを追加",
+      "placeholder": "プレイヤー名",
+      "add": "追加",
+      "tryAgain": "もう一度",
+      "loading": "フレンドを読み込み中…",
+      "roomOpen": "{game} のルーム <c>{code}</c> が開いています。下のオンラインのフレンドを招待しよう。",
+      "requests": "申請 <n>{count}</n>",
+      "friends": "フレンド <n>{count}</n>",
+      "onlineCount": "<n>{count}</n> 人オンライン",
+      "empty": "まだフレンドがいません。上で名前から追加するか、プロフィールから追加しよう。",
+      "liveHint": "ゲームサーバーに接続できると状態が表示されます。",
+      "sent": "送信済み <n>{count}</n>"
+    },
+    "page": {
+      "title": "フレンド",
+      "intro": "誰がオンラインで何を遊んでいるか確認し、フレンドをルームに招待したり、試合を観戦したりしよう。",
+      "loading": "読み込み中…",
+      "signInTitle": "サインインしてフレンドを追加しよう。",
+      "signInText": "オンライン状況を確認したり、ルームに招待したりできます。",
+      "signIn": "サインイン"
+    }
+  },
+  "leaderboard": {
+    "title": "ランキング",
+    "viewsLabel": "ランキングの表示",
+    "views": {
+      "rankings": {
+        "label": "ランキング",
+        "short": "ランキング"
+      },
+      "h2h": {
+        "label": "対戦成績",
+        "short": "対戦成績"
+      },
+      "history": {
+        "label": "対戦履歴",
+        "short": "履歴"
+      }
+    },
+    "board": {
+      "pts": "{value} 点",
+      "wins": "{count} 勝",
+      "record": "{rate}% · {total} 戦",
+      "elo": "{value} Elo",
+      "provisional": "{record} · 暫定",
+      "peak": "{record} · 最高 {peak}",
+      "clearTime": "クリアタイム",
+      "solvedIn": "{guesses} 回で {count} 回正解",
+      "shareOfWins": "勝利の {share}%",
+      "tile": "{tile} タイル",
+      "accuracy": "命中率 {value}%",
+      "level": "レベル {level}",
+      "lead": {
+        "level": "{name} と同点",
+        "time": "{name} より {gap} 秒速い",
+        "wins": "{name} に {count} 勝差",
+        "solves": "{name} より {gap} 回多い",
+        "rating": "{name} より {gap} Elo 上",
+        "points": "{name} に {gap} 点差"
+      },
+      "climb": {
+        "tied": "{rank} 位と同タイム",
+        "time": "あと {gap} 秒速ければ {rank} 位",
+        "wins": "あと {count} 勝で {rank} 位",
+        "solves": "あと {gap} 回で {rank} 位",
+        "rating": "あと {gap} Elo で {rank} 位",
+        "points": "あと {gap} 点で {rank} 位"
+      },
+      "levels": {
+        "beginner": "初級",
+        "intermediate": "中級",
+        "expert": "上級",
+        "easy": "やさしい",
+        "medium": "ふつう",
+        "hard": "むずかしい",
+        "solo": "ソロ",
+        "duel": "対戦勝利数",
+        "rating": "レーティング",
+        "duelRating": "対戦レーティング",
+        "wins": "勝利数",
+        "overall": "総合",
+        "inN": "{n} 回"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "ランク戦に勝てば {place} 位",
+        "time": "クリアすれば {place} 位",
+        "score": "スコアを出せば {place} 位"
+      },
+      "placeNumber": "{place}<s>位</s>",
+      "you": "（あなた）",
+      "open": "空席",
+      "take": "{place} 位を狙う",
+      "placeLabel": "{place, select, 1 {チャンピオン} 2 {準優勝} other {3位}}：{name}{you, select, yes {（あなた）} other {}}、{mark}",
+      "top10": "トップ10",
+      "ranked": "{count} 人ランクイン",
+      "youAre": "あなたは <b>{rank} 位</b>",
+      "holdTitle": "このタイトルはあなたのものです。",
+      "cta": {
+        "challenge": "挑戦する",
+        "play": "プレイ",
+        "first": "一番乗りしよう",
+        "beat": "記録を破る"
+      },
+      "ctaIn": "（{game}）",
+      "announceHeld": "{game}：{name} が保持、{mark}。",
+      "announceVacant": "{game}：空席。",
+      "standings": "{game} の順位",
+      "titlesHeld": "<b>{count}</b> 個のタイトルを保持",
+      "difficulty": "難易度",
+      "playersShown": "表示するプレイヤー",
+      "everyone": "全員",
+      "friends": "フレンド",
+      "loading": "順位を読み込み中…",
+      "unavailable": "現在、順位を表示できません。",
+      "tryAgain": "もう一度",
+      "vacant": "空席",
+      "vacantFriends": "あなたもフレンドもまだ記録がありません。",
+      "vacantAll": "まだ誰もこのタイトルを持っていません。"
+    },
+    "picker": {
+      "holder": "1位 <b>{name}</b>",
+      "vacant": "空席",
+      "change": "ゲーム：{game}。ゲームを変更",
+      "find": "ゲームを探す",
+      "games": "ゲーム",
+      "duels": "対戦",
+      "solo": "ソロ"
+    },
+    "results": {
+      "today": "今日",
+      "yesterday": "昨日",
+      "drewWith": "と引き分け",
+      "beat": "に勝利",
+      "h2h": "対戦成績",
+      "filters": {
+        "all": "すべて",
+        "duels": "対戦",
+        "solo": "ソロ"
+      },
+      "label": "対戦履歴",
+      "show": "表示",
+      "loading": "結果を読み込み中…",
+      "unavailable": "現在、対戦履歴を表示できません。ゲームは遊べるので、少ししてからもう一度お試しください。",
+      "empty": "{filter, select, duels {対戦の結果はまだありません。} solo {ソロの結果はまだありません。} other {結果はまだありません。}}",
+      "runs": "{count} 回",
+      "best": "ベスト {score}",
+      "olderFailed": "以前の結果を読み込めませんでした。",
+      "tryAgain": "もう一度",
+      "loadOlder": "以前の結果を読み込む"
+    },
+    "rivalry": {
+      "changePlayer": "{name}、プレイヤーを変更",
+      "choosePlayer": "プレイヤーを選ぶ",
+      "searchReplace": "{name} と入れ替えるプレイヤーを検索",
+      "searchReplaceSide": "この側のプレイヤーを検索",
+      "searchPlaceholder": "プレイヤーを検索",
+      "openProfile": "{name} のプロフィールを開く",
+      "section": "対戦成績",
+      "duels": "{count} 戦",
+      "drawn": "{count} 引き分け",
+      "lastMet": "最後の対戦 {date}",
+      "vs": "vs",
+      "swap": "左右を入れ替え",
+      "rivalsOf": "<b>{name}</b> のライバル：",
+      "loading": "記録を読み込み中…",
+      "error": "現在、記録を表示できません。",
+      "retry": "もう一度",
+      "pickDifferent": "異なる2人のプレイヤーを選んでください。",
+      "pickTwo": "2人のプレイヤーを選んで成績を比べましょう。",
+      "neverMet": "<a>{p1}</a> と <b>{p2}</b> はランク戦で対戦したことがありません。",
+      "startDuel": "対戦を始める",
+      "byGame": "ゲーム別",
+      "played": "{count} 戦",
+      "lastMeetings": "最近の対戦",
+      "draw": "引き分け",
+      "won": "{name} の勝ち",
+      "rematch": "再戦",
+      "rematchIn": "{game} で再戦"
+    }
+  },
+  "rewards": {
+    "time": {
+      "now": "まもなく",
+      "dh": "{d}日{h}時間",
+      "hm": "{h}時間{m}分",
+      "ms": "{m}分{s}秒"
+    },
+    "countdown": {
+      "resets": "リセットまで <b>{time}</b>",
+      "newDay": "新しい日まで <b>{time}</b>",
+      "ends": "終了まで <b>{time}</b>",
+      "starts": "開始まで <b>{time}</b>"
+    },
+    "done": "完了！",
+    "today": {
+      "streak": "{count} <s>日連続</s>",
+      "freezes": "ストリーク保護 {count} 個 · 1個で1日の休みをカバー",
+      "checkedIn": "今日はチェックイン済み",
+      "checkingIn": "チェックイン中...",
+      "checkIn": "チェックイン",
+      "unlockHint": "今日1ゲーム終えると解放",
+      "cycleLabel": "7日間のチェックイン報酬",
+      "cycleDay": "{day}日目：{coins} コイン{state, select, collected {、受け取り済み} next {、次} other {}}",
+      "day": "{day}日目",
+      "thisMonth": "今月",
+      "monthLabel": "今月チェックインした日",
+      "monthDayDone": "{day}日目、チェックイン済み",
+      "milestones": "月間マイルストーン",
+      "days": "{count} 日",
+      "reached": "、達成",
+      "tier": "{tier, select, featured {デイリーチャレンジ} easy {やさしい} medium {ふつう} hard {むずかしい} weekly {ウィークリー} other {{tier}}}",
+      "claimed": "受け取り済み",
+      "claiming": "受け取り中...",
+      "claimReward": "報酬を受け取る",
+      "play": "{game} をプレイ",
+      "swapHint": "このクエストを同じランクの別のものに交換（1日1回）",
+      "swap": "交換",
+      "prizeExtras": "{extra, select, both {と「週間チャンピオン」の称号、プロフィールトロフィー} title {と「週間チャンピオン」の称号} other {とプロフィールトロフィー}}",
+      "finished": "あなたは<n>{rank}位</n>",
+      "claimPrize": "賞品を受け取る",
+      "prizes": "トーナメント賞品",
+      "thisWeek": "今週のトーナメント",
+      "checkInTitle": "デイリーチェックイン",
+      "dailyQuests": "デイリークエスト",
+      "claimedOf": "<b>{done}/{total}</b> 受け取り済み",
+      "dailyBonus": "3つすべて受け取るとボーナス <coins></coins> と {xp} XP",
+      "playsToday": "今日のプレイ：{plays} · プレイ報酬 {xp}/{cap} XP",
+      "weeklyQuests": "ウィークリークエスト",
+      "chest": "ウィークリー宝箱：週間クエストをすべて受け取る",
+      "chestReward": "+{xp} XP · 保護 +1"
+    },
+    "achievements": {
+      "title": "実績",
+      "unlocked": "<b>{done}/{total}</b> 解除",
+      "filter": "実績を絞り込む",
+      "filters": {
+        "all": "すべて",
+        "games": "ゲーム",
+        "milestones": "マイルストーン",
+        "secret": "シークレット"
+      },
+      "game": "ゲーム",
+      "everyGame": "すべてのゲーム",
+      "gotIt": "獲得 · {date}"
+    },
+    "board": {
+      "empty": "まだ誰もいません。最初の一人になろう。",
+      "xp": "XP",
+      "pts": "点"
+    },
+    "season": {
+      "pass": "シーズンパス · 無料",
+      "tier": "ティア {tier}",
+      "xp": "シーズン XP {xp} · 獲得した XP はすべて加算",
+      "claim": "{count} ティアを受け取る",
+      "nothing": "受け取れるものはありません",
+      "tiersLabel": "シーズンパスのティア",
+      "tierPrize": "ティア {tier}：{coins} コイン",
+      "tierPrizeCosmetic": "ティア {tier}：{coins} コイン + {cosmetic}",
+      "note": "ティア15：シーズンリング。ティア30：シーズン称号。シーズンランキング上位3人にトロフィー、1位にチャンピオン称号。",
+      "board": "シーズンランキング"
+    },
+    "shop": {
+      "limited": "限定",
+      "kinds": {
+        "frame": "フレーム",
+        "title": "称号"
+      },
+      "owned": "所持",
+      "buying": "購入中...",
+      "buy": "購入 · <coins></coins>",
+      "title": "ショップ",
+      "collection": "コレクション",
+      "frame": "アバターフレーム",
+      "none": "なし",
+      "noFrames": "フレームはまだありません。購入するか、イベントやシーズンパスで手に入れよう。",
+      "title_": "プロフィール称号",
+      "trophies": "トロフィー",
+      "rank": "{rank}位",
+      "noTrophies": "シーズンかイベントのランキングで上位3人に入るとトロフィー獲得。"
+    },
+    "event": {
+      "title": "季節イベント",
+      "none": "現在開催中のイベントはありません。",
+      "next": "次回：<b>{name}</b>",
+      "dayOf": "{length}日中 <b>{day}</b>日目",
+      "giftOpened": "今日のギフトは開封済み",
+      "openGift": "今日のギフトを開ける · {coins} コイン",
+      "play": "{game} をプレイ",
+      "calendar": "イベントギフトカレンダー",
+      "day": "{day}日目",
+      "dayPrize": "{day}日目：{prize}",
+      "frameNote": "{day}日目のギフトを開けると {frame} がもらえます。",
+      "quests": "イベントクエスト",
+      "questsNote": "4つすべて達成で「{title}」の称号",
+      "claimed": "受け取り済み",
+      "claim": "受け取る",
+      "inProgress": "進行中",
+      "board": "ランキング · {game}",
+      "best": "自己ベスト：<b>{score}</b>",
+      "boardNote": "イベント期間中の {game} の1回のベスト。イベント終了時に上位3人がトロフィーとコインを獲得。",
+      "limited": "限定アイテム"
+    },
+    "page": {
+      "title": "報酬",
+      "signInPitch": "サインインして毎日チェックイン、クエスト達成、実績解除、シーズンパス、季節イベントに参加しよう。",
+      "signIn": "サインイン",
+      "retry": "もう一度",
+      "loading": "報酬を読み込み中",
+      "sections": "報酬のセクション",
+      "tabs": {
+        "today": "今日",
+        "achievements": "実績",
+        "season": "シーズン",
+        "event": "イベント",
+        "shop": "ショップ"
+      },
+      "noTitle": "称号なし",
+      "level": "レベル {level}",
+      "lv": "Lv",
+      "nextLevel": "次のレベル",
+      "maxLevel": "最大レベル",
+      "changePin": "PIN を変更",
+      "setPin": "PIN を設定",
+      "noPin": "アカウントに PIN がないため、ユーザー名を入力すれば誰でもコインを使えてしまいます。4桁の PIN を設定して報酬を守りましょう。",
+      "effects": "ホリデー演出"
+    }
+  },
+  "daily": {
+    "retry": "もう一度",
+    "loading": "今日のチャレンジを読み込み中…",
+    "difficulty": "{level, select, easy {やさしい} medium {ふつう} hard {むずかしい} intermediate {中級} expert {上級} beginner {初級} other {{level}}}",
+    "rules": {
+      "sameBoard": "今日は全員が同じ {game} の盤面をプレイします。",
+      "sameBoardLevel": "今日は全員が同じ {game} の盤面をプレイします（{level}）。",
+      "oneAttempt": "ランク挑戦は1回だけ。新しいゲームを始めるかページを離れると終了します。",
+      "noContinues": "コインでのコンティニューは不可。完走するとコイン獲得、連続日数が長いほど多くもらえます。",
+      "title": "今日のルール"
+    },
+    "login": {
+      "title": "サインインしてプレイ",
+      "subtitle": "デイリーチャレンジはサインインしたプレイヤーを順位付けします。結果、連続日数、コインはアカウントに保存されます。"
+    },
+    "label": "デイリーチャレンジ",
+    "intro": "全員同じ盤面、ランク挑戦は1回。新しいチャレンジは 00:00（UTC+7）。",
+    "players": "今日のプレイヤー <n>{count}</n> 人",
+    "streak": "<n>{count}</n>日連続",
+    "boardLabel": "{game} デイリー盤面",
+    "status": {
+      "practice": "今日の盤面で練習中。何も保存されません。",
+      "finished": "完了：<r>{result}</r> · {outcome} · <n>+{coins}</n> コイン",
+      "forfeited": "新しいゲームを始めたためランク挑戦は終了しました。練習中：何も保存されません。",
+      "ranked": "ランク挑戦中。新しいゲームを始めるかこのページを離れると終了します。"
+    },
+    "seeBoard": "ランキングを見る",
+    "start": "今日のチャレンジを始める",
+    "savedNote": "結果と連続日数はアカウントに保存されます。",
+    "unfinished": "今日の挑戦は始めたものの完了していないため結果はありません。明日また新しい盤面で挑戦しよう。",
+    "noRank": "順位なし",
+    "yourResult": "あなたの結果",
+    "coins": "<n>+{coins}</n> コイン",
+    "practise": "この盤面で練習",
+    "watchYours": "自分のプレイを見る",
+    "play": "{game} をプレイ",
+    "board": "今日のランキング",
+    "rankedNote": "<n>{count}</n> 人がランク入り · リプレイで検証された結果のみ",
+    "empty": "今日はまだ結果がありません。最初にランク入りしよう。",
+    "you": "（あなた）",
+    "watchRun": "{name} のプレイを見る",
+    "watchReplay": "リプレイを見る",
+    "outcome": {
+      "ranked": "{of} 人中 {rank} 位",
+      "unverified": "ランク外：プレイを検証できませんでした",
+      "guesses": "回答回数切れ：今日は順位なし",
+      "mine": "地雷を踏んだ：今日は順位なし",
+      "unsolved": "未解決：今日は順位なし"
+    }
+  },
+  "weekly": {
+    "weekOf": "{from} – {to} の週",
+    "daysClock": "{d}日 {clock}",
+    "note": {
+      "unused": "未使用",
+      "unfinished": "未完了",
+      "lost": "結果なし",
+      "late": "締め切り後",
+      "unverified": "未検証"
+    },
+    "allUsedWeek": "今週の {max} 回の挑戦をすべて使いました。",
+    "retry": "もう一度",
+    "loading": "今週のトーナメントを読み込み中…",
+    "difficulty": "{level, select, easy {やさしい} medium {ふつう} hard {むずかしい} intermediate {中級} expert {上級} beginner {初級} other {{level}}}",
+    "rules": {
+      "sameBoards": "今週は全員が同じ {count} 個の {game} 盤面をプレイ：1回目は全員同じ盤面、2回目は次の盤面、以下同様。",
+      "sameBoardsLevel": "今週は全員が同じ {count} 個の {game} 盤面をプレイ（{level}）：1回目は全員同じ盤面、2回目は次の盤面、以下同様。",
+      "best": "ランク挑戦は {count} 回。最高記録が採用され、同点なら先に達成した人が上位です。",
+      "restart": "新しいゲームを始めるかページを離れると、プレイ中の挑戦は終了します。コインでのコンティニューは不可。",
+      "close": "週は日曜 24:00（UTC+7）に締め切り。その後、報酬ページで賞品を受け取れます。",
+      "title": "今週のルール"
+    },
+    "login": {
+      "title": "サインインしてプレイ",
+      "subtitle": "週間トーナメントはサインインしたプレイヤーを順位付けします。挑戦と賞品はアカウントに保存されます。"
+    },
+    "label": "週間トーナメント",
+    "intro": "全員同じ盤面、{count} 回中のベスト。週の締め切り時にランキング全員に賞品。",
+    "players": "今週のプレイヤー <n>{count}</n> 人",
+    "closedSettling": "締め切り · 賞品を集計中",
+    "closesIn": "締め切りまで <b>{time}</b>",
+    "attemptLabel": "{game} トーナメント {n} 回目の挑戦",
+    "attemptFinished": "{n} 回目の挑戦終了：<r>{result}</r>",
+    "youAre": "今週は<b>{rank}位</b>",
+    "startAttempt": "{n} 回目の挑戦を始める",
+    "seeBoard": "ランキングを見る",
+    "forfeited": "新しいゲームを始めたため {n} 回目の挑戦は終了しました。練習中：何も保存されません。",
+    "inProgress": "{max} 回中 {n} 回目の挑戦中。新しいゲームを始めるかこのページを離れると終了します。",
+    "yourAttempts": "あなたの挑戦",
+    "left": "残り <b>{left}</b>/{max} 回",
+    "place": "<b>{rank}位</b>",
+    "attempt": "{n} 回目",
+    "attemptLower": "{n} 回目",
+    "playing": "プレイ中…",
+    "bestAttempt": "ベストの挑戦",
+    "best": "ベスト",
+    "startFirst": "最初の挑戦を始める",
+    "closed": "今週は締め切りました。",
+    "allUsed": "{max} 回の挑戦をすべて使いました。また来週。",
+    "practise": "{game} を練習",
+    "savedNote": "挑戦と賞品はアカウントに保存されます。",
+    "prizes": "賞品",
+    "prizeLabels": {
+      "first": "1位",
+      "second": "2位",
+      "third": "3位",
+      "top10": "4〜10位",
+      "everyone": "ランク入りした全員"
+    },
+    "prizeCoins": "<b>{coins}</b> コイン",
+    "prizeTitle": "「週間チャンピオン」の称号",
+    "prizeTrophy": "プロフィールトロフィー",
+    "lastWeek": "先週 · {game}",
+    "lastWeekMe": "あなたは {of} 人中 <b>{rank}位</b>：<b>+{coins}</b> コイン{extra, select, both {、週間チャンピオンの称号とトロフィー} title {、週間チャンピオンの称号} trophy {とトロフィー} other {}}。",
+    "claimed": "受け取り済み。",
+    "claimOnRewards": "報酬ページで受け取る",
+    "board": "今週のランキング",
+    "rankedNote": "<n>{count}</n> 人がランク入り · ベスト挑戦、リプレイ検証済み",
+    "empty": "今週はまだ結果がありません。最初にランク入りしよう。",
+    "you": "（あなた）"
+  },
+  "replay": {
+    "next": "次",
+    "tray": "トレイ",
+    "result": {
+      "outOfGuesses": "回答回数切れ",
+      "unfinished": "未完了",
+      "points": "{points} 点",
+      "solvedIn": "{time} で解決",
+      "solvedInGuesses": "{guesses}/6 回で正解 · {time}"
+    },
+    "back": "デイリーチャレンジ",
+    "loading": "リプレイを読み込み中…",
+    "keptNote": "リプレイは、リプレイ機能の追加後に完了した検証済みのプレイだけが保存されます。",
+    "dailyReplay": "デイリーリプレイ、{date}",
+    "cantPlay": "このプレイは再生できません（{reason}）。",
+    "section": "リプレイ",
+    "pts": "{score} 点",
+    "finishedOnly": "このゲームは完成した盤面だけを保存し、各手は保存しません。",
+    "position": "再生位置",
+    "first": "最初の手",
+    "previous": "前の手",
+    "pause": "一時停止",
+    "play": "再生",
+    "nextStep": "次の手",
+    "last": "最後の手",
+    "speed": "再生速度",
+    "keys": "Space で再生/一時停止 · ← → 1手 · Shift + ← → 10手",
+    "caption": {
+      "openingBoard": "初期盤面",
+      "openingGrid": "初期グリッド",
+      "openingTray": "初期トレイ",
+      "emptyWell": "空のウェル",
+      "emptyBoard": "空の盤面",
+      "solvedGrid": "解いたグリッド",
+      "move2048": "{n}手目 · {dir, select, L {左} R {右} U {上} other {下}}",
+      "moveLine98": "{n}手目 · {from} → {to}",
+      "sudokuEntry": "{n}回目の入力 · {cell} に {value}{errors, plural, =0 {} other { · ミス #}}",
+      "sudokuClear": "{n}回目の入力 · {cell} を消去{errors, plural, =0 {} other { · ミス #}}",
+      "minesAction": "{n}回目の操作 · {action, select, r {{cell} を開く} f {{cell} に旗} c {{cell} 周りを開く} other {続行}}",
+      "piece": "{n}個目のピース · {lines} ライン{out, select, yes { · 積み上がり} other {}}",
+      "guess": "{n}回目の回答 · {word}"
+    },
+    "meta": {
+      "title": "{player} のデイリーチャレンジ リプレイ、{day} — Game Portal",
+      "description": "リプレイ検証済みのデイリーチャレンジを1手ずつ見よう。"
+    }
+  },
+  "watch": {
+    "reasons": {
+      "win": "5つ並び",
+      "timeout": "時間切れ",
+      "disconnect": "相手が退出",
+      "checkmate": "チェックメイト",
+      "resign": "投了",
+      "resignation": "投了",
+      "stalemate": "ステイルメイト",
+      "threefold": "千日手（3回反復）",
+      "insufficient": "駒不足",
+      "invalid": "無効な単語",
+      "forfeit": "不戦敗",
+      "draw": "引き分け"
+    },
+    "result": {
+      "boardFull": "引き分け：盤面が埋まりました",
+      "draw": "引き分け",
+      "wins": "{name} の勝ち"
+    },
+    "player": "プレイヤー {n}",
+    "status": {
+      "connecting": "試合に接続中…",
+      "waiting": "試合開始を待っています…",
+      "over": "試合終了",
+      "closed": "プレイヤーが退出しました。このルームは閉じられました。",
+      "error": "この試合は観戦できません。"
+    },
+    "back": "ライブマッチ",
+    "vs": "vs",
+    "onAir": "放送中",
+    "spectating": "観戦中",
+    "room": "ルーム <code>{room}</code>",
+    "peopleWatching": "観戦者数",
+    "watching": "<b>{count}</b> 人が観戦中",
+    "board": "盤面",
+    "toMove": "手番",
+    "wordChain": "しりとり",
+    "toStart": "先攻",
+    "seconds": "{s}秒",
+    "vietnamese": "ベトナム語",
+    "english": "英語",
+    "words": "<b>{count}</b> 語",
+    "noWords": "まだ単語がありません。",
+    "serverOffline": "ゲームサーバーがオフライン",
+    "connecting": "接続中…",
+    "intro": "Caro、Chess、Word Chain の試合をリアルタイムで観戦。",
+    "looking": "試合を探しています…",
+    "unreachable": "現在ゲームサーバーに接続できません。",
+    "none": "現在行われている試合はありません。",
+    "startOne": "自分で始めよう：",
+    "watch": "観戦",
+    "meta": {
+      "title": "{game} を観戦中 — Game Portal",
+      "titleMatch": "試合を観戦中 — Game Portal"
+    }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "リプレイ不一致",
+      "score_rejected": "スコア却下",
+      "match_rejected": "試合却下",
+      "server_error": "サーバーエラー",
+      "client_error": "ページエラー"
+    },
+    "code": "管理",
+    "home": "ホーム",
+    "signIn": {
+      "title": "続けるにはサインイン",
+      "message": "管理ページは PIN を設定した登録済み管理者アカウントのみ利用できます。",
+      "modal": "管理者サインイン"
+    },
+    "denied": {
+      "title": "管理者専用",
+      "message": "このアカウントは管理者ではないか、PIN と再サインインが必要です。"
+    },
+    "title": "管理",
+    "subtitle": "運用",
+    "window": "期間",
+    "lastDays": "過去 {count} 日",
+    "refresh": "更新",
+    "loadError": "概要を読み込めませんでした。データベースを確認して更新してください。",
+    "tiles": {
+      "accounts": "アカウント",
+      "new": "新規 {count}",
+      "withoutPin": "PIN なし",
+      "legacyEnds": "名前だけのサインインは {date} まで",
+      "suspended": "停止中",
+      "matches": "試合（24時間）",
+      "replayMode": "リプレイモード",
+      "errors": "エラー",
+      "errorsNote": "サーバー {server} · クライアント {client}"
+    },
+    "fairPlay": {
+      "title": "ゲーム別フェアプレイ",
+      "hint": "集計プレイは報酬ログ（サインイン済みプレイヤー）から。多数のプレイで不一致のないリプレイ対応ゲームは REPLAY_MODE=enforce にできます。",
+      "columns": {
+        "game": "ゲーム",
+        "runs": "集計プレイ",
+        "mismatches": "リプレイ不一致",
+        "rate": "不一致率",
+        "scoreRejections": "スコア却下",
+        "matchRejections": "試合却下"
+      },
+      "empty": "この期間にプレイや却下はありません。",
+      "replayed": "リプレイあり"
+    },
+    "recent": {
+      "title": "最近のイベント",
+      "hint": "新しい順、30日間保存。",
+      "empty": "まだ記録はありません。",
+      "open": "アカウントを開く"
+    },
+    "log": {
+      "title": "管理ログ",
+      "hint": "このページで行ったすべての変更。",
+      "empty": "管理操作はまだありません。"
+    },
+    "accounts": {
+      "searchFailed": "検索に失敗しました",
+      "loadFailed": "アカウントを読み込めませんでした",
+      "confirm": {
+        "ban": "{name} を停止しますか？すべてのランキングから外れ、スコアを保存できなくなります。",
+        "unban": "{name} を復元しますか？",
+        "reset": "{name} の {field} を 0 にリセットしますか？元に戻せません。",
+        "rename": "{name} を {newName} に名前変更しますか？"
+      },
+      "actionFailed": "操作に失敗しました",
+      "saved": "保存しました。",
+      "title": "アカウント",
+      "hint": "名前か ID でプレイヤーを検索。変更には理由が必要で、管理ログに記録されます。",
+      "query": "名前またはアカウント ID",
+      "search": "検索",
+      "noResults": "アカウントが見つかりません。",
+      "suspended": "停止中",
+      "pin": "PIN",
+      "noPin": "PIN なし",
+      "joined": "{date} 参加",
+      "suspendedFor": "停止中：{reason}",
+      "noReason": "理由の記録なし",
+      "active": "有効",
+      "pinSet": "PIN 設定済み",
+      "profile": "プロフィール",
+      "close": "閉じる",
+      "stats": "統計（0 以外）",
+      "noStats": "統計はまだありません。",
+      "reason": "理由（必須）",
+      "reasonPlaceholder": "例：ありえない 2048 のスコア、リプレイ不一致",
+      "restore": "アカウントを復元",
+      "suspend": "アカウントを停止",
+      "statToReset": "リセットする統計",
+      "statToResetPick": "リセットする統計…",
+      "reset": "0 にリセット",
+      "newName": "新しい名前",
+      "rename": "名前を変更",
+      "events": "このアカウントのイベント",
+      "noEvents": "過去30日間はありません。",
+      "actions": "このアカウントへの管理操作",
+      "none": "なし。"
+    }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "スコアを保存しよう！",
+      "saveSubtitle": "{score} 点獲得！ユーザー名を入力してランキングに保存しよう。",
+      "or": "または",
+      "toMove": "で移動",
+      "newGame": "ニューゲーム",
+      "overStamp": "終了",
+      "scoreLine": "スコア：<b>{score}</b>",
+      "gameOver": "ゲームオーバー",
+      "finalScore": "最終スコア：<b>{score}</b>",
+      "tryAgain": "もう一度",
+      "score": "スコア",
+      "best": "ベスト",
+      "moves": "手数",
+      "space": "スペース",
+      "restart": "リスタート",
+      "playAgain": "もう一度遊ぶ",
+      "startGame": "ゲーム開始",
+      "speedUp": "進むほどスピードアップ",
+      "newHighScore": "ハイスコア更新",
+      "bestLine": "ベスト：<b>{score}</b>",
+      "movesLine": "手数：<b>{moves}</b>",
+      "viewLeaderboard": "ランキングを見る",
+      "click": "クリック"
+    },
+    "2048": {
+      "tagline": "タイルを合わせて <b>2048</b> を目指そう！",
+      "swipe": "スワイプでタイルを動かす",
+      "reached": "<b>{tile}</b> に到達！",
+      "keepGoing": "続ける"
+    },
+    "trex": {
+      "tagline": "Chrome の定番<b>オフライン恐竜ゲーム</b>をリメイク。",
+      "jump": "ジャンプ",
+      "duck": "しゃがむ",
+      "tapJump": "タップでジャンプ",
+      "canvasOver": "ゲ ー ム オ ー バ ー",
+      "canvasRestart": "スペースかタップでリスタート",
+      "canvasStart": "スペースかタップでスタート"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {プラチナメダル} gold {金メダル} silver {銀メダル} other {銅メダル}}",
+      "tagline": "パイプをすり抜け、リズムを掴んでハイスコアを狙おう。",
+      "flap": "羽ばたく",
+      "touch": "タッチで飛ぶ",
+      "arena": "Flappy Bird のゲーム画面",
+      "ready": "飛ぶ準備はいい？",
+      "readyHint": "スペース、↑、または画面タップで羽ばたいてパイプを抜けよう。",
+      "tapHint": "画面のどこかをタップで羽ばたく",
+      "tips": {
+        "timing": {
+          "title": "タイミングがすべて",
+          "copy": "連打は禁物。少し沈ませて、上下のリズムを滑らかに保とう。"
+        },
+        "ahead": {
+          "title": "先を見る",
+          "copy": "鳥ばかり見ずに、次のパイプの隙間に注目しよう。"
+        },
+        "dynamic": {
+          "title": "変化する難しさ",
+          "copy": "スコアが上がるほどスピードが上がり、隙間が狭くなります。"
+        }
+      }
+    },
+    "line98": {
+      "combo": "コンボ！",
+      "tagline": "<b>同じ色のボール5個以上</b>を縦・横・斜めに並べて得点！",
+      "ball": "ボール",
+      "emptyCell": "空きマス",
+      "inLine": "5個以上並べる",
+      "tapHint": "ボールをタップして、空きマスをタップで移動",
+      "tips": {
+        "lines": {
+          "title": "縦横と斜め",
+          "copy": "同じ色のボール5個以上を縦・横・斜めに並べると消えます。"
+        },
+        "ghost": {
+          "title": "ゴーストボール",
+          "copy": "光る小さな点は次に出るボールの予告。点の上にボールを置くと別の場所に移ります！"
+        },
+        "combo": {
+          "title": "コンボとボーナス",
+          "copy": "交差するライン（十字や X 字）を同時に消すとスコアが倍増し、無料の手番がもらえます。"
+        }
+      }
+    },
+    "wordle": {
+      "subtitle": "6回以内に5文字の単語を当てよう",
+      "toast": {
+        "notEnoughLetters": "文字が足りません",
+        "notInList": "リストにない単語です",
+        "checkFailed": "単語を確認できませんでした。もう一度試してください。"
+      },
+      "stampWon": "正解",
+      "stampLost": "残念",
+      "wonTitle": "おめでとう！",
+      "lostTitle": "次は頑張ろう！",
+      "wonLine": "{count, plural, other {#回}}で正解！",
+      "lostLine": "正解は <word></word>",
+      "saved": "勝利をランキングに保存しました",
+      "newWord": "新しい単語",
+      "loginSubtitle": "ログインするとWordleの勝利がランキングに保存されます！",
+      "legend": {
+        "correct": "正しい位置",
+        "present": "位置が違う",
+        "absent": "単語にない"
+      },
+      "keys": {
+        "enter": "決定",
+        "backspace": "削除"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "左クリックで開く · 右クリックで旗 · 数字クリックで一括オープン",
+      "levels": {
+        "beginner": "初級",
+        "intermediate": "中級",
+        "expert": "上級"
+      },
+      "levelSub": "{rows}×{cols} · 地雷{mines}個",
+      "minesLeft": "残りの地雷",
+      "restart": "やり直す",
+      "time": "時間",
+      "stampWon": "クリア",
+      "stampLost": "ドカン",
+      "won": "勝利！",
+      "lost": "ゲームオーバー！",
+      "clearedIn": "{time}でクリア",
+      "hitMine": "地雷を踏んだ！",
+      "saved": "スコアを保存しました",
+      "switchTitle": "プレイ中です",
+      "switchBody": "<level></level>に切り替えると今のゲームは終了します。続けますか？",
+      "keepPlaying": "続ける",
+      "switch": "切り替える",
+      "loginSubtitle": "ログインするとMinesweeperのタイムがランキングに保存されます！",
+      "mobileHint": "マスを長押しで旗を立てる",
+      "cell": {
+        "mine": "地雷",
+        "flag": "旗",
+        "wrongFlag": "誤った旗",
+        "label": "{row}行{col}列のマス"
+      }
+    },
+    "sudoku": {
+      "subtitle": "すべての行・列・3×3ブロックに1〜9を入れよう",
+      "chooseLevel": "難易度を選ぶ",
+      "levels": {
+        "easy": "やさしい",
+        "medium": "ふつう",
+        "hard": "むずかしい"
+      },
+      "levelHints": {
+        "easy": "{filled}マス埋まっています。初心者向け。",
+        "medium": "{filled}マス埋まっています。ほどよい手ごたえ。",
+        "hard": "{filled}マス埋まっています。上級者向け。"
+      },
+      "levelTime": "約{minutes}分",
+      "dealing": "今日のパズルを配っています…",
+      "menu": "メニュー",
+      "new": "新規",
+      "keysHint": "矢印キーで移動 · Nでメモ切替 · Backspaceで消去",
+      "stamp": "正解",
+      "solved": "解けた！",
+      "difficultyLine": "難易度：<level></level>",
+      "lostLine": "{count}回ミスしました。次は頑張ろう！",
+      "loginSubtitle": "ログインするとSudokuのタイムがランキングに保存されます！",
+      "pad": {
+        "erase": "消す",
+        "toggleNotes": "メモモード切替",
+        "notesOn": "メモ ON",
+        "notesOff": "メモ OFF"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "マウスの精度とスピードを鍛えよう",
+      "acc": "精度",
+      "time": "時間",
+      "seconds": "{s}秒",
+      "start": "トレーニング開始",
+      "stamp": "終了",
+      "timesUp": "タイムアップ！",
+      "accuracy": "命中率",
+      "mainMenu": "メインメニュー"
+    },
+    "room": {
+      "loginTitle": "ユーザー名を入力",
+      "loginSubtitle": "{game}をプレイするにはユーザー名が必要です",
+      "loginSubtitleOnline": "オンラインで{game}をプレイするにはユーザー名が必要です",
+      "createTitle": "ルームを作る",
+      "createBody": "新しいゲームを始めて、ルームコードを友だちに送ろう。",
+      "createBodyMany": "新しいゲームを始めて、ルームコードを友だちに送ろう。",
+      "create": "ルーム作成",
+      "joinTitle": "ルームに参加",
+      "codePlaceholder": "ルームコード...",
+      "join": "参加",
+      "code": "ルームコード",
+      "copy": "ルームコードをコピー",
+      "share": "友だちに送ろう",
+      "shareMany": "友だちに送ろう",
+      "closesSoon": "3分以内に試合が始まらないとルームは閉じます",
+      "cancel": "キャンセル",
+      "waiting": "対戦相手を待っています...",
+      "waitingStart": "相手の開始を待っています...",
+      "waitingPlayers": "プレイヤーを待っています...",
+      "connected": "2/2 人が接続済み",
+      "opponentLeftWaiting": "相手が退出しました。別のプレイヤーを待っています...",
+      "opponentLeft": "相手が退出しました。",
+      "rematch": "再戦",
+      "playAgain": "もう一度",
+      "leave": "退出",
+      "leaveRoom": "ルームを出る",
+      "leaveGame": "ゲームを出る",
+      "room": "ルーム",
+      "you": "（あなた）",
+      "yourTurn": "あなたの番",
+      "opponentTurn": "相手の番",
+      "firstMoveMine": "最初の一手をどうぞ！",
+      "firstMoveTheirs": "最初の一手を待っています…",
+      "victory": "勝利！",
+      "defeat": "敗北",
+      "drawGame": "引き分け",
+      "seconds": "{s}秒",
+      "moves": "手数",
+      "opponentLeftWin": "相手が退出しました — あなたの勝ち！",
+      "youLeft": "あなたは試合を退出しました。",
+      "practice": "練習",
+      "unranked": "ランク外",
+      "status": "状態",
+      "botThinking": "{bot}が考え中…",
+      "changeDifficulty": "難易度を変更",
+      "confirmLeave": "このゲームを出ますか？",
+      "confirmResign": "投了しますか？この対局は負けとして記録されます。",
+      "resign": "投了",
+      "botNames": {
+        "easy": "やさしいボット",
+        "medium": "ふつうボット",
+        "hard": "むずかしいボット"
+      },
+      "youName": "あなた",
+      "draw": "引き分け",
+      "victoryPlain": "勝利",
+      "resigned": "投了しました。",
+      "connectedSoon": "2/2人そろいました — まもなく開始！"
+    },
+    "caro": {
+      "subtitleBot": "5つ並べたら勝ち — ボットと練習 • 時間無制限",
+      "subtitle": "5つ並べたら勝ち — オンライン対戦またはボットと練習 • オンラインは1手{seconds}秒",
+      "sideX": "X（先手）",
+      "sideO": "O（後手）",
+      "result": {
+        "draw": "引き分け！",
+        "timeoutWin": "相手が時間切れ — あなたの勝ち！",
+        "disconnectWin": "相手が退出しました — あなたの勝ち！",
+        "fiveWin": "5つ並べて勝利！",
+        "timeoutLoss": "時間切れ — あなたの負け。",
+        "disconnectLoss": "あなたは試合を退出しました。",
+        "fiveLoss": "相手が5つ並べました。"
+      },
+      "bot": {
+        "full": "盤面が埋まりました。",
+        "win": "5つ並べて{bot}に勝利。",
+        "loss": "{bot}が5つ並べました。"
+      }
+    },
+    "chess": {
+      "subtitleBot": "標準ルール • ボットと練習 • 時間無制限",
+      "subtitle": "標準ルール • オンライン2人対戦またはボットと練習 • オンラインは持ち時間15:00",
+      "white": "白",
+      "black": "黒",
+      "opponent": "相手",
+      "player1": "プレイヤー1",
+      "player2": "プレイヤー2",
+      "totalMoves": "総手数",
+      "rematch": "再戦（色を交代）",
+      "backToLobby": "ロビーに戻る",
+      "currentStatus": "現在の状況",
+      "yourTurnCheck": "あなたの番 — 王手されています！",
+      "yourTurnMove": "あなたの番 — 指してください",
+      "waitingCheck": "相手を待っています（王手中）",
+      "waitingMove": "相手を待っています…",
+      "waitingJoin": "対戦相手の参加を待っています...",
+      "resignTitle": "投了しますか？",
+      "resignBody": "投了すると相手の勝ちが即座に決まります。",
+      "resignYes": "投了する",
+      "practiceVs": "{bot}と練習",
+      "youPlayed": "あなたの色",
+      "end": {
+        "checkmateWin": "チェックメイトで勝利！",
+        "checkmateLoss": "チェックメイトで敗北 — キングが詰まされました。",
+        "stalemate": "ステイルメイトで引き分け — 合法手がありません。",
+        "threefold": "千日手で引き分け — 同じ局面が3回。",
+        "insufficient": "駒不足で引き分け — どちらも詰ませられません。",
+        "resignationWin": "勝利 — 相手が投了しました。",
+        "resignationLoss": "敗北 — 投了しました。",
+        "timeoutWin": "時間切れ勝ち — 相手の持ち時間が切れました。",
+        "timeoutLoss": "時間切れ負け — 持ち時間が切れました。",
+        "disconnectWin": "勝利 — 相手の接続が切れました。",
+        "disconnectLoss": "敗北 — 接続が切れました。",
+        "draw": "試合は引き分けに終わりました。",
+        "won": "あなたの勝ち！",
+        "drawn": "対局は引き分けです。",
+        "lost": "相手の勝ちです。"
+      },
+      "bot": {
+        "checkmateWin": "{bot}をチェックメイトしました。",
+        "checkmateLoss": "{bot}にチェックメイトされました。",
+        "stalemate": "ステイルメイトで引き分け：合法手なし。",
+        "threefold": "千日手で引き分け。",
+        "insufficient": "駒不足で引き分け。",
+        "draw": "50手ルールで引き分け。"
+      },
+      "history": {
+        "title": "棋譜",
+        "count": "{count, plural, other {#手}}",
+        "empty": "指し手がここに表示されます"
+      },
+      "captured": {
+        "none": "まだ取った駒はありません",
+        "piece": "{piece}を取った"
+      },
+      "card": {
+        "whitePieces": "白の駒",
+        "blackPieces": "黒の駒",
+        "you": "あなた",
+        "activeClock": "持ち時間（進行中）",
+        "remainingClock": "残り時間"
+      }
+    },
+    "battleship": {
+      "subtitle": "戦略的な海戦 — 敵艦をすべて沈めれば勝ち",
+      "you": "あなた",
+      "enemy": "敵",
+      "phase": {
+        "placement": "艦隊を配置",
+        "myTurn": "あなたの番 — 撃て！",
+        "enemyTurn": "敵の番",
+        "over": "ゲーム終了"
+      },
+      "stampWin": "勝ち",
+      "stampLoss": "負け",
+      "defeat": "敗北！",
+      "sankAll": "敵艦隊を全滅させた！",
+      "sankYours": "{name}にあなたの艦隊を全滅させられました。",
+      "yourFleet": "あなたの艦隊",
+      "fleetStatus": "艦隊の状態",
+      "afloat": "{left}/{total} 隻健在",
+      "sunk": "撃沈",
+      "direction": "向き",
+      "vertical": "縦",
+      "horizontal": "横",
+      "tip": "<b>ヒント：</b><kbd>Space</kbd>または盤面で<b>右クリック</b>すると艦の向きを回転できます。",
+      "unplaced": "未配置の艦",
+      "dragHint": "ドラッグまたは盤面をクリック",
+      "size": "長さ：{n}",
+      "okStamp": "OK",
+      "allPlaced": "全艦配置完了！",
+      "rotate": "回転（{dir}）",
+      "dirV": "縦",
+      "dirH": "横",
+      "reset": "リセット",
+      "waitingEnemy": "敵を待っています…",
+      "lockReady": "艦隊を確定して準備完了",
+      "placeMore": "あと{count, plural, other {#隻}}配置",
+      "enemyWaters": "敵の海域",
+      "enemyFleet": "敵艦隊",
+      "remaining": "残り{left}/{total}",
+      "ships": {
+        "carrier": "空母",
+        "battleship": "戦艦",
+        "cruiser": "巡洋艦",
+        "submarine": "潜水艦",
+        "destroyer": "駆逐艦"
+      },
+      "cell": {
+        "firing": "発射中...",
+        "miss": "ハズレ",
+        "sunk": "撃沈！",
+        "hit": "命中！"
+      }
+    },
+    "wordchain": {
+      "subtitle": "単語をつなごう。1ターン20秒。時間切れに注意！",
+      "language": "言語",
+      "langs": {
+        "en": "英語",
+        "vi": "ベトナム語"
+      },
+      "languageLine": "言語：{lang}",
+      "emptyChain": "チェーンはまだ空です",
+      "youStart": "あなたの番！好きな単語を入力してスタート。",
+      "mustStart": "単語は <hint></hint> で始めてください",
+      "placeholderStart": "最初の単語を入力...",
+      "placeholderNext": "「{hint}」で始まる単語...",
+      "opponentTyping": "相手が入力中...",
+      "send": "送信",
+      "chainLength": "チェーンの長さ",
+      "result": {
+        "disconnectWin": "相手が退出しました — あなたの勝ち！",
+        "disconnectLoss": "あなたは試合を退出しました。",
+        "timeoutWin": "相手が時間切れ — あなたの勝ち！",
+        "timeoutLoss": "時間切れ — あなたの負け。",
+        "invalidWin": "相手が無効な単語を出しました — あなたの勝ち！",
+        "invalidLoss": "無効な単語 — あなたの負け。",
+        "plainWin": "あなたの勝ち！",
+        "plainLoss": "あなたの負け。"
+      }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "都市を解体",
+          "demolishCard": "解体カード！",
+          "demolishBonus": "解体ボーナス",
+          "cityBlackout": "都市停電",
+          "blackoutCard": "停電カード！",
+          "blackoutBonus": "停電ボーナス",
+          "downgradeBuilding": "建物を格下げ",
+          "downgradeCard": "格下げカード！",
+          "downgradeBonus": "格下げボーナス",
+          "assetShield": "資産シールド",
+          "assetShieldCard": "シールドカード！",
+          "shieldBonus": "シールドボーナス",
+          "freeFlight": "無料航空券！",
+          "lostAtSea": "海で遭難！",
+          "dividend": "テック株の配当",
+          "lottery": "グランドくじ",
+          "inheritance": "家族の遺産",
+          "consultancy": "コンサル契約",
+          "medical": "医療費",
+          "speeding": "スピード違反",
+          "renovation": "都市整備税",
+          "surprise": "サプライズボーナス",
+          "powerRestored": "電力復旧！",
+          "shielded": "資産を保護！",
+          "demolished": "都市を解体！",
+          "blackoutTriggered": "停電発生！",
+          "downgraded": "建物を格下げ！"
+        },
+        "desc": {
+          "pickDemolish": "相手のハイライトされた都市をクリックして解体！",
+          "bonusDemolish": "解体できる相手の都市がありません — $200のボーナス！",
+          "pickBlackout": "相手の都市をクリックして停電（3周の間、家賃$0）！",
+          "bonusBlackout": "停電にできる相手の都市がありません — $150のボーナス！",
+          "pickDowngrade": "家のある相手の都市をクリックして1段階格下げ！",
+          "bonusDowngrade": "格下げできる相手の建物がありません — $150のボーナス！",
+          "pickShield": "自分の都市を1つクリックしてエネルギーシールドで守ろう！",
+          "bonusShield": "守れる都市がありません — $200のボーナス！",
+          "dividend": "海外テック株が急騰！$200を受け取る",
+          "lottery": "メガくじの大当たり！$300を受け取る",
+          "inheritance": "海外から遺産を相続！$250を受け取る",
+          "consultancy": "企業コンサル契約を締結！$150を受け取る",
+          "medical": "緊急の歯科・健康診断費用。$150を支払う",
+          "speeding": "スポーツカーでスピード違反。$100を支払う",
+          "renovation": "市の道路・インフラ費用。$120を支払う",
+          "surprise": "$100を受け取る",
+          "drewDemolish": "{name}が都市解体カードを引いた！",
+          "drewBlackout": "{name}が都市停電カードを引いた！",
+          "drewDowngrade": "{name}が建物格下げカードを引いた！",
+          "drewShield": "{name}が資産シールドカードを引いた！",
+          "freeFlight": "{name}がワールドツアー無料航空券を手に入れた！",
+          "lostAtSea": "突然の台風で{name}が無人島へ流された！",
+          "powerRestored": "{name}が{city}を訪れた — 電力復旧！",
+          "shielded": "{name}がエネルギーシールドで{city}を守った！",
+          "demolished": "{name}が{owner}の{city}を解体した！",
+          "blackoutTriggered": "{city}が停電（家賃 = $0）、START通過3周の間！",
+          "downgraded": "{city}がLv.{level}に格下げ！"
+        }
+      },
+      "spaces": {
+        "go": "スタート",
+        "jail": "無人島",
+        "world_cup": "ワールドカップ",
+        "world_tour": "ワールドツアー",
+        "chance": "チャンス",
+        "tax": "税金"
+      },
+      "cell": {
+        "target": "{city}を選ぶ",
+        "hostWorldCup": "{city}でワールドカップ開催",
+        "flyTo": "{city}へ飛ぶ",
+        "owner": "所有者：{color}",
+        "worldCupHost": "ワールドカップ開催都市：家賃2倍！",
+        "shielded": "資産シールドで保護中",
+        "blackout": "停電：家賃$0！（START通過あと{laps}周）",
+        "setBonus": "独占セット：家賃1.5倍",
+        "worldCupBonus": "ワールドカップ：家賃2倍"
+      },
+      "tokens": {
+        "red": "赤",
+        "blue": "青",
+        "green": "緑",
+        "yellow": "黄"
+      },
+      "groups": {
+        "brown": "ブラウン",
+        "light_blue": "ライトブルー",
+        "pink": "ピンク",
+        "orange": "オレンジ",
+        "red": "レッド",
+        "yellow": "イエロー",
+        "green": "グリーン",
+        "dark_blue": "ダークブルー",
+        "beach": "ビーチ"
+      },
+      "celebration": {
+        "title": "独占達成！",
+        "owner": "オーナー",
+        "body": "<group></group>セットを独占しました！",
+        "tap": "どこかをタップして続行"
+      },
+      "bankrupt": {
+        "title": "破産！",
+        "eliminated": "脱落",
+        "body": "支払う資金が尽きて破産しました！",
+        "declaring": "結果を発表中..."
+      },
+      "dice": {
+        "rolling": "ロール中...",
+        "doubles": "ゾロ目！"
+      },
+      "card": {
+        "you": "あなた",
+        "jail": "島",
+        "turn": "手番"
+      },
+      "levels": {
+        "0": "空き地",
+        "1": "家 Lv.1",
+        "2": "家 Lv.2",
+        "3": "家 Lv.3",
+        "4": "ホテル"
+      },
+      "build": {
+        "buyTitle": "購入して建設",
+        "upgradeTitle": "物件をアップグレード",
+        "newPurchase": "新規購入",
+        "yourCash": "所持金",
+        "lv": "Lv.{level}",
+        "built": "建設済み",
+        "cost": "費用：${amount}",
+        "secondVisit": "2回目の訪問から",
+        "buyLv": "Lv.{level}を購入",
+        "buildLv": "Lv.{level}を建設",
+        "noCash": "所持金が足りません",
+        "skip": "建設しない"
+      },
+      "pass": "パス",
+      "startBonus": "{name}がSTART通過：給料+$250！",
+      "winnerFallback": "勝者",
+      "wins": "の勝ち！",
+      "opponentLeft": "相手が退出しました",
+      "playAgainRematch": "もう一度（再戦）",
+      "rollingDice": "サイコロを振っています...",
+      "moving": "移動中...",
+      "target": {
+        "apply": "盤面のハイライトされた都市をクリックして適用！",
+        "worldCupTitle": "ワールドカップ開催地を選ぶ",
+        "worldCupBody": "ハイライトされた自分の物件をクリックしてワールドカップを開催！",
+        "worldCupNote": "開催物件の家賃が2倍に！",
+        "worldTourTitle": "ワールドツアーのフライト",
+        "worldTourBody": "ハイライトされた都市かビーチをクリックして移動！",
+        "worldTourNote": "START通過で給料+$250"
+      },
+      "rollDice": "サイコロを振る",
+      "buy": {
+        "title": "持ち主のいない物件に止まった",
+        "price": "価格：${amount}",
+        "buy": "購入",
+        "cantAfford": "買えません"
+      },
+      "debt": {
+        "title": "支払いが必要",
+        "owe": "{place}で${amount}の支払い",
+        "cash": "所持金：${amount}",
+        "pay": "支払う（${amount}）",
+        "need": "あと${amount}必要！右のパネルで物件を売却しよう。",
+        "concede": "降参して破産"
+      },
+      "waitingFor": "{name}を待っています...",
+      "unknown": "不明",
+      "room": "ルーム",
+      "rematch": "再戦",
+      "leave": "退出",
+      "players": "プレイヤー（{count}）",
+      "myProperties": "自分の物件（{count}）",
+      "value": "価値：${amount}",
+      "sellTitle": "{city}を${amount}で売却（価値の80%）",
+      "sell": "売却 +${amount}",
+      "lobby": {
+        "subtitle": "リアルタイム対戦の不動産ゲーム — 2〜4人",
+        "needMore": "{count}/4人 — 参加者を待っています...",
+        "hostCanStart": "{count}/4人 — ホストが開始できます！",
+        "host": "（ホスト）",
+        "start": "ゲーム開始（{count}/4）"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "ブレイクで8番ボールを落とした！ファウル — 相手のフリーボール。",
+        "scratch": "スクラッチ！手球が落ちました。相手のフリーボール。",
+        "mustHitEight": "ファウル！先に8番ボールに当てる必要があります。相手のフリーボール。",
+        "openTableEight": "ファウル！オープンテーブルで8番ボールに先に当ててはいけません。相手のフリーボール。",
+        "noBreakPot": "ブレイクでボールが落ちませんでした。交代。",
+        "noPot": "ボールが落ちませんでした。交代。",
+        "opponentLeftWin": "相手が退出しました — あなたの勝ち！",
+        "youLeft": "あなたは試合を退出しました。",
+        "winEightOnBreak": "プレイヤー{n}がブレイクで8番ボールを落とした！",
+        "eightTooEarly": "プレイヤー{n}が8番ボールを早く落としすぎた！",
+        "scratchOnEight": "プレイヤー{n}が8番ボールと一緒に手球を落とした！",
+        "legalEight": "プレイヤー{n}が8番ボールを正しく落とした！",
+        "eightBeforeClear": "プレイヤー{n}が自分のグループを落とす前に8番ボールを落とした！",
+        "missedAll": "ファウル！プレイヤー{n}はどのボールにも当たりませんでした。相手のフリーボール。",
+        "wrongBallFirst": "ファウル！{wrong}に先に当てました（{needed}が必要）。相手のフリーボール。",
+        "assignedBySolid": "プレイヤー{n}がソリッドを落とした — プレイヤー1：{p1}、プレイヤー2：{p2}！",
+        "assignedByStripe": "プレイヤー{n}がストライプを落とした — プレイヤー1：{p1}、プレイヤー2：{p2}！",
+        "assigned": "グループ決定 — プレイヤー1：{p1}、プレイヤー2：{p2}！",
+        "niceBreak": "ナイスブレイク！プレイヤー{n}が{count, plural, other {#個}}落とした。続けて！",
+        "pottedContinue": "プレイヤー{n}が{count, plural, other {#個}}落とした。続けて！",
+        "pottedOpponent": "プレイヤー{n}が相手のボールを落とした。交代。",
+        "pottedOne": "プレイヤー{n}がボールを落とした。続けて！",
+        "alsoPotted": "（相手のボールも{count, plural, other {#個}}）",
+        "words": {
+          "eightBall": "8番ボール",
+          "solid": "ソリッド",
+          "stripe": "ストライプ",
+          "solids": "ソリッド",
+          "stripes": "ストライプ"
+        }
+      },
+      "subtitle": "クラシック8ボール • リアルタイム1対1オンライン対戦",
+      "roomBadge": "ルーム <code></code>",
+      "playingAs": "{seat}としてプレイ vs {opponent}",
+      "seatHost": "プレイヤー1（ホスト）",
+      "seatGuest": "プレイヤー2（ゲスト）",
+      "player1": "プレイヤー1",
+      "player2": "プレイヤー2",
+      "opponent": "相手",
+      "copied": "コピー済み",
+      "table": "8 Ball Poolのテーブル",
+      "youWon": "あなたの勝ち！",
+      "nameWon": "{name}の勝ち！",
+      "opponentDisconnected": "相手の接続が切れました",
+      "matchFinished": "試合終了",
+      "backToLobby": "ロビーに戻る",
+      "ballInHand": "フリーボール — {turn}",
+      "yourTurnCap": "あなたの番",
+      "nameTurn": "{name}の番",
+      "legal": "有効な位置",
+      "overlaps": "ボールかポケットに重なっています",
+      "releaseHere": "離すとここに手球を置きます。",
+      "moveOpen": "空いている場所へ。他のボールと重ねられません。",
+      "dragOrClick": "手球をドラッグするかテーブルをクリックして置き直そう。",
+      "opponentPlacing": "相手が手球を置き直しています...",
+      "confirmTitle": "配置を確定（SpaceかEnter）",
+      "invalidTitle": "無効な配置位置",
+      "confirm": "配置を確定",
+      "invalid": "無効な位置",
+      "yourTurnMsg": "あなたの番（{message}）",
+      "opponentTurnMsg": "相手の番（{message}）",
+      "youWonReason": "あなたの勝ち！ — {reason}",
+      "opponentWonReason": "相手の勝ち！ — {reason}",
+      "inMotion": "ボールが動いています...",
+      "breakShot": "あなたの番 — ブレイク：手球をドラッグして狙って打とう",
+      "aimShot": "あなたの番 — 手球をクリック＆ドラッグして狙って打とう",
+      "waitingStrike": "{name}のショットを待っています...",
+      "lobby": {
+        "createBody": "専用のルームコードを作って友だちに送り、オンラインで遊ぼう。",
+        "shareBody": "下のコードを相手に送ってゲームを始めよう。",
+        "copiedLong": "クリップボードにコピーしました！",
+        "status": {
+          "waitingJoin": "相手の参加を待っています...",
+          "joined": "{name}が参加！試合を開始します...",
+          "opponentLeftRoom": "相手がルームを退出しました。"
+        }
+      },
+      "gauge": {
+        "label": "キューのパワーメーター",
+        "waiting": "相手の番を待っています",
+        "help": "クリックして下にドラッグでパワーをため、離して打つ",
+        "power": "パワー",
+        "wait": "順番待ち",
+        "release": "離して！",
+        "pull": "下に引く"
+      },
+      "canvas": {
+        "release": "離して配置",
+        "overlap": "ボールと重なっています！",
+        "drag": "ドラッグで置き直す",
+        "empty": "空いている場所へ"
+      },
+      "tray": {
+        "label": "スコアボードと落としたボール",
+        "p1": "P1",
+        "p2": "P2",
+        "you": "あなた",
+        "turn": "番",
+        "target": "狙い",
+        "eightBall": "8番",
+        "sunk": "{count}/15 落とした",
+        "solids": "ソリッド",
+        "stripes": "ストライプ",
+        "open": "オープンテーブル",
+        "socket": "{num}番ボール（{group}）",
+        "targetGroup": "狙い"
+      },
+      "ball": {
+        "title": "{number}番ボール（{type}）",
+        "types": {
+          "cue": "手球",
+          "solid": "ソリッド",
+          "stripe": "ストライプ",
+          "eight": "8番"
+        }
+      }
+    },
+    "pikachu": {
+      "level": "レベル {level}",
+      "levelNamed": "レベル {level}：{name}",
+      "levels": {
+        "l1": {
+          "name": "ネオンの始まり",
+          "desc": "重力なしのクラシック盤。曲がり角を極めよう！"
+        },
+        "l2": {
+          "name": "落下シフト",
+          "desc": "重力が下向きに！空きができると上のタイルが落ちます。"
+        },
+        "l3": {
+          "name": "左へのドリフト",
+          "desc": "重力が左向きに！盤面が常に左へ詰まります。"
+        },
+        "l4": {
+          "name": "右への奔流",
+          "desc": "重力が右向きに！タイルの移動を先読みしよう。"
+        },
+        "l5": {
+          "name": "内向きの渦",
+          "desc": "重力が中央へ！上半分と下半分が寄り合います。"
+        },
+        "l6": {
+          "name": "サイバーカオス",
+          "desc": "究極の試練！36 種類すべての生き物と上向きの重力。"
+        }
+      },
+      "endlessName": "{name}（ループ {loop}）",
+      "endlessDesc": "[エンドレス ループ {loop}] {desc}",
+      "endless": {
+        "down": {
+          "name": "落下シフト",
+          "desc": "下向きの重力が、空きができるとタイルを底へ引き寄せます。"
+        },
+        "left": {
+          "name": "左へのドリフト",
+          "desc": "左向きの重力が盤面を常に左へ詰めます。"
+        },
+        "right": {
+          "name": "右への奔流",
+          "desc": "右向きの重力がすべてのタイルを右端へ引き寄せます。"
+        },
+        "centerV": {
+          "name": "内向きの渦",
+          "desc": "上半分と下半分が縦の中央へ寄ります。"
+        },
+        "centerH": {
+          "name": "水平ピンチ",
+          "desc": "左右の列が横の中央へ詰まります。"
+        },
+        "up": {
+          "name": "上昇ラッシュ",
+          "desc": "上向きの重力でタイルが上へずれ、反射神経が試されます。"
+        }
+      },
+      "notice": {
+        "levelStart": "レベル {level}：{name}！",
+        "autoShuffle": "手詰まり！盤面を自動シャッフル中…",
+        "noMoves": "動かせる手がありません！シャッフル中…",
+        "reshuffled": "盤面をシャッフルしました！",
+        "resumed": "レベル {level} を再開！",
+        "saved": "進行状況を保存しました！いつでもレベル {level} から再開できます。"
+      },
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "timeLeft": "残り時間",
+      "pts": "{n, number} 点",
+      "justNow": "たった今",
+      "resume": {
+        "stamp": "保存済",
+        "title": "続きから遊ぶ",
+        "body": "おかえりなさい！レベル {level} をクリア済みです。中断したところから続けますか？",
+        "next": "次のステージ",
+        "carried": "持ち越しスコア",
+        "hints": "残りヒント",
+        "savedAt": "保存日時",
+        "continue": "レベル {level} から続ける",
+        "newGame": "新しく始める（レベル 1）"
+      },
+      "paused": "一時停止",
+      "resumeGame": "ゲームを再開",
+      "pairsLeft": "残りペア：",
+      "pairs": "{count, plural, other {# ペア}}",
+      "howTo": "同じタイル 2 枚を曲がり 2 回以内でつなごう",
+      "hintTitle": "ヒント（1 回のプレイで最大 3 回）",
+      "hint": "ヒント",
+      "cleared": {
+        "stamp": "クリア",
+        "title": "レベル {level} クリア！",
+        "campaign": "おめでとう！メインキャンペーンを制覇しました！エンドレスモードの準備はいい？",
+        "endless": "エンドレスループの達人！{name} を突破しました。",
+        "normal": "{name} を見事に制覇しました。",
+        "timeBonus": "タイムボーナス",
+        "total": "合計スコア",
+        "next": "次へ：レベル {level}",
+        "saved": "保存しました！",
+        "save": "進行状況を保存",
+        "saveExit": "保存して終了"
+      },
+      "endlessCta": "エンドレスモードへ（レベル 7）",
+      "finalScore": "最終スコア",
+      "over": {
+        "aria": "タイムアップ",
+        "stamp": "終了！",
+        "title": "タイムアップ！",
+        "body": "レベル {level}（{name}）まで到達しました。"
+      },
+      "victory": {
+        "aria": "全ステージクリア",
+        "title": "Onet マスター！",
+        "body": "すごい！Pikachu の全 6 ステージを制覇しました！",
+        "again": "レベル 1 からもう一度"
+      },
+      "login": {
+        "title": "レベルクリア！",
+        "over": "{score, number} 点を獲得！ユーザー名を決めてランキングにスコアを保存しよう。",
+        "cleared": "{score, number} 点でレベル {level} を制覇！ユーザー名を決めて進行状況を保存しよう。"
+      }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "ジャングルの赤ちゃん",
+        "l2": "ラプトル偵察兵",
+        "l3": "T-Rex ハンター",
+        "l4": "頂点の捕食者",
+        "l5": "隕石の生存者"
+      },
+      "level": "レベル {level}",
+      "levelNamed": "レベル {level}：{name}",
+      "canvas": {
+        "ceilingSliding": "天井が下がってくる！",
+        "dropIn": "あと {seconds} 秒で下降",
+        "danger": "危険ゾーン",
+        "next": "次",
+        "dropping": "下降中！",
+        "fouls": "ミス",
+        "ceilingDropped": "天井が下がった！",
+        "timeUp": "時間切れ！天井が下がる…",
+        "missed": "ミスショット！天井が下がる…",
+        "combo": "+{points}（{mult}x コンボ！）",
+        "timeBonus": "+{seconds} 秒！",
+        "levelUp": "レベル {level}：{name}！",
+        "dropBonus": "+{points} 落下ボーナス！",
+        "allCleared": "卵を全部消した！+1000",
+        "victory": "勝利！",
+        "gameOver": "ゲームオーバー",
+        "score": "スコア：{score}",
+        "stats": "消した数：{popped}  •  落とした数：{dropped}  •  最大コンボ：{combo}x",
+        "playAgain": "クリックでもう一度",
+        "paused": "一時停止",
+        "pausedHint": "P キーか「再開」をクリック"
+      },
+      "loginSubtitle": "Dino Egg Pop で {score, number} 点を獲得！ユーザー名を決めてランキングにスコアを保存しよう。",
+      "back": "ゲーム一覧へ戻る",
+      "leaderboard": "ランキング",
+      "mute": "ミュート (M)",
+      "unmute": "ミュート解除 (M)",
+      "pauseKey": "一時停止 (P)",
+      "resumeKey": "再開 (P)",
+      "restartKey": "リスタート (R)",
+      "dropIn": "下降まで",
+      "timeOnPop": "消すと時間+",
+      "missTolerance": "ミス許容数",
+      "combo": "コンボ",
+      "intro": "マウスで狙い、壁で跳ね返して、同じ色の卵を 3 つ以上そろえよう！",
+      "playNow": "今すぐ遊ぶ",
+      "paused": "一時停止中",
+      "pausedHint": "P キーか下のボタンで再開",
+      "resume": "再開",
+      "victoryTitle": "勝利！全消し",
+      "victoryBody": "見事な腕前！盤面の卵をすべて消しました。",
+      "reached": "レベル {level}（{name}）に到達！",
+      "maxCombo": "最大コンボ",
+      "popped": "消した数：",
+      "dropped": "落とした数：",
+      "signIn": "ログインしてハイスコアを保存",
+      "saved": "スコアをランキングに保存しました",
+      "howTo": {
+        "title": "遊び方",
+        "aim": "<b>ガイド線なし</b>：目と勘で狙うクラシックなアーケード。砲身を回そう！",
+        "timer": "<b>下降タイマー</b>：タイマーが 0 になるかミスが尽きると天井が下がります！",
+        "bonus": "<b>+タイムボーナス</b>：3 つそろえて消すと 2〜4 秒増えます！",
+        "levels": "<b>レベル上昇</b>：スコアが上がると紫とオレンジの卵が加わり、下降も速くなります！",
+        "danger": "<b>危険ゾーン</b>：卵を下の赤いラインより下に来させないで！"
+      },
+      "keys": {
+        "title": "キーボードショートカット",
+        "pause": "一時停止 / 再開",
+        "mute": "ミュート切替"
+      }
+    },
+    "neonsnake": {
+      "loginSubtitle": "Neon Snake で {score} 点を獲得！ログインしてランキングにスコアを保存しよう。",
+      "subtitle": "グリッドを這い回り、エネルギーセルを吸収してハイスコアを狙おう。",
+      "steer": "操作",
+      "pauseHint": "一時停止",
+      "pause": "一時停止",
+      "resume": "再開",
+      "pauseKey": "一時停止（Space）",
+      "resumeKey": "再開（Space）",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteKey": "ミュート (M)",
+      "unmuteKey": "ミュート解除 (M)",
+      "ready": "準備はいい？",
+      "intro": "ネオンの蛇をサイバーグリッドで導こう。光るエネルギーセルを吸収し、外壁や自分の体にぶつからないように。",
+      "start": "スタート",
+      "suspended": "プレイ中断",
+      "systemPaused": "システム一時停止",
+      "quit": "やめる",
+      "reason": {
+        "wall": "外壁に衝突",
+        "self": "自分の体に衝突",
+        "victory": "サイバー空間を制覇 — 勝利！",
+        "lost": "信号ロスト"
+      },
+      "length": "長さ",
+      "move": {
+        "up": "上へ",
+        "left": "左へ",
+        "right": "右へ",
+        "down": "下へ"
+      }
+    },
+    "blockdrop": {
+      "saveTitle": "ハイスコアを保存しよう！",
+      "loginSubtitle": "すごい！{score, number} 点を獲得し、{lines, plural, other {# ライン}}を消しました！今すぐログインしてランキングにスコアを保存しよう。",
+      "subtitle": "ブロックを積んでラインを消し、加速するスピードを制覇しよう",
+      "pause": "一時停止",
+      "resume": "ゲームを再開",
+      "pauseKey": "一時停止 (P)",
+      "resumeKey": "再開 (P)",
+      "restart": "リスタート",
+      "bestLabel": "ベスト：",
+      "level": "レベル",
+      "speed": "スピード：{n}x",
+      "lines": "ライン",
+      "toNext": "次まで：{n}",
+      "clear": {
+        "quad": "4 ライン消し！+800",
+        "triple": "3 ライン消し！+500",
+        "double": "2 ライン消し！+300",
+        "single": "ライン消し！+100"
+      },
+      "paused": "一時停止",
+      "pausedHint": "ひと息つこう。P キーか下のボタンで再開します。",
+      "overBody": "ブロックが天井に届きました！",
+      "signIn": "ログインしてハイスコアを保存",
+      "saving": "スコアを保存中…",
+      "saved": "スコアをランキングに保存しました",
+      "saveError": "スコアを保存できませんでした",
+      "leaderboard": "ランキング",
+      "next": "次のブロック",
+      "pieces": {
+        "I": "スカイラインビーム",
+        "J": "コバルトフック",
+        "L": "アンバーアングル",
+        "O": "ソーラーキューブ",
+        "S": "エメラルドサーペント",
+        "T": "アメジストクレスト",
+        "Z": "ルビージグザグ"
+      },
+      "controls": "操作方法",
+      "keys": {
+        "move": "移動",
+        "rotate": "回転",
+        "softDrop": "ソフトドロップ",
+        "hardDrop": "ハードドロップ",
+        "left": "左へ",
+        "right": "右へ"
+      }
+    },
+    "brickbreaker": {
+      "pickup": {
+        "laser": "レーザー砲",
+        "multiball": "マルチボール",
+        "expand": "パドル拡大",
+        "fireball": "ファイアボール",
+        "slow": "スローモーション",
+        "life": "ライフ追加",
+        "bomb": "サイバーボム"
+      },
+      "loginSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングにスコアを保存しよう。",
+      "subtitle": "ガラスのブロックを砕き、反射角を極め、ハイスコアのコンボを狙おう。",
+      "stage": "ステージ",
+      "bar": {
+        "move": "移動",
+        "launch": "発射 / レーザー",
+        "drag": "ドラッグで操作"
+      },
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "shields": "シールド",
+      "shieldsAria": "{count, plural, other {シールド #}}",
+      "badge": {
+        "laser": "レーザー {s}s",
+        "expand": "拡大 {s}s",
+        "fireball": "ファイアボール"
+      },
+      "arena": "Brick Breaker のプレイエリア",
+      "ready": "準備はいい？",
+      "intro": "ガラスのブロックを砕き、パワーアップを集めて、パドルの反射を極めよう。",
+      "introMove": "パドル移動：",
+      "introMoveKeys": "[A] / [D] またはドラッグ",
+      "introLaunch": "発射＆射撃：",
+      "introLaunchKeys": "[Space] またはクリック",
+      "rules": "ルールとガイド",
+      "paused": "一時停止中",
+      "pausedHint": "[P] を押すか「再開」をクリックして続けよう。",
+      "resume": "再開",
+      "clear": {
+        "title": "ステージ {stage} クリア！",
+        "campaign": "全 15 ステージをクリア！エンドレスモードに突入します。",
+        "endless": "エンドレスのセクターをクリア。パワーアップはリセットされます。",
+        "normal": "セクターをクリア。パワーアップはリセットされます。",
+        "bonus": "セクターボーナス",
+        "total": "合計スコア",
+        "next": "ステージ {stage} へ進む"
+      },
+      "bricksBroken": "壊したブロック",
+      "maxCombo": "最大コンボ",
+      "bestScore": "ベストスコア：",
+      "stageReached": "到達ステージ",
+      "stageN": "ステージ {stage}",
+      "touchHint": "画面のどこでもタッチ＆ドラッグでパドルを操作 • タップで発射/射撃",
+      "guide": {
+        "title": "遊び方",
+        "subtitle": "パドルの角度を極め、ブロックを砕いてコンボをつなごう",
+        "close": "ガイドを閉じる",
+        "tabs": {
+          "basics": "基本",
+          "angles": "角度",
+          "bricks": "ブロック",
+          "powerups": "パワーアップ"
+        },
+        "objective": "目的",
+        "objectiveBody": "パドルで光るボールを跳ね返し、壊せるガラスブロックをすべて砕こう。各ステージをクリアして果てしないセクターへ進もう！",
+        "desktop": "PC の操作",
+        "d1": "<b>[A] / [D]</b> または <b>[←] / [→]</b>：パドル移動",
+        "d2": "<b>マウスドラッグ</b>：パドルを直接操作",
+        "d3": "<b>[Space] / クリック</b>：ボール発射＆レーザー射撃",
+        "d4": "<b>[P]</b>：一時停止 / 再開",
+        "mobile": "スマホの操作",
+        "m1": "<b>タッチ＆ドラッグ</b>：パドルがなめらかに追従",
+        "m2": "<b>発射 / 射撃ボタン</b>：ボール発射＆レーザー",
+        "m3": "<b>画面をタップ</b>：ワンタップでレーザー射撃",
+        "shields": "シールド（ライフ）",
+        "shieldsBody": "ハートのシールド 3 つでスタート。ボールがすべてパドルの下に落ちるとライフを 1 つ失い、新しいボールが出ます。シールドがなくなるとゲーム終了！",
+        "angles": "パドルの角度と反射",
+        "anglesBody": "ボールは対称には跳ね返りません！軌道は<b>パドルのどこに当たるか</b>で決まります。",
+        "diagram": "パドル反射の図",
+        "sharpLeft": "左に鋭く",
+        "vertical": "真上",
+        "sharpRight": "右に鋭く",
+        "edge": "端",
+        "sweet": "スイートスポット",
+        "center": "<b>中央で打つ：</b>ボールを真上の中央の塊へ返します。",
+        "edgeHit": "<b>端で打つ：</b>ボールを鋭い角度で横へ飛ばします — ブロックの壁の裏に回り込み、天井側を崩すのに欠かせません！",
+        "b": {
+          "normal": "スカイガラス（通常）",
+          "normalBody": "1 回で割れる • 100 点",
+          "strong": "ラベンダー（強化）",
+          "strongBody": "2 回必要 • 200 点",
+          "explosive": "ブラッシュ（爆発）",
+          "explosiveBody": "隣のブロックも連鎖爆破！• 300 点",
+          "steel": "チタンの壁",
+          "steelBody": "壊せない • ボールを跳ね返す",
+          "star": "ゴールデンスター（パワーアップ）",
+          "starBody": "必ず特別なカプセルを落とす！• 250 点"
+        },
+        "combo": "コンボ倍率",
+        "comboBody": "ボールがパドルに戻る前に複数のブロックを壊すと、得点が最大 <b>5.0x</b> になります！",
+        "p": {
+          "laser": "レーザー砲（3 秒）",
+          "laserBody": "ツインブラスター。Space かタップで射撃！",
+          "multi": "マルチボール",
+          "multiBody": "ボールが同時に 2 個増えます。",
+          "expand": "パドル拡大（6 秒）",
+          "expandBody": "パドルが 40% 広くなります。",
+          "fire": "ファイアボール（5 秒）",
+          "fireBody": "跳ね返らずにブロックを貫きます。",
+          "slow": "スローモーション（10 秒）",
+          "slowBody": "ボールを遅くして狙いやすくします。",
+          "life": "シールド回復",
+          "lifeBody": "ハートのシールドを +1 回復（最大 5）。"
+        },
+        "engine": "どの端末でもなめらか",
+        "engineBody": "影のぼかしなし、まとめ描画、120 ms ごとの HUD 更新で、どのノート PC やスマホでも 60 FPS を保ちます！",
+        "gotIt": "わかった！遊ぼう"
+      }
+    },
+    "spaceinvaders": {
+      "fx": {
+        "ufoRush": "ボーナスイベント：UFO トレジャーラッシュ！",
+        "meteorEvent": "特別イベント：メテオ・クロスファイア！",
+        "cometEvent": "特別イベント：彗星ストーム！",
+        "eco": "エコモード（60 FPS）",
+        "hq": "高画質",
+        "hyper": "ハイパープラズマレーザー！（3.0 秒）",
+        "golden": "ゴールデン・トリプル・オーバードライブ！",
+        "triple": "トリプルレーザー（8.5 秒）",
+        "rapid": "ラピッド・オーバードライブ（7.5 秒）",
+        "turbo": "ターボスピード +30%（9 秒）",
+        "shieldUp": "+30 シールド",
+        "hyperUp": "+1 ハイパーレーザー",
+        "shipUp": "+1 機追加",
+        "damagedReset": "機体損傷！武器リセット",
+        "damaged": "機体損傷！",
+        "quota": "ノルマ達成！残りの障害を片付けよう",
+        "mystery": "謎の船を探知！",
+        "overdrive": "オーバードライブ発動！",
+        "cloak": "ステルス発動",
+        "sniper": "スナイパーの待ち伏せ！",
+        "p2a": "フェーズ 2：クラスター迫撃砲と僚機！",
+        "p2b": "フェーズ 2：ソーラーフレア・ビーム掃射！",
+        "p2c": "フェーズ 2：ブラッドシーカーの群れ！",
+        "p2d": "フェーズ 2：シザーマトリクスとブリンク！",
+        "p2e": "フェーズ 2：4 連デスビームと渦！",
+        "p3a": "フェーズ 3：包囲オーバードライブ弾幕！",
+        "p3b": "フェーズ 3：スーパーノヴァ・インフェルノ！",
+        "p3c": "フェーズ 3：超音速ダイブ・ブリッツ！",
+        "p3d": "フェーズ 3：次元の嵐！",
+        "p3e": "フェーズ 3：虚無の城塞崩壊！",
+        "escort": "護衛ドローン増援",
+        "emp": "EMP パルス！",
+        "apex": "アペックス爆破！",
+        "blink": "量子ブリンク！",
+        "blinkAmbush": "量子ブリンク奇襲！",
+        "warp": "ワープシフト！",
+        "singularity": "超大質量特異点の崩壊！",
+        "squadron": "編隊全滅！残りの隕石を片付けよう",
+        "shieldDestroyed": "シールド破壊！",
+        "hitSolar": "ソーラーフレア・ビーム！-45 シールド",
+        "hitScissorSolar": "シザー・ソーラービーム！-45 シールド",
+        "hitScissor": "シザーレーザー被弾！-45 シールド",
+        "hitVoid": "虚無メガビーム被弾！-50 シールド",
+        "hitOrbital": "軌道爆撃被弾！-48 シールド",
+        "asteroidBelt": "小惑星帯！",
+        "meteorCrossfire": "メテオ・クロスファイア！",
+        "looped": "{name} [L{loop}]",
+        "weapon": "武器アップグレード：LV.{level}！",
+        "loop": "ループ {loop} 開始！敵艦隊がオーバークロック",
+        "mainBoss": "メインボス：{name}",
+        "miniBoss": "ミニボス：{name}",
+        "special": "特別：{name}",
+        "sectorOverlord": "セクター {sector} の覇王",
+        "levelCleared": "レベル {level} クリア！",
+        "levelStart": "レベル {level}：{name}",
+        "overlordDown": "覇王撃破！+{points}",
+        "miniBossDown": "ミニボス撃破！+{points}",
+        "shieldHit": "シールド -{n}"
+      },
+      "names": {
+        "frontier": "軌道フロンティア",
+        "solarForge": "ソーラーフォージ",
+        "crimsonNebula": "深紅の星雲",
+        "quantumRift": "量子の裂け目",
+        "voidCitadel": "虚無の城塞",
+        "vanguard": "軌道ヴァンガード",
+        "asteroidBelt": "小惑星帯",
+        "meteorCrossfire": "メテオ・クロスファイア",
+        "chevron": "シェブロン・ウェッジ",
+        "vortex": "軌道ボルテックス",
+        "twinFlank": "ツインフランク",
+        "serpent": "サーペント船団",
+        "diamond": "ダイヤモンド要塞",
+        "sniperMatrix": "スナイパーマトリクス",
+        "bastion": "バスティオン・シールドウォール",
+        "bomberHive": "ボマーハイブ",
+        "pincer": "挟撃スイープ",
+        "dive": "急降下中隊",
+        "interceptor": "迎撃機の群れ",
+        "phalanx": "戦術ファランクス",
+        "ufoRush": "UFO トレジャーラッシュ",
+        "cometStorm": "彗星ストームの試練",
+        "ironLeviathan": "アイアン・リヴァイアサン",
+        "solarHydra": "ソーラーヒドラ",
+        "crimsonOverlord": "クリムゾン・オーバーロード",
+        "quantumChimera": "量子キメラ",
+        "omegaVoid": "オメガ虚無皇帝",
+        "vulture": "ヴァルチャー迎撃機",
+        "sunflare": "サンフレア・コルベット",
+        "bloodhawk": "ブラッドホーク・フリゲート",
+        "voidStalker": "虚無のストーカー",
+        "abyssal": "深淵の番人",
+        "railguns": "キネティック・レールガン",
+        "fanVolleys": "ヒドラの扇状斉射",
+        "spiral": "スパイラル弾幕",
+        "quantumBlink": "量子ブリンク",
+        "singularity": "重力特異点",
+        "needle": "ツインニードル掃射",
+        "flak": "フラックバースト",
+        "zigzag": "ジグザグ掃射",
+        "cloak": "光学迷彩",
+        "barrier": "軌道バリア"
+      },
+      "subtitle": "地球の軌道を守り、急降下攻撃をかわしてボスを倒そう。",
+      "bar": {
+        "arrows": "矢印キー",
+        "move": "移動",
+        "autoFire": "オート射撃",
+        "continuous": "連続",
+        "hyper": "ハイパーレーザー",
+        "touch": "タッチ＆ドラッグで移動"
+      },
+      "level": "レベル",
+      "fleet": "残機",
+      "shield": "シールド",
+      "combo": "コンボ x{n}",
+      "killsLine": "撃破：{n}",
+      "loop": "ループ {n}",
+      "sector": "セクター {n}：{name}",
+      "meteors": "隕石：{current} / {target}",
+      "weapon": "武器 LV.{n}",
+      "bossPhase": "{name} // フェーズ {phase}",
+      "skill": {
+        "escort": "ミニボス護衛",
+        "radial": "オーバードライブ放射",
+        "fortress": "装甲要塞",
+        "barrage": "放射弾幕",
+        "core": "オーバークロック虚無コア"
+      },
+      "pw": {
+        "hyper": "ハイパーレーザー",
+        "turbo": "ターボスピード +30%",
+        "goldenOverdrive": "ゴールデン・オーバードライブ",
+        "rapid": "ラピッド・オーバードライブ",
+        "goldenTriple": "ゴールデン・トリプル",
+        "triple": "トリプルレーザー"
+      },
+      "fireHyperKey": "ハイパープラズマレーザー発射 [E]",
+      "fireHyper": "ハイパープラズマレーザー発射",
+      "hyper": "ハイパー",
+      "intro": "地球最強の迎撃機でサイバー異星人の艦隊に立ち向かおう。急降下攻撃をかわし、巨大ボスを撃破せよ！",
+      "dossier": {
+        "flight": "移動：",
+        "flightKeys": "[WASD] / 矢印 / タッチ",
+        "blaster": "プラズマ砲：",
+        "blasterKeys": "連続オート射撃",
+        "hyper": "ハイパーレーザー（3 秒）：",
+        "hyperKeys": "[E] キー",
+        "pause": "一時停止："
+      },
+      "launch": "出撃",
+      "intel": "情報とガイド",
+      "signIn": "ログインしてハイスコアをランキングに記録",
+      "paused": "ミッション一時停止",
+      "pausedHint": "[P]、[Escape] か「再開」で戦闘に戻ろう",
+      "resume": "ミッション再開",
+      "restart": "ミッションをやり直す",
+      "victory": {
+        "title": "キャンペーン完了",
+        "body": "全 50 レベルとセクターの覇王を撃破！"
+      },
+      "finalScore": "最終スコア",
+      "levels": "レベル",
+      "kills": "撃破数",
+      "wave": "ウェーブ",
+      "record": "自己ベスト更新！",
+      "leaderboard": "ランキング",
+      "over": {
+        "title": "防衛線突破",
+        "body": "地球の軌道を守る戦いで機体が撃墜されました！",
+        "again": "再出撃"
+      },
+      "move": {
+        "up": "上へ",
+        "left": "左へ",
+        "right": "右へ",
+        "down": "下へ"
+      },
+      "autoFireBadge": "オート射撃",
+      "dragHint1": "画面をドラッグ",
+      "dragHint2": "または十字キー",
+      "ready": "{n} 準備完了",
+      "beam": "3 秒ビーム",
+      "ecoOn": "エコモード有効：60 FPS",
+      "ecoOff": "クリックで 60 FPS エコモードをオン",
+      "eco": "エコ（60 FPS）",
+      "hq": "高画質",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "pauseKey": "一時停止 [P]",
+      "guide": {
+        "open": "遊び方 / ミッション情報",
+        "button": "ミッション情報",
+        "title": "ミッション情報",
+        "subtitle": "Cyber Space Invaders 作戦ガイド",
+        "close": "ミッション情報を閉じる",
+        "campaign": "エンドレスループ・キャンペーン",
+        "campaignBody": "5 つのセクターをめぐる<b>終わりのない 50 レベルのループ</b>を飛ぼう（ループ 2 以降は敵が速く硬くなる）。5 レベルごとにミニボスかランダムなボーナスイベント、10 レベルごとに巨大な覇王ボスが登場！",
+        "controls": "戦闘操作",
+        "c1": "<b>[WASD]</b> または <b>矢印キー</b>",
+        "c1d": "自由な 2D 飛行",
+        "c2d": "連続レーザー砲",
+        "c3d": "ハイパープラズマレーザー（3.0 秒）",
+        "c4d": "ミッションを一時停止",
+        "mobile": "* スマホでは画面のどこでもドラッグして移動するか、4 方向の十字キーを使おう。",
+        "fleet": "敵艦隊の階級",
+        "f1": "偵察機と巡洋艦",
+        "f1d": "素早い V 字と蛇型の編隊が、カーブを描いて急降下してきます。",
+        "f2": "装甲の砦",
+        "f2d": "セクター 2 以降の艦隊の最前線を守る重装の盾兵。",
+        "f3": "クラスター爆撃機とスナイパー",
+        "f3d": "3 方向の爆撃機と、撃つ前に警告を出す紫の狙撃手。",
+        "f4": "ミニボスとセクターの覇王",
+        "f4d": "レベル 5・15・25・35・45 でミニボス/イベント、レベル 10・20・30・40・50 で巨大ボス。",
+        "drops": "パワーアップと機体テクノロジー",
+        "d1": "ラピッド・オーバードライブ（7.5 秒）",
+        "d2": "トリプル / ゴールデンコンボ（8.5 秒）",
+        "d3": "ターボスピード +30%（9 秒）",
+        "d4": "+30 シールド",
+        "d5": "+1 ハイパープラズマレーザー（3.0 秒ビーム）",
+        "n1": "<b>多彩なステージ</b>：軌道ボルテックス、スナイパーマトリクス、シールドウォール、ボマーハイブ、メテオの嵐を突破しよう。",
+        "n2": "<b>アイテム吸引とホーミングミサイル</b>：近くのパワーアップは自動で引き寄せられ、4.2 秒ごとに小型ミサイルを 2 発発射します。",
+        "n3": "<b>武器強化（LV.1〜3）</b>：5 レベル生き延びると主砲が強化されます（機体を失うと LV.1 のツインレーザーに戻る）。",
+        "comboTitle": "コンボ倍率とシールド",
+        "combo": "<b>コンボ倍率</b>：敵を素早く連続で倒すと倍率が上がります（最大 <b>x5</b>）。上の琥珀色のバーが空になると倍率はリセット！",
+        "shield": "<b>エネルギーシールド</b>：シールドが敵のレーザーを吸収します。0 になった後に被弾すると残機が 1 減ります。",
+        "ecoTitle": "なめらか 60 FPS のエコモード",
+        "eco": "ゲーム下の <b>エコ</b> ボタンで重いぼかし効果を切り、パーティクルを減らせます。低スペックのノート PC やスマホでも 60 FPS でなめらか！",
+        "ok": "了解、準備完了！"
+      }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "オーバークロック",
+        "ricochet": "跳弾+",
+        "repair": "修理",
+        "emp": "EMP パルス",
+        "barrier": "バリア",
+        "scatter": "拡散",
+        "warning": "警告 · 敵コアを探知",
+        "sector": "セクター {n}",
+        "phase": "フェーズ {n}",
+        "uplink": "アップリンク +{points}",
+        "bossDown": "{name} 撃破 +{points, number}"
+      },
+      "bosses": "ボス",
+      "sectors": {
+        "boot": "ブートセクター",
+        "relay": "リレー交差点",
+        "pylon": "パイロン原",
+        "siege": "攻城ヤード",
+        "firewall": "ファイアウォール",
+        "cache": "キャッシュ金庫",
+        "capacitor": "コンデンサバンク",
+        "prism": "プリズムの井戸",
+        "phase": "フェイズゲート",
+        "core": "コアダンプ",
+        "kernel": "カーネルブリッジ",
+        "archive": "深層アーカイブ"
+      },
+      "loginSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングに保存しよう。",
+      "subtitle": "アップリンクを奪い、鋼鉄の壁で跳弾させ、ボスのコアを破壊しよう。",
+      "sector": "セクター",
+      "bar": {
+        "move": "移動",
+        "arrows": "矢印",
+        "mouse": "マウス",
+        "fire": "射撃",
+        "pause": "一時停止"
+      },
+      "restartTitle": "リスタート (R)：プレイ中のランは終了して記録されます",
+      "console": "Cyber Tank コンソール",
+      "arena": "Cyber Tank のアリーナ",
+      "idle": {
+        "title": "グリッドへ出撃",
+        "body": "すべてのアップリンクを奪い、敵を全滅させればセクタークリア。砲弾は鋼鉄で一度跳ね返り、データブロックは壊れます。撃つと熱がたまり、オーバーヒートすると砲が撃てなくなります。",
+        "boss": "4 セクターごとに<b>ボスコア</b>が登場。コアが赤く光っている間に撃とう。白はシールド中。"
+      },
+      "hostiles": "敵",
+      "playNow": "今すぐ遊ぶ",
+      "orPress": "または <k></k> を押す",
+      "paused": "一時停止",
+      "resume": "再開",
+      "pause": "一時停止",
+      "keys": {
+        "resume": "再開",
+        "mute": "ミュート"
+      },
+      "clear": {
+        "title": "セクター {sector} クリア",
+        "time": "タイム",
+        "clearBonus": "クリアボーナス",
+        "timeBonus": "タイムボーナス",
+        "noDamage": "ノーダメージ",
+        "bossBonus": "ボスボーナス",
+        "next": "次のセクター"
+      },
+      "kills": "撃破数",
+      "newBest": "ベスト更新",
+      "bestLabel": "ベスト：",
+      "maxCombo": "最大コンボ",
+      "stick": {
+        "move": "移動",
+        "moveAria": "移動スティック",
+        "aim": "照準＋射撃",
+        "aimAria": "照準・射撃スティック",
+        "hint": "左スティックで移動 · 右スティックで照準と射撃 · アリーナを長押しでその地点へ射撃"
+      },
+      "standby": "待機中",
+      "uplinks": "アップリンク",
+      "uplinksAria": "アップリンク {total} 中 {captured} を確保",
+      "hostilesAria": "{count, plural, other {残りの敵 #}}",
+      "boss": {
+        "incoming": "接近中",
+        "shielded": "シールド中",
+        "destroyed": "撃破",
+        "tag": "ボス",
+        "phaseAria": "フェーズ {phase}/{phases}",
+        "hullOf": "{name} の装甲",
+        "hull": "ボスの装甲"
+      },
+      "hull": "装甲",
+      "hullAria": "装甲 {hull}/{max}",
+      "lives": "残機",
+      "livesAria": "{count, plural, other {残機 #}}",
+      "heat": "熱",
+      "lock": "ロック",
+      "heatAria": "砲の熱",
+      "overheated": "オーバーヒート、砲がロック中",
+      "combo": "コンボ",
+      "powerUps": "パワーアップ",
+      "power": {
+        "overclock": "オーバークロック",
+        "ricochet": "跳弾+",
+        "barrier": "バリア",
+        "scatter": "拡散"
+      },
+      "powerActive": "{label} 有効、残り {secs} 秒",
+      "powerInactive": "{label} 無効",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteKey": "ミュート (M)",
+      "unmuteKey": "ミュート解除 (M)",
+      "enemies": {
+        "skitter": {
+          "name": "スキッター",
+          "desc": "高速ドローン"
+        },
+        "bulwark": {
+          "name": "ブルワーク",
+          "desc": "前面にシールド"
+        },
+        "mortar": {
+          "name": "モーター",
+          "desc": "山なりの砲弾"
+        },
+        "hunter": {
+          "name": "ハンター",
+          "desc": "赤い照準線"
+        },
+        "ram": {
+          "name": "ラム",
+          "desc": "直線突進"
+        },
+        "sapper": {
+          "name": "サッパー",
+          "desc": "地雷を設置"
+        },
+        "splitter": {
+          "name": "スプリッター",
+          "desc": "2 つに分裂"
+        },
+        "warden": {
+          "name": "ウォーデン",
+          "desc": "味方をシールド"
+        },
+        "phantom": {
+          "name": "ファントム",
+          "desc": "瞬間移動して狙撃"
+        }
+      }
+    },
+    "mazemuncher": {
+      "canvas": {
+        "extraLife": "エクストラライフ",
+        "streak": "×{mult} ストリーク"
+      },
+      "announce": {
+        "cleared": "ステージ {level} クリア。スコア {score, number}。",
+        "over": "ゲームオーバー。スコア {score, number}、ステージ {level}。"
+      },
+      "loginSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングに保存しよう。",
+      "subtitle": "ビットを途切れず食べ続けよう。オーバーチャージで番兵を倒せ。",
+      "streakAria": "ストリーク倍率 ×{mult}",
+      "stage": "ステージ",
+      "stageN": "ステージ {level}",
+      "alert": "警報",
+      "alertSurge": "警報発令中",
+      "lives": "残機",
+      "livesAria": "{count, plural, other {残機 #}}",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteKey": "ミュート (M)",
+      "unmuteKey": "ミュート解除 (M)",
+      "pauseGame": "一時停止",
+      "resumeGame": "再開",
+      "pauseKey": "一時停止 (P)",
+      "resumeKey": "再開 (P)",
+      "restartKey": "リスタート (R)",
+      "arena": "Neon Maze Muncher のアリーナ",
+      "idle": {
+        "title": "迷路を制覇しよう",
+        "body": "ステージごとに新しい迷路。4 体の番兵が充電ノードから巡回する中、データビットを全部集めよう。動き続けてストリークをつなげ。"
+      },
+      "legend": {
+        "bit": "データビット × ストリーク",
+        "core": "オーバーチャージコア",
+        "takedown": "連続撃破",
+        "shard": "ボーナスシャード"
+      },
+      "playNow": "今すぐ遊ぶ",
+      "orPress": "または <k></k> を押す",
+      "paused": "一時停止",
+      "pausedLine": "ステージ {level} · {score, number} 点",
+      "resume": "再開",
+      "clear": {
+        "title": "ステージ {level} クリア",
+        "bonus": "クリアボーナス",
+        "next": "次の迷路：番兵は速く、警報は長く、オーバーチャージは短く。",
+        "button": "次のステージ"
+      },
+      "newBest": "ベスト更新",
+      "bits": "ビット",
+      "takedowns": "撃破",
+      "shards": "シャード",
+      "keys": {
+        "arrows": "矢印",
+        "steer": "操作",
+        "start": "スタート",
+        "pause": "一時停止",
+        "restart": "リスタート",
+        "mute": "ミュート"
+      },
+      "pad": {
+        "label": "方向パッド",
+        "up": "上",
+        "left": "左",
+        "right": "右",
+        "down": "下",
+        "hint": "迷路をスワイプするか、パッドを使おう"
+      }
+    },
+    "latticeburst": {
+      "boardAria": "{size}×{size} の盤面、{filled} マス埋まっています",
+      "announce": {
+        "over": "置ける場所がありません。最終スコア {score, number}。",
+        "cleared": "配置しました。{lines, plural, other {# ライン}}消去、{gained, number} 点獲得。スコア {score, number}。",
+        "placed": "配置しました、{gained, number} 点獲得。スコア {score, number}。"
+      },
+      "loginSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングに保存しよう。",
+      "subtitle": "ピースをはめ、行と列を埋めて連鎖バースト。",
+      "heat": "ヒート",
+      "peakHeat": "最高ヒート",
+      "keys": {
+        "drag": "ピースをドラッグ",
+        "select": "選択",
+        "aim": "位置合わせ",
+        "place": "配置"
+      },
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteKey": "ミュート (M)",
+      "unmuteKey": "ミュート解除 (M)",
+      "boardCleared": "盤面クリア",
+      "saved": {
+        "title": "おかえりなさい",
+        "dead": "保存したランはもう置ける手がありません。終了してスコアを記録しよう。",
+        "body": "前回のランは保存されています。続きから遊びますか？",
+        "finish": "ランを終了",
+        "continue": "続ける"
+      },
+      "pieces": "ピース",
+      "lines": "ライン",
+      "idle": {
+        "title": "準備はいい？",
+        "body": "3 つのピースをグリッドにドラッグ。埋まった行と列はバースト。複数ラインを同時に消すと倍率がヒートアップ。ランは自動保存されます。"
+      },
+      "playNow": "今すぐ遊ぶ",
+      "confirm": {
+        "title": "最初からやり直す？",
+        "thisRun": "このラン（{score, number} 点）はここで終わります。",
+        "savedRun": "保存したラン（{score, number} 点）はここで終わります。",
+        "stillSaved": "スコアはランキングに保存されます。",
+        "keep": "プレイを続ける",
+        "back": "戻る"
+      },
+      "over": {
+        "title": "置き場なし",
+        "best": "ベスト：<b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "ピース {n}、{blocks} ブロック{state, select, selected {、選択中} stuck {、置ける場所なし} other {}}",
+        "empty": "スロット {n} は空"
+      },
+      "touchHint": "ピースをグリッドにドラッグするか、ピースをタップしてからマスをタップ"
+    },
+    "nonogram": {
+      "subtitle": "数字のヒントから推理してマスを光らせ、ドット絵を浮かび上がらせよう",
+      "selectDifficulty": "難易度を選ぶ",
+      "livesPerGame": "1 ゲーム 3 ライフ",
+      "levels": {
+        "easy": {
+          "name": "かんたん",
+          "desc": "サクッと解ける 5×5。初心者やスピード解きにぴったり。",
+          "time": "約 1 分"
+        },
+        "medium": {
+          "name": "ふつう",
+          "desc": "バランスのよい 10×10。複数マスの列で推理が楽しい。",
+          "time": "約 3〜5 分"
+        },
+        "hard": {
+          "name": "むずかしい",
+          "desc": "上級者向けの 15×15。行と列を深く照らし合わせる本格派。",
+          "time": "約 8〜12 分"
+        }
+      },
+      "best": "ベスト",
+      "playLevel": "{level} で遊ぶ（{size}）",
+      "guide": {
+        "left": "左クリック：",
+        "fill": "塗る",
+        "right": "右クリック：",
+        "cross": "× を付ける",
+        "lives": "3 ライフ：",
+        "shake": "ミスで盤面が揺れる"
+      },
+      "howToPlay": "遊び方",
+      "soundOn": "サウンド：オン",
+      "soundOff": "サウンド：オフ",
+      "dealing": "今日の絵を用意しています…",
+      "close": "閉じる",
+      "rules": {
+        "objective": "<b>1. 目的：</b>各行・各列の数字から正しいネオンのマスを推理して光らせ、隠れたドット絵を完成させよう。",
+        "clues": "<b>2. ヒントの数字：</b>各数字はその行・列で連続して塗るマスの数です。たとえば <code>3 1</code> は、3 マス連続で塗り、1 マス以上空けてから 1 マス塗るという意味です。",
+        "controls": "3. 操作：",
+        "fill": "<b>左クリック / ドラッグ：</b>マスを絵のアイコンで塗る。",
+        "cross": "<b>右クリック / ドラッグ：</b>マスに × を付ける（空白マスを除外）。",
+        "mistakes": "<b>4. ミスとハート：</b>ハートは 3 つ。塗り間違いや × の付け間違いでハートが 1 つ減り、盤面が揺れてマスが自動修正されます。3 つ失うとゲームオーバー！",
+        "gotIt": "わかった、遊ぼう！"
+      },
+      "backTitle": "レベル選択に戻る (Esc)",
+      "levelsLink": "レベル",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "hud": {
+        "fill": "左クリック：塗る",
+        "cross": "右クリック：×"
+      },
+      "time": "タイム",
+      "bestTitle": "このサイズでの自己ベストタイム",
+      "livesAria": "残りライフ {left}/3",
+      "lifeLost": "−1 ライフ",
+      "hints": {
+        "left": "左クリック：<b>塗る</b>",
+        "right": "右クリック：<b>× を付ける</b>",
+        "drag": "ドラッグ：<b>連続で塗る</b>"
+      },
+      "won": {
+        "aria": "{title} 完成",
+        "stamp": "完成",
+        "title": "{title} 完成！",
+        "body": "隠れたドット絵が現れた！",
+        "record": "最速タイム更新！",
+        "stars": "星 {stars}/3",
+        "next": "次のパズル"
+      },
+      "mistakes": "ミス",
+      "changeLevel": "レベル変更",
+      "lost": {
+        "aria": "ライフ切れ",
+        "title": "ライフがなくなった！",
+        "body": "このパズルで 3 回ミスしました。盤面を見直すか、新しいグリッドでやり直そう！"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "ウェーブ {n}",
+        "waveClear": "ウェーブ {n} クリア",
+        "clearLine": "+{bonus, number}  ·  正確率 {accuracy}%",
+        "heavy": "重彗星が接近中",
+        "lockOn": "入力してロックオン",
+        "combo": "コンボ {n}",
+        "pulse": "パルス",
+        "attackSent": "攻撃送信",
+        "incoming": "接近中",
+        "split": "分裂",
+        "plusPulse": "+1 パルス"
+      },
+      "lost": {
+        "connection": "接続が切れました。サーバーは切断を対戦離脱として扱います。",
+        "noResult": "サーバーから結果が届きません。接続が切れた可能性があります。",
+        "words": "単語リストを読み込めませんでした。"
+      },
+      "announceRival": "ライバル {name}：{lost, select, yes {ステーション喪失} other {シールド {shields}/3}}。",
+      "secondsLeft": "残り {n} 秒。",
+      "login": {
+        "duelTitle": "ログインして対戦",
+        "duelSubtitle": "ユーザー名を決めて 1v1 ルームを作成・参加しよう。勝利はランキングに載ります。",
+        "scoreSubtitle": "{score, number} 点を獲得！ユーザー名を決めてランキングに保存しよう。"
+      },
+      "subtitle": "彗星がステーションに届く前に、その単語を入力しよう。",
+      "wave": "ウェーブ",
+      "duelWins": "対戦勝利",
+      "assist": {
+        "learn": "学習",
+        "hint": "ヒント",
+        "master": "マスター"
+      },
+      "shieldsAria": "シールド {n}/3",
+      "combo": "コンボ",
+      "pulseAria": "パルス発射、残り {n}",
+      "pulseTitle": "パルス (Enter)",
+      "nextTarget": "次のターゲット",
+      "nextTargetTitle": "次のターゲット (Tab)",
+      "resume": "再開",
+      "pause": "一時停止",
+      "resumeKey": "再開 (Esc)",
+      "pauseKey": "一時停止 (Esc)",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "muteShort": "ミュート",
+      "unmuteShort": "ミュート解除",
+      "vs": "vs",
+      "rival": "ライバル",
+      "inputAria": "ここに彗星の単語を入力",
+      "tapHint": "彗星をタップして狙い、入力しよう",
+      "chooseWords": "単語を選ぼう",
+      "assistLevel": "アシストレベル",
+      "assistDesc": {
+        "en": {
+          "learn": "英単語が意味と IPA の下に表示されます。",
+          "hint": "意味と IPA の下に文字の空欄。近づいた彗星は最初の文字を見せますが、得点は半分。",
+          "master": "意味と空欄だけ：英単語を自分で思い出そう。"
+        },
+        "native": {
+          "learn": "各単語の下に {roman} が表示されます。",
+          "hint": "音節の空欄。近づいた彗星は最初の音節を見せますが、得点は半分。",
+          "master": "空欄だけ：{roman} を自分で思い出そう。"
+        }
+      },
+      "typingHint": {
+        "en": "各彗星にベトナム語の意味が出ます：英単語を入力しよう。",
+        "ja": "ローマ字で入力（ヘボン式。si, ti, tu, hu も可）。",
+        "zh": "声調なしのピンインで入力（ü は v か u）。"
+      },
+      "scoreMult": "スコア <b>x{mult}</b>",
+      "playNow": "今すぐ遊ぶ",
+      "wordsFailed": "単語を読み込めません",
+      "loadingWords": "単語を読み込み中",
+      "orPress": "または <k></k> を押す",
+      "paused": "一時停止",
+      "pausedLine": "ウェーブ <b>{wave}</b>",
+      "stationLost": "ステーション喪失",
+      "wpm": "WPM",
+      "acc": "正確率",
+      "changeWords": "単語を変える",
+      "imeHint": "ラテン文字の入力に切り替えて、元の文字ではなくローマ字で入力してください。",
+      "keys": {
+        "type": "入力",
+        "next": "次のターゲット",
+        "erase": "消す",
+        "pause": "一時停止",
+        "pulse": "パルス"
+      },
+      "touchHint": "彗星をタップで狙う · Backspace で消す",
+      "wordLanguage": "単語の言語",
+      "langs": {
+        "en": "英語",
+        "ja": "日本語",
+        "zh": "中国語"
+      },
+      "levelAria": "{lang} のレベル",
+      "gameMode": "ゲームモード",
+      "solo": "ソロ",
+      "duel": "1v1 対戦",
+      "duelPanel": {
+        "title": "ライバルと対戦",
+        "create": "ルームを作成",
+        "roomCode": "ルームコード",
+        "roomCodePlaceholder": "ルームコード",
+        "join": "参加",
+        "rules": "開始時の彗星は両者同じ。20 キーのコンボごと、また重彗星を倒すたびに、ライバルへ重彗星を送ります（最大 1.5 秒に 1 つ）。ステーションを失うと負け。3:00 経過後はスコアの高いほうが勝ち。一時停止なし：タブを 5 秒隠すと棄権です。",
+        "startsIn": "対戦開始まで",
+        "vs": "vs <b>{name}</b>",
+        "rival": "ライバル",
+        "countdownHint": "コンボで重彗星を送り込もう。ステーションを守り抜け。",
+        "leaveForfeit": "退出（棄権）",
+        "interrupted": "対戦が中断されました",
+        "backToLobby": "ロビーに戻る",
+        "waitingResult": "結果を待っています…",
+        "leave": "退出",
+        "copied": "リンクをコピーしました",
+        "copyLink": "招待リンクをコピー",
+        "waitingRival": "ライバルの参加を待っています…",
+        "rivalFound": "ライバルが見つかりました、開始します…",
+        "leaveRoom": "ルームを出る"
+      },
+      "result": {
+        "draw": "引き分け",
+        "victory": "勝利",
+        "defeat": "敗北",
+        "rivalStation": "ライバルのステーションが陥落した。",
+        "myStation": "あなたのステーションが陥落した。",
+        "rivalLeft": "ライバルが対戦を抜けた。",
+        "iLeft": "あなたは対戦を抜けた。",
+        "rivalHid": "ライバルがゲームを隠したため棄権。",
+        "iHid": "タブを長く隠しすぎたため棄権。",
+        "timeDraw": "時間切れ：同点。",
+        "timeScore": "時間切れ：スコアの高いほうが勝ち。",
+        "you": "あなた",
+        "ready": "準備完了",
+        "accept": "受ける",
+        "rematch": "再戦",
+        "rivalGone": "ライバルがルームを出ました。",
+        "waitingAccept": "{name} の承諾を待っています…",
+        "wantsRematch": "{name} が再戦を希望しています。",
+        "column": "ウェーブ {wave} · {lost, select, yes {ステーション喪失} other {シールド {shields}}}"
+      }
+    }
+  }
+}

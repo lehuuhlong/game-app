@@ -5,6 +5,8 @@ import { PortalDialog } from "@/components/shared/PortalDialog";
 import { useAuth } from "./AuthProvider";
 import { PinField } from "./PinField";
 import { PenArrow } from "@/components/notebook/doodles";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 type Stage = "current" | "new" | "confirm";
 
@@ -24,6 +26,8 @@ export function PinDialog({
 }) {
   const { user, setPin, logout } = useAuth();
   const hasPin = Boolean(user?.hasPin);
+  const t = useTranslations("auth.pin");
+  const errorText = useErrorText();
   const [stage, setStage] = useState<Stage>(hasPin ? "current" : "new");
   const [value, setValue] = useState("");
   const [current, setCurrent] = useState("");
@@ -44,7 +48,7 @@ export function PinDialog({
 
   const submit = async (v: string) => {
     if (v.length !== 4) {
-      setError("Enter all 4 digits.");
+      setError(t("errorDigits"));
       return;
     }
     setError("");
@@ -59,7 +63,7 @@ export function PinDialog({
       return;
     }
     if (v !== first) {
-      setError("The PINs did not match. Try again.");
+      setError(t("errorMismatch"));
       next("new");
       return;
     }
@@ -67,7 +71,7 @@ export function PinDialog({
     const res = await setPin(v, hasPin ? current : undefined);
     setBusy(false);
     if (res.error) {
-      setError(res.error);
+      setError(errorText(res.error));
       next(hasPin ? "current" : "new");
       return;
     }
@@ -75,21 +79,21 @@ export function PinDialog({
     onDone?.();
   };
 
-  const title = done ? "PIN saved" : hasPin ? "Change your PIN" : "Protect your account";
+  const title = done ? t("savedTitle") : hasPin ? t("changeTitle") : t("protectTitle");
   const desc = done
-    ? "From now on, signing in as this player needs your PIN. Other devices were signed out."
+    ? t("savedDesc")
     : stage === "current"
-    ? "Type your current PIN."
+    ? t("currentDesc")
     : stage === "new"
     ? hasPin
-      ? "Choose a new 4-digit PIN."
+      ? t("newDesc")
       : required
-      ? "Your account has no PIN yet, so nothing can be saved to it. Choose a 4-digit PIN to keep playing as yourself."
-      : "Anyone who types your username can play as you. Add a 4-digit PIN so only you can."
-    : "Type the same 4 digits again.";
+      ? t("requiredDesc")
+      : t("protectDesc")
+    : t("confirmDesc");
 
   return (
-    <PortalDialog open onClose={onClose} allowClose={!required || done} labelledBy={titleId} describedBy={descId} initialFocusRef={pinRef} maxWidthClassName="max-w-sm" closeLabel="Close PIN dialog">
+    <PortalDialog open onClose={onClose} allowClose={!required || done} labelledBy={titleId} describedBy={descId} initialFocusRef={pinRef} maxWidthClassName="max-w-sm" closeLabel={t("close")}>
       <div className="p-6 pt-8 sm:p-8">
         <h2 id={titleId} className="text-center font-hand text-[1.75rem] font-bold leading-tight text-accent">
           {title}
@@ -99,7 +103,7 @@ export function PinDialog({
         </p>
         {done ? (
           <button type="button" onClick={onClose} className="btn-ink h-11 w-full px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            Done
+            {t("done")}
           </button>
         ) : (
           <form
@@ -113,7 +117,7 @@ export function PinDialog({
             <PinField
               key={stage}
               ref={pinRef}
-              label={stage === "current" ? "Current PIN" : stage === "new" ? "New PIN" : "Repeat PIN"}
+              label={stage === "current" ? t("currentPin") : stage === "new" ? t("newPin") : t("repeatPin")}
               value={value}
               onChange={(v) => {
                 setValue(v);
@@ -135,12 +139,12 @@ export function PinDialog({
               className="btn-ink h-11 w-full px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {busy ? (
-                "Saving..."
+                t("saving")
               ) : stage === "confirm" ? (
-                "Save PIN"
+                t("save")
               ) : (
                 <>
-                  Next
+                  {t("next")}
                   <PenArrow className="h-3 w-6" draw={false} />
                 </>
               )}
@@ -151,7 +155,7 @@ export function PinDialog({
                 onClick={logout}
                 className="btn-pencil h-11 w-full px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                Sign out
+                {t("signOut")}
               </button>
             )}
           </form>

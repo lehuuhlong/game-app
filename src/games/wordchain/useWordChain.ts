@@ -47,7 +47,7 @@ export function useWordChain(userId?: string) {
   const [joinError, setJoinError] = useState("");
   const [roomId, setRoomId] = useState("");
   const [copied, setCopied] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("Waiting for opponent...");
+  const [statusMsg, setStatusMsg] = useState<"waiting" | "connected" | "connectedSoon" | "opponentLeftWaiting">("waiting");
 
   // ── Game state ──────────────────────────────────────────────────
   const [chain, setChain] = useState<WordChainEntry[]>([]);
@@ -65,7 +65,9 @@ export function useWordChain(userId?: string) {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // ── Result ──────────────────────────────────────────────────────
-  const [winnerMsg, setWinnerMsg] = useState<string>("");
+  const [winnerMsg, setWinnerMsg] = useState<
+    "" | "disconnectWin" | "disconnectLoss" | "timeoutWin" | "timeoutLoss" | "invalidWin" | "invalidLoss" | "plainWin" | "plainLoss"
+  >("");
   const [didIWin, setDidIWin] = useState(false);
 
   // ── Refs for socket & identity ──────────────────────────────────
@@ -149,8 +151,8 @@ export function useWordChain(userId?: string) {
         playersRef.current = mappedPlayers;
         setStatusMsg(
           room.players.length < 2
-            ? "Waiting for opponent..."
-            : "2/2 players connected"
+            ? "waiting"
+            : "connected"
         );
         setScreen("waiting");
       });
@@ -164,7 +166,7 @@ export function useWordChain(userId?: string) {
         }));
         setPlayers(mappedPlayers);
         playersRef.current = mappedPlayers;
-        setStatusMsg("2/2 players connected — starting soon!");
+        setStatusMsg("connectedSoon");
       });
 
       // ── Player left ───────────────────────────────────────────
@@ -179,7 +181,7 @@ export function useWordChain(userId?: string) {
         if (screenRef.current === "playing") {
           // Game ends — handled by wc_game_over from server
         } else {
-          setStatusMsg("Opponent left. Waiting for another player...");
+          setStatusMsg("opponentLeftWaiting");
         }
       });
 
@@ -238,13 +240,13 @@ export function useWordChain(userId?: string) {
         setDidIWin(win);
         
         if (data.reason === "disconnect") {
-          setWinnerMsg(win ? "Opponent left the match — you win!" : "You left the match.");
+          setWinnerMsg(win ? "disconnectWin" : "disconnectLoss");
         } else if (data.reason === "timeout") {
-          setWinnerMsg(win ? "Opponent timed out — you win!" : "Your turn timed out — you lose.");
+          setWinnerMsg(win ? "timeoutWin" : "timeoutLoss");
         } else if (data.reason === "invalid_word") {
-          setWinnerMsg(win ? "Opponent played an invalid word — you win!" : "Invalid word — you lose.");
+          setWinnerMsg(win ? "invalidWin" : "invalidLoss");
         } else {
-          setWinnerMsg(win ? "You win!" : "You lose.");
+          setWinnerMsg(win ? "plainWin" : "plainLoss");
         }
 
         setChain(data.gameState.chain);
@@ -452,7 +454,7 @@ export function useWordChain(userId?: string) {
     setIsSubmitting(false);
     setJoinInput("");
     setJoinError("");
-    setStatusMsg("Waiting for opponent...");
+    setStatusMsg("waiting");
     setCopied(false);
   }, [stopTimer, setScreen]);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { CSSProperties } from "react";
 import type { ClientProgress } from "@/lib/progression/serialize";
 import { useProgress, CheckIcon, CoinIcon, FlameIcon, GiftIcon, SnowflakeIcon, SwapIcon, TargetIcon } from "@/components/progress";
@@ -8,6 +8,7 @@ import { PrizeDoodle } from "@/components/notebook/Prize";
 import { FOCUS } from "@/components/wall/ui";
 import { getGameById } from "@/config/games";
 import { BTN, BTN_GHOST, Bar, CARD, Coins, Countdown, DoneStamp, ErrorNote, LABEL, Section, TIER_COLOR, TIER_NOTE, useAction } from "./ui";
+import { useLocale, useTranslations } from "next-intl";
 
 type Quest = ClientProgress["daily"]["items"][number];
 type WeeklyPrize = ClientProgress["weeklyPrizes"][number];
@@ -17,6 +18,7 @@ const TAPES = ["var(--tape)", "var(--tape-pink)", "var(--tape-blue)", "var(--tap
 function CheckIn({ p }: { p: ClientProgress }) {
   const { act } = useProgress();
   const { busy, error, run } = useAction();
+  const t = useTranslations("rewards.today");
   const ci = p.checkIn;
   const doneThisCycle = ci.checkedInToday ? ci.cycleDay : ci.cycleDay - 1;
 
@@ -29,11 +31,11 @@ function CheckIn({ p }: { p: ClientProgress }) {
           </span>
           <div>
             <p className="font-hand text-[30px] font-bold leading-none tabular-nums text-accent">
-              {ci.streak} <span className="text-[17px] text-foreground-secondary">day streak</span>
+              {t.rich("streak", { count: ci.streak, s: (c) => <span className="text-[17px] text-foreground-secondary">{c}</span> })}
             </p>
             <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-foreground-muted">
               <SnowflakeIcon size={13} className="text-genre-strategy" />
-              {ci.freezes} streak freeze{ci.freezes === 1 ? "" : "s"} · a freeze covers one missed day
+              {t("freezes", { count: ci.freezes })}
             </p>
           </div>
         </div>
@@ -46,21 +48,21 @@ function CheckIn({ p }: { p: ClientProgress }) {
           >
             {ci.checkedInToday ? (
               <>
-                <CheckIcon size={14} /> Checked in today
+                <CheckIcon size={14} /> {t("checkedIn")}
               </>
             ) : busy ? (
-              "Checking in..."
+              t("checkingIn")
             ) : (
-              "Check in"
+              t("checkIn")
             )}
           </button>
-          {!ci.checkedInToday && !ci.canCheckIn && <span className="font-hand text-[14px] text-foreground-muted">Finish one game today to unlock</span>}
+          {!ci.checkedInToday && !ci.canCheckIn && <span className="font-hand text-[14px] text-foreground-muted">{t("unlockHint")}</span>}
         </div>
       </div>
       <ErrorNote error={error} />
 
       {/* Seven stamp slots: each day's check-in presses a red stamp into its slot. */}
-      <ol className="mt-7 grid grid-cols-7 gap-1.5 sm:gap-2.5" aria-label="7-day check-in rewards">
+      <ol className="mt-7 grid grid-cols-7 gap-1.5 sm:gap-2.5" aria-label={t("cycleLabel")}>
         {ci.cycle.map((c, i) => {
           const day = i + 1;
           const done = day <= doneThisCycle;
@@ -69,7 +71,7 @@ function CheckIn({ p }: { p: ClientProgress }) {
           return (
             <li
               key={day}
-              aria-label={`Day ${day}: ${c.coins} coins${done ? ", collected" : next ? ", next" : ""}`}
+              aria-label={t("cycleDay", { day, coins: c.coins, state: done ? "collected" : next ? "next" : "none" })}
               className={`relative flex min-h-[5.5rem] flex-col items-center gap-1 rounded-[6px] border-[1.5px] px-1 pb-2 pt-2 text-center ${
                 done
                   ? "border-solid border-border bg-surface"
@@ -80,7 +82,7 @@ function CheckIn({ p }: { p: ClientProgress }) {
                       : "border-dashed border-border-hover"
               }`}
             >
-              <span className="font-hand text-[12px] font-bold text-foreground-muted sm:text-[13px]">Day {day}</span>
+              <span className="font-hand text-[12px] font-bold text-foreground-muted sm:text-[13px]">{t("day", { day })}</span>
               {chest ? <GiftIcon size={18} className="text-[#a77c0d]" /> : <span className="h-[18px]" aria-hidden="true" />}
               <Coins n={c.coins} className="text-[11px] sm:text-[12px]" />
               {done && (
@@ -99,9 +101,9 @@ function CheckIn({ p }: { p: ClientProgress }) {
 
       <div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div>
-          <p className={LABEL}>This month</p>
+          <p className={LABEL}>{t("thisMonth")}</p>
           {/* A wall calendar: checked-in days are circled in red pen, today is highlighted. */}
-          <div className="mt-3 grid max-w-sm grid-cols-7 gap-1 sm:gap-1.5" aria-label="Days checked in this month">
+          <div className="mt-3 grid max-w-sm grid-cols-7 gap-1 sm:gap-1.5" aria-label={t("monthLabel")}>
             {Array.from({ length: ci.daysInMonth }, (_, i) => {
               const d = i + 1;
               const done = ci.monthDays.includes(d);
@@ -119,7 +121,7 @@ function CheckIn({ p }: { p: ClientProgress }) {
                           : "text-foreground-muted"
                   }`}
                   style={done ? { rotate: `${((d % 3) - 1) * 5}deg` } : undefined}
-                  aria-label={`Day ${d}${done ? ", checked in" : ""}`}
+                  aria-label={done ? t("monthDayDone", { day: d }) : t("day", { day: d })}
                 >
                   {d}
                 </span>
@@ -128,7 +130,7 @@ function CheckIn({ p }: { p: ClientProgress }) {
           </div>
         </div>
         <div>
-          <p className={LABEL}>Monthly milestones</p>
+          <p className={LABEL}>{t("milestones")}</p>
           <ul className="mt-3">
             {ci.milestones.map((m) => (
               <li key={m.days} className="flex items-center gap-3 border-b border-[color:var(--rule-major)] py-2.5 text-[14px]">
@@ -139,9 +141,9 @@ function CheckIn({ p }: { p: ClientProgress }) {
                   {m.reached && <CheckIcon size={14} />}
                 </span>
                 <span className={`min-w-0 flex-1 ${m.reached ? "text-foreground-muted line-through decoration-pen/60" : "text-foreground-secondary"}`}>
-                  <span className="font-hand text-[15px] font-bold">{m.days} days</span>
+                  <span className="font-hand text-[15px] font-bold">{t("days", { count: m.days })}</span>
                   {m.cosmetic ? ` · ${m.cosmetic}` : ""}
-                  <span className="sr-only">{m.reached ? ", reached" : ""}</span>
+                  <span className="sr-only">{m.reached ? t("reached") : ""}</span>
                 </span>
                 {!m.reached && <Coins n={m.coins} className="text-[13px]" />}
               </li>
@@ -160,6 +162,8 @@ function CheckIn({ p }: { p: ClientProgress }) {
 function QuestCard({ q, scope, canReroll, index }: { q: Quest; scope: "daily" | "weekly"; canReroll: boolean; index: number }) {
   const { act } = useProgress();
   const { busy, error, run } = useAction();
+  const t = useTranslations("rewards.today");
+  const locale = useLocale();
   const done = q.progress >= q.target;
   const game = q.game ? getGameById(q.game) : null;
   const tier = q.featured ? "featured" : q.tier;
@@ -174,7 +178,7 @@ function QuestCard({ q, scope, canReroll, index }: { q: Quest; scope: "daily" | 
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="inline-flex items-center gap-1.5 font-hand text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: q.featured ? "#b4542c" : TIER_COLOR[q.tier] }}>
           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "currentColor" }} aria-hidden="true" />
-          {tier === "featured" ? "Daily challenge" : q.tier}
+          {t("tier", { tier })}
         </span>
         <span className="flex items-center gap-2 text-[12px]">
           <Coins n={q.reward.coins} />
@@ -185,23 +189,23 @@ function QuestCard({ q, scope, canReroll, index }: { q: Quest; scope: "daily" | 
       <div className="mt-4 flex items-center gap-3">
         <Bar value={q.progress} max={q.target} />
         <span className="shrink-0 font-mono text-[12px] font-semibold tabular-nums text-[#5b5230]">
-          {q.progress.toLocaleString("en-US")}/{q.target.toLocaleString("en-US")}
+          {q.progress.toLocaleString(locale)}/{q.target.toLocaleString(locale)}
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {q.claimed ? (
           <span className="inline-flex min-h-10 items-center gap-1.5 font-hand text-[15px] font-bold text-pen">
-            <CheckIcon size={15} /> Claimed
+            <CheckIcon size={15} /> {t("claimed")}
           </span>
         ) : done ? (
           <button type="button" className={BTN} disabled={busy !== null} onClick={() => run("claim", () => act({ action: "claimQuest", scope, id: q.id }))}>
-            {busy ? "Claiming..." : "Claim reward"}
+            {busy ? t("claiming") : t("claimReward")}
           </button>
         ) : (
           <>
             {game && (
               <Link href={game.route} className={BTN_GHOST}>
-                Play {game.title}
+                {t("play", { game: game.title })}
               </Link>
             )}
             {scope === "daily" && canReroll && (
@@ -210,9 +214,9 @@ function QuestCard({ q, scope, canReroll, index }: { q: Quest; scope: "daily" | 
                 className={BTN_GHOST}
                 disabled={busy !== null}
                 onClick={() => run("reroll", () => act({ action: "reroll", id: q.id }))}
-                title="Swap this quest for another of the same tier (once a day)"
+                title={t("swapHint")}
               >
-                <SwapIcon size={14} /> Swap
+                <SwapIcon size={14} /> {t("swap")}
               </button>
             )}
           </>
@@ -231,7 +235,8 @@ function QuestCard({ q, scope, canReroll, index }: { q: Quest; scope: "daily" | 
 function WeeklyPrizeCard({ w, index }: { w: WeeklyPrize; index: number }) {
   const { act } = useProgress();
   const { busy, error, run } = useAction();
-  const extras = [w.title ? "the “Weekly Champion” title" : "", w.trophy ? "a profile trophy" : ""].filter(Boolean).join(" and ");
+  const t = useTranslations("rewards.today");
+  const extras = w.title || w.trophy ? t("prizeExtras", { extra: w.title && w.trophy ? "both" : w.title ? "title" : "trophy" }) : "";
   const style = {
     "--note-color": w.rank <= 3 ? "var(--sticky)" : "var(--sticky-green)",
     "--note-rot": `${index % 2 ? 1 : -1.2}deg`,
@@ -250,11 +255,11 @@ function WeeklyPrizeCard({ w, index }: { w: WeeklyPrize; index: number }) {
         <div className="min-w-0">
           <p className="font-hand text-[12px] font-bold uppercase tracking-[0.14em] text-[#5b5230]">{w.label}</p>
           <p className="mt-1 font-hand text-[20px] font-bold leading-snug text-[#2b2614]">
-            You finished <span className="tabular-nums">#{w.rank}</span>
+            {t.rich("finished", { rank: w.rank, n: (c) => <span className="tabular-nums">{c}</span> })}
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-[#5b5230]">
             <Coins n={w.coins} />
-            {extras && <span>and {extras}</span>}
+            {extras && <span>{extras}</span>}
           </p>
         </div>
       </div>
@@ -265,7 +270,7 @@ function WeeklyPrizeCard({ w, index }: { w: WeeklyPrize; index: number }) {
           disabled={busy !== null}
           onClick={() => run("claim", () => act({ action: "claimWeekly", board: w.board }))}
         >
-          {busy ? "Claiming..." : "Claim prize"}
+          {busy ? t("claiming") : t("claimPrize")}
         </button>
       </div>
       <ErrorNote error={error} />
@@ -277,14 +282,15 @@ export function TodayTab({ p }: { p: ClientProgress }) {
   const dailyDone = p.daily.items.filter((q) => q.claimed).length;
   const weeklyDone = p.weekly.items.filter((q) => q.claimed).length;
   const weeklyPrizes = p.weeklyPrizes ?? [];
+  const t = useTranslations("rewards.today");
   return (
     <>
       {weeklyPrizes.length > 0 && (
         <Section
-          title="Tournament prizes"
+          title={t("prizes")}
           aside={
             <Link href="/weekly" className={`scribble-link font-hand text-[15px] font-bold text-accent ${FOCUS}`}>
-              This week’s tournament
+              {t("thisWeek")}
             </Link>
           }
         >
@@ -296,16 +302,16 @@ export function TodayTab({ p }: { p: ClientProgress }) {
         </Section>
       )}
 
-      <Section title="Daily check-in" aside={<Countdown to={p.today.resetAt} prefix="New day in" />}>
+      <Section title={t("checkInTitle")} aside={<Countdown to={p.today.resetAt} kind="newDay" />}>
         <CheckIn p={p} />
       </Section>
 
       <Section
-        title="Daily quests"
+        title={t("dailyQuests")}
         aside={
           <span className="flex items-center gap-4">
             <span className="font-hand text-[14px] text-foreground-muted">
-              <span className="font-bold tabular-nums text-pen">{dailyDone}/3</span> claimed
+              {t.rich("claimedOf", { done: dailyDone, total: 3, b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
             </span>
             <Countdown to={p.today.resetAt} />
           </span>
@@ -318,20 +324,20 @@ export function TodayTab({ p }: { p: ClientProgress }) {
         </ul>
         <p className="mt-5 flex flex-wrap items-center gap-2 font-hand text-[15px] text-foreground-secondary">
           <TargetIcon size={14} className="text-pen" />
-          Claim all three for a bonus of <Coins n={p.daily.bonus.coins} className="font-sans text-[13px]" /> and {p.daily.bonus.xp} XP
+          {t.rich("dailyBonus", { coins: () => <Coins n={p.daily.bonus.coins} className="font-sans text-[13px]" />, xp: p.daily.bonus.xp })}
           {p.daily.bonusClaimed && <CheckIcon size={14} className="text-pen" />}
           <span className="text-foreground-muted">
-            · Plays today: {p.today.plays} · Play rewards {p.today.xpFromPlays}/600 XP
+            · {t("playsToday", { plays: p.today.plays, xp: p.today.xpFromPlays, cap: 600 })}
           </span>
         </p>
       </Section>
 
       <Section
-        title="Weekly quests"
+        title={t("weeklyQuests")}
         aside={
           <span className="flex items-center gap-4">
             <span className="font-hand text-[14px] text-foreground-muted">
-              <span className="font-bold tabular-nums text-pen">{weeklyDone}/5</span> claimed
+              {t.rich("claimedOf", { done: weeklyDone, total: 5, b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
             </span>
             <Countdown to={p.weekly.resetAt} />
           </span>
@@ -344,11 +350,11 @@ export function TodayTab({ p }: { p: ClientProgress }) {
         </ul>
         <div className={`${CARD} mt-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3`}>
           <span className="flex items-center gap-2 font-hand text-[16px] font-bold text-foreground">
-            <GiftIcon size={18} className="text-[#a77c0d]" /> Weekly chest: every weekly quest claimed
+            <GiftIcon size={18} className="text-[#a77c0d]" /> {t("chest")}
           </span>
           <span className="flex items-center gap-3 text-[13px]">
             <Coins n={p.weekly.chest.coins} />
-            <span className="font-mono tabular-nums text-foreground-muted">+{p.weekly.chest.xp} XP · +1 freeze</span>
+            <span className="font-mono tabular-nums text-foreground-muted">{t("chestReward", { xp: p.weekly.chest.xp })}</span>
             {p.weekly.chestClaimed && <CheckIcon size={15} className="text-pen" />}
           </span>
         </div>

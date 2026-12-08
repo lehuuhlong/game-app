@@ -24,7 +24,7 @@ python3 .claude/skills/verify-game/scripts/check_registration.py <game-id> <stat
 npx tsc --noEmit
 ```
 
-- `.next/types/validator.ts … Cannot find module '../../src/app/games/<x>/page.js'` = stale generated route types (an empty or deleted route folder; the registration script lists empty directories under “Workspace hygiene”). Not your bug: remove the empty folder or regenerate (`npx next typegen`), then re-run.
+- `.next/types/validator.ts … Cannot find module '../../src/app/[locale]/games/<x>/page.js'` = stale generated route types (an empty or deleted route folder; the registration script lists empty directories under “Workspace hygiene”). Not your bug: remove the empty folder or regenerate (`npx next typegen`), then re-run.
 - `.claude/` is not part of the TS program; templates there are `.tmpl` on purpose.
 
 ## 3. Lint — only the files you touched
@@ -57,7 +57,13 @@ git diff -U0 HEAD | grep -nE '^\+.*(bg-gradient-|linearGradient|radialGradient)'
 git diff -U0 HEAD -- src | perl -CSD -ne 'print if /^\+/ && /[\x{00C0}-\x{1EF9}]/'           # no Vietnamese/accented UI text
 ```
 
-(Word Chain's Vietnamese mode and `socket-server/src/data/vietnamese-words.txt` are the only allowed exceptions.) Also eyeball: English copy, SVG icons instead of emoji controls, `font-mono tabular-nums` on numbers.
+(Word Chain's Vietnamese mode and `socket-server/src/data/vietnamese-words.txt` are the only allowed exceptions; translations live in `src/i18n/messages/*.json`, which the check above does not scan.) Also eyeball: English copy, SVG icons instead of emoji controls, `font-mono tabular-nums` on numbers.
+
+Translated UI (anything under `src/i18n/` or a component that calls `useTranslations`): every new string is a key in `en.json` plus the same key in `vi.json`, `zh.json`, `ja.json` and `ko.json`, and the gate passes:
+
+```bash
+python3 .claude/skills/verify-game/scripts/check_messages.py   # same keys, {arguments} and <tags> in every language
+```
 
 ## 6. Production build (structural changes: new routes, API/model edits, before the final report)
 

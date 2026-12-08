@@ -2,12 +2,14 @@
 
 import React, { useEffect, useRef } from "react";
 import type { ChessMoveRecord } from "@/types/socket";
+import { useTranslations } from "next-intl";
 
 interface MoveHistoryProps {
   moves: ChessMoveRecord[];
 }
 
 export function MoveHistory({ moves }: MoveHistoryProps) {
+  const t = useTranslations("play.chess.history");
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Group moves into pairs (White move, Black move)
@@ -34,10 +36,10 @@ export function MoveHistory({ moves }: MoveHistoryProps) {
     <div className="sheet relative flex h-full flex-col overflow-hidden rounded-[6px]">
       <div className="flex items-center justify-between border-b-2 border-[color:var(--rule-major)] px-4 py-3">
         <h3 className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
-          Move history
+          {t("title")}
         </h3>
         <span className="font-hand text-[14px] font-bold text-foreground-muted">
-          {moves.length} {moves.length === 1 ? "move" : "moves"}
+          {t("count", { count: moves.length })}
         </span>
       </div>
 
@@ -47,7 +49,7 @@ export function MoveHistory({ moves }: MoveHistoryProps) {
       >
         {pairedMoves.length === 0 ? (
           <div className="flex h-full items-center justify-center py-6 font-hand text-[15px] text-foreground-muted">
-            Moves will appear here
+            {t("empty")}
           </div>
         ) : (
           <div>

@@ -213,7 +213,16 @@ function initialHud(highScore: number): HudState {
   };
 }
 
-export function useTankBattleEngine(externalHighScore = 0, hotkeysEnabled = true) {
+export function useTankBattleEngine(
+  externalHighScore = 0,
+  hotkeysEnabled = true,
+  translateText?: (text: string) => string,
+) {
+  // Canvas text is stored in English and drawn in the player's language.
+  const translateTextRef = useRef(translateText);
+  useEffect(() => {
+    translateTextRef.current = translateText;
+  }, [translateText]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hotkeysEnabledRef = useRef(hotkeysEnabled);
   useEffect(() => {
@@ -503,7 +512,7 @@ export function useTankBattleEngine(externalHighScore = 0, hotkeysEnabled = true
           }
         }
         if (statusRef.current !== 'PAUSED') updateFx(world, dt);
-        renderWorld(ctx, world);
+        renderWorld(ctx, world, translateTextRef.current);
       } catch (err) {
         console.error('[tankbattle] frame error:', err);
       }

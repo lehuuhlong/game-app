@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/components/auth';
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, FOCUS, HEADING, INPUT } from '@/components/wall/ui';
 import { resizeAvatar } from '@/lib/resizeAvatar';
@@ -10,6 +10,8 @@ import type { ProfileData } from './records';
 
 import { FrameRing } from '@/components/progress';
 import type { PublicProgress } from './ProfileRewards';
+import { useLocale, useTranslations } from 'next-intl';
+import { useErrorText } from '@/i18n/errorText';
 
 interface ProfileHeaderProps {
   rewards?: PublicProgress | null;
@@ -33,16 +35,19 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState<'ok' | 'fail' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations('profile.header');
+  const locale = useLocale();
+  const errorText = useErrorText();
 
   const joined = profile.createdAt
-    ? new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    ? new Date(profile.createdAt).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
     : null;
 
   const saveName = async () => {
     setError('');
     const trimmed = name.normalize('NFC').trim().replace(/\s+/g, ' ');
     if (trimmed.length < 2 || trimmed.length > 20) {
-      setError('Username must be between 2 and 20 characters');
+      setError('Username must be 2–20 characters');
       return;
     }
     setSaving(true);
@@ -112,8 +117,8 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
                 className={`absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface text-accent shadow-surface-md transition-colors duration-200 hover:border-accent disabled:opacity-60 sm:h-10 sm:w-10 ${FOCUS}`}
-                aria-label="Change avatar"
-                title="Change avatar"
+                aria-label={t('changeAvatar')}
+                title={t('changeAvatar')}
               >
                 {uploading ? (
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden="true" />
@@ -139,7 +144,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
               }}
             >
               <label className="sr-only" htmlFor="profile-name">
-                New username
+                {t('newName')}
               </label>
               <input
                 id="profile-name"
@@ -156,7 +161,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
                 className={`${INPUT} max-w-64 font-hand text-[18px] font-bold sm:w-64`}
               />
               <button type="submit" disabled={saving} className={`${BTN_PRIMARY} disabled:opacity-60`}>
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? t('saving') : t('save')}
               </button>
               <button
                 type="button"
@@ -166,7 +171,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
                 }}
                 className={BTN_SECONDARY}
               >
-                Cancel
+                {t('cancel')}
               </button>
             </form>
           ) : (
@@ -174,19 +179,19 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
               <h1 className={`${HEADING} min-w-0 break-words text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.05]`}>
                 {profile.username}
               </h1>
-              {isOwner && <span className="hl font-hand text-[16px] font-bold text-foreground">that&apos;s you</span>}
+              {isOwner && <span className="hl font-hand text-[16px] font-bold text-foreground">{t('you')}</span>}
             </div>
           )}
           {rewards && !editing && (
             <p className="mt-2.5 flex flex-wrap items-center gap-2.5">
-              <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-4deg]">Lv {rewards.level}</span>
+              <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-4deg]">{t('level', { level: rewards.level })}</span>
               {rewards.title && <span className="font-hand text-[14px] font-bold uppercase tracking-[0.12em] text-foreground-secondary">{rewards.title}</span>}
             </p>
           )}
-          {joined && !editing && <p className="mt-2 font-hand text-[15px] text-foreground-muted">Joined {joined}</p>}
+          {joined && !editing && <p className="mt-2 font-hand text-[15px] text-foreground-muted">{t('joined', { date: joined })}</p>}
           {error && (
             <p role="alert" className="mt-2 text-[14px] font-semibold text-pen">
-              {error}
+              {errorText(error)}
             </p>
           )}
         </div>
@@ -195,7 +200,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
       <div className="flex flex-wrap gap-2">
         {compareHref && (
           <Link href={compareHref} className={`${BTN_PRIMARY} h-9 min-h-9 px-3.5 text-[13px]`}>
-            Compare with me
+            {t('compare')}
           </Link>
         )}
         {friendSlot}
@@ -212,7 +217,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
             </svg>
-            Rename
+            {t('rename')}
           </button>
         )}
         <button type="button" className={BTN_SMALL} onClick={copyLink}>
@@ -220,7 +225,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
             <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
             <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
           </svg>
-          <span aria-live="polite">{copied === 'ok' ? 'Copied' : copied === 'fail' ? 'Copy failed' : 'Copy link'}</span>
+          <span aria-live="polite">{copied === 'ok' ? t('copied') : copied === 'fail' ? t('copyFailed') : t('copyLink')}</span>
         </button>
         {isOwner && (
           <button type="button" className={`${BTN_SMALL} hover:border-pen hover:text-pen`} onClick={onLogout}>
@@ -229,7 +234,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
               <polyline points="16 17 21 12 16 7" />
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
-            Log out
+            {t('logout')}
           </button>
         )}
       </div>

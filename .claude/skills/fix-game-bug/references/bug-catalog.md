@@ -125,7 +125,7 @@ Each entry: **symptom → cause → fix**, with the commit or file where it happ
 
 ### 21. `tsc` fails in `.next/types/validator.ts`
 
-- **Symptom**: `Cannot find module '../../src/app/games/<x>/page.js'`.
+- **Symptom**: `Cannot find module '../../src/app/[locale]/games/<x>/page.js'`.
 - **Cause**: stale generated route types for a route folder that is now empty or deleted (the registration script lists empty directories).
 - **Fix**: delete the empty folder, or regenerate (`npx next typegen`) / `rm -rf .next/types`. Not a source bug.
 

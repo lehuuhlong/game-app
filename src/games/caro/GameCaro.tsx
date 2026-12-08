@@ -18,16 +18,23 @@ import type { BotLevel } from "@/lib/botMatch";
 import type { SignedMatchResult } from "@/types/socket";
 import { isSignedRecorder, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 const GRID_SIZE = 25;
 const TURN_SECONDS = 30;
 type Screen = "lobby" | "waiting" | "playing" | "finished";
+type StatusKey = "waiting" | "connected" | "opponentLeftWaiting" | "opponentLeft";
+type WinnerKey = "" | "draw" | "timeoutWin" | "disconnectWin" | "fiveWin" | "timeoutLoss" | "disconnectLoss" | "fiveLoss";
 
 function makeEmptyBoard(): CellValue[][] {
   return Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
 }
 
 export function GameCaro() {
+  const t = useTranslations("play.caro");
+  const tr = useTranslations("play.room");
+  const errorText = useErrorText();
   const { user, refreshUser, isLoading } = useAuth();
   const userRef = useRef(user);
   userRef.current = user;
@@ -45,7 +52,7 @@ export function GameCaro() {
   }, []);
   const [joinInput, setJoinInput] = useState("");
   const [joinError, setJoinError] = useState("");
-  const [statusMsg, setStatusMsg] = useState("Waiting for opponent...");
+  const [statusMsg, setStatusMsg] = useState<StatusKey>("waiting");
   const [copied, setCopied] = useState(false);
 
   // Room info
@@ -72,7 +79,7 @@ export function GameCaro() {
   const [players, setPlayers] = useState<{ id: string; username: string }[]>([]);
   const [roomId, setRoomId] = useState("");
   const [moveCount, setMoveCount] = useState(0);
-  const [winnerMsg, setWinnerMsg] = useState("");
+  const [winnerMsg, setWinnerMsg] = useState<WinnerKey>("");
 
   // Timer
   const [timeLeft, setTimeLeft] = useState(TURN_SECONDS);
@@ -137,22 +144,22 @@ export function GameCaro() {
     const isMe = !isDraw && winnerSymbol === mySymbolRef.current;
     
     if (isDraw) {
-      setWinnerMsg("It's a draw!");
+      setWinnerMsg("draw");
     } else if (isMe) {
       if (reason === "timeout") {
-        setWinnerMsg("Opponent timed out — you win!");
+        setWinnerMsg("timeoutWin");
       } else if (reason === "disconnect") {
-        setWinnerMsg("Opponent left the match — you win!");
+        setWinnerMsg("disconnectWin");
       } else {
-        setWinnerMsg("You win with five in a row!");
+        setWinnerMsg("fiveWin");
       }
     } else {
       if (reason === "timeout") {
-        setWinnerMsg("Your turn timed out — you lose.");
+        setWinnerMsg("timeoutLoss");
       } else if (reason === "disconnect") {
-        setWinnerMsg("You left the match.");
+        setWinnerMsg("disconnectLoss");
       } else {
-        setWinnerMsg("Your opponent made five in a row.");
+        setWinnerMsg("fiveLoss");
       }
     }
 
@@ -261,7 +268,7 @@ export function GameCaro() {
       if (room.players.length >= 2) {
         allPlayersRef.current = room.players;
       }
-      setStatusMsg(room.players.length < 2 ? "Waiting for opponent..." : "2/2 players connected");
+      setStatusMsg(room.players.length < 2 ? "waiting" : "connected");
       setScreen("waiting");
     });
 
@@ -271,7 +278,7 @@ export function GameCaro() {
       if (room.players.length >= 2) {
         allPlayersRef.current = room.players;
       }
-      setStatusMsg("2/2 players connected");
+      setStatusMsg("connected");
     });
 
     socket.on("player_left", ({ room }: any) => {
@@ -295,10 +302,10 @@ export function GameCaro() {
           moveCountRef.current = 0;
         } else {
           setScreen("waiting");
-          setStatusMsg("Opponent left. Waiting for another player...");
+          setStatusMsg("opponentLeftWaiting");
         }
       } else {
-        setStatusMsg("Opponent left.");
+        setStatusMsg("opponentLeft");
       }
     });
 
@@ -478,14 +485,14 @@ export function GameCaro() {
   const isMyTurn = currentTurn === mySymbolRef.current;
   const timerPercent = (timeLeft / TURN_SECONDS) * 100;
   const timerColor = timeLeft <= 5 ? "bg-pen" : timeLeft <= 10 ? "bg-tape-gold" : "bg-accent";
-  const resultOutcome: MatchOutcome = winnerMsg.includes("win") ? "win" : winnerMsg.includes("draw") ? "draw" : "loss";
+  const resultOutcome: MatchOutcome = winnerMsg.endsWith("Win") ? "win" : winnerMsg === "draw" ? "draw" : "loss";
 
   return (
     <>
       {showLogin && (
         <LoginModal
-          title="Enter your username"
-          subtitle="You need a username to play online Caro"
+          title={tr("loginTitle")}
+          subtitle={tr("loginSubtitleOnline", { game: "Caro" })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -497,8 +504,8 @@ export function GameCaro() {
           <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Caro</h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
             {botGame
-              ? "5 in a row to win — practice vs bot • untimed"
-              : `5 in a row to win — online multiplayer or practice vs bot • ${TURN_SECONDS}s per turn online`}
+              ? t("subtitleBot")
+              : t("subtitle", { seconds: TURN_SECONDS })}
           </p>
         </div>
 
@@ -521,8 +528,8 @@ export function GameCaro() {
           >
             <BotSetupCard<Player>
               sides={[
-                { id: "X", label: "X (moves first)" },
-                { id: "O", label: "O (moves second)" },
+                { id: "X", label: t("sideX") },
+                { id: "O", label: t("sideO") },
               ]}
               defaultSide="X"
               signedIn={!!user}
@@ -531,30 +538,30 @@ export function GameCaro() {
             />
 
             <div className="relative space-y-4 p-5 sm:p-6">
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
-              <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("createTitle")}</h2>
+              <p className="text-sm text-foreground-secondary">{tr("createBody")}</p>
               <button onClick={handleCreateRoom} className={`${BTN_PRIMARY} w-full`}>
-                Create Room
+                {tr("create")}
               </button>
             </div>
 
             <div className="relative space-y-3 p-5 sm:p-6">
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("joinTitle")}</h2>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={joinInput}
                   onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && handleJoinRoom()}
-                  placeholder="Room code..."
+                  placeholder={tr("codePlaceholder")}
                   maxLength={6}
                   className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
                 />
                 <button onClick={handleJoinRoom} className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}>
-                  Join
+                  {tr("join")}
                 </button>
               </div>
-              {joinError && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{joinError}</p>}
+              {joinError && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{errorText(joinError)}</p>}
             </div>
           </motion.div>
         )}
@@ -564,10 +571,10 @@ export function GameCaro() {
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md mx-auto text-center">
             <div className="sheet taped relative space-y-5 rounded-[6px] p-8">
               <div className="mx-auto h-12 w-12 rounded-full border-[3px] border-accent border-t-transparent motion-safe:animate-spin" />
-              <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>{statusMsg}</h2>
+              <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>{tr(statusMsg)}</h2>
 
               <div className="sticky-note relative mx-auto max-w-xs p-5 [--note-rot:-1.5deg]">
-                <p className={`${LABEL} mb-1 text-[#5b5230]`}>Room code</p>
+                <p className={`${LABEL} mb-1 text-[#5b5230]`}>{tr("code")}</p>
                 <div className="flex items-center justify-center gap-3">
                   <p className="text-4xl font-extrabold text-accent font-mono tracking-widest">{roomId}</p>
                   <button
@@ -577,8 +584,8 @@ export function GameCaro() {
                       setTimeout(() => setCopied(false), 2000);
                     }}
                     className={`rounded-[8px] border-[1.5px] border-accent/40 bg-paper/70 p-2 text-accent transition-colors hover:bg-paper ${FOCUS}`}
-                    title="Copy Room Code"
-                    aria-label="Copy room code"
+                    title={tr("copy")}
+                    aria-label={tr("copy")}
                   >
                     {copied ? (
                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -587,8 +594,8 @@ export function GameCaro() {
                     )}
                   </button>
                 </div>
-                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">Share it with your friend</p>
-                <p className="mt-1 font-hand text-[14px] font-bold text-pen">The room closes in 3 minutes if the match does not start</p>
+                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">{tr("share")}</p>
+                <p className="mt-1 font-hand text-[14px] font-bold text-pen">{tr("closesSoon")}</p>
               </div>
 
               <div className="space-y-1 text-sm text-foreground-secondary">
@@ -601,7 +608,7 @@ export function GameCaro() {
                 ))}
               </div>
 
-              <button onClick={handleLeaveRoom} className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}>Cancel</button>
+              <button onClick={handleLeaveRoom} className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}>{tr("cancel")}</button>
             </div>
           </motion.div>
         )}
@@ -627,18 +634,18 @@ export function GameCaro() {
               {screen === "finished" && (
                 <ResultNote
                   outcome={resultOutcome}
-                  title={resultOutcome === "win" ? "Victory!" : resultOutcome === "draw" ? "Draw Game" : "Defeat"}
-                  detail={winnerMsg}
+                  title={resultOutcome === "win" ? tr("victory") : resultOutcome === "draw" ? tr("drawGame") : tr("defeat")}
+                  detail={winnerMsg ? t(`result.${winnerMsg}`) : ""}
                 >
                   <button
                     onClick={handleRematch}
                     disabled={players.length < 2}
                     className={`${BTN_PRIMARY} w-full`}
                   >
-                    {players.length < 2 ? "Waiting for opponent..." : "Rematch"}
+                    {players.length < 2 ? tr("waiting") : tr("rematch")}
                   </button>
                   <button onClick={handleLeaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
-                    Leave Room
+                    {tr("leaveRoom")}
                   </button>
                 </ResultNote>
               )}
@@ -647,10 +654,10 @@ export function GameCaro() {
               {timerActive && screen === "playing" && (
                 <div className="sheet relative rounded-[6px] p-4 text-center">
                   <p className={`${LABEL} mb-2 ${isMyTurn ? "text-pen" : "text-foreground-muted"}`}>
-                    {isMyTurn ? <span className="hl">Your turn</span> : "Opponent's turn"}
+                    {isMyTurn ? <span className="hl">{tr("yourTurn")}</span> : tr("opponentTurn")}
                   </p>
                   <p className={`font-mono text-4xl font-extrabold tabular-nums ${timeLeft <= 5 ? "text-pen motion-safe:animate-pulse" : "text-foreground"}`}>
-                    {timeLeft}s
+                    {tr("seconds", { s: timeLeft })}
                   </p>
                   <div className="mt-2 h-1.5 rounded-full bg-border overflow-hidden">
                     <motion.div
@@ -666,7 +673,7 @@ export function GameCaro() {
               {!timerActive && screen === "playing" && (
                 <div className="sheet relative rounded-[6px] p-4 text-center">
                   <p className={`font-hand text-[17px] font-bold ${isMyTurn ? "text-accent" : "text-foreground-muted"}`}>
-                    {isMyTurn ? <span className="hl">Make the first move!</span> : "Waiting for the first move…"}
+                    {isMyTurn ? <span className="hl">{tr("firstMoveMine")}</span> : tr("firstMoveTheirs")}
                   </p>
                 </div>
               )}
@@ -674,7 +681,7 @@ export function GameCaro() {
               {/* Room + players */}
               <div className="sheet relative space-y-3 rounded-[6px] p-4">
                 <div className="flex items-center justify-between">
-                  <span className={`${LABEL} text-pen`}>Room</span>
+                  <span className={`${LABEL} text-pen`}>{tr("room")}</span>
                   <span className="font-mono font-bold text-accent text-sm">{roomId}</span>
                 </div>
 
@@ -698,7 +705,7 @@ export function GameCaro() {
                       <span className={`font-hand text-[22px] font-bold leading-none ${symbol === "X" ? "text-accent" : "text-pen"}`}>{symbol}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">
-                          {p.username} {isMySymbol && <span className="text-xs text-foreground-muted font-normal">(you)</span>}
+                          {p.username} {isMySymbol && <span className="text-xs text-foreground-muted font-normal">{tr("you")}</span>}
                         </p>
                       </div>
                     </div>
@@ -707,13 +714,13 @@ export function GameCaro() {
               </div>
 
               <div className="sheet relative rounded-[6px] p-4">
-                <p className={`${LABEL} mb-1 text-pen`}>Moves</p>
+                <p className={`${LABEL} mb-1 text-pen`}>{tr("moves")}</p>
                 <p className="font-mono text-2xl font-extrabold tabular-nums text-foreground">{moveCount}</p>
               </div>
 
               {screen === "playing" && (
                 <button onClick={handleLeaveRoom} className={`w-full rounded-[10px] border-[1.5px] border-border bg-surface py-2 text-sm font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}>
-                  Leave Room
+                  {tr("leaveRoom")}
                 </button>
               )}
             </div>

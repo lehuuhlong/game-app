@@ -5,6 +5,8 @@
 
 import { GAMES, MULTIPLAYER_GAMES } from '@/config/games';
 import { isEloGame } from '@/config/elo';
+import { useMemo } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
 
 export interface BoardLevel {
   id: string;
@@ -131,14 +133,32 @@ export function formatClock(seconds: number) {
 }
 
 const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-const pts = (v: number) => `${v.toLocaleString('en-US')} pts`;
-const plural = (v: number, word: string) => `${v} ${word}${v === 1 ? '' : 's'}`;
+
+/**
+ * Board lines in the interface language: `t` reads `leaderboard.board.*`, `num` formats a
+ * number for the locale. Built by `useBoardText()` in the components.
+ */
+export interface BoardText {
+  t: (key: string, values?: Record<string, string | number>) => string;
+  num: (v: number) => string;
+}
 
 type RawRow = Record<string, unknown> & { rank: number; username: string; avatarUrl: string | null };
 
+/** A difficulty tab's label in the interface language (`leaderboard.board.levels.*`). */
+export function levelLabel(game: BoardGame, level: BoardLevel, { t }: BoardText): string {
+  if (game.id === 'nonogram') return level.label;
+  if (game.id === 'wordle' && /^\d$/.test(level.id)) return t('levels.inN', { n: Number(level.id) });
+  if (game.id === 'typecomet' && level.id === 'rating') return t('levels.duelRating');
+  return t(`levels.${level.id}`);
+}
+
 /** Reads one `/api/leaderboard` row for the given game (and level). */
-export function toRow(game: BoardGame, level: string | undefined, raw: RawRow): BoardRow {
+export function toRow(game: BoardGame, level: string | undefined, raw: RawRow, { t, num }: BoardText): BoardRow {
   const base = { rank: raw.rank, username: raw.username, avatarUrl: raw.avatarUrl ?? null };
+  const pts = (v: number) => t('pts', { value: num(v) });
+  const wins = (v: number) => t('wins', { count: v });
+  const record = () => t('record', { rate: n(raw.winRate), total: n(raw.total) });
 
   if (level === 'rating') {
     const rating = n(raw.rating);
@@ -146,71 +166,53 @@ export function toRow(game: BoardGame, level: string | undefined, raw: RawRow): 
     const record = `${n(raw.wins)}–${n(raw.losses)}${draws ? `–${draws}` : ''}`;
     return {
       ...base,
-      primary: `${rating.toLocaleString('en-US')} Elo`,
-      detail: raw.provisional ? `${record} · provisional` : `${record} · peak ${n(raw.peak).toLocaleString('en-US')}`,
+      primary: t('elo', { value: num(rating) }),
+      detail: raw.provisional ? t('provisional', { record }) : t('peak', { record, peak: num(n(raw.peak)) }),
       value: rating,
       metric: 'rating',
     };
   }
 
   if (game.duel) {
-    const wins = n(raw.wins);
-    return {
-      ...base,
-      primary: plural(wins, 'win'),
-      detail: `${n(raw.winRate)}% · ${n(raw.total)} played`,
-      value: wins,
-      metric: 'wins',
-    };
+    const won = n(raw.wins);
+    return { ...base, primary: wins(won), detail: record(), value: won, metric: 'wins' };
   }
 
   switch (game.id) {
     case 'minesweeper':
     case 'sudoku':
     case 'nonogram':
-      return { ...base, primary: formatClock(n(raw.time)), detail: 'clear time', value: n(raw.time), metric: 'time' };
+      return { ...base, primary: formatClock(n(raw.time)), detail: t('clearTime'), value: n(raw.time), metric: 'time' };
     case 'wordle': {
       if (level && level !== 'overall') {
         const count = n(raw.count);
         return {
           ...base,
-          primary: `${count} solved in ${level}`,
-          detail: `${n(raw.share)}% of their wins`,
+          primary: t('solvedIn', { count, guesses: level }),
+          detail: t('shareOfWins', { share: n(raw.share) }),
           value: count,
           metric: 'solves',
         };
       }
-      const wins = n(raw.wins);
-      return {
-        ...base,
-        primary: plural(wins, 'win'),
-        detail: `${n(raw.winRate)}% · ${n(raw.total)} played`,
-        value: wins,
-        metric: 'wins',
-      };
+      const won = n(raw.wins);
+      return { ...base, primary: wins(won), detail: record(), value: won, metric: 'wins' };
     }
     case '2048': {
       const tile = n(raw.highestTile);
-      return { ...base, primary: pts(n(raw.score)), detail: tile ? `${tile} tile` : undefined, value: n(raw.score), metric: 'points' };
+      return { ...base, primary: pts(n(raw.score)), detail: tile ? t('tile', { tile }) : undefined, value: n(raw.score), metric: 'points' };
     }
     case 'aimtrainer':
-      return { ...base, primary: pts(n(raw.score)), detail: `${n(raw.accuracy)}% accuracy`, value: n(raw.score), metric: 'points' };
+      return { ...base, primary: pts(n(raw.score)), detail: t('accuracy', { value: n(raw.accuracy) }), value: n(raw.score), metric: 'points' };
     case 'typecomet': {
       if (level !== 'duel') return { ...base, primary: pts(n(raw.score)), value: n(raw.score), metric: 'points' };
-      const wins = n(raw.wins);
-      return {
-        ...base,
-        primary: plural(wins, 'win'),
-        detail: `${n(raw.winRate)}% · ${n(raw.total)} played`,
-        value: wins,
-        metric: 'wins',
-      };
+      const won = n(raw.wins);
+      return { ...base, primary: wins(won), detail: record(), value: won, metric: 'wins' };
     }
     case 'pikachu':
       return {
         ...base,
         primary: pts(n(raw.score)),
-        detail: raw.highestLevel ? `level ${n(raw.highestLevel)}` : undefined,
+        detail: raw.highestLevel ? t('level', { level: n(raw.highestLevel) }) : undefined,
         value: n(raw.score),
         metric: 'points',
       };
@@ -220,43 +222,54 @@ export function toRow(game: BoardGame, level: string | undefined, raw: RawRow): 
 }
 
 /** How far `leader` is ahead of `next`, phrased for the stage ("7 wins clear of King2048"). */
-export function leadLine(leader: BoardRow, next: BoardRow | undefined) {
+export function leadLine(leader: BoardRow, next: BoardRow | undefined, { t, num }: BoardText) {
   if (!next) return null;
   const gap = Math.round(Math.abs(leader.value - next.value));
-  if (gap === 0) return `Level with ${next.username}`;
+  const name = next.username;
+  if (gap === 0) return t('lead.level', { name });
   switch (leader.metric) {
     case 'time':
-      return `${gap}s faster than ${next.username}`;
+      return t('lead.time', { gap, name });
     case 'wins':
-      return `${plural(gap, 'win')} clear of ${next.username}`;
+      return t('lead.wins', { count: gap, name });
     case 'solves':
-      return `${gap} more than ${next.username}`;
+      return t('lead.solves', { gap, name });
     case 'rating':
-      return `${gap.toLocaleString('en-US')} Elo above ${next.username}`;
+      return t('lead.rating', { gap: num(gap), name });
     default:
-      return `${gap.toLocaleString('en-US')} pts clear of ${next.username}`;
+      return t('lead.points', { gap: num(gap), name });
   }
 }
 
 /** What it takes to move up one place ("3 wins to #3"). */
-export function climbLine(me: BoardRow, above: BoardRow | undefined) {
+export function climbLine(me: BoardRow, above: BoardRow | undefined, { t, num }: BoardText) {
   if (!above) return null;
   const gap = Math.round(Math.abs(above.value - me.value));
-  const target = `#${above.rank}`;
+  const rank = above.rank;
   switch (me.metric) {
     case 'time':
-      return gap === 0 ? `Tied with ${target}` : `${gap}s faster takes ${target}`;
+      return gap === 0 ? t('climb.tied', { rank }) : t('climb.time', { gap, rank });
     case 'wins':
-      return `${plural(gap + 1, 'win')} to ${target}`;
+      return t('climb.wins', { count: gap + 1, rank });
     case 'solves':
-      return `${gap + 1} more to ${target}`;
+      return t('climb.solves', { gap: gap + 1, rank });
     case 'rating':
-      return `${(gap + 1).toLocaleString('en-US')} Elo to ${target}`;
+      return t('climb.rating', { gap: num(gap + 1), rank });
     default:
-      return `${(gap + 1).toLocaleString('en-US')} pts to ${target}`;
+      return t('climb.points', { gap: num(gap + 1), rank });
   }
 }
 
 export function initialOf(username: string) {
   return Array.from(username.trim())[0]?.toUpperCase() ?? '?';
+}
+
+/** `BoardText` for the current interface language. */
+export function useBoardText(): BoardText {
+  const t = useTranslations('leaderboard.board');
+  const format = useFormatter();
+  return useMemo(
+    () => ({ t: t as unknown as BoardText['t'], num: (v: number) => format.number(v) }),
+    [t, format],
+  );
 }

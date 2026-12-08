@@ -2,8 +2,11 @@
 
 import { useAimTrainer } from './useAimTrainer';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 
 export function GameAimTrainer() {
+  const t = useTranslations('play.aimtrainer');
+  const tc = useTranslations('play.common');
   const {
     gameState,
     score,
@@ -27,22 +30,22 @@ export function GameAimTrainer() {
           <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
             Aim <span className="text-pen">Trainer</span>
           </h1>
-          <p className="text-foreground-secondary text-sm">Improve your mouse precision and speed</p>
+          <p className="text-foreground-secondary text-sm">{t('subtitle')}</p>
         </div>
         
         {gameState === 'playing' && (
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5 sm:min-w-[76px] sm:px-4">
-              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Score</span>
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">{tc('score')}</span>
               <span className="font-mono text-lg font-bold tabular-nums text-foreground">{score}</span>
             </div>
             <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5 sm:min-w-[76px] sm:px-4">
-              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Acc</span>
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">{t('acc')}</span>
               <span className="font-mono text-lg font-bold tabular-nums text-accent">{accuracy}%</span>
             </div>
             <div className="flex min-w-[64px] flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3 py-1.5 sm:min-w-[76px] sm:px-4">
-              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">Time</span>
-              <span className={`font-mono text-lg font-bold tabular-nums ${timeLeft <= 5 ? 'text-pen' : 'text-foreground'}`}>{timeLeft}s</span>
+              <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">{t('time')}</span>
+              <span className={`font-mono text-lg font-bold tabular-nums ${timeLeft <= 5 ? 'text-pen' : 'text-foreground'}`}>{t('seconds', { s: timeLeft })}</span>
             </div>
           </div>
         )}
@@ -66,7 +69,7 @@ export function GameAimTrainer() {
                 onClick={startGame}
                 className="btn-ink h-14 px-8 text-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                Start Training
+                {t('start')}
               </button>
             </motion.div>
           )}
@@ -80,17 +83,17 @@ export function GameAimTrainer() {
             >
               <div role="status" className="sticky-note taped relative mx-4 flex w-full max-w-sm flex-col items-center gap-3 px-8 pb-7 pt-9 [--note-rot:-1.2deg]">
                 <span aria-hidden="true" className="stamp stamp-in absolute -right-3 -top-4 h-14 w-14 bg-paper/85 text-[14px] [--stamp-delay:0.2s] [--stamp-rot:12deg]">
-                  Time!
+                  {t('stamp')}
                 </span>
-                <h2 className="font-hand text-[2rem] font-bold leading-none">Time&apos;s Up!</h2>
+                <h2 className="font-hand text-[2rem] font-bold leading-none">{t('timesUp')}</h2>
 
                 <div className="my-2 grid w-full grid-cols-2 gap-3">
                   <div className="flex flex-col items-center rounded-[4px] border border-[#2b2614]/15 bg-paper/60 p-3">
-                    <span className="font-hand text-[14px] font-bold text-[#5b5230]">Score</span>
+                    <span className="font-hand text-[14px] font-bold text-[#5b5230]">{tc('score')}</span>
                     <span className="font-mono text-3xl font-black tabular-nums text-[#2b2614]">{score}</span>
                   </div>
                   <div className="flex flex-col items-center rounded-[4px] border border-[#2b2614]/15 bg-paper/60 p-3">
-                    <span className="font-hand text-[14px] font-bold text-[#5b5230]">Accuracy</span>
+                    <span className="font-hand text-[14px] font-bold text-[#5b5230]">{t('accuracy')}</span>
                     <span className="font-mono text-3xl font-black tabular-nums text-accent">{accuracy}%</span>
                   </div>
                 </div>
@@ -100,13 +103,13 @@ export function GameAimTrainer() {
                     onClick={() => setGameState('menu')}
                     className="btn-pencil h-11 flex-1 px-4 text-[14px]"
                   >
-                    Main Menu
+                    {t('mainMenu')}
                   </button>
                   <button
                     onClick={startGame}
                     className="btn-ink h-11 flex-1 px-4 text-[14px]"
                   >
-                    Play Again
+                    {tc('playAgain')}
                   </button>
                 </div>
               </div>

@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { PenArrow } from '@/components/notebook/doodles';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth, LoginModal } from '@/components/auth';
-import { usePikachuLogic } from './usePikachuLogic';
+import { usePikachuLogic, type PikachuNotice } from './usePikachuLogic';
+import { useLocale, useTranslations } from 'next-intl';
 import { PikachuTile } from './PikachuTile';
 import { ElectricPathOverlay } from './ElectricPathOverlay';
 import { useGameSession } from '@/hooks/useGameSession';
@@ -16,13 +17,51 @@ import {
   fetchPikachuDbProgress,
   formatSavedTime,
 } from './storage';
-import { PikachuSaveData } from './types';
+import { PikachuSaveData, type GravityType } from './types';
 import { getLevelConfig } from './constants';
 import { FOCUS } from '@/components/wall/ui';
 import { playSelectSound } from './sounds';
 
+/** Endless-mode gravity → its message key. */
+const ENDLESS_KEY: Record<GravityType, 'down' | 'left' | 'right' | 'centerV' | 'centerH' | 'up'> = {
+  none: 'down',
+  down: 'down',
+  left: 'left',
+  right: 'right',
+  'center-vertical': 'centerV',
+  'center-horizontal': 'centerH',
+  up: 'up',
+};
+const CAMPAIGN_LEVELS = 6;
+
 export function GamePikachu() {
+  const t = useTranslations('play.pikachu');
+  const tc = useTranslations('play.common');
+  const locale = useLocale();
   const { user, refreshUser } = useAuth();
+  const levelText = (level: number) => {
+    if (level <= CAMPAIGN_LEVELS) {
+      const k = `l${level}` as 'l1';
+      return { name: t(`levels.${k}.name`), description: t(`levels.${k}.desc`) };
+    }
+    const g = ENDLESS_KEY[getLevelConfig(level - 1).gravity];
+    const loop = Math.floor((level - 1) / CAMPAIGN_LEVELS) + 1;
+    return {
+      name: t('endlessName', { name: t(`endless.${g}.name`), loop }),
+      description: t('endlessDesc', { desc: t(`endless.${g}.desc`), loop }),
+    };
+  };
+  const noticeText = (n: PikachuNotice) => {
+    switch (n.key) {
+      case 'levelStart':
+        return t('notice.levelStart', { level: n.level, name: levelText(n.level).name });
+      case 'resumed':
+      case 'saved':
+        return t(`notice.${n.key}`, { level: n.level });
+      default:
+        return t(`notice.${n.key}`);
+    }
+  };
   const boardRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -357,7 +396,7 @@ export function GamePikachu() {
       setSavedProgress(saveData);
       setIsSaved(true);
       playSelectSound(isMuted);
-      showNotification(`Progress saved! You can resume from Level ${nextConfig.level} anytime.`, 3000);
+      showNotification({ key: 'saved', level: nextConfig.level }, 3000);
     }
 
     // Explicitly guarantee user score update to backend for leaderboard
@@ -500,11 +539,11 @@ export function GamePikachu() {
               Pikachu
             </h1>
             <span className="stamp h-auto w-auto rounded-[6px] border-2 px-2 py-0.5 text-[14px] tabular-nums [--stamp-rot:-4deg]">
-              Level {levelConfig.level}
+              {t('level', { level: levelConfig.level })}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-foreground-secondary mt-0.5">
-            {levelConfig.name} • {levelConfig.description}
+            {levelText(levelConfig.level).name} • {levelText(levelConfig.level).description}
           </p>
         </div>
 
@@ -513,7 +552,7 @@ export function GamePikachu() {
           {/* Score */}
           <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3.5 py-1.5 min-w-[70px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Score
+              {tc('score')}
             </span>
             <span className="font-mono text-sm sm:text-base font-bold text-foreground tabular-nums">
               {score.toLocaleString()}
@@ -523,7 +562,7 @@ export function GamePikachu() {
           {/* Best Score */}
           <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-3.5 py-1.5 min-w-[70px]">
             <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-              Best
+              {tc('best')}
             </span>
             <span className="font-mono text-sm sm:text-base font-bold text-accent tabular-nums" suppressHydrationWarning>
               {bestScore.toLocaleString()}
@@ -539,7 +578,7 @@ export function GamePikachu() {
                 ? 'bg-pen-light text-pen border-pen/30'
                 : 'bg-surface text-foreground-secondary border-border hover:text-foreground hover:bg-surface-hover'
             }`}
-            title={isMuted ? 'Unmute sound' : 'Mute sound'}
+            title={isMuted ? t('unmute') : t('mute')}
           >
             {isMuted ? (
               <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -577,7 +616,7 @@ export function GamePikachu() {
               <circle cx="12" cy="13.5" r="7.5" />
               <path d="M10 3h4M12 3v3M12 13.5V10" />
             </svg>
-            <span className="sr-only">Time left </span>
+            <span className="sr-only">{t('timeLeft')} </span>
             {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
           </span>
 
@@ -647,36 +686,36 @@ export function GamePikachu() {
                   aria-hidden="true"
                   className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.15s] [--stamp-rot:12deg]"
                 >
-                  Saved
+                  {t('resume.stamp')}
                 </span>
                 <h2 className="font-hand text-[1.75rem] font-bold leading-none text-accent mb-2">
-                  Resume your run
+                  {t('resume.title')}
                 </h2>
                 <p className="text-xs sm:text-sm text-foreground-secondary mb-4">
-                  Welcome back! You conquered Level {savedProgress.currentLevel}. Continue where you left off?
+                  {t('resume.body', { level: savedProgress.currentLevel })}
                 </p>
 
                 {/* Bento Stats */}
                 <div className="grid grid-cols-2 gap-2.5 mb-5 text-left">
                   <div className="rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3">
                     <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
-                      Next Stage
+                      {t('resume.next')}
                     </span>
                     <span className="text-xs sm:text-sm font-bold text-accent truncate block">
-                      Level {savedProgress.nextLevelIdx + 1}: {getLevelConfig(savedProgress.nextLevelIdx).name}
+                      {t('levelNamed', { level: savedProgress.nextLevelIdx + 1, name: levelText(savedProgress.nextLevelIdx + 1).name })}
                     </span>
                   </div>
                   <div className="rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3">
                     <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
-                      Carried Score
+                      {t('resume.carried')}
                     </span>
                     <span className="text-xs sm:text-sm font-mono font-bold text-foreground block">
-                      {savedProgress.score.toLocaleString()} pts
+                      {t('pts', { n: savedProgress.score })}
                     </span>
                   </div>
                   <div className="rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3">
                     <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
-                      Hints Available
+                      {t('resume.hints')}
                     </span>
                     <span className="block font-mono text-xs font-bold tabular-nums text-accent sm:text-sm">
                       {savedProgress.hintsLeft} / 3
@@ -684,10 +723,10 @@ export function GamePikachu() {
                   </div>
                   <div className="rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 p-3">
                     <span className="block font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen mb-0.5">
-                      Saved Time
+                      {t('resume.savedAt')}
                     </span>
                     <span className="text-xs sm:text-sm font-medium text-foreground-secondary block">
-                      {formatSavedTime(savedProgress.savedAt)}
+                      {formatSavedTime(savedProgress.savedAt, locale, t('justNow'))}
                     </span>
                   </div>
                 </div>
@@ -699,14 +738,14 @@ export function GamePikachu() {
                     onClick={handleResumeSavedGame}
                     className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                   >
-                    <span>Continue at Level {savedProgress.nextLevelIdx + 1}</span>
+                    <span>{t('resume.continue', { level: savedProgress.nextLevelIdx + 1 })}</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleStartNewGame}
                     className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                   >
-                    <span>Start a new game (Level 1)</span>
+                    <span>{t('resume.newGame')}</span>
                   </button>
                 </div>
               </motion.div>
@@ -724,14 +763,14 @@ export function GamePikachu() {
               className="absolute inset-0 z-40 bg-paper/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center"
             >
               <h2 className="font-hand text-[2rem] font-bold leading-none text-accent mb-4">
-                <span className="hl">Paused</span>
+                <span className="hl">{t('paused')}</span>
               </h2>
               <button
                 type="button"
                 onClick={togglePause}
                 className={`btn-ink h-11 px-6 text-[14px] ${FOCUS}`}
               >
-                Resume Game
+                {t('resumeGame')}
               </button>
             </motion.div>
           )}
@@ -742,11 +781,11 @@ export function GamePikachu() {
       <div className="w-full flex items-center justify-between gap-3 flex-wrap">
         {/* Status: Pairs left */}
         <div className="flex items-center gap-2 text-xs sm:text-sm text-foreground-secondary">
-          <span>Pairs Left:</span>
-          <span className="font-mono font-bold text-foreground">{pairsLeft} pairs</span>
+          <span>{t('pairsLeft')}</span>
+          <span className="font-mono font-bold text-foreground">{t('pairs', { count: pairsLeft })}</span>
           <span className="mx-1 text-border hidden sm:inline">|</span>
           <span className="hidden sm:inline text-xs text-foreground-muted">
-            Connect 2 identical tiles with at most 2 turns
+            {t('howTo')}
           </span>
         </div>
 
@@ -757,12 +796,12 @@ export function GamePikachu() {
             onClick={useHint}
             disabled={hintsLeft <= 0 || status !== 'playing'}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface text-xs sm:text-sm font-medium text-foreground-secondary hover:bg-surface-hover hover:text-foreground transition-colors disabled:opacity-40 disabled:pointer-events-none shadow-xs"
-            title="Hint (Max 3 for the run)"
+            title={t('hintTitle')}
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" />
             </svg>
-            <span>Hint</span>
+            <span>{t('hint')}</span>
             <span className="px-1.5 py-0.2 rounded-full bg-accent/10 text-accent font-mono text-[11px] font-bold">
               {hintsLeft} / 3
             </span>
@@ -778,7 +817,7 @@ export function GamePikachu() {
               <polyline points="1 4 1 10 7 10" />
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
             </svg>
-            <span>Restart</span>
+            <span>{tc('restart')}</span>
           </button>
         </div>
       </div>
@@ -792,7 +831,7 @@ export function GamePikachu() {
             exit={{ opacity: 0, y: -20 }}
             className="sticky-note fixed bottom-6 z-50 px-5 py-2.5 font-hand text-[16px] font-bold [--note-rot:-1deg]"
           >
-            {message}
+            {noticeText(message)}
           </motion.div>
         )}
       </AnimatePresence>
@@ -811,31 +850,31 @@ export function GamePikachu() {
               animate={{ scale: 1, y: 0 }}
               role="dialog"
               aria-modal="true"
-              aria-label={`Level ${levelConfig.level} cleared`}
+              aria-label={t('cleared.title', { level: levelConfig.level })}
               className="sticky-note taped relative w-full max-w-md px-6 pb-6 pt-8 text-center sm:px-8 [--note-color:var(--sticky-green)] [--note-rot:-1deg]"
             >
               <span
                 aria-hidden="true"
                 className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.2s] [--stamp-rot:12deg]"
               >
-                Clear
+                {t('cleared.stamp')}
               </span>
-              <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">Level {levelConfig.level} cleared!</h2>
+              <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">{t('cleared.title', { level: levelConfig.level })}</h2>
               <p className="text-sm text-[#5b5230] mb-5">
-                {levelConfig.level === 6
-                  ? 'Congratulations! You conquered the main campaign! Ready for Endless Mode?'
-                  : levelConfig.level > 6
-                    ? `Endless Loop Master! You completed ${levelConfig.name}.`
-                    : `You have successfully conquered ${levelConfig.name}.`}
+                {levelConfig.level === CAMPAIGN_LEVELS
+                  ? t('cleared.campaign')
+                  : levelConfig.level > CAMPAIGN_LEVELS
+                    ? t('cleared.endless', { name: levelText(levelConfig.level).name })
+                    : t('cleared.normal', { name: levelText(levelConfig.level).name })}
               </p>
 
               <div className="grid grid-cols-2 gap-3 mb-6">
                 <div className="rounded-[6px] bg-paper/80 p-3">
-                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">Time bonus</span>
-                  <span className="font-mono text-lg font-bold tabular-nums text-accent">+{timeLeft * 10} pts</span>
+                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">{t('cleared.timeBonus')}</span>
+                  <span className="font-mono text-lg font-bold tabular-nums text-accent">+{t('pts', { n: timeLeft * 10 })}</span>
                 </div>
                 <div className="rounded-[6px] bg-paper/80 p-3">
-                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">Total score</span>
+                  <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">{t('cleared.total')}</span>
                   <span className="font-mono text-lg font-bold tabular-nums text-[#2b2614]">{score.toLocaleString()}</span>
                 </div>
               </div>
@@ -847,9 +886,9 @@ export function GamePikachu() {
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
                   <span>
-                    {levelConfig.level === 6
-                      ? 'Enter Endless Mode (Level 7)'
-                      : `Next: Level ${levelConfig.level + 1}`}
+                    {levelConfig.level === CAMPAIGN_LEVELS
+                      ? t('endlessCta')
+                      : t('cleared.next', { level: levelConfig.level + 1 })}
                   </span>
                   <PenArrow className="h-3 w-6" draw={false} />
                 </button>
@@ -861,7 +900,7 @@ export function GamePikachu() {
                     disabled={isSaved}
                     className={`btn-pencil h-11 px-3 text-[13px] ${FOCUS} ${isSaved ? 'cursor-default text-accent' : ''}`}
                   >
-                    <span>{isSaved ? 'Saved!' : 'Save Progress'}</span>
+                    <span>{isSaved ? t('cleared.saved') : t('cleared.save')}</span>
                   </button>
 
                   <Link
@@ -871,7 +910,7 @@ export function GamePikachu() {
                     }}
                     className={`btn-pencil h-11 px-3 text-[13px] ${FOCUS}`}
                   >
-                    <span>Save &amp; Exit</span>
+                    <span>{t('cleared.saveExit')}</span>
                   </Link>
                 </div>
               </div>
@@ -894,22 +933,22 @@ export function GamePikachu() {
               animate={{ scale: 1, y: 0 }}
               role="dialog"
               aria-modal="true"
-              aria-label="Time's up"
+              aria-label={t('over.aria')}
               className="sticky-note taped relative w-full max-w-md px-6 pb-6 pt-8 text-center sm:px-8 [--note-color:var(--sticky-pink)] [--note-rot:1deg]"
             >
               <span
                 aria-hidden="true"
                 className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.2s] [--stamp-rot:12deg]"
               >
-                Time!
+                {t('over.stamp')}
               </span>
-              <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">Time&apos;s up!</h2>
+              <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">{t('over.title')}</h2>
               <p className="text-sm text-[#5b5230] mb-5">
-                You reached Level {levelConfig.level} ({levelConfig.name}).
+                {t('over.body', { level: levelConfig.level, name: levelText(levelConfig.level).name })}
               </p>
 
               <div className="rounded-[6px] bg-paper/80 p-4 mb-5">
-                <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">Final score</span>
+                <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">{t('finalScore')}</span>
                 <span className="font-mono text-2xl font-bold tabular-nums text-[#2b2614]">{score.toLocaleString()}</span>
               </div>
 
@@ -919,13 +958,13 @@ export function GamePikachu() {
                   onClick={handleRestart}
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  Play Again
+                  {tc('playAgain')}
                 </button>
                 <Link
                   href="/leaderboard?game=pikachu"
                   className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  View Leaderboard
+                  {tc('viewLeaderboard')}
                 </Link>
               </div>
             </motion.div>
@@ -947,7 +986,7 @@ export function GamePikachu() {
               animate={{ scale: 1, y: 0 }}
               role="dialog"
               aria-modal="true"
-              aria-label="All stages cleared"
+              aria-label={t('victory.aria')}
               className="sticky-note taped relative w-full max-w-md px-6 pb-6 pt-8 text-center sm:px-8 [--note-rot:-1deg]"
             >
               <span
@@ -957,12 +996,12 @@ export function GamePikachu() {
                 6/6
               </span>
               <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">
-                <span className="hl">Onet master!</span>
+                <span className="hl">{t('victory.title')}</span>
               </h2>
-              <p className="text-sm text-[#5b5230] mb-5">Incredible! You have conquered all 6 stages of Pikachu!</p>
+              <p className="text-sm text-[#5b5230] mb-5">{t('victory.body')}</p>
 
               <div className="rounded-[6px] bg-paper/80 p-4 mb-5">
-                <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">Final score</span>
+                <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">{t('finalScore')}</span>
                 <span className="font-mono text-3xl font-bold tabular-nums text-[#2b2614]">{score.toLocaleString()}</span>
               </div>
 
@@ -972,7 +1011,7 @@ export function GamePikachu() {
                   onClick={() => void handleNextLevel()}
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  <span>Enter Endless Mode (Level 7)</span>
+                  <span>{t('endlessCta')}</span>
                   <PenArrow className="h-3 w-6" draw={false} />
                 </button>
                 <button
@@ -980,13 +1019,13 @@ export function GamePikachu() {
                   onClick={handleRestart}
                   className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  <span>Play again from Level 1</span>
+                  <span>{t('victory.again')}</span>
                 </button>
                 <Link
                   href="/leaderboard?game=pikachu"
                   className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  View Leaderboard
+                  {tc('viewLeaderboard')}
                 </Link>
               </div>
             </motion.div>
@@ -997,11 +1036,11 @@ export function GamePikachu() {
       {/* ── 9. Login Modal ─────────────────────────────────────────── */}
       {showLogin && (
         <LoginModal
-          title={status === 'game_over' ? 'Save your score!' : 'Level Cleared!'}
+          title={status === 'game_over' ? tc('saveTitle') : t('login.title')}
           subtitle={
             status === 'game_over'
-              ? `You scored ${score.toLocaleString()} points! Choose a username to save your score to the leaderboard.`
-              : `Level ${levelConfig.level} conquered with ${score.toLocaleString()} points! Choose a username to save your progress.`
+              ? t('login.over', { score })
+              : t('login.cleared', { level: levelConfig.level, score })
           }
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 const emptySubscribe = () => () => {};
 function useIsClient() {
@@ -109,12 +110,13 @@ export function PortalDialog({
   panelClassName = "",
   backdropClassName = "",
   showCloseButton,
-  closeLabel = "Close dialog",
+  closeLabel,
   initialFocusRef,
   children,
 }: PortalDialogProps) {
   const isClient = useIsClient();
   const reduceMotion = useReducedMotion();
+  const t = useTranslations("common");
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pointerDownOnBackdropRef = useRef(false);
@@ -257,7 +259,7 @@ export function PortalDialog({
             type="button"
             data-dialog-close="true"
             onClick={() => onCloseRef.current?.()}
-            aria-label={closeLabel}
+            aria-label={closeLabel ?? t("closeDialog")}
             className="absolute right-2.5 top-2.5 z-20 inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] text-foreground-secondary transition-colors hover:bg-surface-hover hover:text-pen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <svg

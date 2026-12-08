@@ -23,6 +23,11 @@ type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 const SOCKET_URL =
   process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:4000";
 
+/** The lobby status line, as `play.billiards.lobby.status` (or `play.room`) keys. */
+export type BilliardsStatus =
+  | { key: "waitingJoin" | "opponentLeftRoom" | "opponentLeftWaiting" }
+  | { key: "joined"; name: string };
+
 export type MultiplayerScreen = "lobby" | "waiting" | "playing";
 
 interface UseBilliardsMultiplayerOptions {
@@ -48,7 +53,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
   const [room, setRoom] = useState<Room | null>(null);
   const [roomId, setRoomId] = useState<string>("");
   const [myPlayerNum, setMyPlayerNum] = useState<1 | 2 | null>(null);
-  const [statusMsg, setStatusMsg] = useState<string>("");
+  const [statusMsg, setStatusMsg] = useState<BilliardsStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
 
@@ -92,26 +97,26 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
 
       if (r.players.length === 1) {
         setScreen("waiting");
-        setStatusMsg("Waiting for opponent to join...");
+        setStatusMsg({ key: "waitingJoin" });
         setMyPlayerNum(1);
       } else if (r.players.length === 2) {
         // Player 2 joined
         const pNum = r.players[0].id === playerId ? 1 : 2;
         setMyPlayerNum(pNum);
         setScreen("playing");
-        setStatusMsg("");
+        setStatusMsg(null);
       }
     });
 
     socket.on("player_joined", ({ player, room: r }) => {
       setRoom(r);
-      setStatusMsg(`${player.username} joined! Starting match...`);
+      setStatusMsg({ key: "joined", name: player.username });
     });
 
     socket.on("player_left", ({ room: r }) => {
       setRoom(r);
       if (screenRef.current === "playing") {
-        setStatusMsg("Opponent left the room.");
+        setStatusMsg({ key: "opponentLeftRoom" });
         setError("Opponent disconnected.");
         // Fallback: if in game and opponent left, award win to remaining player
         if (myPlayerNumRef.current) {
@@ -121,7 +126,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
           });
         }
       } else if (r.status === "waiting") {
-        setStatusMsg("Opponent left. Waiting for another player...");
+        setStatusMsg({ key: "opponentLeftWaiting" });
       }
     });
 
@@ -140,7 +145,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
       setMyPlayerNum(assignedNum);
       myPlayerNumRef.current = assignedNum;
       setScreen("playing");
-      setStatusMsg("");
+      setStatusMsg(null);
       setError(null);
       optionsRef.current.onGameStarted?.();
     });
@@ -266,7 +271,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     setMyPlayerNum(null);
     setError(null);
     setJoinError(null);
-    setStatusMsg("");
+    setStatusMsg(null);
   }, []);
 
   const restartOnlineGame = useCallback(() => {

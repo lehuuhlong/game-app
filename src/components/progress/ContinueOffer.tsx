@@ -13,13 +13,15 @@
  *   <ContinueOffer controller={cont} />
  */
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CONTINUE_RULES, continueCost, normalizeStage } from "@/config/progression/continues";
 import { useProgress } from "./ProgressProvider";
 import { CoinIcon } from "./icons";
 import { useDailyMode } from "@/components/daily/DailyContext";
+import { useFormatter, useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 const OFFER_SECONDS = 10;
 /** Keys held or mashed when the run ended (Space to jump, Enter to restart) never pay. */
@@ -176,8 +178,14 @@ export function useContinue(game: string, enabledByGame: boolean) {
 
 export type ContinueController = ReturnType<typeof useContinue>;
 
+/** Stage words in CONTINUE_RULES (`stageLabel`), each a `continueOffer.stage` select case. */
+const STAGE_KINDS = ["Tier", "Level", "Stage", "Wave", "Sector", "Difficulty"];
+
 export function ContinueOffer({ controller }: { controller: ContinueController }) {
   const { phase, quote, error, accept, decline } = controller;
+  const t = useTranslations("continueOffer");
+  const format = useFormatter();
+  const errorText = useErrorText();
   const open = phase === "offering" || phase === "paying";
   const checking = phase === "checking";
   const reduce = useReducedMotion();
@@ -287,17 +295,21 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
           >
             <CountdownRing onDone={decline} reduce={Boolean(reduce)} />
             <h2 id={titleId} className="font-hand text-[1.75rem] font-bold leading-tight">
-              Continue this run?
+              {t("title")}
             </h2>
             <p className="mt-1 text-sm text-[#5b5230]">
-              {quote.stageLabel} <span className="font-mono tabular-nums">{quote.stage}</span> · one continue per run
+              {t.rich("stage", {
+                kind: STAGE_KINDS.includes(quote.stageLabel) ? quote.stageLabel : "Stage",
+                stage: quote.stage,
+                n: (c) => <span className="font-mono tabular-nums">{c}</span>,
+              })}
             </p>
             <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#5b5230]">
-              <CoinIcon size={12} /> You have {quote.coins.toLocaleString("en-US")}
+              <CoinIcon size={12} /> {t("youHave", { coins: format.number(quote.coins) })}
             </p>
             {error && (
               <p role="alert" className="mt-3 rounded-[4px] border border-pen/40 bg-paper/70 px-3 py-2 font-hand text-[14px] font-bold text-pen">
-                {error}
+                {errorText(error)}
               </p>
             )}
             <div className="mt-5 flex flex-col gap-2">
@@ -308,17 +320,20 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
                 className="btn-ink h-11 gap-2 px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {phase === "paying" ? (
-                  "Continuing..."
+                  t("continuing")
                 ) : (
                   <>
-                    Continue for <CoinIcon size={14} />
-                    <span className="font-mono tabular-nums">{quote.cost}</span>
+                    {t.rich("pay", {
+                      cost: quote.cost ?? 0,
+                      coin: () => <CoinIcon size={14} />,
+                      n: (c) => <span className="font-mono tabular-nums">{c}</span>,
+                    })}
                   </>
                 )}
               </button>
               {!canAfford && (
                 <Link href="/rewards" className="font-hand text-[14px] font-bold text-accent underline decoration-dashed underline-offset-4 hover:decoration-solid">
-                  Not enough coins: earn more in Rewards
+                  {t("notEnough")}
                 </Link>
               )}
               <button
@@ -326,7 +341,7 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
                 onClick={decline}
                 className="btn-pencil h-11 px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                End run
+                {t("end")}
               </button>
             </div>
           </motion.div>

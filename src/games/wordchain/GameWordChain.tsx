@@ -10,8 +10,13 @@ import { ResultNote } from "@/components/notebook/ResultNote";
 import { SegmentPill } from "@/components/wall/Segment";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL, SEGMENTS, segment } from "@/components/wall/ui";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/errorText";
 
 export function GameWordChain() {
+    const t = useTranslations("play.wordchain");
+    const tr = useTranslations("play.room");
+    const errorText = useErrorText();
   const { user, isLoading } = useAuth();
   const {
     screen,
@@ -128,8 +133,8 @@ useEffect(() => {
     <>
       {!user && (
         <LoginModal
-          title="Enter your username"
-          subtitle="You need a username to play online Word Chain"
+          title={tr("loginTitle")}
+          subtitle={tr("loginSubtitleOnline", { game: "Word Chain" })}
           onSuccess={() => {}}
           onClose={() => {}}
         />
@@ -142,7 +147,7 @@ useEffect(() => {
             Word <span className="text-pen">Chain</span>
           </h1>
           <p className="text-sm text-foreground-secondary mt-0.5">
-            Connect words. 20 seconds per turn. Don't run out of time!
+            {t("subtitle")}
           </p>
         </div>
 
@@ -154,10 +159,10 @@ useEffect(() => {
             className="sheet taped relative divide-y divide-dashed divide-border-hover [--tape-rot:2deg] [--tape-x:30%] w-full max-w-md mx-auto mt-8"
           >
             <div className="relative space-y-4 p-5 sm:p-6">
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Create a Room</h2>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("createTitle")}</h2>
               
               <div className="space-y-2">
-                <p id="wordchain-language" className={`${LABEL} text-pen`}>Language</p>
+                <p id="wordchain-language" className={`${LABEL} text-pen`}>{t("language")}</p>
                 <div role="radiogroup" aria-labelledby="wordchain-language" className={`${SEGMENTS} flex w-full`}>
                   {(["en", "vi"] as const).map((lang) => (
                     <button
@@ -169,31 +174,31 @@ useEffect(() => {
                       className={`${segment(language === lang)} flex-1 justify-center`}
                     >
                       {language === lang && <SegmentPill id="wordchain-language-pill" />}
-                      <span className="relative">{lang === "en" ? "English" : "Vietnamese"}</span>
+                      <span className="relative">{t(`langs.${lang}`)}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
-              <p className="text-sm text-foreground-secondary">Start a new game and share the room code with your friend.</p>
+              <p className="text-sm text-foreground-secondary">{tr("createBody")}</p>
               <button 
                 onClick={() => user && createRoom(user.username)} 
                 disabled={!user}
                 className={`${BTN_PRIMARY} w-full`}
               >
-                Create Room
+                {tr("create")}
               </button>
             </div>
 
             <div className="relative space-y-3 p-5 sm:p-6">
-              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Join a Room</h2>
+              <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{tr("joinTitle")}</h2>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={joinInput}
                   onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && user && joinRoom(user.username)}
-                  placeholder="Room code..."
+                  placeholder={tr("codePlaceholder")}
                   maxLength={6}
                   className={`${INPUT} min-w-0 flex-1 font-mono uppercase tracking-widest`}
                 />
@@ -202,10 +207,10 @@ useEffect(() => {
                   disabled={!user || !joinInput.trim()}
                   className={`btn-pencil h-11 shrink-0 px-4 text-[14px] ${FOCUS}`}
                 >
-                  Join
+                  {tr("join")}
                 </button>
               </div>
-              {joinError && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{joinError}</p>}
+              {joinError && <p role="alert" className="font-hand text-[15px] font-bold text-pen">{errorText(joinError)}</p>}
             </div>
           </motion.div>
         )}
@@ -215,17 +220,17 @@ useEffect(() => {
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md mx-auto text-center mt-8">
             <div className="sheet taped relative space-y-5 rounded-[6px] p-8">
               <div className="mx-auto h-12 w-12 rounded-full border-[3px] border-accent border-t-transparent motion-safe:animate-spin" />
-              <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>{statusMsg}</h2>
+              <h2 className={`${HEADING} text-[1.7rem] leading-tight`}>{tr(statusMsg)}</h2>
 
               <div className="sticky-note relative mx-auto max-w-xs p-5 [--note-rot:-1.5deg]">
-                <p className={`${LABEL} mb-1 text-[#5b5230]`}>Room code</p>
+                <p className={`${LABEL} mb-1 text-[#5b5230]`}>{tr("code")}</p>
                 <div className="flex items-center justify-center gap-3">
                   <p className="text-4xl font-extrabold text-accent font-mono tracking-widest">{roomId}</p>
                   <button
                     onClick={copyRoomCode}
                     className={`rounded-[8px] border-[1.5px] border-accent/40 bg-paper/70 p-2 text-accent transition-colors hover:bg-paper ${FOCUS}`}
-                    title="Copy Room Code"
-                    aria-label="Copy room code"
+                    title={tr("copy")}
+                    aria-label={tr("copy")}
                   >
                     {copied ? (
                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -234,8 +239,8 @@ useEffect(() => {
                     )}
                   </button>
                 </div>
-                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">Language: {language === "en" ? "English" : "Vietnamese"}</p>
-                <p className="mt-1 font-hand text-[14px] font-bold text-pen">The room closes in 3 minutes if the match does not start</p>
+                <p className="mt-2 font-hand text-[15px] text-[#5b5230]">{t("languageLine", { lang: t(`langs.${language}`) })}</p>
+                <p className="mt-1 font-hand text-[14px] font-bold text-pen">{tr("closesSoon")}</p>
               </div>
 
               <div className="space-y-1 text-sm text-foreground-secondary">
@@ -247,7 +252,7 @@ useEffect(() => {
                 ))}
               </div>
 
-              <button onClick={leaveRoom} className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}>Cancel</button>
+              <button onClick={leaveRoom} className={`font-hand text-[16px] font-bold text-foreground-secondary underline decoration-dashed underline-offset-4 transition-colors hover:text-pen ${FOCUS}`}>{tr("cancel")}</button>
             </div>
           </motion.div>
         )}
@@ -267,11 +272,11 @@ useEffect(() => {
                       <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                     </svg>
-                    <p className="font-medium text-lg text-foreground-secondary">Chain is empty</p>
+                    <p className="font-medium text-lg text-foreground-secondary">{t("emptyChain")}</p>
                     <p className="text-sm mt-1 text-center">
                       {isMyTurn 
-                        ? "You're up! Type any valid word to start." 
-                        : "Waiting for opponent to start..."}
+                        ? t("youStart")
+                        : tr("waitingStart")}
                     </p>
                   </div>
                 ) : (
@@ -314,7 +319,7 @@ useEffect(() => {
                       role="alert"
                       className="mb-2 rounded-[4px] border border-pen/40 bg-pen-light px-3 py-1.5 font-hand text-[15px] font-bold text-pen"
                     >
-                      {rejectMsg}
+                      {errorText(rejectMsg)}
                     </motion.div>
                   )}
                   
@@ -324,7 +329,9 @@ useEffect(() => {
                       className="mb-2 text-xs font-medium text-foreground-secondary px-2 flex items-center gap-1.5"
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                      Word must start with <span className="hl font-hand text-[16px] font-bold uppercase tracking-widest text-accent">&ldquo;{nextStartHint}&rdquo;</span>
+                      {t.rich("mustStart", {
+                        hint: () => <span className="hl font-hand text-[16px] font-bold uppercase tracking-widest text-accent">&ldquo;{nextStartHint}&rdquo;</span>,
+                      })}
                     </motion.div>
                   )}
 
@@ -337,8 +344,8 @@ useEffect(() => {
                       disabled={!isMyTurn || isSubmitting}
                       placeholder={
                         isMyTurn 
-                          ? (chain.length === 0 ? "Type a starting word..." : `Word starting with "${nextStartHint}"...`)
-                          : "Opponent is typing..."
+                          ? (chain.length === 0 ? t("placeholderStart") : t("placeholderNext", { hint: nextStartHint ?? "" }))
+                          : t("opponentTyping")
                       }
                       className={`${INPUT} min-w-0 flex-1 disabled:opacity-50`}
                       autoComplete="off"
@@ -352,7 +359,7 @@ useEffect(() => {
                       {isSubmitting ? (
                         <div className="h-5 w-5 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin" />
                       ) : (
-                        "Send"
+                        t("send")
                       )}
                     </button>
                   </form>
@@ -368,16 +375,16 @@ useEffect(() => {
                     className="absolute inset-0 z-10 flex items-center justify-center bg-paper/75 p-6 backdrop-blur-[2px]"
                   >
                     <ResultNote
-                      outcome={winnerMsg.includes("win") ? "win" : "loss"}
-                      title={winnerMsg.includes("win") ? "Victory!" : "Defeat"}
-                      detail={winnerMsg}
+                      outcome={winnerMsg.endsWith("Win") ? "win" : "loss"}
+                      title={winnerMsg.endsWith("Win") ? tr("victory") : tr("defeat")}
+                      detail={winnerMsg ? t(`result.${winnerMsg}`) : ""}
                       className="w-full max-w-xs"
                     >
                       <button onClick={requestRematch} disabled={players.length < 2} className={`${BTN_PRIMARY} w-full`}>
-                        {players.length < 2 ? "Waiting for opponent..." : "Rematch"}
+                        {players.length < 2 ? tr("waiting") : tr("rematch")}
                       </button>
                       <button onClick={leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
-                        Leave
+                        {tr("leave")}
                       </button>
                     </ResultNote>
                   </motion.div>
@@ -391,10 +398,10 @@ useEffect(() => {
               {chain.length > 0 && screen === "playing" && (
                 <div className="sheet relative rounded-[6px] p-4 text-center">
                   <p className={`${LABEL} mb-2 ${isMyTurn ? "text-pen" : "text-foreground-muted"}`}>
-                    {isMyTurn ? <span className="hl">Your turn</span> : "Opponent's turn"}
+                    {isMyTurn ? <span className="hl">{tr("yourTurn")}</span> : tr("opponentTurn")}
                   </p>
                   <p className={`font-mono text-4xl font-extrabold tabular-nums ${timeLeft <= 5 ? "text-pen motion-safe:animate-pulse" : "text-foreground"}`}>
-                    {timeLeft}s
+                    {tr("seconds", { s: timeLeft })}
                   </p>
                   <div className="mt-2 h-1.5 rounded-full bg-border overflow-hidden">
                     <motion.div
@@ -410,7 +417,7 @@ useEffect(() => {
               {chain.length === 0 && screen === "playing" && (
                 <div className="sheet relative rounded-[6px] p-4 text-center">
                   <p className={`font-hand text-[17px] font-bold ${isMyTurn ? "text-accent" : "text-foreground-muted"}`}>
-                    {isMyTurn ? <span className="hl">Make the first move!</span> : "Waiting for the first move…"}
+                    {isMyTurn ? <span className="hl">{tr("firstMoveMine")}</span> : tr("firstMoveTheirs")}
                   </p>
                 </div>
               )}
@@ -418,7 +425,7 @@ useEffect(() => {
               {/* Room + players */}
               <div className="sheet relative space-y-3 rounded-[6px] p-4">
                 <div className="flex items-center justify-between">
-                  <span className={`${LABEL} text-pen`}>Room</span>
+                  <span className={`${LABEL} text-pen`}>{tr("room")}</span>
                   <span className="font-mono font-bold text-accent text-sm">{roomId}</span>
                 </div>
 
@@ -441,7 +448,7 @@ useEffect(() => {
                       <div className={`h-2.5 w-2.5 rounded-full ${isTurn ? "bg-pen motion-safe:animate-pulse" : "bg-foreground-muted"}`} />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">
-                          {p.username} {isMe && <span className="text-xs text-foreground-muted font-normal">(you)</span>}
+                          {p.username} {isMe && <span className="text-xs text-foreground-muted font-normal">{tr("you")}</span>}
                         </p>
                       </div>
                     </div>
@@ -450,12 +457,12 @@ useEffect(() => {
               </div>
 
               <div className="sheet relative rounded-[6px] p-4">
-                <p className={`${LABEL} mb-1 text-pen`}>Chain length</p>
+                <p className={`${LABEL} mb-1 text-pen`}>{t("chainLength")}</p>
                 <p className="font-mono text-2xl font-extrabold tabular-nums text-foreground">{chain.length}</p>
               </div>
 
               <button onClick={leaveRoom} className={`w-full rounded-[10px] border-[1.5px] border-border bg-surface py-2 text-sm font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}>
-                Leave Room
+                {tr("leaveRoom")}
               </button>
             </div>
           </div>

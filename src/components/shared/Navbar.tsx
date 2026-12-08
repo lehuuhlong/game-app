@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth, LoginModal } from "@/components/auth";
@@ -11,24 +11,27 @@ import { BrandMark } from "./BrandMark";
 import { useProgress, CoinIcon, FlameIcon, FramedAvatar, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
 import { useSeasonal, EventStrip } from "@/components/seasonal";
 import { FriendsMenu } from "@/components/friends";
+import { useTranslations } from "next-intl";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/games", label: "Games" },
-  { href: "/daily", label: "Daily" },
-  { href: "/weekly", label: "Weekly" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/rewards", label: "Rewards" },
-];
+  { href: "/", key: "home" },
+  { href: "/games", key: "games" },
+  { href: "/daily", key: "daily" },
+  { href: "/weekly", key: "weekly" },
+  { href: "/leaderboard", key: "leaderboard" },
+  { href: "/rewards", key: "rewards" },
+] as const;
 
 const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Red-pen "+3" written next to Games while new games are fresh. */
 function NewMarker({ count, inline = false }: { count: number; inline?: boolean }) {
+  const t = useTranslations("nav");
   if (count === 0) return null;
   return inline ? (
-    <span className="ml-auto mr-1 font-hand text-sm font-bold text-pen">+{count} new</span>
+    <span className="ml-auto mr-1 font-hand text-sm font-bold text-pen">{t("newInline", { count })}</span>
   ) : (
     <span className="ml-1 -translate-y-1.5 font-hand text-xs font-bold text-pen" aria-hidden="true">
       +{count}
@@ -47,6 +50,7 @@ function isArenaRoute(pathname: string) {
 export function Navbar() {
   const pathname = usePathname() ?? "/";
   const isArena = isArenaRoute(pathname);
+  const t = useTranslations("nav");
 
   // Tracking the pathname where the drawer was opened closes it automatically on navigation
   const [drawerPath, setDrawerPath] = useState<string | null>(null);
@@ -94,7 +98,7 @@ export function Navbar() {
           <BrandMark />
 
           {/* Desktop nav: the active page sits on a highlighter swipe that slides between items */}
-          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+          <nav aria-label={t("mainLabel")} className="hidden items-center gap-0.5 lg:flex">
             {navLinks.map((link) => {
               const active = isActivePath(pathname, link.href);
               return (
@@ -114,11 +118,11 @@ export function Navbar() {
                       className="absolute inset-x-2 bottom-[13px] -z-10 h-[10px] -skew-x-12 rounded-[3px] bg-highlighter"
                     />
                   )}
-                  <span>{link.label}</span>
+                  <span>{t(link.key)}</span>
                   {link.href === "/rewards" && <RewardsDot />}
                   {link.href === "/games" && newCount > 0 && (
                     <>
-                      <span className="sr-only"> ({newCount} new)</span>
+                      <span className="sr-only"> {t("newSr", { count: newCount })}</span>
                       <NewMarker count={newCount} />
                     </>
                   )}
@@ -130,6 +134,8 @@ export function Navbar() {
           <div className="flex items-center gap-1.5 sm:gap-2.5">
             <RewardsChip />
 
+            <LanguageSwitcher className="hidden lg:block" />
+
             <FriendsMenu />
 
             <UserMenu />
@@ -139,7 +145,7 @@ export function Navbar() {
               type="button"
               className={`flex h-11 w-11 items-center justify-center rounded-[10px] border border-border bg-surface text-accent shadow-surface-sm transition-colors hover:border-accent lg:hidden ${FOCUS}`}
               onClick={() => setDrawerPath(mobileOpen ? null : pathname)}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
               aria-expanded={mobileOpen}
               aria-controls={mobileMenuId}
             >
@@ -183,7 +189,7 @@ export function Navbar() {
             transition={{ duration: reduce ? 0.01 : 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-x-2 top-[calc(100%+6px)] rounded-[12px] border border-border bg-surface shadow-surface-xl lg:hidden"
           >
-            <nav aria-label="Mobile navigation" className="flex flex-col px-4 py-2">
+            <nav aria-label={t("mobileLabel")} className="flex flex-col px-4 py-2">
               {navLinks.map((link) => {
                 const active = isActivePath(pathname, link.href);
                 return (
@@ -196,13 +202,14 @@ export function Navbar() {
                       active ? "text-accent" : "text-foreground-secondary"
                     }`}
                   >
-                    <span className={active ? "hl" : undefined}>{link.label}</span>
+                    <span className={active ? "hl" : undefined}>{t(link.key)}</span>
                     {link.href === "/games" && <NewMarker count={newCount} inline />}
                     {link.href === "/rewards" && <RewardsDot />}
                   </Link>
                 );
               })}
             </nav>
+            <LanguageSwitcher variant="list" className="border-t border-dashed border-border px-2 py-1" />
             <MobileRewardsRow onNavigate={() => setDrawerPath(null)} />
           </motion.div>
         )}
@@ -223,11 +230,12 @@ function UserAvatar({
   initial: string;
   username: string;
 }) {
+  const t = useTranslations("nav");
   if (avatarUrl) {
     return (
       <img
         src={avatarUrl}
-        alt={`${username} avatar`}
+        alt={t("avatarAlt", { name: username })}
         className="h-9 w-9 rounded-full border-2 border-accent object-cover"
       />
     );
@@ -255,10 +263,11 @@ function useClaimable() {
 
 function RewardsDot() {
   const claimable = useClaimable();
+  const t = useTranslations("nav");
   if (!claimable) return null;
   return (
     <>
-      <span className="sr-only"> (rewards ready)</span>
+      <span className="sr-only"> {t("rewardsReadySr")}</span>
       <span className="relative ml-1.5 inline-flex h-2 w-2 -translate-y-1.5" aria-hidden="true">
         <span className="absolute inset-0 rounded-full bg-pen/60 motion-safe:animate-ping" />
         <span className="relative h-2 w-2 rounded-full bg-pen" />
@@ -270,12 +279,14 @@ function RewardsDot() {
 function RewardsChip() {
   const { progress } = useProgress();
   const claimable = useClaimable();
+  const t = useTranslations("nav");
   if (!progress) return null;
+  const stats = { coins: progress.coins, streak: progress.checkIn.streak, level: progress.level };
   return (
     <Link
       href="/rewards"
-      title={`${progress.coins} coins · ${progress.checkIn.streak}-day streak · level ${progress.level}`}
-      aria-label={`Rewards: ${progress.coins} coins, ${progress.checkIn.streak}-day streak, level ${progress.level}${claimable ? ", rewards ready" : ""}`}
+      title={t("rewardsTitle", stats)}
+      aria-label={claimable ? t("rewardsLabelReady", stats) : t("rewardsLabel", stats)}
       className={`relative hidden min-h-11 items-center gap-3 rounded-[10px] border border-border bg-surface px-3 text-sm font-semibold tabular-nums text-foreground shadow-surface-sm transition-colors hover:border-accent sm:inline-flex ${FOCUS}`}
     >
       <span className="inline-flex items-center gap-1">
@@ -286,7 +297,7 @@ function RewardsChip() {
         <FlameIcon size={15} className={progress.checkIn.checkedInToday ? "text-pen" : "text-foreground-muted"} />
         {progress.checkIn.streak}
       </span>
-      <span className="hidden font-hand text-accent xl:inline">Lv {progress.level}</span>
+      <span className="hidden font-hand text-accent xl:inline">{t("level", { level: progress.level })}</span>
       {claimable && (
         <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-paper bg-pen" aria-hidden="true" />
       )}
@@ -297,6 +308,7 @@ function RewardsChip() {
 /** Coins, streak and level inside the mobile menu (the chip is hidden on small screens). */
 function MobileRewardsRow({ onNavigate }: { onNavigate: () => void }) {
   const { progress } = useProgress();
+  const t = useTranslations("nav");
   if (!progress) return null;
   return (
     <Link
@@ -306,13 +318,13 @@ function MobileRewardsRow({ onNavigate }: { onNavigate: () => void }) {
     >
       <span className="inline-flex items-center gap-1.5">
         <CoinIcon size={16} className="text-[#c48a0c]" />
-        {progress.coins.toLocaleString("en-US")} coins
+        {t("coins", { count: progress.coins })}
       </span>
       <span className="inline-flex items-center gap-1.5">
         <FlameIcon size={16} className={progress.checkIn.checkedInToday ? "text-pen" : "text-foreground-muted"} />
-        {progress.checkIn.streak}-day streak
+        {t("streak", { count: progress.checkIn.streak })}
       </span>
-      <span className="ml-auto font-hand text-accent">Lv {progress.level}</span>
+      <span className="ml-auto font-hand text-accent">{t("level", { level: progress.level })}</span>
     </Link>
   );
 }
@@ -322,6 +334,7 @@ function UserMenu() {
   const { user } = useAuth();
   const { progress } = useProgress();
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const t = useTranslations("nav");
 
   if (!user) {
     return (
@@ -331,7 +344,7 @@ function UserMenu() {
           onClick={() => setShowLoginModal(true)}
           aria-haspopup="dialog"
           className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] border-2 border-accent bg-surface px-2.5 font-hand text-base font-bold text-accent transition-colors hover:bg-accent-light sm:px-4 ${FOCUS}`}
-          title="Log in or choose a username"
+          title={t("signInTitle")}
         >
           <svg
             width="16"
@@ -347,7 +360,7 @@ function UserMenu() {
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
-          <span className="sr-only sm:not-sr-only">Sign in</span>
+          <span className="sr-only sm:not-sr-only">{t("signIn")}</span>
         </button>
 
         {showLoginModal && (
@@ -366,8 +379,8 @@ function UserMenu() {
     <Link
       href={playerHref(user.username)}
       className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full px-1 text-foreground-secondary transition-colors duration-200 hover:text-accent ${FOCUS}`}
-      title={`${user.username} - View profile, stats & history`}
-      aria-label={`${user.username} — View profile and stats`}
+      title={t("profileTitle", { name: user.username })}
+      aria-label={t("profileLabel", { name: user.username })}
     >
       <span className="hidden max-w-[9rem] truncate font-hand text-base font-semibold md:inline">
         {user.username}

@@ -8,11 +8,12 @@
  */
 
 import { useEffect } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { getGameById, getGameDisplayTitle } from "@/config/games";
 import type { RoomInvite } from "@/types/socket";
 import { FriendsIcon } from "@/components/progress";
+import { useTranslations } from "next-intl";
 
 export type ShownInvite = RoomInvite & { shownUntil: number };
 
@@ -34,23 +35,24 @@ function InviteCard({
     return () => clearTimeout(t);
   }, [invite.inviteId, invite.shownUntil, onExpire]);
 
+  const t = useTranslations("friends.invite");
   const title = getGameDisplayTitle(invite.gameType);
   return (
     <div
       role="alertdialog"
-      aria-label={`Invitation from ${invite.from.username}`}
+      aria-label={t("label", { name: invite.from.username })}
       className="sticky-note taped drop-in pointer-events-auto relative flex w-full items-start gap-3 px-4 pb-4 pt-5 [--note-rot:-1deg] [--tape-w:56px]"
     >
       <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-accent bg-paper text-accent">
         <FriendsIcon />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">Invitation</p>
+        <p className="font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">{t("heading")}</p>
         <p className="font-hand text-[17px] font-bold leading-snug">
-          <span className="break-all">{invite.from.username}</span> invites you to {title}
+          {t.rich("text", { name: invite.from.username, game: title, b: (c) => <span className="break-all">{c}</span> })}
         </p>
         <p className="mt-0.5 font-hand text-[14px] opacity-80">
-          Room <span className="font-mono font-bold tracking-wider">{invite.roomId}</span>
+          {t.rich("room", { code: invite.roomId, c: (c) => <span className="font-mono font-bold tracking-wider">{c}</span> })}
         </p>
         <div className="mt-3 flex gap-2">
           <Link
@@ -58,14 +60,14 @@ function InviteCard({
             onClick={() => onAnswer(invite, true)}
             className="btn-ink h-9 min-h-9 rounded-[8px] px-3.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            Join
+            {t("join")}
           </Link>
           <button
             type="button"
             onClick={() => onAnswer(invite, false)}
             className="btn-pencil h-9 min-h-9 rounded-[8px] border-[1.5px] px-3.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            Decline
+            {t("decline")}
           </button>
         </div>
       </div>

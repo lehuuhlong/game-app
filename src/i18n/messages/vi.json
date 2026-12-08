@@ -1,0 +1,3673 @@
+{
+  "common": {
+    "skipToContent": "Chuyển đến nội dung chính",
+    "closeDialog": "Đóng hộp thoại"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "button": "Ngôn ngữ: {name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — Chơi 2048, Caro và nhiều game khác",
+    "siteDescription": "Cổng game web hiện đại. Chơi các game giải đố kinh điển, đua top bảng xếp hạng và thách đấu bạn bè theo thời gian thực.",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "Không tìm thấy trang — Game Portal",
+    "pages": {
+      "games": {
+        "title": "Tất cả game — Game Portal",
+        "description": "Xem mọi game trên Game Portal: giải đố, arcade, game chữ và đấu online 1v1 theo thời gian thực."
+      },
+      "leaderboard": {
+        "title": "Bảng xếp hạng — Game Portal",
+        "description": "Điểm cao nhất, thời gian nhanh nhất và thành tích đấu online của mọi game trên Game Portal."
+      },
+      "daily": {
+        "title": "Thử thách hằng ngày — Game Portal",
+        "description": "Mỗi ngày một bàn chơi chung: ai cũng chơi cùng một màn giải đố hoặc lượt ghi điểm một lần, và bảng xếp hạng của ngày chỉ tính kết quả đã được kiểm tra lại bằng replay. Giữ chuỗi ngày để nhận thêm xu."
+      },
+      "weekly": {
+        "title": "Giải đấu tuần — Game Portal",
+        "description": "Mỗi tuần một game, cùng một bàn chơi cho mọi người và năm lượt tính hạng. Kết quả tốt nhất đã kiểm tra bằng replay quyết định thứ hạng của bạn, và cả bảng nhận thưởng khi tuần khép lại."
+      },
+      "rewards": {
+        "title": "Phần thưởng — Game Portal",
+        "description": "Điểm danh hằng ngày, nhiệm vụ ngày và tuần, thành tựu, thẻ mùa, sự kiện theo mùa và cửa hàng trang trí."
+      },
+      "friends": {
+        "title": "Bạn bè — Game Portal",
+        "description": "Bạn bè của bạn trên Game Portal: ai đang online, đang chơi gì và lời mời vào phòng của bạn."
+      },
+      "watch": {
+        "title": "Trận đấu trực tiếp — Game Portal",
+        "description": "Xem trực tiếp từng nước đi của các trận Caro, Cờ vua và Nối từ online."
+      },
+      "admin": {
+        "title": "Quản trị — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "games": "Game",
+    "daily": "Hằng ngày",
+    "weekly": "Hằng tuần",
+    "leaderboard": "Xếp hạng",
+    "rewards": "Phần thưởng",
+    "watchLive": "Xem trực tiếp",
+    "mainLabel": "Chính",
+    "mobileLabel": "Điều hướng di động",
+    "brandHome": "Trang chủ Game Portal",
+    "newInline": "+{count} mới",
+    "newSr": "({count} game mới)",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "rewardsReadySr": "(có phần thưởng chờ nhận)",
+    "rewardsTitle": "{coins} xu · chuỗi {streak} ngày · cấp {level}",
+    "rewardsLabel": "Phần thưởng: {coins} xu, chuỗi {streak} ngày, cấp {level}",
+    "rewardsLabelReady": "Phần thưởng: {coins} xu, chuỗi {streak} ngày, cấp {level}, có quà chờ nhận",
+    "coins": "{count, number} xu",
+    "streak": "Chuỗi {count} ngày",
+    "level": "Cấp {level}",
+    "signIn": "Đăng nhập",
+    "signInTitle": "Đăng nhập hoặc chọn tên người chơi",
+    "avatarAlt": "Ảnh đại diện của {name}",
+    "profileTitle": "{name} - Xem hồ sơ, thống kê và lịch sử",
+    "profileLabel": "{name} — Xem hồ sơ và thống kê"
+  },
+  "footer": {
+    "label": "Chân trang",
+    "allGames": "Tất cả game",
+    "top": "Lên đầu",
+    "backToTop": "Lên đầu trang",
+    "blurb": "{games} game từ những trang cuối vở, {live} game có phòng chơi trực tuyến. Không cần tải, không cần mật khẩu."
+  },
+  "status": {
+    "notFoundTitle": "Trang này không tồn tại",
+    "notFoundMessage": "Đường dẫn có thể đã cũ hoặc gõ sai. Mọi game đều chỉ cách bạn một cú bấm từ danh mục.",
+    "browseGames": "Xem các game",
+    "home": "Trang chủ",
+    "errorCode": "Lỗi",
+    "errorTitle": "Đã có lỗi xảy ra",
+    "errorMessage": "Trang này đã ngừng hoạt động. Điểm số và tiến độ đã lưu của bạn vẫn an toàn. Hãy thử lại, hoặc quay về danh mục game.",
+    "tryAgain": "Thử lại",
+    "reference": "Mã tham chiếu {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "Những trò chơi ở cuối <nb><hl>cuốn vở</hl>,</nb> giờ đã lên mạng.",
+      "intro": "{count} trò chơi kinh điển ngay trên trình duyệt: Caro, Cờ vua, Dò mìn, Sudoku, Xếp gạch và nhiều nữa. Thách đấu bạn bè bằng mã phòng. Không cần tải, không cần mật khẩu.",
+      "playCaro": "Chơi Caro",
+      "browseAll": "Xem cả {count} game",
+      "serverNapping": "Máy chủ game đang ngủ trưa. Các game chơi một mình vẫn chạy bình thường.",
+      "countingOnline": "Đang đếm số người online…",
+      "playersOnline": "<n>{count}</n> người chơi đang online",
+      "roomsOpen": "{count} phòng đang mở"
+    },
+    "dailyNote": {
+      "label": "Thử thách hằng ngày",
+      "today": "Hôm nay",
+      "board": "hôm nay",
+      "title": "Thử thách <nb>{game}</nb>",
+      "oneBoard": "Mỗi ngày một bàn chơi chung.",
+      "sameBoard": "Ai cũng cùng một bàn, chỉ một lượt tính hạng.",
+      "newBoardIn": "Bàn mới sau <b>{time}</b>",
+      "play": "Chơi bàn hôm nay"
+    },
+    "hiScores": {
+      "title": "Điểm cao",
+      "resting": "Bảng điểm đang nghỉ. Lát nữa thử lại nhé.",
+      "empty": "Chưa có điểm nào. Hãy là người đầu tiên!",
+      "full": "Xem cả bảng xếp hạng"
+    },
+    "homework": {
+      "title": "Bài tập hôm nay",
+      "note": "Nộp trước nửa đêm",
+      "handIn": "Nộp bài ở trang Phần thưởng",
+      "done": "Xong",
+      "progress": "Tiến độ {progress}",
+      "play": "Chơi",
+      "playGame": "Chơi {game}",
+      "signIn": "Đăng nhập để giữ dấu tích và nhận xu."
+    },
+    "hot": {
+      "title": "Cả lớp đang chơi",
+      "note": "Chuyền tay khắp lớp",
+      "all": "Cả {count} game"
+    },
+    "rooms": {
+      "title": "Phòng đang mở",
+      "note": "Trực tiếp",
+      "watch": "Xem một trận",
+      "offline": "Hiện chưa vào được phòng trực tuyến. Các game chơi một mình vẫn chạy — vài phút nữa hãy thử đấu lại nhé.",
+      "loading": "Đang điểm danh…",
+      "empty": "Chưa có ai đang chờ. Mở một phòng rồi gửi mã cho bạn bè:",
+      "host": "Mở phòng {game}",
+      "hostedBy": "Chủ phòng {name}",
+      "copied": "Đã chép!",
+      "copyFailed": "Chép thất bại",
+      "copyCode": "Chép mã phòng {code}",
+      "join": "Vào"
+    },
+    "newArrivals": {
+      "title": "Mới trong vở",
+      "note": "Vừa thêm vào",
+      "cta": "Chơi thử"
+    },
+    "comingSoon": {
+      "title": "Nét vẽ để dành",
+      "note": "Sắp ra mắt",
+      "games": {
+        "signalbastion": {
+          "category": "Chiến thuật",
+          "status": "Đang phát triển",
+          "description": "Giữ vững mạng lưới trạm phát trên lưới lục giác trước bầy drone. Đặt và nối tháp pháo, dựng tường để bẻ hướng bầy địch, và nâng cấp giữa các đợt.",
+          "features": [
+            "Đặt tháp trên lưới lục giác, đường đi cập nhật tức thì",
+            "Sáu loại tháp với nâng cấp liên kết",
+            "Chế độ vô tận với seed hằng tuần"
+          ]
+        },
+        "pulselanes": {
+          "category": "Âm nhạc",
+          "status": "Bản thử nghiệm",
+          "description": "Bấm nốt trên bốn làn theo bản nhạc được tổng hợp ngay trong trình duyệt. Giữ chuỗi khi nhịp ngày càng nhanh.",
+          "features": [
+            "Nhạc Web Audio sinh ngẫu nhiên",
+            "Khung căn nhịp điều chỉnh theo độ khó",
+            "Đua điểm trên bảng xếp hạng"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "Bài",
+          "status": "Dự kiến",
+          "description": "Một ván bài kiên nhẫn thư thái giữa không gian: dọn các cột bài trôi dạt về bốn trạm với càng ít nước càng tốt.",
+          "features": [
+            "Ván bài hằng ngày chung cho mọi người",
+            "Hoàn tác không giới hạn, chấm điểm theo số nước",
+            "Kéo thả bằng bàn phím và cảm ứng"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "Đến lượt bạn<dot>.</dot>",
+      "pick": "Chọn một game",
+      "today": "Bàn hôm nay"
+    },
+    "caro": {
+      "intro": "Bạn là <x>X</x>, bot là <o>O</o>. Năm quân liền nhau là thắng.",
+      "boardLabel": "Bàn Caro tập chơi, {size} x {size}. Bạn đánh X.",
+      "cellLabel": "Hàng {row}, cột {col}, {mark}",
+      "cellEmpty": "Hàng {row}, cột {col}, trống",
+      "rematch": "Đấu lại?",
+      "draw": "Hòa",
+      "newGame": "Ván mới",
+      "fullCaro": "Chơi Caro đầy đủ",
+      "firstMove": "lượt bạn, chạm vào ô bất kỳ",
+      "yourMove": "lượt bạn",
+      "thinking": "bot đang nghĩ…",
+      "won": "năm quân liền sau {moves} nước!",
+      "lost": "bot đã đủ năm. thêm ván nữa?",
+      "full": "kín trang, không ai thắng",
+      "srWin": "Bạn thắng với năm quân liền nhau.",
+      "srDraw": "Đã kín trang. Hòa.",
+      "srYouPlayed": "Bạn đánh hàng {row}, cột {col}. Bot đang nghĩ.",
+      "srBotWon": "Bot đánh hàng {row}, cột {col} và đủ năm quân liền nhau.",
+      "srBotPlayed": "Bot đánh hàng {row}, cột {col}. Đến lượt bạn.",
+      "srNewGame": "Ván mới. Đến lượt bạn."
+    }
+  },
+  "quests": {
+    "plays": "Chơi xong {count} ván",
+    "playsGame": "{count, plural, one {Chơi một ván {game}} other {Chơi # ván {game}}}",
+    "score": "Đạt {count}+ điểm trong một lượt {game}",
+    "distinct": "Chơi {count} game khác nhau",
+    "winsGame": "Thắng một trận {game} (với bot hoặc online)",
+    "wins": "{count, plural, one {Thắng một trận trước bot hoặc đối thủ} other {Thắng # trận trước bot hoặc đối thủ}}",
+    "minutes": "Chơi trong {count} phút",
+    "dailyQuests": "Hoàn thành {count} nhiệm vụ ngày",
+    "checkins": "Điểm danh {count} ngày"
+  },
+  "dailyGoals": {
+    "2048": "Điểm cao nhất thắng.",
+    "sudoku": "Giải nhanh nhất thắng. Bàn mức Trung bình.",
+    "line98": "Điểm cao nhất thắng.",
+    "minesweeper": "Dọn bàn nhanh nhất thắng. Bàn mức Trung cấp.",
+    "latticeburst": "Điểm cao nhất thắng.",
+    "wordle": "Ít lượt đoán nhất thắng, bằng nhau thì xét thời gian.",
+    "blockdrop": "Điểm cao nhất thắng.",
+    "nonogram": "Giải nhanh nhất thắng. Tranh mức Trung bình."
+  },
+  "dailyBanner": {
+    "label": "Thử thách hằng ngày",
+    "today": "Hôm nay: <b>{game}</b>. Ai cũng cùng một bàn, chỉ một lượt tính hạng.",
+    "generic": "Mỗi ngày một bàn chơi chung, một lượt tính hạng, một chuỗi ngày để giữ.",
+    "play": "Chơi bàn hôm nay"
+  },
+  "genres": {
+    "arcade": "Arcade",
+    "puzzle": "Giải đố",
+    "strategy": "Chiến thuật",
+    "duels": "Đối kháng",
+    "words": "Chữ"
+  },
+  "players": {
+    "solo": "Một người",
+    "exact": "{count} người chơi",
+    "range": "{min}–{max} người chơi",
+    "minutes": "{value} phút"
+  },
+  "gameNote": {
+    "played": "đã chơi",
+    "playedTitle": "Bạn đã có thành tích trong game này",
+    "roomsOpen": "{count} phòng đang mở",
+    "new": "Mới!"
+  },
+  "catalog": {
+    "title": "Game",
+    "summary": "<n>{games}</n> game · <n>{live}</n> game có phòng trực tuyến",
+    "liveMatches": "{count} trận đang diễn ra để xem",
+    "watchLive": "Xem các trận trực tiếp",
+    "filters": "Bộ lọc",
+    "search": "Tìm game",
+    "genre": "Thể loại",
+    "players": "Người chơi",
+    "tabs": {
+      "all": "Tất cả game",
+      "new": "Mới",
+      "arcade": "Arcade",
+      "puzzle": "Giải đố",
+      "strategy": "Chiến thuật",
+      "duels": "Đối kháng",
+      "words": "Chữ"
+    },
+    "playerFilter": {
+      "any": "Tất cả",
+      "solo": "Một người",
+      "multi": "2+ người"
+    },
+    "featured": "Cô giáo chọn",
+    "count": "<n>{count}</n> game",
+    "newestFirst": "mới nhất trước",
+    "aToZ": "A đến Z",
+    "empty": "Không có game nào khớp bộ lọc.",
+    "clear": "Xóa bộ lọc"
+  },
+  "auth": {
+    "login": {
+      "helloIm": "Xin chào, tôi là",
+      "newPlayer": "Người chơi mới",
+      "title": "Nhập tên của bạn",
+      "subtitle": "Chọn một tên người chơi để lưu điểm và có tên trên bảng xếp hạng",
+      "pinTitle": "Nhập mã PIN",
+      "pinSubtitle": "Chào mừng trở lại, {name}. Nhập mã PIN 4 số của bạn.",
+      "createTitle": "Bảo vệ tài khoản",
+      "createSubtitle": "Người chơi mới \"{name}\": chọn mã PIN 4 số để không ai khác dùng được tên của bạn.",
+      "confirmTitle": "Xác nhận mã PIN",
+      "confirmSubtitle": "Nhập lại đúng 4 số đó.",
+      "continue": "Tiếp tục",
+      "next": "Tiếp",
+      "createAccount": "Tạo tài khoản",
+      "signIn": "Đăng nhập",
+      "close": "Đóng hộp đăng nhập",
+      "username": "Tên người chơi",
+      "placeholder": "Tên của bạn...",
+      "pin": "PIN",
+      "newPin": "PIN mới",
+      "repeatPin": "Nhập lại PIN",
+      "differentName": "Dùng tên khác",
+      "saving": "Đang lưu...",
+      "errorEmpty": "Vui lòng nhập tên người chơi.",
+      "errorLength": "Tên người chơi phải dài {min}–{max} ký tự.",
+      "errorDigits": "Hãy nhập đủ 4 số.",
+      "errorMismatch": "Hai mã PIN không khớp. Hãy chọn lại mã PIN.",
+      "hintName": "2–20 ký tự, phân biệt hoa thường (ví dụ \"long\" và \"Long\" là hai tài khoản khác nhau). Người chơi mới sẽ chọn mã PIN 4 số.",
+      "hintPin": "Nhập sai PIN năm lần, tài khoản sẽ bị khóa 15 phút."
+    },
+    "pin": {
+      "savedTitle": "Đã lưu mã PIN",
+      "changeTitle": "Đổi mã PIN",
+      "protectTitle": "Bảo vệ tài khoản",
+      "savedDesc": "Từ giờ, đăng nhập bằng tên này cần mã PIN của bạn. Các thiết bị khác đã bị đăng xuất.",
+      "currentDesc": "Nhập mã PIN hiện tại.",
+      "newDesc": "Chọn mã PIN mới gồm 4 số.",
+      "requiredDesc": "Tài khoản của bạn chưa có mã PIN nên chưa lưu được gì. Chọn mã PIN 4 số để tiếp tục chơi dưới tên của mình.",
+      "protectDesc": "Ai gõ tên bạn cũng có thể chơi dưới tên bạn. Thêm mã PIN 4 số để chỉ mình bạn dùng được.",
+      "confirmDesc": "Nhập lại đúng 4 số đó.",
+      "close": "Đóng hộp mã PIN",
+      "done": "Xong",
+      "currentPin": "PIN hiện tại",
+      "newPin": "PIN mới",
+      "repeatPin": "Nhập lại PIN",
+      "saving": "Đang lưu...",
+      "save": "Lưu PIN",
+      "next": "Tiếp",
+      "signOut": "Đăng xuất",
+      "errorDigits": "Hãy nhập đủ 4 số.",
+      "errorMismatch": "Hai mã PIN không khớp. Thử lại nhé."
+    }
+  },
+  "games": {
+    "2048": {
+      "description": "Trượt các ô số trên lưới để gộp chúng lại và tạo ra ô 2048. Một game giải đố chơi một mình, vừa cần chiến thuật vừa cần may mắn."
+    },
+    "billiards": {
+      "description": "Bi-a 8 bóng kinh điển với vật lý chân thực từ Matter.js. Ngắm bằng gậy cơ, đưa bi của bạn vào lỗ và đánh bi số 8 để thắng, đấu online hoặc hai người trên cùng máy."
+    },
+    "flappybird": {
+      "description": "Chạm để vỗ cánh bay qua đường ống bất tận. Bắt nhịp, sống sót qua những khe hẹp dần và săn điểm cao nhất."
+    },
+    "caro": {
+      "description": "Game chiến thuật 5 quân liên tiếp kinh điển. Chơi cùng bạn trên một máy hoặc đấu online theo thời gian thực."
+    },
+    "minesweeper": {
+      "description": "Băng qua bãi mìn bằng cách mở những ô an toàn. Dùng suy luận để cắm cờ lên mìn và dọn sạch bàn mà không nổ!"
+    },
+    "wordle": {
+      "description": "Đoán từ 5 chữ cái trong 6 lượt. Mỗi lượt đoán hé lộ gợi ý — xanh lá, vàng hoặc xám — để phá mật mã."
+    },
+    "sudoku": {
+      "description": "Điền lưới 9x9 sao cho mỗi cột, mỗi hàng và mỗi ô 3x3 đều có đủ các chữ số từ 1 đến 9."
+    },
+    "wordchain": {
+      "description": "Game chữ nhiều người chơi tốc độ cao. Nối từ sao cho từ sau bắt đầu bằng chữ cái cuối của từ trước. Có cả tiếng Anh và tiếng Việt!"
+    },
+    "aimtrainer": {
+      "description": "Thử phản xạ và độ chính xác. Bắn trúng càng nhiều mục tiêu càng tốt trong 60 giây và theo dõi độ chính xác của từng cú bấm."
+    },
+    "monopoly": {
+      "description": "Board game mua bán đất đai kinh điển. Gieo xúc xắc, mua đất, thu tiền thuê và làm đối thủ phá sản trong ván 2–4 người theo thời gian thực."
+    },
+    "chess": {
+      "description": "Trò chơi chiến thuật của các vị vua. Đấu 2 người theo thời gian thực với luật cờ vua chuẩn, đồng hồ 15 phút mỗi bên và đồng bộ thế cờ bằng FEN."
+    },
+    "pikachu": {
+      "description": "Game nối thú 3 đường huyền thoại. Nối các cặp giống nhau bằng đường thông thoáng, kích hoạt chuỗi combo sấm sét và chạy đua với đồng hồ."
+    },
+    "line98": {
+      "description": "Game xếp bóng Color Lines kinh điển. Di chuyển bóng trên lưới 9×9 để xếp 5+ quả cùng màu. Ghi combo với các hàng giao nhau và nhận thưởng theo độ dài!"
+    },
+    "neonsnake": {
+      "description": "Phiên bản cyberpunk tốc độ cao của game rắn săn mồi. Trườn khắp lưới neon, hấp thụ các ô năng lượng phát sáng và đẩy phản xạ của bạn tới giới hạn."
+    },
+    "blockdrop": {
+      "description": "Game xếp khối rơi kinh điển với những viên đá quý 3D lấp lánh. Xoay khối, xếp hàng, xóa dòng và vượt qua tốc độ rơi ngày càng nhanh."
+    },
+    "eggpop": {
+      "description": "Game bắn bóng thời tiền sử kinh điển. Ngắm và bật tường, ghép 3+ quả trứng khủng long cùng màu để nổ, và làm cả cụm rơi trước khi trứng chạm đất!"
+    },
+    "nonogram": {
+      "description": "Game giải đố tranh logic kiểu Nhật kinh điển. Suy luận từ các gợi ý số của hàng và cột để tô ô neon, làm hiện bức tranh pixel và về đích trước đồng hồ mà không mắc lỗi."
+    },
+    "spaceinvaders": {
+      "description": "Game bắn súng không gian arcade cổ điển. Bảo vệ Trái Đất trước các hạm đội ngoài hành tinh, né những cú bổ nhào, nhặt vật phẩm EMP và tiêu diệt các Boss Dreadnought."
+    },
+    "typecomet": {
+      "description": "Game gõ phím phòng thủ trên quỹ đạo. Khóa sao chổi đang rơi bằng chữ cái đầu, gõ đúng từ để bắn hạ, và bảo vệ trạm qua những đợt sao chổi nặng: gõ tiếng Anh từ nghĩa tiếng Việt kèm IPA, romaji tiếng Nhật hoặc pinyin tiếng Trung. Hoặc mở phòng 1v1: combo sẽ gửi sao chổi nặng sang đối thủ."
+    },
+    "brickbreaker": {
+      "description": "Game phá gạch arcade voxel tốc độ cao. Đỡ những quả cầu tích điện laser, nhặt vật phẩm nhân bóng, mở khóa súng rocket và đập tan những boss gạch bất khả phá."
+    },
+    "tankbattle": {
+      "description": "Đấu trường xe tăng đệm khí nhìn từ trên xuống trên lưới cyber. Chiếm trạm phát, bắn đạn nảy qua tường thép và kiểm soát nhiệt nòng trước chín loại địch, từ Bulwark có khiên đến Phantom dịch chuyển, cùng một lõi boss nhiều giai đoạn sau mỗi 4 khu vực."
+    },
+    "mazemuncher": {
+      "description": "Lái drone qua một mê cung mới sinh ngẫu nhiên ở mỗi màn. Ăn liên tiếp các mảnh dữ liệu để tạo chuỗi, lách qua bốn lính gác tuần tra, rồi siêu nạp để hạ chúng trước khi chúng hồi lại."
+    },
+    "latticeburst": {
+      "description": "Kéo ba khối mỗi lượt lên lưới 8×8 và làm nổ các hàng, cột đã đầy. Xóa liên tiếp để nhân chuỗi điểm, và tiếp tục ván đã lưu bất cứ lúc nào."
+    },
+    "trex": {
+      "description": "Game khủng long offline kinh điển của Chrome. Nhảy qua xương rồng, né thằn lằn bay và săn điểm cao trong cuộc chạy bất tận này!"
+    },
+    "battleship": {
+      "description": "Tham gia trận hải chiến chiến thuật. Bố trí hạm đội khéo léo và đánh chìm tàu địch trong game nhiều người chơi kinh điển theo thời gian thực."
+    }
+  },
+  "progress": {
+    "achievements": {
+      "names": {
+        "flappybird-score-1": "Cất cánh",
+        "flappybird-score-2": "Giấc mơ ống nước",
+        "flappybird-score-3": "Huyền thoại hạng lông",
+        "trex-score-1": "Những bước đầu",
+        "trex-score-2": "Né xương rồng",
+        "trex-score-3": "Không tuyệt chủng",
+        "2048-score-1": "Học việc gộp ô",
+        "2048-score-2": "Chiến thuật gia ô số",
+        "2048-score-3": "Bậc thầy lưới ô",
+        "neonsnake-score-1": "Rắn con",
+        "neonsnake-score-2": "Đuôi dài",
+        "neonsnake-score-3": "Cuộn bất tận",
+        "blockdrop-score-1": "Thợ xếp",
+        "blockdrop-score-2": "Phá dòng",
+        "blockdrop-score-3": "Kiến trúc sư khối rơi",
+        "eggpop-score-1": "Đập trứng",
+        "eggpop-score-2": "Nổ cả chùm",
+        "eggpop-score-3": "Dọn sạch tổ",
+        "brickbreaker-score-1": "Gõ gạch",
+        "brickbreaker-score-2": "Phá tường",
+        "brickbreaker-score-3": "Bậc thầy thanh đỡ",
+        "spaceinvaders-score-1": "Học viên",
+        "spaceinvaders-score-2": "Át chủ bài hạm đội",
+        "spaceinvaders-score-3": "Người bảo vệ hành tinh",
+        "typecomet-score-1": "Gõ phím",
+        "typecomet-score-2": "Gọi sao chổi",
+        "typecomet-score-3": "Huyền thoại gõ phím",
+        "tankbattle-score-1": "Tân binh xích xe",
+        "tankbattle-score-2": "Phá khu vực",
+        "tankbattle-score-3": "Chỉ huy thép",
+        "mazemuncher-score-1": "Gặm bit",
+        "mazemuncher-score-2": "Kẻ chạy mê cung",
+        "mazemuncher-score-3": "Nuốt trọn lõi",
+        "latticeburst-score-1": "Tia lửa",
+        "latticeburst-score-2": "Phản ứng dây chuyền",
+        "latticeburst-score-3": "Hiền giả lưới",
+        "line98-score-1": "Xếp hàng",
+        "line98-score-2": "Thợ dệt màu",
+        "line98-score-3": "Bậc thầy 98",
+        "pikachu-score-1": "Tìm cặp",
+        "pikachu-score-2": "Bà mối",
+        "pikachu-score-3": "Huyền thoại nối hình",
+        "aimtrainer-score-1": "Tay vững",
+        "aimtrainer-score-2": "Xạ thủ",
+        "aimtrainer-score-3": "Chính xác tuyệt đối",
+        "caro-wins-1": "Năm quân liền",
+        "caro-wins-2": "Chiến thuật gia bàn cờ",
+        "caro-wins-3": "Đại kiện tướng Caro",
+        "chess-wins-1": "Chiếu hết",
+        "chess-wins-2": "Lý thuyết khai cuộc",
+        "chess-wins-3": "Đại kiện tướng cờ vua",
+        "battleship-wins-1": "Loạt pháo đầu tiên",
+        "battleship-wins-2": "Đô đốc hạm đội",
+        "battleship-wins-3": "Bá chủ đại dương",
+        "monopoly-wins-1": "Sổ đỏ đầu tiên",
+        "monopoly-wins-2": "Ông trùm địa ốc",
+        "monopoly-wins-3": "Đại gia",
+        "wordchain-wins-1": "Thợ chữ",
+        "wordchain-wins-2": "Người giữ chuỗi",
+        "wordchain-wins-3": "Vô địch từ vựng",
+        "billiards-wins-1": "Phá bi đẹp",
+        "billiards-wins-2": "Thợ săn lỗ",
+        "billiards-wins-3": "Bậc thầy bàn bi-a",
+        "typecomet-wins-1": "Đấu sĩ",
+        "typecomet-wins-2": "Ngón tay thần tốc",
+        "typecomet-wins-3": "Vô địch đấu tay đôi",
+        "wordle-wins-1": "Năm chữ cái",
+        "wordle-wins-2": "Thám tử từ ngữ",
+        "wordle-wins-3": "Hiền giả Wordle",
+        "minesweeper-clear-msBestBeginner": "Dò an toàn",
+        "minesweeper-clear-msBestIntermediate": "Người đi qua bãi mìn",
+        "minesweeper-clear-msBestExpert": "Người thì thầm với bom",
+        "sudoku-clear-sudokuBestEasy": "Tập sự con số",
+        "sudoku-clear-sudokuBestMedium": "Nhà logic lưới ô",
+        "sudoku-clear-sudokuBestHard": "Cao thủ Sudoku",
+        "nonogram-clear-nonogramBestEasy": "Họa sĩ điểm ảnh",
+        "nonogram-clear-nonogramBestMedium": "Người giải tranh",
+        "nonogram-clear-nonogramBestHard": "Nghệ sĩ Nonogram",
+        "meta-plays-1": "Khởi động",
+        "meta-plays-2": "Khách quen",
+        "meta-plays-3": "Vận động viên marathon",
+        "meta-explorer-1": "Tò mò",
+        "meta-explorer-2": "Nhà thám hiểm",
+        "meta-explorer-3": "Người chơi trọn bộ",
+        "meta-rival-1": "Chiến thắng đầu tiên",
+        "meta-rival-2": "Đối thủ đáng gờm",
+        "meta-rival-3": "Nhà vô địch",
+        "meta-streak-1": "Chuỗi một tuần",
+        "meta-streak-2": "Chuỗi một tháng",
+        "meta-streak-3": "Không đứt quãng",
+        "meta-level-1": "Ngôi sao đang lên",
+        "meta-level-2": "Dày dạn",
+        "meta-level-3": "Tinh anh",
+        "meta-quests-1": "Chạy việc vặt",
+        "meta-quests-2": "Thợ săn nhiệm vụ",
+        "meta-quests-3": "Huyền thoại nhiệm vụ",
+        "meta-minutes-1": "Tròn một giờ",
+        "meta-minutes-2": "Tận tụy",
+        "meta-minutes-3": "Gắn bó trọn đời",
+        "meta-events-1": "Vui hội",
+        "meta-events-2": "Người dự hội",
+        "meta-events-3": "Không bỏ lễ nào",
+        "secret-wordle-ace": "Trúng ngay phát đầu",
+        "secret-2048-tile": "Con số ấy",
+        "secret-night-owl": "Cú đêm",
+        "secret-second-wind": "Hồi sức",
+        "secret-collector": "Nhà sưu tầm"
+      },
+      "hidden": "Cứ chơi tiếp để khám phá",
+      "desc": {
+        "score": "Đạt {target}+ điểm trong {game}",
+        "wins": "Thắng {target} ván {game}",
+        "winsWordle": "Giải {target} màn Wordle",
+        "winsTypecomet": "Thắng {target} trận đấu Keystroke Comet",
+        "clear": "Phá đảo {game} ở mức {level}",
+        "meta": {
+          "plays": "Chơi xong {target} ván",
+          "explorer": "Chơi {target} game khác nhau",
+          "rival": "Thắng {target} trận online",
+          "streak": "Đạt chuỗi điểm danh {target} ngày",
+          "level": "Đạt cấp người chơi {target}",
+          "quests": "Hoàn thành {target} nhiệm vụ",
+          "minutes": "Chơi tổng cộng {target} phút",
+          "events": "Tham gia {target} sự kiện theo mùa"
+        },
+        "secret": {
+          "secret-wordle-ace": "Giải Wordle ngay lượt đoán đầu tiên",
+          "secret-2048-tile": "Tạo được ô 2048",
+          "secret-night-owl": "Chơi xong một ván từ nửa đêm đến 4 giờ sáng",
+          "secret-second-wind": "Dùng lượt chơi tiếp để giữ ván",
+          "secret-collector": "Sở hữu 10 món trang trí"
+        }
+      },
+      "levels": {
+        "msBestBeginner": "Sơ cấp",
+        "msBestIntermediate": "Trung cấp",
+        "msBestExpert": "Chuyên gia",
+        "sudokuBestEasy": "Dễ",
+        "sudokuBestMedium": "Trung bình",
+        "sudokuBestHard": "Khó",
+        "nonogramBestEasy": "Dễ",
+        "nonogramBestMedium": "Trung bình",
+        "nonogramBestHard": "Khó"
+      },
+      "tiers": {
+        "bronze": "Đồng",
+        "silver": "Bạc",
+        "gold": "Vàng",
+        "secret": "Bí mật"
+      }
+    },
+    "cosmetics": {
+      "frame-steel": "Viền thép",
+      "frame-orbit": "Viền quỹ đạo",
+      "frame-bronze": "Viền đồng",
+      "frame-silver": "Viền bạc",
+      "frame-gold": "Viền vàng",
+      "title-enthusiast": "Tín đồ arcade",
+      "title-strategist": "Nhà chiến lược",
+      "title-speedrunner": "Tay đua tốc độ",
+      "title-high-roller": "Tay chơi lớn",
+      "title-rookie": "Tân binh",
+      "frame-calendar": "Viền chung thủy",
+      "title-regular": "Khách quen",
+      "title-weekly-champion": "Vô địch tuần",
+      "frame-frost": "Viền sương giá",
+      "frame-holly": "Viền nhựa ruồi",
+      "title-snow-runner": "Người chạy trên tuyết",
+      "frame-firework": "Viền pháo hoa",
+      "title-countdown": "Anh hùng đếm ngược",
+      "frame-blossom": "Viền hoa mai",
+      "frame-envelope": "Viền lì xì",
+      "title-lucky-star": "Ngôi sao may mắn",
+      "frame-heart": "Viền người thương",
+      "title-sweetheart": "Người thương",
+      "frame-flower": "Viền hoa hồng",
+      "title-bloom": "Nở rộ",
+      "frame-star": "Viền sao vàng",
+      "title-unity": "Đoàn kết",
+      "frame-banner": "Viền Quốc khánh",
+      "title-patriot": "Ngôi sao đất nước",
+      "frame-sun": "Viền nắng",
+      "title-summer": "Gió hè",
+      "frame-lantern": "Viền đèn lồng",
+      "frame-moon": "Viền trăng rằm",
+      "title-lantern": "Người rước đèn",
+      "frame-pumpkin": "Viền mùa gặt",
+      "title-night-wanderer": "Lữ khách bóng đêm",
+      "seasonRing": "Viền Mùa {n}",
+      "seasonChampion": "Vô địch Mùa {n}",
+      "seasonVeteran": "Lão làng Mùa {n}"
+    },
+    "season": "Mùa {n}",
+    "chips": {
+      "christmas": "Mùa đông",
+      "newyear": "Năm mới",
+      "tet": "Tết",
+      "valentine": "Valentine",
+      "womensday": "Ngày Phụ nữ",
+      "reunification": "30/4",
+      "summer": "Mùa hè",
+      "nationalday": "2/9",
+      "midautumn": "Trung thu",
+      "halloween": "Halloween"
+    },
+    "events": {
+      "tet": {
+        "name": "Tết Nguyên đán",
+        "tagline": "Mỗi ngày mở một bao lì xì và đua top bảng xếp hạng mùa xuân."
+      },
+      "midautumn": {
+        "name": "Tết Trung thu",
+        "tagline": "Rước đèn lên: nhận quà bánh trung thu dưới trăng rằm."
+      },
+      "newyear": {
+        "name": "Đếm ngược năm mới",
+        "tagline": "Chào năm mới với cơn mưa phần thưởng."
+      },
+      "christmas": {
+        "name": "Ánh đèn mùa đông",
+        "tagline": "Mỗi ô lịch Giáng sinh là một món quà, suốt cả tháng Mười Hai."
+      },
+      "valentine": {
+        "name": "Tuần lễ Valentine",
+        "tagline": "Cùng người đặc biệt chơi game."
+      },
+      "womensday": {
+        "name": "Quốc tế Phụ nữ",
+        "tagline": "Tặng hoa cho mọi người chơi ngày 8 tháng 3."
+      },
+      "womensday-oct": {
+        "name": "Ngày Phụ nữ Việt Nam",
+        "tagline": "Tặng hoa cho mọi người chơi ngày 20 tháng 10."
+      },
+      "reunification": {
+        "name": "Giải phóng miền Nam & Quốc tế Lao động",
+        "tagline": "Kỳ nghỉ dài chơi game dịp 30/4 và 1/5."
+      },
+      "summer": {
+        "name": "Nghỉ hè",
+        "tagline": "Tan trường rồi: hai tuần thưởng thêm đầy nắng."
+      },
+      "nationalday": {
+        "name": "Quốc khánh",
+        "tagline": "Mừng 2/9 với phần thưởng sao vàng."
+      },
+      "halloween": {
+        "name": "Đêm mùa gặt",
+        "tagline": "Một tuần rùng rợn với lá thu và game đêm khuya."
+      }
+    },
+    "eventQuests": {
+      "plays": "Hoàn thành {count} ván trong sự kiện",
+      "checkins": "Điểm danh {count} ngày trong sự kiện",
+      "dailyQuests": "Hoàn thành {count} nhiệm vụ ngày trong sự kiện",
+      "featured": "Đạt {target}+ điểm trong {game}"
+    },
+    "boards": {
+      "weekly": "{game} hằng tuần · tuần {date}",
+      "event": "{name} {year}"
+    },
+    "secretName": "Thành tựu bí mật",
+    "notices": {
+      "unlocked": "Mở khóa {name}",
+      "level": "Cấp {level}",
+      "levelUp": "Bạn đã lên cấp",
+      "questComplete": "Hoàn thành nhiệm vụ",
+      "claimReward": "nhận thưởng nhé",
+      "botWinsMaxed": "Đã đủ lượt thắng máy hôm nay",
+      "botWinsMaxedDetail": "Thắng máy chỉ được tính {count} lần mỗi ngày; thắng online luôn được tính",
+      "streakSaved": "Đã giữ chuỗi",
+      "freezesUsed": "Đã dùng {count} lượt đóng băng chuỗi",
+      "checkinDay": "Điểm danh ngày {day}",
+      "streakDays": "Chuỗi {count} ngày",
+      "welcomeBack": "Chào mừng trở lại",
+      "welcomeBackDetail": "Quà cho bạn khi quay lại",
+      "monthDays": "{count} ngày trong tháng",
+      "monthMilestone": "Mốc điểm danh tháng",
+      "questReward": "Thưởng nhiệm vụ",
+      "dailySweep": "Quét sạch nhiệm vụ ngày",
+      "dailySweepDetail": "Xong cả ba nhiệm vụ ngày",
+      "weeklyChest": "Rương tuần",
+      "weeklyChestDetail": "Xong mọi nhiệm vụ tuần · +1 lượt đóng băng chuỗi",
+      "tier": "Bậc {tier}",
+      "eventQuestReward": "Thưởng nhiệm vụ sự kiện",
+      "eventComplete": "Hoàn thành {name}",
+      "eventCompleteDetail": "Xong mọi nhiệm vụ sự kiện",
+      "eventGift": "{name} · Quà ngày {day}",
+      "bought": "Đã mua {name}",
+      "coinsSpent": "−{count} xu",
+      "rank": "#{rank}",
+      "weeklyPrize": "Giải thưởng Giải đấu tuần",
+      "finalReward": "Thưởng bảng xếp hạng chung cuộc",
+      "dailyChallenge": "Thử thách hằng ngày"
+    }
+  },
+  "toasts": {
+    "kinds": {
+      "achievement": "Mở khóa thành tựu",
+      "level": "Lên cấp",
+      "quest": "Nhiệm vụ",
+      "checkin": "Điểm danh",
+      "event": "Sự kiện",
+      "trophy": "Bảng xếp hạng",
+      "season": "Thẻ mùa",
+      "friends": "Bạn bè",
+      "rewards": "Phần thưởng"
+    },
+    "xp": "+{xp} XP",
+    "dismiss": "Đóng thông báo"
+  },
+  "profile": {
+    "rewards": {
+      "heading": "Thành tựu",
+      "unlocked": "<b>{count}</b> đã mở",
+      "gold": "<b>{count}</b> vàng",
+      "bestStreak": "chuỗi dài nhất <b>{count}</b>"
+    },
+    "records": {
+      "cardLabel": "{game}: {label} {value}. Chơi {game}",
+      "notPlayed": "Chưa chơi",
+      "duel": "Đối kháng",
+      "title": "Thành tích trò chơi",
+      "filter": "Lọc thành tích",
+      "filters": {
+        "all": "Tất cả",
+        "solo": "Chơi đơn & arcade",
+        "duel": "Đối kháng"
+      },
+      "playedOnly": "Chỉ trò đã chơi",
+      "empty": "Chưa có thành tích nào ở mục này.",
+      "ledger": "Sổ đối kháng",
+      "noDuels": "Chưa có trận đối kháng nào. Mở phòng Chess, Caro hoặc Battleship để sổ được ghi.",
+      "wordle": "Số lượt đoán Wordle",
+      "avg": "trung bình <b>{avg}</b>",
+      "noWordle": "Chưa chơi Wordle. Giải một ván để thấy phân bố số lượt đoán ở đây.",
+      "byGuesses": "Số ván thắng theo số lượt đoán",
+      "solvedOf": "Giải được {solved}/{played} ván",
+      "labels": {
+        "rating": "Elo",
+        "peak": "Cao nhất",
+        "wins": "Thắng",
+        "losses": "Thua",
+        "played": "Đã chơi",
+        "topTile": "Ô lớn nhất",
+        "topLevel": "Màn cao nhất",
+        "accuracy": "Độ chính xác",
+        "duelWins": "Thắng đối kháng",
+        "duels": "Trận đối kháng",
+        "duelRating": "Elo đối kháng",
+        "grid5": "5×5",
+        "grid10": "10×10",
+        "grid15": "15×15",
+        "bestScore": "Điểm cao nhất",
+        "beginner": "Cơ bản",
+        "intermediate": "Trung bình",
+        "expert": "Chuyên gia",
+        "easy": "Dễ",
+        "medium": "Vừa",
+        "hard": "Khó",
+        "solved": "Đã giải",
+        "winRate": "Tỉ lệ thắng",
+        "fastestClear": "Nhanh nhất",
+        "solveRate": "Tỉ lệ giải"
+      }
+    },
+    "header": {
+      "changeAvatar": "Đổi ảnh đại diện",
+      "newName": "Tên người dùng mới",
+      "saving": "Đang lưu…",
+      "save": "Lưu",
+      "cancel": "Hủy",
+      "you": "là bạn đó",
+      "level": "Cấp {level}",
+      "joined": "Tham gia {date}",
+      "compare": "So với tôi",
+      "rename": "Đổi tên",
+      "copied": "Đã sao chép",
+      "copyFailed": "Sao chép thất bại",
+      "copyLink": "Sao chép liên kết",
+      "logout": "Đăng xuất"
+    },
+    "history": {
+      "difficulty": "{level, select, easy {Dễ} medium {Vừa} hard {Khó} beginner {Cơ bản} intermediate {Trung bình} expert {Chuyên gia} other {Thường}}",
+      "level": "Màn {n}",
+      "wave": "Đợt {n}",
+      "duel": "Đối kháng",
+      "sector": "Khu {n}",
+      "stage": "Màn {n}",
+      "lines": "{count} hàng",
+      "moves": "{count} nước",
+      "accuracy": "Chính xác {pct}%",
+      "tile": "Ô {n}",
+      "soloRun": "Chơi đơn",
+      "vs": "vs {names}",
+      "solo": "Chơi đơn",
+      "vsLabel": "vs",
+      "bot": "{name} (máy)",
+      "practiceHint": "Ván luyện tập với máy. Không tính vào bảng xếp hạng.",
+      "practice": "Luyện tập",
+      "pts": "điểm",
+      "result": "{result, select, win {Thắng} draw {Hòa} loss {Thua} other {Đã chơi}}",
+      "ratingAfter": "Elo sau trận này: {rating}",
+      "title": "Lịch sử trận đấu",
+      "count": "{count, plural, other {Đã ghi {n} trận}}",
+      "countIn": "{count, plural, other {{n} trận {game}}}",
+      "filter": "Lọc theo trò chơi",
+      "allGames": "Tất cả trò chơi",
+      "error": "Không tải được lịch sử trận đấu.",
+      "retry": "Thử lại",
+      "loading": "Đang tải các trận",
+      "empty": "Chưa có trận nào được ghi.",
+      "emptyGame": "Chưa có trận {game} nào được ghi.",
+      "loadingMore": "Đang tải…",
+      "more": "Tải thêm"
+    },
+    "page": {
+      "gamesPlayed": "Trò đã chơi",
+      "gamesPlayedHint": "trên {total} trò có thành tích",
+      "duelRecord": "Thành tích đối kháng",
+      "duelsHint": "{count, plural, other {{n} trận đối kháng}}",
+      "duelWinRate": "Tỉ lệ thắng đối kháng",
+      "duelWinRateHint": "trên mọi trò đối kháng",
+      "matches": "Số trận",
+      "matchesHint": "đã ghi, mọi trò chơi",
+      "back": "Bảng xếp hạng",
+      "loading": "Đang tải hồ sơ người chơi",
+      "unavailable": "Không xem được hồ sơ",
+      "notFound": "Không tìm thấy người chơi",
+      "unavailableNote": "Hiện không tải được hồ sơ. Kiểm tra kết nối rồi thử lại.",
+      "notFoundNote": "Không có người chơi nào tên “{name}”. Có thể họ đã đổi tên.",
+      "retry": "Thử lại",
+      "browse": "Xem bảng xếp hạng",
+      "summary": "Tóm tắt người chơi",
+      "breakdowns": "Chi tiết"
+    },
+    "meta": {
+      "title": "{name} — Hồ sơ người chơi · Game Portal",
+      "description": "Thành tích, sổ đối kháng và lịch sử trận đấu của {name} trên Game Portal."
+    }
+  },
+  "eventBanner": {
+    "daysLeft": "Còn {count} ngày",
+    "starts": "Bắt đầu {date}",
+    "dates": "Thời gian",
+    "featured": "Game nổi bật",
+    "rewards": "Phần thưởng",
+    "rewardsText": "Quà mỗi ngày · vật phẩm giới hạn",
+    "open": "Mở sự kiện",
+    "play": "Chơi {game}"
+  },
+  "continueOffer": {
+    "title": "Chơi tiếp lượt này?",
+    "stage": "{kind, select, Tier {Bậc} Level {Cấp} Wave {Đợt} Sector {Khu vực} Difficulty {Độ khó} other {Màn}} <n>{stage}</n> · mỗi lượt chơi được tiếp một lần",
+    "youHave": "Bạn có {coins}",
+    "continuing": "Đang tiếp tục...",
+    "pay": "Chơi tiếp với <coin></coin> <n>{cost}</n>",
+    "notEnough": "Không đủ xu: kiếm thêm ở Phần thưởng",
+    "end": "Kết thúc lượt"
+  },
+  "errors": {
+    "server": "Lỗi máy chủ",
+    "generic": "Đã có lỗi xảy ra",
+    "actionFailed": "Thao tác thất bại",
+    "network": "Lỗi mạng",
+    "networkRetry": "Lỗi mạng. Vui lòng thử lại.",
+    "invalidRequest": "Yêu cầu không hợp lệ",
+    "tooMany": "Quá nhiều yêu cầu",
+    "tooManySlow": "Quá nhiều yêu cầu. Chậm lại một chút nhé.",
+    "tooManyWait": "Quá nhiều yêu cầu. Đợi một phút nhé.",
+    "tooManyAttempts": "Thử quá nhiều lần. Đợi một phút nhé.",
+    "tooManySignIns": "Đăng nhập quá nhiều lần. Đợi một phút nhé.",
+    "tooManyPinNetwork": "Mạng này nhập PIN sai quá nhiều lần. Vui lòng thử lại sau.",
+    "pinLocked": "Nhập sai PIN quá nhiều lần. Tài khoản bị khóa 15 phút.",
+    "tooManySessions": "Bắt đầu quá nhiều lượt chơi. Chậm lại một chút nhé.",
+    "tooManyMatches": "Gửi kết quả trận quá nhiều. Chậm lại một chút nhé.",
+    "tooManyRenewals": "Gia hạn lượt chơi quá nhiều. Chậm lại một chút nhé.",
+    "tooManyScores": "Cập nhật điểm quá nhiều. Chậm lại một chút nhé.",
+    "tooManyGuesses": "Đoán quá nhanh. Chậm lại một chút nhé.",
+    "tooManySimultaneous": "Có quá nhiều cập nhật cùng lúc, vui lòng thử lại",
+    "tooManyRooms": "Tạo quá nhiều phòng. Đợi một phút nhé.",
+    "signInAgain": "Vui lòng đăng nhập lại",
+    "signInAccountAgain": "Vui lòng đăng nhập lại tài khoản này",
+    "pinChanged": "PIN của bạn đã đổi. Vui lòng đăng nhập lại",
+    "differentPlayer": "Đang đăng nhập bằng người chơi khác",
+    "accountNotFound": "Không tìm thấy tài khoản",
+    "userNotFound": "Không tìm thấy người chơi",
+    "playerNotFound": "Không tìm thấy người chơi.",
+    "noPlayerName": "Không có người chơi nào tên như vậy.",
+    "suspended": "Tài khoản này đang bị khóa",
+    "needsPin": "Hãy đặt mã PIN 4 số cho tài khoản này trước khi lưu tiến trình",
+    "pinDigits": "PIN phải có đúng 4 chữ số",
+    "pinEasy": "PIN này quá dễ đoán. Hãy chọn mã khác.",
+    "pinWrongCurrent": "PIN hiện tại không đúng",
+    "legacyClosed": "Tài khoản này chưa có PIN và chỉ mở được trên thiết bị từng đăng nhập vào nó.",
+    "usernameJustTaken": "Tên này vừa có người lấy. Hãy đăng nhập thay vào đó.",
+    "usernameTaken": "Tên người dùng đã có người dùng",
+    "usernameRequired": "Cần nhập tên người dùng",
+    "usernameChars": "Tên chỉ được dùng chữ, số, dấu cách và . _ -",
+    "usernameLetter": "Tên cần có ít nhất một chữ hoặc số",
+    "imageTooLarge": "Ảnh quá lớn. Hãy chọn ảnh nhỏ hơn.",
+    "imageUnder15": "Ảnh phải nhỏ hơn 15 MB",
+    "chooseImage": "Hãy chọn một tệp ảnh",
+    "notImage": "Không đọc được tệp này dưới dạng ảnh",
+    "noImageProcessing": "Trình duyệt này không hỗ trợ xử lý ảnh",
+    "avatarType": "Ảnh đại diện phải là PNG, JPEG, WebP hoặc GIF",
+    "avatarFailed": "Không cập nhật được ảnh đại diện",
+    "sessionExpired": "Lượt chơi đã hết hạn. Hãy bắt đầu ván mới.",
+    "runTooOld": "Lượt chơi này quá cũ để ghi nhận. Hãy bắt đầu ván mới.",
+    "runTooOldContinue": "Lượt chơi này quá cũ để chơi tiếp. Hãy bắt đầu ván mới.",
+    "scoreRecorded": "Điểm của lượt chơi này đã được ghi",
+    "matchRecorded": "Trận của lượt chơi này đã được ghi",
+    "scoreFailed": "Không lưu được điểm",
+    "matchFailed": "Không ghi được trận đấu",
+    "sessionFailed": "Không khởi tạo được lượt chơi",
+    "renewFailed": "Không gia hạn được lượt chơi",
+    "leaderboardFailed": "Không tải được bảng xếp hạng",
+    "matchesFailed": "Không tải được các trận đấu",
+    "activityFailed": "Không tải được hoạt động",
+    "rivalsFailed": "Không tải được đối thủ",
+    "h2hFailed": "Không tính được thành tích đối đầu",
+    "friendsFailed": "Không tải được bạn bè",
+    "rewardsFailed": "Không tải được phần thưởng",
+    "continueFailed": "Không thể chơi tiếp",
+    "accountFailed": "Không tải được tài khoản",
+    "searchFailed": "Tìm kiếm thất bại",
+    "signInBot": "Hãy đăng nhập để ghi lại ván với máy",
+    "checkedIn": "Hôm nay bạn đã điểm danh rồi",
+    "checkinLocked": "Hoàn thành một ván hôm nay để mở điểm danh",
+    "questNotFound": "Không tìm thấy nhiệm vụ",
+    "questNotDone": "Nhiệm vụ chưa hoàn thành",
+    "rewardClaimed": "Đã nhận thưởng rồi",
+    "nothingToClaim": "Chưa có gì để nhận",
+    "questSwapDone": "Không thể đổi nhiệm vụ đã hoàn thành",
+    "questSwapped": "Hôm nay bạn đã đổi nhiệm vụ rồi",
+    "invalidTier": "Bậc không hợp lệ",
+    "tierNotReached": "Chưa đạt bậc này",
+    "tierClaimed": "Đã nhận thưởng bậc này",
+    "noEvent": "Không có sự kiện nào đang diễn ra",
+    "eventQuestNotFound": "Không tìm thấy nhiệm vụ sự kiện",
+    "eventQuestNotDone": "Nhiệm vụ sự kiện chưa hoàn thành",
+    "noGift": "Hôm nay không có quà",
+    "giftOpened": "Quà hôm nay đã mở rồi",
+    "notForSale": "Vật phẩm này hiện không bán",
+    "alreadyOwned": "Bạn đã có vật phẩm này",
+    "notEnoughCoins": "Không đủ xu",
+    "notOwned": "Bạn không có vật phẩm này",
+    "invalidSlot": "Ô không hợp lệ",
+    "invalidItem": "Vật phẩm không hợp lệ",
+    "noPrize": "Không có giải cho tuần đó",
+    "prizeClaimed": "Đã nhận giải rồi",
+    "weekOpen": "Tuần này chưa kết thúc",
+    "noContinues": "Game này không có lượt chơi tiếp",
+    "noContinuesLeft": "Lượt chơi này đã hết lượt tiếp",
+    "noContinuesDaily": "Thử thách hằng ngày không cho chơi tiếp",
+    "noContinuesWeekly": "Giải đấu tuần không cho chơi tiếp",
+    "runOtherPlayer": "Lượt chơi này thuộc về người chơi khác",
+    "runExpired": "Lượt chơi này đã hết hạn",
+    "signInDaily": "Đăng nhập để chơi Thử thách hằng ngày",
+    "signInWeekly": "Đăng nhập để chơi Giải đấu tuần",
+    "dailyPlayed": "Bạn đã chơi Thử thách hôm nay rồi",
+    "notDailyGame": "Đây không phải game của Thử thách hôm nay",
+    "notWeeklyGame": "Đây không phải game của giải đấu tuần này",
+    "dailyFailed": "Không tải được Thử thách hằng ngày",
+    "weeklyFailed": "Không tải được Giải đấu tuần",
+    "attemptFailed": "Không thể bắt đầu lượt thi",
+    "replayFailed": "Không tải được bản phát lại",
+    "noReplay": "Người chơi này không có bản phát lại",
+    "unknownReplay": "Không rõ bản phát lại",
+    "replayLocked": "Hoàn thành Thử thách hôm nay để xem bản phát lại hôm nay",
+    "wordNotInList": "Từ không có trong danh sách",
+    "noGuesses": "Hết lượt đoán",
+    "alreadyWon": "Ván này đã thắng rồi",
+    "guessFailed": "Không kiểm tra được từ đoán",
+    "requestSent": "Đã gửi lời mời rồi.",
+    "alreadyFriends": "Hai bạn đã là bạn bè.",
+    "thatsYou": "Đó là bạn mà.",
+    "friendLimitOther": "Người chơi này đã đủ số bạn bè.",
+    "requestsFull": "Người chơi này hiện không nhận thêm lời mời.",
+    "requestChanged": "Lời mời đã thay đổi. Tải lại và thử lần nữa.",
+    "requestGone": "Lời mời không còn nữa.",
+    "inviteFailed": "Không gửi được lời mời.",
+    "roomCodeEmpty": "Hãy nhập mã phòng.",
+    "roomCodeLength": "Mã phòng gồm 6 chữ cái hoặc chữ số.",
+    "roomNotFound": "Không tìm thấy phòng.",
+    "roomFull": "Phòng đã đầy.",
+    "roomStarted": "Phòng này đã bắt đầu chơi.",
+    "nameInRoom": "Đã có người chơi trùng tên trong phòng.",
+    "hostOnly": "Chỉ chủ phòng mới bắt đầu được ván.",
+    "roomExpired": "Phòng hết hạn: ván chưa bắt đầu trong 3 phút.",
+    "leaveToWatch": "Rời phòng của bạn để xem trận khác.",
+    "serverRestarting": "Máy chủ đang khởi động lại. Vui lòng thử lại sau giây lát.",
+    "opponentLeft": "Đối thủ đã mất kết nối.",
+    "cannotRestart": "Không thể chơi lại: đối thủ đã rời phòng.",
+    "cannotWatch": "Không thể xem trận này.",
+    "notYourTurn": "Chưa đến lượt bạn",
+    "invalidMove": "Nước đi không hợp lệ",
+    "invalidFleet": "Xếp hạm đội không hợp lệ.",
+    "wordUsed": "Từ này đã được dùng rồi!",
+    "wordEmpty": "Không được để trống từ.",
+    "waitingOpponent": "Đang chờ đối thủ vào phòng...",
+    "reasonRequired": "Nhập lý do (ít nhất 3 ký tự)",
+    "adminOnly": "Chỉ dành cho quản trị viên",
+    "suspendSelf": "Bạn không thể tự khóa tài khoản của mình",
+    "tooManyPinsWait": "Nhập sai PIN quá nhiều lần. Thử lại sau {count} phút.",
+    "pinWrongLeft": "Sai PIN. Còn {count} lần thử.",
+    "friendLimit": "Bạn đã có {count} người bạn. Hãy xóa bớt một người để thêm người mới.",
+    "outgoingLimit": "Bạn đang có {count} lời mời chờ. Hãy hủy bớt trước.",
+    "weeklyAttemptsUsed": "Bạn đã dùng hết {count} lượt thi tuần này",
+    "usernameLength": "Tên phải dài {min}–{max} ký tự",
+    "serverOffline": "Máy chủ game đang ngoại tuyến.",
+    "serverNoAnswer": "Máy chủ game không phản hồi.",
+    "loginFailed": "Đăng nhập thất bại",
+    "notSignedIn": "Bạn chưa đăng nhập",
+    "renameFailed": "Không đổi được tên",
+    "cantWatchGame": "Không thể xem trò chơi này.",
+    "playingHere": "Bạn đang chơi trong phòng này.",
+    "tooManySpectators": "Trận này đang có quá nhiều người xem.",
+    "avatarUpdateFailed": "Không cập nhật được ảnh đại diện",
+    "wordStartLetter": "Từ phải bắt đầu bằng chữ \"{letter}\"",
+    "wordStartWith": "Từ phải bắt đầu bằng \"{start}\"",
+    "notEnglishWord": "\"{word}\" không phải từ tiếng Anh hợp lệ.",
+    "notVietnameseWord": "\"{word}\" không phải từ ghép tiếng Việt hợp lệ.",
+    "roomExpiredShort": "Phòng đã hết hạn.",
+    "roomExpiredNobody": "Phòng đã hết hạn: không ai vào trong 3 phút.",
+    "mpSellTurn": "Chỉ được bán đất trong lượt của bạn.",
+    "mpWorldCupNow": "Lúc này chưa thể chọn nơi đăng cai World Cup.",
+    "mpChanceNow": "Lúc này chưa thể chọn mục tiêu cơ hội.",
+    "mpTourNow": "Lúc này chưa thể đi World Tour.",
+    "mpBadDestination": "Điểm đến không hợp lệ. Không thể đến ô góc, ô cơ hội hoặc ô thuế.",
+    "mpBadSell": "Không thể bán ô đất này.",
+    "mpPickDemolish": "Phải chọn một ô đất của đối thủ để phá.",
+    "mpPickOpponent": "Phải chọn một ô đất của đối thủ.",
+    "mpNothingToSkip": "Không có gì để bỏ qua.",
+    "mpNoHouses": "Ô đất này không có nhà để hạ cấp.",
+    "mpOwnedOther": "Ô đất này đã có người khác sở hữu.",
+    "mpOwned": "Ô đất này đã có chủ.",
+    "mpShieldDemolish": "Ô đất này có Khiên bảo vệ, không thể phá!",
+    "mpShieldBlackout": "Ô đất này có Khiên bảo vệ, không bị Mất điện!",
+    "mpShield": "Ô đất này có Khiên bảo vệ!",
+    "mpNotForSale": "Ô này không thể mua.",
+    "mpNoUpgrade": "Ô này không thể nâng cấp.",
+    "mpOwnOnly": "Chỉ được chọn ô đất của bạn.",
+    "mpShieldOwn": "Chỉ được đặt Khiên cho ô đất của bạn.",
+    "mpNotYours": "Bạn không sở hữu ô đất này.",
+    "sessionInvalid": "Phiên chơi không hợp lệ.",
+    "sessionRequired": "Cần có phiên chơi.",
+    "unknownGame": "Không rõ trò chơi.",
+    "sessionOwner": "Phiên chơi này thuộc về tài khoản khác.",
+    "unknownAction": "Thao tác không hợp lệ."
+  },
+  "resultNote": {
+    "win": "Thắng",
+    "loss": "Thua",
+    "draw": "Hòa"
+  },
+  "botSetup": {
+    "title": "Chơi với máy",
+    "intro": "Luyện tập với máy. Ván đấu được lưu vào lịch sử nhưng không tính vào bảng xếp hạng.",
+    "difficulty": "Độ khó",
+    "levels": {
+      "easy": "Dễ",
+      "medium": "Vừa",
+      "hard": "Khó"
+    },
+    "hints": {
+      "easy": "Hay mắc lỗi, hợp để học",
+      "medium": "Chơi chắc tay, bỏ sót chiến thuật sâu",
+      "hard": "Tính trước nhiều nước"
+    },
+    "youPlay": "Bạn cầm quân",
+    "yourSide": "Phe của bạn",
+    "start": "Bắt đầu ván luyện tập",
+    "signInHint": "Đăng nhập để lưu ván với máy vào lịch sử trận đấu.",
+    "save": {
+      "saving": "Đang lưu vào lịch sử trận đấu...",
+      "saved": "Đã lưu vào lịch sử trận đấu. Không tính xếp hạng.",
+      "failed": "Không lưu được ván này vào lịch sử.",
+      "guest": "Đăng nhập để lưu ván với máy vào lịch sử trận đấu."
+    }
+  },
+  "h2h": {
+    "loading": "Đang tải thành tích đối đầu…",
+    "unavailable": "Chưa có thành tích đối đầu với {name}",
+    "first": "Trận đầu tiên gặp <b>{name}</b>",
+    "label": "Đối đầu",
+    "wins": "{count}T",
+    "losses": "{count}B",
+    "draws": "{count}H"
+  },
+  "friends": {
+    "toasts": {
+      "request": "{name} đã gửi lời mời kết bạn",
+      "accepted": "{name} đã chấp nhận lời mời kết bạn",
+      "declined": "{name} đã từ chối lời mời của bạn"
+    },
+    "button": {
+      "add": "Kết bạn",
+      "accept": "Chấp nhận kết bạn",
+      "cancelTitle": "Hủy lời mời",
+      "sent": "Đã gửi lời mời · Hủy",
+      "confirmRemove": "Xóa {name} khỏi danh sách bạn bè?",
+      "keep": "Giữ lại",
+      "friendsLabel": "Đang là bạn với {name}. Xóa?",
+      "friends": "Bạn bè"
+    },
+    "invite": {
+      "label": "Lời mời từ {name}",
+      "heading": "Lời mời",
+      "text": "<b>{name}</b> mời bạn chơi {game}",
+      "room": "Phòng <c>{code}</c>",
+      "join": "Vào",
+      "decline": "Từ chối"
+    },
+    "menu": {
+      "title": "Bạn bè",
+      "buttonWaiting": "Bạn bè, {count} lời mời đang chờ",
+      "manage": "Quản lý bạn bè và lời mời đã gửi",
+      "invite": "Mời bạn bè",
+      "online": "{count} đang online"
+    },
+    "panel": {
+      "offline": "Ngoại tuyến",
+      "online": "Đang online",
+      "playing": "Đang chơi {game}",
+      "waiting": "Đang chờ trong phòng {game}",
+      "inRoom": "Trong phòng {game}",
+      "inviteSent": "Đã gửi lời mời",
+      "invite": "Mời<sr> {name}</sr>",
+      "join": "Vào<sr> phòng của {name}</sr>",
+      "watch": "Xem<sr> {name}</sr>",
+      "confirmRemove": "Xóa {name}?",
+      "keep": "Giữ lại",
+      "removeLabel": "Xóa {name} khỏi bạn bè",
+      "removeTitle": "Xóa bạn",
+      "wantsFriends": "Muốn kết bạn",
+      "requestSent": "Đã gửi lời mời",
+      "accept": "Chấp nhận<sr> {name}</sr>",
+      "decline": "Từ chối<sr> {name}</sr>",
+      "cancel": "Hủy<sr> lời mời gửi {name}</sr>",
+      "nowFriends": "Bạn và {name} đã là bạn bè.",
+      "sentTo": "Đã gửi lời mời tới {name}.",
+      "addHeading": "Thêm bạn",
+      "placeholder": "Tên người chơi",
+      "add": "Thêm",
+      "tryAgain": "Thử lại",
+      "loading": "Đang tải bạn bè…",
+      "roomOpen": "Phòng {game} <c>{code}</c> của bạn đang mở. Mời một người bạn đang online bên dưới.",
+      "requests": "Lời mời <n>{count}</n>",
+      "friends": "Bạn bè <n>{count}</n>",
+      "onlineCount": "<n>{count}</n> đang online",
+      "empty": "Chưa có bạn nào. Thêm người chơi theo tên ở trên, hoặc từ trang cá nhân của họ.",
+      "liveHint": "Trạng thái trực tiếp hiện khi kết nối được máy chủ game.",
+      "sent": "Đã gửi <n>{count}</n>"
+    },
+    "page": {
+      "title": "Bạn bè",
+      "intro": "Xem ai đang online và chơi gì, mời bạn vào phòng của bạn, hoặc xem họ thi đấu.",
+      "loading": "Đang tải…",
+      "signInTitle": "Đăng nhập để kết bạn.",
+      "signInText": "Sau đó bạn sẽ thấy khi nào họ online và mời họ vào phòng.",
+      "signIn": "Đăng nhập"
+    }
+  },
+  "leaderboard": {
+    "title": "Bảng xếp hạng",
+    "viewsLabel": "Các chế độ xem bảng xếp hạng",
+    "views": {
+      "rankings": {
+        "label": "Xếp hạng",
+        "short": "Xếp hạng"
+      },
+      "h2h": {
+        "label": "Đối đầu",
+        "short": "Đối đầu"
+      },
+      "history": {
+        "label": "Lịch sử trận đấu",
+        "short": "Lịch sử"
+      }
+    },
+    "board": {
+      "pts": "{value} điểm",
+      "wins": "{count} trận thắng",
+      "record": "{rate}% · {total} trận",
+      "elo": "{value} Elo",
+      "provisional": "{record} · tạm tính",
+      "peak": "{record} · cao nhất {peak}",
+      "clearTime": "thời gian hoàn thành",
+      "solvedIn": "{count} lần giải trong {guesses} lượt",
+      "shareOfWins": "{share}% số trận thắng",
+      "tile": "ô {tile}",
+      "accuracy": "độ chính xác {value}%",
+      "level": "màn {level}",
+      "lead": {
+        "level": "Ngang với {name}",
+        "time": "Nhanh hơn {name} {gap} giây",
+        "wins": "Hơn {name} {count} trận thắng",
+        "solves": "Hơn {name} {gap} lần",
+        "rating": "Hơn {name} {gap} Elo",
+        "points": "Hơn {name} {gap} điểm"
+      },
+      "climb": {
+        "tied": "Bằng hạng #{rank}",
+        "time": "Nhanh hơn {gap} giây để lên #{rank}",
+        "wins": "Còn {count} trận thắng để lên #{rank}",
+        "solves": "Còn {gap} lần để lên #{rank}",
+        "rating": "Còn {gap} Elo để lên #{rank}",
+        "points": "Còn {gap} điểm để lên #{rank}"
+      },
+      "levels": {
+        "beginner": "Dễ",
+        "intermediate": "Trung bình",
+        "expert": "Khó",
+        "easy": "Dễ",
+        "medium": "Vừa",
+        "hard": "Khó",
+        "solo": "Chơi đơn",
+        "duel": "Thắng đối kháng",
+        "rating": "Điểm Elo",
+        "duelRating": "Elo đối kháng",
+        "wins": "Trận thắng",
+        "overall": "Tổng",
+        "inN": "{n} lượt"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "Thắng một trận xếp hạng để giành hạng #{place}",
+        "time": "Hoàn thành bất kỳ là giành hạng #{place}",
+        "score": "Bất kỳ điểm nào cũng giành hạng #{place}"
+      },
+      "placeNumber": "<s></s>{place}",
+      "you": "(bạn)",
+      "open": "Còn trống",
+      "take": "Giành hạng #{place}",
+      "placeLabel": "{place, select, 1 {Vô địch} 2 {Á quân} other {Hạng ba}}: {name}{you, select, yes { (bạn)} other {}}, {mark}",
+      "top10": "Top 10",
+      "ranked": "{count} người xếp hạng",
+      "youAre": "Bạn đang ở <b>#{rank}</b>",
+      "holdTitle": "Bạn đang giữ danh hiệu này.",
+      "cta": {
+        "challenge": "Thách đấu",
+        "play": "Chơi",
+        "first": "Hãy là người đầu tiên",
+        "beat": "Phá kỷ lục"
+      },
+      "ctaIn": " trong {game}",
+      "announceHeld": "{game}: {name} đang giữ, {mark}.",
+      "announceVacant": "{game}: còn trống.",
+      "standings": "Bảng xếp hạng {game}",
+      "titlesHeld": "Bạn giữ <b>{count}</b> danh hiệu",
+      "difficulty": "Độ khó",
+      "playersShown": "Người chơi hiển thị",
+      "everyone": "Mọi người",
+      "friends": "Bạn bè",
+      "loading": "Đang tải bảng xếp hạng…",
+      "unavailable": "Hiện chưa tải được bảng xếp hạng.",
+      "tryAgain": "Thử lại",
+      "vacant": "Còn trống",
+      "vacantFriends": "Bạn và bạn bè chưa có kỷ lục nào ở đây.",
+      "vacantAll": "Chưa ai giữ danh hiệu này."
+    },
+    "picker": {
+      "holder": "#1 <b>{name}</b>",
+      "vacant": "Còn trống",
+      "change": "Game: {game}. Đổi game",
+      "find": "Tìm game",
+      "games": "Game",
+      "duels": "Đối kháng",
+      "solo": "Chơi đơn"
+    },
+    "results": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "drewWith": "hòa với",
+      "beat": "thắng",
+      "h2h": "Đối đầu",
+      "filters": {
+        "all": "Tất cả",
+        "duels": "Đối kháng",
+        "solo": "Chơi đơn"
+      },
+      "label": "Lịch sử trận đấu",
+      "show": "Hiển thị",
+      "loading": "Đang tải kết quả…",
+      "unavailable": "Hiện chưa tải được lịch sử trận đấu. Game vẫn chơi bình thường, hãy thử lại sau ít phút.",
+      "empty": "{filter, select, duels {Chưa có kết quả đối kháng.} solo {Chưa có kết quả chơi đơn.} other {Chưa có kết quả nào.}}",
+      "runs": "{count} lượt",
+      "best": "cao nhất {score}",
+      "olderFailed": "Không tải được kết quả cũ hơn.",
+      "tryAgain": "Thử lại",
+      "loadOlder": "Tải kết quả cũ hơn"
+    },
+    "rivalry": {
+      "changePlayer": "{name}, đổi người chơi",
+      "choosePlayer": "Chọn người chơi",
+      "searchReplace": "Tìm người chơi để thay {name}",
+      "searchReplaceSide": "Tìm người chơi cho bên này",
+      "searchPlaceholder": "Tìm người chơi",
+      "openProfile": "Mở hồ sơ của {name}",
+      "section": "Đối đầu",
+      "duels": "{count} trận đấu",
+      "drawn": "{count} hòa",
+      "lastMet": "gặp lần cuối {date}",
+      "vs": "vs",
+      "swap": "Đổi bên",
+      "rivalsOf": "Đối thủ của <b>{name}</b>:",
+      "loading": "Đang đọc thành tích…",
+      "error": "Hiện chưa xem được thành tích.",
+      "retry": "Thử lại",
+      "pickDifferent": "Hãy chọn hai người chơi khác nhau.",
+      "pickTwo": "Chọn hai người chơi để so thành tích.",
+      "neverMet": "<a>{p1}</a> và <b>{p2}</b> chưa từng gặp nhau trong trận xếp hạng.",
+      "startDuel": "Bắt đầu đấu",
+      "byGame": "Theo trò chơi",
+      "played": "{count} trận",
+      "lastMeetings": "Những lần gặp gần đây",
+      "draw": "Hòa",
+      "won": "{name} thắng",
+      "rematch": "Tái đấu",
+      "rematchIn": "Tái đấu {game}"
+    }
+  },
+  "rewards": {
+    "time": {
+      "now": "ngay bây giờ",
+      "dh": "{d} ngày {h} giờ",
+      "hm": "{h} giờ {m} phút",
+      "ms": "{m} phút {s} giây"
+    },
+    "countdown": {
+      "resets": "Làm mới sau <b>{time}</b>",
+      "newDay": "Ngày mới sau <b>{time}</b>",
+      "ends": "Kết thúc sau <b>{time}</b>",
+      "starts": "bắt đầu sau <b>{time}</b>"
+    },
+    "done": "Xong!",
+    "today": {
+      "streak": "{count} <s>ngày liên tiếp</s>",
+      "freezes": "{count} lượt giữ chuỗi · mỗi lượt bù một ngày bỏ lỡ",
+      "checkedIn": "Đã điểm danh hôm nay",
+      "checkingIn": "Đang điểm danh...",
+      "checkIn": "Điểm danh",
+      "unlockHint": "Chơi xong một ván hôm nay để mở khóa",
+      "cycleLabel": "Phần thưởng điểm danh 7 ngày",
+      "cycleDay": "Ngày {day}: {coins} xu{state, select, collected {, đã nhận} next {, tiếp theo} other {}}",
+      "day": "Ngày {day}",
+      "thisMonth": "Tháng này",
+      "monthLabel": "Những ngày đã điểm danh tháng này",
+      "monthDayDone": "Ngày {day}, đã điểm danh",
+      "milestones": "Mốc trong tháng",
+      "days": "{count} ngày",
+      "reached": ", đã đạt",
+      "tier": "{tier, select, featured {Thử thách ngày} easy {dễ} medium {vừa} hard {khó} weekly {tuần} other {{tier}}}",
+      "claimed": "Đã nhận",
+      "claiming": "Đang nhận...",
+      "claimReward": "Nhận thưởng",
+      "play": "Chơi {game}",
+      "swapHint": "Đổi nhiệm vụ này lấy một nhiệm vụ cùng mức (mỗi ngày một lần)",
+      "swap": "Đổi",
+      "prizeExtras": "{extra, select, both {cùng danh hiệu “Vô địch tuần” và một cúp hồ sơ} title {cùng danh hiệu “Vô địch tuần”} other {cùng một cúp hồ sơ}}",
+      "finished": "Bạn về <n>hạng {rank}</n>",
+      "claimPrize": "Nhận giải",
+      "prizes": "Giải thưởng giải đấu",
+      "thisWeek": "Giải đấu tuần này",
+      "checkInTitle": "Điểm danh hằng ngày",
+      "dailyQuests": "Nhiệm vụ ngày",
+      "claimedOf": "Đã nhận <b>{done}/{total}</b>",
+      "dailyBonus": "Nhận đủ cả ba để được thưởng thêm <coins></coins> và {xp} XP",
+      "playsToday": "Lượt chơi hôm nay: {plays} · Thưởng chơi {xp}/{cap} XP",
+      "weeklyQuests": "Nhiệm vụ tuần",
+      "chest": "Rương tuần: nhận hết nhiệm vụ tuần",
+      "chestReward": "+{xp} XP · +1 lượt giữ chuỗi"
+    },
+    "achievements": {
+      "title": "Thành tích",
+      "unlocked": "Đã mở <b>{done}/{total}</b>",
+      "filter": "Lọc thành tích",
+      "filters": {
+        "all": "Tất cả",
+        "games": "Trò chơi",
+        "milestones": "Cột mốc",
+        "secret": "Bí mật"
+      },
+      "game": "Trò chơi",
+      "everyGame": "Mọi trò chơi",
+      "gotIt": "Đã đạt · {date}"
+    },
+    "board": {
+      "empty": "Chưa ai có tên trên bảng. Hãy là người đầu tiên.",
+      "xp": "XP",
+      "pts": "điểm"
+    },
+    "season": {
+      "pass": "Thẻ mùa · miễn phí",
+      "tier": "Bậc {tier}",
+      "xp": "{xp} XP mùa · mọi XP bạn kiếm đều được tính",
+      "claim": "Nhận {count} bậc",
+      "nothing": "Chưa có gì để nhận",
+      "tiersLabel": "Các bậc thẻ mùa",
+      "tierPrize": "Bậc {tier}: {coins} xu",
+      "tierPrizeCosmetic": "Bậc {tier}: {coins} xu + {cosmetic}",
+      "note": "Bậc 15: khung mùa. Bậc 30: danh hiệu mùa. Top 3 bảng mùa nhận cúp, hạng 1 nhận danh hiệu vô địch.",
+      "board": "Bảng xếp hạng mùa"
+    },
+    "shop": {
+      "limited": "Giới hạn",
+      "kinds": {
+        "frame": "khung",
+        "title": "danh hiệu"
+      },
+      "owned": "Đã có",
+      "buying": "Đang mua...",
+      "buy": "Mua · <coins></coins>",
+      "title": "Cửa hàng",
+      "collection": "Bộ sưu tập của bạn",
+      "frame": "Khung ảnh đại diện",
+      "none": "Không",
+      "noFrames": "Chưa có khung nào: hãy mua, hoặc nhận từ sự kiện và thẻ mùa.",
+      "title_": "Danh hiệu hồ sơ",
+      "trophies": "Cúp",
+      "rank": "Hạng {rank}",
+      "noTrophies": "Lọt top 3 bảng xếp hạng mùa hoặc sự kiện để nhận cúp."
+    },
+    "event": {
+      "title": "Sự kiện theo mùa",
+      "none": "Hiện không có sự kiện nào.",
+      "next": "Sắp tới: <b>{name}</b>",
+      "dayOf": "Ngày <b>{day}</b>/{length}",
+      "giftOpened": "Đã mở quà hôm nay",
+      "openGift": "Mở quà hôm nay · {coins} xu",
+      "play": "Chơi {game}",
+      "calendar": "Lịch quà sự kiện",
+      "day": "Ngày {day}",
+      "dayPrize": "Ngày {day}: {prize}",
+      "frameNote": "Mở quà ngày {day} để nhận {frame}.",
+      "quests": "Nhiệm vụ sự kiện",
+      "questsNote": "Hoàn thành cả bốn để nhận danh hiệu “{title}”",
+      "claimed": "Đã nhận",
+      "claim": "Nhận",
+      "inProgress": "Đang làm",
+      "board": "Bảng xếp hạng · {game}",
+      "best": "Tốt nhất của bạn: <b>{score}</b>",
+      "boardNote": "Lượt chơi tốt nhất trong {game} suốt sự kiện. Top 3 nhận cúp và xu khi sự kiện kết thúc.",
+      "limited": "Vật phẩm giới hạn"
+    },
+    "page": {
+      "title": "Phần thưởng",
+      "signInPitch": "Đăng nhập để điểm danh mỗi ngày, làm nhiệm vụ, mở khóa thành tích, leo thẻ mùa và tham gia sự kiện theo mùa.",
+      "signIn": "Đăng nhập",
+      "retry": "Thử lại",
+      "loading": "Đang tải phần thưởng",
+      "sections": "Các mục phần thưởng",
+      "tabs": {
+        "today": "Hôm nay",
+        "achievements": "Thành tích",
+        "season": "Mùa giải",
+        "event": "Sự kiện",
+        "shop": "Cửa hàng"
+      },
+      "noTitle": "Chưa đeo danh hiệu",
+      "level": "Cấp {level}",
+      "lv": "Cấp",
+      "nextLevel": "Cấp tiếp theo",
+      "maxLevel": "Cấp tối đa",
+      "changePin": "Đổi PIN",
+      "setPin": "Đặt PIN",
+      "noPin": "Tài khoản của bạn chưa có PIN, nên ai gõ tên bạn cũng có thể tiêu xu của bạn. Hãy đặt PIN 4 số để giữ an toàn phần thưởng.",
+      "effects": "Hiệu ứng lễ hội"
+    }
+  },
+  "daily": {
+    "retry": "Thử lại",
+    "loading": "Đang tải thử thách hôm nay…",
+    "difficulty": "{level, select, easy {dễ} medium {vừa} hard {khó} intermediate {trung bình} expert {chuyên gia} beginner {cơ bản} other {{level}}}",
+    "rules": {
+      "sameBoard": "Hôm nay mọi người chơi cùng một bàn {game}.",
+      "sameBoardLevel": "Hôm nay mọi người chơi cùng một bàn {game} ({level}).",
+      "oneAttempt": "Bạn có một lượt xếp hạng. Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt đó.",
+      "noContinues": "Không được dùng xu để chơi tiếp. Hoàn thành sẽ nhận xu, chuỗi càng dài càng nhiều.",
+      "title": "Cách chơi hôm nay"
+    },
+    "login": {
+      "title": "Đăng nhập để chơi",
+      "subtitle": "Thử thách ngày chỉ xếp hạng người đã đăng nhập. Kết quả, chuỗi ngày và xu được lưu vào tài khoản của bạn."
+    },
+    "label": "Thử thách ngày",
+    "intro": "Cùng một bàn cho mọi người, một lượt xếp hạng. Thử thách mới lúc 00:00 (UTC+7).",
+    "players": "<n>{count}</n> người chơi hôm nay",
+    "streak": "Chuỗi <n>{count}</n> ngày",
+    "boardLabel": "Bàn chơi ngày {game}",
+    "status": {
+      "practice": "Luyện tập trên bàn hôm nay. Không lưu gì cả.",
+      "finished": "Hoàn thành: <r>{result}</r> · {outcome} · <n>+{coins}</n> xu",
+      "forfeited": "Lượt xếp hạng đã kết thúc khi bạn bắt đầu ván mới. Bạn đang luyện tập: không lưu gì cả.",
+      "ranked": "Đang trong lượt xếp hạng. Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt này."
+    },
+    "seeBoard": "Xem bảng",
+    "start": "Bắt đầu thử thách hôm nay",
+    "savedNote": "Kết quả và chuỗi ngày được lưu vào tài khoản của bạn.",
+    "unfinished": "Lượt chơi hôm nay đã bắt đầu nhưng chưa hoàn thành nên không có kết quả. Ngày mai quay lại với bàn mới nhé.",
+    "noRank": "Không hạng",
+    "yourResult": "Kết quả của bạn",
+    "coins": "<n>+{coins}</n> xu",
+    "practise": "Luyện bàn này",
+    "watchYours": "Xem lại lượt của bạn",
+    "play": "Chơi {game}",
+    "board": "Bảng hôm nay",
+    "rankedNote": "<n>{count}</n> người được xếp hạng · chỉ tính kết quả đã kiểm chứng bằng replay",
+    "empty": "Hôm nay chưa có kết quả. Hãy là người đầu tiên lên bảng.",
+    "you": "(bạn)",
+    "watchRun": "Xem lượt chơi của {name}",
+    "watchReplay": "Xem replay",
+    "outcome": {
+      "ranked": "Hạng {rank}/{of}",
+      "unverified": "Không xếp hạng: không kiểm chứng được lượt chơi",
+      "guesses": "Hết lượt đoán: hôm nay không có hạng",
+      "mine": "Trúng mìn: hôm nay không có hạng",
+      "unsolved": "Chưa giải xong: hôm nay không có hạng"
+    }
+  },
+  "weekly": {
+    "weekOf": "Tuần {from} – {to}",
+    "daysClock": "{d} ngày {clock}",
+    "note": {
+      "unused": "Chưa dùng",
+      "unfinished": "Chưa xong",
+      "lost": "Không có kết quả",
+      "late": "Sau giờ đóng",
+      "unverified": "Chưa kiểm chứng"
+    },
+    "allUsedWeek": "Bạn đã dùng hết {max} lượt tuần này.",
+    "retry": "Thử lại",
+    "loading": "Đang tải giải đấu tuần này…",
+    "difficulty": "{level, select, easy {dễ} medium {vừa} hard {khó} intermediate {trung bình} expert {chuyên gia} beginner {cơ bản} other {{level}}}",
+    "rules": {
+      "sameBoards": "Tuần này mọi người chơi cùng {count} bàn {game}: lượt 1 là cùng một bàn cho mọi người, lượt 2 là bàn tiếp theo, cứ thế.",
+      "sameBoardsLevel": "Tuần này mọi người chơi cùng {count} bàn {game} ({level}): lượt 1 là cùng một bàn cho mọi người, lượt 2 là bàn tiếp theo, cứ thế.",
+      "best": "Bạn có {count} lượt xếp hạng. Lượt tốt nhất được tính; nếu bằng nhau, ai đạt trước xếp trên.",
+      "restart": "Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt đang chơi. Không được dùng xu để chơi tiếp.",
+      "close": "Tuần đóng lúc 24:00 Chủ nhật (UTC+7). Sau đó nhận giải ở trang Phần thưởng.",
+      "title": "Cách giải đấu tuần diễn ra"
+    },
+    "login": {
+      "title": "Đăng nhập để chơi",
+      "subtitle": "Giải đấu tuần chỉ xếp hạng người đã đăng nhập. Các lượt chơi và giải thưởng được lưu vào tài khoản của bạn."
+    },
+    "label": "Giải đấu tuần",
+    "intro": "Cùng bàn cho mọi người, lấy lượt tốt nhất trong {count} lượt. Cả bảng đều có giải khi tuần kết thúc.",
+    "players": "<n>{count}</n> người chơi tuần này",
+    "closedSettling": "Đã đóng · đang trao giải",
+    "closesIn": "Đóng sau <b>{time}</b>",
+    "attemptLabel": "Lượt {n} giải đấu {game}",
+    "attemptFinished": "Lượt {n} xong: <r>{result}</r>",
+    "youAre": "bạn đang <b>hạng {rank}</b> tuần này",
+    "startAttempt": "Bắt đầu lượt {n}",
+    "seeBoard": "Xem bảng",
+    "forfeited": "Lượt {n} đã kết thúc khi bạn bắt đầu ván mới. Bạn đang luyện tập: không lưu gì cả.",
+    "inProgress": "Đang chơi lượt {n}/{max}. Bắt đầu ván mới hoặc rời trang sẽ kết thúc lượt này.",
+    "yourAttempts": "Các lượt của bạn",
+    "left": "Còn <b>{left}</b>/{max} lượt",
+    "place": "hạng <b>{rank}</b>",
+    "attempt": "Lượt {n}",
+    "attemptLower": "lượt {n}",
+    "playing": "Đang chơi…",
+    "bestAttempt": "Lượt tốt nhất",
+    "best": "Tốt nhất",
+    "startFirst": "Bắt đầu lượt đầu tiên",
+    "closed": "Tuần này đã đóng.",
+    "allUsed": "Bạn đã dùng hết {max} lượt. Hẹn gặp tuần sau.",
+    "practise": "Luyện {game}",
+    "savedNote": "Các lượt chơi và giải thưởng được lưu vào tài khoản của bạn.",
+    "prizes": "Giải thưởng",
+    "prizeLabels": {
+      "first": "Hạng 1",
+      "second": "Hạng 2",
+      "third": "Hạng 3",
+      "top10": "Hạng 4–10",
+      "everyone": "Mọi người có hạng"
+    },
+    "prizeCoins": "<b>{coins}</b> xu",
+    "prizeTitle": "danh hiệu “Vô địch tuần”",
+    "prizeTrophy": "cúp hồ sơ",
+    "lastWeek": "Tuần trước · {game}",
+    "lastWeekMe": "Bạn về <b>hạng {rank}</b>/{of}: <b>+{coins}</b> xu{extra, select, both {, danh hiệu Vô địch tuần và một cúp} title {, danh hiệu Vô địch tuần} trophy { và một cúp} other {}}.",
+    "claimed": "Đã nhận.",
+    "claimOnRewards": "Nhận ở trang Phần thưởng",
+    "board": "Bảng tuần này",
+    "rankedNote": "<n>{count}</n> người được xếp hạng · lượt tốt nhất, kiểm chứng bằng replay",
+    "empty": "Tuần này chưa có kết quả. Hãy là người đầu tiên lên bảng.",
+    "you": "(bạn)"
+  },
+  "replay": {
+    "next": "Tiếp",
+    "tray": "Khay",
+    "result": {
+      "outOfGuesses": "Hết lượt đoán",
+      "unfinished": "Chưa hoàn thành",
+      "points": "{points} điểm",
+      "solvedIn": "Giải trong {time}",
+      "solvedInGuesses": "Giải sau {guesses}/6 lượt · {time}"
+    },
+    "back": "Thử thách ngày",
+    "loading": "Đang tải replay…",
+    "keptNote": "Replay chỉ được lưu cho các lượt đã kiểm chứng, hoàn thành từ khi có tính năng replay.",
+    "dailyReplay": "Replay thử thách ngày, {date}",
+    "cantPlay": "Không phát lại được lượt này ({reason}).",
+    "section": "Replay",
+    "pts": "{score} điểm",
+    "finishedOnly": "Trò này chỉ lưu lưới đã hoàn thành, không lưu từng nước.",
+    "position": "Vị trí replay",
+    "first": "Bước đầu",
+    "previous": "Bước trước",
+    "pause": "Tạm dừng",
+    "play": "Phát",
+    "nextStep": "Bước sau",
+    "last": "Bước cuối",
+    "speed": "Tốc độ phát",
+    "keys": "Space phát/dừng · ← → từng bước · Shift + ← → mười bước",
+    "caption": {
+      "openingBoard": "Bàn ban đầu",
+      "openingGrid": "Lưới ban đầu",
+      "openingTray": "Khay ban đầu",
+      "emptyWell": "Giếng trống",
+      "emptyBoard": "Bàn trống",
+      "solvedGrid": "Lưới đã giải",
+      "move2048": "Nước {n} · {dir, select, L {Trái} R {Phải} U {Lên} other {Xuống}}",
+      "moveLine98": "Nước {n} · {from} → {to}",
+      "sudokuEntry": "Lần điền {n} · {value} ở {cell}{errors, plural, =0 {} other { · # lỗi}}",
+      "sudokuClear": "Lần điền {n} · xóa {cell}{errors, plural, =0 {} other { · # lỗi}}",
+      "minesAction": "Thao tác {n} · {action, select, r {Mở {cell}} f {Cắm cờ {cell}} c {Mở quanh {cell}} other {Chơi tiếp}}",
+      "piece": "Khối {n} · {lines} hàng{out, select, yes { · chạm đỉnh} other {}}",
+      "guess": "Lượt đoán {n} · {word}"
+    },
+    "meta": {
+      "title": "Replay thử thách ngày của {player}, {day} — Game Portal",
+      "description": "Xem từng bước một lượt thử thách ngày đã được kiểm chứng."
+    }
+  },
+  "watch": {
+    "reasons": {
+      "win": "5 quân liên tiếp",
+      "timeout": "hết giờ",
+      "disconnect": "đối thủ rời đi",
+      "checkmate": "chiếu hết",
+      "resign": "đầu hàng",
+      "resignation": "đầu hàng",
+      "stalemate": "hết nước đi",
+      "threefold": "lặp lại ba lần",
+      "insufficient": "không đủ quân chiếu hết",
+      "invalid": "từ không hợp lệ",
+      "forfeit": "xử thua",
+      "draw": "hòa"
+    },
+    "result": {
+      "boardFull": "Hòa: bàn cờ đã kín",
+      "draw": "Hòa",
+      "wins": "{name} thắng"
+    },
+    "player": "Người chơi {n}",
+    "status": {
+      "connecting": "Đang kết nối trận đấu…",
+      "waiting": "Đang chờ trận đấu bắt đầu…",
+      "over": "Trận đấu kết thúc",
+      "closed": "Người chơi đã rời đi. Phòng này đã đóng.",
+      "error": "Không thể xem trận này."
+    },
+    "back": "Trận đang diễn ra",
+    "vs": "vs",
+    "onAir": "Đang phát",
+    "spectating": "Đang xem",
+    "room": "Phòng <code>{room}</code>",
+    "peopleWatching": "Số người đang xem",
+    "watching": "<b>{count}</b> người xem",
+    "board": "Bàn cờ",
+    "toMove": "đến lượt",
+    "wordChain": "Chuỗi từ",
+    "toStart": "đi trước",
+    "seconds": "{s} giây",
+    "vietnamese": "Tiếng Việt",
+    "english": "Tiếng Anh",
+    "words": "<b>{count}</b> từ",
+    "noWords": "Chưa có từ nào.",
+    "serverOffline": "Máy chủ game đang tắt",
+    "connecting": "Đang kết nối…",
+    "intro": "Xem trực tiếp các trận Caro, Chess và Word Chain đang diễn ra.",
+    "looking": "Đang tìm trận…",
+    "unreachable": "Hiện không kết nối được máy chủ game.",
+    "none": "Hiện không có trận nào đang diễn ra.",
+    "startOne": "Tự mở một trận:",
+    "watch": "Xem",
+    "meta": {
+      "title": "Đang xem {game} — Game Portal",
+      "titleMatch": "Đang xem một trận — Game Portal"
+    }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "Replay không khớp",
+      "score_rejected": "Điểm bị từ chối",
+      "match_rejected": "Trận bị từ chối",
+      "server_error": "Lỗi máy chủ",
+      "client_error": "Lỗi trang"
+    },
+    "code": "Admin",
+    "home": "Trang chủ",
+    "signIn": {
+      "title": "Đăng nhập để tiếp tục",
+      "message": "Trang quản trị chỉ mở cho các tài khoản admin có PIN.",
+      "modal": "Đăng nhập quản trị"
+    },
+    "denied": {
+      "title": "Chỉ dành cho quản trị viên",
+      "message": "Tài khoản này không phải admin, hoặc cần có PIN và đăng nhập lại."
+    },
+    "title": "Quản trị",
+    "subtitle": "Vận hành",
+    "window": "Khoảng thời gian",
+    "lastDays": "{count} ngày qua",
+    "refresh": "Làm mới",
+    "loadError": "Không tải được tổng quan. Kiểm tra cơ sở dữ liệu rồi làm mới.",
+    "tiles": {
+      "accounts": "Tài khoản",
+      "new": "{count} mới",
+      "withoutPin": "Chưa có PIN",
+      "legacyEnds": "đăng nhập bằng tên kết thúc {date}",
+      "suspended": "Bị khóa",
+      "matches": "Trận, 24 giờ",
+      "replayMode": "Chế độ replay",
+      "errors": "Lỗi",
+      "errorsNote": "{server} máy chủ · {client} trình duyệt"
+    },
+    "fairPlay": {
+      "title": "Chơi công bằng theo trò",
+      "hint": "Số lượt tính từ nhật ký phần thưởng (người đã đăng nhập). Một trò có replay không lệch qua nhiều lượt là sẵn sàng cho REPLAY_MODE=enforce.",
+      "columns": {
+        "game": "Trò chơi",
+        "runs": "Số lượt tính",
+        "mismatches": "Replay không khớp",
+        "rate": "Tỉ lệ không khớp",
+        "scoreRejections": "Điểm bị từ chối",
+        "matchRejections": "Trận bị từ chối"
+      },
+      "empty": "Không có lượt chơi hay từ chối nào trong khoảng này.",
+      "replayed": "có replay"
+    },
+    "recent": {
+      "title": "Sự kiện gần đây",
+      "hint": "Mới nhất trước, lưu 30 ngày.",
+      "empty": "Chưa có gì được ghi.",
+      "open": "Mở tài khoản"
+    },
+    "log": {
+      "title": "Nhật ký quản trị",
+      "hint": "Mọi thay đổi thực hiện từ trang này.",
+      "empty": "Chưa có thao tác quản trị nào."
+    },
+    "accounts": {
+      "searchFailed": "Tìm kiếm thất bại",
+      "loadFailed": "Không tải được tài khoản",
+      "confirm": {
+        "ban": "Khóa {name}? Người này sẽ bị gỡ khỏi mọi bảng xếp hạng và không lưu được điểm.",
+        "unban": "Khôi phục {name}?",
+        "reset": "Đặt {field} của {name} về 0? Không thể hoàn tác.",
+        "rename": "Đổi tên {name} thành {newName}?"
+      },
+      "actionFailed": "Thao tác thất bại",
+      "saved": "Đã lưu.",
+      "title": "Tài khoản",
+      "hint": "Tìm người chơi theo tên hoặc id. Mọi thay đổi cần lý do và được ghi vào nhật ký quản trị.",
+      "query": "Tên hoặc id tài khoản",
+      "search": "Tìm",
+      "noResults": "Không tìm thấy tài khoản.",
+      "suspended": "Bị khóa",
+      "pin": "PIN",
+      "noPin": "Chưa có PIN",
+      "joined": "tham gia {date}",
+      "suspendedFor": "Bị khóa: {reason}",
+      "noReason": "không ghi lý do",
+      "active": "Đang hoạt động",
+      "pinSet": "Đã đặt PIN",
+      "profile": "Hồ sơ",
+      "close": "Đóng",
+      "stats": "Chỉ số (khác 0)",
+      "noStats": "Chưa có chỉ số.",
+      "reason": "Lý do (bắt buộc)",
+      "reasonPlaceholder": "vd. điểm 2048 bất khả thi, replay không khớp",
+      "restore": "Khôi phục tài khoản",
+      "suspend": "Khóa tài khoản",
+      "statToReset": "Chỉ số cần đặt lại",
+      "statToResetPick": "Chọn chỉ số cần đặt lại…",
+      "reset": "Đặt về 0",
+      "newName": "Tên mới",
+      "rename": "Đổi tên",
+      "events": "Sự kiện của tài khoản này",
+      "noEvents": "Không có trong 30 ngày qua.",
+      "actions": "Thao tác quản trị trên tài khoản này",
+      "none": "Không có."
+    }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "Lưu điểm của bạn!",
+      "saveSubtitle": "Bạn đạt {score} điểm! Nhập tên để lưu lên bảng xếp hạng.",
+      "or": "hoặc",
+      "toMove": "để di chuyển",
+      "newGame": "Ván mới",
+      "overStamp": "Hết",
+      "scoreLine": "Điểm: <b>{score}</b>",
+      "gameOver": "Kết thúc",
+      "finalScore": "Điểm cuối: <b>{score}</b>",
+      "tryAgain": "Chơi lại",
+      "score": "Điểm",
+      "best": "Kỷ lục",
+      "moves": "Nước đi",
+      "space": "Space",
+      "restart": "Chơi lại",
+      "playAgain": "Chơi lại",
+      "startGame": "Bắt đầu",
+      "speedUp": "Tốc độ tăng dần khi bạn tiến xa",
+      "newHighScore": "Kỷ lục mới",
+      "bestLine": "Kỷ lục: <b>{score}</b>",
+      "movesLine": "Nước đi: <b>{moves}</b>",
+      "viewLeaderboard": "Xem bảng xếp hạng",
+      "click": "Nhấp"
+    },
+    "2048": {
+      "tagline": "Ghép các ô, chạm tới <b>2048!</b>",
+      "swipe": "Vuốt để di chuyển ô",
+      "reached": "Bạn đã đạt <b>{tile}</b>!",
+      "keepGoing": "Chơi tiếp"
+    },
+    "trex": {
+      "tagline": "<b>Trò khủng long offline</b> kinh điển của Chrome, làm mới.",
+      "jump": "nhảy",
+      "duck": "cúi",
+      "tapJump": "Chạm để nhảy",
+      "canvasOver": "K Ế T   T H Ú C",
+      "canvasRestart": "Nhấn Space hoặc chạm để chơi lại",
+      "canvasStart": "Nhấn Space hoặc chạm để bắt đầu"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {Huy chương bạch kim} gold {Huy chương vàng} silver {Huy chương bạc} other {Huy chương đồng}}",
+      "tagline": "Luồn qua các ống, giữ nhịp và săn kỷ lục.",
+      "flap": "vỗ cánh",
+      "touch": "chạm để bay",
+      "arena": "Khu chơi Flappy Bird",
+      "ready": "Sẵn sàng bay chưa?",
+      "readyHint": "Nhấn Space, ↑ hoặc chạm bất kỳ đâu để vỗ cánh bay qua các ống.",
+      "tapHint": "Chạm bất kỳ đâu trên màn hình để vỗ cánh",
+      "tips": {
+        "timing": {
+          "title": "Thời điểm là tất cả",
+          "copy": "Đừng chạm liên tục — để chim hạ nhẹ một chút để giữ nhịp lên xuống đều."
+        },
+        "ahead": {
+          "title": "Nhìn về phía trước",
+          "copy": "Hãy nhìn vào khe ống tiếp theo thay vì chỉ nhìn con chim."
+        },
+        "dynamic": {
+          "title": "Thử thách tăng dần",
+          "copy": "Điểm càng cao, tốc độ càng nhanh và khe ống càng hẹp."
+        }
+      }
+    },
+    "line98": {
+      "combo": "COMBO!",
+      "tagline": "Xếp <b>5+ bi cùng màu</b> theo hàng ngang, dọc hoặc chéo để ghi điểm!",
+      "ball": "bi",
+      "emptyCell": "ô trống",
+      "inLine": "5+ thẳng hàng",
+      "tapHint": "Chạm vào bi, rồi chạm ô trống để di chuyển",
+      "tips": {
+        "lines": {
+          "title": "Thẳng & chéo",
+          "copy": "Xếp 5+ bi cùng màu theo hàng ngang, dọc hoặc chéo để xóa hàng."
+        },
+        "ghost": {
+          "title": "Bi bóng mờ",
+          "copy": "Các chấm nhỏ phát sáng báo trước bi sắp xuất hiện. Đặt bi lên chấm để đẩy nó sang chỗ khác!"
+        },
+        "combo": {
+          "title": "Combo & thưởng",
+          "copy": "Xóa các hàng giao nhau (như hình chữ thập hay chữ X) sẽ nhân điểm và cho thêm lượt miễn phí."
+        }
+      }
+    },
+    "wordle": {
+      "subtitle": "Đoán từ 5 chữ cái trong 6 lượt",
+      "toast": {
+        "notEnoughLetters": "Chưa đủ chữ cái",
+        "notInList": "Từ không có trong danh sách",
+        "checkFailed": "Không kiểm tra được từ. Thử lại nhé."
+      },
+      "stampWon": "Trúng",
+      "stampLost": "Tiếc quá",
+      "wonTitle": "Chúc mừng!",
+      "lostTitle": "Chúc may mắn lần sau!",
+      "wonLine": "Bạn đoán đúng sau {count, plural, other {# lượt}}!",
+      "lostLine": "Từ cần tìm là <word></word>",
+      "saved": "Đã lưu trận thắng lên bảng xếp hạng",
+      "newWord": "Từ mới",
+      "loginSubtitle": "Đăng nhập để lưu các trận thắng Wordle lên bảng xếp hạng!",
+      "legend": {
+        "correct": "Đúng vị trí",
+        "present": "Sai vị trí",
+        "absent": "Không có trong từ"
+      },
+      "keys": {
+        "enter": "Nhập",
+        "backspace": "Xóa"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "Nhấp trái để mở · Nhấp phải để cắm cờ · Nhấp vào số để mở nhanh",
+      "levels": {
+        "beginner": "Dễ",
+        "intermediate": "Vừa",
+        "expert": "Khó"
+      },
+      "levelSub": "{rows}×{cols} · {mines} mìn",
+      "minesLeft": "mìn còn lại",
+      "restart": "Chơi lại",
+      "time": "Thời gian",
+      "stampWon": "Sạch",
+      "stampLost": "Bùm",
+      "won": "Bạn thắng!",
+      "lost": "Thua rồi!",
+      "clearedIn": "Hoàn thành trong {time}",
+      "hitMine": "Bạn đã đạp phải mìn!",
+      "saved": "Đã lưu điểm",
+      "switchTitle": "Ván đang chơi dở",
+      "switchBody": "Chuyển sang <level></level> sẽ kết thúc ván hiện tại. Tiếp tục?",
+      "keepPlaying": "Chơi tiếp",
+      "switch": "Chuyển",
+      "loginSubtitle": "Đăng nhập để lưu thời gian Minesweeper lên bảng xếp hạng!",
+      "mobileHint": "Nhấn giữ một ô để cắm cờ",
+      "cell": {
+        "mine": "Mìn",
+        "flag": "Cờ",
+        "wrongFlag": "Cắm cờ sai",
+        "label": "Ô {row}, {col}"
+      }
+    },
+    "sudoku": {
+      "subtitle": "Điền số 1–9 vào mọi hàng, cột và ô 3×3",
+      "chooseLevel": "Chọn độ khó",
+      "levels": {
+        "easy": "Dễ",
+        "medium": "Vừa",
+        "hard": "Khó"
+      },
+      "levelHints": {
+        "easy": "Sẵn {filled} ô. Hợp cho người mới.",
+        "medium": "Sẵn {filled} ô. Thử thách vừa sức.",
+        "hard": "Sẵn {filled} ô. Dành cho người chơi lâu năm."
+      },
+      "levelTime": "~{minutes} phút",
+      "dealing": "Đang chia đề hôm nay…",
+      "menu": "Menu",
+      "new": "Ván mới",
+      "keysHint": "Phím mũi tên để di chuyển · N để bật/tắt ghi chú · Backspace để xóa",
+      "stamp": "Giải xong",
+      "solved": "Đã giải xong!",
+      "difficultyLine": "Độ khó: <level></level>",
+      "lostLine": "Bạn đã sai {count} lần. Chúc may mắn lần sau!",
+      "loginSubtitle": "Đăng nhập để lưu thời gian Sudoku lên bảng xếp hạng!",
+      "pad": {
+        "erase": "Xóa",
+        "toggleNotes": "Bật/tắt chế độ ghi chú",
+        "notesOn": "Ghi chú BẬT",
+        "notesOff": "Ghi chú TẮT"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "Luyện độ chính xác và tốc độ chuột",
+      "acc": "Chính xác",
+      "time": "Giờ",
+      "seconds": "{s}s",
+      "start": "Bắt đầu luyện",
+      "stamp": "Hết giờ",
+      "timesUp": "Hết giờ!",
+      "accuracy": "Độ chính xác",
+      "mainMenu": "Menu chính"
+    },
+    "room": {
+      "loginTitle": "Nhập tên người chơi",
+      "loginSubtitle": "Bạn cần tên người chơi để chơi {game}",
+      "loginSubtitleOnline": "Bạn cần tên người chơi để chơi {game} trực tuyến",
+      "createTitle": "Tạo phòng",
+      "createBody": "Bắt đầu ván mới và gửi mã phòng cho bạn bè.",
+      "createBodyMany": "Bắt đầu ván mới và gửi mã phòng cho bạn bè.",
+      "create": "Tạo phòng",
+      "joinTitle": "Vào phòng",
+      "codePlaceholder": "Mã phòng...",
+      "join": "Vào",
+      "code": "Mã phòng",
+      "copy": "Sao chép mã phòng",
+      "share": "Gửi mã này cho bạn bè",
+      "shareMany": "Gửi mã này cho bạn bè",
+      "closesSoon": "Phòng sẽ đóng sau 3 phút nếu trận chưa bắt đầu",
+      "cancel": "Hủy",
+      "waiting": "Đang chờ đối thủ...",
+      "waitingStart": "Đang chờ đối thủ bắt đầu...",
+      "waitingPlayers": "Đang chờ người chơi...",
+      "connected": "Đã đủ 2/2 người chơi",
+      "opponentLeftWaiting": "Đối thủ đã rời. Đang chờ người chơi khác...",
+      "opponentLeft": "Đối thủ đã rời phòng.",
+      "rematch": "Đấu lại",
+      "playAgain": "Chơi lại",
+      "leave": "Rời",
+      "leaveRoom": "Rời phòng",
+      "leaveGame": "Rời ván",
+      "room": "Phòng",
+      "you": "(bạn)",
+      "yourTurn": "Lượt bạn",
+      "opponentTurn": "Lượt đối thủ",
+      "firstMoveMine": "Bạn đi nước đầu tiên!",
+      "firstMoveTheirs": "Đang chờ nước đi đầu tiên…",
+      "victory": "Chiến thắng!",
+      "defeat": "Thất bại",
+      "drawGame": "Hòa",
+      "seconds": "{s}s",
+      "moves": "Số nước",
+      "opponentLeftWin": "Đối thủ đã rời trận — bạn thắng!",
+      "youLeft": "Bạn đã rời trận.",
+      "practice": "Luyện tập",
+      "unranked": "Không xếp hạng",
+      "status": "Trạng thái",
+      "botThinking": "{bot} đang suy nghĩ…",
+      "changeDifficulty": "Đổi độ khó",
+      "confirmLeave": "Rời ván này?",
+      "confirmResign": "Đầu hàng? Ván này sẽ được tính là thua.",
+      "resign": "Đầu hàng",
+      "botNames": {
+        "easy": "Bot dễ",
+        "medium": "Bot vừa",
+        "hard": "Bot khó"
+      },
+      "youName": "Bạn",
+      "draw": "Hòa",
+      "victoryPlain": "Chiến thắng",
+      "resigned": "Bạn đã đầu hàng.",
+      "connectedSoon": "Đã đủ 2/2 người — sắp bắt đầu!"
+    },
+    "caro": {
+      "subtitleBot": "5 quân liên tiếp để thắng — luyện với bot • không giới hạn giờ",
+      "subtitle": "5 quân liên tiếp để thắng — chơi trực tuyến hoặc luyện với bot • {seconds} giây mỗi lượt khi chơi trực tuyến",
+      "sideX": "X (đi trước)",
+      "sideO": "O (đi sau)",
+      "result": {
+        "draw": "Hòa rồi!",
+        "timeoutWin": "Đối thủ hết giờ — bạn thắng!",
+        "disconnectWin": "Đối thủ đã rời trận — bạn thắng!",
+        "fiveWin": "Bạn thắng với 5 quân liên tiếp!",
+        "timeoutLoss": "Bạn hết giờ — bạn thua.",
+        "disconnectLoss": "Bạn đã rời trận.",
+        "fiveLoss": "Đối thủ đã có 5 quân liên tiếp."
+      },
+      "bot": {
+        "full": "Bàn cờ đã kín.",
+        "win": "Bạn thắng {bot} với 5 quân liên tiếp.",
+        "loss": "{bot} đã có 5 quân liên tiếp."
+      }
+    },
+    "chess": {
+      "subtitleBot": "Luật chuẩn • Luyện với bot • Không giới hạn giờ",
+      "subtitle": "Luật chuẩn • Đấu 2 người trực tuyến hoặc luyện với bot • Mỗi người 15:00 khi chơi trực tuyến",
+      "white": "Trắng",
+      "black": "Đen",
+      "opponent": "Đối thủ",
+      "player1": "Người chơi 1",
+      "player2": "Người chơi 2",
+      "totalMoves": "Tổng số nước",
+      "rematch": "Đấu lại (đổi màu)",
+      "backToLobby": "Về sảnh",
+      "currentStatus": "Trạng thái hiện tại",
+      "yourTurnCheck": "Lượt bạn — bạn đang bị chiếu!",
+      "yourTurnMove": "Lượt bạn — hãy đi một nước",
+      "waitingCheck": "Đang chờ đối thủ (đang bị chiếu)",
+      "waitingMove": "Đang chờ đối thủ…",
+      "waitingJoin": "Đang chờ đối thủ vào phòng...",
+      "resignTitle": "Đầu hàng trận này?",
+      "resignBody": "Đầu hàng sẽ trao chiến thắng cho đối thủ ngay lập tức.",
+      "resignYes": "Đầu hàng",
+      "practiceVs": "Luyện với {bot}",
+      "youPlayed": "Bạn cầm quân",
+      "end": {
+        "checkmateWin": "Thắng bằng chiếu hết! Bạn đã chiếu hết đối thủ.",
+        "checkmateLoss": "Thua do bị chiếu hết — Vua của bạn đã bị chiếu hết.",
+        "stalemate": "Hòa do hết nước đi — Không còn nước hợp lệ.",
+        "threefold": "Hòa do lặp lại 3 lần — Thế cờ lặp lại 3 lần.",
+        "insufficient": "Hòa do không đủ quân — Không bên nào đủ quân để chiếu hết.",
+        "resignationWin": "Chiến thắng — Đối thủ đã đầu hàng.",
+        "resignationLoss": "Thất bại — Bạn đã đầu hàng.",
+        "timeoutWin": "Thắng do hết giờ — Đối thủ đã hết thời gian.",
+        "timeoutLoss": "Thua do hết giờ — Bạn đã hết thời gian.",
+        "disconnectWin": "Chiến thắng — Đối thủ đã mất kết nối.",
+        "disconnectLoss": "Thất bại — Bạn đã mất kết nối.",
+        "draw": "Trận đấu kết thúc hòa.",
+        "won": "Bạn đã thắng!",
+        "drawn": "Ván cờ kết thúc hòa.",
+        "lost": "Đối thủ đã thắng."
+      },
+      "bot": {
+        "checkmateWin": "Bạn đã chiếu hết {bot}.",
+        "checkmateLoss": "{bot} đã chiếu hết bạn.",
+        "stalemate": "Hòa do hết nước đi: không còn nước hợp lệ.",
+        "threefold": "Hòa do lặp lại thế cờ 3 lần.",
+        "insufficient": "Hòa do không đủ quân.",
+        "draw": "Hòa theo luật 50 nước."
+      },
+      "history": {
+        "title": "Lịch sử nước đi",
+        "count": "{count, plural, other {# nước}}",
+        "empty": "Các nước đi sẽ hiện ở đây"
+      },
+      "captured": {
+        "none": "Chưa ăn quân nào",
+        "piece": "Đã ăn {piece}"
+      },
+      "card": {
+        "whitePieces": "Quân trắng",
+        "blackPieces": "Quân đen",
+        "you": "Bạn",
+        "activeClock": "Đồng hồ đang chạy",
+        "remainingClock": "Thời gian còn lại"
+      }
+    },
+    "battleship": {
+      "subtitle": "Hải chiến chiến thuật — đánh chìm toàn bộ tàu địch để thắng",
+      "you": "Bạn",
+      "enemy": "Địch",
+      "phase": {
+        "placement": "Xếp hạm đội",
+        "myTurn": "Lượt bạn — khai hỏa!",
+        "enemyTurn": "Lượt địch",
+        "over": "Kết thúc"
+      },
+      "stampWin": "Thắng",
+      "stampLoss": "Thua",
+      "defeat": "Thất bại!",
+      "sankAll": "Bạn đã đánh chìm toàn bộ hạm đội địch!",
+      "sankYours": "{name} đã đánh chìm toàn bộ hạm đội của bạn.",
+      "yourFleet": "Hạm đội của bạn",
+      "fleetStatus": "Tình trạng hạm đội",
+      "afloat": "{left}/{total} còn nổi",
+      "sunk": "chìm",
+      "direction": "Hướng",
+      "vertical": "Dọc",
+      "horizontal": "Ngang",
+      "tip": "<b>Mẹo:</b> Nhấn <kbd>Space</kbd> hoặc <b>nhấp phải</b> lên bàn để xoay tàu.",
+      "unplaced": "Tàu chưa xếp",
+      "dragHint": "Kéo thả hoặc nhấp lên bàn",
+      "size": "Độ dài: {n}",
+      "okStamp": "OK",
+      "allPlaced": "Đã xếp xong tất cả tàu!",
+      "rotate": "Xoay ({dir})",
+      "dirV": "D",
+      "dirH": "N",
+      "reset": "Đặt lại",
+      "waitingEnemy": "Đang chờ địch…",
+      "lockReady": "Khóa hạm đội & sẵn sàng",
+      "placeMore": "Xếp thêm {count, plural, other {# tàu}}",
+      "enemyWaters": "Vùng biển địch",
+      "enemyFleet": "Hạm đội địch",
+      "remaining": "Còn {left}/{total}",
+      "ships": {
+        "carrier": "Tàu sân bay",
+        "battleship": "Thiết giáp hạm",
+        "cruiser": "Tuần dương hạm",
+        "submarine": "Tàu ngầm",
+        "destroyer": "Khu trục hạm"
+      },
+      "cell": {
+        "firing": "Đang bắn...",
+        "miss": "Trượt",
+        "sunk": "Chìm!",
+        "hit": "Trúng!"
+      }
+    },
+    "wordchain": {
+      "subtitle": "Nối từ. 20 giây mỗi lượt. Đừng để hết giờ!",
+      "language": "Ngôn ngữ",
+      "langs": {
+        "en": "Tiếng Anh",
+        "vi": "Tiếng Việt"
+      },
+      "languageLine": "Ngôn ngữ: {lang}",
+      "emptyChain": "Chuỗi đang trống",
+      "youStart": "Đến lượt bạn! Gõ một từ hợp lệ bất kỳ để bắt đầu.",
+      "mustStart": "Từ phải bắt đầu bằng <hint></hint>",
+      "placeholderStart": "Gõ từ đầu tiên...",
+      "placeholderNext": "Từ bắt đầu bằng \"{hint}\"...",
+      "opponentTyping": "Đối thủ đang gõ...",
+      "send": "Gửi",
+      "chainLength": "Độ dài chuỗi",
+      "result": {
+        "disconnectWin": "Đối thủ đã rời trận — bạn thắng!",
+        "disconnectLoss": "Bạn đã rời trận.",
+        "timeoutWin": "Đối thủ hết giờ — bạn thắng!",
+        "timeoutLoss": "Bạn hết giờ — bạn thua.",
+        "invalidWin": "Đối thủ dùng từ không hợp lệ — bạn thắng!",
+        "invalidLoss": "Từ không hợp lệ — bạn thua.",
+        "plainWin": "Bạn thắng!",
+        "plainLoss": "Bạn thua."
+      }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "PHÁ HỦY THÀNH PHỐ",
+          "demolishCard": "THẺ PHÁ HỦY!",
+          "demolishBonus": "THƯỞNG PHÁ HỦY",
+          "cityBlackout": "CÚP ĐIỆN THÀNH PHỐ",
+          "blackoutCard": "THẺ CÚP ĐIỆN!",
+          "blackoutBonus": "THƯỞNG CÚP ĐIỆN",
+          "downgradeBuilding": "HẠ CẤP CÔNG TRÌNH",
+          "downgradeCard": "THẺ HẠ CẤP!",
+          "downgradeBonus": "THƯỞNG HẠ CẤP",
+          "assetShield": "LÁ CHẮN TÀI SẢN",
+          "assetShieldCard": "THẺ LÁ CHẮN!",
+          "shieldBonus": "THƯỞNG LÁ CHẮN",
+          "freeFlight": "VÉ BAY MIỄN PHÍ!",
+          "lostAtSea": "LẠC TRÊN BIỂN!",
+          "dividend": "CỔ TỨC CÔNG NGHỆ",
+          "lottery": "XỔ SỐ ĐỘC ĐẮC",
+          "inheritance": "THỪA KẾ GIA ĐÌNH",
+          "consultancy": "HỢP ĐỒNG TƯ VẤN",
+          "medical": "VIỆN PHÍ",
+          "speeding": "PHẠT QUÁ TỐC ĐỘ",
+          "renovation": "THUẾ CẢI TẠO ĐÔ THỊ",
+          "surprise": "THƯỞNG BẤT NGỜ",
+          "powerRestored": "CÓ ĐIỆN LẠI!",
+          "shielded": "ĐÃ BẢO VỆ TÀI SẢN!",
+          "demolished": "ĐÃ PHÁ HỦY THÀNH PHỐ!",
+          "blackoutTriggered": "ĐÃ CÚP ĐIỆN!",
+          "downgraded": "ĐÃ HẠ CẤP CÔNG TRÌNH!"
+        },
+        "desc": {
+          "pickDemolish": "Nhấp vào thành phố được đánh dấu của đối thủ để phá hủy!",
+          "bonusDemolish": "Không có thành phố đối thủ để phá — nhận thưởng $200!",
+          "pickBlackout": "Nhấp vào thành phố của đối thủ để cắt điện (tiền thuê thành $0 trong 3 vòng)!",
+          "bonusBlackout": "Không có thành phố đối thủ để cắt điện — nhận thưởng $150!",
+          "pickDowngrade": "Nhấp vào thành phố có nhà của đối thủ để hạ 1 cấp!",
+          "bonusDowngrade": "Không có công trình đối thủ để hạ cấp — nhận thưởng $150!",
+          "pickShield": "Nhấp 1 thành phố của bạn để bảo vệ bằng Lá chắn năng lượng!",
+          "bonusShield": "Không có thành phố để bảo vệ — nhận thưởng $200!",
+          "dividend": "Cổ phiếu công nghệ nước ngoài tăng vọt! Nhận $200",
+          "lottery": "Trúng giải độc đắc! Nhận $300",
+          "inheritance": "Nhận thừa kế từ nước ngoài! Nhận $250",
+          "consultancy": "Ký hợp đồng tư vấn doanh nghiệp! Nhận $150",
+          "medical": "Phí khám răng và sức khỏe khẩn cấp. Trả $150",
+          "speeding": "Bị bắt vì chạy quá tốc độ. Trả $100",
+          "renovation": "Phí đường sá & hạ tầng đô thị. Trả $120",
+          "surprise": "Nhận $100",
+          "drewDemolish": "{name} rút được thẻ Phá hủy thành phố!",
+          "drewBlackout": "{name} rút được thẻ Cúp điện thành phố!",
+          "drewDowngrade": "{name} rút được thẻ Hạ cấp công trình!",
+          "drewShield": "{name} rút được thẻ Lá chắn tài sản!",
+          "freeFlight": "{name} nhận được vé bay Du lịch thế giới miễn phí!",
+          "lostAtSea": "Một cơn bão bất ngờ cuốn {name} tới Đảo hoang!",
+          "powerRestored": "{name} đã ghé {city} — có điện lại!",
+          "shielded": "{name} đã bảo vệ {city} bằng Lá chắn năng lượng!",
+          "demolished": "{name} đã phá hủy {city} của {owner}!",
+          "blackoutTriggered": "{city} bị cắt điện (tiền thuê = $0) trong 3 vòng qua START!",
+          "downgraded": "{city} bị hạ xuống cấp {level}!"
+        }
+      },
+      "spaces": {
+        "go": "XUẤT PHÁT",
+        "jail": "Đảo hoang",
+        "world_cup": "World Cup",
+        "world_tour": "Du lịch thế giới",
+        "chance": "Cơ hội",
+        "tax": "Thuế"
+      },
+      "cell": {
+        "target": "Chọn {city}",
+        "hostWorldCup": "Tổ chức World Cup tại {city}",
+        "flyTo": "Bay tới {city}",
+        "owner": "Chủ: {color}",
+        "worldCupHost": "Thành phố đăng cai World Cup: tiền thuê ×2!",
+        "shielded": "Được Lá chắn tài sản bảo vệ",
+        "blackout": "Cúp điện: tiền thuê $0! (còn {laps} vòng qua START)",
+        "setBonus": "Độc quyền cả bộ: tiền thuê ×1.5",
+        "worldCupBonus": "World Cup: tiền thuê ×2"
+      },
+      "tokens": {
+        "red": "Đỏ",
+        "blue": "Xanh dương",
+        "green": "Xanh lá",
+        "yellow": "Vàng"
+      },
+      "groups": {
+        "brown": "NÂU",
+        "light_blue": "XANH NHẠT",
+        "pink": "HỒNG",
+        "orange": "CAM",
+        "red": "ĐỎ",
+        "yellow": "VÀNG",
+        "green": "XANH LÁ",
+        "dark_blue": "XANH ĐẬM",
+        "beach": "BÃI BIỂN"
+      },
+      "celebration": {
+        "title": "ĐỘC QUYỀN HOÀN TẤT!",
+        "owner": "CHỦ SỞ HỮU",
+        "body": "Đã sở hữu trọn bộ <group></group>!",
+        "tap": "Chạm bất kỳ đâu để tiếp tục"
+      },
+      "bankrupt": {
+        "title": "PHÁ SẢN!",
+        "eliminated": "BỊ LOẠI",
+        "body": "Hết tiền chi trả và đã phá sản!",
+        "declaring": "Đang công bố kết quả..."
+      },
+      "dice": {
+        "rolling": "ĐANG ĐỔ...",
+        "doubles": "ĐÔI!"
+      },
+      "card": {
+        "you": "Bạn",
+        "jail": "ĐẢO",
+        "turn": "LƯỢT"
+      },
+      "levels": {
+        "0": "Đất trống",
+        "1": "Nhà cấp 1",
+        "2": "Nhà cấp 2",
+        "3": "Nhà cấp 3",
+        "4": "Khách sạn"
+      },
+      "build": {
+        "buyTitle": "MUA & XÂY BẤT ĐỘNG SẢN",
+        "upgradeTitle": "NÂNG CẤP BẤT ĐỘNG SẢN",
+        "newPurchase": "Mua mới",
+        "yourCash": "Tiền của bạn",
+        "lv": "Cấp {level}",
+        "built": "Đã xây",
+        "cost": "Giá: ${amount}",
+        "secondVisit": "Chỉ từ lần ghé thứ 2",
+        "buyLv": "MUA CẤP {level}",
+        "buildLv": "XÂY CẤP {level}",
+        "noCash": "Không đủ tiền",
+        "skip": "BỎ QUA XÂY"
+      },
+      "pass": "BỎ QUA",
+      "startBonus": "{name} qua START: +$250 lương!",
+      "winnerFallback": "NGƯỜI THẮNG",
+      "wins": "CHIẾN THẮNG!",
+      "opponentLeft": "Đối thủ đã rời trận",
+      "playAgainRematch": "CHƠI LẠI (ĐẤU LẠI)",
+      "rollingDice": "Đang đổ xúc xắc...",
+      "moving": "Đang di chuyển...",
+      "target": {
+        "apply": "Nhấp vào thành phố được đánh dấu trên bàn để áp dụng!",
+        "worldCupTitle": "CHỌN NƠI ĐĂNG CAI WORLD CUP",
+        "worldCupBody": "Nhấp vào một bất động sản được đánh dấu của bạn để đăng cai World Cup!",
+        "worldCupNote": "Tiền thuê tại nơi đăng cai sẽ được NHÂN ĐÔI (×2)!",
+        "worldTourTitle": "CHUYẾN BAY VÒNG QUANH THẾ GIỚI",
+        "worldTourBody": "Nhấp vào thành phố hoặc bãi biển được đánh dấu để bay tới!",
+        "worldTourNote": "Đi qua START nhận +$250 lương"
+      },
+      "rollDice": "ĐỔ XÚC XẮC",
+      "buy": {
+        "title": "DỪNG Ở Ô CHƯA CÓ CHỦ",
+        "price": "Giá: ${amount}",
+        "buy": "MUA",
+        "cantAfford": "KHÔNG ĐỦ TIỀN"
+      },
+      "debt": {
+        "title": "CẦN TRẢ NỢ",
+        "owe": "Nợ ${amount} tại {place}",
+        "cash": "Tiền của bạn: ${amount}",
+        "pay": "TRẢ NỢ (${amount})",
+        "need": "Cần thêm ${amount}! Bán bất động sản ở bảng bên phải.",
+        "concede": "CHỊU THUA & PHÁ SẢN"
+      },
+      "waitingFor": "Đang chờ {name}...",
+      "unknown": "Không rõ",
+      "room": "PHÒNG",
+      "rematch": "ĐẤU LẠI",
+      "leave": "RỜI",
+      "players": "Người chơi ({count})",
+      "myProperties": "Tài sản của tôi ({count})",
+      "value": "Giá trị: ${amount}",
+      "sellTitle": "Bán {city} lấy ${amount} (80% giá trị)",
+      "sell": "Bán +${amount}",
+      "lobby": {
+        "subtitle": "Mua bán bất động sản nhiều người chơi theo thời gian thực — 2 đến 4 người",
+        "needMore": "{count}/4 người — đang chờ thêm...",
+        "hostCanStart": "{count}/4 người — chủ phòng có thể bắt đầu!",
+        "host": "(chủ phòng)",
+        "start": "Bắt đầu ({count}/4)"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "Bi số 8 vào lỗ khi phá bi! Phạm lỗi — đối thủ được đặt bi tự do.",
+        "scratch": "Bi cái rơi lỗ! Đối thủ được đặt bi tự do.",
+        "mustHitEight": "Phạm lỗi! Phải chạm bi số 8 trước. Đối thủ được đặt bi tự do.",
+        "openTableEight": "Phạm lỗi! Bàn chưa chia nhóm thì không được chạm bi số 8 trước. Đối thủ được đặt bi tự do.",
+        "noBreakPot": "Phá bi không vào bi nào. Đổi lượt.",
+        "noPot": "Không vào bi nào. Đổi lượt.",
+        "opponentLeftWin": "Đối thủ đã rời trận — bạn thắng!",
+        "youLeft": "Bạn đã rời trận.",
+        "winEightOnBreak": "Người chơi {n} đưa bi số 8 vào lỗ khi phá bi!",
+        "eightTooEarly": "Người chơi {n} đưa bi số 8 vào lỗ quá sớm!",
+        "scratchOnEight": "Người chơi {n} để bi cái rơi khi đưa bi số 8 vào lỗ!",
+        "legalEight": "Người chơi {n} đưa bi số 8 vào lỗ hợp lệ!",
+        "eightBeforeClear": "Người chơi {n} đưa bi số 8 vào lỗ trước khi hết bi nhóm mình!",
+        "missedAll": "Phạm lỗi! Người chơi {n} không chạm bi nào. Đối thủ được đặt bi tự do.",
+        "wrongBallFirst": "Phạm lỗi! Chạm bi {wrong} trước (cần bi {needed}). Đối thủ được đặt bi tự do.",
+        "assignedBySolid": "Người chơi {n} vào một bi trơn — Người chơi 1: {p1}, Người chơi 2: {p2}!",
+        "assignedByStripe": "Người chơi {n} vào một bi sọc — Người chơi 1: {p1}, Người chơi 2: {p2}!",
+        "assigned": "Đã chia nhóm — Người chơi 1: {p1}, Người chơi 2: {p2}!",
+        "niceBreak": "Phá bi đẹp! Người chơi {n} vào {count, plural, other {# bi}}. Tiếp tục!",
+        "pottedContinue": "Người chơi {n} vào {count, plural, other {# bi}}. Tiếp tục!",
+        "pottedOpponent": "Người chơi {n} vào bi của đối thủ. Đổi lượt.",
+        "pottedOne": "Người chơi {n} vào một bi. Tiếp tục!",
+        "alsoPotted": "(Kèm {count, plural, other {# bi của đối thủ}})",
+        "words": {
+          "eightBall": "số 8",
+          "solid": "trơn",
+          "stripe": "sọc",
+          "solids": "Trơn",
+          "stripes": "Sọc"
+        }
+      },
+      "subtitle": "Bi-a 8 bóng cổ điển • Đấu 1vs1 trực tuyến thời gian thực",
+      "roomBadge": "Phòng <code></code>",
+      "playingAs": "Bạn là {seat} đấu với {opponent}",
+      "seatHost": "Người chơi 1 (Chủ phòng)",
+      "seatGuest": "Người chơi 2 (Khách)",
+      "player1": "Người chơi 1",
+      "player2": "Người chơi 2",
+      "opponent": "Đối thủ",
+      "copied": "Đã chép",
+      "table": "Bàn chơi 8 Ball Pool",
+      "youWon": "Bạn thắng!",
+      "nameWon": "{name} thắng!",
+      "opponentDisconnected": "Đối thủ mất kết nối",
+      "matchFinished": "Trận đấu kết thúc",
+      "backToLobby": "Về sảnh",
+      "ballInHand": "Đặt bi tự do — {turn}",
+      "yourTurnCap": "Lượt bạn",
+      "nameTurn": "Lượt của {name}",
+      "legal": "Vị trí hợp lệ",
+      "overlaps": "Đè lên bi hoặc lỗ",
+      "releaseHere": "Thả chuột để đặt bi cái tại đây.",
+      "moveOpen": "Di chuyển tới chỗ trống, không được đè lên bi khác.",
+      "dragOrClick": "Kéo bi cái hoặc nhấp vào mặt bàn để đặt lại.",
+      "opponentPlacing": "Đối thủ đang đặt lại bi cái...",
+      "confirmTitle": "Xác nhận vị trí (Space hoặc Enter)",
+      "invalidTitle": "Vị trí đặt không hợp lệ",
+      "confirm": "Xác nhận vị trí",
+      "invalid": "Vị trí không hợp lệ",
+      "yourTurnMsg": "Lượt bạn ({message})",
+      "opponentTurnMsg": "Lượt đối thủ ({message})",
+      "youWonReason": "Bạn thắng! — {reason}",
+      "opponentWonReason": "Đối thủ thắng! — {reason}",
+      "inMotion": "Bi đang lăn...",
+      "breakShot": "Lượt bạn — Phá bi: kéo bi cái để ngắm và đánh",
+      "aimShot": "Lượt bạn — Nhấp & kéo bi cái để ngắm và đánh",
+      "waitingStrike": "Đang chờ {name} đánh...",
+      "lobby": {
+        "createBody": "Tạo mã phòng riêng và gửi cho bạn bè để chơi trực tuyến.",
+        "shareBody": "Gửi mã bên dưới cho đối thủ để bắt đầu.",
+        "copiedLong": "Đã chép vào bộ nhớ tạm!",
+        "status": {
+          "waitingJoin": "Đang chờ đối thủ vào phòng...",
+          "joined": "{name} đã vào! Đang bắt đầu trận...",
+          "opponentLeftRoom": "Đối thủ đã rời phòng."
+        }
+      },
+      "gauge": {
+        "label": "Thanh đo lực cơ",
+        "waiting": "Đang chờ lượt đối thủ",
+        "help": "Nhấp và kéo xuống để tích lực, thả ra để đánh",
+        "power": "Lực",
+        "wait": "Chờ lượt",
+        "release": "Thả!",
+        "pull": "Kéo xuống"
+      },
+      "canvas": {
+        "release": "Thả để đặt",
+        "overlap": "Đè lên bi!",
+        "drag": "Kéo để đặt lại",
+        "empty": "Chuyển tới chỗ trống"
+      },
+      "tray": {
+        "label": "Bảng điểm và khay bi đã vào",
+        "p1": "N1",
+        "p2": "N2",
+        "you": "Bạn",
+        "turn": "Lượt",
+        "target": "Mục tiêu",
+        "eightBall": "Bi số 8",
+        "sunk": "{count}/15 đã vào",
+        "solids": "Bi trơn",
+        "stripes": "Bi sọc",
+        "open": "Chưa chia nhóm",
+        "socket": "Bi {num} ({group})",
+        "targetGroup": "mục tiêu"
+      },
+      "ball": {
+        "title": "Bi {number} ({type})",
+        "types": {
+          "cue": "bi cái",
+          "solid": "trơn",
+          "stripe": "sọc",
+          "eight": "số 8"
+        }
+      }
+    },
+    "pikachu": {
+      "level": "Màn {level}",
+      "levelNamed": "Màn {level}: {name}",
+      "levels": {
+        "l1": {
+          "name": "Khởi nguyên Neon",
+          "desc": "Bàn cổ điển, không trọng lực. Hãy làm chủ các góc rẽ!"
+        },
+        "l2": {
+          "name": "Rơi xuống",
+          "desc": "Trọng lực kéo xuống! Ô phía trên rơi xuống khi có chỗ trống."
+        },
+        "l3": {
+          "name": "Trôi sang trái",
+          "desc": "Trọng lực dồn sang trái! Bàn liên tục bị nén về bên trái."
+        },
+        "l4": {
+          "name": "Dồn sang phải",
+          "desc": "Trọng lực dồn sang phải! Hãy đoán trước ô sẽ dịch đi đâu."
+        },
+        "l5": {
+          "name": "Xoáy vào giữa",
+          "desc": "Trọng lực hút vào giữa! Nửa trên và nửa dưới dồn lại với nhau."
+        },
+        "l6": {
+          "name": "Hỗn loạn Cyber",
+          "desc": "Thử thách tối thượng! Đủ 36 biểu tượng sinh vật với trọng lực hướng lên."
+        }
+      },
+      "endlessName": "{name} (Vòng {loop})",
+      "endlessDesc": "[Vòng vô tận {loop}] {desc}",
+      "endless": {
+        "down": {
+          "name": "Rơi xuống",
+          "desc": "Trọng lực hướng xuống kéo các ô về đáy khi có chỗ trống."
+        },
+        "left": {
+          "name": "Trôi sang trái",
+          "desc": "Trọng lực hướng trái liên tục nén bàn về bên trái."
+        },
+        "right": {
+          "name": "Dồn sang phải",
+          "desc": "Trọng lực hướng phải kéo mọi ô về mép phải."
+        },
+        "centerV": {
+          "name": "Xoáy vào giữa",
+          "desc": "Nửa trên và nửa dưới dồn về giữa theo chiều dọc."
+        },
+        "centerH": {
+          "name": "Kẹp ngang",
+          "desc": "Các cột trái và phải dồn về giữa theo chiều ngang."
+        },
+        "up": {
+          "name": "Bay lên",
+          "desc": "Trọng lực hướng lên thử thách phản xạ khi các ô dịch lên trên."
+        }
+      },
+      "notice": {
+        "levelStart": "Màn {level}: {name}!",
+        "autoShuffle": "Hết nước đi! Đang tự xáo bàn...",
+        "noMoves": "Không còn nước đi! Đang xáo bàn...",
+        "reshuffled": "Đã xáo lại bàn!",
+        "resumed": "Tiếp tục màn {level}!",
+        "saved": "Đã lưu tiến trình! Bạn có thể chơi tiếp từ màn {level} bất cứ lúc nào."
+      },
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "timeLeft": "Thời gian còn lại",
+      "pts": "{n, number} điểm",
+      "justNow": "Vừa xong",
+      "resume": {
+        "stamp": "Đã lưu",
+        "title": "Chơi tiếp lượt của bạn",
+        "body": "Chào mừng trở lại! Bạn đã vượt màn {level}. Chơi tiếp từ chỗ đã dừng?",
+        "next": "Màn tiếp theo",
+        "carried": "Điểm mang theo",
+        "hints": "Gợi ý còn lại",
+        "savedAt": "Lưu lúc",
+        "continue": "Chơi tiếp màn {level}",
+        "newGame": "Chơi ván mới (màn 1)"
+      },
+      "paused": "Tạm dừng",
+      "resumeGame": "Chơi tiếp",
+      "pairsLeft": "Số cặp còn:",
+      "pairs": "{count, plural, other {# cặp}}",
+      "howTo": "Nối 2 ô giống nhau với tối đa 2 lần rẽ",
+      "hintTitle": "Gợi ý (tối đa 3 lần mỗi lượt chơi)",
+      "hint": "Gợi ý",
+      "cleared": {
+        "stamp": "Qua",
+        "title": "Đã qua màn {level}!",
+        "campaign": "Chúc mừng! Bạn đã chinh phục chiến dịch chính! Sẵn sàng cho chế độ Vô tận chưa?",
+        "endless": "Bậc thầy vòng vô tận! Bạn đã hoàn thành {name}.",
+        "normal": "Bạn đã chinh phục thành công {name}.",
+        "timeBonus": "Thưởng thời gian",
+        "total": "Tổng điểm",
+        "next": "Tiếp: màn {level}",
+        "saved": "Đã lưu!",
+        "save": "Lưu tiến trình",
+        "saveExit": "Lưu & thoát"
+      },
+      "endlessCta": "Vào chế độ Vô tận (màn 7)",
+      "finalScore": "Điểm cuối",
+      "over": {
+        "aria": "Hết giờ",
+        "stamp": "Hết giờ!",
+        "title": "Hết giờ!",
+        "body": "Bạn đã đến màn {level} ({name})."
+      },
+      "victory": {
+        "aria": "Đã qua mọi màn",
+        "title": "Bậc thầy Onet!",
+        "body": "Tuyệt vời! Bạn đã chinh phục cả 6 màn của Pikachu!",
+        "again": "Chơi lại từ màn 1"
+      },
+      "login": {
+        "title": "Đã qua màn!",
+        "over": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu điểm lên bảng xếp hạng.",
+        "cleared": "Đã vượt màn {level} với {score, number} điểm! Chọn tên người dùng để lưu tiến trình."
+      }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "Khủng long sơ sinh",
+        "l2": "Trinh sát Raptor",
+        "l3": "Thợ săn T-Rex",
+        "l4": "Kẻ săn mồi đỉnh cao",
+        "l5": "Người sống sót sau thiên thạch"
+      },
+      "level": "Cấp {level}",
+      "levelNamed": "Cấp {level}: {name}",
+      "canvas": {
+        "ceilingSliding": "TRẦN ĐANG TRƯỢT XUỐNG!",
+        "dropIn": "HẠ TRẦN SAU {seconds}s",
+        "danger": "VÙNG NGUY HIỂM",
+        "next": "TIẾP",
+        "dropping": "ĐANG HẠ!",
+        "fouls": "LỖI",
+        "ceilingDropped": "TRẦN ĐÃ HẠ!",
+        "timeUp": "HẾT GIỜ! TRẦN ĐANG HẠ...",
+        "missed": "BẮN TRƯỢT! TRẦN ĐANG HẠ...",
+        "combo": "+{points} (COMBO {mult}x!)",
+        "timeBonus": "+{seconds}s THỜI GIAN!",
+        "levelUp": "CẤP {level}: {name}!",
+        "dropBonus": "+{points} THƯỞNG RƠI!",
+        "allCleared": "SẠCH HẾT TRỨNG! +1000",
+        "victory": "CHIẾN THẮNG!",
+        "gameOver": "KẾT THÚC",
+        "score": "Điểm: {score}",
+        "stats": "Nổ: {popped}  •  Rơi: {dropped}  •  Combo cao nhất: {combo}x",
+        "playAgain": "Bấm để chơi lại",
+        "paused": "TẠM DỪNG",
+        "pausedHint": "Nhấn P hoặc bấm Tiếp tục"
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm trong Dino Egg Pop! Chọn tên người dùng để lưu điểm lên bảng xếp hạng.",
+      "back": "Về danh sách game",
+      "leaderboard": "Bảng xếp hạng",
+      "mute": "Tắt tiếng (M)",
+      "unmute": "Bật tiếng (M)",
+      "pauseKey": "Tạm dừng (P)",
+      "resumeKey": "Tiếp tục (P)",
+      "restartKey": "Chơi lại (R)",
+      "dropIn": "Hạ trần sau",
+      "timeOnPop": "+Giờ khi nổ",
+      "missTolerance": "Số lần trượt cho phép",
+      "combo": "Combo",
+      "intro": "Ngắm bằng chuột, bật tường và ghép từ 3 quả trứng cùng màu trở lên!",
+      "playNow": "Chơi ngay",
+      "paused": "Đã tạm dừng",
+      "pausedHint": "Nhấn P hoặc bấm bên dưới để chơi tiếp",
+      "resume": "Tiếp tục",
+      "victoryTitle": "Chiến thắng! Sạch bàn",
+      "victoryBody": "Bắn quá đỉnh! Bạn đã dọn sạch mọi quả trứng.",
+      "reached": "Đã đến cấp {level} ({name})!",
+      "maxCombo": "Combo cao nhất",
+      "popped": "Nổ:",
+      "dropped": "Rơi:",
+      "signIn": "Đăng nhập để lưu điểm cao",
+      "saved": "Đã lưu điểm lên bảng xếp hạng",
+      "howTo": {
+        "title": "Cách chơi",
+        "aim": "<b>Không có đường ngắm</b>: ngắm kiểu arcade cổ điển bằng mắt và cảm giác. Hãy xoay nòng pháo!",
+        "timer": "<b>Đồng hồ hạ trần</b>: trần trượt xuống khi đồng hồ về 0 hoặc hết lượt trượt!",
+        "bonus": "<b>+Thưởng giờ</b>: nổ cụm từ 3 quả được cộng thêm 2–4 giây!",
+        "levels": "<b>Tăng cấp</b>: điểm càng cao càng mở thêm trứng tím, cam và đồng hồ hạ trần nhanh hơn!",
+        "danger": "<b>Vùng nguy hiểm</b>: đừng để trứng vượt qua vạch đỏ ở dưới cùng!"
+      },
+      "keys": {
+        "title": "Phím tắt",
+        "pause": "Tạm dừng / tiếp tục",
+        "mute": "Bật/tắt tiếng"
+      }
+    },
+    "neonsnake": {
+      "loginSubtitle": "Bạn được {score} điểm trong Neon Snake! Đăng nhập để lưu điểm lên bảng xếp hạng.",
+      "subtitle": "Trườn khắp lưới, hấp thụ ô năng lượng và săn điểm cao.",
+      "steer": "điều hướng",
+      "pauseHint": "tạm dừng",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "pauseKey": "Tạm dừng (Space)",
+      "resumeKey": "Tiếp tục (Space)",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteKey": "Tắt tiếng (M)",
+      "unmuteKey": "Bật tiếng (M)",
+      "ready": "Sẵn sàng trườn chưa?",
+      "intro": "Dẫn chú rắn neon đi khắp lưới số. Hấp thụ các ô năng lượng phát sáng mà không đâm vào tường hay chính thân mình.",
+      "start": "Bắt đầu",
+      "suspended": "Đã tạm dừng lượt chơi",
+      "systemPaused": "Hệ thống tạm dừng",
+      "quit": "Thoát",
+      "reason": {
+        "wall": "Đâm vào tường",
+        "self": "Cắn vào thân mình",
+        "victory": "Làm chủ không gian số — chiến thắng!",
+        "lost": "Mất tín hiệu"
+      },
+      "length": "Độ dài",
+      "move": {
+        "up": "Đi lên",
+        "left": "Sang trái",
+        "right": "Sang phải",
+        "down": "Đi xuống"
+      }
+    },
+    "blockdrop": {
+      "saveTitle": "Lưu điểm cao của bạn!",
+      "loginSubtitle": "Tuyệt vời! Bạn được {score, number} điểm và xóa {lines, plural, other {# hàng}}! Đăng nhập ngay để lưu điểm lên bảng xếp hạng.",
+      "subtitle": "Xếp khối, xóa hàng và chinh phục tốc độ ngày càng nhanh",
+      "pause": "Tạm dừng",
+      "resume": "Chơi tiếp",
+      "pauseKey": "Tạm dừng (P)",
+      "resumeKey": "Chơi tiếp (P)",
+      "restart": "Chơi lại",
+      "bestLabel": "Cao nhất:",
+      "level": "Cấp",
+      "speed": "Tốc độ: {n}x",
+      "lines": "Hàng",
+      "toNext": "Còn: {n}",
+      "clear": {
+        "quad": "XÓA 4 HÀNG! +800",
+        "triple": "XÓA 3 HÀNG! +500",
+        "double": "XÓA 2 HÀNG! +300",
+        "single": "XÓA HÀNG! +100"
+      },
+      "paused": "Tạm dừng",
+      "pausedHint": "Nghỉ chút đã. Nhấn P hoặc nút bên dưới để chơi tiếp.",
+      "overBody": "Khối đã chạm đỉnh!",
+      "signIn": "Đăng nhập để lưu điểm cao",
+      "saving": "Đang lưu điểm…",
+      "saved": "Đã lưu điểm lên bảng xếp hạng",
+      "saveError": "Không lưu được điểm",
+      "leaderboard": "Bảng xếp hạng",
+      "next": "Khối tiếp theo",
+      "pieces": {
+        "I": "Thanh Chân Trời",
+        "J": "Móc Coban",
+        "L": "Góc Hổ Phách",
+        "O": "Khối Mặt Trời",
+        "S": "Rắn Lục Bảo",
+        "T": "Mào Thạch Anh Tím",
+        "Z": "Ziczac Hồng Ngọc"
+      },
+      "controls": "Điều khiển",
+      "keys": {
+        "move": "Di chuyển",
+        "rotate": "Xoay",
+        "softDrop": "Thả chậm",
+        "hardDrop": "Thả nhanh",
+        "left": "Sang trái",
+        "right": "Sang phải"
+      }
+    },
+    "brickbreaker": {
+      "pickup": {
+        "laser": "PHÁO LASER",
+        "multiball": "NHIỀU BÓNG",
+        "expand": "NỚI RỘNG THANH",
+        "fireball": "BÓNG LỬA",
+        "slow": "CHẬM LẠI",
+        "life": "THÊM MẠNG",
+        "bomb": "BOM SỐ"
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu điểm lên bảng xếp hạng.",
+      "subtitle": "Đập vỡ gạch kính, làm chủ góc bật và săn combo điểm cao.",
+      "stage": "Màn",
+      "bar": {
+        "move": "di chuyển",
+        "launch": "phóng / bắn laser",
+        "drag": "kéo để điều khiển"
+      },
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "shields": "Khiên",
+      "shieldsAria": "{count, plural, other {# khiên}}",
+      "badge": {
+        "laser": "LASER {s}s",
+        "expand": "RỘNG {s}s",
+        "fireball": "BÓNG LỬA"
+      },
+      "arena": "Sân chơi Brick Breaker",
+      "ready": "Sẵn sàng phá gạch?",
+      "intro": "Đập vỡ gạch kính, nhặt vật phẩm tăng sức mạnh và làm chủ cách bóng bật khỏi thanh đỡ.",
+      "introMove": "Di chuyển thanh:",
+      "introMoveKeys": "[A] / [D] hoặc kéo",
+      "introLaunch": "Phóng & bắn:",
+      "introLaunchKeys": "[Space] hoặc bấm",
+      "rules": "Luật & hướng dẫn",
+      "paused": "Đã tạm dừng",
+      "pausedHint": "Nhấn [P] hoặc bấm Tiếp tục để chơi tiếp.",
+      "resume": "Tiếp tục",
+      "clear": {
+        "title": "Hoàn thành màn {stage}!",
+        "campaign": "Đã qua cả 15 màn thiết kế sẵn! Bước vào chế độ Vô tận.",
+        "endless": "Đã dọn xong khu vô tận. Vật phẩm được đặt lại.",
+        "normal": "Đã dọn xong khu vực. Vật phẩm được đặt lại.",
+        "bonus": "Thưởng khu vực",
+        "total": "Tổng điểm",
+        "next": "Sang màn {stage}"
+      },
+      "bricksBroken": "Gạch đã phá",
+      "maxCombo": "Combo cao nhất",
+      "bestScore": "Điểm cao nhất:",
+      "stageReached": "Màn đạt được",
+      "stageN": "Màn {stage}",
+      "touchHint": "Chạm và kéo ở bất kỳ đâu để điều khiển thanh • Chạm để phóng/bắn",
+      "guide": {
+        "title": "CÁCH CHƠI",
+        "subtitle": "Làm chủ góc thanh đỡ, phá gạch và nối combo",
+        "close": "Đóng hướng dẫn",
+        "tabs": {
+          "basics": "Cơ bản",
+          "angles": "Góc bật",
+          "bricks": "Gạch",
+          "powerups": "Vật phẩm"
+        },
+        "objective": "Mục tiêu chính",
+        "objectiveBody": "Dùng thanh đỡ bật những quả bóng phát sáng để đập vỡ mọi viên gạch kính có thể phá. Qua từng màn để tiến vào các khu vực vô tận!",
+        "desktop": "Điều khiển trên máy tính",
+        "d1": "<b>[A] / [D]</b> hoặc <b>[←] / [→]</b>: di chuyển thanh",
+        "d2": "<b>Kéo chuột</b>: điều khiển thanh trực tiếp",
+        "d3": "<b>[Space] / bấm</b>: phóng bóng & bắn laser",
+        "d4": "<b>[P]</b>: tạm dừng / tiếp tục",
+        "mobile": "Điều khiển trên điện thoại",
+        "m1": "<b>Chạm & kéo</b>: thanh đỡ đi theo mượt mà",
+        "m2": "<b>Nút PHÓNG / BẮN</b>: phóng bóng & bắn laser",
+        "m3": "<b>Chạm màn hình</b>: bắn laser nhanh bằng một chạm",
+        "shields": "Hệ thống khiên (mạng)",
+        "shieldsBody": "Bạn bắt đầu với 3 khiên trái tim. Nếu mọi quả bóng rơi xuống dưới thanh đỡ, bạn mất 1 mạng và nhận bóng mới. Trò chơi kết thúc khi hết khiên!",
+        "angles": "Góc bật của thanh đỡ",
+        "anglesBody": "Bóng không bật đối xứng! Đường bay phụ thuộc vào <b>vị trí bóng chạm thanh đỡ</b>.",
+        "diagram": "Sơ đồ góc bật",
+        "sharpLeft": "Gắt trái",
+        "vertical": "Thẳng đứng",
+        "sharpRight": "Gắt phải",
+        "edge": "MÉP",
+        "sweet": "ĐIỂM VÀNG",
+        "center": "<b>Chạm giữa:</b> đưa bóng bay thẳng vào cụm gạch ở giữa.",
+        "edgeHit": "<b>Chạm mép:</b> đánh bóng chéo gắt sang hai bên — rất cần để lách ra sau hàng rào gạch và phá từ trần xuống!",
+        "b": {
+          "normal": "Kính trời (thường)",
+          "normalBody": "1 lần chạm là vỡ • 100 điểm",
+          "strong": "Oải hương (gia cố)",
+          "strongBody": "Cần 2 lần chạm • 200 điểm",
+          "explosive": "Hồng phấn (nổ)",
+          "explosiveBody": "Nổ dây chuyền sang gạch bên cạnh! • 300 điểm",
+          "steel": "Tường titan",
+          "steelBody": "Không thể phá • làm bóng bật lại",
+          "star": "Sao vàng (vật phẩm)",
+          "starBody": "Chắc chắn rơi ra một viên vật phẩm! • 250 điểm"
+        },
+        "combo": "Hệ số combo",
+        "comboBody": "Phá nhiều gạch trong một lượt trước khi bóng quay về thanh đỡ sẽ nhân điểm lên tới <b>5.0x</b>!",
+        "p": {
+          "laser": "Pháo laser (3s)",
+          "laserBody": "Hai nòng bắn. Bắn bằng Space hoặc chạm!",
+          "multi": "Nhiều bóng",
+          "multiBody": "Thêm cùng lúc 2 quả bóng.",
+          "expand": "Nới rộng thanh (6s)",
+          "expandBody": "Thanh đỡ rộng thêm 40%.",
+          "fire": "Bóng lửa (5s)",
+          "fireBody": "Xuyên qua gạch mà không bật lại.",
+          "slow": "Chậm lại (10s)",
+          "slowBody": "Làm bóng chậm lại để ngắm chính xác.",
+          "life": "Hồi khiên",
+          "lifeBody": "Hồi +1 khiên trái tim (tối đa 5)."
+        },
+        "engine": "Mượt trên mọi thiết bị",
+        "engineBody": "Không dùng bóng mờ, vẽ theo lô và HUD cập nhật mỗi 120 ms giúp giữ 60 FPS ổn định trên mọi laptop hay điện thoại!",
+        "gotIt": "Hiểu rồi! Chơi thôi"
+      }
+    },
+    "spaceinvaders": {
+      "fx": {
+        "ufoRush": "SỰ KIỆN THƯỞNG: SĂN KHO BÁU UFO!",
+        "meteorEvent": "SỰ KIỆN ĐẶC BIỆT: MƯA THIÊN THẠCH CHÉO!",
+        "cometEvent": "SỰ KIỆN ĐẶC BIỆT: BÃO SAO CHỔI!",
+        "eco": "CHẾ ĐỘ TIẾT KIỆM (60 FPS)",
+        "hq": "ĐỒ HỌA CAO",
+        "hyper": "LASER PLASMA SIÊU CẤP! (3.0s)",
+        "golden": "SIÊU TỐC BA TIA VÀNG!",
+        "triple": "LASER BA TIA (8.5s)",
+        "rapid": "BẮN SIÊU TỐC (7.5s)",
+        "turbo": "TĂNG TỐC +30% (9s)",
+        "shieldUp": "+30 KHIÊN",
+        "hyperUp": "+1 LASER SIÊU CẤP",
+        "shipUp": "+1 PHI THUYỀN",
+        "damagedReset": "TÀU BỊ HỎNG! VŨ KHÍ VỀ CẤP 1",
+        "damaged": "TÀU BỊ HỎNG!",
+        "quota": "ĐỦ CHỈ TIÊU! DỌN NỐT CHƯỚNG NGẠI",
+        "mystery": "PHÁT HIỆN TÀU BÍ ẨN!",
+        "overdrive": "KÍCH HOẠT SIÊU TỐC!",
+        "cloak": "KÍCH HOẠT TÀNG HÌNH",
+        "sniper": "PHỤC KÍCH BẮN TỈA!",
+        "p2a": "GIAI ĐOẠN 2: CỐI CHÙM & HỘ VỆ!",
+        "p2b": "GIAI ĐOẠN 2: QUÉT TIA LỬA MẶT TRỜI!",
+        "p2c": "GIAI ĐOẠN 2: BẦY SĂN MÁU!",
+        "p2d": "GIAI ĐOẠN 2: MA TRẬN KÉO & DỊCH CHUYỂN!",
+        "p2e": "GIAI ĐOẠN 2: BỐN TIA TỬ THẦN & XOÁY!",
+        "p3a": "GIAI ĐOẠN 3: PHÁO KÍCH VÂY HÃM!",
+        "p3b": "GIAI ĐOẠN 3: HỎA NGỤC SIÊU TÂN TINH!",
+        "p3c": "GIAI ĐOẠN 3: BỔ NHÀO SIÊU THANH!",
+        "p3d": "GIAI ĐOẠN 3: BÃO KHÔNG GIAN!",
+        "p3e": "GIAI ĐOẠN 3: THÀNH TRÌ HƯ KHÔNG SỤP ĐỔ!",
+        "escort": "TĂNG VIỆN DRONE HỘ TỐNG",
+        "emp": "XUNG EMP!",
+        "apex": "KÍCH NỔ ĐỈNH CAO!",
+        "blink": "DỊCH CHUYỂN LƯỢNG TỬ!",
+        "blinkAmbush": "PHỤC KÍCH DỊCH CHUYỂN LƯỢNG TỬ!",
+        "warp": "BẺ CONG KHÔNG GIAN!",
+        "singularity": "ĐIỂM KỲ DỊ SIÊU KHỐI SỤP ĐỔ!",
+        "squadron": "ĐÃ DIỆT PHI ĐỘI! DỌN NỐT THIÊN THẠCH",
+        "shieldDestroyed": "ĐÃ PHÁ KHIÊN!",
+        "hitSolar": "TIA LỬA MẶT TRỜI! -45 KHIÊN",
+        "hitScissorSolar": "TIA MẶT TRỜI CẮT KÉO! -45 KHIÊN",
+        "hitScissor": "TRÚNG LASER CẮT KÉO! -45 KHIÊN",
+        "hitVoid": "TRÚNG SIÊU TIA HƯ KHÔNG! -50 KHIÊN",
+        "hitOrbital": "TRÚNG ĐÒN TỪ QUỸ ĐẠO! -48 KHIÊN",
+        "asteroidBelt": "VÀNH ĐAI TIỂU HÀNH TINH!",
+        "meteorCrossfire": "MƯA THIÊN THẠCH CHÉO!",
+        "looped": "{name} [V{loop}]",
+        "weapon": "NÂNG CẤP VŨ KHÍ: CẤP {level}!",
+        "loop": "BẮT ĐẦU VÒNG {loop}! HẠM ĐỘI ĐỊCH MẠNH HƠN",
+        "mainBoss": "TRÙM CHÍNH: {name}",
+        "miniBoss": "TRÙM NHỎ: {name}",
+        "special": "ĐẶC BIỆT: {name}",
+        "sectorOverlord": "BÁ CHỦ KHU {sector}",
+        "levelCleared": "QUA MÀN {level}!",
+        "levelStart": "MÀN {level}: {name}",
+        "overlordDown": "ĐÃ HẠ BÁ CHỦ! +{points}",
+        "miniBossDown": "ĐÃ HẠ TRÙM NHỎ! +{points}",
+        "shieldHit": "KHIÊN -{n}"
+      },
+      "names": {
+        "frontier": "BIÊN GIỚI QUỸ ĐẠO",
+        "solarForge": "LÒ RÈN MẶT TRỜI",
+        "crimsonNebula": "TINH VÂN ĐỎ THẪM",
+        "quantumRift": "KHE NỨT LƯỢNG TỬ",
+        "voidCitadel": "THÀNH TRÌ HƯ KHÔNG",
+        "vanguard": "TIÊN PHONG QUỸ ĐẠO",
+        "asteroidBelt": "VÀNH ĐAI TIỂU HÀNH TINH",
+        "meteorCrossfire": "MƯA THIÊN THẠCH CHÉO",
+        "chevron": "MŨI TÊN CHỮ V",
+        "vortex": "XOÁY QUỸ ĐẠO",
+        "twinFlank": "HAI CÁNH SƯỜN",
+        "serpent": "ĐOÀN XE RẮN",
+        "diamond": "PHÁO ĐÀI KIM CƯƠNG",
+        "sniperMatrix": "MA TRẬN BẮN TỈA",
+        "bastion": "TƯỜNG KHIÊN THÀNH LŨY",
+        "bomberHive": "TỔ OANH TẠC",
+        "pincer": "GỌNG KÌM",
+        "dive": "PHI ĐỘI BỔ NHÀO",
+        "interceptor": "BẦY ĐÁNH CHẶN",
+        "phalanx": "ĐỘI HÌNH CHIẾN THUẬT",
+        "ufoRush": "SĂN KHO BÁU UFO",
+        "cometStorm": "THỬ THÁCH BÃO SAO CHỔI",
+        "ironLeviathan": "THỦY QUÁI SẮT",
+        "solarHydra": "MÃNG XÀ MẶT TRỜI",
+        "crimsonOverlord": "BÁ CHỦ ĐỎ THẪM",
+        "quantumChimera": "CHIMERA LƯỢNG TỬ",
+        "omegaVoid": "HOÀNG ĐẾ HƯ KHÔNG OMEGA",
+        "vulture": "KỀN KỀN ĐÁNH CHẶN",
+        "sunflare": "HỘ TỐNG HẠM LỬA",
+        "bloodhawk": "KHU TRỤC HẠM DIỀU MÁU",
+        "voidStalker": "KẺ RÌNH HƯ KHÔNG",
+        "abyssal": "CAI NGỤC VỰC THẲM",
+        "railguns": "SÚNG RAY ĐỘNG NĂNG",
+        "fanVolleys": "LOẠT BẮN QUẠT HYDRA",
+        "spiral": "MƯA ĐẠN XOẮN ỐC",
+        "quantumBlink": "DỊCH CHUYỂN LƯỢNG TỬ",
+        "singularity": "ĐIỂM KỲ DỊ HẤP DẪN",
+        "needle": "QUÉT KIM ĐÔI",
+        "flak": "ĐẠN PHÁO PHÒNG KHÔNG",
+        "zigzag": "QUÉT ZÍCH ZẮC",
+        "cloak": "ÁO CHOÀNG QUANG HỌC",
+        "barrier": "RÀO CHẮN QUỸ ĐẠO"
+      },
+      "subtitle": "Bảo vệ quỹ đạo Trái Đất, né những đợt bổ nhào và hạ gục trùm.",
+      "bar": {
+        "arrows": "Phím mũi tên",
+        "move": "di chuyển",
+        "autoFire": "Tự bắn",
+        "continuous": "liên tục",
+        "hyper": "laser siêu cấp",
+        "touch": "chạm & kéo để lướt"
+      },
+      "level": "Màn",
+      "fleet": "Phi đội",
+      "shield": "Khiên",
+      "combo": "COMBO x{n}",
+      "killsLine": "HẠ: {n}",
+      "loop": "VÒNG {n}",
+      "sector": "KHU {n}: {name}",
+      "meteors": "THIÊN THẠCH: {current} / {target}",
+      "weapon": "VŨ KHÍ CẤP {n}",
+      "bossPhase": "{name} // GIAI ĐOẠN {phase}",
+      "skill": {
+        "escort": "HỘ TỐNG TRÙM NHỎ",
+        "radial": "BẮN TỎA SIÊU TỐC",
+        "fortress": "PHÁO ĐÀI BỌC THÉP",
+        "barrage": "MƯA ĐẠN TỎA TRÒN",
+        "core": "LÕI HƯ KHÔNG QUÁ TẢI"
+      },
+      "pw": {
+        "hyper": "LASER SIÊU CẤP",
+        "turbo": "TĂNG TỐC +30%",
+        "goldenOverdrive": "SIÊU TỐC VÀNG",
+        "rapid": "BẮN SIÊU TỐC",
+        "goldenTriple": "BA TIA VÀNG",
+        "triple": "LASER BA TIA"
+      },
+      "fireHyperKey": "Bắn laser plasma siêu cấp [E]",
+      "fireHyper": "Bắn laser plasma siêu cấp",
+      "hyper": "SIÊU CẤP",
+      "intro": "Điều khiển chiến đấu cơ đánh chặn hàng đầu của Trái Đất chống lại hạm đội ngoài hành tinh. Né những đợt bổ nhào và hạ gục các trùm khổng lồ!",
+      "dossier": {
+        "flight": "Bay:",
+        "flightKeys": "[WASD] / mũi tên / chạm",
+        "blaster": "Súng plasma:",
+        "blasterKeys": "Tự bắn liên tục",
+        "hyper": "Laser siêu cấp (3s):",
+        "hyperKeys": "Phím [E]",
+        "pause": "Tạm dừng:"
+      },
+      "launch": "Xuất kích",
+      "intel": "Thông tin & hướng dẫn",
+      "signIn": "Đăng nhập để ghi điểm cao lên bảng xếp hạng",
+      "paused": "Tạm dừng nhiệm vụ",
+      "pausedHint": "Nhấn [P], [Escape] hoặc bấm Tiếp tục để quay lại chiến đấu",
+      "resume": "Tiếp tục nhiệm vụ",
+      "restart": "Làm lại nhiệm vụ",
+      "victory": {
+        "title": "Hoàn thành chiến dịch",
+        "body": "Đã hạ toàn bộ 50 màn và các bá chủ khu vực!"
+      },
+      "finalScore": "Điểm cuối",
+      "levels": "Số màn",
+      "kills": "Hạ gục",
+      "wave": "Đợt",
+      "record": "Kỷ lục cá nhân mới!",
+      "leaderboard": "Bảng xếp hạng",
+      "over": {
+        "title": "Phòng tuyến bị phá",
+        "body": "Chiến đấu cơ của bạn đã bị hạ khi bảo vệ quỹ đạo Trái Đất!",
+        "again": "Xuất kích lại"
+      },
+      "move": {
+        "up": "Đi lên",
+        "left": "Sang trái",
+        "right": "Sang phải",
+        "down": "Đi xuống"
+      },
+      "autoFireBadge": "TỰ BẮN",
+      "dragHint1": "Kéo màn chơi",
+      "dragHint2": "hoặc D-pad",
+      "ready": "{n} SẴN SÀNG",
+      "beam": "Tia 3s",
+      "ecoOn": "Đang bật chế độ tiết kiệm: 60 FPS",
+      "ecoOff": "Bấm để bật chế độ tiết kiệm 60 FPS",
+      "eco": "TIẾT KIỆM (60 FPS)",
+      "hq": "ĐỒ HỌA CAO",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "pauseKey": "Tạm dừng [P]",
+      "guide": {
+        "open": "Cách chơi / thông tin nhiệm vụ",
+        "button": "Thông tin nhiệm vụ",
+        "title": "Thông tin nhiệm vụ",
+        "subtitle": "Cẩm nang Cyber Space Invaders",
+        "close": "Đóng thông tin nhiệm vụ",
+        "campaign": "Chiến dịch vòng lặp vô tận",
+        "campaignBody": "Bay qua <b>vòng lặp 50 màn vô tận</b> trải dài 5 khu vực (từ vòng 2 kẻ địch nhanh và trâu hơn). Cứ 5 màn lại có trùm nhỏ hoặc sự kiện thưởng ngẫu nhiên, và 10 màn có một bá chủ khu vực khổng lồ!",
+        "controls": "Điều khiển chiến đấu",
+        "c1": "<b>[WASD]</b> hoặc <b>mũi tên</b>",
+        "c1d": "Bay tự do 2D",
+        "c2d": "Súng laser bắn liên tục",
+        "c3d": "Laser plasma siêu cấp (3.0s)",
+        "c4d": "Tạm dừng nhiệm vụ",
+        "mobile": "* Trên điện thoại, kéo ở bất kỳ đâu trên màn chơi để lướt hoặc dùng D-pad 4 hướng.",
+        "fleet": "Cấp bậc hạm đội địch",
+        "f1": "Trinh sát & tuần dương",
+        "f1d": "Đội hình chữ V và hình rắn nhanh nhẹn, bổ nhào theo đường cong.",
+        "f2": "Thành lũy bọc thép",
+        "f2d": "Lính mang khiên nặng canh giữ tiền tuyến của hạm đội từ khu 2 trở đi.",
+        "f3": "Oanh tạc chùm & bắn tỉa",
+        "f3d": "Máy bay ném bom 3 hướng và xạ thủ tím luôn báo hiệu trước khi bắn.",
+        "f4": "Trùm nhỏ & bá chủ khu vực",
+        "f4d": "Trùm nhỏ/sự kiện ở màn 5, 15, 25, 35, 45; trùm khổng lồ ở màn 10, 20, 30, 40, 50.",
+        "drops": "Vật phẩm rơi & công nghệ tàu",
+        "d1": "Bắn siêu tốc (7.5s)",
+        "d2": "Ba tia / combo vàng (8.5s)",
+        "d3": "Tăng tốc +30% (9s)",
+        "d4": "+30 pin khiên",
+        "d5": "+1 lượt laser plasma siêu cấp (tia 3.0s)",
+        "n1": "<b>Màn chơi đa dạng</b>: chiến đấu qua vòng xoáy quỹ đạo, ma trận bắn tỉa, tường khiên, tổ oanh tạc và bão thiên thạch.",
+        "n2": "<b>Nam châm vật phẩm & tên lửa tầm nhiệt</b>: vật phẩm gần đó tự bay về tàu, và cứ 4.2 giây lại phóng hai tên lửa nhỏ.",
+        "n3": "<b>Nâng cấp vũ khí (cấp 1–3)</b>: sống sót qua 5 màn sẽ nâng cấp pháo chính (mất một tàu thì về lại laser đôi cấp 1).",
+        "comboTitle": "Hệ số combo & khiên",
+        "combo": "<b>Hệ số combo</b>: hạ kẻ địch liên tiếp thật nhanh để tăng hệ số (tối đa <b>x5</b>). Để ý thanh màu hổ phách phía trên — khi nó cạn, hệ số sẽ về lại!",
+        "shield": "<b>Khiên năng lượng</b>: khiên hấp thụ sát thương laser của địch. Khi khiên về 0, trúng đòn tiếp theo sẽ mất một tàu.",
+        "ecoTitle": "Chế độ tiết kiệm cho 60 FPS mượt",
+        "eco": "Bấm nút <b>TIẾT KIỆM</b> bên dưới màn chơi để tắt hiệu ứng mờ nặng và giới hạn hạt, giúp chơi mượt 60 FPS trên laptop và điện thoại cấu hình thấp!",
+        "ok": "Đã rõ, sẵn sàng!"
+      }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "ÉP XUNG",
+        "ricochet": "NẢY BẬT+",
+        "repair": "SỬA CHỮA",
+        "emp": "XUNG EMP",
+        "barrier": "RÀO CHẮN",
+        "scatter": "BẮN TỎA",
+        "warning": "CẢNH BÁO · PHÁT HIỆN LÕI ĐỊCH",
+        "sector": "KHU {n}",
+        "phase": "GIAI ĐOẠN {n}",
+        "uplink": "TRẠM +{points}",
+        "bossDown": "ĐÃ HẠ {name} +{points, number}"
+      },
+      "bosses": "Trùm",
+      "sectors": {
+        "boot": "Khu khởi động",
+        "relay": "Ngã tư chuyển tiếp",
+        "pylon": "Cánh đồng cột điện",
+        "siege": "Bãi công thành",
+        "firewall": "Tường lửa",
+        "cache": "Hầm bộ đệm",
+        "capacitor": "Dãy tụ điện",
+        "prism": "Giếng lăng kính",
+        "phase": "Cổng pha",
+        "core": "Bãi lõi",
+        "kernel": "Cầu nhân",
+        "archive": "Kho lưu trữ sâu"
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu lên bảng xếp hạng.",
+      "subtitle": "Chiếm trạm, bắn nảy vào tường thép, hạ gục lõi trùm.",
+      "sector": "Khu",
+      "bar": {
+        "move": "di chuyển",
+        "arrows": "Mũi tên",
+        "mouse": "Chuột",
+        "fire": "bắn",
+        "pause": "tạm dừng"
+      },
+      "restartTitle": "Chơi lại (R): lượt đang chơi sẽ kết thúc và được ghi lại",
+      "console": "Bảng điều khiển Cyber Tank",
+      "arena": "Sân đấu Cyber Tank",
+      "idle": {
+        "title": "Xuất quân vào lưới",
+        "body": "Chiếm mọi trạm và tiêu diệt toàn bộ kẻ địch để qua khu. Đạn nảy một lần khi chạm thép; khối dữ liệu thì vỡ. Bắn sẽ làm nóng pháo, quá nhiệt thì pháo bị khóa.",
+        "boss": "<b>Lõi trùm</b> xuất hiện mỗi 4 khu. Bắn khi lõi phát sáng đỏ; màu trắng là đang có khiên."
+      },
+      "hostiles": "Kẻ địch",
+      "playNow": "Chơi ngay",
+      "orPress": "hoặc nhấn <k></k>",
+      "paused": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "pause": "Tạm dừng",
+      "keys": {
+        "resume": "tiếp tục",
+        "mute": "tắt tiếng"
+      },
+      "clear": {
+        "title": "Đã qua khu {sector}",
+        "time": "Thời gian",
+        "clearBonus": "Thưởng qua khu",
+        "timeBonus": "Thưởng thời gian",
+        "noDamage": "Không mất máu",
+        "bossBonus": "Thưởng hạ trùm",
+        "next": "Khu tiếp theo"
+      },
+      "kills": "Hạ gục",
+      "newBest": "Kỷ lục mới",
+      "bestLabel": "Cao nhất:",
+      "maxCombo": "Combo cao nhất",
+      "stick": {
+        "move": "Di chuyển",
+        "moveAria": "Cần di chuyển",
+        "aim": "Ngắm + bắn",
+        "aimAria": "Cần ngắm và bắn",
+        "hint": "Cần trái để di chuyển · cần phải để ngắm và bắn · hoặc giữ trên sân để bắn vào một điểm"
+      },
+      "standby": "Chờ lệnh",
+      "uplinks": "Trạm",
+      "uplinksAria": "Đã chiếm {captured}/{total} trạm",
+      "hostilesAria": "{count, plural, other {Còn # kẻ địch}}",
+      "boss": {
+        "incoming": "Đang đến",
+        "shielded": "Có khiên",
+        "destroyed": "Đã hạ",
+        "tag": "Trùm",
+        "phaseAria": "Giai đoạn {phase}/{phases}",
+        "hullOf": "Giáp của {name}",
+        "hull": "Giáp trùm"
+      },
+      "hull": "Giáp",
+      "hullAria": "Giáp {hull}/{max}",
+      "lives": "Mạng",
+      "livesAria": "{count, plural, other {# mạng}}",
+      "heat": "Nhiệt",
+      "lock": "KHÓA",
+      "heatAria": "Nhiệt pháo",
+      "overheated": "Quá nhiệt, pháo bị khóa",
+      "combo": "Combo",
+      "powerUps": "Vật phẩm",
+      "power": {
+        "overclock": "Ép xung",
+        "ricochet": "Nảy bật+",
+        "barrier": "Rào chắn",
+        "scatter": "Bắn tỏa"
+      },
+      "powerActive": "{label} đang bật, còn {secs} giây",
+      "powerInactive": "{label} chưa bật",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteKey": "Tắt tiếng (M)",
+      "unmuteKey": "Bật tiếng (M)",
+      "enemies": {
+        "skitter": {
+          "name": "Bọ chạy",
+          "desc": "drone nhanh"
+        },
+        "bulwark": {
+          "name": "Lá chắn",
+          "desc": "có khiên phía trước"
+        },
+        "mortar": {
+          "name": "Súng cối",
+          "desc": "bắn đạn cầu vồng"
+        },
+        "hunter": {
+          "name": "Thợ săn",
+          "desc": "tia ngắm đỏ"
+        },
+        "ram": {
+          "name": "Húc",
+          "desc": "lao thẳng theo làn"
+        },
+        "sapper": {
+          "name": "Đặt mìn",
+          "desc": "rải mìn"
+        },
+        "splitter": {
+          "name": "Phân tách",
+          "desc": "vỡ làm hai"
+        },
+        "warden": {
+          "name": "Hộ vệ",
+          "desc": "che khiên cho đồng đội"
+        },
+        "phantom": {
+          "name": "Bóng ma",
+          "desc": "dịch chuyển, bắn tỉa"
+        }
+      }
+    },
+    "mazemuncher": {
+      "canvas": {
+        "extraLife": "Thêm mạng",
+        "streak": "Chuỗi ×{mult}"
+      },
+      "announce": {
+        "cleared": "Đã qua màn {level}. Điểm {score, number}.",
+        "over": "Hết lượt. Điểm {score, number}, màn {level}."
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu lên bảng xếp hạng.",
+      "subtitle": "Ăn liền mạch từng bit dữ liệu. Nạp siêu tải để hạ gục lính gác.",
+      "streakAria": "Hệ số chuỗi ×{mult}",
+      "stage": "Màn",
+      "stageN": "Màn {level}",
+      "alert": "Báo động",
+      "alertSurge": "Đợt báo động",
+      "lives": "Mạng",
+      "livesAria": "{count, plural, other {# mạng}}",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteKey": "Tắt tiếng (M)",
+      "unmuteKey": "Bật tiếng (M)",
+      "pauseGame": "Tạm dừng",
+      "resumeGame": "Tiếp tục chơi",
+      "pauseKey": "Tạm dừng (P)",
+      "resumeKey": "Tiếp tục (P)",
+      "restartKey": "Chơi lại (R)",
+      "arena": "Sân chơi Neon Maze Muncher",
+      "idle": {
+        "title": "Dọn sạch mê cung",
+        "body": "Mỗi màn là một mê cung mới. Thu hết bit dữ liệu trong khi bốn lính gác tuần tra từ các trạm sạc. Cứ di chuyển để giữ chuỗi."
+      },
+      "legend": {
+        "bit": "Bit dữ liệu × chuỗi",
+        "core": "Lõi siêu tải",
+        "takedown": "Chuỗi hạ gục",
+        "shard": "Mảnh thưởng"
+      },
+      "playNow": "Chơi ngay",
+      "orPress": "hoặc nhấn <k></k>",
+      "paused": "Tạm dừng",
+      "pausedLine": "Màn {level} · {score, number} điểm",
+      "resume": "Tiếp tục",
+      "clear": {
+        "title": "Đã qua màn {level}",
+        "bonus": "Thưởng qua màn",
+        "next": "Mê cung tiếp theo: lính gác nhanh hơn, báo động lâu hơn, siêu tải ngắn hơn.",
+        "button": "Màn tiếp theo"
+      },
+      "newBest": "Kỷ lục mới",
+      "bits": "Bit",
+      "takedowns": "Hạ gục",
+      "shards": "Mảnh",
+      "keys": {
+        "arrows": "Mũi tên",
+        "steer": "điều khiển",
+        "start": "bắt đầu",
+        "pause": "tạm dừng",
+        "restart": "chơi lại",
+        "mute": "tắt tiếng"
+      },
+      "pad": {
+        "label": "Bàn phím hướng",
+        "up": "Lên",
+        "left": "Trái",
+        "right": "Phải",
+        "down": "Xuống",
+        "hint": "Vuốt trên mê cung hoặc dùng bàn phím hướng"
+      }
+    },
+    "latticeburst": {
+      "boardAria": "Bàn lưới {size}×{size}, đã lấp {filled} ô",
+      "announce": {
+        "over": "Hết chỗ trống. Điểm cuối {score, number}.",
+        "cleared": "Đã đặt. Xóa {lines, plural, other {# hàng}}, cộng {gained, number} điểm. Điểm {score, number}.",
+        "placed": "Đã đặt, cộng {gained, number} điểm. Điểm {score, number}."
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu lên bảng xếp hạng.",
+      "subtitle": "Xếp khối, lấp đầy hàng và cột, nổ liên hoàn.",
+      "heat": "Nhiệt",
+      "peakHeat": "Nhiệt cao nhất",
+      "keys": {
+        "drag": "Kéo khối",
+        "select": "chọn",
+        "aim": "ngắm",
+        "place": "đặt"
+      },
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteKey": "Tắt tiếng (M)",
+      "unmuteKey": "Bật tiếng (M)",
+      "boardCleared": "Sạch bàn",
+      "saved": {
+        "title": "Chào mừng trở lại",
+        "dead": "Lượt đã lưu không còn nước đi. Kết thúc để ghi lại điểm.",
+        "body": "Lượt chơi trước đã được lưu. Chơi tiếp từ chỗ cũ?",
+        "finish": "Kết thúc lượt",
+        "continue": "Chơi tiếp"
+      },
+      "pieces": "Khối",
+      "lines": "Hàng",
+      "idle": {
+        "title": "Sẵn sàng?",
+        "body": "Kéo ba khối vào lưới. Hàng và cột đầy sẽ nổ. Xóa nhiều hàng cùng lúc để tăng nhiệt hệ số. Lượt chơi tự động lưu."
+      },
+      "playNow": "Chơi ngay",
+      "confirm": {
+        "title": "Chơi lại từ đầu?",
+        "thisRun": "Lượt này ({score, number} điểm) sẽ kết thúc.",
+        "savedRun": "Lượt đã lưu ({score, number} điểm) sẽ kết thúc.",
+        "stillSaved": "Điểm vẫn được lưu lên bảng xếp hạng.",
+        "keep": "Chơi tiếp",
+        "back": "Quay lại"
+      },
+      "over": {
+        "title": "Hết chỗ trống",
+        "best": "Cao nhất: <b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "Khối {n}, {blocks} ô{state, select, selected {, đang chọn} stuck {, không vừa chỗ nào} other {}}",
+        "empty": "Ô {n} trống"
+      },
+      "touchHint": "Kéo khối vào lưới, hoặc chạm vào khối rồi chạm vào ô"
+    },
+    "nonogram": {
+      "subtitle": "Suy luận từ các con số để thắp sáng lưới và hé lộ tranh pixel sinh động",
+      "selectDifficulty": "Chọn độ khó",
+      "livesPerGame": "3 mạng mỗi ván",
+      "levels": {
+        "easy": {
+          "name": "Dễ",
+          "desc": "Lưới 5×5 nhanh gọn. Hợp cho người mới và giải nhanh.",
+          "time": "~1 phút"
+        },
+        "medium": {
+          "name": "Vừa",
+          "desc": "Lưới 10×10 cân bằng. Suy luận chiến thuật thú vị với các dải nhiều ô.",
+          "time": "~3–5 phút"
+        },
+        "hard": {
+          "name": "Khó",
+          "desc": "Lưới 15×15 nâng cao. Đối chiếu logic sâu cho cao thủ giải đố.",
+          "time": "~8–12 phút"
+        }
+      },
+      "best": "Nhanh nhất",
+      "playLevel": "Chơi {level} ({size})",
+      "guide": {
+        "left": "Chuột trái:",
+        "fill": "Tô ô",
+        "right": "Chuột phải:",
+        "cross": "Đánh dấu X",
+        "lives": "3 mạng:",
+        "shake": "sai thì bàn rung"
+      },
+      "howToPlay": "Cách chơi",
+      "soundOn": "Âm thanh: bật",
+      "soundOff": "Âm thanh: tắt",
+      "dealing": "Đang chia bức tranh hôm nay…",
+      "close": "Đóng",
+      "rules": {
+        "objective": "<b>1. Mục tiêu:</b> Dùng các con số ở mỗi hàng và cột để suy ra và thắp sáng đúng các ô neon, hé lộ bức tranh pixel ẩn.",
+        "clues": "<b>2. Số gợi ý:</b> Mỗi số là một dải ô tô liền nhau trong hàng hoặc cột đó. Ví dụ, <code>3 1</code> nghĩa là 3 ô tô liền, sau đó ít nhất một ô trống, rồi 1 ô tô.",
+        "controls": "3. Điều khiển:",
+        "fill": "<b>Chuột trái / kéo:</b> tô ô bằng biểu tượng của bức tranh.",
+        "cross": "<b>Chuột phải / kéo:</b> đánh dấu X vào ô (loại trừ ô trống).",
+        "mistakes": "<b>4. Lỗi & tim:</b> Bạn có 3 tim. Tô hoặc đánh X sai mất 1 tim, bàn rung và ô được sửa tự động. Mất cả 3 tim là thua!",
+        "gotIt": "Hiểu rồi, chơi thôi!"
+      },
+      "backTitle": "Về chọn màn (Esc)",
+      "levelsLink": "Chọn màn",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "hud": {
+        "fill": "Chuột trái: tô",
+        "cross": "Chuột phải: đánh X"
+      },
+      "time": "Thời gian",
+      "bestTitle": "Thời gian giải nhanh nhất của bạn ở cỡ lưới này",
+      "livesAria": "Còn {left}/3 mạng",
+      "lifeLost": "−1 mạng",
+      "hints": {
+        "left": "Chuột trái: <b>tô ô</b>",
+        "right": "Chuột phải: <b>đánh X</b>",
+        "drag": "Kéo: <b>tô liên tục</b>"
+      },
+      "won": {
+        "aria": "Đã giải {title}",
+        "stamp": "Đã giải",
+        "title": "Đã giải {title}!",
+        "body": "Bạn đã hé lộ bức tranh pixel ẩn!",
+        "record": "Thời gian nhanh nhất mới!",
+        "stars": "{stars}/3 sao",
+        "next": "Chơi câu tiếp theo"
+      },
+      "mistakes": "Lỗi",
+      "changeLevel": "Đổi màn",
+      "lost": {
+        "aria": "Hết mạng",
+        "title": "Hết mạng rồi!",
+        "body": "Bạn đã sai 3 lần ở câu này. Xem lại bàn hoặc bắt đầu lại với lưới mới!"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "ĐỢT {n}",
+        "waveClear": "QUA ĐỢT {n}",
+        "clearLine": "+{bonus, number}  ·  chính xác {accuracy}%",
+        "heavy": "Sao chổi nặng đang tới",
+        "lockOn": "Gõ để khóa mục tiêu",
+        "combo": "COMBO {n}",
+        "pulse": "XUNG",
+        "attackSent": "ĐÃ GỬI ĐÒN",
+        "incoming": "ĐANG TỚI",
+        "split": "TÁCH",
+        "plusPulse": "+1 XUNG"
+      },
+      "lost": {
+        "connection": "Mất kết nối. Máy chủ tính mất kết nối là rời trận.",
+        "noResult": "Máy chủ chưa gửi kết quả. Có thể bạn đã mất kết nối.",
+        "words": "Không tải được danh sách từ."
+      },
+      "announceRival": "Đối thủ {name}: {lost, select, yes {mất trạm} other {{shields}/3 khiên}}.",
+      "secondsLeft": "Còn {n} giây.",
+      "login": {
+        "duelTitle": "Đăng nhập để đấu",
+        "duelSubtitle": "Chọn tên người dùng để tạo hoặc vào phòng 1v1. Trận thắng sẽ lên bảng xếp hạng.",
+        "scoreSubtitle": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu lên bảng xếp hạng."
+      },
+      "subtitle": "Gõ từ trên mỗi sao chổi trước khi nó chạm tới trạm của bạn.",
+      "wave": "Đợt",
+      "duelWins": "Thắng đấu",
+      "assist": {
+        "learn": "Học",
+        "hint": "Gợi ý",
+        "master": "Thành thạo"
+      },
+      "shieldsAria": "{n}/3 khiên",
+      "combo": "Combo",
+      "pulseAria": "Bắn xung, còn {n}",
+      "pulseTitle": "Xung (Enter)",
+      "nextTarget": "Mục tiêu kế",
+      "nextTargetTitle": "Mục tiêu kế (Tab)",
+      "resume": "Tiếp tục",
+      "pause": "Tạm dừng",
+      "resumeKey": "Tiếp tục (Esc)",
+      "pauseKey": "Tạm dừng (Esc)",
+      "mute": "Tắt tiếng",
+      "unmute": "Bật tiếng",
+      "muteShort": "Tắt tiếng",
+      "unmuteShort": "Bật tiếng",
+      "vs": "đấu",
+      "rival": "Đối thủ",
+      "inputAria": "Gõ từ trên sao chổi tại đây",
+      "tapHint": "Chạm vào sao chổi để nhắm rồi gõ",
+      "chooseWords": "Chọn bộ từ",
+      "assistLevel": "Mức hỗ trợ",
+      "assistDesc": {
+        "en": {
+          "learn": "Từ tiếng Anh hiện dưới nghĩa và phiên âm IPA.",
+          "hint": "Ô trống từng chữ cái dưới nghĩa và IPA. Sao chổi đến gần sẽ lộ chữ đầu, chỉ được nửa điểm.",
+          "master": "Chỉ có nghĩa và ô trống: tự nhớ ra từ tiếng Anh."
+        },
+        "native": {
+          "learn": "{roman} hiện dưới mỗi từ.",
+          "hint": "Ô trống theo âm tiết. Sao chổi đến gần sẽ lộ âm tiết đầu, chỉ được nửa điểm.",
+          "master": "Chỉ có ô trống: tự nhớ ra {roman}."
+        }
+      },
+      "typingHint": {
+        "en": "Mỗi sao chổi hiện nghĩa tiếng Việt: gõ từ tiếng Anh.",
+        "ja": "Gõ romaji (Hepburn; si, ti, tu, hu cũng được).",
+        "zh": "Gõ pinyin không dấu (ü gõ là v hoặc u)."
+      },
+      "scoreMult": "Điểm <b>x{mult}</b>",
+      "playNow": "Chơi ngay",
+      "wordsFailed": "Không tải được từ",
+      "loadingWords": "Đang tải từ",
+      "orPress": "hoặc nhấn <k></k>",
+      "paused": "Tạm dừng",
+      "pausedLine": "Đợt <b>{wave}</b>",
+      "stationLost": "Mất trạm",
+      "wpm": "Từ/phút",
+      "acc": "Chính xác",
+      "changeWords": "Đổi bộ từ",
+      "imeHint": "Dùng bàn phím chữ Latin — gõ phiên âm La-tinh, không gõ chữ gốc.",
+      "keys": {
+        "type": "gõ",
+        "next": "mục tiêu kế",
+        "erase": "xóa",
+        "pause": "tạm dừng",
+        "pulse": "xung"
+      },
+      "touchHint": "Chạm vào sao chổi để nhắm · Backspace để xóa",
+      "wordLanguage": "Ngôn ngữ từ",
+      "langs": {
+        "en": "Tiếng Anh",
+        "ja": "Tiếng Nhật",
+        "zh": "Tiếng Trung"
+      },
+      "levelAria": "Cấp độ {lang}",
+      "gameMode": "Chế độ chơi",
+      "solo": "Chơi đơn",
+      "duel": "Đấu 1v1",
+      "duelPanel": {
+        "title": "Đấu với đối thủ",
+        "create": "Tạo phòng",
+        "roomCode": "Mã phòng",
+        "roomCodePlaceholder": "MÃ PHÒNG",
+        "join": "Vào",
+        "rules": "Hai bên có cùng loạt sao chổi mở đầu. Mỗi combo 20 phím và mỗi sao chổi nặng bạn hạ sẽ gửi một sao chổi nặng sang đối thủ (tối đa một cái mỗi 1,5 giây). Mất trạm là thua; sau 3:00 ai nhiều điểm hơn sẽ thắng. Không tạm dừng: ẩn tab quá 5 giây là xử thua.",
+        "startsIn": "Trận bắt đầu sau",
+        "vs": "đấu với <b>{name}</b>",
+        "rival": "đối thủ",
+        "countdownHint": "Combo sẽ gửi sao chổi nặng sang đối thủ. Giữ trạm của bạn an toàn.",
+        "leaveForfeit": "Rời (xử thua)",
+        "interrupted": "Trận đấu bị gián đoạn",
+        "backToLobby": "Về sảnh",
+        "waitingResult": "Đang chờ kết quả…",
+        "leave": "Rời",
+        "copied": "Đã chép liên kết",
+        "copyLink": "Chép liên kết mời",
+        "waitingRival": "Đang chờ đối thủ vào…",
+        "rivalFound": "Đã có đối thủ, đang bắt đầu…",
+        "leaveRoom": "Rời phòng"
+      },
+      "result": {
+        "draw": "Hòa",
+        "victory": "Chiến thắng",
+        "defeat": "Thất bại",
+        "rivalStation": "Trạm của đối thủ đã sụp.",
+        "myStation": "Trạm của bạn đã sụp.",
+        "rivalLeft": "Đối thủ đã rời trận.",
+        "iLeft": "Bạn đã rời trận.",
+        "rivalHid": "Đối thủ đã ẩn trò chơi và bị xử thua.",
+        "iHid": "Tab của bạn bị ẩn quá lâu: xử thua.",
+        "timeDraw": "Hết giờ: ngang điểm.",
+        "timeScore": "Hết giờ: ai nhiều điểm hơn thắng.",
+        "you": "Bạn",
+        "ready": "Sẵn sàng",
+        "accept": "Đồng ý",
+        "rematch": "Đấu lại",
+        "rivalGone": "Đối thủ đã rời phòng.",
+        "waitingAccept": "Đang chờ {name} đồng ý…",
+        "wantsRematch": "{name} muốn đấu lại.",
+        "column": "đợt {wave} · {lost, select, yes {mất trạm} other {{shields} khiên}}"
+      }
+    }
+  }
+}

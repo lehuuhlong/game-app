@@ -31,10 +31,12 @@ import { createPool } from './typing';
 import type { WordPool } from './typing';
 import { getLanguage, getLevel, loadWordList } from './words';
 import type { Language } from './words';
-import { ASSIST_LEVELS, assistDescription, DEFAULT_ASSIST, effectiveAssist } from './assist';
+import { ASSIST_LEVELS, DEFAULT_ASSIST, effectiveAssist } from './assist';
 import type { AssistId } from './assist';
 import { BTN_PRIMARY, BTN_SECONDARY, EASE_OUT, FOCUS_RING, OVERLAY, OVERLAY_CARD } from './ui';
 import { ModeTabs, WordPicker } from './WordPicker';
+import { useTranslations } from 'next-intl';
+import type { CometLabels } from './render';
 
 const GAME_ID = 'typecomet';
 const ARENA_MAX_WIDTH = 780; // CSS px (the canvas backing store follows the CSS size x DPR)
@@ -125,6 +127,24 @@ function isCoarsePointer(): boolean {
 }
 
 export function GameTypeComet() {
+  const t = useTranslations('play.typecomet');
+  const tc = useTranslations('play.common');
+  const canvasLabels = useMemo<CometLabels>(
+    () => ({
+      wave: (n) => t('canvas.wave', { n }),
+      waveClear: (n) => t('canvas.waveClear', { n }),
+      clearLine: (bonus, accuracy) => t('canvas.clearLine', { bonus, accuracy: accuracy.toFixed(1) }),
+      heavy: t('canvas.heavy'),
+      lockOn: t('canvas.lockOn'),
+      combo: (n) => t('canvas.combo', { n }),
+      pulse: t('canvas.pulse'),
+      attackSent: t('canvas.attackSent'),
+      incoming: t('canvas.incoming'),
+      split: t('canvas.split'),
+      plusPulse: t('canvas.plusPulse'),
+    }),
+    [t],
+  );
   const { user, refreshUser, isLoading } = useAuth();
   const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreTypeComet ?? 0;
@@ -149,7 +169,7 @@ export function GameTypeComet() {
     stopDuel,
     receiveAttack,
     revive,
-  } = useTypeCometEngine(dbBest);
+  } = useTypeCometEngine(dbBest, canvasLabels);
 
   // Coin continue (solo runs): offered at game over; the run is saved only once it is settled.
   const cont = useContinue(GAME_ID, Boolean(user));
@@ -777,11 +797,11 @@ export function GameTypeComet() {
   }
   const duelMatch = duel.match;
   const duelLostReason = duel.connectionLost
-    ? 'Connection lost. The server counts a dropped connection as leaving the match.'
+    ? t('lost.connection')
     : resultOverdue
-      ? 'No result from the server. Your connection may have dropped.'
+      ? t('lost.noResult')
       : duelLoadFailed
-        ? 'The word list failed to load.'
+        ? t('lost.words')
         : null;
   if (mode === 'duel' && duelLostReason) duelView = 'lost';
   const countdown = duelMatch && serverNow > 0 ? Math.ceil((duelMatch.startAt - serverNow) / 1000) : 0;
@@ -791,8 +811,12 @@ export function GameTypeComet() {
   const rivalAnnouncement = !showDuelStrip
     ? ''
     : [
-        `Rival ${rival?.username ?? ''}: ${rival?.defeated ? 'station lost' : `${rival?.shields ?? 3} of 3 shields`}.`,
-        duel.screen === 'match' && duelTimeLeft <= 10 ? '10 seconds left.' : duel.screen === 'match' && duelTimeLeft <= 30 ? '30 seconds left.' : '',
+        t('announceRival', { name: rival?.username ?? '', shields: rival?.shields ?? 3, lost: rival?.defeated ? 'yes' : 'no' }),
+        duel.screen === 'match' && duelTimeLeft <= 10
+          ? t('secondsLeft', { n: 10 })
+          : duel.screen === 'match' && duelTimeLeft <= 30
+            ? t('secondsLeft', { n: 30 })
+            : '',
       ].join(' ');
 
   return (
@@ -800,12 +824,8 @@ export function GameTypeComet() {
       <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
-          title={loginReason === 'duel' ? 'Sign in to duel' : 'Save your score!'}
-          subtitle={
-            loginReason === 'duel'
-              ? 'Pick a username to create or join a 1v1 room. Duel wins go on the leaderboard.'
-              : `You scored ${hud.score.toLocaleString('en-US')}! Pick a username to save it to the global leaderboard.`
-          }
+          title={loginReason === 'duel' ? t('login.duelTitle') : tc('saveTitle')}
+          subtitle={loginReason === 'duel' ? t('login.duelSubtitle') : t('login.scoreSubtitle', { score: hud.score })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -816,15 +836,15 @@ export function GameTypeComet() {
         <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="text-center sm:text-left">
             <h1 className="text-balance font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Keystroke Comet</h1>
-            <p className="mt-1 text-sm text-foreground-secondary">Type the word on each comet before it reaches your station.</p>
+            <p className="mt-1 text-sm text-foreground-secondary">{t('subtitle')}</p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <StatCard label="Score" value={hud.score.toLocaleString('en-US')} />
-            <StatCard label="Wave" value={hud.status === 'IDLE' ? '–' : String(hud.wave)} />
+            <StatCard label={tc('score')} value={hud.score.toLocaleString('en-US')} />
+            <StatCard label={t('wave')} value={hud.status === 'IDLE' ? '–' : String(hud.wave)} />
             {mode === 'duel' ? (
-              <StatCard label="Duel Wins" value={String(user?.typecometWins ?? 0)} accent />
+              <StatCard label={t('duelWins')} value={String(user?.typecometWins ?? 0)} accent />
             ) : (
-              <StatCard label="Best" value={displayBest.toLocaleString('en-US')} accent />
+              <StatCard label={tc('best')} value={displayBest.toLocaleString('en-US')} accent />
             )}
           </div>
         </div>
@@ -837,11 +857,11 @@ export function GameTypeComet() {
         >
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
             <Chip active>
-              {hud.status === 'IDLE' ? runLabel(level.label, assist.name) : runLabel(hud.levelLabel, hud.assistLabel)}
+              {hud.status === 'IDLE' ? runLabel(level.label, t(`assist.${assist.id}`)) : runLabel(hud.levelLabel, t(`assist.${hud.assist}`))}
             </Chip>
             <Chip>
               <IconShield />
-              <span className="flex items-center gap-1" role="img" aria-label={`${Math.max(0, hud.shields)} of 3 shields`}>
+              <span className="flex items-center gap-1" role="img" aria-label={t('shieldsAria', { n: Math.max(0, hud.shields) })}>
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
@@ -850,7 +870,7 @@ export function GameTypeComet() {
                 ))}
               </span>
             </Chip>
-            <Chip label="Combo">
+            <Chip label={t('combo')}>
               <span className="flex items-baseline gap-1.5 font-mono tabular-nums">
                 <span className={hud.multiplier > 1 ? 'text-accent' : 'text-foreground'}>x{formatMultiplier(hud.multiplier)}</span>
                 <span className="text-foreground-secondary">{hud.combo}</span>
@@ -864,8 +884,8 @@ export function GameTypeComet() {
               onClick={handlePulse}
               disabled={hud.status !== 'PLAYING' || hud.pulses <= 0}
               className={BTN_SECONDARY}
-              aria-label={`Fire pulse, ${hud.pulses} left`}
-              title="Pulse (Enter)"
+              aria-label={t('pulseAria', { n: hud.pulses })}
+              title={t('pulseTitle')}
             >
               <IconPulse />
               <span className="font-mono tabular-nums">{hud.pulses}</span>
@@ -876,8 +896,8 @@ export function GameTypeComet() {
               onClick={handleNextTarget}
               disabled={hud.status !== 'PLAYING'}
               className={`${BTN_SECONDARY} sm:hidden`}
-              aria-label="Next target"
-              title="Next target (Tab)"
+              aria-label={t('nextTarget')}
+              title={t('nextTargetTitle')}
             >
               <IconNextTarget />
             </button>
@@ -887,8 +907,8 @@ export function GameTypeComet() {
               onClick={hud.status === 'PAUSED' ? handleResume : togglePause}
               disabled={hud.duel || (!playing && hud.status !== 'PAUSED')}
               className={BTN_SECONDARY}
-              aria-label={hud.status === 'PAUSED' ? 'Resume' : 'Pause'}
-              title={hud.status === 'PAUSED' ? 'Resume (Esc)' : 'Pause (Esc)'}
+              aria-label={hud.status === 'PAUSED' ? t('resume') : t('pause')}
+              title={hud.status === 'PAUSED' ? t('resumeKey') : t('pauseKey')}
             >
               {hud.status === 'PAUSED' ? <IconPlay /> : <IconPause />}
             </button>
@@ -897,8 +917,8 @@ export function GameTypeComet() {
               {...keepFocus}
               onClick={toggleMute}
               className={BTN_SECONDARY}
-              aria-label={hud.isMuted ? 'Unmute sound' : 'Mute sound'}
-              title={hud.isMuted ? 'Unmute' : 'Mute'}
+              aria-label={hud.isMuted ? t('unmute') : t('mute')}
+              title={hud.isMuted ? t('unmuteShort') : t('muteShort')}
             >
               {hud.isMuted ? <IconMuted /> : <IconSound />}
             </button>
@@ -908,8 +928,8 @@ export function GameTypeComet() {
               onClick={handlePlay}
               disabled={hud.status === 'IDLE' || !sourceReady || hud.duel || mode === 'duel'}
               className={`${BTN_SECONDARY} w-12 max-sm:hidden`}
-              aria-label="Restart"
-              title="Restart"
+              aria-label={tc('restart')}
+              title={tc('restart')}
             >
               <IconRestart />
             </button>
@@ -927,8 +947,8 @@ export function GameTypeComet() {
               {rivalAnnouncement}
             </span>
             <div className="flex min-w-0 items-center gap-2" aria-hidden>
-              <span className="text-foreground-secondary">vs</span>
-              <span className="truncate font-semibold text-foreground">{rival?.username ?? 'Rival'}</span>
+              <span className="text-foreground-secondary">{t('vs')}</span>
+              <span className="truncate font-semibold text-foreground">{rival?.username ?? t('rival')}</span>
               <span className="flex items-center gap-1" aria-hidden>
                 {[0, 1, 2].map((i) => (
                   <span key={i} className={`h-2 w-2 rounded-full ${i < (rival?.shields ?? 3) ? 'bg-foreground-secondary' : 'bg-border-hover'}`} />
@@ -986,7 +1006,7 @@ export function GameTypeComet() {
               spellCheck={false}
               inputMode="text"
               enterKeyHint="go"
-              aria-label="Type the comet words here"
+              aria-label={t('inputAria')}
               className="absolute inset-0 z-[5] h-full w-full cursor-default resize-none border-0 bg-transparent text-transparent caret-transparent opacity-0 outline-none"
               style={{ fontSize: 16 }}
             />
@@ -994,7 +1014,7 @@ export function GameTypeComet() {
             {hud.status === 'PLAYING' && !inputFocused && (
               <div className="pointer-events-none absolute inset-x-0 bottom-10 z-[6] flex justify-center sm:hidden">
                 <span className="rounded-full border border-border bg-surface/90 px-3 py-1 text-xs font-medium text-foreground-secondary">
-                  Tap a comet to target it and type
+                  {t('tapHint')}
                 </span>
               </div>
             )}
@@ -1004,9 +1024,9 @@ export function GameTypeComet() {
                 <motion.div key="idle" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
                     <ModeTabs mode="solo" onChange={handleModeChange} />
-                    <h2 className="text-lg font-bold tracking-tight text-foreground">Choose your words</h2>
+                    <h2 className="text-lg font-bold tracking-tight text-foreground">{t('chooseWords')}</h2>
                     <WordPicker language={language} levelId={level.id} onSelect={(l, lv) => saveSelection(l, lv)} />
-                    <div role="group" aria-label="Assist level" className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
+                    <div role="group" aria-label={t('assistLevel')} className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-background-secondary p-1">
                       {ASSIST_LEVELS.map((a) => {
                         const active = a.id === assist.id;
                         return (
@@ -1019,7 +1039,7 @@ export function GameTypeComet() {
                               active ? 'bg-surface-hover text-foreground shadow-sm' : 'text-foreground-secondary hover:text-foreground'
                             }`}
                           >
-                            <span>{a.name}</span>
+                            <span>{t(`assist.${a.id}`)}</span>
                             <span className={`font-mono text-[11px] font-medium tabular-nums ${active ? 'text-accent' : 'text-foreground-secondary'}`}>
                               x{formatMultiplier(a.multiplier)}
                             </span>
@@ -1028,17 +1048,20 @@ export function GameTypeComet() {
                       })}
                     </div>
                     <p className="mt-3 text-xs leading-relaxed text-foreground-secondary">
-                      {`${assistDescription(language.id, assist.id)} ${language.typingHint}`}{' '}
+                      {`${language.id === 'en' ? t(`assistDesc.en.${assist.id}`) : t(`assistDesc.native.${assist.id}`, { roman: language.id === 'ja' ? 'romaji' : 'pinyin' })} ${t(`typingHint.${language.id}`)}`}{' '}
                       <span className="whitespace-nowrap text-foreground-secondary">
-                        Score <span className="font-mono tabular-nums text-foreground">x{formatMultiplier(runMultiplier)}</span>
+                        {t.rich('scoreMult', {
+                          mult: formatMultiplier(runMultiplier),
+                          b: (c) => <span className="font-mono tabular-nums text-foreground">{c}</span>,
+                        })}
                       </span>
                     </p>
                     <button type="button" onClick={handlePlay} disabled={!sourceReady} className={`${BTN_PRIMARY} mt-4 w-full`}>
                       {sourceReady ? <IconPlay /> : <Spinner />}
-                      <span>{sourceReady ? 'Play Now' : loadError ? 'Words failed to load' : 'Loading words'}</span>
+                      <span>{sourceReady ? t('playNow') : loadError ? t('wordsFailed') : t('loadingWords')}</span>
                     </button>
                     <p className="mt-2 hidden text-[11px] text-foreground-secondary sm:block">
-                      or press <Kbd>Enter</Kbd>
+                      {t.rich('orPress', { k: () => <Kbd>Enter</Kbd> })}
                     </p>
                   </motion.div>
                 </motion.div>
@@ -1047,18 +1070,19 @@ export function GameTypeComet() {
               {hud.status === 'PAUSED' && (
                 <motion.div key="paused" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
-                    <h2 className="text-lg font-bold tracking-tight text-foreground">Paused</h2>
+                    <h2 className="text-lg font-bold tracking-tight text-foreground">{t('paused')}</h2>
                     <p className="mt-1 text-xs text-foreground-secondary">
-                      Wave <span className="font-mono tabular-nums">{hud.wave}</span> · {runLabel(hud.levelLabel, hud.assistLabel)}
+                      {t.rich('pausedLine', { wave: hud.wave, b: (c) => <span className="font-mono tabular-nums">{c}</span> })} ·{' '}
+                      {runLabel(hud.levelLabel, t(`assist.${hud.assist}`))}
                     </p>
                     <div className="mt-4 flex flex-col gap-2">
                       <button type="button" onClick={handleResume} className={`${BTN_PRIMARY} w-full`}>
                         <IconPlay />
-                        <span>Resume</span>
+                        <span>{t('resume')}</span>
                       </button>
                       <button type="button" onClick={handlePlay} className={`${BTN_SECONDARY} w-full`}>
                         <IconRestart />
-                        <span>Restart</span>
+                        <span>{tc('restart')}</span>
                       </button>
                     </div>
                   </motion.div>
@@ -1097,28 +1121,28 @@ export function GameTypeComet() {
               {hud.status === 'GAME_OVER' && !hud.duel && mode === 'solo' && (
                 <motion.div key="over" {...overlayMotion} className={OVERLAY}>
                   <motion.div {...cardMotion} className={OVERLAY_CARD}>
-                    <h2 className="text-lg font-bold tracking-tight text-foreground">Station lost</h2>
+                    <h2 className="text-lg font-bold tracking-tight text-foreground">{t('stationLost')}</h2>
                     <div className="mt-1 font-mono text-4xl font-extrabold tabular-nums tracking-tight text-foreground">
                       {hud.score.toLocaleString('en-US')}
                     </div>
                     <p className="mt-1 text-xs text-foreground-secondary">
-                      Best <span className="font-mono font-bold tabular-nums text-accent">{displayBest.toLocaleString('en-US')}</span>
+                      {tc('best')} <span className="font-mono font-bold tabular-nums text-accent">{displayBest.toLocaleString('en-US')}</span>
                       <span className="mx-1.5 text-border-hover">·</span>
-                      {runLabel(hud.levelLabel, hud.assistLabel)}
+                      {runLabel(hud.levelLabel, t(`assist.${hud.assist}`))}
                     </p>
                     <div className="mt-3 grid grid-cols-4 gap-1.5">
-                      <MiniStat label="Wave" value={String(hud.wave)} />
-                      <MiniStat label="WPM" value={String(hud.wpm)} />
-                      <MiniStat label="Acc" value={`${hud.accuracy.toFixed(hud.accuracy % 1 === 0 ? 0 : 1)}%`} />
-                      <MiniStat label="Combo" value={String(hud.bestCombo)} />
+                      <MiniStat label={t('wave')} value={String(hud.wave)} />
+                      <MiniStat label={t('wpm')} value={String(hud.wpm)} />
+                      <MiniStat label={t('acc')} value={`${hud.accuracy.toFixed(hud.accuracy % 1 === 0 ? 0 : 1)}%`} />
+                      <MiniStat label={t('combo')} value={String(hud.bestCombo)} />
                     </div>
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       <button type="button" onClick={backToMenu} className={BTN_SECONDARY}>
-                        Change words
+                        {t('changeWords')}
                       </button>
                       <button type="button" onClick={handlePlay} className={BTN_PRIMARY}>
                         <IconRestart />
-                        <span>Play Again</span>
+                        <span>{tc('playAgain')}</span>
                       </button>
                     </div>
                   </motion.div>
@@ -1131,31 +1155,31 @@ export function GameTypeComet() {
           <div className="mt-3 flex min-h-5 w-full items-center justify-center" style={{ maxWidth: arenaWidth }}>
             {imeHint ? (
               <p role="status" className="text-xs font-medium text-accent">
-                Use a Latin keyboard layout — type the romanization, not the native script.
+                {t('imeHint')}
               </p>
             ) : (
               <>
                 <div className="hidden flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-foreground-secondary sm:flex">
                   <span className="flex items-center gap-1.5">
-                    <Kbd>A–Z</Kbd> type
+                    <Kbd>A–Z</Kbd> {t('keys.type')}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Kbd>Tab</Kbd> next target
+                    <Kbd>Tab</Kbd> {t('keys.next')}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Kbd>Backspace</Kbd> erase
+                    <Kbd>Backspace</Kbd> {t('keys.erase')}
                   </span>
                   {mode === 'solo' && (
                     <span className="flex items-center gap-1.5">
-                      <Kbd>Esc</Kbd> pause
+                      <Kbd>Esc</Kbd> {t('keys.pause')}
                     </span>
                   )}
                   <span className="flex items-center gap-1.5">
-                    <Kbd>Enter</Kbd> pulse
+                    <Kbd>Enter</Kbd> {t('keys.pulse')}
                   </span>
                 </div>
                 <p className="text-center text-xs text-foreground-secondary sm:hidden">
-                  Tap a comet to target it · Backspace erases
+                  {t('touchHint')}
                 </p>
               </>
             )}

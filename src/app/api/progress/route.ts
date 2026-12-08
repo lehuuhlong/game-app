@@ -13,6 +13,7 @@ import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { loadProgress, runAction } from '@/lib/progression/actions';
 import { ProgressError } from '@/lib/progression/core';
 import { toClientProgress } from '@/lib/progression/serialize';
+import { getProgressText } from '@/i18n/serverProgressText';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
     const auth = await requireSignedIn(request);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
     const { progress, ctx } = await loadProgress(auth.userId);
-    return NextResponse.json({ progress: toClientProgress(progress, ctx, { hasPin: auth.hasPin }) });
+    return NextResponse.json({ progress: toClientProgress(progress, ctx, { hasPin: auth.hasPin }, await getProgressText()) });
   } catch (err) {
     return fail(err, 'GET /api/progress');
   }
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
     const { progress, ctx } = await runAction(auth.userId, body as Record<string, unknown>);
-    return NextResponse.json({ progress: toClientProgress(progress, ctx, { hasPin: auth.hasPin }) });
+    return NextResponse.json({ progress: toClientProgress(progress, ctx, { hasPin: auth.hasPin }, await getProgressText()) });
   } catch (err) {
     return fail(err, 'POST /api/progress');
   }

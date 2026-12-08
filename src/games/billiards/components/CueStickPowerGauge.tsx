@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 
 interface CueStickPowerGaugeProps {
   power: number; // 0..1
@@ -19,6 +20,7 @@ export function CueStickPowerGauge({
   onPowerChange,
   onRelease,
 }: CueStickPowerGaugeProps) {
+  const t = useTranslations("play.billiards.gauge");
   const percentage = Math.round(power * 100);
   const isCharged = isAiming && power > 0.05;
   const isNearMax = power > 0.85;
@@ -90,8 +92,8 @@ export function CueStickPowerGauge({
           : "cursor-grab hover:border-border-hover"
       }`}
       style={{ height }}
-      aria-label="Cue stick shot power meter"
-      title={disabled ? "Waiting for opponent's turn" : "Click and drag down to charge power, release to shoot"}
+      aria-label={t("label")}
+      title={disabled ? t("waiting") : t("help")}
     >
       {/* ── Top: Header & Digital Readout ────────────────────────── */}
       <div className="flex flex-col items-center text-center pointer-events-none">
@@ -106,7 +108,7 @@ export function CueStickPowerGauge({
             }`}
           />
           <span className="font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen">
-            Power
+            {t("power")}
           </span>
         </div>
 
@@ -209,7 +211,7 @@ export function CueStickPowerGauge({
             isCharged ? "text-emerald-400 animate-pulse" : "text-foreground-muted"
           }`}
         >
-          {disabled ? "Wait Turn" : isCharged ? "Release!" : "Pull Down"}
+          {disabled ? t("wait") : isCharged ? t("release") : t("pull")}
         </span>
       </div>
     </aside>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { GAMES, getGameDisplayTitle, isScoreBasedGame } from '@/config/games';
 import { GameVisualGraphic } from '@/components/landing/GameVisualGraphic';
 import { usePausedSvg } from '@/components/landing/observatory/usePausedSvg';
@@ -9,6 +9,7 @@ import { GenrePill } from '@/components/wall/Genre';
 import { BTN_SECONDARY, FOCUS, GENRES, HEADING, genreOf } from '@/components/wall/ui';
 import { PROFILE_PANEL } from './ProfileRecords';
 import { formatNumber, formatTime, playerHref } from './records';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface MatchPlayer {
   userId?: string;
@@ -46,39 +47,40 @@ export interface MatchRow {
 
 const PAGE_SIZE = 15;
 
-const capitalize = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
+type HistoryT = ReturnType<typeof useTranslations<'profile.history'>>;
 
 /** Game-specific one-liner for a match ("Wave 7", "Expert · 02:41", …). */
-function matchDetail(m: MatchRow, won: boolean, scoreVal: number): string {
+function matchDetail(m: MatchRow, won: boolean, scoreVal: number, t: HistoryT): string {
   const d = m.gameData ?? {};
+  const level = t('difficulty', { level: d.difficulty || 'normal' });
   switch (m.gameType) {
     case 'wordle':
       return d.solution ? `${d.solution.toUpperCase()}${won ? ` · ${d.guessesCount || 1}/6` : ''}` : '';
     case 'minesweeper':
     case 'sudoku':
-      return won ? `${capitalize(d.difficulty || 'Normal')} · ${formatTime(d.time || m.duration || scoreVal)}` : capitalize(d.difficulty || 'Normal');
+      return won ? `${level} · ${formatTime(d.time || m.duration || scoreVal)}` : level;
     case 'eggpop':
     case 'brickbreaker':
     case 'pikachu':
-      return d.level ? `Level ${d.level}` : '';
+      return d.level ? t('level', { n: d.level }) : '';
     case 'spaceinvaders':
-      return d.wave ? `Wave ${d.wave}` : '';
+      return d.wave ? t('wave', { n: d.wave }) : '';
     case 'typecomet':
-      if (d.mode === 'duel') return 'Duel';
-      return d.wave ? `Wave ${d.wave}${d.levelLabel ? ` · ${d.levelLabel}` : ''}` : '';
+      if (d.mode === 'duel') return t('duel');
+      return d.wave ? `${t('wave', { n: d.wave })}${d.levelLabel ? ` · ${d.levelLabel}` : ''}` : '';
     case 'tankbattle':
-      return d.level ? `Sector ${d.level}` : '';
+      return d.level ? t('sector', { n: d.level }) : '';
     case 'mazemuncher':
-      return d.level ? `Stage ${d.level}` : '';
+      return d.level ? t('stage', { n: d.level }) : '';
     case 'latticeburst':
     case 'blockdrop':
-      return d.lines ? `${d.lines} lines` : '';
+      return d.lines ? t('lines', { count: d.lines }) : '';
     case 'line98':
-      return d.moveCount ? `${d.moveCount} moves` : '';
+      return d.moveCount ? t('moves', { count: d.moveCount }) : '';
     case 'aimtrainer':
-      return d.accuracy !== undefined ? `${d.accuracy}% accuracy` : '';
+      return d.accuracy !== undefined ? t('accuracy', { pct: d.accuracy }) : '';
     case '2048':
-      return d.highestTile ? `Tile ${d.highestTile}` : '';
+      return d.highestTile ? t('tile', { n: d.highestTile }) : '';
     case 'nonogram':
       return d.time || m.duration ? formatTime(d.time || m.duration) : '';
     default:
@@ -92,7 +94,6 @@ const RESULT_COLOR: Record<string, string> = {
   draw: 'var(--foreground-muted)',
   loss: 'var(--pen)',
 };
-const RESULT_LABEL: Record<string, string> = { win: 'Win', draw: 'Draw', loss: 'Loss' };
 
 /** The game's doodle on its sticky-note color, stuck on a little crooked. */
 function Thumb({ id }: { id: string }) {
@@ -128,8 +129,11 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
   const scoreVal = me?.score ?? m.gameData?.score ?? 0;
   const isScore = isScoreBasedGame(m.gameType) || (me?.score !== undefined && me.score > 0);
   const opponents = (m.players ?? []).filter((p) => p !== me);
-  const detail = matchDetail(m, won, scoreVal);
+  const t = useTranslations('profile.history');
+  const locale = useLocale();
+  const detail = matchDetail(m, won, scoreVal, t);
   const date = new Date(m.createdAt);
+  const result = me?.result;
 
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 px-4 py-3.5 sm:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_auto_6.5rem] sm:gap-x-5 sm:px-6">
@@ -140,10 +144,11 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
       <div className="min-w-0">
         <p className="truncate font-hand text-[16px] font-bold leading-snug text-foreground">{getGameDisplayTitle(m.gameType)}</p>
         <p className="mt-0.5 truncate text-[13px] text-foreground-muted">
-          {detail || (isScore ? 'Solo run' : '')}
+          {detail || (isScore ? t('soloRun') : '')}
           {!isScore && opponents.length > 0 && (
             <span className="sm:hidden">
-              {detail ? ' · ' : ''}vs {opponents.map((p) => p.username).join(', ')}
+              {detail ? ' · ' : ''}
+              {t('vs', { names: opponents.map((p) => p.username).join(', ') })}
             </span>
           )}
         </p>
@@ -153,15 +158,15 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
         {isScore ? (
           ''
         ) : opponents.length === 0 ? (
-          'Solo'
+          t('solo')
         ) : (
           <>
-            vs{' '}
+            {t('vsLabel')}{' '}
             {opponents.map((p, i) => (
               <span key={`${p.username}-${i}`}>
                 {i > 0 && ', '}
                 {p.isBot ? (
-                  <span className="text-foreground-secondary">{p.username} (bot)</span>
+                  <span className="text-foreground-secondary">{t('bot', { name: p.username })}</span>
                 ) : (
                   <Link href={playerHref(p.username)} className={`rounded font-semibold text-foreground-secondary underline-offset-4 transition-colors hover:text-accent hover:underline ${FOCUS}`}>
                     {p.username}
@@ -172,9 +177,9 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
             {opponents.some((p) => p.isBot) && (
               <span
                 className="ml-2 inline-flex h-[20px] items-center rounded-[4px] border border-dashed border-border-hover px-2 font-hand text-[12px] font-bold text-foreground-muted"
-                title="Practice game against the bot. Not counted on the leaderboard."
+                title={t('practiceHint')}
               >
-                Practice
+                {t('practice')}
               </span>
             )}
           </>
@@ -184,15 +189,15 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
       <span className="justify-self-end">
         {isScore ? (
           <span className="font-mono text-[14px] font-bold tabular-nums text-accent">
-            {formatNumber(scoreVal)} <span className="font-normal text-foreground-muted">pts</span>
+            {formatNumber(scoreVal)} <span className="font-normal text-foreground-muted">{t('pts')}</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-2">
-            <GenrePill color={RESULT_COLOR[me?.result ?? '']}>{RESULT_LABEL[me?.result ?? ''] ?? 'Played'}</GenrePill>
+            <GenrePill color={RESULT_COLOR[result ?? '']}>{t('result', { result: result ?? 'played' })}</GenrePill>
             {typeof me?.ratingDelta === 'number' && (
               <span
                 className="font-mono text-[12px] font-semibold tabular-nums text-foreground-muted"
-                title={typeof me.rating === 'number' ? `Rating after this match: ${me.rating}` : undefined}
+                title={typeof me.rating === 'number' ? t('ratingAfter', { rating: me.rating }) : undefined}
               >
                 {me.ratingDelta > 0 ? '+' : me.ratingDelta < 0 ? '−' : '±'}
                 {Math.abs(me.ratingDelta)}
@@ -205,9 +210,9 @@ function Row({ m, username, profileIds }: { m: MatchRow; username: string; profi
       <time
         dateTime={m.createdAt}
         className="col-start-3 justify-self-end font-hand text-[13px] tabular-nums text-foreground-muted sm:col-start-auto"
-        title={date.toLocaleString('en-US')}
+        title={date.toLocaleString(locale)}
       >
-        {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+        {date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })}
       </time>
     </li>
   );
@@ -227,6 +232,7 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState<number | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const t = useTranslations('profile.history');
 
   const load = useCallback(
     async (nextPage: number, gameType: string, signal?: AbortSignal) => {
@@ -265,21 +271,24 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 id="history-title" className={`${HEADING} text-[clamp(1.375rem,2.4vw,1.75rem)] leading-none`}>
-            Match history
+            {t('title')}
           </h2>
           <p className="mt-2 font-hand text-[15px] tabular-nums text-foreground-muted" aria-live="polite">
-            {total === null ? '…' : `${formatNumber(total)} ${total === 1 ? 'match' : 'matches'}`}
-            {game !== 'all' ? ` in ${getGameDisplayTitle(game)}` : ' recorded'}
+            {total === null
+              ? '…'
+              : game !== 'all'
+                ? t('countIn', { count: total, n: formatNumber(total), game: getGameDisplayTitle(game) })
+                : t('count', { count: total, n: formatNumber(total) })}
           </p>
         </div>
         <label className="relative block sm:w-56">
-          <span className="sr-only">Filter by game</span>
+          <span className="sr-only">{t('filter')}</span>
           <select
             value={game}
             onChange={(e) => setGame(e.target.value)}
             className={`h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-border bg-surface pl-3.5 pr-10 text-[14px] font-semibold text-foreground shadow-surface-sm transition-colors duration-200 hover:border-border-hover focus:border-accent focus:outline-none ${FOCUS}`}
           >
-            <option value="all">All games</option>
+            <option value="all">{t('allGames')}</option>
             {[...GAMES]
               .sort((a, b) => a.title.localeCompare(b.title))
               .map((g) => (
@@ -306,13 +315,13 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
       <div className={`${PROFILE_PANEL} mt-6 overflow-hidden`}>
         {status === 'error' && rows.length === 0 ? (
           <p className="px-5 py-10 font-hand text-[17px] text-foreground-secondary sm:px-6">
-            Match history could not load.{' '}
+            {t('error')}{' '}
             <button type="button" onClick={() => load(1, game)} className={`scribble-link font-bold text-accent ${FOCUS}`}>
-              Try again
+              {t('retry')}
             </button>
           </p>
         ) : status === 'loading' && rows.length === 0 ? (
-          <ul className="divide-y divide-[color:var(--rule-major)]" aria-busy="true" aria-label="Loading matches">
+          <ul className="divide-y divide-[color:var(--rule-major)]" aria-busy="true" aria-label={t('loading')}>
             {Array.from({ length: 4 }, (_, i) => (
               <li key={i} className="flex items-center gap-4 px-4 py-3.5 motion-safe:animate-pulse sm:px-6">
                 <span className="aspect-[16/10] w-14 rounded-[2px] bg-border/70 sm:w-[72px]" />
@@ -322,7 +331,7 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
           </ul>
         ) : rows.length === 0 ? (
           <p className="px-5 py-10 text-pretty font-hand text-[17px] text-foreground-muted sm:px-6">
-            {game === 'all' ? 'No matches recorded yet.' : `No ${getGameDisplayTitle(game)} matches recorded yet.`}
+            {game === 'all' ? t('empty') : t('emptyGame', { game: getGameDisplayTitle(game) })}
           </p>
         ) : (
           <ul className="divide-y divide-[color:var(--rule-major)]">
@@ -335,7 +344,7 @@ export function MatchHistory({ username, profileIds, onTotal }: MatchHistoryProp
       {rows.length > 0 && page < totalPages && (
         <div className="mt-6 flex justify-center">
           <button type="button" disabled={status === 'loading'} onClick={() => load(page + 1, game)} className={`${BTN_SECONDARY} disabled:opacity-60`}>
-            {status === 'loading' ? 'Loading…' : 'Load more'}
+            {status === 'loading' ? t('loadingMore') : t('more')}
           </button>
         </div>
       )}

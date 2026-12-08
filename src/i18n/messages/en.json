@@ -1,0 +1,3673 @@
+{
+  "common": {
+    "skipToContent": "Skip to main content",
+    "closeDialog": "Close dialog"
+  },
+  "language": {
+    "label": "Language",
+    "button": "Language: {name}"
+  },
+  "meta": {
+    "siteTitle": "Game Portal — Play 2048, Caro & More",
+    "siteDescription": "A modern web game portal. Play classic puzzle games, compete on leaderboards, and challenge friends in real-time.",
+    "gameTitle": "{game} — Game Portal",
+    "notFoundTitle": "Page not found — Game Portal",
+    "pages": {
+      "games": {
+        "title": "All games — Game Portal",
+        "description": "Browse every Game Portal game: puzzles, arcade, word games and real-time online duels."
+      },
+      "leaderboard": {
+        "title": "Leaderboards — Game Portal",
+        "description": "Top scores, fastest times and online duel records for every game on Game Portal."
+      },
+      "daily": {
+        "title": "Daily Challenge — Game Portal",
+        "description": "One shared board a day: everyone plays the same puzzle or score run once, and the day's board ranks the replay-verified results. Keep a streak for bonus coins."
+      },
+      "weekly": {
+        "title": "Weekly Tournament — Game Portal",
+        "description": "One game a week, the same boards for everyone and five ranked attempts. Your best replay-verified result ranks you, and the whole board earns prizes when the week closes."
+      },
+      "rewards": {
+        "title": "Rewards — Game Portal",
+        "description": "Daily check-in, daily and weekly quests, achievements, the season pass, seasonal events and the cosmetics shop."
+      },
+      "friends": {
+        "title": "Friends — Game Portal",
+        "description": "Your friends on Game Portal: who is online, what they play, and invitations to your rooms."
+      },
+      "watch": {
+        "title": "Live matches — Game Portal",
+        "description": "Watch online Caro, Chess and Word Chain matches live, move by move."
+      },
+      "admin": {
+        "title": "Admin — Game Portal"
+      }
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "games": "Games",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "leaderboard": "Leaderboard",
+    "rewards": "Rewards",
+    "watchLive": "Watch live",
+    "mainLabel": "Main",
+    "mobileLabel": "Mobile navigation",
+    "brandHome": "Game Portal home",
+    "newInline": "+{count} new",
+    "newSr": "({count} new)",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "rewardsReadySr": "(rewards ready)",
+    "rewardsTitle": "{coins} coins · {streak}-day streak · level {level}",
+    "rewardsLabel": "Rewards: {coins} coins, {streak}-day streak, level {level}",
+    "rewardsLabelReady": "Rewards: {coins} coins, {streak}-day streak, level {level}, rewards ready",
+    "coins": "{count, plural, one {# coin} other {# coins}}",
+    "streak": "{count}-day streak",
+    "level": "Lv {level}",
+    "signIn": "Sign in",
+    "signInTitle": "Log in or choose a username",
+    "avatarAlt": "{name} avatar",
+    "profileTitle": "{name} - View profile, stats & history",
+    "profileLabel": "{name} — View profile and stats"
+  },
+  "footer": {
+    "label": "Footer",
+    "allGames": "All games",
+    "top": "Top",
+    "backToTop": "Back to top",
+    "blurb": "{games} games from the back of the notebook, {live} with live rooms. No downloads, no passwords."
+  },
+  "status": {
+    "notFoundTitle": "This page does not exist",
+    "notFoundMessage": "The link may be old or mistyped. Every game is one click away from the catalog.",
+    "browseGames": "Browse games",
+    "home": "Home",
+    "errorCode": "Error",
+    "errorTitle": "Something went wrong",
+    "errorMessage": "This page stopped working. Your saved scores and progress are safe. Try again, or head back to the catalog.",
+    "tryAgain": "Try again",
+    "reference": "Reference {digest}"
+  },
+  "home": {
+    "hero": {
+      "headline": "The games from the back of your <nb><hl>notebook</hl>,</nb> now online.",
+      "intro": "{count} classics in your browser: Caro, Chess, Minesweeper, Sudoku, Block Drop and more. Duel a friend with a room code. No downloads, no passwords.",
+      "playCaro": "Play Caro",
+      "browseAll": "Browse all {count} games",
+      "serverNapping": "The game server is napping. Solo games still work.",
+      "countingOnline": "Counting who's online…",
+      "playersOnline": "{count, plural, one {<n>{count}</n> player online} other {<n>{count}</n> players online}}",
+      "roomsOpen": "{count, plural, one {# room open} other {# rooms open}}"
+    },
+    "dailyNote": {
+      "label": "Daily challenge",
+      "today": "Today",
+      "board": "board",
+      "title": "Daily <nb>{game}</nb>",
+      "oneBoard": "One shared board a day.",
+      "sameBoard": "Same board for everyone, one ranked try.",
+      "newBoardIn": "New board in <b>{time}</b>",
+      "play": "Play today's board"
+    },
+    "hiScores": {
+      "title": "Hi-scores",
+      "resting": "Scores are resting. Try again soon.",
+      "empty": "No scores yet. Be the first!",
+      "full": "Full leaderboard"
+    },
+    "homework": {
+      "title": "Today's homework",
+      "note": "Due before midnight",
+      "handIn": "Hand it in on Rewards",
+      "done": "Done",
+      "progress": "Progress {progress}",
+      "play": "Play",
+      "playGame": "Play {game}",
+      "signIn": "Sign in to keep your ticks and collect the coins."
+    },
+    "hot": {
+      "title": "Everyone's playing",
+      "note": "Passed around the class",
+      "all": "All {count} games"
+    },
+    "rooms": {
+      "title": "Rooms open now",
+      "note": "Live",
+      "watch": "Watch a match",
+      "offline": "Live rooms are unavailable right now. Solo games still work — try a duel again in a few minutes.",
+      "loading": "Checking the register…",
+      "empty": "Nobody is waiting yet. Open a room and send the code to a friend:",
+      "host": "Host {game}",
+      "hostedBy": "Host {name}",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "copyCode": "Copy room code {code}",
+      "join": "Join"
+    },
+    "newArrivals": {
+      "title": "New in the notebook",
+      "note": "Just added",
+      "cta": "Try it"
+    },
+    "comingSoon": {
+      "title": "Doodles for later",
+      "note": "Coming soon",
+      "games": {
+        "signalbastion": {
+          "category": "Strategy",
+          "status": "In development",
+          "description": "Hold a hex-grid relay network against drone swarms. Place and link turrets, bend the swarm route with walls, and upgrade between waves.",
+          "features": [
+            "Hex-grid placement with live pathing",
+            "Six turret types with linked upgrades",
+            "Endless mode with weekly seeds"
+          ]
+        },
+        "pulselanes": {
+          "category": "Rhythm",
+          "status": "Prototype",
+          "description": "Hit notes on four lanes to a synthesized soundtrack generated in your browser. Keep the streak alive as the tempo climbs.",
+          "features": [
+            "Procedural Web Audio tracks",
+            "Timing windows tuned per difficulty",
+            "Score attack on the leaderboard"
+          ]
+        },
+        "driftsolitaire": {
+          "category": "Cards",
+          "status": "Planned",
+          "description": "A calm patience game in orbit: clear drifting card columns into four stations with as few moves as you can.",
+          "features": [
+            "Daily deal shared by every player",
+            "Unlimited undo, scored by moves",
+            "Keyboard and touch drag"
+          ]
+        }
+      }
+    },
+    "yourMove": {
+      "title": "Your move<dot>.</dot>",
+      "pick": "Pick a game",
+      "today": "Today's board"
+    },
+    "caro": {
+      "intro": "You're <x>X</x>, the bot is <o>O</o>. Five in a row wins.",
+      "boardLabel": "Caro practice board, {size} by {size}. You play X.",
+      "cellLabel": "Row {row}, column {col}, {mark}",
+      "cellEmpty": "Row {row}, column {col}, empty",
+      "rematch": "Rematch?",
+      "draw": "Draw",
+      "newGame": "New game",
+      "fullCaro": "Full Caro",
+      "firstMove": "your move, tap any square",
+      "yourMove": "your move",
+      "thinking": "bot is thinking…",
+      "won": "five in a row in {moves} moves!",
+      "lost": "the bot got five. one more?",
+      "full": "page full, nobody wins",
+      "srWin": "You win with five in a row.",
+      "srDraw": "The page is full. It's a draw.",
+      "srYouPlayed": "You played row {row}, column {col}. The bot is thinking.",
+      "srBotWon": "The bot played row {row}, column {col} and made five in a row.",
+      "srBotPlayed": "The bot played row {row}, column {col}. Your move.",
+      "srNewGame": "New game. Your move."
+    }
+  },
+  "quests": {
+    "plays": "Finish {count} games",
+    "playsGame": "{count, plural, one {Play a round of {game}} other {Play # rounds of {game}}}",
+    "score": "Score {count}+ in one run of {game}",
+    "distinct": "Play {count} different games",
+    "winsGame": "Win a match of {game} (bot or online)",
+    "wins": "{count, plural, one {Win a match against the bot or a rival} other {Win # matches against the bot or a rival}}",
+    "minutes": "Play for {count} minutes",
+    "dailyQuests": "Complete {count} daily quests",
+    "checkins": "Check in on {count} days"
+  },
+  "dailyGoals": {
+    "2048": "Highest score wins.",
+    "sudoku": "Fastest solve wins. Medium grid.",
+    "line98": "Highest score wins.",
+    "minesweeper": "Fastest clear wins. Intermediate board.",
+    "latticeburst": "Highest score wins.",
+    "wordle": "Fewest guesses wins, then fastest.",
+    "blockdrop": "Highest score wins.",
+    "nonogram": "Fastest solve wins. Medium picture."
+  },
+  "dailyBanner": {
+    "label": "Daily challenge",
+    "today": "Today: <b>{game}</b>. Same board for everyone, one ranked try.",
+    "generic": "One shared board a day, one ranked try, a streak to keep.",
+    "play": "Play today's board"
+  },
+  "genres": {
+    "arcade": "Arcade",
+    "puzzle": "Puzzle",
+    "strategy": "Strategy",
+    "duels": "Duel",
+    "words": "Words"
+  },
+  "players": {
+    "solo": "Solo",
+    "exact": "{count} players",
+    "range": "{min}–{max} players",
+    "minutes": "{value}m"
+  },
+  "gameNote": {
+    "played": "played",
+    "playedTitle": "You have a record in this game",
+    "roomsOpen": "{count, plural, one {# room open} other {# rooms open}}",
+    "new": "New!"
+  },
+  "catalog": {
+    "title": "Games",
+    "summary": "<n>{games}</n> games · <n>{live}</n> with live rooms",
+    "liveMatches": "{count, plural, one {# live match to watch} other {# live matches to watch}}",
+    "watchLive": "Watch live matches",
+    "filters": "Filters",
+    "search": "Search games",
+    "genre": "Genre",
+    "players": "Players",
+    "tabs": {
+      "all": "All games",
+      "new": "New",
+      "arcade": "Arcade",
+      "puzzle": "Puzzle",
+      "strategy": "Strategy",
+      "duels": "Duels",
+      "words": "Words"
+    },
+    "playerFilter": {
+      "any": "Any",
+      "solo": "Solo",
+      "multi": "2+ players"
+    },
+    "featured": "Teacher's picks",
+    "count": "{count, plural, one {<n>{count}</n> game} other {<n>{count}</n> games}}",
+    "newestFirst": "newest first",
+    "aToZ": "A to Z",
+    "empty": "No games match these filters.",
+    "clear": "Clear filters"
+  },
+  "games": {
+    "billiards": {
+      "description": "Classic 8-ball billiards with realistic Matter.js physics. Aim with the cue stick, pot your balls, and sink the 8 to win in online duels or local 2-player mode."
+    },
+    "flappybird": {
+      "description": "Tap to flap through an endless course of pipes. Master the rhythm, survive the shrinking gaps, and chase your best score."
+    },
+    "2048": {
+      "description": "Slide numbered tiles on a grid to combine them and reach the 2048 tile. A single-player puzzle of strategy and luck."
+    },
+    "caro": {
+      "description": "A classic 5-in-a-row strategy game. Play locally with a friend or compete online in real-time."
+    },
+    "minesweeper": {
+      "description": "Navigate a minefield by revealing safe cells. Use logic to flag mines and clear the board without exploding!"
+    },
+    "wordle": {
+      "description": "Guess the 5-letter word in 6 tries. Each guess reveals clues — green, yellow, or gray — to crack the code."
+    },
+    "sudoku": {
+      "description": "Fill the 9x9 grid so that each column, row, and 3x3 section contain all of the digits between 1 and 9."
+    },
+    "wordchain": {
+      "description": "A fast-paced multiplayer word game. Connect words where the next word starts with the last letter of the previous one. English and Vietnamese supported!"
+    },
+    "aimtrainer": {
+      "description": "Test your reflexes and precision. Hit as many targets as you can in 60 seconds and track your click accuracy."
+    },
+    "monopoly": {
+      "description": "The classic property trading board game. Roll dice, buy properties, collect rent, and bankrupt your opponents in real-time 2-4 player multiplayer."
+    },
+    "chess": {
+      "description": "The royal game of strategy. Real-time 2-player multiplayer with standard chess rules, 15-minute game clocks, and FEN state synchronization."
+    },
+    "pikachu": {
+      "description": "The legendary 3-line animal tile connection classic. Link identical pairs with unobstructed pathlines, trigger combo lightning storms, and beat the ticking timer."
+    },
+    "line98": {
+      "description": "Classic Color Lines puzzle. Move balls on a 9×9 grid to align 5+ of the same color. Score combos with intersecting lines and earn length bonuses!"
+    },
+    "neonsnake": {
+      "description": "A high-octane cyberpunk twist on the classic snake game. Slither across the neon grid, absorb glowing energy cells, and push your reflexes to the extreme."
+    },
+    "blockdrop": {
+      "description": "Classic falling-block puzzle with shiny 3D gems. Rotate pieces, align rows, clear lines, and beat escalating gravity drop speeds."
+    },
+    "eggpop": {
+      "description": "Classic prehistoric bubble shooter. Aim and bounce off walls, match 3+ dino eggs to pop, and trigger cascading cluster drops before the eggs reach the ground!"
+    },
+    "nonogram": {
+      "description": "Classic Japanese picture logic puzzle. Deduce row and column number clues to fill neon cells, reveal hidden pixel art, and beat the clock without making mistakes."
+    },
+    "spaceinvaders": {
+      "description": "Retro arcade space shooter. Defend Earth against waves of cyber alien fleets, dodge Galaga-style swooping dive-bombs, collect EMP power-ups, and annihilate Dreadnought Bosses."
+    },
+    "typecomet": {
+      "description": "Typing-defense arcade in orbit. Lock onto falling comets by their first letter, type the word to shoot them down, and protect your station through waves of heavy comets: type English from Vietnamese meanings with IPA, Japanese romaji or Chinese pinyin. Or open a 1v1 room: combos send heavy comets to your rival."
+    },
+    "brickbreaker": {
+      "description": "High-octane arcade voxel block breaker. Deflect laser-charged spheres, collect multi-ball power-ups, unlock rocket blasters, and shatter indestructible brick bosses."
+    },
+    "tankbattle": {
+      "description": "Top-down hover-tank arena on a cyber grid. Capture uplinks, bank shells off steel and manage cannon heat against nine unit types, from shielded Bulwarks to blinking Phantoms, with a multi-phase boss core every 4th sector."
+    },
+    "mazemuncher": {
+      "description": "Steer a drone through a new procedural maze every stage. Chain data bits into streaks, slip past four shape-coded sentinels on patrol, and overcharge to take them down before they re-form."
+    },
+    "latticeburst": {
+      "description": "Drag three pieces at a time onto an 8×8 lattice and burst full rows and columns. Chain clears for a streak multiplier and pick up a saved run any time."
+    },
+    "trex": {
+      "description": "Chrome's classic offline dinosaur game. Jump over cacti, dodge pterodactyls, and chase your high score in this endless runner!"
+    },
+    "battleship": {
+      "description": "Engage in tactical naval combat. Place your fleet strategically and sink the enemy's ships in this real-time multiplayer classic."
+    }
+  },
+  "auth": {
+    "login": {
+      "helloIm": "Hello, I'm",
+      "newPlayer": "New player",
+      "title": "Enter your name",
+      "subtitle": "Choose a username to save your scores and appear on the leaderboard",
+      "pinTitle": "Enter your PIN",
+      "pinSubtitle": "Welcome back, {name}. Type your 4-digit PIN.",
+      "createTitle": "Protect your account",
+      "createSubtitle": "New player \"{name}\": choose a 4-digit PIN so nobody else can use your name.",
+      "confirmTitle": "Confirm your PIN",
+      "confirmSubtitle": "Type the same 4 digits again.",
+      "continue": "Continue",
+      "next": "Next",
+      "createAccount": "Create account",
+      "signIn": "Sign in",
+      "close": "Close sign in dialog",
+      "username": "Username",
+      "placeholder": "Your username...",
+      "pin": "PIN",
+      "newPin": "New PIN",
+      "repeatPin": "Repeat PIN",
+      "differentName": "Use a different name",
+      "saving": "Saving...",
+      "errorEmpty": "Please enter a username.",
+      "errorLength": "Username must be {min}–{max} characters.",
+      "errorDigits": "Enter all 4 digits.",
+      "errorMismatch": "The PINs did not match. Choose your PIN again.",
+      "hintName": "2–20 characters, case-sensitive (e.g. \"long\" and \"Long\" are separate accounts). New players pick a 4-digit PIN.",
+      "hintPin": "Five wrong PINs lock the account for 15 minutes."
+    },
+    "pin": {
+      "savedTitle": "PIN saved",
+      "changeTitle": "Change your PIN",
+      "protectTitle": "Protect your account",
+      "savedDesc": "From now on, signing in as this player needs your PIN. Other devices were signed out.",
+      "currentDesc": "Type your current PIN.",
+      "newDesc": "Choose a new 4-digit PIN.",
+      "requiredDesc": "Your account has no PIN yet, so nothing can be saved to it. Choose a 4-digit PIN to keep playing as yourself.",
+      "protectDesc": "Anyone who types your username can play as you. Add a 4-digit PIN so only you can.",
+      "confirmDesc": "Type the same 4 digits again.",
+      "close": "Close PIN dialog",
+      "done": "Done",
+      "currentPin": "Current PIN",
+      "newPin": "New PIN",
+      "repeatPin": "Repeat PIN",
+      "saving": "Saving...",
+      "save": "Save PIN",
+      "next": "Next",
+      "signOut": "Sign out",
+      "errorDigits": "Enter all 4 digits.",
+      "errorMismatch": "The PINs did not match. Try again."
+    }
+  },
+  "progress": {
+    "achievements": {
+      "names": {
+        "flappybird-score-1": "Lift Off",
+        "flappybird-score-2": "Pipe Dream",
+        "flappybird-score-3": "Featherweight Legend",
+        "trex-score-1": "First Steps",
+        "trex-score-2": "Cactus Dodger",
+        "trex-score-3": "Extinction Denied",
+        "2048-score-1": "Merge Apprentice",
+        "2048-score-2": "Tile Tactician",
+        "2048-score-3": "Grid Master",
+        "neonsnake-score-1": "Hatchling",
+        "neonsnake-score-2": "Long Tail",
+        "neonsnake-score-3": "Endless Coil",
+        "blockdrop-score-1": "Stacker",
+        "blockdrop-score-2": "Line Breaker",
+        "blockdrop-score-3": "Drop Architect",
+        "eggpop-score-1": "Egg Cracker",
+        "eggpop-score-2": "Cluster Popper",
+        "eggpop-score-3": "Nest Clearer",
+        "brickbreaker-score-1": "Brick Tapper",
+        "brickbreaker-score-2": "Wall Shatterer",
+        "brickbreaker-score-3": "Paddle Virtuoso",
+        "spaceinvaders-score-1": "Cadet",
+        "spaceinvaders-score-2": "Fleet Ace",
+        "spaceinvaders-score-3": "Planet Guardian",
+        "typecomet-score-1": "Key Tapper",
+        "typecomet-score-2": "Comet Caller",
+        "typecomet-score-3": "Keystroke Legend",
+        "tankbattle-score-1": "Tread Rookie",
+        "tankbattle-score-2": "Sector Breaker",
+        "tankbattle-score-3": "Iron Commander",
+        "mazemuncher-score-1": "Bit Nibbler",
+        "mazemuncher-score-2": "Maze Runner",
+        "mazemuncher-score-3": "Core Devourer",
+        "latticeburst-score-1": "Spark",
+        "latticeburst-score-2": "Chain Reaction",
+        "latticeburst-score-3": "Lattice Sage",
+        "line98-score-1": "Line Up",
+        "line98-score-2": "Color Weaver",
+        "line98-score-3": "Ninety-Eight Master",
+        "pikachu-score-1": "Pair Finder",
+        "pikachu-score-2": "Match Maker",
+        "pikachu-score-3": "Link Legend",
+        "aimtrainer-score-1": "Steady Hand",
+        "aimtrainer-score-2": "Sharpshooter",
+        "aimtrainer-score-3": "Pinpoint",
+        "caro-wins-1": "Five in a Row",
+        "caro-wins-2": "Board Tactician",
+        "caro-wins-3": "Caro Grandmaster",
+        "chess-wins-1": "Checkmate",
+        "chess-wins-2": "Opening Theory",
+        "chess-wins-3": "Chess Grandmaster",
+        "battleship-wins-1": "First Salvo",
+        "battleship-wins-2": "Fleet Admiral",
+        "battleship-wins-3": "Ruler of the Seas",
+        "monopoly-wins-1": "First Deed",
+        "monopoly-wins-2": "Property Baron",
+        "monopoly-wins-3": "Tycoon",
+        "wordchain-wins-1": "Wordsmith",
+        "wordchain-wins-2": "Chain Keeper",
+        "wordchain-wins-3": "Lexicon Champion",
+        "billiards-wins-1": "Clean Break",
+        "billiards-wins-2": "Pocket Hunter",
+        "billiards-wins-3": "Table Master",
+        "typecomet-wins-1": "Duelist",
+        "typecomet-wins-2": "Rapid Fingers",
+        "typecomet-wins-3": "Duel Champion",
+        "wordle-wins-1": "Five Letters",
+        "wordle-wins-2": "Word Detective",
+        "wordle-wins-3": "Wordle Sage",
+        "minesweeper-clear-msBestBeginner": "Safe Sweep",
+        "minesweeper-clear-msBestIntermediate": "Minefield Walker",
+        "minesweeper-clear-msBestExpert": "Bomb Whisperer",
+        "sudoku-clear-sudokuBestEasy": "Number Novice",
+        "sudoku-clear-sudokuBestMedium": "Grid Logician",
+        "sudoku-clear-sudokuBestHard": "Sudoku Sensei",
+        "nonogram-clear-nonogramBestEasy": "Pixel Painter",
+        "nonogram-clear-nonogramBestMedium": "Picture Solver",
+        "nonogram-clear-nonogramBestHard": "Nonogram Artist",
+        "meta-plays-1": "Warming Up",
+        "meta-plays-2": "Regular",
+        "meta-plays-3": "Marathoner",
+        "meta-explorer-1": "Curious",
+        "meta-explorer-2": "Explorer",
+        "meta-explorer-3": "Completionist",
+        "meta-rival-1": "First Blood",
+        "meta-rival-2": "Contender",
+        "meta-rival-3": "Champion",
+        "meta-streak-1": "Week Streak",
+        "meta-streak-2": "Month Streak",
+        "meta-streak-3": "Unbroken",
+        "meta-level-1": "Rising Star",
+        "meta-level-2": "Seasoned",
+        "meta-level-3": "Elite",
+        "meta-quests-1": "Errand Runner",
+        "meta-quests-2": "Quest Hunter",
+        "meta-quests-3": "Quest Legend",
+        "meta-minutes-1": "Hour In",
+        "meta-minutes-2": "Dedicated",
+        "meta-minutes-3": "Lifer",
+        "meta-events-1": "Festive",
+        "meta-events-2": "Celebrant",
+        "meta-events-3": "Every Holiday",
+        "secret-wordle-ace": "Hole in One",
+        "secret-2048-tile": "The Number",
+        "secret-night-owl": "Night Owl",
+        "secret-second-wind": "Second Wind",
+        "secret-collector": "Collector"
+      },
+      "hidden": "Keep playing to discover it",
+      "desc": {
+        "score": "Score {target}+ in {game}",
+        "wins": "Win {target} games of {game}",
+        "winsWordle": "Solve {target} Wordles",
+        "winsTypecomet": "Win {target} Keystroke Comet duels",
+        "clear": "Clear {game} on {level}",
+        "meta": {
+          "plays": "Finish {target} games",
+          "explorer": "Play {target} different games",
+          "rival": "Win {target} online matches",
+          "streak": "Reach a {target}-day check-in streak",
+          "level": "Reach player level {target}",
+          "quests": "Complete {target} quests",
+          "minutes": "Play for {target} minutes",
+          "events": "Take part in {target} seasonal events"
+        },
+        "secret": {
+          "secret-wordle-ace": "Solve a Wordle on the very first guess",
+          "secret-2048-tile": "Reach the 2048 tile",
+          "secret-night-owl": "Finish a game between midnight and 4 AM",
+          "secret-second-wind": "Use a continue to keep a run alive",
+          "secret-collector": "Own 10 cosmetics"
+        }
+      },
+      "levels": {
+        "msBestBeginner": "Beginner",
+        "msBestIntermediate": "Intermediate",
+        "msBestExpert": "Expert",
+        "sudokuBestEasy": "Easy",
+        "sudokuBestMedium": "Medium",
+        "sudokuBestHard": "Hard",
+        "nonogramBestEasy": "Easy",
+        "nonogramBestMedium": "Medium",
+        "nonogramBestHard": "Hard"
+      },
+      "tiers": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "secret": "Secret"
+      }
+    },
+    "cosmetics": {
+      "frame-steel": "Steel Ring",
+      "frame-orbit": "Orbit Ring",
+      "frame-bronze": "Bronze Ring",
+      "frame-silver": "Silver Ring",
+      "frame-gold": "Gold Ring",
+      "title-enthusiast": "Arcade Enthusiast",
+      "title-strategist": "Strategist",
+      "title-speedrunner": "Speedrunner",
+      "title-high-roller": "High Roller",
+      "title-rookie": "Rookie",
+      "frame-calendar": "Faithful Ring",
+      "title-regular": "Regular",
+      "title-weekly-champion": "Weekly Champion",
+      "frame-frost": "Frost Ring",
+      "frame-holly": "Holly Ring",
+      "title-snow-runner": "Snow Runner",
+      "frame-firework": "Firework Ring",
+      "title-countdown": "Countdown Hero",
+      "frame-blossom": "Apricot Blossom Ring",
+      "frame-envelope": "Lucky Envelope Ring",
+      "title-lucky-star": "Lucky Star",
+      "frame-heart": "Sweetheart Ring",
+      "title-sweetheart": "Sweetheart",
+      "frame-flower": "Rose Ring",
+      "title-bloom": "In Full Bloom",
+      "frame-star": "Golden Star Ring",
+      "title-unity": "Unity",
+      "frame-banner": "National Day Ring",
+      "title-patriot": "Star of the Nation",
+      "frame-sun": "Sunny Ring",
+      "title-summer": "Summer Breeze",
+      "frame-lantern": "Lantern Ring",
+      "frame-moon": "Full Moon Ring",
+      "title-lantern": "Lantern Bearer",
+      "frame-pumpkin": "Harvest Ring",
+      "title-night-wanderer": "Night Wanderer",
+      "seasonRing": "Season {n} Ring",
+      "seasonChampion": "Season {n} Champion",
+      "seasonVeteran": "Season {n} Veteran"
+    },
+    "season": "Season {n}",
+    "chips": {
+      "christmas": "Winter",
+      "newyear": "New Year",
+      "tet": "Tet",
+      "valentine": "Valentine",
+      "womensday": "Women's Day",
+      "reunification": "30/4",
+      "summer": "Summer",
+      "nationalday": "2/9",
+      "midautumn": "Mid-Autumn",
+      "halloween": "Halloween"
+    },
+    "events": {
+      "tet": {
+        "name": "Lunar New Year",
+        "tagline": "Open a lucky envelope every day and chase the spring leaderboard."
+      },
+      "midautumn": {
+        "name": "Mid-Autumn Festival",
+        "tagline": "Lanterns up: collect mooncake gifts under the full moon."
+      },
+      "newyear": {
+        "name": "New Year Countdown",
+        "tagline": "Ring in the new year with a burst of rewards."
+      },
+      "christmas": {
+        "name": "Winter Lights",
+        "tagline": "A gift behind every door of the advent calendar, all December long."
+      },
+      "valentine": {
+        "name": "Valentine Week",
+        "tagline": "Share the arcade with someone special."
+      },
+      "womensday": {
+        "name": "Women's Day",
+        "tagline": "Flowers for every player on 8 March."
+      },
+      "womensday-oct": {
+        "name": "Vietnamese Women's Day",
+        "tagline": "Flowers for every player on 20 October."
+      },
+      "reunification": {
+        "name": "Reunification & Labour Day",
+        "tagline": "A long weekend of games for 30/4 and 1/5."
+      },
+      "summer": {
+        "name": "Summer Break",
+        "tagline": "School is out: a fortnight of sunny bonuses."
+      },
+      "nationalday": {
+        "name": "National Day",
+        "tagline": "Celebrate 2/9 with golden-star rewards."
+      },
+      "halloween": {
+        "name": "Harvest Night",
+        "tagline": "A spooky week of autumn leaves and night games."
+      }
+    },
+    "eventQuests": {
+      "plays": "Finish {count} games during the event",
+      "checkins": "Check in on {count} event days",
+      "dailyQuests": "Complete {count} daily quests during the event",
+      "featured": "Score {target}+ in {game}"
+    },
+    "boards": {
+      "weekly": "Weekly {game} · week of {date}",
+      "event": "{name} {year}"
+    },
+    "secretName": "Secret achievement",
+    "notices": {
+      "unlocked": "Unlocked {name}",
+      "level": "Level {level}",
+      "levelUp": "You levelled up",
+      "questComplete": "Quest complete",
+      "claimReward": "claim your reward",
+      "botWinsMaxed": "Bot wins maxed for today",
+      "botWinsMaxedDetail": "Wins against the bot count {count} times a day; online wins always count",
+      "streakSaved": "Streak saved",
+      "freezesUsed": "{count, plural, one {Used # streak freeze} other {Used # streak freezes}}",
+      "checkinDay": "Day {day} check-in",
+      "streakDays": "{count}-day streak",
+      "welcomeBack": "Welcome back",
+      "welcomeBackDetail": "A gift for coming back",
+      "monthDays": "{count} days this month",
+      "monthMilestone": "Monthly check-in milestone",
+      "questReward": "Quest reward",
+      "dailySweep": "Daily sweep",
+      "dailySweepDetail": "All three daily quests done",
+      "weeklyChest": "Weekly chest",
+      "weeklyChestDetail": "Every weekly quest done · +1 streak freeze",
+      "tier": "Tier {tier}",
+      "eventQuestReward": "Event quest reward",
+      "eventComplete": "{name} complete",
+      "eventCompleteDetail": "Every event quest done",
+      "eventGift": "{name} · Day {day} gift",
+      "bought": "Bought {name}",
+      "coinsSpent": "−{count} coins",
+      "rank": "#{rank}",
+      "weeklyPrize": "Weekly Tournament prize",
+      "finalReward": "Final leaderboard reward",
+      "dailyChallenge": "Daily Challenge"
+    }
+  },
+  "toasts": {
+    "kinds": {
+      "achievement": "Achievement unlocked",
+      "level": "Level up",
+      "quest": "Quests",
+      "checkin": "Check-in",
+      "event": "Event",
+      "trophy": "Leaderboard",
+      "season": "Season pass",
+      "friends": "Friends",
+      "rewards": "Rewards"
+    },
+    "xp": "+{xp} XP",
+    "dismiss": "Dismiss notification"
+  },
+  "profile": {
+    "rewards": {
+      "heading": "Achievements",
+      "unlocked": "<b>{count}</b> unlocked",
+      "gold": "<b>{count}</b> gold",
+      "bestStreak": "best streak <b>{count}</b>"
+    },
+    "records": {
+      "cardLabel": "{game}: {label} {value}. Play {game}",
+      "notPlayed": "Not played yet",
+      "duel": "Duel",
+      "title": "Game records",
+      "filter": "Filter records",
+      "filters": {
+        "all": "All",
+        "solo": "Solo & arcade",
+        "duel": "Duels"
+      },
+      "playedOnly": "Played only",
+      "empty": "No records in this view yet.",
+      "ledger": "Duel ledger",
+      "noDuels": "No duels yet. Open a room in Chess, Caro or Battleship and the ledger fills in.",
+      "wordle": "Wordle guesses",
+      "avg": "avg <b>{avg}</b>",
+      "noWordle": "No Wordle games yet. Solve one and your guess spread shows up here.",
+      "byGuesses": "Wins by number of guesses",
+      "solvedOf": "{solved} solved of {played} played",
+      "labels": {
+        "rating": "Rating",
+        "peak": "Peak",
+        "wins": "Wins",
+        "losses": "Losses",
+        "played": "Played",
+        "topTile": "Top tile",
+        "topLevel": "Top level",
+        "accuracy": "Accuracy",
+        "duelWins": "Duel wins",
+        "duels": "Duels",
+        "duelRating": "Duel rating",
+        "grid5": "5×5",
+        "grid10": "10×10",
+        "grid15": "15×15",
+        "bestScore": "Best score",
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "expert": "Expert",
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard",
+        "solved": "Solved",
+        "winRate": "Win rate",
+        "fastestClear": "Fastest clear",
+        "solveRate": "Solve rate"
+      }
+    },
+    "header": {
+      "changeAvatar": "Change avatar",
+      "newName": "New username",
+      "saving": "Saving…",
+      "save": "Save",
+      "cancel": "Cancel",
+      "you": "that's you",
+      "level": "Lv {level}",
+      "joined": "Joined {date}",
+      "compare": "Compare with me",
+      "rename": "Rename",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "copyLink": "Copy link",
+      "logout": "Log out"
+    },
+    "history": {
+      "difficulty": "{level, select, easy {Easy} medium {Medium} hard {Hard} beginner {Beginner} intermediate {Intermediate} expert {Expert} other {Normal}}",
+      "level": "Level {n}",
+      "wave": "Wave {n}",
+      "duel": "Duel",
+      "sector": "Sector {n}",
+      "stage": "Stage {n}",
+      "lines": "{count, plural, one {# line} other {# lines}}",
+      "moves": "{count, plural, one {# move} other {# moves}}",
+      "accuracy": "{pct}% accuracy",
+      "tile": "Tile {n}",
+      "soloRun": "Solo run",
+      "vs": "vs {names}",
+      "solo": "Solo",
+      "vsLabel": "vs",
+      "bot": "{name} (bot)",
+      "practiceHint": "Practice game against the bot. Not counted on the leaderboard.",
+      "practice": "Practice",
+      "pts": "pts",
+      "result": "{result, select, win {Win} draw {Draw} loss {Loss} other {Played}}",
+      "ratingAfter": "Rating after this match: {rating}",
+      "title": "Match history",
+      "count": "{count, plural, one {{n} match} other {{n} matches}} recorded",
+      "countIn": "{count, plural, one {{n} match} other {{n} matches}} in {game}",
+      "filter": "Filter by game",
+      "allGames": "All games",
+      "error": "Match history could not load.",
+      "retry": "Try again",
+      "loading": "Loading matches",
+      "empty": "No matches recorded yet.",
+      "emptyGame": "No {game} matches recorded yet.",
+      "loadingMore": "Loading…",
+      "more": "Load more"
+    },
+    "page": {
+      "gamesPlayed": "Games played",
+      "gamesPlayedHint": "of {total} with a record",
+      "duelRecord": "Duel record",
+      "duelsHint": "{count, plural, one {{n} duel} other {{n} duels}}",
+      "duelWinRate": "Duel win rate",
+      "duelWinRateHint": "across all duel games",
+      "matches": "Matches",
+      "matchesHint": "recorded, all games",
+      "back": "Leaderboard",
+      "loading": "Loading player profile",
+      "unavailable": "Profile unavailable",
+      "notFound": "Player not found",
+      "unavailableNote": "The profile could not load right now. Check your connection and try again.",
+      "notFoundNote": "No player is called “{name}”. They may have changed their name.",
+      "retry": "Try again",
+      "browse": "Browse the leaderboard",
+      "summary": "Player summary",
+      "breakdowns": "Breakdowns"
+    },
+    "meta": {
+      "title": "{name} — Player profile · Game Portal",
+      "description": "{name}'s records, duel ledger and match history on Game Portal."
+    }
+  },
+  "eventBanner": {
+    "daysLeft": "{count, plural, one {# day left} other {# days left}}",
+    "starts": "Starts {date}",
+    "dates": "Dates",
+    "featured": "Featured game",
+    "rewards": "Rewards",
+    "rewardsText": "Daily gifts · limited cosmetics",
+    "open": "Open the event",
+    "play": "Play {game}"
+  },
+  "continueOffer": {
+    "title": "Continue this run?",
+    "stage": "{kind, select, Tier {Tier} Level {Level} Wave {Wave} Sector {Sector} Difficulty {Difficulty} other {Stage}} <n>{stage}</n> · one continue per run",
+    "youHave": "You have {coins}",
+    "continuing": "Continuing...",
+    "pay": "Continue for <coin></coin> <n>{cost}</n>",
+    "notEnough": "Not enough coins: earn more in Rewards",
+    "end": "End run"
+  },
+  "errors": {
+    "server": "Server error",
+    "generic": "Something went wrong",
+    "actionFailed": "The action failed",
+    "network": "Network error",
+    "networkRetry": "Network error. Please try again.",
+    "invalidRequest": "Invalid request",
+    "tooMany": "Too many requests",
+    "tooManySlow": "Too many requests. Please slow down.",
+    "tooManyWait": "Too many requests. Wait a minute.",
+    "tooManyAttempts": "Too many attempts. Please wait a minute.",
+    "tooManySignIns": "Too many sign-in attempts. Please wait a minute.",
+    "tooManyPinNetwork": "Too many PIN attempts from this network. Please try again later.",
+    "pinLocked": "Too many wrong PINs. This account is locked for 15 minutes.",
+    "tooManySessions": "Too many game sessions started. Please slow down.",
+    "tooManyMatches": "Too many match submissions. Please slow down.",
+    "tooManyRenewals": "Too many session renewals. Please slow down.",
+    "tooManyScores": "Too many score update requests. Please slow down.",
+    "tooManyGuesses": "Too many guesses. Please slow down.",
+    "tooManySimultaneous": "Too many simultaneous updates, please retry",
+    "tooManyRooms": "Too many rooms created. Please wait a minute.",
+    "signInAgain": "Please sign in again",
+    "signInAccountAgain": "Please sign in to this account again",
+    "pinChanged": "Your PIN changed. Please sign in again",
+    "differentPlayer": "Signed in as a different player",
+    "accountNotFound": "Account not found",
+    "userNotFound": "User not found",
+    "playerNotFound": "Player not found.",
+    "noPlayerName": "No player with that name.",
+    "suspended": "This account is suspended",
+    "needsPin": "Set a 4-digit PIN for this account before saving progress",
+    "pinDigits": "PIN must be exactly 4 digits",
+    "pinEasy": "That PIN is too easy to guess. Please choose another.",
+    "pinWrongCurrent": "Current PIN is wrong",
+    "legacyClosed": "This account has no PIN and can only be opened from a device that signed in to it before.",
+    "usernameJustTaken": "That username was just taken. Please sign in instead.",
+    "usernameTaken": "Username already taken",
+    "usernameRequired": "Username is required",
+    "usernameChars": "Username may only use letters, numbers, spaces and . _ -",
+    "usernameLetter": "Username needs at least one letter or number",
+    "imageTooLarge": "Image too large. Please choose a smaller picture.",
+    "imageUnder15": "Image must be under 15 MB",
+    "chooseImage": "Please choose an image file",
+    "notImage": "This file could not be read as an image",
+    "noImageProcessing": "Image processing is not available in this browser",
+    "avatarType": "Avatar must be a PNG, JPEG, WebP or GIF image",
+    "avatarFailed": "Failed to update avatar",
+    "sessionExpired": "Game session has expired. Please start a new game.",
+    "runTooOld": "This run is too old to record. Please start a new game.",
+    "runTooOldContinue": "This run is too old to continue. Please start a new game.",
+    "scoreRecorded": "Score has already been recorded for this game session",
+    "matchRecorded": "Match has already been recorded for this game session",
+    "scoreFailed": "Failed to update score",
+    "matchFailed": "Failed to record match",
+    "sessionFailed": "Failed to initialize game session",
+    "renewFailed": "Failed to renew game session",
+    "leaderboardFailed": "Failed to fetch leaderboard",
+    "matchesFailed": "Failed to fetch matches",
+    "activityFailed": "Failed to load activity",
+    "rivalsFailed": "Failed to fetch rivals",
+    "h2hFailed": "Failed to calculate Head-to-Head stats",
+    "friendsFailed": "Failed to load friends",
+    "rewardsFailed": "Could not load rewards",
+    "continueFailed": "Could not continue",
+    "accountFailed": "Could not load the account",
+    "searchFailed": "Search failed",
+    "signInBot": "Please sign in to record bot games",
+    "checkedIn": "Already checked in today",
+    "checkinLocked": "Finish one game today to unlock your check-in",
+    "questNotFound": "Quest not found",
+    "questNotDone": "Quest not complete yet",
+    "rewardClaimed": "Reward already claimed",
+    "nothingToClaim": "Nothing to claim yet",
+    "questSwapDone": "Finished quests cannot be swapped",
+    "questSwapped": "You already swapped a quest today",
+    "invalidTier": "Invalid tier",
+    "tierNotReached": "Tier not reached yet",
+    "tierClaimed": "Tier already claimed",
+    "noEvent": "No event is running",
+    "eventQuestNotFound": "Event quest not found",
+    "eventQuestNotDone": "Event quest not complete yet",
+    "noGift": "No gift today",
+    "giftOpened": "Today's gift is already open",
+    "notForSale": "This item is not for sale right now",
+    "alreadyOwned": "You already own this",
+    "notEnoughCoins": "Not enough coins",
+    "notOwned": "You do not own this item",
+    "invalidSlot": "Invalid slot",
+    "invalidItem": "Invalid item",
+    "noPrize": "No prize for that week",
+    "prizeClaimed": "Prize already claimed",
+    "weekOpen": "This week has not closed yet",
+    "noContinues": "This game has no continues",
+    "noContinuesLeft": "No continues left for this run",
+    "noContinuesDaily": "Continues are off in the Daily Challenge",
+    "noContinuesWeekly": "Continues are off in the Weekly Tournament",
+    "runOtherPlayer": "This run belongs to another player",
+    "runExpired": "This run has expired",
+    "signInDaily": "Sign in to play the Daily Challenge",
+    "signInWeekly": "Sign in to play the Weekly Tournament",
+    "dailyPlayed": "You already played today’s Daily Challenge",
+    "notDailyGame": "This is not today’s Daily Challenge game",
+    "notWeeklyGame": "This is not this week’s tournament game",
+    "dailyFailed": "Could not load the Daily Challenge",
+    "weeklyFailed": "Could not load the Weekly Tournament",
+    "attemptFailed": "The attempt could not start",
+    "replayFailed": "Could not load the replay",
+    "noReplay": "No replay for this player",
+    "unknownReplay": "Unknown replay",
+    "replayLocked": "Finish today’s Daily Challenge to watch today’s replays",
+    "wordNotInList": "Word not in list",
+    "noGuesses": "No guesses left",
+    "alreadyWon": "This game is already won",
+    "guessFailed": "Failed to check the guess",
+    "requestSent": "Request already sent.",
+    "alreadyFriends": "You are already friends.",
+    "thatsYou": "That's you.",
+    "friendLimitOther": "This player has reached the friend limit.",
+    "requestsFull": "This player cannot take more requests right now.",
+    "requestChanged": "That request changed. Refresh and try again.",
+    "requestGone": "That request is no longer there.",
+    "inviteFailed": "Could not send the invitation.",
+    "roomCodeEmpty": "Please enter a room code.",
+    "roomCodeLength": "Room codes have 6 letters or digits.",
+    "roomNotFound": "Room not found.",
+    "roomFull": "Room is full.",
+    "roomStarted": "Game has already started in this room.",
+    "nameInRoom": "A player with this name is already in the room.",
+    "hostOnly": "Only the host can start the game.",
+    "roomExpired": "Room expired: Game was not started within 3 minutes.",
+    "leaveToWatch": "Leave your own room to watch another match.",
+    "serverRestarting": "The server is restarting. Please try again in a moment.",
+    "opponentLeft": "Opponent disconnected.",
+    "cannotRestart": "Cannot restart: Opponent has left the room.",
+    "cannotWatch": "This match can’t be watched.",
+    "notYourTurn": "Not your turn",
+    "invalidMove": "Invalid move",
+    "invalidFleet": "Invalid fleet placement.",
+    "wordUsed": "This word has already been used!",
+    "wordEmpty": "Word cannot be empty.",
+    "waitingOpponent": "Waiting for opponent to join...",
+    "reasonRequired": "Give a reason (at least 3 characters)",
+    "adminOnly": "Admin access only",
+    "suspendSelf": "You cannot suspend your own account",
+    "tooManyPinsWait": "{count, plural, one {Too many wrong PINs. Try again in # minute.} other {Too many wrong PINs. Try again in # minutes.}}",
+    "pinWrongLeft": "{count, plural, one {Wrong PIN. # attempt left.} other {Wrong PIN. # attempts left.}}",
+    "friendLimit": "You already have {count} friends. Remove one to add another.",
+    "outgoingLimit": "You have {count} requests waiting. Cancel some first.",
+    "weeklyAttemptsUsed": "You have used all {count} attempts this week",
+    "usernameLength": "Username must be {min}–{max} characters",
+    "serverOffline": "The game server is offline.",
+    "serverNoAnswer": "No answer from the game server.",
+    "loginFailed": "Login failed",
+    "notSignedIn": "Not logged in",
+    "renameFailed": "Failed to change username",
+    "cantWatchGame": "This game cannot be watched.",
+    "playingHere": "You are playing in this room.",
+    "tooManySpectators": "This match has too many spectators right now.",
+    "avatarUpdateFailed": "Could not update the avatar",
+    "wordStartLetter": "Word must start with the letter \"{letter}\"",
+    "wordStartWith": "Word must start with \"{start}\"",
+    "notEnglishWord": "\"{word}\" is not a valid English word.",
+    "notVietnameseWord": "\"{word}\" is not a valid Vietnamese compound word.",
+    "roomExpiredShort": "Room expired.",
+    "roomExpiredNobody": "Room expired: nobody joined within 3 minutes.",
+    "mpSellTurn": "Can only sell properties on your turn.",
+    "mpWorldCupNow": "Cannot select World Cup host right now.",
+    "mpChanceNow": "Cannot select chance target right now.",
+    "mpTourNow": "Cannot travel via World Tour right now.",
+    "mpBadDestination": "Invalid destination. You cannot land on corners, chance, or tax spaces.",
+    "mpBadSell": "Invalid property to sell.",
+    "mpPickDemolish": "Must select an opponent property to demolish.",
+    "mpPickOpponent": "Must select an opponent property.",
+    "mpNothingToSkip": "No action to skip.",
+    "mpNoHouses": "This property has no houses to downgrade.",
+    "mpOwnedOther": "This property is already owned by someone else.",
+    "mpOwned": "This property is already owned.",
+    "mpShieldDemolish": "This property is protected by Shield and cannot be demolished!",
+    "mpShieldBlackout": "This property is protected by Shield and immune to Blackout!",
+    "mpShield": "This property is protected by Shield!",
+    "mpNotForSale": "This space cannot be purchased.",
+    "mpNoUpgrade": "This space cannot be upgraded.",
+    "mpOwnOnly": "You can only select a property that you own.",
+    "mpShieldOwn": "You can only shield your own property.",
+    "mpNotYours": "You do not own this property.",
+    "sessionInvalid": "Invalid game session",
+    "sessionRequired": "Session token is required",
+    "unknownGame": "Invalid or missing gameType",
+    "sessionOwner": "User does not match game session owner",
+    "unknownAction": "Unknown action"
+  },
+  "resultNote": {
+    "win": "Win",
+    "loss": "Loss",
+    "draw": "Draw"
+  },
+  "botSetup": {
+    "title": "Play vs Bot",
+    "intro": "Practice against the computer. Games are saved to your match history but never count toward the leaderboard.",
+    "difficulty": "Difficulty",
+    "levels": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "hints": {
+      "easy": "Makes mistakes, good for learning",
+      "medium": "Solid play, misses deep tactics",
+      "hard": "Looks ahead several moves"
+    },
+    "youPlay": "You play",
+    "yourSide": "Your side",
+    "start": "Start Practice Game",
+    "signInHint": "Sign in to keep your bot games in your match history.",
+    "save": {
+      "saving": "Saving to your match history...",
+      "saved": "Saved to your match history. Not ranked.",
+      "failed": "Could not save this game to your history.",
+      "guest": "Sign in to keep bot games in your match history."
+    }
+  },
+  "h2h": {
+    "loading": "Loading H2H…",
+    "unavailable": "H2H vs {name} unavailable",
+    "first": "First match vs <b>{name}</b>",
+    "label": "H2H",
+    "wins": "{count}W",
+    "losses": "{count}L",
+    "draws": "{count}D"
+  },
+  "friends": {
+    "toasts": {
+      "request": "{name} sent you a friend request",
+      "accepted": "{name} accepted your friend request",
+      "declined": "{name} declined your invitation"
+    },
+    "button": {
+      "add": "Add friend",
+      "accept": "Accept friend request",
+      "cancelTitle": "Cancel the request",
+      "sent": "Request sent · Cancel",
+      "confirmRemove": "Remove {name} from friends?",
+      "keep": "Keep",
+      "friendsLabel": "Friends with {name}. Remove?",
+      "friends": "Friends"
+    },
+    "invite": {
+      "label": "Invitation from {name}",
+      "heading": "Invitation",
+      "text": "<b>{name}</b> invites you to {game}",
+      "room": "Room <c>{code}</c>",
+      "join": "Join",
+      "decline": "Decline"
+    },
+    "menu": {
+      "title": "Friends",
+      "buttonWaiting": "{count, plural, one {Friends, # request waiting} other {Friends, # requests waiting}}",
+      "manage": "Manage friends and sent requests",
+      "invite": "Invite friends",
+      "online": "{count} online"
+    },
+    "panel": {
+      "offline": "Offline",
+      "online": "Online",
+      "playing": "Playing {game}",
+      "waiting": "Waiting in a {game} room",
+      "inRoom": "In a {game} room",
+      "inviteSent": "Invitation sent",
+      "invite": "Invite<sr> {name}</sr>",
+      "join": "Join<sr> {name}'s room</sr>",
+      "watch": "Watch<sr> {name}</sr>",
+      "confirmRemove": "Remove {name}?",
+      "keep": "Keep",
+      "removeLabel": "Remove {name} from friends",
+      "removeTitle": "Remove friend",
+      "wantsFriends": "Wants to be friends",
+      "requestSent": "Request sent",
+      "accept": "Accept<sr> {name}</sr>",
+      "decline": "Decline<sr> {name}</sr>",
+      "cancel": "Cancel<sr> request to {name}</sr>",
+      "nowFriends": "You and {name} are now friends.",
+      "sentTo": "Request sent to {name}.",
+      "addHeading": "Add a friend",
+      "placeholder": "Player name",
+      "add": "Add",
+      "tryAgain": "Try again",
+      "loading": "Loading friends…",
+      "roomOpen": "Your {game} room <c>{code}</c> is open. Invite an online friend below.",
+      "requests": "Requests <n>{count}</n>",
+      "friends": "Friends <n>{count}</n>",
+      "onlineCount": "<n>{count}</n> online",
+      "empty": "No friends yet. Add a player by name above, or from their profile.",
+      "liveHint": "Live status appears when the game server is reachable.",
+      "sent": "Sent <n>{count}</n>"
+    },
+    "page": {
+      "title": "Friends",
+      "intro": "See who is online and what they play, invite friends into your room, or watch their matches.",
+      "loading": "Loading…",
+      "signInTitle": "Sign in to add friends.",
+      "signInText": "Then you can see when they are online and invite them into your rooms.",
+      "signIn": "Sign in"
+    }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "viewsLabel": "Leaderboard views",
+    "views": {
+      "rankings": {
+        "label": "Rankings",
+        "short": "Rankings"
+      },
+      "h2h": {
+        "label": "Head-to-head",
+        "short": "Head-to-head"
+      },
+      "history": {
+        "label": "Match history",
+        "short": "History"
+      }
+    },
+    "board": {
+      "pts": "{value} pts",
+      "wins": "{count, plural, one {# win} other {# wins}}",
+      "record": "{rate}% · {total} played",
+      "elo": "{value} Elo",
+      "provisional": "{record} · provisional",
+      "peak": "{record} · peak {peak}",
+      "clearTime": "clear time",
+      "solvedIn": "{count} solved in {guesses}",
+      "shareOfWins": "{share}% of their wins",
+      "tile": "{tile} tile",
+      "accuracy": "{value}% accuracy",
+      "level": "level {level}",
+      "lead": {
+        "level": "Level with {name}",
+        "time": "{gap}s faster than {name}",
+        "wins": "{count, plural, one {# win} other {# wins}} clear of {name}",
+        "solves": "{gap} more than {name}",
+        "rating": "{gap} Elo above {name}",
+        "points": "{gap} pts clear of {name}"
+      },
+      "climb": {
+        "tied": "Tied with #{rank}",
+        "time": "{gap}s faster takes #{rank}",
+        "wins": "{count, plural, one {# win} other {# wins}} to #{rank}",
+        "solves": "{gap} more to #{rank}",
+        "rating": "{gap} Elo to #{rank}",
+        "points": "{gap} pts to #{rank}"
+      },
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "expert": "Expert",
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard",
+        "solo": "Solo",
+        "duel": "Duel wins",
+        "rating": "Rating",
+        "duelRating": "Duel rating",
+        "wins": "Wins",
+        "overall": "Overall",
+        "inN": "In {n}"
+      }
+    },
+    "stage": {
+      "invite": {
+        "duel": "Win a ranked duel to take #{place}",
+        "time": "Any clear takes #{place}",
+        "score": "Any score takes #{place}"
+      },
+      "placeNumber": "{place, selectordinal, one {#<s>st</s>} two {#<s>nd</s>} few {#<s>rd</s>} other {#<s>th</s>}}",
+      "you": "(you)",
+      "open": "Open",
+      "take": "Take #{place}",
+      "placeLabel": "{place, select, 1 {Champion} 2 {Runner-up} other {Third}}: {name}{you, select, yes { (you)} other {}}, {mark}",
+      "top10": "Top 10",
+      "ranked": "{count} ranked",
+      "youAre": "You are <b>#{rank}</b>",
+      "holdTitle": "You hold this title.",
+      "cta": {
+        "challenge": "Challenge",
+        "play": "Play",
+        "first": "Be the first",
+        "beat": "Beat the record"
+      },
+      "ctaIn": " in {game}",
+      "announceHeld": "{game}: held by {name}, {mark}.",
+      "announceVacant": "{game}: vacant.",
+      "standings": "{game} standings",
+      "titlesHeld": "You hold <b>{count}</b> {count, plural, one {title} other {titles}}",
+      "difficulty": "Difficulty",
+      "playersShown": "Players shown",
+      "everyone": "Everyone",
+      "friends": "Friends",
+      "loading": "Loading the standings…",
+      "unavailable": "The standings are unavailable right now.",
+      "tryAgain": "Try again",
+      "vacant": "Vacant",
+      "vacantFriends": "Neither you nor your friends have a record here yet.",
+      "vacantAll": "Nobody holds this title yet."
+    },
+    "picker": {
+      "holder": "#1 <b>{name}</b>",
+      "vacant": "Vacant",
+      "change": "Game: {game}. Change game",
+      "find": "Find a game",
+      "games": "Games",
+      "duels": "Duels",
+      "solo": "Solo"
+    },
+    "results": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "drewWith": "drew with",
+      "beat": "beat",
+      "h2h": "Head-to-head",
+      "filters": {
+        "all": "All",
+        "duels": "Duels",
+        "solo": "Solo"
+      },
+      "label": "Match history",
+      "show": "Show",
+      "loading": "Loading results…",
+      "unavailable": "Match history is unavailable right now. Games still work, so try again in a moment.",
+      "empty": "{filter, select, duels {No duel results yet.} solo {No solo results yet.} other {No results yet.}}",
+      "runs": "{count} runs",
+      "best": "best {score}",
+      "olderFailed": "Older results didn't load.",
+      "tryAgain": "Try again",
+      "loadOlder": "Load older results"
+    },
+    "rivalry": {
+      "changePlayer": "{name}, change player",
+      "choosePlayer": "Choose a player",
+      "searchReplace": "Search players to replace {name}",
+      "searchReplaceSide": "Search players for this side",
+      "searchPlaceholder": "Search players",
+      "openProfile": "Open {name}'s profile",
+      "section": "Head-to-head",
+      "duels": "{count, plural, one {# duel} other {# duels}}",
+      "drawn": "{count} drawn",
+      "lastMet": "last met {date}",
+      "vs": "vs",
+      "swap": "Swap sides",
+      "rivalsOf": "<b>{name}</b>'s rivals:",
+      "loading": "Reading the record…",
+      "error": "The record is unavailable right now.",
+      "retry": "Try again",
+      "pickDifferent": "Pick two different players.",
+      "pickTwo": "Pick two players to compare their record.",
+      "neverMet": "<a>{p1}</a> and <b>{p2}</b> have never met in a ranked duel.",
+      "startDuel": "Start a duel",
+      "byGame": "By game",
+      "played": "{count} played",
+      "lastMeetings": "Last meetings",
+      "draw": "Draw",
+      "won": "{name} won",
+      "rematch": "Rematch",
+      "rematchIn": "Rematch in {game}"
+    }
+  },
+  "rewards": {
+    "time": {
+      "now": "now",
+      "dh": "{d}d {h}h",
+      "hm": "{h}h {m}m",
+      "ms": "{m}m {s}s"
+    },
+    "countdown": {
+      "resets": "Resets in <b>{time}</b>",
+      "newDay": "New day in <b>{time}</b>",
+      "ends": "Ends in <b>{time}</b>",
+      "starts": "starts in <b>{time}</b>"
+    },
+    "done": "Done!",
+    "today": {
+      "streak": "{count} <s>day streak</s>",
+      "freezes": "{count, plural, one {# streak freeze} other {# streak freezes}} · a freeze covers one missed day",
+      "checkedIn": "Checked in today",
+      "checkingIn": "Checking in...",
+      "checkIn": "Check in",
+      "unlockHint": "Finish one game today to unlock",
+      "cycleLabel": "7-day check-in rewards",
+      "cycleDay": "Day {day}: {coins} coins{state, select, collected {, collected} next {, next} other {}}",
+      "day": "Day {day}",
+      "thisMonth": "This month",
+      "monthLabel": "Days checked in this month",
+      "monthDayDone": "Day {day}, checked in",
+      "milestones": "Monthly milestones",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "reached": ", reached",
+      "tier": "{tier, select, featured {Daily challenge} easy {easy} medium {medium} hard {hard} weekly {weekly} other {{tier}}}",
+      "claimed": "Claimed",
+      "claiming": "Claiming...",
+      "claimReward": "Claim reward",
+      "play": "Play {game}",
+      "swapHint": "Swap this quest for another of the same tier (once a day)",
+      "swap": "Swap",
+      "prizeExtras": "{extra, select, both {and the “Weekly Champion” title and a profile trophy} title {and the “Weekly Champion” title} other {and a profile trophy}}",
+      "finished": "You finished <n>#{rank}</n>",
+      "claimPrize": "Claim prize",
+      "prizes": "Tournament prizes",
+      "thisWeek": "This week’s tournament",
+      "checkInTitle": "Daily check-in",
+      "dailyQuests": "Daily quests",
+      "claimedOf": "<b>{done}/{total}</b> claimed",
+      "dailyBonus": "Claim all three for a bonus of <coins></coins> and {xp} XP",
+      "playsToday": "Plays today: {plays} · Play rewards {xp}/{cap} XP",
+      "weeklyQuests": "Weekly quests",
+      "chest": "Weekly chest: every weekly quest claimed",
+      "chestReward": "+{xp} XP · +1 freeze"
+    },
+    "achievements": {
+      "title": "Achievements",
+      "unlocked": "<b>{done}/{total}</b> unlocked",
+      "filter": "Filter achievements",
+      "filters": {
+        "all": "All",
+        "games": "Games",
+        "milestones": "Milestones",
+        "secret": "Secret"
+      },
+      "game": "Game",
+      "everyGame": "Every game",
+      "gotIt": "Got it · {date}"
+    },
+    "board": {
+      "empty": "No one on the board yet. Be the first.",
+      "xp": "XP",
+      "pts": "pts"
+    },
+    "season": {
+      "pass": "Season pass · free",
+      "tier": "Tier {tier}",
+      "xp": "{xp} season XP · every XP you earn counts",
+      "claim": "{count, plural, one {Claim # tier} other {Claim # tiers}}",
+      "nothing": "Nothing to claim",
+      "tiersLabel": "Season pass tiers",
+      "tierPrize": "Tier {tier}: {coins} coins",
+      "tierPrizeCosmetic": "Tier {tier}: {coins} coins + {cosmetic}",
+      "note": "Tier 15: season ring. Tier 30: season title. Top 3 on the season board win a trophy, #1 the champion title.",
+      "board": "Season leaderboard"
+    },
+    "shop": {
+      "limited": "Limited",
+      "kinds": {
+        "frame": "frame",
+        "title": "title"
+      },
+      "owned": "Owned",
+      "buying": "Buying...",
+      "buy": "Buy · <coins></coins>",
+      "title": "Shop",
+      "collection": "Your collection",
+      "frame": "Avatar frame",
+      "none": "None",
+      "noFrames": "No frames yet: buy one, or earn them from events and the season pass.",
+      "title_": "Profile title",
+      "trophies": "Trophies",
+      "rank": "Rank #{rank}",
+      "noTrophies": "Finish in the top 3 of a season or event leaderboard to win a trophy."
+    },
+    "event": {
+      "title": "Seasonal events",
+      "none": "No event is running right now.",
+      "next": "Next up: <b>{name}</b>",
+      "dayOf": "Day <b>{day}</b> of {length}",
+      "giftOpened": "Today's gift opened",
+      "openGift": "Open today's gift · {coins} coins",
+      "play": "Play {game}",
+      "calendar": "Event gift calendar",
+      "day": "Day {day}",
+      "dayPrize": "Day {day}: {prize}",
+      "frameNote": "Open the day {day} gift to get the {frame}.",
+      "quests": "Event quests",
+      "questsNote": "Finish all four for the “{title}” title",
+      "claimed": "Claimed",
+      "claim": "Claim",
+      "inProgress": "In progress",
+      "board": "Leaderboard · {game}",
+      "best": "Your best: <b>{score}</b>",
+      "boardNote": "Best single run in {game} during the event. Top 3 win a trophy and coins when the event ends.",
+      "limited": "Limited items"
+    },
+    "page": {
+      "title": "Rewards",
+      "signInPitch": "Sign in to check in every day, finish quests, unlock achievements, climb the season pass and join seasonal events.",
+      "signIn": "Sign in",
+      "retry": "Try again",
+      "loading": "Loading rewards",
+      "sections": "Rewards sections",
+      "tabs": {
+        "today": "Today",
+        "achievements": "Achievements",
+        "season": "Season",
+        "event": "Event",
+        "shop": "Shop"
+      },
+      "noTitle": "No title equipped",
+      "level": "Level {level}",
+      "lv": "Lv",
+      "nextLevel": "Next level",
+      "maxLevel": "Max level",
+      "changePin": "Change PIN",
+      "setPin": "Set a PIN",
+      "noPin": "Your account has no PIN yet, so anyone who types your username can spend your coins. Set a 4-digit PIN to keep your rewards safe.",
+      "effects": "Holiday effects"
+    }
+  },
+  "daily": {
+    "retry": "Try again",
+    "loading": "Loading today’s challenge…",
+    "difficulty": "{level, select, easy {easy} medium {medium} hard {hard} intermediate {intermediate} expert {expert} beginner {beginner} other {{level}}}",
+    "rules": {
+      "sameBoard": "Everyone plays the same {game} board today.",
+      "sameBoardLevel": "Everyone plays the same {game} board today ({level}).",
+      "oneAttempt": "You get one ranked attempt. Starting a new game or leaving the page ends it.",
+      "noContinues": "Coin continues are off. Finishing earns coins, more for a longer streak.",
+      "title": "How today works"
+    },
+    "login": {
+      "title": "Sign in to play",
+      "subtitle": "The Daily Challenge ranks signed-in players. Your result, streak and coins are saved to your account."
+    },
+    "label": "Daily challenge",
+    "intro": "Same board for everyone, one ranked attempt. New challenge at 00:00 (UTC+7).",
+    "players": "<n>{count}</n> {count, plural, one {player} other {players}} today",
+    "streak": "<n>{count}</n>-day streak",
+    "boardLabel": "{game} daily board",
+    "status": {
+      "practice": "Practice on today’s board. Nothing is saved.",
+      "finished": "Finished: <r>{result}</r> · {outcome} · <n>+{coins}</n> coins",
+      "forfeited": "Your ranked attempt ended when you started a new game. You are practising: nothing is saved.",
+      "ranked": "Ranked attempt in progress. Starting a new game or leaving this page ends it."
+    },
+    "seeBoard": "See the board",
+    "start": "Start today’s challenge",
+    "savedNote": "Your result and streak are saved to your account.",
+    "unfinished": "Your attempt today was started but not finished, so it has no result. Come back tomorrow for a new board.",
+    "noRank": "No rank",
+    "yourResult": "Your result",
+    "coins": "<n>+{coins}</n> coins",
+    "practise": "Practise this board",
+    "watchYours": "Watch your run",
+    "play": "Play {game}",
+    "board": "Today’s board",
+    "rankedNote": "<n>{count}</n> ranked · replay-verified results only",
+    "empty": "No results yet today. Be the first on the board.",
+    "you": "(you)",
+    "watchRun": "Watch {name}’s run",
+    "watchReplay": "Watch replay",
+    "outcome": {
+      "ranked": "Rank {rank} of {of}",
+      "unverified": "Not ranked: the run could not be verified",
+      "guesses": "Out of guesses: no rank today",
+      "mine": "Hit a mine: no rank today",
+      "unsolved": "Not solved: no rank today"
+    }
+  },
+  "weekly": {
+    "weekOf": "Week of {from} – {to}",
+    "daysClock": "{d}d {clock}",
+    "note": {
+      "unused": "Unused",
+      "unfinished": "Not finished",
+      "lost": "No result",
+      "late": "After the close",
+      "unverified": "Not verified"
+    },
+    "allUsedWeek": "You have used all {max} attempts this week.",
+    "retry": "Try again",
+    "loading": "Loading this week’s tournament…",
+    "difficulty": "{level, select, easy {easy} medium {medium} hard {hard} intermediate {intermediate} expert {expert} beginner {beginner} other {{level}}}",
+    "rules": {
+      "sameBoards": "Everyone plays the same {count} {game} boards this week: attempt 1 is the same board for every player, attempt 2 the next, and so on.",
+      "sameBoardsLevel": "Everyone plays the same {count} {game} boards this week ({level}): attempt 1 is the same board for every player, attempt 2 the next, and so on.",
+      "best": "You get {count} ranked attempts. Your best one counts; on a tie, whoever got there first ranks higher.",
+      "restart": "Starting a new game or leaving the page ends the attempt in play. Coin continues are off.",
+      "close": "The week closes on Sunday at 24:00 (UTC+7). Then claim your prize on the Rewards page.",
+      "title": "How the week works"
+    },
+    "login": {
+      "title": "Sign in to play",
+      "subtitle": "The Weekly Tournament ranks signed-in players. Your attempts and prizes are saved to your account."
+    },
+    "label": "Weekly tournament",
+    "intro": "Same boards for everyone, best of {count} attempts. Prizes for the whole board when the week closes.",
+    "players": "<n>{count}</n> {count, plural, one {player} other {players}} this week",
+    "closedSettling": "Closed · prizes are being settled",
+    "closesIn": "Closes in <b>{time}</b>",
+    "attemptLabel": "{game} tournament attempt {n}",
+    "attemptFinished": "Attempt {n} finished: <r>{result}</r>",
+    "youAre": "you are <b>#{rank}</b> this week",
+    "startAttempt": "Start attempt {n}",
+    "seeBoard": "See the board",
+    "forfeited": "Attempt {n} ended when you started a new game. You are practising: nothing is saved.",
+    "inProgress": "Attempt {n} of {max} in progress. Starting a new game or leaving this page ends it.",
+    "yourAttempts": "Your attempts",
+    "left": "<b>{left}</b> of {max} left",
+    "place": "place <b>#{rank}</b>",
+    "attempt": "Attempt {n}",
+    "attemptLower": "attempt {n}",
+    "playing": "Playing…",
+    "bestAttempt": "Best attempt",
+    "best": "Best",
+    "startFirst": "Start your first attempt",
+    "closed": "This week has closed.",
+    "allUsed": "You have used all {max} attempts. See you next week.",
+    "practise": "Practise {game}",
+    "savedNote": "Your attempts and prizes are saved to your account.",
+    "prizes": "Prizes",
+    "prizeLabels": {
+      "first": "1st",
+      "second": "2nd",
+      "third": "3rd",
+      "top10": "4th–10th",
+      "everyone": "Every ranked player"
+    },
+    "prizeCoins": "<b>{coins}</b> coins",
+    "prizeTitle": "“Weekly Champion” title",
+    "prizeTrophy": "profile trophy",
+    "lastWeek": "Last week · {game}",
+    "lastWeekMe": "You finished <b>#{rank}</b> of {of}: <b>+{coins}</b> coins{extra, select, both {, the Weekly Champion title and a trophy} title {, the Weekly Champion title} trophy { and a trophy} other {}}.",
+    "claimed": "Claimed.",
+    "claimOnRewards": "Claim it on the Rewards page",
+    "board": "This week’s board",
+    "rankedNote": "<n>{count}</n> ranked · best attempt, replay-verified",
+    "empty": "No results yet this week. Be the first on the board.",
+    "you": "(you)"
+  },
+  "replay": {
+    "next": "Next",
+    "tray": "Tray",
+    "result": {
+      "outOfGuesses": "Out of guesses",
+      "unfinished": "Did not finish",
+      "points": "{points} points",
+      "solvedIn": "Solved in {time}",
+      "solvedInGuesses": "Solved in {guesses}/6 · {time}"
+    },
+    "back": "Daily Challenge",
+    "loading": "Loading replay…",
+    "keptNote": "Replays are kept for verified runs finished since replays were added.",
+    "dailyReplay": "Daily replay, {date}",
+    "cantPlay": "This run can’t be played back ({reason}).",
+    "section": "Replay",
+    "pts": "{score} pts",
+    "finishedOnly": "This game keeps only the finished grid, not each move.",
+    "position": "Replay position",
+    "first": "First step",
+    "previous": "Previous step",
+    "pause": "Pause",
+    "play": "Play",
+    "nextStep": "Next step",
+    "last": "Last step",
+    "speed": "Playback speed",
+    "keys": "Space plays or pauses · ← → step · Shift + ← → ten steps",
+    "caption": {
+      "openingBoard": "Opening board",
+      "openingGrid": "Opening grid",
+      "openingTray": "Opening tray",
+      "emptyWell": "Empty well",
+      "emptyBoard": "Empty board",
+      "solvedGrid": "Solved grid",
+      "move2048": "Move {n} · {dir, select, L {Left} R {Right} U {Up} other {Down}}",
+      "moveLine98": "Move {n} · {from} → {to}",
+      "sudokuEntry": "Entry {n} · {value} at {cell}{errors, plural, =0 {} one { · # mistake} other { · # mistakes}}",
+      "sudokuClear": "Entry {n} · cleared {cell}{errors, plural, =0 {} one { · # mistake} other { · # mistakes}}",
+      "minesAction": "Action {n} · {action, select, r {Reveal {cell}} f {Flag {cell}} c {Chord {cell}} other {Continue}}",
+      "piece": "Piece {n} · {lines, plural, one {# line} other {# lines}}{out, select, yes { · topped out} other {}}",
+      "guess": "Guess {n} · {word}"
+    },
+    "meta": {
+      "title": "{player}’s Daily Challenge replay, {day} — Game Portal",
+      "description": "Watch a replay-verified Daily Challenge run step by step."
+    }
+  },
+  "watch": {
+    "reasons": {
+      "win": "five in a row",
+      "timeout": "on time",
+      "disconnect": "opponent left",
+      "checkmate": "checkmate",
+      "resign": "resignation",
+      "resignation": "resignation",
+      "stalemate": "stalemate",
+      "threefold": "threefold repetition",
+      "insufficient": "insufficient material",
+      "invalid": "invalid word",
+      "forfeit": "forfeit",
+      "draw": "draw"
+    },
+    "result": {
+      "boardFull": "Draw: the board is full",
+      "draw": "Draw",
+      "wins": "{name} wins"
+    },
+    "player": "Player {n}",
+    "status": {
+      "connecting": "Connecting to the match…",
+      "waiting": "Waiting for the match to start…",
+      "over": "Match over",
+      "closed": "The players left. This room is closed.",
+      "error": "This match can’t be watched."
+    },
+    "back": "Live matches",
+    "vs": "vs",
+    "onAir": "On air",
+    "spectating": "Spectating",
+    "room": "Room <code>{room}</code>",
+    "peopleWatching": "People watching",
+    "watching": "<b>{count}</b> watching",
+    "board": "Board",
+    "toMove": "to move",
+    "wordChain": "Word chain",
+    "toStart": "to start",
+    "seconds": "{s}s",
+    "vietnamese": "Vietnamese",
+    "english": "English",
+    "words": "<b>{count}</b> words",
+    "noWords": "No words yet.",
+    "serverOffline": "Game server offline",
+    "connecting": "Connecting…",
+    "intro": "Watch Caro, Chess and Word Chain matches as they are played.",
+    "looking": "Looking for matches…",
+    "unreachable": "The game server can’t be reached right now.",
+    "none": "No matches are being played right now.",
+    "startOne": "Start one yourself:",
+    "watch": "Watch",
+    "meta": {
+      "title": "Watching {game} — Game Portal",
+      "titleMatch": "Watching a match — Game Portal"
+    }
+  },
+  "admin": {
+    "kinds": {
+      "replay_mismatch": "Replay mismatch",
+      "score_rejected": "Score rejected",
+      "match_rejected": "Match rejected",
+      "server_error": "Server error",
+      "client_error": "Page error"
+    },
+    "code": "Admin",
+    "home": "Home",
+    "signIn": {
+      "title": "Sign in to continue",
+      "message": "The admin page is open to listed admin accounts with a PIN.",
+      "modal": "Admin sign-in"
+    },
+    "denied": {
+      "title": "Admin access only",
+      "message": "This account is not an admin, or it needs a PIN and a fresh sign-in."
+    },
+    "title": "Admin",
+    "subtitle": "Operations",
+    "window": "Window",
+    "lastDays": "{count, plural, one {Last # day} other {Last # days}}",
+    "refresh": "Refresh",
+    "loadError": "Could not load the overview. Check the database, then refresh.",
+    "tiles": {
+      "accounts": "Accounts",
+      "new": "{count} new",
+      "withoutPin": "Without PIN",
+      "legacyEnds": "name sign-in ends {date}",
+      "suspended": "Suspended",
+      "matches": "Matches, 24 h",
+      "replayMode": "Replay mode",
+      "errors": "Errors",
+      "errorsNote": "{server} server · {client} client"
+    },
+    "fairPlay": {
+      "title": "Fair play by game",
+      "hint": "Counted runs come from the rewards log (signed-in players). A replayed game with no mismatches over many runs is ready for REPLAY_MODE=enforce.",
+      "columns": {
+        "game": "Game",
+        "runs": "Counted runs",
+        "mismatches": "Replay mismatches",
+        "rate": "Mismatch rate",
+        "scoreRejections": "Score rejections",
+        "matchRejections": "Match rejections"
+      },
+      "empty": "No runs or rejections in this window.",
+      "replayed": "replayed"
+    },
+    "recent": {
+      "title": "Recent events",
+      "hint": "Newest first, kept 30 days.",
+      "empty": "Nothing recorded yet.",
+      "open": "Open account"
+    },
+    "log": {
+      "title": "Admin log",
+      "hint": "Every change made from this page.",
+      "empty": "No admin actions yet."
+    },
+    "accounts": {
+      "searchFailed": "Search failed",
+      "loadFailed": "Could not load the account",
+      "confirm": {
+        "ban": "Suspend {name}? They leave every leaderboard and cannot save scores.",
+        "unban": "Restore {name}?",
+        "reset": "Reset {field} for {name} to 0? This cannot be undone.",
+        "rename": "Rename {name} to {newName}?"
+      },
+      "actionFailed": "The action failed",
+      "saved": "Saved.",
+      "title": "Accounts",
+      "hint": "Find a player by name or id. Every change needs a reason and is written to the admin log.",
+      "query": "Name or account id",
+      "search": "Search",
+      "noResults": "No account found.",
+      "suspended": "Suspended",
+      "pin": "PIN",
+      "noPin": "No PIN",
+      "joined": "joined {date}",
+      "suspendedFor": "Suspended: {reason}",
+      "noReason": "no reason recorded",
+      "active": "Active",
+      "pinSet": "PIN set",
+      "profile": "Profile",
+      "close": "Close",
+      "stats": "Stats (non-zero)",
+      "noStats": "No stats yet.",
+      "reason": "Reason (required)",
+      "reasonPlaceholder": "e.g. impossible 2048 score, replay mismatch",
+      "restore": "Restore account",
+      "suspend": "Suspend account",
+      "statToReset": "Stat to reset",
+      "statToResetPick": "Stat to reset…",
+      "reset": "Reset to 0",
+      "newName": "New name",
+      "rename": "Rename",
+      "events": "Events for this account",
+      "noEvents": "None in the last 30 days.",
+      "actions": "Admin actions on this account",
+      "none": "None."
+    }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "Save your score!",
+      "saveSubtitle": "You scored {score}! Enter a username to save it to the leaderboard.",
+      "or": "or",
+      "toMove": "to move",
+      "newGame": "New Game",
+      "overStamp": "Over",
+      "scoreLine": "Score: <b>{score}</b>",
+      "gameOver": "Game Over",
+      "finalScore": "Final score: <b>{score}</b>",
+      "tryAgain": "Try Again",
+      "score": "Score",
+      "best": "Best",
+      "moves": "Moves",
+      "space": "Space",
+      "restart": "Restart",
+      "playAgain": "Play Again",
+      "startGame": "Start Game",
+      "speedUp": "Speed increases as you progress",
+      "newHighScore": "New high score",
+      "bestLine": "Best: <b>{score}</b>",
+      "movesLine": "Moves: <b>{moves}</b>",
+      "viewLeaderboard": "View leaderboard",
+      "click": "Click"
+    },
+    "2048": {
+      "tagline": "Join the tiles, get to <b>2048!</b>",
+      "swipe": "Swipe to move tiles",
+      "reached": "You reached <b>{tile}</b>!",
+      "keepGoing": "Keep Going"
+    },
+    "trex": {
+      "tagline": "Chrome's classic <b>offline dinosaur game</b>, reimagined.",
+      "jump": "jump",
+      "duck": "duck",
+      "tapJump": "Tap to jump",
+      "canvasOver": "G A M E   O V E R",
+      "canvasRestart": "Press Space or Tap to restart",
+      "canvasStart": "Press Space or Tap to start"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {Platinum Medal} gold {Gold Medal} silver {Silver Medal} other {Bronze Medal}}",
+      "tagline": "Weave through pipes, master your rhythm, and chase your high score.",
+      "flap": "flap",
+      "touch": "touch to fly",
+      "arena": "Flappy Bird game arena",
+      "ready": "Ready to fly?",
+      "readyHint": "Press Space, ↑, or tap anywhere to flap upwards through the pipes.",
+      "tapHint": "Tap anywhere on screen to flap",
+      "tips": {
+        "timing": {
+          "title": "Timing is Everything",
+          "copy": "Don't spam taps — let the bird dip slightly to maintain smooth vertical rhythm."
+        },
+        "ahead": {
+          "title": "Look Ahead",
+          "copy": "Focus your eyes on the next pipe opening rather than just staring at the bird."
+        },
+        "dynamic": {
+          "title": "Dynamic Challenge",
+          "copy": "Speed accelerates and pipe gaps narrow gradually as your score climbs."
+        }
+      }
+    },
+    "line98": {
+      "combo": "COMBO!",
+      "tagline": "Align <b>5+ same-color balls</b> horizontally, vertically or diagonally to score!",
+      "ball": "ball",
+      "emptyCell": "empty cell",
+      "inLine": "5+ in line",
+      "tapHint": "Tap a ball, then tap an empty cell to move",
+      "tips": {
+        "lines": {
+          "title": "Straight & Diagonal",
+          "copy": "Align 5+ same-color balls horizontally, vertically or diagonally to clear lines."
+        },
+        "ghost": {
+          "title": "Ghost Balls",
+          "copy": "Tiny glowing dots preview upcoming spawns. Move a ball onto a dot to relocate it!"
+        },
+        "combo": {
+          "title": "Combos & Bonuses",
+          "copy": "Clearing intersecting lines (e.g. cross or X) multiplies your score and grants free moves."
+        }
+      }
+    },
+    "wordle": {
+      "subtitle": "Guess the 5-letter word in 6 tries",
+      "toast": {
+        "notEnoughLetters": "Not enough letters",
+        "notInList": "Word not in list",
+        "checkFailed": "Could not check the word. Try again."
+      },
+      "stampWon": "Got it",
+      "stampLost": "Oops",
+      "wonTitle": "Congratulations!",
+      "lostTitle": "Better luck next time!",
+      "wonLine": "You got it in {count, plural, one {# guess} other {# guesses}}!",
+      "lostLine": "The word was <word></word>",
+      "saved": "Win saved to the leaderboard",
+      "newWord": "New Word",
+      "loginSubtitle": "Log in to save your Wordle wins to the leaderboard!",
+      "legend": {
+        "correct": "Correct",
+        "present": "Wrong spot",
+        "absent": "Not in word"
+      },
+      "keys": {
+        "enter": "Enter",
+        "backspace": "Backspace"
+      }
+    },
+    "minesweeper": {
+      "subtitle": "Left-click to reveal · Right-click to flag · Click number to chord",
+      "levels": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "expert": "Expert"
+      },
+      "levelSub": "{rows}×{cols} · {mines} mines",
+      "minesLeft": "mines left",
+      "restart": "Restart game",
+      "time": "Time",
+      "stampWon": "Clear",
+      "stampLost": "Boom",
+      "won": "You Win!",
+      "lost": "Game Over!",
+      "clearedIn": "Cleared in {time}",
+      "hitMine": "You hit a mine!",
+      "saved": "Score saved",
+      "switchTitle": "Game in progress",
+      "switchBody": "Switching to <level></level> will end your current game. Continue?",
+      "keepPlaying": "Keep Playing",
+      "switch": "Switch",
+      "loginSubtitle": "Log in to save your Minesweeper time to the leaderboard!",
+      "mobileHint": "Long-press a cell to place a flag",
+      "cell": {
+        "mine": "Mine",
+        "flag": "Flag",
+        "wrongFlag": "Wrong flag",
+        "label": "Cell {row}, {col}"
+      }
+    },
+    "sudoku": {
+      "subtitle": "Fill every row, column and 3×3 box with digits 1–9",
+      "chooseLevel": "Choose difficulty",
+      "levels": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "levelHints": {
+        "easy": "{filled} cells filled. Perfect for beginners.",
+        "medium": "{filled} cells filled. A satisfying challenge.",
+        "hard": "{filled} cells filled. For experienced players."
+      },
+      "levelTime": "~{minutes} min",
+      "dealing": "Dealing today’s puzzle…",
+      "menu": "Menu",
+      "new": "New",
+      "keysHint": "Arrow keys to navigate · N to toggle notes · Backspace to erase",
+      "stamp": "Solved",
+      "solved": "Solved!",
+      "difficultyLine": "Difficulty: <level></level>",
+      "lostLine": "You made {count} mistakes. Better luck next time!",
+      "loginSubtitle": "Log in to save your Sudoku time to the leaderboard!",
+      "pad": {
+        "erase": "Erase",
+        "toggleNotes": "Toggle notes mode",
+        "notesOn": "Notes ON",
+        "notesOff": "Notes OFF"
+      }
+    },
+    "aimtrainer": {
+      "subtitle": "Improve your mouse precision and speed",
+      "acc": "Acc",
+      "time": "Time",
+      "seconds": "{s}s",
+      "start": "Start Training",
+      "stamp": "Time!",
+      "timesUp": "Time's Up!",
+      "accuracy": "Accuracy",
+      "mainMenu": "Main Menu"
+    },
+    "room": {
+      "loginTitle": "Enter your username",
+      "loginSubtitle": "You need a username to play {game}",
+      "loginSubtitleOnline": "You need a username to play online {game}",
+      "createTitle": "Create a Room",
+      "createBody": "Start a new game and share the room code with your friend.",
+      "createBodyMany": "Start a new game and share the room code with your friends.",
+      "create": "Create Room",
+      "joinTitle": "Join a Room",
+      "codePlaceholder": "Room code...",
+      "join": "Join",
+      "code": "Room code",
+      "copy": "Copy room code",
+      "share": "Share it with your friend",
+      "shareMany": "Share it with your friends",
+      "closesSoon": "The room closes in 3 minutes if the match does not start",
+      "cancel": "Cancel",
+      "waiting": "Waiting for opponent...",
+      "waitingStart": "Waiting for opponent to start...",
+      "waitingPlayers": "Waiting for players...",
+      "connected": "2/2 players connected",
+      "opponentLeftWaiting": "Opponent left. Waiting for another player...",
+      "opponentLeft": "Opponent left.",
+      "rematch": "Rematch",
+      "playAgain": "Play Again",
+      "leave": "Leave",
+      "leaveRoom": "Leave Room",
+      "leaveGame": "Leave Game",
+      "room": "Room",
+      "you": "(you)",
+      "yourTurn": "Your turn",
+      "opponentTurn": "Opponent's turn",
+      "firstMoveMine": "Make the first move!",
+      "firstMoveTheirs": "Waiting for the first move…",
+      "victory": "Victory!",
+      "defeat": "Defeat",
+      "drawGame": "Draw Game",
+      "seconds": "{s}s",
+      "moves": "Moves",
+      "opponentLeftWin": "Opponent left the match — you win!",
+      "youLeft": "You left the match.",
+      "practice": "Practice",
+      "unranked": "Unranked",
+      "status": "Status",
+      "botThinking": "{bot} is thinking…",
+      "changeDifficulty": "Change Difficulty",
+      "confirmLeave": "Leave this game?",
+      "confirmResign": "Resign? This game is saved as a loss.",
+      "resign": "Resign",
+      "botNames": {
+        "easy": "Easy Bot",
+        "medium": "Medium Bot",
+        "hard": "Hard Bot"
+      },
+      "youName": "You",
+      "draw": "Draw",
+      "victoryPlain": "Victory",
+      "resigned": "You resigned.",
+      "connectedSoon": "2/2 players connected — starting soon!"
+    },
+    "caro": {
+      "subtitleBot": "5 in a row to win — practice vs bot • untimed",
+      "subtitle": "5 in a row to win — online multiplayer or practice vs bot • {seconds}s per turn online",
+      "sideX": "X (moves first)",
+      "sideO": "O (moves second)",
+      "result": {
+        "draw": "It's a draw!",
+        "timeoutWin": "Opponent timed out — you win!",
+        "disconnectWin": "Opponent left the match — you win!",
+        "fiveWin": "You win with five in a row!",
+        "timeoutLoss": "Your turn timed out — you lose.",
+        "disconnectLoss": "You left the match.",
+        "fiveLoss": "Your opponent made five in a row."
+      },
+      "bot": {
+        "full": "The board is full.",
+        "win": "You beat the {bot} with five in a row.",
+        "loss": "The {bot} made five in a row."
+      }
+    },
+    "chess": {
+      "subtitleBot": "Standard rules • Practice vs bot • Untimed",
+      "subtitle": "Standard rules • Online 2-player or practice vs bot • 15:00 clock per player online",
+      "white": "White",
+      "black": "Black",
+      "opponent": "Opponent",
+      "player1": "Player 1",
+      "player2": "Player 2",
+      "totalMoves": "Total moves",
+      "rematch": "Rematch (switch colors)",
+      "backToLobby": "Back to Lobby",
+      "currentStatus": "Current status",
+      "yourTurnCheck": "Your turn — you are in check!",
+      "yourTurnMove": "Your turn — make a move",
+      "waitingCheck": "Waiting for opponent (in check)",
+      "waitingMove": "Waiting for opponent…",
+      "waitingJoin": "Waiting for an opponent to join...",
+      "resignTitle": "Resign the match?",
+      "resignBody": "Resigning will concede the victory to your opponent immediately.",
+      "resignYes": "Yes, Resign",
+      "practiceVs": "Practice vs {bot}",
+      "youPlayed": "You played",
+      "end": {
+        "checkmateWin": "Victory by Checkmate! You delivered checkmate.",
+        "checkmateLoss": "Defeat by Checkmate — Your King was checkmated.",
+        "stalemate": "Draw by Stalemate — No legal moves available.",
+        "threefold": "Draw by Threefold Repetition — Position repeated 3 times.",
+        "insufficient": "Draw by Insufficient Material — Neither side has mating material.",
+        "resignationWin": "Victory — Opponent resigned from the match.",
+        "resignationLoss": "Defeat — You resigned from the match.",
+        "timeoutWin": "Victory on Time — Opponent ran out of time.",
+        "timeoutLoss": "Defeat on Time — Turn timer expired.",
+        "disconnectWin": "Victory — Opponent disconnected from the match.",
+        "disconnectLoss": "Defeat — You disconnected from the match.",
+        "draw": "The match ended in a draw.",
+        "won": "You won the game!",
+        "drawn": "The game ended in a draw.",
+        "lost": "Opponent won the game."
+      },
+      "bot": {
+        "checkmateWin": "You checkmated the {bot}.",
+        "checkmateLoss": "The {bot} delivered checkmate.",
+        "stalemate": "Draw by stalemate: no legal moves left.",
+        "threefold": "Draw by threefold repetition.",
+        "insufficient": "Draw by insufficient material.",
+        "draw": "Draw by the fifty-move rule."
+      },
+      "history": {
+        "title": "Move history",
+        "count": "{count, plural, one {# move} other {# moves}}",
+        "empty": "Moves will appear here"
+      },
+      "captured": {
+        "none": "No captures yet",
+        "piece": "Captured {piece}"
+      },
+      "card": {
+        "whitePieces": "White Pieces",
+        "blackPieces": "Black Pieces",
+        "you": "You",
+        "activeClock": "Active clock",
+        "remainingClock": "Remaining clock"
+      }
+    },
+    "battleship": {
+      "subtitle": "Strategic naval warfare — sink all enemy ships to win",
+      "you": "You",
+      "enemy": "Enemy",
+      "phase": {
+        "placement": "Place your fleet",
+        "myTurn": "Your turn — fire!",
+        "enemyTurn": "Enemy turn",
+        "over": "Game over"
+      },
+      "stampWin": "Win",
+      "stampLoss": "Loss",
+      "defeat": "Defeat!",
+      "sankAll": "You sank the entire enemy fleet!",
+      "sankYours": "{name} sank your entire fleet.",
+      "yourFleet": "Your fleet",
+      "fleetStatus": "Fleet status",
+      "afloat": "{left}/{total} afloat",
+      "sunk": "sunk",
+      "direction": "Direction",
+      "vertical": "Vertical",
+      "horizontal": "Horizontal",
+      "tip": "<b>Tip:</b> Press <kbd>Space</kbd> or <b>Right-Click</b> on the board to rotate ship orientation.",
+      "unplaced": "Unplaced ships",
+      "dragHint": "Drag or click the board",
+      "size": "Size: {n}",
+      "okStamp": "OK",
+      "allPlaced": "All ships placed!",
+      "rotate": "Rotate ({dir})",
+      "dirV": "V",
+      "dirH": "H",
+      "reset": "Reset",
+      "waitingEnemy": "Waiting for the enemy…",
+      "lockReady": "Lock fleet & ready",
+      "placeMore": "Place {count, plural, one {# more ship} other {# more ships}}",
+      "enemyWaters": "Enemy waters",
+      "enemyFleet": "Enemy fleet",
+      "remaining": "{left}/{total} remaining",
+      "ships": {
+        "carrier": "Carrier",
+        "battleship": "Battleship",
+        "cruiser": "Cruiser",
+        "submarine": "Submarine",
+        "destroyer": "Destroyer"
+      },
+      "cell": {
+        "firing": "Firing...",
+        "miss": "Miss",
+        "sunk": "Sunk!",
+        "hit": "Hit!"
+      }
+    },
+    "wordchain": {
+      "subtitle": "Connect words. 20 seconds per turn. Don't run out of time!",
+      "language": "Language",
+      "langs": {
+        "en": "English",
+        "vi": "Vietnamese"
+      },
+      "languageLine": "Language: {lang}",
+      "emptyChain": "Chain is empty",
+      "youStart": "You're up! Type any valid word to start.",
+      "mustStart": "Word must start with <hint></hint>",
+      "placeholderStart": "Type a starting word...",
+      "placeholderNext": "Word starting with \"{hint}\"...",
+      "opponentTyping": "Opponent is typing...",
+      "send": "Send",
+      "chainLength": "Chain length",
+      "result": {
+        "disconnectWin": "Opponent left the match — you win!",
+        "disconnectLoss": "You left the match.",
+        "timeoutWin": "Opponent timed out — you win!",
+        "timeoutLoss": "Your turn timed out — you lose.",
+        "invalidWin": "Opponent played an invalid word — you win!",
+        "invalidLoss": "Invalid word — you lose.",
+        "plainWin": "You win!",
+        "plainLoss": "You lose."
+      }
+    },
+    "monopoly": {
+      "chance": {
+        "titles": {
+          "demolishCity": "DEMOLISH CITY",
+          "demolishCard": "DEMOLISH CARD!",
+          "demolishBonus": "DEMOLISH BONUS",
+          "cityBlackout": "CITY BLACKOUT",
+          "blackoutCard": "BLACKOUT CARD!",
+          "blackoutBonus": "BLACKOUT BONUS",
+          "downgradeBuilding": "DOWNGRADE BUILDING",
+          "downgradeCard": "DOWNGRADE CARD!",
+          "downgradeBonus": "DOWNGRADE BONUS",
+          "assetShield": "ASSET SHIELD",
+          "assetShieldCard": "ASSET SHIELD CARD!",
+          "shieldBonus": "SHIELD BONUS",
+          "freeFlight": "FREE FLIGHT TICKET!",
+          "lostAtSea": "LOST AT SEA!",
+          "dividend": "TECH STOCK DIVIDEND",
+          "lottery": "GRAND LOTTERY",
+          "inheritance": "FAMILY INHERITANCE",
+          "consultancy": "CONSULTANCY DEAL",
+          "medical": "MEDICAL & CLINIC BILLS",
+          "speeding": "SPEEDING TICKET",
+          "renovation": "CITY RENOVATION TAX",
+          "surprise": "SURPRISE BONUS",
+          "powerRestored": "POWER RESTORED!",
+          "shielded": "ASSET SHIELDED!",
+          "demolished": "CITY DEMOLISHED!",
+          "blackoutTriggered": "BLACKOUT TRIGGERED!",
+          "downgraded": "BUILDING DOWNGRADED!"
+        },
+        "desc": {
+          "pickDemolish": "Click an opponent's highlighted city on the board to demolish it!",
+          "bonusDemolish": "No opponent cities to demolish — collected $200 bonus!",
+          "pickBlackout": "Click an opponent's city to cut power (Rent becomes $0 for 3 laps)!",
+          "bonusBlackout": "No opponent cities for blackout — collected $150 bonus!",
+          "pickDowngrade": "Click an opponent's city with houses to downgrade by 1 level!",
+          "bonusDowngrade": "No opponent buildings to downgrade — collected $150 bonus!",
+          "pickShield": "Click 1 of your cities to protect with an Energy Shield!",
+          "bonusShield": "No owned cities to shield — collected $200 bonus!",
+          "dividend": "Overseas tech stocks skyrocketed! Collect $200",
+          "lottery": "Won the mega lottery jackpot! Collect $300",
+          "inheritance": "Received an inheritance from abroad! Collect $250",
+          "consultancy": "Signed a corporate advising contract! Collect $150",
+          "medical": "Emergency dental and health checkup fees. Pay $150",
+          "speeding": "Caught speeding in a sports car. Pay $100",
+          "renovation": "Municipal street & infrastructure fee. Pay $120",
+          "surprise": "Collect $100",
+          "drewDemolish": "{name} drew Demolish City card!",
+          "drewBlackout": "{name} drew City Blackout card!",
+          "drewDowngrade": "{name} drew Downgrade Building card!",
+          "drewShield": "{name} drew Asset Shield card!",
+          "freeFlight": "{name} got a Free World Tour Flight ticket!",
+          "lostAtSea": "A sudden typhoon swept {name} to Lost Island!",
+          "powerRestored": "{name} visited {city} — power restored!",
+          "shielded": "{name} protected {city} with Energy Shield!",
+          "demolished": "{name} demolished {owner}'s {city}!",
+          "blackoutTriggered": "Power cut in {city} (Rent = $0) for 3 laps past START!",
+          "downgraded": "{city} downgraded to Lv.{level}!"
+        }
+      },
+      "spaces": {
+        "go": "START",
+        "jail": "Lost Island",
+        "world_cup": "World Cup",
+        "world_tour": "World Tour",
+        "chance": "Chance",
+        "tax": "Tax"
+      },
+      "cell": {
+        "target": "Target {city}",
+        "hostWorldCup": "Host World Cup on {city}",
+        "flyTo": "Fly to {city}",
+        "owner": "Owner: {color}",
+        "worldCupHost": "World Cup Host City: 2× Rent Active!",
+        "shielded": "Protected by Asset Shield",
+        "blackout": "Blackout: Rent is $0! ({laps} laps past START left)",
+        "setBonus": "Monopoly Set 1.5× Rent Active",
+        "worldCupBonus": "World Cup 2× Rent Active"
+      },
+      "tokens": {
+        "red": "Red",
+        "blue": "Blue",
+        "green": "Green",
+        "yellow": "Yellow"
+      },
+      "groups": {
+        "brown": "BROWN",
+        "light_blue": "LIGHT BLUE",
+        "pink": "PINK",
+        "orange": "ORANGE",
+        "red": "RED",
+        "yellow": "YELLOW",
+        "green": "GREEN",
+        "dark_blue": "DARK BLUE",
+        "beach": "BEACH"
+      },
+      "celebration": {
+        "title": "MONOPOLY COMPLETED!",
+        "owner": "OWNER",
+        "body": "Has acquired the complete <group></group> set!",
+        "tap": "Tap anywhere to continue"
+      },
+      "bankrupt": {
+        "title": "BANKRUPT!",
+        "eliminated": "ELIMINATED",
+        "body": "Ran out of funds to pay expenses and has gone bankrupt!",
+        "declaring": "Declaring game outcome..."
+      },
+      "dice": {
+        "rolling": "ROLLING...",
+        "doubles": "DOUBLES!"
+      },
+      "card": {
+        "you": "You",
+        "jail": "JAIL",
+        "turn": "TURN"
+      },
+      "levels": {
+        "0": "Empty Lot",
+        "1": "House Lv.1",
+        "2": "House Lv.2",
+        "3": "House Lv.3",
+        "4": "Hotel"
+      },
+      "build": {
+        "buyTitle": "BUY & BUILD PROPERTY",
+        "upgradeTitle": "UPGRADE PROPERTY",
+        "newPurchase": "New Purchase",
+        "yourCash": "Your Cash",
+        "lv": "Lv.{level}",
+        "built": "Built",
+        "cost": "Cost: ${amount}",
+        "secondVisit": "2nd Visit Only",
+        "buyLv": "BUY LV.{level}",
+        "buildLv": "BUILD LV.{level}",
+        "noCash": "Not enough cash",
+        "skip": "SKIP BUILDING"
+      },
+      "pass": "PASS",
+      "startBonus": "{name} passed START: +$250 Salary!",
+      "winnerFallback": "WINNER",
+      "wins": "WINS!",
+      "opponentLeft": "Opponent left the match",
+      "playAgainRematch": "PLAY AGAIN (REMATCH)",
+      "rollingDice": "Rolling dice...",
+      "moving": "Moving...",
+      "target": {
+        "apply": "Click a highlighted city on the board to apply!",
+        "worldCupTitle": "SELECT WORLD CUP HOST",
+        "worldCupBody": "Click one of your highlighted properties on the board to host the World Cup!",
+        "worldCupNote": "Rent on the host property will be DOUBLED (2×)!",
+        "worldTourTitle": "WORLD TOUR FLIGHT",
+        "worldTourBody": "Click any highlighted city or beach on the board to travel!",
+        "worldTourNote": "Passing START earns +$250 salary"
+      },
+      "rollDice": "ROLL DICE",
+      "buy": {
+        "title": "LANDED ON UNOWNED PROPERTY",
+        "price": "Price: ${amount}",
+        "buy": "BUY",
+        "cantAfford": "CAN'T AFFORD"
+      },
+      "debt": {
+        "title": "DEBT PAYMENT REQUIRED",
+        "owe": "Owe ${amount} for {place}",
+        "cash": "Your Cash: ${amount}",
+        "pay": "PAY DEBT (${amount})",
+        "need": "Need ${amount} more! Sell properties on right panel.",
+        "concede": "CONCEDE & BANKRUPT"
+      },
+      "waitingFor": "Waiting for {name}...",
+      "unknown": "Unknown",
+      "room": "ROOM",
+      "rematch": "REMATCH",
+      "leave": "LEAVE",
+      "players": "Players ({count})",
+      "myProperties": "My Properties ({count})",
+      "value": "Val: ${amount}",
+      "sellTitle": "Sell {city} for ${amount} (80% value)",
+      "sell": "Sell +${amount}",
+      "lobby": {
+        "subtitle": "Real-time multiplayer property trading — 2 to 4 players",
+        "needMore": "{count}/4 players — waiting for more...",
+        "hostCanStart": "{count}/4 players — host can start!",
+        "host": "(host)",
+        "start": "Start Game ({count}/4)"
+      }
+    },
+    "billiards": {
+      "rules": {
+        "eightOnBreakFoul": "8-ball potted on break! Foul — opponent gets ball-in-hand.",
+        "scratch": "Scratch! Cue ball potted. Opponent gets ball in hand.",
+        "mustHitEight": "Foul! Must hit the 8-ball first. Opponent gets ball in hand.",
+        "openTableEight": "Foul! Cannot hit the 8-ball first on an open table. Opponent gets ball in hand.",
+        "noBreakPot": "No balls potted on break. Switching turns.",
+        "noPot": "No balls potted. Switching turns.",
+        "opponentLeftWin": "Opponent left the match — you win!",
+        "youLeft": "You left the match.",
+        "winEightOnBreak": "Player {n} potted the 8-ball on break!",
+        "eightTooEarly": "Player {n} potted the 8-ball too early!",
+        "scratchOnEight": "Player {n} scratched while potting the 8-ball!",
+        "legalEight": "Player {n} legally potted the 8-ball!",
+        "eightBeforeClear": "Player {n} potted the 8-ball before clearing their group!",
+        "missedAll": "Foul! Player {n} missed all balls. Opponent gets ball in hand.",
+        "wrongBallFirst": "Foul! Hit a {wrong} ball first (needed {needed}). Opponent gets ball in hand.",
+        "assignedBySolid": "Player {n} potted a solid — Player 1: {p1}, Player 2: {p2}!",
+        "assignedByStripe": "Player {n} potted a stripe — Player 1: {p1}, Player 2: {p2}!",
+        "assigned": "Groups assigned — Player 1: {p1}, Player 2: {p2}!",
+        "niceBreak": "Nice break! Player {n} potted {count, plural, one {# ball} other {# balls}}. Continue!",
+        "pottedContinue": "Player {n} potted {count, plural, one {# ball} other {# balls}}. Continue!",
+        "pottedOpponent": "Player {n} potted opponent's ball(s). Switching turns.",
+        "pottedOne": "Player {n} potted a ball. Continue!",
+        "alsoPotted": "(Also potted {count, plural, one {# opponent ball} other {# opponent balls}})",
+        "words": {
+          "eightBall": "8-ball",
+          "solid": "Solid",
+          "stripe": "Stripe",
+          "solids": "Solids",
+          "stripes": "Stripes"
+        }
+      },
+      "subtitle": "Classic 8-ball billiards • Real-time 1vs1 online multiplayer",
+      "roomBadge": "Room <code></code>",
+      "playingAs": "Playing as {seat} vs {opponent}",
+      "seatHost": "Player 1 (Host)",
+      "seatGuest": "Player 2 (Guest)",
+      "player1": "Player 1",
+      "player2": "Player 2",
+      "opponent": "Opponent",
+      "copied": "Copied",
+      "table": "8 Ball Pool game table",
+      "youWon": "You Won!",
+      "nameWon": "{name} Won!",
+      "opponentDisconnected": "Opponent disconnected",
+      "matchFinished": "Match finished",
+      "backToLobby": "Back to Lobby",
+      "ballInHand": "Ball in Hand — {turn}",
+      "yourTurnCap": "Your Turn",
+      "nameTurn": "{name}'s Turn",
+      "legal": "Legal position",
+      "overlaps": "Overlaps a ball or pocket",
+      "releaseHere": "Release pointer to place cue ball here.",
+      "moveOpen": "Move to open felt, cannot overlap other balls.",
+      "dragOrClick": "Drag cue ball or click anywhere on the felt to reposition.",
+      "opponentPlacing": "Opponent is repositioning the cue ball...",
+      "confirmTitle": "Confirm placement (Space or Enter)",
+      "invalidTitle": "Invalid placement position",
+      "confirm": "Confirm Placement",
+      "invalid": "Invalid Position",
+      "yourTurnMsg": "Your turn ({message})",
+      "opponentTurnMsg": "Opponent's turn ({message})",
+      "youWonReason": "You won! — {reason}",
+      "opponentWonReason": "Opponent won! — {reason}",
+      "inMotion": "Balls in motion...",
+      "breakShot": "Your Turn — Break shot: Drag cue ball to aim and strike",
+      "aimShot": "Your Turn — Click & drag cue ball to aim and strike",
+      "waitingStrike": "Waiting for {name} to strike...",
+      "lobby": {
+        "createBody": "Generate a unique room code and share it with your friend to play online.",
+        "shareBody": "Share the code below with your opponent to start the game.",
+        "copiedLong": "Copied to clipboard!",
+        "status": {
+          "waitingJoin": "Waiting for opponent to join...",
+          "joined": "{name} joined! Starting match...",
+          "opponentLeftRoom": "Opponent left the room."
+        }
+      },
+      "gauge": {
+        "label": "Cue stick shot power meter",
+        "waiting": "Waiting for opponent's turn",
+        "help": "Click and drag down to charge power, release to shoot",
+        "power": "Power",
+        "wait": "Wait Turn",
+        "release": "Release!",
+        "pull": "Pull Down"
+      },
+      "canvas": {
+        "release": "Release to place",
+        "overlap": "Overlapping ball!",
+        "drag": "Drag to reposition",
+        "empty": "Move to empty felt"
+      },
+      "tray": {
+        "label": "Player scoreboard and potted balls rack",
+        "p1": "P1",
+        "p2": "P2",
+        "you": "You",
+        "turn": "Turn",
+        "target": "Target",
+        "eightBall": "8-Ball",
+        "sunk": "{count}/15 Sunk",
+        "solids": "Solids",
+        "stripes": "Stripes",
+        "open": "Open Table",
+        "socket": "Ball {num} ({group})",
+        "targetGroup": "target"
+      },
+      "ball": {
+        "title": "Ball {number} ({type})",
+        "types": {
+          "cue": "cue",
+          "solid": "solid",
+          "stripe": "stripe",
+          "eight": "eight"
+        }
+      }
+    },
+    "pikachu": {
+      "level": "Level {level}",
+      "levelNamed": "Level {level}: {name}",
+      "levels": {
+        "l1": {
+          "name": "Neon Genesis",
+          "desc": "Classic board with no gravity. Master the turning angles!"
+        },
+        "l2": {
+          "name": "Downfall Shift",
+          "desc": "Gravity pulls downward! Upper tiles fall when space opens."
+        },
+        "l3": {
+          "name": "Leftward Drift",
+          "desc": "Gravity shifts leftward! The grid constantly compresses to the left."
+        },
+        "l4": {
+          "name": "Rightward Surge",
+          "desc": "Gravity shifts rightward! Anticipate tile displacement."
+        },
+        "l5": {
+          "name": "Vortex Inward",
+          "desc": "Gravity pulls toward center! Top and bottom halves converge."
+        },
+        "l6": {
+          "name": "Cyber Chaos",
+          "desc": "The ultimate trial! All 36 creature symbols with upward gravity."
+        }
+      },
+      "endlessName": "{name} (Loop {loop})",
+      "endlessDesc": "[Endless Loop {loop}] {desc}",
+      "endless": {
+        "down": {
+          "name": "Downfall Shift",
+          "desc": "Downward gravity pulls tiles to the bottom as space opens."
+        },
+        "left": {
+          "name": "Leftward Drift",
+          "desc": "Leftward gravity constantly compresses the grid to the left."
+        },
+        "right": {
+          "name": "Rightward Surge",
+          "desc": "Rightward gravity pulls all tiles toward the right border."
+        },
+        "centerV": {
+          "name": "Vortex Inward",
+          "desc": "Top and bottom halves converge toward the vertical center."
+        },
+        "centerH": {
+          "name": "Horizontal Pinch",
+          "desc": "Left and right columns compress toward the horizontal center."
+        },
+        "up": {
+          "name": "Ascension Rush",
+          "desc": "Upward gravity challenges your reflex with upward displacement."
+        }
+      },
+      "notice": {
+        "levelStart": "Level {level}: {name}!",
+        "autoShuffle": "No moves left! Auto-shuffling board...",
+        "noMoves": "No available moves! Shuffling...",
+        "reshuffled": "Board reshuffled!",
+        "resumed": "Resumed Level {level}!",
+        "saved": "Progress saved! You can resume from Level {level} anytime."
+      },
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "timeLeft": "Time left",
+      "pts": "{n, number} pts",
+      "justNow": "Just now",
+      "resume": {
+        "stamp": "Saved",
+        "title": "Resume your run",
+        "body": "Welcome back! You conquered Level {level}. Continue where you left off?",
+        "next": "Next stage",
+        "carried": "Carried score",
+        "hints": "Hints available",
+        "savedAt": "Saved",
+        "continue": "Continue at Level {level}",
+        "newGame": "Start a new game (Level 1)"
+      },
+      "paused": "Paused",
+      "resumeGame": "Resume game",
+      "pairsLeft": "Pairs left:",
+      "pairs": "{count, plural, one {# pair} other {# pairs}}",
+      "howTo": "Connect 2 identical tiles with at most 2 turns",
+      "hintTitle": "Hint (max 3 for the run)",
+      "hint": "Hint",
+      "cleared": {
+        "stamp": "Clear",
+        "title": "Level {level} cleared!",
+        "campaign": "Congratulations! You conquered the main campaign! Ready for Endless Mode?",
+        "endless": "Endless loop master! You completed {name}.",
+        "normal": "You have successfully conquered {name}.",
+        "timeBonus": "Time bonus",
+        "total": "Total score",
+        "next": "Next: Level {level}",
+        "saved": "Saved!",
+        "save": "Save progress",
+        "saveExit": "Save & exit"
+      },
+      "endlessCta": "Enter Endless Mode (Level 7)",
+      "finalScore": "Final score",
+      "over": {
+        "aria": "Time's up",
+        "stamp": "Time!",
+        "title": "Time's up!",
+        "body": "You reached Level {level} ({name})."
+      },
+      "victory": {
+        "aria": "All stages cleared",
+        "title": "Onet master!",
+        "body": "Incredible! You have conquered all 6 stages of Pikachu!",
+        "again": "Play again from Level 1"
+      },
+      "login": {
+        "title": "Level cleared!",
+        "over": "You scored {score, number} points! Choose a username to save your score to the leaderboard.",
+        "cleared": "Level {level} conquered with {score, number} points! Choose a username to save your progress."
+      }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "Jungle Hatchling",
+        "l2": "Raptor Scout",
+        "l3": "T-Rex Hunter",
+        "l4": "Apex Predator",
+        "l5": "Meteor Survivor"
+      },
+      "level": "Level {level}",
+      "levelNamed": "Level {level}: {name}",
+      "canvas": {
+        "ceilingSliding": "CEILING SLIDING DOWN!",
+        "dropIn": "DROP IN {seconds}s",
+        "danger": "DANGER ZONE",
+        "next": "NEXT",
+        "dropping": "DROPPING!",
+        "fouls": "FOULS",
+        "ceilingDropped": "CEILING DROPPED!",
+        "timeUp": "TIME'S UP! CEILING DROPPING...",
+        "missed": "MISSED SHOTS! CEILING DROPPING...",
+        "combo": "+{points} ({mult}x COMBO!)",
+        "timeBonus": "+{seconds}s TIME!",
+        "levelUp": "LEVEL {level}: {name}!",
+        "dropBonus": "+{points} DROP BONUS!",
+        "allCleared": "ALL EGGS CLEARED! +1000",
+        "victory": "VICTORY!",
+        "gameOver": "GAME OVER",
+        "score": "Score: {score}",
+        "stats": "Popped: {popped}  •  Dropped: {dropped}  •  Max combo: {combo}x",
+        "playAgain": "Click to play again",
+        "paused": "PAUSED",
+        "pausedHint": "Press P or click Resume"
+      },
+      "loginSubtitle": "You scored {score, number} points in Dino Egg Pop! Choose a username to save your score to the leaderboard.",
+      "back": "Back to games",
+      "leaderboard": "Leaderboard",
+      "mute": "Mute sound (M)",
+      "unmute": "Unmute sound (M)",
+      "pauseKey": "Pause (P)",
+      "resumeKey": "Resume (P)",
+      "restartKey": "Restart game (R)",
+      "dropIn": "Drop in",
+      "timeOnPop": "+Time on pop",
+      "missTolerance": "Miss tolerance",
+      "combo": "Combo",
+      "intro": "Aim with your mouse, bounce off walls, and match 3 or more eggs of the same color!",
+      "playNow": "Play now",
+      "paused": "Game paused",
+      "pausedHint": "Press P or click below to resume",
+      "resume": "Resume",
+      "victoryTitle": "Victory! All cleared",
+      "victoryBody": "Outstanding shooting! You cleared all eggs on the board.",
+      "reached": "Level {level} ({name}) reached!",
+      "maxCombo": "Max combo",
+      "popped": "Popped:",
+      "dropped": "Dropped:",
+      "signIn": "Sign in to save high score",
+      "saved": "Score saved to the leaderboard",
+      "howTo": {
+        "title": "How to play",
+        "aim": "<b>No guide line</b>: classic arcade aiming by eye & intuition. Rotate the cannon barrel!",
+        "timer": "<b>Drop timer</b>: the ceiling slides down when the timer reaches 0 or fouls run out!",
+        "bonus": "<b>+Time bonus</b>: popping match-3 clusters adds +2s to +4s!",
+        "levels": "<b>Level scaling</b>: higher scores unlock purple & orange eggs with faster drop timers!",
+        "danger": "<b>Danger zone</b>: don't let eggs cross the red deadline at the bottom!"
+      },
+      "keys": {
+        "title": "Keyboard shortcuts",
+        "pause": "Pause / resume",
+        "mute": "Toggle mute"
+      }
+    },
+    "neonsnake": {
+      "loginSubtitle": "You scored {score} in Neon Snake! Sign in to save your score to the leaderboard.",
+      "subtitle": "Slither through the grid, absorb energy cells, and chase your high score.",
+      "steer": "steer",
+      "pauseHint": "pause",
+      "pause": "Pause",
+      "resume": "Resume",
+      "pauseKey": "Pause (Space)",
+      "resumeKey": "Resume (Space)",
+      "mute": "Mute audio",
+      "unmute": "Unmute audio",
+      "muteKey": "Mute audio (M)",
+      "unmuteKey": "Unmute audio (M)",
+      "ready": "Ready to glide?",
+      "intro": "Guide your neon serpent through the cyber grid. Absorb glowing energy cells without colliding into the perimeter or your own trail.",
+      "start": "Start run",
+      "suspended": "Run suspended",
+      "systemPaused": "System paused",
+      "quit": "Quit",
+      "reason": {
+        "wall": "Hit the boundary",
+        "self": "Hit your own trail",
+        "victory": "Cyberspace mastered — victory!",
+        "lost": "Signal lost"
+      },
+      "length": "Length",
+      "move": {
+        "up": "Move up",
+        "left": "Move left",
+        "right": "Move right",
+        "down": "Move down"
+      }
+    },
+    "blockdrop": {
+      "saveTitle": "Save your high score!",
+      "loginSubtitle": "Awesome! You scored {score, number} points and cleared {lines, plural, one {# line} other {# lines}}! Sign in now to save your score to the global leaderboard.",
+      "subtitle": "Stack blocks, clear lines, and conquer escalating speeds",
+      "pause": "Pause",
+      "resume": "Resume game",
+      "pauseKey": "Pause game (P)",
+      "resumeKey": "Resume game (P)",
+      "restart": "Restart game",
+      "bestLabel": "Best:",
+      "level": "Level",
+      "speed": "Speed: {n}x",
+      "lines": "Lines",
+      "toNext": "To next: {n}",
+      "clear": {
+        "quad": "QUAD CLEAR! +800",
+        "triple": "TRIPLE CLEAR! +500",
+        "double": "DOUBLE CLEAR! +300",
+        "single": "LINE CLEAR! +100"
+      },
+      "paused": "Paused",
+      "pausedHint": "Take a breath. Press P or the button below to resume.",
+      "overBody": "The stack reached the top!",
+      "signIn": "Sign in to save high score",
+      "saving": "Saving score…",
+      "saved": "Score saved to the leaderboard",
+      "saveError": "Could not save score",
+      "leaderboard": "Leaderboard",
+      "next": "Next block",
+      "pieces": {
+        "I": "Skyline Beam",
+        "J": "Cobalt Hook",
+        "L": "Amber Angle",
+        "O": "Solar Cube",
+        "S": "Emerald Serpent",
+        "T": "Amethyst Crest",
+        "Z": "Ruby Zag"
+      },
+      "controls": "Controls",
+      "keys": {
+        "move": "Move",
+        "rotate": "Rotate",
+        "softDrop": "Soft drop",
+        "hardDrop": "Hard drop",
+        "left": "Move left",
+        "right": "Move right"
+      }
+    },
+    "brickbreaker": {
+      "pickup": {
+        "laser": "LASER CANNON",
+        "multiball": "MULTI-BALL",
+        "expand": "EXPAND PADDLE",
+        "fireball": "FIREBALL",
+        "slow": "SLOW MOTION",
+        "life": "EXTRA LIFE",
+        "bomb": "CYBER BOMB"
+      },
+      "loginSubtitle": "You scored {score, number}! Choose a username to save your score to the global leaderboard.",
+      "subtitle": "Shatter glass bricks, master deflection angles, and chase high score combos.",
+      "stage": "Stage",
+      "bar": {
+        "move": "move",
+        "launch": "launch / laser",
+        "drag": "drag to steer"
+      },
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "shields": "Shields",
+      "shieldsAria": "{count, plural, one {# shield} other {# shields}}",
+      "badge": {
+        "laser": "LASER {s}s",
+        "expand": "EXPAND {s}s",
+        "fireball": "FIREBALL"
+      },
+      "arena": "Brick Breaker arena",
+      "ready": "Ready to break?",
+      "intro": "Shatter glass bricks, collect power-up modules, and master paddle deflection physics.",
+      "introMove": "Move paddle:",
+      "introMoveKeys": "[A] / [D] or drag",
+      "introLaunch": "Launch & fire:",
+      "introLaunchKeys": "[Space] or click",
+      "rules": "Rules & guide",
+      "paused": "Game paused",
+      "pausedHint": "Press [P] or click Resume to continue.",
+      "resume": "Resume",
+      "clear": {
+        "title": "Stage {stage} complete!",
+        "campaign": "All 15 handcrafted stages cleared! Entering Endless Mode.",
+        "endless": "Endless sector cleared. Power-ups reset.",
+        "normal": "Sector cleared. Power-ups reset.",
+        "bonus": "Sector bonus",
+        "total": "Total score",
+        "next": "Continue to stage {stage}"
+      },
+      "bricksBroken": "Bricks broken",
+      "maxCombo": "Max combo",
+      "bestScore": "Best score:",
+      "stageReached": "Stage reached",
+      "stageN": "Stage {stage}",
+      "touchHint": "Touch and drag anywhere on screen to steer the paddle • Tap to launch/fire",
+      "guide": {
+        "title": "HOW TO PLAY",
+        "subtitle": "Master paddle angles, shatter bricks & chain combos",
+        "close": "Close guide",
+        "tabs": {
+          "basics": "Basics",
+          "angles": "Angles",
+          "bricks": "Bricks",
+          "powerups": "Power-ups"
+        },
+        "objective": "Primary objective",
+        "objectiveBody": "Deflect the glowing balls with your paddle to shatter every breakable glass brick. Clear each stage to move through endless sectors!",
+        "desktop": "Desktop controls",
+        "d1": "<b>[A] / [D]</b> or <b>[←] / [→]</b>: move paddle",
+        "d2": "<b>Mouse drag</b>: steer the paddle directly",
+        "d3": "<b>[Space] / click</b>: launch the ball & fire lasers",
+        "d4": "<b>[P]</b>: pause / resume",
+        "mobile": "Mobile controls",
+        "m1": "<b>Touch & drag</b>: smooth paddle tracking",
+        "m2": "<b>LAUNCH / FIRE button</b>: launch & blast lasers",
+        "m3": "<b>Tap the screen</b>: quick one-tap laser fire",
+        "shields": "Shield system (lives)",
+        "shieldsBody": "You start with 3 heart shields. If every ball falls below the paddle, you lose 1 life and get a fresh ball. The game ends when all shields are gone!",
+        "angles": "Paddle angle physics",
+        "anglesBody": "The ball does not bounce symmetrically! Its path depends on <b>where it strikes your paddle</b>.",
+        "diagram": "Paddle deflection diagram",
+        "sharpLeft": "Sharp left",
+        "vertical": "Straight up",
+        "sharpRight": "Sharp right",
+        "edge": "EDGE",
+        "sweet": "SWEET SPOT",
+        "center": "<b>Center hit:</b> sends the ball straight up into the middle cluster.",
+        "edgeHit": "<b>Edge hit:</b> sends the ball at steep sideways angles — essential for slipping behind brick barricades and carving up the ceiling!",
+        "b": {
+          "normal": "Sky glass (normal)",
+          "normalBody": "1 hit to shatter • 100 pts",
+          "strong": "Lavender (reinforced)",
+          "strongBody": "2 hits required • 200 pts",
+          "explosive": "Blush (explosive)",
+          "explosiveBody": "Chain blasts its neighbors! • 300 pts",
+          "steel": "Titanium barrier",
+          "steelBody": "Indestructible • deflects the ball",
+          "star": "Golden star (power-up)",
+          "starBody": "Always drops a special capsule! • 250 pts"
+        },
+        "combo": "Combo multiplier",
+        "comboBody": "Breaking several bricks in one volley before the ball returns to the paddle multiplies your points up to <b>5.0x</b>!",
+        "p": {
+          "laser": "Laser cannons (3s)",
+          "laserBody": "Twin blasters. Shoot with Space or a tap!",
+          "multi": "Multi-ball",
+          "multiBody": "Spawns 2 extra balls at once.",
+          "expand": "Expand paddle (6s)",
+          "expandBody": "Makes the paddle 40% wider.",
+          "fire": "Fireball (5s)",
+          "fireBody": "Rips through bricks without bouncing.",
+          "slow": "Slow motion (10s)",
+          "slowBody": "Slows the ball for pinpoint aiming.",
+          "life": "Shield restore",
+          "lifeBody": "Restores +1 heart shield (up to 5)."
+        },
+        "engine": "Smooth on any device",
+        "engineBody": "No shadow blur, batched drawing and a HUD updated every 120 ms keep a steady 60 FPS on any laptop or phone!",
+        "gotIt": "Got it! Let's play"
+      }
+    },
+    "spaceinvaders": {
+      "fx": {
+        "ufoRush": "BONUS EVENT: UFO TREASURE RUSH!",
+        "meteorEvent": "SPECIAL EVENT: METEOR CROSSFIRE!",
+        "cometEvent": "SPECIAL EVENT: COMET STORM!",
+        "eco": "ECO MODE (60 FPS)",
+        "hq": "HQ GRAPHICS",
+        "hyper": "HYPER PLASMA LASER! (3.0s)",
+        "golden": "GOLDEN TRIPLE OVERDRIVE!",
+        "triple": "TRIPLE LASER (8.5s)",
+        "rapid": "RAPID OVERDRIVE (7.5s)",
+        "turbo": "TURBO SPEED +30% (9s)",
+        "shieldUp": "+30 SHIELD",
+        "hyperUp": "+1 HYPER LASER",
+        "shipUp": "+1 EXTRA SHIP",
+        "damagedReset": "SHIP DAMAGED! WEAPON RESET",
+        "damaged": "SHIP DAMAGED!",
+        "quota": "QUOTA MET! CLEAR REMAINING HAZARDS",
+        "mystery": "MYSTERY SHIP DETECTED!",
+        "overdrive": "OVERDRIVE ENGAGED!",
+        "cloak": "CLOAK ENGAGED",
+        "sniper": "SNIPER AMBUSH!",
+        "p2a": "PHASE 2: CLUSTER MORTARS & WINGMEN!",
+        "p2b": "PHASE 2: SOLAR FLARE BEAM SWEEP!",
+        "p2c": "PHASE 2: BLOODSEEKER SWARM!",
+        "p2d": "PHASE 2: SCISSOR MATRIX & BLINK!",
+        "p2e": "PHASE 2: QUAD DEATH BEAMS & VORTEX!",
+        "p3a": "PHASE 3: SIEGE OVERDRIVE BARRAGE!",
+        "p3b": "PHASE 3: SUPERNOVA INFERNO!",
+        "p3c": "PHASE 3: SUPERSONIC DIVE BLITZ!",
+        "p3d": "PHASE 3: DIMENSIONAL TEMPEST!",
+        "p3e": "PHASE 3: VOID CITADEL COLLAPSE!",
+        "escort": "ESCORT DRONE REINFORCEMENT",
+        "emp": "EMP PULSE!",
+        "apex": "APEX DETONATION!",
+        "blink": "QUANTUM BLINK!",
+        "blinkAmbush": "QUANTUM BLINK AMBUSH!",
+        "warp": "WARP SHIFT!",
+        "singularity": "SUPERMASSIVE SINGULARITY COLLAPSE!",
+        "squadron": "SQUADRON ELIMINATED! CLEAR REMAINING METEORS",
+        "shieldDestroyed": "SHIELD DESTROYED!",
+        "hitSolar": "SOLAR FLARE BEAM! -45 SHIELD",
+        "hitScissorSolar": "SCISSOR SOLAR BEAM! -45 SHIELD",
+        "hitScissor": "SCISSOR LASER HIT! -45 SHIELD",
+        "hitVoid": "VOID MEGA-BEAM HIT! -50 SHIELD",
+        "hitOrbital": "ORBITAL STRIKE HIT! -48 SHIELD",
+        "asteroidBelt": "ASTEROID BELT!",
+        "meteorCrossfire": "METEOR CROSSFIRE!",
+        "looped": "{name} [L{loop}]",
+        "weapon": "WEAPON UPGRADE: LV.{level}!",
+        "loop": "LOOP {loop} ENGAGED! ENEMY FLEET OVERCLOCKED",
+        "mainBoss": "MAIN BOSS: {name}",
+        "miniBoss": "MINI-BOSS: {name}",
+        "special": "SPECIAL: {name}",
+        "sectorOverlord": "SECTOR {sector} OVERLORD",
+        "levelCleared": "LEVEL {level} CLEARED!",
+        "levelStart": "LEVEL {level}: {name}",
+        "overlordDown": "OVERLORD DESTROYED! +{points}",
+        "miniBossDown": "MINI-BOSS DESTROYED! +{points}",
+        "shieldHit": "SHIELD -{n}"
+      },
+      "names": {
+        "frontier": "ORBITAL FRONTIER",
+        "solarForge": "SOLAR FORGE",
+        "crimsonNebula": "CRIMSON NEBULA",
+        "quantumRift": "QUANTUM RIFT",
+        "voidCitadel": "VOID CITADEL",
+        "vanguard": "ORBITAL VANGUARD",
+        "asteroidBelt": "ASTEROID BELT",
+        "meteorCrossfire": "METEOR CROSSFIRE",
+        "chevron": "CHEVRON WEDGE",
+        "vortex": "ORBITAL VORTEX",
+        "twinFlank": "TWIN FLANK WINGS",
+        "serpent": "SERPENT CONVOY",
+        "diamond": "DIAMOND FORTRESS",
+        "sniperMatrix": "SNIPER MATRIX",
+        "bastion": "BASTION SHIELD WALL",
+        "bomberHive": "BOMBER HIVE",
+        "pincer": "PINCER SWEEP",
+        "dive": "DIVE SQUADRON",
+        "interceptor": "INTERCEPTOR SWARM",
+        "phalanx": "TACTICAL PHALANX",
+        "ufoRush": "UFO TREASURE RUSH",
+        "cometStorm": "COMET STORM GAUNTLET",
+        "ironLeviathan": "IRON LEVIATHAN",
+        "solarHydra": "SOLAR HYDRA",
+        "crimsonOverlord": "CRIMSON OVERLORD",
+        "quantumChimera": "QUANTUM CHIMERA",
+        "omegaVoid": "OMEGA VOID EMPEROR",
+        "vulture": "VULTURE INTERCEPTOR",
+        "sunflare": "SUNFLARE CORVETTE",
+        "bloodhawk": "BLOODHAWK FRIGATE",
+        "voidStalker": "VOID STALKER",
+        "abyssal": "ABYSSAL WARDEN",
+        "railguns": "KINETIC RAILGUNS",
+        "fanVolleys": "HYDRA FAN VOLLEYS",
+        "spiral": "SPIRAL DANMAKU",
+        "quantumBlink": "QUANTUM BLINK",
+        "singularity": "GRAVITATIONAL SINGULARITY",
+        "needle": "TWIN NEEDLE STRAFE",
+        "flak": "FLAK BURST",
+        "zigzag": "ZIGZAG STRAFE",
+        "cloak": "OPTICAL CLOAK",
+        "barrier": "ORBITAL BARRIER"
+      },
+      "subtitle": "Defend Earth's orbit, dodge dive-bombing raiders, and defeat bosses.",
+      "bar": {
+        "arrows": "Arrows",
+        "move": "move",
+        "autoFire": "Auto-fire",
+        "continuous": "continuous",
+        "hyper": "hyper laser",
+        "touch": "touch & drag to glide"
+      },
+      "level": "Level",
+      "fleet": "Fleet",
+      "shield": "Shield",
+      "combo": "COMBO x{n}",
+      "killsLine": "KILLS: {n}",
+      "loop": "LOOP {n}",
+      "sector": "SECTOR {n}: {name}",
+      "meteors": "METEORS: {current} / {target}",
+      "weapon": "WPN LV.{n}",
+      "bossPhase": "{name} // PHASE {phase}",
+      "skill": {
+        "escort": "MINI-BOSS ESCORT",
+        "radial": "OVERDRIVE RADIAL",
+        "fortress": "ARMORED FORTRESS",
+        "barrage": "RADIAL BARRAGE",
+        "core": "OVERCLOCKED VOID CORE"
+      },
+      "pw": {
+        "hyper": "HYPER LASER",
+        "turbo": "TURBO SPEED +30%",
+        "goldenOverdrive": "GOLDEN OVERDRIVE",
+        "rapid": "RAPID OVERDRIVE",
+        "goldenTriple": "GOLDEN TRIPLE",
+        "triple": "TRIPLE LASER"
+      },
+      "fireHyperKey": "Fire hyper plasma laser [E]",
+      "fireHyper": "Fire hyper plasma laser",
+      "hyper": "HYPER",
+      "intro": "Command Earth's top interceptor against cybernetic alien fleets. Dodge dive-bombs and take down dreadnought bosses!",
+      "dossier": {
+        "flight": "Flight:",
+        "flightKeys": "[WASD] / arrows / touch",
+        "blaster": "Plasma blaster:",
+        "blasterKeys": "Continuous auto-fire",
+        "hyper": "Hyper laser (3s):",
+        "hyperKeys": "[E] key",
+        "pause": "Pause:"
+      },
+      "launch": "Launch starfighter",
+      "intel": "Intel & guide",
+      "signIn": "Sign in to record your high score on the leaderboard",
+      "paused": "Mission paused",
+      "pausedHint": "Press [P], [Escape] or click Resume to rejoin combat",
+      "resume": "Resume mission",
+      "restart": "Restart mission",
+      "victory": {
+        "title": "Campaign complete",
+        "body": "All 50 levels and sector overlords defeated!"
+      },
+      "finalScore": "Final score",
+      "levels": "Levels",
+      "kills": "Kills",
+      "wave": "Wave",
+      "record": "New personal record!",
+      "leaderboard": "Leaderboard",
+      "over": {
+        "title": "Defense breached",
+        "body": "Your starfighter was destroyed defending Earth's orbit!",
+        "again": "Deploy again"
+      },
+      "move": {
+        "up": "Move up",
+        "left": "Move left",
+        "right": "Move right",
+        "down": "Move down"
+      },
+      "autoFireBadge": "AUTO-FIRE",
+      "dragHint1": "Drag canvas",
+      "dragHint2": "or D-pad",
+      "ready": "{n} READY",
+      "beam": "3s beam",
+      "ecoOn": "Eco mode on: 60 FPS",
+      "ecoOff": "Click to turn on 60 FPS eco mode",
+      "eco": "ECO (60 FPS)",
+      "hq": "HQ GRAPHICS",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "pauseKey": "Pause [P]",
+      "guide": {
+        "open": "How to play / mission intel",
+        "button": "Mission intel",
+        "title": "Mission intel",
+        "subtitle": "Cyber Space Invaders field guide",
+        "close": "Close mission intel",
+        "campaign": "Endless loop campaign",
+        "campaignBody": "Fly an <b>endless 50-level loop</b> across 5 sectors (loop 2+ makes enemies faster and tougher). Expect mini-bosses or random bonus events every 5 levels, and huge sector overlord bosses every 10 levels!",
+        "controls": "Combat controls",
+        "c1": "<b>[WASD]</b> or <b>arrows</b>",
+        "c1d": "Free 2D flight",
+        "c2d": "Continuous laser blaster",
+        "c3d": "Hyper plasma laser (3.0s)",
+        "c4d": "Pause the mission",
+        "mobile": "* On phones, drag anywhere on the screen to glide or use the 4-way D-pad.",
+        "fleet": "Enemy fleet ranks",
+        "f1": "Scout & cruiser",
+        "f1d": "Agile wedge and serpent formations that dive-bomb in curved arcs.",
+        "f2": "Armored bastion",
+        "f2d": "Heavy shield bearers guarding the front line of sector 2+ fleets.",
+        "f3": "Cluster bomber & sniper",
+        "f3d": "Three-way bombers and violet marksmen that flash a warning before firing.",
+        "f4": "Mini-bosses & sector overlords",
+        "f4d": "Mini-bosses/events at levels 5, 15, 25, 35, 45; huge bosses at levels 10, 20, 30, 40, 50.",
+        "drops": "Power-up drops & ship tech",
+        "d1": "Rapid overdrive (7.5s)",
+        "d2": "Triple / golden combo (8.5s)",
+        "d3": "Turbo speed +30% (9s)",
+        "d4": "+30 shield battery",
+        "d5": "+1 hyper plasma laser charge (3.0s beam)",
+        "n1": "<b>Stage variety</b>: fight through orbital vortex rings, sniper matrices, bastion shield walls, bomber hives and meteor crossfire storms.",
+        "n2": "<b>Item magnet & homing missiles</b>: nearby power-ups drift toward your ship, and twin mini-missiles launch every 4.2s.",
+        "n3": "<b>Weapon upgrade (Lv.1–3)</b>: surviving 5 levels upgrades your main cannon (back to Lv.1 twin lasers if you lose a ship).",
+        "comboTitle": "Combo multiplier & shields",
+        "combo": "<b>Combo multiplier</b>: destroy invaders in quick succession to build your multiplier (up to <b>x5</b>). Watch the amber bar at the top — when it empties, the multiplier resets!",
+        "shield": "<b>Energy shield</b>: your shield absorbs enemy laser damage. Once it hits zero, the next hit costs one ship.",
+        "ecoTitle": "Eco mode for smooth 60 FPS",
+        "eco": "Click the <b>ECO</b> button below the game to turn off heavy blur effects and limit particles, for smooth 60 FPS play on budget laptops and phones!",
+        "ok": "Got it, ready!"
+      }
+    },
+    "tankbattle": {
+      "canvas": {
+        "overclock": "OVERCLOCK",
+        "ricochet": "RICOCHET+",
+        "repair": "REPAIR",
+        "emp": "EMP PULSE",
+        "barrier": "BARRIER",
+        "scatter": "SCATTER",
+        "warning": "WARNING · HOSTILE CORE DETECTED",
+        "sector": "SECTOR {n}",
+        "phase": "PHASE {n}",
+        "uplink": "UPLINK +{points}",
+        "bossDown": "{name} DOWN +{points, number}"
+      },
+      "bosses": "Bosses",
+      "sectors": {
+        "boot": "Boot Sector",
+        "relay": "Relay Cross",
+        "pylon": "Pylon Field",
+        "siege": "Siege Yard",
+        "firewall": "Firewall",
+        "cache": "Cache Vault",
+        "capacitor": "Capacitor Bank",
+        "prism": "Prism Well",
+        "phase": "Phase Gate",
+        "core": "Core Dump",
+        "kernel": "Kernel Bridge",
+        "archive": "Deep Archive"
+      },
+      "loginSubtitle": "You scored {score, number}! Pick a username to save it to the global leaderboard.",
+      "subtitle": "Seize uplinks, bank ricochets off steel, bring down the boss cores.",
+      "sector": "Sector",
+      "bar": {
+        "move": "move",
+        "arrows": "Arrows",
+        "mouse": "Mouse",
+        "fire": "fire",
+        "pause": "pause"
+      },
+      "restartTitle": "Restart (R): a run in progress ends and is recorded",
+      "console": "Cyber Tank console",
+      "arena": "Cyber Tank arena",
+      "idle": {
+        "title": "Deploy to the grid",
+        "body": "Capture every uplink and destroy all hostiles to clear a sector. Shells bounce once off steel; data-blocks break. Firing builds heat, and overheating locks your cannon.",
+        "boss": "<b>Boss core</b> every 4th sector. Hit it while its core glows red; white means shielded."
+      },
+      "hostiles": "Hostiles",
+      "playNow": "Play now",
+      "orPress": "or press <k></k>",
+      "paused": "Paused",
+      "resume": "Resume",
+      "pause": "Pause",
+      "keys": {
+        "resume": "resume",
+        "mute": "mute"
+      },
+      "clear": {
+        "title": "Sector {sector} clear",
+        "time": "Time",
+        "clearBonus": "Clear bonus",
+        "timeBonus": "Time bonus",
+        "noDamage": "No damage",
+        "bossBonus": "Boss bonus",
+        "next": "Next sector"
+      },
+      "kills": "Kills",
+      "newBest": "New best",
+      "bestLabel": "Best:",
+      "maxCombo": "Max combo",
+      "stick": {
+        "move": "Move",
+        "moveAria": "Move stick",
+        "aim": "Aim + fire",
+        "aimAria": "Aim and fire stick",
+        "hint": "Left stick moves · right stick aims and fires · or hold the arena to fire at a spot"
+      },
+      "standby": "Standby",
+      "uplinks": "Uplinks",
+      "uplinksAria": "Uplinks {captured} of {total} captured",
+      "hostilesAria": "{count, plural, one {# hostile left} other {# hostiles left}}",
+      "boss": {
+        "incoming": "Incoming",
+        "shielded": "Shielded",
+        "destroyed": "Destroyed",
+        "tag": "Boss",
+        "phaseAria": "Phase {phase} of {phases}",
+        "hullOf": "{name} hull",
+        "hull": "Boss hull"
+      },
+      "hull": "Hull",
+      "hullAria": "Hull {hull} of {max}",
+      "lives": "Lives",
+      "livesAria": "{count, plural, one {# life} other {# lives}}",
+      "heat": "Heat",
+      "lock": "LOCK",
+      "heatAria": "Cannon heat",
+      "overheated": "Overheated, cannon locked",
+      "combo": "Combo",
+      "powerUps": "Power-ups",
+      "power": {
+        "overclock": "Overclock",
+        "ricochet": "Ricochet+",
+        "barrier": "Barrier",
+        "scatter": "Scatter"
+      },
+      "powerActive": "{label} active, {secs} seconds left",
+      "powerInactive": "{label} inactive",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "muteKey": "Mute (M)",
+      "unmuteKey": "Unmute (M)",
+      "enemies": {
+        "skitter": {
+          "name": "Skitter",
+          "desc": "fast drone"
+        },
+        "bulwark": {
+          "name": "Bulwark",
+          "desc": "shielded front"
+        },
+        "mortar": {
+          "name": "Mortar",
+          "desc": "lobbed shells"
+        },
+        "hunter": {
+          "name": "Hunter",
+          "desc": "red aim line"
+        },
+        "ram": {
+          "name": "Ram",
+          "desc": "lane charger"
+        },
+        "sapper": {
+          "name": "Sapper",
+          "desc": "lays mines"
+        },
+        "splitter": {
+          "name": "Splitter",
+          "desc": "breaks in two"
+        },
+        "warden": {
+          "name": "Warden",
+          "desc": "shields allies"
+        },
+        "phantom": {
+          "name": "Phantom",
+          "desc": "blinks, snipes"
+        }
+      }
+    },
+    "mazemuncher": {
+      "canvas": {
+        "extraLife": "Extra life",
+        "streak": "×{mult} streak"
+      },
+      "announce": {
+        "cleared": "Stage {level} cleared. Score {score, number}.",
+        "over": "Game over. Score {score, number}, stage {level}."
+      },
+      "loginSubtitle": "You scored {score, number}! Pick a username to save it to the global leaderboard.",
+      "subtitle": "Keep a streak through every bit. Overcharge to take the sentinels down.",
+      "streakAria": "Streak multiplier ×{mult}",
+      "stage": "Stage",
+      "stageN": "Stage {level}",
+      "alert": "Alert",
+      "alertSurge": "Alert surge",
+      "lives": "Lives",
+      "livesAria": "{count, plural, one {# life} other {# lives}}",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "muteKey": "Mute (M)",
+      "unmuteKey": "Unmute (M)",
+      "pauseGame": "Pause game",
+      "resumeGame": "Resume game",
+      "pauseKey": "Pause (P)",
+      "resumeKey": "Resume (P)",
+      "restartKey": "Restart (R)",
+      "arena": "Neon Maze Muncher arena",
+      "idle": {
+        "title": "Clear the maze",
+        "body": "Every stage is a new maze. Collect every data bit while four sentinels patrol from their charging nodes. Keep moving to build a streak."
+      },
+      "legend": {
+        "bit": "Data bit × streak",
+        "core": "Overcharge core",
+        "takedown": "Takedown chain",
+        "shard": "Bonus shard"
+      },
+      "playNow": "Play now",
+      "orPress": "or press <k></k>",
+      "paused": "Paused",
+      "pausedLine": "Stage {level} · {score, number} pts",
+      "resume": "Resume",
+      "clear": {
+        "title": "Stage {level} cleared",
+        "bonus": "Clear bonus",
+        "next": "Next maze: faster sentinels, longer alerts, shorter overcharge.",
+        "button": "Next stage"
+      },
+      "newBest": "New best",
+      "bits": "Bits",
+      "takedowns": "Takedowns",
+      "shards": "Shards",
+      "keys": {
+        "arrows": "Arrows",
+        "steer": "steer",
+        "start": "start",
+        "pause": "pause",
+        "restart": "restart",
+        "mute": "mute"
+      },
+      "pad": {
+        "label": "Direction pad",
+        "up": "Up",
+        "left": "Left",
+        "right": "Right",
+        "down": "Down",
+        "hint": "Swipe on the maze or use the pad"
+      }
+    },
+    "latticeburst": {
+      "boardAria": "Lattice board, {size} by {size}, {filled} cells filled",
+      "announce": {
+        "over": "No room left. Final score {score, number}.",
+        "cleared": "Placed. {lines, plural, one {# line} other {# lines}} cleared, plus {gained, number} points. Score {score, number}.",
+        "placed": "Placed, plus {gained, number} points. Score {score, number}."
+      },
+      "loginSubtitle": "You scored {score, number}! Pick a username to save it to the global leaderboard.",
+      "subtitle": "Fit the pieces, fill rows and columns, chain the bursts.",
+      "heat": "Heat",
+      "peakHeat": "Peak heat",
+      "keys": {
+        "drag": "Drag pieces",
+        "select": "select",
+        "aim": "aim",
+        "place": "place"
+      },
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "muteKey": "Mute (M)",
+      "unmuteKey": "Unmute (M)",
+      "boardCleared": "Board cleared",
+      "saved": {
+        "title": "Welcome back",
+        "dead": "Your saved run has no moves left. Finish it to record the score.",
+        "body": "Your last run was saved. Pick up where you left off?",
+        "finish": "Finish run",
+        "continue": "Continue"
+      },
+      "pieces": "Pieces",
+      "lines": "Lines",
+      "idle": {
+        "title": "Ready?",
+        "body": "Drag the three pieces onto the grid. Full rows and columns burst. Clear several lines at once to heat up the multiplier. Your run saves itself."
+      },
+      "playNow": "Play now",
+      "confirm": {
+        "title": "Start over?",
+        "thisRun": "This run ({score, number} pts) ends here.",
+        "savedRun": "Your saved run ({score, number} pts) ends here.",
+        "stillSaved": "Its score is still saved to the leaderboard.",
+        "keep": "Keep playing",
+        "back": "Go back"
+      },
+      "over": {
+        "title": "No room left",
+        "best": "Best: <b>{score, number}</b>"
+      },
+      "slot": {
+        "piece": "Piece {n}, {blocks} blocks{state, select, selected {, selected} stuck {, fits nowhere} other {}}",
+        "empty": "Slot {n} empty"
+      },
+      "touchHint": "Drag a piece onto the grid, or tap a piece then tap a cell"
+    },
+    "nonogram": {
+      "subtitle": "Deduce numerical clues to illuminate the matrix & reveal lively pixel art",
+      "selectDifficulty": "Select difficulty",
+      "livesPerGame": "3 lives per game",
+      "levels": {
+        "easy": {
+          "name": "Easy",
+          "desc": "Quick & breezy 5×5 matrix. Perfect for beginners and fast arcade solves.",
+          "time": "~1 min"
+        },
+        "medium": {
+          "name": "Medium",
+          "desc": "Balanced 10×10 grid. Satisfying tactical deduction with multi-cell lines.",
+          "time": "~3–5 min"
+        },
+        "hard": {
+          "name": "Hard",
+          "desc": "Advanced 15×15 matrix. Deep logical cross-referencing for puzzle veterans.",
+          "time": "~8–12 min"
+        }
+      },
+      "best": "Best",
+      "playLevel": "Play {level} ({size})",
+      "guide": {
+        "left": "Left click:",
+        "fill": "Fill",
+        "right": "Right click:",
+        "cross": "Cross out",
+        "lives": "3 lives:",
+        "shake": "mistakes shake the board"
+      },
+      "howToPlay": "How to play",
+      "soundOn": "Sound: on",
+      "soundOff": "Sound: off",
+      "dealing": "Dealing today’s picture…",
+      "close": "Close",
+      "rules": {
+        "objective": "<b>1. Objective:</b> Use the numbers on each row and column to deduce and illuminate the correct neon cells, revealing a hidden pixel picture.",
+        "clues": "<b>2. Clue numbers:</b> Each number represents a consecutive run of filled cells in that row or column. For example, <code>3 1</code> means a group of 3 filled cells, followed by at least one empty cell, then 1 filled cell.",
+        "controls": "3. Controls:",
+        "fill": "<b>Left click / drag:</b> fill a cell with the picture's icon.",
+        "cross": "<b>Right click / drag:</b> mark a cell with a cross (rule out empty cells).",
+        "mistakes": "<b>4. Mistakes & hearts:</b> You start with 3 hearts. A wrong fill or cross costs 1 heart, shakes the board and corrects the cell. Lose all 3 and the game is over!",
+        "gotIt": "Got it, let's play!"
+      },
+      "backTitle": "Back to level select (Esc)",
+      "levelsLink": "Levels",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "hud": {
+        "fill": "Left click: fill",
+        "cross": "Right click: cross out"
+      },
+      "time": "Time",
+      "bestTitle": "Your best clear time for this grid size",
+      "livesAria": "{left} of 3 lives left",
+      "lifeLost": "−1 life",
+      "hints": {
+        "left": "Left click: <b>fill</b>",
+        "right": "Right click: <b>cross out</b>",
+        "drag": "Drag: <b>paint a line</b>"
+      },
+      "won": {
+        "aria": "{title} solved",
+        "stamp": "Solved",
+        "title": "{title} solved!",
+        "body": "You revealed the hidden pixel art!",
+        "record": "New fastest time!",
+        "stars": "{stars} of 3 stars",
+        "next": "Play next puzzle"
+      },
+      "mistakes": "Mistakes",
+      "changeLevel": "Change level",
+      "lost": {
+        "aria": "Out of lives",
+        "title": "Out of lives!",
+        "body": "You made 3 mistakes in this puzzle. Review the board or start fresh with a new grid!"
+      }
+    },
+    "typecomet": {
+      "canvas": {
+        "wave": "WAVE {n}",
+        "waveClear": "WAVE {n} CLEAR",
+        "clearLine": "+{bonus, number}  ·  {accuracy}% accuracy",
+        "heavy": "Heavy comet incoming",
+        "lockOn": "Type to lock on",
+        "combo": "COMBO {n}",
+        "pulse": "PULSE",
+        "attackSent": "ATTACK SENT",
+        "incoming": "INCOMING",
+        "split": "SPLIT",
+        "plusPulse": "+1 PULSE"
+      },
+      "lost": {
+        "connection": "Connection lost. The server counts a dropped connection as leaving the match.",
+        "noResult": "No result from the server. Your connection may have dropped.",
+        "words": "The word list failed to load."
+      },
+      "announceRival": "Rival {name}: {lost, select, yes {station lost} other {{shields} of 3 shields}}.",
+      "secondsLeft": "{n} seconds left.",
+      "login": {
+        "duelTitle": "Sign in to duel",
+        "duelSubtitle": "Pick a username to create or join a 1v1 room. Duel wins go on the leaderboard.",
+        "scoreSubtitle": "You scored {score, number}! Pick a username to save it to the global leaderboard."
+      },
+      "subtitle": "Type the word on each comet before it reaches your station.",
+      "wave": "Wave",
+      "duelWins": "Duel wins",
+      "assist": {
+        "learn": "Learn",
+        "hint": "Hint",
+        "master": "Master"
+      },
+      "shieldsAria": "{n} of 3 shields",
+      "combo": "Combo",
+      "pulseAria": "Fire pulse, {n} left",
+      "pulseTitle": "Pulse (Enter)",
+      "nextTarget": "Next target",
+      "nextTargetTitle": "Next target (Tab)",
+      "resume": "Resume",
+      "pause": "Pause",
+      "resumeKey": "Resume (Esc)",
+      "pauseKey": "Pause (Esc)",
+      "mute": "Mute sound",
+      "unmute": "Unmute sound",
+      "muteShort": "Mute",
+      "unmuteShort": "Unmute",
+      "vs": "vs",
+      "rival": "Rival",
+      "inputAria": "Type the comet words here",
+      "tapHint": "Tap a comet to target it and type",
+      "chooseWords": "Choose your words",
+      "assistLevel": "Assist level",
+      "assistDesc": {
+        "en": {
+          "learn": "The English word is shown under the meaning and IPA.",
+          "hint": "Letter blanks under the meaning and IPA. A late comet reveals its first letter for half points.",
+          "master": "Meaning and blanks only: recall the English word yourself."
+        },
+        "native": {
+          "learn": "The {roman} is shown under each word.",
+          "hint": "Syllable blanks. A late comet reveals its first syllable for half points.",
+          "master": "Blanks only: recall the {roman} yourself."
+        }
+      },
+      "typingHint": {
+        "en": "Each comet shows a Vietnamese meaning: type the English word.",
+        "ja": "Type the romaji (Hepburn; si, ti, tu, hu also work).",
+        "zh": "Type toneless pinyin (ü as v or u)."
+      },
+      "scoreMult": "Score <b>x{mult}</b>",
+      "playNow": "Play now",
+      "wordsFailed": "Words failed to load",
+      "loadingWords": "Loading words",
+      "orPress": "or press <k></k>",
+      "paused": "Paused",
+      "pausedLine": "Wave <b>{wave}</b>",
+      "stationLost": "Station lost",
+      "wpm": "WPM",
+      "acc": "Acc",
+      "changeWords": "Change words",
+      "imeHint": "Use a Latin keyboard layout — type the romanization, not the native script.",
+      "keys": {
+        "type": "type",
+        "next": "next target",
+        "erase": "erase",
+        "pause": "pause",
+        "pulse": "pulse"
+      },
+      "touchHint": "Tap a comet to target it · Backspace erases",
+      "wordLanguage": "Word language",
+      "langs": {
+        "en": "English",
+        "ja": "Japanese",
+        "zh": "Chinese"
+      },
+      "levelAria": "{lang} level",
+      "gameMode": "Game mode",
+      "solo": "Solo",
+      "duel": "1v1 duel",
+      "duelPanel": {
+        "title": "Duel a rival",
+        "create": "Create room",
+        "roomCode": "Room code",
+        "roomCodePlaceholder": "ROOM CODE",
+        "join": "Join",
+        "rules": "Same opening comets for both. Every 20-key combo, and every heavy comet you type down, sends a heavy comet to your rival (at most one every 1.5 s). Lose your station and you lose; after 3:00 the higher score wins. No pausing: a tab hidden for 5 s forfeits.",
+        "startsIn": "Duel starts in",
+        "vs": "vs <b>{name}</b>",
+        "rival": "rival",
+        "countdownHint": "Combos send heavy comets across. Keep your station alive.",
+        "leaveForfeit": "Leave (forfeit)",
+        "interrupted": "Duel interrupted",
+        "backToLobby": "Back to lobby",
+        "waitingResult": "Waiting for the result…",
+        "leave": "Leave",
+        "copied": "Link copied",
+        "copyLink": "Copy invite link",
+        "waitingRival": "Waiting for a rival to join…",
+        "rivalFound": "Rival found, starting…",
+        "leaveRoom": "Leave room"
+      },
+      "result": {
+        "draw": "Draw",
+        "victory": "Victory",
+        "defeat": "Defeat",
+        "rivalStation": "Your rival's station fell.",
+        "myStation": "Your station fell.",
+        "rivalLeft": "Your rival left the match.",
+        "iLeft": "You left the match.",
+        "rivalHid": "Your rival hid their game and forfeited.",
+        "iHid": "Your tab was hidden too long: forfeited.",
+        "timeDraw": "Time's up: dead even.",
+        "timeScore": "Time's up: the higher score wins.",
+        "you": "You",
+        "ready": "Ready",
+        "accept": "Accept",
+        "rematch": "Rematch",
+        "rivalGone": "Your rival left the room.",
+        "waitingAccept": "Waiting for {name} to accept…",
+        "wantsRematch": "{name} wants a rematch.",
+        "column": "wave {wave} · {lost, select, yes {station lost} other {{shields} shields}}"
+      }
+    }
+  }
+}

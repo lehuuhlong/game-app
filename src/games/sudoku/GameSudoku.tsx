@@ -14,6 +14,7 @@ import { useDailyMode } from '@/components/daily/DailyContext';
 import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, LABEL } from '@/components/wall/ui';
 import { isTypingTarget } from '@/lib/keyTargets';
+import { useTranslations } from 'next-intl';
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -73,38 +74,17 @@ const TrophyIcon = () => (
 
 // ── Difficulty config ─────────────────────────────────────────────────────────
 
-const DIFFICULTY_CONFIG: Record<
-  Difficulty,
-  {
-    label: string;
-    textColor: string;
-    description: string;
-    time: string;
-  }
-> = {
-  easy: {
-    label: 'Easy',
-    textColor: 'text-accent',
-    description: '35 cells filled. Perfect for beginners.',
-    time: '~10 min',
-  },
-  medium: {
-    label: 'Medium',
-    textColor: 'text-foreground',
-    description: '45 cells filled. A satisfying challenge.',
-    time: '~20 min',
-  },
-  hard: {
-    label: 'Hard',
-    textColor: 'text-pen',
-    description: '55 cells filled. For experienced players.',
-    time: '~40 min',
-  },
+const DIFFICULTY_CONFIG: Record<Difficulty, { textColor: string; filled: number; minutes: number }> = {
+  easy: { textColor: 'text-accent', filled: 35, minutes: 10 },
+  medium: { textColor: 'text-foreground', filled: 45, minutes: 20 },
+  hard: { textColor: 'text-pen', filled: 55, minutes: 40 },
 };
 
 // ── Level Select Screen ───────────────────────────────────────────────────────
 
 function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void | Promise<void> }) {
+  const t = useTranslations('play.sudoku');
+  const tc = useTranslations('play.common');
   const [selected, setSelected] = useState<Difficulty>('easy');
 
   return (
@@ -114,12 +94,12 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void | 
         <h1 className="font-hand text-[clamp(2.4rem,5vw,3.25rem)] font-bold leading-tight tracking-[-0.005em] text-accent">
           Sud<span className="text-pen">oku</span>
         </h1>
-        <p className="text-foreground-secondary mt-2 text-sm">Fill every row, column and 3×3 box with digits 1–9</p>
+        <p className="text-foreground-secondary mt-2 text-sm">{t('subtitle')}</p>
       </div>
 
       {/* Difficulty selection */}
       <div className="w-full space-y-3">
-        <p className={`${LABEL} text-center text-pen`}>Choose difficulty</p>
+        <p className={`${LABEL} text-center text-pen`}>{t('chooseLevel')}</p>
         <div className="grid grid-cols-3 gap-3">
           {(['easy', 'medium', 'hard'] as Difficulty[]).map((diff) => {
             const c = DIFFICULTY_CONFIG[diff];
@@ -137,9 +117,9 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void | 
               >
                 {/* The highlighter swipe slides to the chosen level (DESIGN.md "Sliding indicators") */}
                 {isActive && <SegmentPill id="sudoku-level" className="rounded-[6px] opacity-60" />}
-                <span className={`relative font-hand text-[22px] font-bold leading-none ${c.textColor}`}>{c.label}</span>
-                <span className="relative text-center text-[11px] leading-tight opacity-80">{c.description}</span>
-                <span className="relative font-hand text-[13px] font-bold opacity-80">{c.time}</span>
+                <span className={`relative font-hand text-[22px] font-bold leading-none ${c.textColor}`}>{t(`levels.${diff}`)}</span>
+                <span className="relative text-center text-[11px] leading-tight opacity-80">{t(`levelHints.${diff}`, { filled: c.filled })}</span>
+                <span className="relative font-hand text-[13px] font-bold opacity-80">{t('levelTime', { minutes: c.minutes })}</span>
               </button>
             );
           })}
@@ -151,7 +131,7 @@ function LevelSelectScreen({ onStart }: { onStart: (diff: Difficulty) => void | 
         onClick={() => onStart(selected)}
         className={`btn-ink h-12 w-full max-w-xs text-[17px] ${FOCUS}`}
       >
-        Start Game
+        {tc('startGame')}
       </button>
     </div>
   );
@@ -203,6 +183,8 @@ export function GameSudoku() {
   );
 
   // Daily Challenge: deal the day's puzzle at its fixed difficulty, skipping the level select.
+  const t = useTranslations('play.sudoku');
+  const tc = useTranslations('play.common');
   const daily = useDailyMode();
   const dailyStartedRef = useRef(false);
   const [menuOpened, setMenuOpened] = useState(false);
@@ -395,7 +377,7 @@ export function GameSudoku() {
   // ── Menu screen ────────────────────────────────────────────────────
   if (gameState === 'menu') {
     if (daily && !menuOpened) {
-      return <p className="py-24 text-center text-sm text-foreground-secondary">Dealing today’s puzzle…</p>;
+      return <p className="py-24 text-center text-sm text-foreground-secondary">{t('dealing')}</p>;
     }
     return (
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
@@ -426,12 +408,12 @@ export function GameSudoku() {
           >
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
-          <span>Menu</span>
+          <span>{t('menu')}</span>
         </button>
 
         {/* Difficulty badge */}
         <span className={`stamp h-auto w-auto rounded-[6px] border-2 px-2.5 py-0.5 text-[14px] [--stamp-rot:-3deg] ${cfg.textColor}`}>
-          {cfg.label}
+          {t(`levels.${difficulty}`)}
         </span>
 
         {/* New game */}
@@ -453,7 +435,7 @@ export function GameSudoku() {
             <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
             <path d="M21 3v5h-5" />
           </svg>
-          <span>New</span>
+          <span>{t('new')}</span>
         </button>
       </div>
 
@@ -478,7 +460,7 @@ export function GameSudoku() {
       </div>
 
       {/* Keyboard hint */}
-      <p className="text-xs text-foreground-muted/50 mt-1 hidden sm:block">Arrow keys to navigate · N to toggle notes · Backspace to erase</p>
+      <p className="text-xs text-foreground-muted/50 mt-1 hidden sm:block">{t('keysHint')}</p>
 
       {/* Board */}
       <div className="w-full relative flex flex-col items-center">
@@ -512,11 +494,11 @@ export function GameSudoku() {
                   aria-hidden="true"
                   className="stamp stamp-in absolute -right-3 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.25s] [--stamp-rot:12deg]"
                 >
-                  Solved
+                  {t('stamp')}
                 </span>
-                <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">Solved!</h2>
+                <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">{t('solved')}</h2>
                 <p className="text-sm text-[#5b5230] mb-1">
-                  Difficulty: <span className="font-bold text-[#2b2614]">{cfg.label}</span>
+                  {t.rich('difficultyLine', { level: () => <span className="font-bold text-[#2b2614]">{t(`levels.${difficulty}`)}</span> })}
                 </p>
                 {savedTime !== null && (
                   <p className="mb-4 flex items-center gap-1.5 font-mono text-lg font-bold tabular-nums text-[#2b2614]">
@@ -528,10 +510,10 @@ export function GameSudoku() {
                 )}
                 <div className="flex gap-3">
                   <button onClick={openMenu} className={`btn-pencil h-11 px-5 text-[14px] ${FOCUS}`}>
-                    Menu
+                    {t('menu')}
                   </button>
                   <button onClick={() => void beginGame()} className={`btn-ink h-11 px-5 text-[14px] ${FOCUS}`}>
-                    Play Again
+                    {tc('playAgain')}
                   </button>
                 </div>
               </motion.div>
@@ -561,14 +543,14 @@ export function GameSudoku() {
                 >
                   {MAX_ERRORS}/{MAX_ERRORS}
                 </span>
-                <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">Game Over</h2>
-                <p className="text-sm text-[#5b5230] mb-4">You made {MAX_ERRORS} mistakes. Better luck next time!</p>
+                <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">{tc('gameOver')}</h2>
+                <p className="text-sm text-[#5b5230] mb-4">{t('lostLine', { count: MAX_ERRORS })}</p>
                 <div className="flex gap-3">
                   <button onClick={openMenu} className={`btn-pencil h-11 px-5 text-[14px] ${FOCUS}`}>
-                    Menu
+                    {t('menu')}
                   </button>
                   <button onClick={() => void beginGame()} className={`btn-ink h-11 px-5 text-[14px] ${FOCUS}`}>
-                    Try Again
+                    {tc('tryAgain')}
                   </button>
                 </div>
               </motion.div>
@@ -585,7 +567,7 @@ export function GameSudoku() {
         <LoginModal
           onClose={() => setShowLogin(false)}
           onSuccess={() => setShowLogin(false)}
-          subtitle="Log in to save your Sudoku time to the leaderboard!"
+          subtitle={t('loginSubtitle')}
         />
       )}
     </div>

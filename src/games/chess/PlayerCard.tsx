@@ -3,6 +3,7 @@
 import React from "react";
 import { CapturedTray } from "./CapturedTray";
 import type { ChessColor } from "@/types/socket";
+import { useTranslations } from "next-intl";
 
 interface PlayerCardProps {
   username: string;
@@ -35,6 +36,7 @@ export function PlayerCard({
   timerActive,
   showClock = true,
 }: PlayerCardProps) {
+  const t = useTranslations("play.chess");
   const isWhite = color === "w";
   const initial = username ? username[0].toUpperCase() : "P";
 
@@ -80,7 +82,7 @@ export function PlayerCard({
             className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 ${
               isWhite ? "border-foreground/70 bg-surface" : "border-surface bg-foreground"
             }`}
-            title={isWhite ? "White Pieces" : "Black Pieces"}
+            title={isWhite ? t("card.whitePieces") : t("card.blackPieces")}
           />
 
           {/* Active Turn Pulsing Indicator */}
@@ -99,11 +101,11 @@ export function PlayerCard({
             </span>
             {isMe && (
               <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-accent/15 text-accent border border-accent/30 uppercase tracking-wider">
-                You
+                {t("card.you")}
               </span>
             )}
             <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-hover text-foreground-secondary border border-border">
-              {isWhite ? "White" : "Black"}
+              {isWhite ? t("white") : t("black")}
             </span>
           </div>
 
@@ -121,7 +123,7 @@ export function PlayerCard({
               ? activeTimerStyle
               : "border-border bg-surface text-foreground-secondary font-medium"
           }`}
-          title={isCurrentTurn ? "Active clock" : "Remaining clock"}
+          title={isCurrentTurn ? t("card.activeClock") : t("card.remainingClock")}
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
             <circle cx="12" cy="13" r="8" />

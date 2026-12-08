@@ -8,6 +8,7 @@ import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import PlayerProgress from '@/models/PlayerProgress';
 import { toPublicProgress } from '@/lib/progression/serialize';
+import { getProgressText } from '@/i18n/serverProgressText';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
     const user = await User.findOne({ username }).select('_id').lean();
     if (!user) return NextResponse.json({ progress: null });
     const p = await PlayerProgress.findOne({ userId: user._id });
-    return NextResponse.json({ progress: p ? toPublicProgress(p) : null });
+    return NextResponse.json({ progress: p ? toPublicProgress(p, await getProgressText()) : null });
   } catch (err) {
     console.error('GET /api/progress/public error:', err);
     return NextResponse.json({ error: 'Server error' }, { status: 500 });

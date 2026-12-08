@@ -10,6 +10,7 @@
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocale } from "next-intl";
 import type { ClientProgress } from "@/lib/progression/serialize";
 import { useAuth } from "@/components/auth";
 import { ToastStack, type Toast } from "./ToastStack";
@@ -32,6 +33,8 @@ const WATCHED = /\/api\/matches(\?|$)|\/api\/users\/[^/]+\/score(\?|$)/;
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
+  // Names and lines arrive in the interface language: load again when it changes.
+  const locale = useLocale();
   // Progress is stored with the account it belongs to, so a sign-out or account switch
   // hides the old data at once without clearing state from an effect.
   const [owned, setOwned] = useState<{ uid: string; data: ClientProgress } | null>(null);
@@ -119,12 +122,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setOwned((o) => (o ? { ...o, data: { ...o.data, coins } } : o));
   }, []);
 
-  // Load on sign-in / account switch; clear on sign-out.
+  // Load on sign-in / account switch / language change; clear on sign-out.
   useEffect(() => {
     if (!userId) return;
     const t = setTimeout(() => void refresh(), 0);
     return () => clearTimeout(t);
-  }, [userId, refresh]);
+  }, [userId, refresh, locale]);
 
   // Refresh after any finished run, wherever it was posted from.
   useEffect(() => {

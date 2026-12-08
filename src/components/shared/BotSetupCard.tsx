@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useTranslations } from "next-intl";
 import { BOT_LEVELS, type BotLevel } from "@/lib/botMatch";
 import { SegmentPill } from "@/components/wall/Segment";
 import { BTN_PRIMARY, FOCUS, HEADING, LABEL } from "@/components/wall/ui";
@@ -110,6 +111,8 @@ export function BotSetupCard<S extends string>({
   onStart,
   section = false,
 }: BotSetupCardProps<S>) {
+  const t = useTranslations("botSetup");
+  const levels = BOT_LEVELS.map((l) => ({ id: l.id, label: t(`levels.${l.id}`) }));
   const [level, setLevel] = useState<BotLevel>("medium");
   const [side, setSide] = useState<S>(defaultSide);
 
@@ -135,38 +138,37 @@ export function BotSetupCard<S extends string>({
           <circle cx="15" cy="14" r="1.2" fill="currentColor" stroke="none" />
           <path d="M2 13v3M22 13v3" />
         </svg>
-        <h2 className={`${HEADING} text-[1.6rem] leading-none`}>Play vs Bot</h2>
+        <h2 className={`${HEADING} text-[1.6rem] leading-none`}>{t("title")}</h2>
       </div>
       <p className="text-sm text-foreground-secondary">
-        Practice against the computer. Games are saved to your match history but never count
-        toward the leaderboard.
+        {t("intro")}
       </p>
 
       <fieldset className="space-y-2">
         <legend className={`mb-2 ${LABEL} text-pen`}>
-          Difficulty
+          {t("difficulty")}
         </legend>
         <RovingRadioGroup
-          options={BOT_LEVELS}
+          options={levels}
           value={level}
           onChange={setLevel}
-          label="Difficulty"
+          label={t("difficulty")}
           columns={3}
         />
         <p className="font-hand text-[14px] text-foreground-muted">
-          {BOT_LEVELS.find((l) => l.id === level)?.hint}
+          {t(`hints.${level}`)}
         </p>
       </fieldset>
 
       <fieldset>
         <legend className={`mb-2 ${LABEL} text-pen`}>
-          You play
+          {t("youPlay")}
         </legend>
         <RovingRadioGroup
           options={sides}
           value={side}
           onChange={setSide}
-          label="Your side"
+          label={t("yourSide")}
         />
       </fieldset>
 
@@ -175,11 +177,11 @@ export function BotSetupCard<S extends string>({
         onClick={() => onStart(level, side)}
         className={`${BTN_PRIMARY} w-full`}
       >
-        Start Practice Game
+        {t("start")}
       </button>
       {!signedIn && (
         <p className="text-center font-hand text-[14px] text-foreground-muted">
-          Sign in to keep your bot games in your match history.
+          {t("signInHint")}
         </p>
       )}
     </div>
@@ -190,16 +192,8 @@ export type BotSaveState = "idle" | "saving" | "saved" | "failed" | "guest";
 
 /** One-line status under a finished bot game's result. */
 export function BotSaveNote({ state }: { state: BotSaveState }) {
-  const text =
-    state === "saving"
-      ? "Saving to your match history..."
-      : state === "saved"
-        ? "Saved to your match history. Not ranked."
-        : state === "failed"
-          ? "Could not save this game to your history."
-          : state === "guest"
-            ? "Sign in to keep bot games in your match history."
-            : "";
+  const t = useTranslations("botSetup.save");
+  const text = state === "idle" ? "" : t(state);
   if (!text) return null;
   return (
     <p

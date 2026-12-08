@@ -6,8 +6,11 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth";
 import { useGameSession } from "@/hooks/useGameSession";
 import { ContinueOffer, useContinue } from "@/components/progress";
+import { useTranslations } from "next-intl";
 
 export function GameTrex() {
+  const t = useTranslations("play.trex");
+  const tc = useTranslations("play.common");
   const { canvasRef, gameState, startGame, revive, handleTouch, config } =
     useTrexEngine();
   const { user, refreshUser } = useAuth();
@@ -147,8 +150,8 @@ export function GameTrex() {
       <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${gameState.score}! Enter a username to save it to the leaderboard.`}
+          title={tc("saveTitle")}
+          subtitle={tc("saveSubtitle", { score: gameState.score })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -162,11 +165,7 @@ export function GameTrex() {
               T-Rex Runner
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
-              Chrome&apos;s classic{" "}
-              <span className="font-bold text-foreground">
-                offline dinosaur game
-              </span>
-              , reimagined.
+              {t.rich("tagline", { b: (c) => <span className="font-bold text-foreground">{c}</span> })}
             </p>
           </div>
 
@@ -174,7 +173,7 @@ export function GameTrex() {
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-                Score
+                {tc("score")}
               </span>
               <span className="font-mono text-lg font-bold text-foreground tabular-nums">
                 {gameState.score}
@@ -182,7 +181,7 @@ export function GameTrex() {
             </div>
             <div className="flex flex-col items-center rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]">
               <span className="font-hand text-[12px] font-bold uppercase leading-tight tracking-[0.1em] text-pen">
-                Best
+                {tc("best")}
               </span>
               <span className="font-mono text-lg font-bold text-accent tabular-nums" suppressHydrationWarning>
                 {displayHighScore}
@@ -195,18 +194,18 @@ export function GameTrex() {
         <div className="w-full flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-foreground-muted">
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
-              Space
+              {tc("space")}
             </kbd>
             <span>/</span>
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
               ↑
             </kbd>
-            <span>jump</span>
+            <span>{t("jump")}</span>
             <span className="mx-1 text-border">|</span>
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">
               ↓
             </kbd>
-            <span>duck</span>
+            <span>{t("duck")}</span>
           </div>
           <button
             onClick={startGame}
@@ -224,7 +223,7 @@ export function GameTrex() {
               <polyline points="1 4 1 10 7 10" />
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
             </svg>
-            Restart
+            {tc("restart")}
           </button>
         </div>
 
@@ -277,7 +276,7 @@ export function GameTrex() {
                     <polyline points="1 4 1 10 7 10" />
                     <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                   </svg>
-                  Play Again
+                  {tc("playAgain")}
                 </button>
                 </div>
               </div>
@@ -303,7 +302,7 @@ export function GameTrex() {
                   >
                     <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
-                  Start Game
+                  {tc("startGame")}
                 </button>
                 </div>
               </div>
@@ -313,7 +312,7 @@ export function GameTrex() {
 
         {/* ── Mobile hint ─────────────────────────────────────────── */}
         <p className="sm:hidden text-xs text-foreground-muted text-center">
-          Tap to jump
+          {t("tapJump")}
         </p>
 
         {/* ── Speed indicator ─────────────────────────────────────── */}
@@ -322,7 +321,7 @@ export function GameTrex() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
-            <span>Speed increases as you progress</span>
+            <span>{tc("speedUp")}</span>
           </div>
         )}
       </div>

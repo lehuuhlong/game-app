@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 interface NumpadProps {
   onInput: (value: number) => void;
   onErase: () => void;
@@ -22,6 +23,7 @@ const EraseIcon = () => (
 );
 
 export function Numpad({ onInput, onErase, onToggleNote, noteMode, remainingCounts }: NumpadProps) {
+  const t = useTranslations("play.sudoku.pad");
   const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   return (
@@ -32,10 +34,10 @@ export function Numpad({ onInput, onErase, onToggleNote, noteMode, remainingCoun
         <button
           onClick={onErase}
           className="flex flex-col items-center gap-1 px-5 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-foreground-secondary hover:bg-white/[0.09] hover:text-foreground transition-all hover:-translate-y-0.5 active:translate-y-0 focus:outline-none"
-          aria-label="Erase"
+          aria-label={t("erase")}
         >
           <EraseIcon />
-          <span className="text-[10px] font-medium">Erase</span>
+          <span className="text-[10px] font-medium">{t("erase")}</span>
         </button>
 
         {/* Notes toggle */}
@@ -46,10 +48,11 @@ export function Numpad({ onInput, onErase, onToggleNote, noteMode, remainingCoun
               ? "bg-sky-500/20 border-sky-500/50 text-sky-400"
               : "bg-white/[0.05] border-white/10 text-foreground-secondary hover:bg-white/[0.09] hover:text-foreground"
           }`}
-          aria-label="Toggle notes mode"
+          aria-label={t("toggleNotes")}
+          aria-pressed={noteMode}
         >
           <PencilIcon />
-          <span className="text-[10px] font-medium">Notes {noteMode ? "ON" : "OFF"}</span>
+          <span className="text-[10px] font-medium">{noteMode ? t("notesOn") : t("notesOff")}</span>
         </button>
       </div>
 

@@ -118,8 +118,36 @@ export const formatNumber = (v: number) => v.toLocaleString('en-US');
 
 export type RecordKind = 'score' | 'time' | 'duel' | 'wordle';
 
+/** A stat's name: a `profile.records.labels.<key>` message. */
+export type StatLabel =
+  | 'rating'
+  | 'peak'
+  | 'wins'
+  | 'losses'
+  | 'played'
+  | 'topTile'
+  | 'topLevel'
+  | 'accuracy'
+  | 'duelWins'
+  | 'duels'
+  | 'duelRating'
+  | 'grid5'
+  | 'grid10'
+  | 'grid15'
+  | 'bestScore'
+  | 'beginner'
+  | 'intermediate'
+  | 'expert'
+  | 'easy'
+  | 'medium'
+  | 'hard'
+  | 'solved'
+  | 'winRate'
+  | 'fastestClear'
+  | 'solveRate';
+
 export interface StatLine {
-  label: string;
+  label: StatLabel;
   value: string;
 }
 
@@ -131,7 +159,7 @@ export interface GameRecord {
   played: boolean;
   /** Headline number and what it measures. */
   headline: string;
-  headlineLabel: string;
+  headlineLabel: StatLabel;
   /** Smaller supporting stats. */
   lines: StatLine[];
   /** Duels only. */
@@ -140,28 +168,28 @@ export interface GameRecord {
 }
 
 /** Rating lines of a rated game, or none before the first rated match. */
-export function ratingLines(p: ProfileData, game: EloGame, label = 'Rating'): StatLine[] {
+export function ratingLines(p: ProfileData, game: EloGame, label: StatLabel = 'rating'): StatLine[] {
   const r = p.ratings?.[game];
   if (!r || !n(r.games)) return [];
   const provisional = n(r.games) < ELO.provisionalGames;
   return [
     { label, value: `${formatNumber(n(r.rating))}${provisional ? '?' : ''}` },
-    { label: 'Peak', value: formatNumber(n(r.peak)) },
+    { label: 'peak', value: formatNumber(n(r.peak)) },
   ];
 }
 
-const duel = (wins: number | undefined, total: number | undefined, rating: StatLine[] = []) => {
+const duel = (wins: number | undefined, total: number | undefined, rating: StatLine[] = []): ReturnType<Builder> => {
   const w = n(wins);
   const t = n(total);
   return {
     played: t > 0,
     headline: t > 0 ? `${Math.round((w / t) * 100)}%` : '—',
-    headlineLabel: 'Win rate',
+    headlineLabel: 'winRate',
     lines: [
       ...rating,
-      { label: 'Wins', value: formatNumber(w) },
-      { label: 'Losses', value: formatNumber(Math.max(0, t - w)) },
-      { label: 'Played', value: formatNumber(t) },
+      { label: 'wins', value: formatNumber(w) },
+      { label: 'losses', value: formatNumber(Math.max(0, t - w)) },
+      { label: 'played', value: formatNumber(t) },
     ],
     wins: w,
     total: t,
@@ -171,17 +199,17 @@ const duel = (wins: number | undefined, total: number | undefined, rating: StatL
 const score = (best: number | undefined, extra: StatLine[] = []) => ({
   played: n(best) > 0,
   headline: n(best) > 0 ? formatNumber(n(best)) : '—',
-  headlineLabel: 'Best score',
+  headlineLabel: 'bestScore' as StatLabel,
   lines: extra,
 });
 
 /** Fastest clear among tiers, as the headline for time-trial games. */
-const times = (tiers: [string, number | undefined][]) => {
+const times = (tiers: [StatLabel, number | undefined][]) => {
   const cleared = tiers.map(([, t]) => n(t)).filter((t) => t > 0);
   return {
     played: cleared.length > 0,
     headline: cleared.length > 0 ? formatTime(Math.min(...cleared)) : '—',
-    headlineLabel: 'Fastest clear',
+    headlineLabel: 'fastestClear' as StatLabel,
     lines: tiers.map(([label, t]) => ({ label, value: formatTime(t) })),
   };
 };
@@ -189,11 +217,11 @@ const times = (tiers: [string, number | undefined][]) => {
 type Builder = (p: ProfileData) => Omit<GameRecord, 'id' | 'title' | 'route' | 'kind'> & { kind?: RecordKind };
 
 const RECORDS: Record<string, Builder> = {
-  '2048': (p) => score(p.bestScore2048, [{ label: 'Top tile', value: n(p.highest2048Tile) > 0 ? formatNumber(n(p.highest2048Tile)) : '—' }]),
-  pikachu: (p) => score(p.pikachuBestScore, [{ label: 'Top level', value: n(p.pikachuHighestLevel) > 0 ? String(p.pikachuHighestLevel) : '—' }]),
+  '2048': (p) => score(p.bestScore2048, [{ label: 'topTile', value: n(p.highest2048Tile) > 0 ? formatNumber(n(p.highest2048Tile)) : '—' }]),
+  pikachu: (p) => score(p.pikachuBestScore, [{ label: 'topLevel', value: n(p.pikachuHighestLevel) > 0 ? String(p.pikachuHighestLevel) : '—' }]),
   trex: (p) => score(p.bestScoreTrex),
   flappybird: (p) => score(p.bestScoreFlappy),
-  aimtrainer: (p) => score(p.aimTrainerBestScore, [{ label: 'Accuracy', value: n(p.aimTrainerBestAccuracy) > 0 ? `${p.aimTrainerBestAccuracy}%` : '—' }]),
+  aimtrainer: (p) => score(p.aimTrainerBestScore, [{ label: 'accuracy', value: n(p.aimTrainerBestAccuracy) > 0 ? `${p.aimTrainerBestAccuracy}%` : '—' }]),
   line98: (p) => score(p.bestScoreLine98),
   neonsnake: (p) => score(p.bestScoreNeonSnake),
   blockdrop: (p) => score(p.bestScoreBlockDrop),
@@ -205,34 +233,34 @@ const RECORDS: Record<string, Builder> = {
   latticeburst: (p) => score(p.bestScoreLatticeBurst),
   typecomet: (p) => {
     const s = score(p.bestScoreTypeComet, [
-      { label: 'Duel wins', value: formatNumber(n(p.typecometWins)) },
-      { label: 'Duels', value: formatNumber(n(p.typecometTotal)) },
-      ...ratingLines(p, 'typecomet', 'Duel rating').slice(0, 1),
+      { label: 'duelWins', value: formatNumber(n(p.typecometWins)) },
+      { label: 'duels', value: formatNumber(n(p.typecometTotal)) },
+      ...ratingLines(p, 'typecomet', 'duelRating').slice(0, 1),
     ]);
     return { ...s, played: s.played || n(p.typecometTotal) > 0 };
   },
   nonogram: (p) => {
     const t = times([
-      ['5×5', p.nonogramBestEasy],
-      ['10×10', p.nonogramBestMedium],
-      ['15×15', p.nonogramBestHard],
+      ['grid5', p.nonogramBestEasy],
+      ['grid10', p.nonogramBestMedium],
+      ['grid15', p.nonogramBestHard],
     ]);
-    return { ...t, kind: 'time', lines: [...t.lines, { label: 'Best score', value: n(p.bestScoreNonogram) > 0 ? formatNumber(n(p.bestScoreNonogram)) : '—' }] };
+    return { ...t, kind: 'time', lines: [...t.lines, { label: 'bestScore', value: n(p.bestScoreNonogram) > 0 ? formatNumber(n(p.bestScoreNonogram)) : '—' }] };
   },
   minesweeper: (p) => ({
     kind: 'time',
     ...times([
-      ['Beginner', p.msBestBeginner],
-      ['Intermediate', p.msBestIntermediate],
-      ['Expert', p.msBestExpert],
+      ['beginner', p.msBestBeginner],
+      ['intermediate', p.msBestIntermediate],
+      ['expert', p.msBestExpert],
     ]),
   }),
   sudoku: (p) => ({
     kind: 'time',
     ...times([
-      ['Easy', p.sudokuBestEasy],
-      ['Medium', p.sudokuBestMedium],
-      ['Hard', p.sudokuBestHard],
+      ['easy', p.sudokuBestEasy],
+      ['medium', p.sudokuBestMedium],
+      ['hard', p.sudokuBestHard],
     ]),
   }),
   wordle: (p) => {
@@ -242,10 +270,10 @@ const RECORDS: Record<string, Builder> = {
       kind: 'wordle',
       played: total > 0,
       headline: total > 0 ? `${Math.round((wins / total) * 100)}%` : '—',
-      headlineLabel: 'Solve rate',
+      headlineLabel: 'solveRate',
       lines: [
-        { label: 'Solved', value: formatNumber(wins) },
-        { label: 'Played', value: formatNumber(total) },
+        { label: 'solved', value: formatNumber(wins) },
+        { label: 'played', value: formatNumber(total) },
       ],
     };
   },

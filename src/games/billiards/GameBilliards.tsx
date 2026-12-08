@@ -21,6 +21,8 @@ import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS } from "@/components/wall/ui";
 import type { SignedMatchResult } from "@/types/socket";
 import { isSignedRecorder, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
+import { useTranslations } from "next-intl";
+import { useRuleText } from "./ruleText";
 
 const { Body } = Matter;
 
@@ -29,6 +31,9 @@ const { Body } = Matter;
 export type GamePhase = "idle" | "aiming" | "shooting";
 
 export function GameBilliards() {
+  const t = useTranslations("play.billiards");
+  const tr = useTranslations("play.room");
+  const ruleText = useRuleText();
   const { user, isLoading } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [joinInput, setJoinInput] = useState("");
@@ -734,10 +739,10 @@ export function GameBilliards() {
   const { currentPlayer, player1, player2, gameOver, winner, winReason, turnMessage, foulMessage, isBreakShot } = rulesState;
 
   const player1DisplayName =
-    multiplayer.originalPlayers?.[0]?.username || multiplayer.room?.players[0]?.username || "Player 1";
+    multiplayer.originalPlayers?.[0]?.username || multiplayer.room?.players[0]?.username || t("player1");
 
   const player2DisplayName =
-    multiplayer.originalPlayers?.[1]?.username || multiplayer.room?.players[1]?.username || "Player 2";
+    multiplayer.originalPlayers?.[1]?.username || multiplayer.room?.players[1]?.username || t("player2");
 
   const isCurrentTurnMine = multiplayer.isMyTurn(currentPlayer);
 
@@ -747,8 +752,8 @@ export function GameBilliards() {
       <>
         {showLogin && (
           <LoginModal
-            title="Enter your username"
-            subtitle="You need a username to play online 8 Ball Pool"
+            title={tr("loginTitle")}
+            subtitle={tr("loginSubtitleOnline", { game: "8 Ball Pool" })}
             onSuccess={() => setShowLogin(false)}
             onClose={() => setShowLogin(false)}
           />
@@ -760,7 +765,7 @@ export function GameBilliards() {
               8 Ball Pool
             </h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
-              Classic 8-ball billiards • Real-time 1vs1 online multiplayer
+              {t("subtitle")}
             </p>
           </div>
 
@@ -786,8 +791,8 @@ export function GameBilliards() {
     <>
       {showLogin && (
         <LoginModal
-          title="Enter your username"
-          subtitle="You need a username to play online 8 Ball Pool"
+          title={tr("loginTitle")}
+          subtitle={tr("loginSubtitleOnline", { game: "8 Ball Pool" })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -803,11 +808,11 @@ export function GameBilliards() {
             </h1>
             <span className="flex items-center gap-1.5 rounded-full border-[1.5px] border-accent/40 bg-surface px-2.5 py-0.5 font-hand text-[14px] font-bold text-accent">
               <span className="inline-block h-2 w-2 rounded-full bg-pen" aria-hidden="true" />
-              Room <span className="font-mono">{multiplayer.roomId}</span>
+              {t.rich("roomBadge", { code: () => <span className="font-mono">{multiplayer.roomId}</span> })}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-foreground-secondary mt-0.5">
-            Playing as {multiplayer.myPlayerNum === 1 ? "Player 1 (Host)" : "Player 2 (Guest)"} vs {multiplayer.opponent?.username || "Opponent"}
+            {t("playingAs", { seat: multiplayer.myPlayerNum === 1 ? t("seatHost") : t("seatGuest"), opponent: multiplayer.opponent?.username || t("opponent") })}
           </p>
         </div>
 
@@ -825,7 +830,7 @@ export function GameBilliards() {
             type="button"
             onClick={handleCopyCode}
             className={`btn-pencil h-9 min-h-9 gap-1.5 border-[1.5px] px-3 text-[13px] ${FOCUS}`}
-            title="Copy room code"
+            title={tr("copy")}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {copiedRoomCode ? (
@@ -837,14 +842,14 @@ export function GameBilliards() {
                 </>
               )}
             </svg>
-            {copiedRoomCode ? "Copied" : <span className="font-mono">{multiplayer.roomId}</span>}
+            {copiedRoomCode ? t("copied") : <span className="font-mono">{multiplayer.roomId}</span>}
           </button>
           <button
             type="button"
             onClick={multiplayer.leaveRoom}
             className={`inline-flex h-9 items-center rounded-[10px] border-[1.5px] border-border bg-surface px-3 text-[13px] font-semibold text-foreground-muted transition-colors hover:border-pen hover:text-pen ${FOCUS}`}
           >
-            Leave
+            {tr("leave")}
           </button>
         </div>
       </div>
@@ -912,7 +917,7 @@ export function GameBilliards() {
               width: TABLE_WIDTH * canvasScale,
               height: TABLE_HEIGHT * canvasScale,
             }}
-            aria-label="8 Ball Pool game table"
+            aria-label={t("table")}
           />
 
           {/* Game Over Overlay */}
@@ -922,17 +927,17 @@ export function GameBilliards() {
                 outcome={winner === multiplayer.myPlayerNum ? "win" : "loss"}
                 title={
                   winner === multiplayer.myPlayerNum
-                    ? "You Won!"
-                    : `${winner === 1 ? player1DisplayName : player2DisplayName} Won!`
+                    ? t("youWon")
+                    : t("nameWon", { name: winner === 1 ? player1DisplayName : player2DisplayName })
                 }
                 detail={
                   <>
                     <span className="block font-hand text-[13px] font-bold uppercase tracking-[0.12em] text-pen">
                       {winReason?.includes("left") || winReason?.includes("Opponent") || winReason?.includes("disconnect")
-                        ? "Opponent disconnected"
-                        : "Match finished"}
+                        ? t("opponentDisconnected")
+                        : t("matchFinished")}
                     </span>
-                    {winReason}
+                    {ruleText(winReason)}
                   </>
                 }
                 className="pointer-events-auto w-full max-w-[340px]"
@@ -962,15 +967,15 @@ export function GameBilliards() {
                         <polyline points="1 4 1 10 7 10" />
                         <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                       </svg>
-                      Play Again
+                      {tr("playAgain")}
                     </button>
                     <button type="button" onClick={multiplayer.leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
-                      Back to Lobby
+                      {t("backToLobby")}
                     </button>
                   </>
                 ) : (
                   <button type="button" onClick={multiplayer.leaveRoom} className={`${BTN_PRIMARY} w-full`}>
-                    Back to Lobby
+                    {t("backToLobby")}
                   </button>
                 )}
               </ResultNote>
@@ -987,24 +992,24 @@ export function GameBilliards() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-hand text-[15px] font-bold text-foreground">
-                    Ball in Hand — {isCurrentTurnMine ? "Your Turn" : `${currentPlayer === 1 ? player1DisplayName : player2DisplayName}'s Turn`}
+                    {t("ballInHand", { turn: isCurrentTurnMine ? t("yourTurnCap") : t("nameTurn", { name: currentPlayer === 1 ? player1DisplayName : player2DisplayName }) })}
                   </span>
                   <span
                     className={`rounded-full border-[1.5px] bg-surface px-2 py-0.5 text-[11px] font-bold ${
                       isPlacementValid ? "border-accent/40 text-accent" : "border-pen/50 text-pen"
                     }`}
                   >
-                    {isPlacementValid ? "Legal position" : "Overlaps a ball or pocket"}
+                    {isPlacementValid ? t("legal") : t("overlaps")}
                   </span>
                 </div>
                 <p className="text-xs text-foreground-secondary">
                   {isCurrentTurnMine
                     ? isPlacingBall
                       ? isPlacementValid
-                        ? "Release pointer to place cue ball here."
-                        : "Move to open felt, cannot overlap other balls."
-                      : "Drag cue ball or click anywhere on the felt to reposition."
-                    : "Opponent is repositioning the cue ball..."}
+                        ? t("releaseHere")
+                        : t("moveOpen")
+                      : t("dragOrClick")
+                    : t("opponentPlacing")}
                 </p>
               </div>
             </div>
@@ -1015,24 +1020,24 @@ export function GameBilliards() {
                 onClick={confirmPlacement}
                 disabled={!isPlacementValid}
                 className={`btn-ink h-9 min-h-9 gap-2 px-4 text-[13px] ${FOCUS}`}
-                title={isPlacementValid ? "Confirm placement (Space or Enter)" : "Invalid placement position"}
+                title={isPlacementValid ? t("confirmTitle") : t("invalidTitle")}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                {isPlacementValid ? "Confirm Placement" : "Invalid Position"}
+                {isPlacementValid ? t("confirm") : t("invalid")}
               </button>
             )}
           </div>
         ) : foulFlash && foulMessage ? (
           <div role="alert" className="rounded-[4px] border border-pen/40 bg-pen-light px-4 py-1.5 text-center font-hand text-[16px] font-bold text-pen">
-            {foulMessage}
+            {ruleText(foulMessage)}
           </div>
         ) : turnMessage && !gameOver && phase === "aiming" ? (
           <div className="rounded-[4px] bg-[rgb(255_219_51/0.34)] px-4 py-1.5 text-center font-hand text-[16px] font-bold text-foreground">
             {isCurrentTurnMine
-              ? `Your turn (${turnMessage})`
-              : `Opponent's turn (${turnMessage})`}
+              ? t("yourTurnMsg", { message: ruleText(turnMessage) })
+              : t("opponentTurnMsg", { message: ruleText(turnMessage) })}
           </div>
         ) : (
           <div className="flex items-center gap-2 font-hand text-[15px] text-foreground-secondary">
@@ -1047,14 +1052,14 @@ export function GameBilliards() {
             } motion-safe:animate-pulse`} />
             <span className="font-bold">
               {gameOver
-                ? `${winner === multiplayer.myPlayerNum ? "You won!" : "Opponent won!"} — ${winReason}`
+                ? t(winner === multiplayer.myPlayerNum ? "youWonReason" : "opponentWonReason", { reason: ruleText(winReason) })
                 : phase === "shooting"
-                ? "Balls in motion..."
+                ? t("inMotion")
                 : isCurrentTurnMine
                 ? isBreakShot
-                  ? "Your Turn — Break shot: Drag cue ball to aim and strike"
-                  : "Your Turn — Click & drag cue ball to aim and strike"
-                : `Waiting for ${currentPlayer === 1 ? player1DisplayName : player2DisplayName} to strike...`}
+                  ? t("breakShot")
+                  : t("aimShot")
+                : t("waitingStrike", { name: currentPlayer === 1 ? player1DisplayName : player2DisplayName })}
             </span>
           </div>
         )}

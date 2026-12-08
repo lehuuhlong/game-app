@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState, type ReactNode } from "react";
 import { GAMES, getGameById, getNewGames, type GameInfo } from "@/config/games";
 import { dailyQuests, describeQuest } from "@/config/progression/quests";
@@ -14,6 +14,9 @@ import { useAuth } from "@/components/auth";
 import { useProgress, CoinIcon } from "@/components/progress";
 import { DoodleStar, PenArrow, Squiggle, Tick } from "@/components/notebook/doodles";
 import { useNow } from "./useNow";
+import { useTranslations } from "next-intl";
+import { useGameDescription } from "@/i18n/gameText";
+import { useQuestText } from "@/i18n/useQuestText";
 
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -56,11 +59,13 @@ export function Homework() {
   const now = useNow();
   const { user } = useAuth();
   const { progress } = useProgress();
+  const t = useTranslations("home.homework");
+  const questText = useQuestText();
   const quests =
     user && progress
       ? progress.daily.items.map((q) => ({
           id: q.id,
-          text: q.description,
+          text: questText(q, q.description),
           done: q.progress >= q.target,
           claimed: q.claimed,
           progress: `${Math.min(q.progress, q.target).toLocaleString("en-US")}/${q.target.toLocaleString("en-US")}`,
@@ -70,7 +75,7 @@ export function Homework() {
       : now
         ? dailyQuests(vnDayKey(now)).map((q) => ({
             id: q.id,
-            text: describeQuest(q),
+            text: questText(q, describeQuest(q)),
             done: false,
             claimed: false,
             progress: null as string | null,
@@ -82,11 +87,11 @@ export function Homework() {
   return (
     <Page
       id="homework"
-      note="Due before midnight"
-      title="Today's homework"
+      note={t("note")}
+      title={t("title")}
       aside={
         <Link href="/rewards" className={`inline-flex min-h-11 items-center gap-2 font-hand text-lg font-bold text-accent ${FOCUS}`}>
-          Hand it in on Rewards
+          {t("handIn")}
           <PenArrow className="h-3.5 w-7" draw={false} />
         </Link>
       }
@@ -109,7 +114,7 @@ export function Homework() {
                 <p className={`font-hand text-lg font-semibold leading-snug ${q.text ? "text-foreground" : "text-foreground-muted"} ${q.claimed ? "line-through decoration-pen decoration-2" : ""}`}>
                   {q.text || "· · ·"}
                 </p>
-                {q.progress && <p className="text-sm tabular-nums text-foreground-muted">{q.done ? "Done" : `Progress ${q.progress}`}</p>}
+                {q.progress && <p className="text-sm tabular-nums text-foreground-muted">{q.done ? t("done") : t("progress", { progress: q.progress })}</p>}
               </div>
               {q.coins > 0 && (
                 <span className="inline-flex shrink-0 items-center gap-1 font-hand text-lg font-bold tabular-nums text-pen">
@@ -120,10 +125,10 @@ export function Homework() {
               {q.game && getGameById(q.game) && (
                 <Link
                   href={getGameById(q.game)!.route}
-                  aria-label={`Play ${getGameById(q.game)!.title}`}
+                  aria-label={t("playGame", { game: getGameById(q.game)!.title })}
                   className={`hidden h-11 shrink-0 items-center rounded-[10px] border-2 border-accent px-3 font-hand text-base font-bold text-accent transition-colors hover:bg-accent-light sm:inline-flex ${FOCUS}`}
                 >
-                  Play
+                  {t("play")}
                 </Link>
               )}
             </li>
@@ -132,7 +137,7 @@ export function Homework() {
       </div>
       {!user && (
         <p className="mt-4 font-hand text-lg text-foreground-secondary">
-          Sign in to keep your ticks and collect the coins.
+          {t("signIn")}
         </p>
       )}
     </Page>
@@ -145,13 +150,15 @@ const TILTS = [-2.2, 1.6, -1, 2.2, -1.6, 1.2];
 
 export function HotGames({ ids }: { ids: string[] }) {
   const games = ids.map((id) => GAMES.find((g) => g.id === id)).filter((g): g is GameInfo => Boolean(g));
+  const t = useTranslations("home.hot");
   return (
     <Page
-      title="Everyone's playing"
-      note="Passed around the class"
+      id="hot"
+      title={t("title")}
+      note={t("note")}
       aside={
         <Link href="/games" className={`inline-flex min-h-11 items-center gap-2 font-hand text-lg font-bold text-accent ${FOCUS}`}>
-          All {GAMES.length} games
+          {t("all", { count: GAMES.length })}
           <PenArrow className="h-3.5 w-7" draw={false} />
         </Link>
       }
@@ -182,6 +189,7 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
   const [copied, setCopied] = useState<{ code: string; ok: boolean } | null>(null);
   const offline = live.status === "offline";
   const hostable = GAMES.filter((g) => HOSTABLE.includes(g.id));
+  const t = useTranslations("home.rooms");
 
   const copy = async (code: string) => {
     let ok = false;
@@ -198,11 +206,11 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
   return (
     <Page
       id="rooms"
-      note="Live"
-      title="Rooms open now"
+      note={t("note")}
+      title={t("title")}
       aside={
         <Link href="/watch" className={`inline-flex min-h-11 items-center gap-2 font-hand text-lg font-bold text-accent ${FOCUS}`}>
-          Watch a match
+          {t("watch")}
           <PenArrow className="h-3.5 w-7" draw={false} />
         </Link>
       }
@@ -210,15 +218,15 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
       <div className="sheet max-w-4xl overflow-hidden">
         {offline ? (
           <p className="p-6 font-hand text-lg text-foreground-secondary">
-            Live rooms are unavailable right now. Solo games still work — try a duel again in a few minutes.
+            {t("offline")}
           </p>
         ) : live.loading ? (
           <p className="p-6 font-hand text-lg text-foreground-muted" aria-busy="true">
-            Checking the register…
+            {t("loading")}
           </p>
         ) : live.lobbies.length === 0 ? (
           <div className="p-6">
-            <p className="font-hand text-xl text-foreground">Nobody is waiting yet. Open a room and send the code to a friend:</p>
+            <p className="font-hand text-xl text-foreground">{t("empty")}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               {hostable.map((g) => (
                 <Link
@@ -227,7 +235,7 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
                   className={`inline-flex min-h-11 items-center gap-2.5 rounded-[10px] border-2 border-accent bg-surface px-4 font-hand text-lg font-bold text-accent transition-colors hover:bg-accent-light ${FOCUS}`}
                 >
                   {getGameSvgIcon(g.id, "", 16)}
-                  Host {g.title}
+                  {t("host", { game: g.title })}
                 </Link>
               ))}
             </div>
@@ -235,7 +243,7 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
         ) : (
           <ul className="ruled">
             {live.lobbies.map((lobby, i) => {
-              const state = copied?.code === lobby.roomCode ? (copied.ok ? "Copied!" : "Copy failed") : null;
+              const state = copied?.code === lobby.roomCode ? (copied.ok ? t("copied") : t("copyFailed")) : null;
               return (
                 <li
                   key={lobby.id}
@@ -248,14 +256,14 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
                   <div className="min-w-0">
                     <p className="truncate font-hand text-xl font-bold text-foreground">{lobby.gameTitle}</p>
                     <p className="truncate text-sm text-foreground-secondary">
-                      Host {lobby.hostName}
+                      {t("hostedBy", { name: lobby.hostName })}
                       <span className="sm:hidden"> · {lobby.currentPlayers}/{lobby.maxPlayers}</span>
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => copy(lobby.roomCode)}
-                    aria-label={`Copy room code ${lobby.roomCode}`}
+                    aria-label={t("copyCode", { code: lobby.roomCode })}
                     className={`col-start-2 row-start-2 inline-flex h-11 items-center gap-2 justify-self-start rounded-[8px] px-2 text-sm font-bold tabular-nums tracking-[0.12em] text-foreground-secondary transition-colors hover:text-accent sm:col-auto sm:row-auto ${FOCUS}`}
                   >
                     <span aria-live="polite">{state ?? lobby.roomCode}</span>
@@ -268,7 +276,7 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
                     {lobby.currentPlayers}/{lobby.maxPlayers}
                   </span>
                   <Link href={`${lobby.route}?room=${lobby.roomCode}`} className={`btn-ink row-span-2 h-11 px-5 sm:row-span-1 ${FOCUS}`}>
-                    Join
+                    {t("join")}
                   </Link>
                 </li>
               );
@@ -285,9 +293,11 @@ export function OpenRooms({ live }: { live: ArcadeLive }) {
 export function NewArrivals() {
   const now = useNow();
   const fresh = now ? getNewGames(now) : [];
+  const t = useTranslations("home.newArrivals");
+  const describe = useGameDescription();
   if (fresh.length === 0) return null;
   return (
-    <Page title="New in the notebook" note="Just added">
+    <Page id="new" title={t("title")} note={t("note")}>
       <ul className="grid gap-y-10 md:grid-cols-2 md:gap-x-10 md:gap-y-12">
         {fresh.slice(0, 4).map((g, i) => (
           <li key={g.id} className={`relative hover:z-10 focus-within:z-10 ${i % 2 ? 'md:translate-y-8' : ''} ${i >= 2 ? 'max-md:hidden' : ''}`}>
@@ -297,8 +307,8 @@ export function NewArrivals() {
               tilt={i % 2 ? 1.4 : -1.2}
               index={i + 1}
               layout="wide"
-              blurb={g.description}
-              cta="Try it"
+              blurb={describe(g)}
+              cta={t("cta")}
               isNew
             />
           </li>
@@ -320,11 +330,24 @@ export interface UpcomingGame {
 }
 
 export function ComingSoon({ games }: { games: UpcomingGame[] }) {
+  const t = useTranslations("home.comingSoon");
+  // The page lists the teasers in English; `home.comingSoon.games.<id>` translates them.
+  const localize = (g: UpcomingGame): UpcomingGame => {
+    const key = `games.${g.id}` as "games.signalbastion";
+    if (!t.has(`${key}.category`)) return g;
+    return {
+      ...g,
+      category: t(`${key}.category`),
+      status: t(`${key}.status`),
+      description: t(`${key}.description`),
+      features: t.raw(`${key}.features`) as string[],
+    };
+  };
   if (games.length === 0) return null;
   return (
-    <Page title="Doodles for later" note="Coming soon">
+    <Page id="soon" title={t("title")} note={t("note")}>
       <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
-        {games.map((g, i) => (
+        {games.map(localize).map((g, i) => (
           <li
             key={g.id}
             className="relative rounded-[12px] border-2 border-dashed border-foreground-muted/50 bg-paper/70 px-5 py-3 md:p-5"
@@ -353,18 +376,19 @@ export function ComingSoon({ games }: { games: UpcomingGame[] }) {
 /* ── Closing: your move ──────────────────────────────────────────── */
 
 export function YourMove() {
+  const t = useTranslations("home.yourMove");
   return (
     <section className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-hand text-[clamp(2rem,4.4vw,3.2rem)] font-bold leading-tight text-accent">
-          Your move<span className="text-pen">.</span>
+          {t.rich("title", { dot: (chunks) => <span className="text-pen">{chunks}</span> })}
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link href="/games" className={`btn-ink h-12 px-6 text-base ${FOCUS}`}>
-            Pick a game
+            {t("pick")}
           </Link>
           <Link href="/daily" className={`btn-pencil h-12 px-5 text-base ${FOCUS}`}>
-            Today&apos;s board
+            {t("today")}
           </Link>
         </div>
       </div>

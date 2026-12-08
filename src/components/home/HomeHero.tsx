@@ -1,7 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { useDailyGoal } from "@/i18n/useDailyGoal";
 import { dailyRuleFor } from "@/config/daily";
 import { GAMES, getGameDisplayTitle } from "@/config/games";
 import { nextVnMidnight, vnDayIndex, vnDayKey } from "@/lib/vnTime";
@@ -15,17 +17,20 @@ const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outli
 /** Players online as tally marks (the count is printed too). */
 function OnlineTally({ live }: { live: ArcadeLive }) {
   const rooms = live.lobbies.length;
+  const t = useTranslations("home.hero");
   return (
     <div className="write-in mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 [--write-delay:0.3s]" aria-live="polite">
       {live.status === "offline" ? (
-        <p className="font-hand text-lg text-foreground-muted">The game server is napping. Solo games still work.</p>
+        <p className="font-hand text-lg text-foreground-muted">{t("serverNapping")}</p>
       ) : live.online === null ? (
-        <p className="font-hand text-lg text-foreground-muted">Counting who&apos;s online…</p>
+        <p className="font-hand text-lg text-foreground-muted">{t("countingOnline")}</p>
       ) : (
         <>
           <p className="font-hand text-lg font-semibold text-foreground-secondary">
-            <span className="text-2xl font-bold tabular-nums text-accent">{live.online}</span>{" "}
-            {live.online === 1 ? "player" : "players"} online
+            {t.rich("playersOnline", {
+              count: live.online,
+              n: (chunks) => <span className="text-2xl font-bold tabular-nums text-accent">{chunks}</span>,
+            })}
           </p>
           {live.online >= 5 && (
             <span className="text-accent">
@@ -34,7 +39,7 @@ function OnlineTally({ live }: { live: ArcadeLive }) {
           )}
           {rooms > 0 && (
             <a href="#rooms" className={`scribble-link font-hand text-lg font-semibold text-pen ${FOCUS}`}>
-              {rooms} {rooms === 1 ? "room" : "rooms"} open
+              {t("roomsOpen", { count: rooms })}
             </a>
           )}
         </>
@@ -46,28 +51,34 @@ function OnlineTally({ live }: { live: ArcadeLive }) {
 /** Today's Daily Challenge on a taped sticky note, with the time left on today's board. */
 function DailyNote({ className = "" }: { className?: string }) {
   const now = useNow();
+  const t = useTranslations("home.dailyNote");
+  const format = useFormatter();
+  const goal = useDailyGoal();
   const rule = now ? dailyRuleFor(vnDayKey(now)) : null;
   const left = now ? clockLabel(nextVnMidnight(now) - now) : "--:--:--";
   const day = now
-    ? new Date(now).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
-    : "Today";
+    ? format.dateTime(new Date(now), { weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" })
+    : t("today");
   return (
     <aside
-      aria-label="Daily challenge"
+      aria-label={t("label")}
       className={`sticky-note taped drop-in relative px-5 pb-4 pt-6 [--drop-delay:0.45s] [--note-rot:2.5deg] [--tape-rot:-4deg] ${className}`}
     >
       <h2 className="text-balance font-hand text-[24px] font-bold leading-tight">
-        Daily <span className="whitespace-nowrap">{rule ? getGameDisplayTitle(rule.id) : "board"}</span>
+        {t.rich("title", {
+          game: rule ? getGameDisplayTitle(rule.id) : t("board"),
+          nb: (chunks) => <span className="whitespace-nowrap">{chunks}</span>,
+        })}
       </h2>
       <p className="mt-0.5 font-hand text-[15px] font-bold text-pen">{day}</p>
       <p className="mt-1.5 text-sm leading-snug">
-        {rule ? rule.goal : "One shared board a day."} Same board for everyone, one ranked try.
+        {rule ? goal(rule) : t("oneBoard")} {t("sameBoard")}
       </p>
       <p className="mt-3 text-xs font-medium">
-        New board in <span className="font-bold tabular-nums">{left}</span>
+        {t.rich("newBoardIn", { time: left, b: (chunks) => <span className="font-bold tabular-nums">{chunks}</span> })}
       </p>
       <Link href="/daily" className={`mt-1 inline-flex min-h-11 items-center gap-1.5 font-hand text-lg font-bold text-accent ${FOCUS}`}>
-        Play today&apos;s board
+        {t("play")}
         <PenArrow className="h-3.5 w-7" draw={false} />
       </Link>
     </aside>
@@ -83,6 +94,7 @@ type ScoreRow = { rank: number; username: string; score: number };
 function HiScores({ className = "" }: { className?: string }) {
   const now = useNow();
   const gameId = now ? HI_SCORE_GAMES[vnDayIndex(now) % HI_SCORE_GAMES.length] : null;
+  const t = useTranslations("home.hiScores");
   const [rows, setRows] = useState<{ game: string; list: ScoreRow[] | null } | null>(null);
 
   useEffect(() => {
@@ -107,7 +119,7 @@ function HiScores({ className = "" }: { className?: string }) {
   return (
     <section aria-labelledby="hi-scores-title" className={`drop-in [--drop-delay:0.6s] ${className}`}>
       <h2 id="hi-scores-title" className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-hand text-base font-bold uppercase tracking-[0.14em] text-pen">Hi-scores</span>
+        <span className="font-hand text-base font-bold uppercase tracking-[0.14em] text-pen">{t("title")}</span>
         <span className="font-hand text-lg font-bold text-foreground">{title}</span>
       </h2>
       <ol className="mt-1.5">
@@ -120,7 +132,7 @@ function HiScores({ className = "" }: { className?: string }) {
           : list === null || list.length === 0
             ? (
               <li className="flex min-h-8 items-center border-b border-dashed border-border font-hand text-lg text-foreground-secondary">
-                {list === null ? "Scores are resting. Try again soon." : "No scores yet. Be the first!"}
+                {list === null ? t("resting") : t("empty")}
               </li>
             )
             : list.map((r) => (
@@ -137,7 +149,7 @@ function HiScores({ className = "" }: { className?: string }) {
           href={`/leaderboard?game=${gameId}`}
           className={`mt-2 inline-flex min-h-11 items-center gap-1.5 font-hand text-base font-bold text-accent ${FOCUS}`}
         >
-          Full leaderboard
+          {t("full")}
           <PenArrow className="h-3 w-6" draw={false} />
         </Link>
       )}
@@ -147,28 +159,27 @@ function HiScores({ className = "" }: { className?: string }) {
 
 export function HomeHero({ live }: { live: ArcadeLive }) {
   const total = GAMES.length;
+  const t = useTranslations("home.hero");
   return (
     <section className="relative mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8 lg:pb-20">
       <div className="grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_620px]">
         <div className="max-w-[36rem] xl:pt-6">
           <h1 className="write-in text-balance font-hand text-[clamp(2.35rem,5.2vw,4.1rem)] font-bold leading-[1.08] tracking-[-0.01em] text-accent [--write-delay:0.05s]">
-            The games from the back of your{" "}
-            <span className="whitespace-nowrap">
-              <span className="hl swipe-in text-pen">notebook</span>,
-            </span>{" "}
-            now online.
+            {t.rich("headline", {
+              nb: (chunks) => <span className="whitespace-nowrap">{chunks}</span>,
+              hl: (chunks) => <span className="hl swipe-in text-pen">{chunks}</span>,
+            })}
           </h1>
           <p className="write-in mt-5 max-w-[34ch] text-lg leading-relaxed text-foreground-secondary [--write-delay:0.12s]">
-            {total} classics in your browser: Caro, Chess, Minesweeper, Sudoku, Block Drop and more. Duel a friend with a
-            room code. No downloads, no passwords.
+            {t("intro", { count: total })}
           </p>
           <div className="write-in mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 [--write-delay:0.2s]">
             <Link href="/games/caro" className={`btn-ink h-12 px-6 text-base ${FOCUS}`}>
-              Play Caro
+              {t("playCaro")}
               <PenArrow className="h-3.5 w-7" draw={false} />
             </Link>
             <Link href="/games" className={`group relative inline-flex min-h-11 items-center font-hand text-xl font-bold text-accent ${FOCUS}`}>
-              Browse all {total} games
+              {t("browseAll", { count: total })}
               <Squiggle className="absolute -bottom-0.5 left-0 h-2.5 w-full text-accent transition-transform duration-300 group-hover:scale-x-105" delay={0.9} />
             </Link>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface H2HData {
   player1: {
@@ -66,6 +67,7 @@ export function HeadToHeadBadge({
   gameType,
   compact = false,
 }: HeadToHeadBadgeProps) {
+  const t = useTranslations("h2h");
   const requestKey =
     player1 && player2 && player1 !== player2
       ? `${player1}\0${player2}\0${gameType ?? ""}`
@@ -127,7 +129,7 @@ export function HeadToHeadBadge({
           className="h-1.5 w-1.5 rounded-full bg-accent/70 motion-safe:animate-pulse"
           aria-hidden="true"
         />
-        <span>Loading H2H…</span>
+        <span>{t("loading")}</span>
       </div>
     );
   }
@@ -138,7 +140,7 @@ export function HeadToHeadBadge({
         className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface font-mono tabular-nums text-foreground-muted ${sizeClass}`}
       >
         <CrossedOrbitIcon className="text-foreground-muted" />
-        <span>H2H vs {player2} unavailable</span>
+        <span>{t("unavailable", { name: player2 })}</span>
       </div>
     );
   }
@@ -150,8 +152,7 @@ export function HeadToHeadBadge({
       >
         <CrossedOrbitIcon className="text-accent" />
         <span>
-          First match vs{" "}
-          <strong className="font-semibold text-foreground">{player2}</strong>
+          {t.rich("first", { name: player2, b: (c) => <strong className="font-semibold text-foreground">{c}</strong> })}
         </span>
       </div>
     );
@@ -162,14 +163,14 @@ export function HeadToHeadBadge({
       className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface font-mono tabular-nums text-foreground ${sizeClass}`}
     >
       <CrossedOrbitIcon className="text-accent" />
-      <span className="text-foreground-secondary">H2H</span>
-      <span className="font-bold text-accent">{data.player1.wins}W</span>
+      <span className="text-foreground-secondary">{t("label")}</span>
+      <span className="font-bold text-accent">{t("wins", { count: data.player1.wins })}</span>
       <span className="text-foreground-muted">–</span>
-      <span className="font-bold text-pen">{data.player2.wins}L</span>
+      <span className="font-bold text-pen">{t("losses", { count: data.player2.wins })}</span>
       {data.draws > 0 && (
         <>
           <span className="text-foreground-muted">–</span>
-          <span className="text-foreground-muted">{data.draws}D</span>
+          <span className="text-foreground-muted">{t("draws", { count: data.draws })}</span>
         </>
       )}
       <span className="text-foreground-muted">({data.player1.winRate}%)</span>

@@ -11,7 +11,7 @@
  */
 
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { THEMES, getActiveEvent, type ParticleKind, type ThemeId } from "@/config/progression/events";
 
 const PREVIEW_KEY = "gp-event-preview";

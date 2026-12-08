@@ -573,7 +573,12 @@ function getInitialEcoMode(): boolean {
   return false;
 }
 
-export function useSpaceInvadersEngine(initialHighScore = 0) {
+export function useSpaceInvadersEngine(initialHighScore = 0, translateText?: (text: string) => string) {
+  // Call-outs are stored in English and shown in the player's language when drawn.
+  const translateTextRef = useRef(translateText);
+  useEffect(() => {
+    translateTextRef.current = translateText;
+  }, [translateText]);
   // The server cannot read the stored choice, core count or reduced motion, so the first
   // render always starts with HQ graphics; the client value is applied after mount.
   const initialEco = false;
@@ -5130,7 +5135,7 @@ export function useSpaceInvadersEngine(initialHighScore = 0) {
           ctx.shadowBlur = 6;
         }
         ctx.textAlign = 'center';
-        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.fillText(translateTextRef.current ? translateTextRef.current(ft.text) : ft.text, ft.x, ft.y);
         ctx.restore();
       }
 

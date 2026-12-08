@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Matter from "matter-js";
 import {
   TABLE_WIDTH,
@@ -18,6 +18,7 @@ import {
   type BallConfig,
 } from "./constants";
 import type { AimState } from "./useAiming";
+import { useTranslations } from "next-intl";
 
 // ─── Cached lookup: label -> BallConfig ──────────────────────────────────────
 
@@ -345,11 +346,20 @@ export interface BallInHandRenderState {
   isDragging: boolean;
 }
 
+/** The ball-in-hand badge lines, in the interface language. */
+interface BallInHandLabels {
+  release: string;
+  overlap: string;
+  drag: string;
+  empty: string;
+}
+
 function drawBallInHandOverlay(
   ctx: CanvasRenderingContext2D,
   cueBall: Matter.Body,
   isValid: boolean,
-  isDragging: boolean
+  isDragging: boolean,
+  labels: BallInHandLabels
 ) {
   const { x, y } = cueBall.position;
   ctx.save();
@@ -417,8 +427,8 @@ function drawBallInHandOverlay(
 
   // Floating label badge
   const labelText = isDragging
-    ? isValid ? "Release to place" : "Overlapping ball!"
-    : isValid ? "Drag to reposition" : "Move to empty felt";
+    ? isValid ? labels.release : labels.overlap
+    : isValid ? labels.drag : labels.empty;
 
   ctx.font = "bold 11px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
@@ -444,6 +454,11 @@ function drawBallInHandOverlay(
 // ─── The Hook ───────────────────────────────────────────────────────────────
 
 export function useCanvasRenderer() {
+  const t = useTranslations("play.billiards.canvas");
+  const labelsRef = useRef<BallInHandLabels>({ release: "", overlap: "", drag: "", empty: "" });
+  useEffect(() => {
+    labelsRef.current = { release: t("release"), overlap: t("overlap"), drag: t("drag"), empty: t("empty") };
+  }, [t]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRenderRef = useRef<number>(0);
   const sinkingBallsRef = useRef<SinkingBall[]>([]);
@@ -536,7 +551,8 @@ export function useCanvasRenderer() {
           ctx,
           cueBall,
           ballInHandState.isValid,
-          ballInHandState.isDragging
+          ballInHandState.isDragging,
+          labelsRef.current
         );
       }
     }

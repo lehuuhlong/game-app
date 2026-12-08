@@ -1,10 +1,18 @@
 import type { MetadataRoute } from 'next';
 import { GAMES } from '@/config/games';
 import { siteUrl } from '@/lib/siteUrl';
+import { LOCALES, localizedPath } from '@/i18n/config';
 
-/** Public pages: the portal pages and every game. Player profiles are left to links. */
+/**
+ * Public pages: the portal pages and every game, each listed once (the English URL) with its
+ * translations as hreflang alternates. Player profiles are left to links.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
+  const languages = (url: string) => {
+    const path = url.slice(base.length) || '/';
+    return Object.fromEntries(LOCALES.map((l) => [l, `${base}${localizedPath(path, l)}`]));
+  };
   const pages: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/games`, changeFrequency: 'weekly', priority: 0.9 },
@@ -21,5 +29,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     });
   }
-  return pages;
+  return pages.map((page) => ({ ...page, alternates: { languages: languages(page.url) } }));
 }

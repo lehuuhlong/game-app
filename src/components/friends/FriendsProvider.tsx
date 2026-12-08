@@ -9,6 +9,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Socket } from "socket.io-client";
+import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/auth";
 import { useProgress } from "@/components/progress";
 import { connectGameSocket, SOCKET_URL } from "@/lib/gameSocket";
@@ -65,6 +66,7 @@ async function call(url: string, init?: RequestInit) {
 export function FriendsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { pushToast } = useProgress();
+  const t = useTranslations("friends.toasts");
   const userId = user?.id ?? null;
 
   // Data is stored with the account it belongs to: a sign-out or switch hides it at once.
@@ -112,11 +114,11 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
     const prev = known.current?.uid === uid ? known.current : null;
     if (prev) {
       for (const r of next.incoming) {
-        if (!prev.incoming.has(r.userId)) pushToast({ kind: "friends", title: `${r.username} sent you a friend request` });
+        if (!prev.incoming.has(r.userId)) pushToast({ kind: "friends", title: t("request", { name: r.username }) });
       }
       for (const id of prev.outgoing) {
         const f = next.friends.find((x) => x.userId === id);
-        if (f) pushToast({ kind: "friends", title: `${f.username} accepted your friend request` });
+        if (f) pushToast({ kind: "friends", title: t("accepted", { name: f.username }) });
       }
     }
     known.current = {
@@ -125,7 +127,7 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
       outgoing: new Set(next.outgoing.map((r) => r.userId)),
     };
     setOwned({ uid, lists: next, token: data.presenceToken ?? null });
-  }, [pushToast]);
+  }, [pushToast, t]);
 
   // Load on sign-in, then poll while the tab is visible.
   useEffect(() => {
@@ -184,7 +186,7 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
       ]);
     });
     socket.on("room_invite_declined", ({ username }) => {
-      pushToast({ kind: "friends", title: `${username} declined your invitation` });
+      pushToast({ kind: "friends", title: t("declined", { name: username }) });
     });
 
     return () => {
@@ -192,7 +194,7 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
       socket.disconnect();
       if (socketRef.current === socket) socketRef.current = null;
     };
-  }, [canWatch, userId, refresh, pushToast]);
+  }, [canWatch, userId, refresh, pushToast, t]);
 
   const request = useCallback(
     async (username: string) => {

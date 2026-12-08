@@ -7,6 +7,7 @@
 import mongoose from 'mongoose';
 import dbConnect from '@/lib/mongodb';
 import PlayerProgress, { type INotice, type IPlayerProgress } from '@/models/PlayerProgress';
+import type { NoticeMsg } from '@/i18n/progressText';
 import BoardScore from '@/models/BoardScore';
 import User from '@/models/User';
 import { vnDayKey, vnMonthKey, vnWeekKey } from '@/lib/vnTime';
@@ -109,7 +110,7 @@ export function addXp(p: ProgressDoc, ctx: Ctx, xp: number) {
     const coins = levelUpCoins(lv);
     p.coins += coins;
     p.lifetimeCoins += coins;
-    pushNotice(p, { kind: 'level', title: `Level ${lv}`, detail: 'You levelled up', coins });
+    pushNotice(p, { kind: 'level', title: `Level ${lv}`, detail: 'You levelled up', coins, msg: { t: [{ k: 'level', v: { level: lv } }], d: [{ k: 'levelUp' }] } });
   }
 }
 
@@ -117,7 +118,7 @@ export function grant(
   p: ProgressDoc,
   ctx: Ctx,
   r: { coins?: number; xp?: number; cosmetic?: string; freeze?: number },
-  notice?: { kind: INotice['kind']; title: string; detail?: string },
+  notice?: { kind: INotice['kind']; title: string; detail?: string; msg?: NoticeMsg },
 ) {
   const coins = Math.max(0, Math.floor(r.coins ?? 0));
   if (coins) {
@@ -134,6 +135,7 @@ export function grant(
     pushNotice(p, {
       ...notice,
       detail: [notice.detail, cos ? `Unlocked ${cos.name}` : ''].filter(Boolean).join(' · ') || undefined,
+      msg: notice.msg && { t: notice.msg.t, d: [...(notice.msg.d ?? []), ...(cos ? [{ k: 'unlocked', c: cos.id }] : [])] },
       coins: coins || undefined,
       xp: r.xp || undefined,
     });
@@ -179,7 +181,7 @@ export function evaluateAchievements(p: ProgressDoc, ctx: Ctx) {
     if (!fresh.length) return;
     for (const a of fresh) {
       p.achievements.push({ id: a.id, at: new Date() });
-      grant(p, ctx, ACHIEVEMENT_REWARDS[a.tier], { kind: 'achievement', title: a.name, detail: a.description });
+      grant(p, ctx, ACHIEVEMENT_REWARDS[a.tier], { kind: 'achievement', title: a.name, detail: a.description, msg: { t: [{ a: a.id }], d: [{ ad: a.id }] } });
     }
   }
 }
@@ -190,7 +192,12 @@ export function bumpQuest(p: ProgressDoc, q: { progress: number; target: number;
   const next = mode === 'add' ? q.progress + value : mode === 'set' ? value : Math.max(q.progress, value);
   q.progress = Math.min(q.target, Math.max(0, next));
   if (q.progress >= q.target) {
-    pushNotice(p, { kind: 'quest', title: 'Quest complete', detail: `${describeQuest(q as unknown as QuestDef)} · claim your reward` });
+    pushNotice(p, {
+      kind: 'quest',
+      title: 'Quest complete',
+      detail: `${describeQuest(q as unknown as QuestDef)} · claim your reward`,
+      msg: { t: [{ k: 'questComplete' }], d: [{ q: { kind: q.kind, target: q.target, game: q.game } }, { k: 'claimReward' }] },
+    });
   }
 }
 

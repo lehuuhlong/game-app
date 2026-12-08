@@ -17,6 +17,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
@@ -41,6 +42,7 @@ import {
 } from './renderShared';
 import type { EnemyKind, HudState } from './types';
 import { useTankBattleEngine, V_HEIGHT, V_WIDTH } from './useTankBattleEngine';
+import { useTankText } from './canvasText';
 
 const GAME_ID = 'tankbattle';
 const ARENA_MAX_WIDTH = 480; // CSS px
@@ -68,6 +70,9 @@ interface RunStats {
 }
 
 export function GameTankBattle() {
+  const t = useTranslations('play.tankbattle');
+  const tc = useTranslations('play.common');
+  const tx = useTankText();
   const { user, refreshUser } = useAuth();
   const { startSession, getSessionToken, ensureSessionToken, getElapsedDuration } = useGameSession(GAME_ID);
   const dbBest = user?.bestScoreTankBattle ?? 0;
@@ -87,7 +92,7 @@ export function GameTankBattle() {
     setStick,
     setPointerAim,
     setPointerFiring,
-  } = useTankBattleEngine(dbBest, !showLogin && !offerOpen); // hotkeys off while a modal is open
+  } = useTankBattleEngine(dbBest, !showLogin && !offerOpen, tx); // hotkeys off while a modal is open
 
   // ── Offer a coin continue before a lost run is final ──
   const isOver = hud.status === 'GAME_OVER';
@@ -366,8 +371,8 @@ export function GameTankBattle() {
       <ContinueOffer controller={cont} />
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${hud.score.toLocaleString()}! Pick a username to save it to the global leaderboard.`}
+          title={tc('saveTitle')}
+          subtitle={t('loginSubtitle', { score: hud.score })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -379,13 +384,13 @@ export function GameTankBattle() {
           <div className="text-center sm:text-left">
             <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">Cyber Tank</h1>
             <p className="mt-0.5 text-sm text-foreground-secondary">
-              Seize uplinks, bank ricochets off steel, bring down the boss cores.
+              {t('subtitle')}
             </p>
           </div>
           <div className="flex flex-nowrap items-center justify-center gap-2 sm:gap-3">
-            <StatCard label="Score" value={hud.score.toLocaleString()} wide />
-            <StatCard label="Sector" value={String(hud.level)} />
-            <StatCard label="Best" value={displayBest.toLocaleString()} accent wide />
+            <StatCard label={tc('score')} value={hud.score.toLocaleString()} wide />
+            <StatCard label={t('sector')} value={String(hud.level)} />
+            <StatCard label={tc('best')} value={displayBest.toLocaleString()} accent wide />
           </div>
         </div>
 
@@ -393,13 +398,13 @@ export function GameTankBattle() {
         <div className="hidden w-full items-center justify-between gap-2 sm:flex" style={{ maxWidth: frameWidth }}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground-muted">
             <span className="inline-flex items-center gap-1">
-              <Kbd>WASD</Kbd> move
+              <Kbd>WASD</Kbd> {t('bar.move')}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Kbd>Arrows</Kbd>/<Kbd>Mouse</Kbd> fire
+              <Kbd>{t('bar.arrows')}</Kbd>/<Kbd>{t('bar.mouse')}</Kbd> {t('bar.fire')}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Kbd>P</Kbd> pause
+              <Kbd>P</Kbd> {t('bar.pause')}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -411,10 +416,10 @@ export function GameTankBattle() {
                 startGame();
               }}
               className={BTN_SECONDARY}
-              title="Restart (R): a run in progress ends and is recorded"
+              title={t('restartTitle')}
             >
               <IconRestart />
-              <span>Restart</span>
+              <span>{tc('restart')}</span>
             </button>
           </div>
         </div>
@@ -423,7 +428,7 @@ export function GameTankBattle() {
             Every HUD row has a fixed height and fixed-width values, so the arena never moves. */}
         <div ref={containerRef} className="flex w-full flex-col items-center">
           <section
-            aria-label="Cyber Tank console"
+            aria-label={t('console')}
             data-surface="arena"
             className="dark screen overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl"
             style={{ width: frameWidth }}
@@ -441,7 +446,7 @@ export function GameTankBattle() {
                 className="block cursor-crosshair touch-none select-none"
                 style={{ width: arenaWidth, height: arenaHeight }}
                 role="img"
-                aria-label="Cyber Tank arena"
+                aria-label={t('arena')}
               />
 
               <AnimatePresence>
@@ -449,28 +454,27 @@ export function GameTankBattle() {
                   <motion.div key="idle" {...overlayMotion} className={OVERLAY}>
                     <section className={`${OVERLAY_CARD} max-w-[400px]`} aria-labelledby="tank-idle-title">
                       <h2 id="tank-idle-title" className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                        Deploy to the grid
+                        {t('idle.title')}
                       </h2>
                       <p className="mt-1 text-[11px] leading-relaxed text-foreground-secondary sm:text-xs">
-                        Capture every uplink and destroy all hostiles to clear a sector. Shells bounce once off steel;
-                        data-blocks break. Firing builds heat, and overheating locks your cannon.
+                        {t('idle.body')}
                       </p>
 
                       <div className="mt-3 text-left">
                         <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-foreground-muted">
-                          Hostiles
+                          {t('hostiles')}
                         </div>
                         <ul className="grid grid-cols-3 gap-1">
                           {ENEMY_LEGEND.map((e) => (
                             <li
                               key={e.kind}
                               className="flex min-w-0 items-center gap-1.5 rounded-lg border border-border bg-background-secondary/60 px-1.5 py-1"
-                              title={`${e.name}: ${e.desc}`}
+                              title={`${t(`enemies.${e.kind}.name`)}: ${t(`enemies.${e.kind}.desc`)}`}
                             >
                               <EnemyGlyph kind={e.kind} />
                               <span className="min-w-0 leading-tight">
-                                <span className="block truncate text-[11px] font-semibold text-foreground">{e.name}</span>
-                                <span className="hidden truncate text-[10px] text-foreground-muted sm:block">{e.desc}</span>
+                                <span className="block truncate text-[11px] font-semibold text-foreground">{t(`enemies.${e.kind}.name`)}</span>
+                                <span className="hidden truncate text-[10px] text-foreground-muted sm:block">{t(`enemies.${e.kind}.desc`)}</span>
                               </span>
                             </li>
                           ))}
@@ -478,18 +482,17 @@ export function GameTankBattle() {
                         <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-border bg-background-secondary/60 px-2 py-1.5 text-[11px] leading-snug text-foreground-secondary">
                           <BossGlyph />
                           <span>
-                            <span className="font-semibold text-foreground">Boss core</span> every 4th sector. Hit it
-                            while its core glows red; white means shielded.
+                            {t.rich('idle.boss', { b: (c) => <span className="font-semibold text-foreground">{c}</span> })}
                           </span>
                         </p>
                       </div>
 
                       <button type="button" onClick={startGame} className={`${BTN_PRIMARY} mt-3 w-full`}>
                         <IconPlay />
-                        <span>Play Now</span>
+                        <span>{t('playNow')}</span>
                       </button>
                       <p className="mt-2 hidden text-[11px] text-foreground-muted sm:block">
-                        or press <Kbd>Space</Kbd>
+                        {t.rich('orPress', { k: () => <Kbd>{tc('space')}</Kbd> })}
                       </p>
                     </section>
                   </motion.div>
@@ -502,24 +505,24 @@ export function GameTankBattle() {
                         <IconPause />
                       </div>
                       <h2 id="tank-paused-title" className="text-lg font-bold tracking-tight text-foreground">
-                        Paused
+                        {t('paused')}
                       </h2>
                       <p className="mt-0.5 text-xs text-foreground-secondary">
-                        Sector <span className="font-mono tabular-nums">{hud.level}</span>
-                        {hud.sectorName ? ` · ${hud.sectorName}` : ''}
+                        {t('sector')} <span className="font-mono tabular-nums">{hud.level}</span>
+                        {hud.sectorName ? ` · ${tx(hud.sectorName)}` : ''}
                       </p>
                       <div className="mt-4 flex flex-col gap-2">
                         <button type="button" onClick={togglePause} className={`${BTN_PRIMARY} w-full`}>
                           <IconPlay />
-                          <span>Resume</span>
+                          <span>{t('resume')}</span>
                         </button>
                         <button type="button" onClick={startGame} className={`${BTN_SECONDARY} w-full`}>
                           <IconRestart />
-                          <span>Restart</span>
+                          <span>{tc('restart')}</span>
                         </button>
                       </div>
                       <p className="mt-2 hidden text-[11px] text-foreground-muted sm:block">
-                        <Kbd>P</Kbd> resume · <Kbd>M</Kbd> mute
+                        <Kbd>P</Kbd> {t('keys.resume')} · <Kbd>M</Kbd> {t('keys.mute')}
                       </p>
                     </section>
                   </motion.div>
@@ -532,30 +535,30 @@ export function GameTankBattle() {
                         id="tank-clear-title"
                         className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent"
                       >
-                        Sector {hud.summary.sector} clear
+                        {t('clear.title', { sector: hud.summary.sector })}
                       </div>
                       {hud.sectorName && (
-                        <div className="mt-0.5 truncate text-xs text-foreground-muted">{hud.sectorName}</div>
+                        <div className="mt-0.5 truncate text-xs text-foreground-muted">{tx(hud.sectorName)}</div>
                       )}
                       <div className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-foreground">
                         {hud.score.toLocaleString()}
                       </div>
                       <dl className="my-3 divide-y divide-border rounded-xl border border-border bg-background-secondary/60 px-3 text-xs">
-                        <SummaryRow label="Kills" value={String(hud.summary.kills)} />
-                        <SummaryRow label="Time" value={`${hud.summary.seconds}s`} />
-                        <SummaryRow label="Clear bonus" value={`+${hud.summary.clearBonus.toLocaleString()}`} />
-                        <SummaryRow label="Time bonus" value={`+${hud.summary.timeBonus.toLocaleString()}`} />
-                        <SummaryRow label="No damage" value={`+${hud.summary.noDamageBonus.toLocaleString()}`} />
+                        <SummaryRow label={t('kills')} value={String(hud.summary.kills)} />
+                        <SummaryRow label={t('clear.time')} value={`${hud.summary.seconds}s`} />
+                        <SummaryRow label={t('clear.clearBonus')} value={`+${hud.summary.clearBonus.toLocaleString()}`} />
+                        <SummaryRow label={t('clear.timeBonus')} value={`+${hud.summary.timeBonus.toLocaleString()}`} />
+                        <SummaryRow label={t('clear.noDamage')} value={`+${hud.summary.noDamageBonus.toLocaleString()}`} />
                         {hud.summary.bossBonus > 0 && (
-                          <SummaryRow label="Boss bonus" value={`+${hud.summary.bossBonus.toLocaleString()}`} accent />
+                          <SummaryRow label={t('clear.bossBonus')} value={`+${hud.summary.bossBonus.toLocaleString()}`} accent />
                         )}
                       </dl>
                       <button type="button" onClick={nextSector} className={`${BTN_PRIMARY} w-full`}>
                         <IconPlay />
-                        <span>Next Sector</span>
+                        <span>{t('clear.next')}</span>
                       </button>
                       <p className="mt-2 hidden text-[11px] text-foreground-muted sm:block">
-                        or press <Kbd>Space</Kbd>
+                        {t.rich('orPress', { k: () => <Kbd>{tc('space')}</Kbd> })}
                       </p>
                     </section>
                   </motion.div>
@@ -568,7 +571,7 @@ export function GameTankBattle() {
                         id="tank-over-title"
                         className="text-[11px] font-bold uppercase tracking-[0.2em] text-foreground-muted"
                       >
-                        Game Over
+                        {tc('gameOver')}
                       </div>
                       <div className="mt-2 font-mono text-3xl font-extrabold tabular-nums text-foreground">
                         {hud.score.toLocaleString()}
@@ -576,11 +579,11 @@ export function GameTankBattle() {
                       <p className="mt-0.5 text-xs text-foreground-secondary">
                         {isNewBest ? (
                           <span className="inline-flex items-center rounded-full border border-accent/40 bg-background px-2 py-0.5 text-[11px] font-semibold text-accent">
-                            New best
+                            {t('newBest')}
                           </span>
                         ) : (
                           <>
-                            Best:{' '}
+                            {t('bestLabel')}{' '}
                             <span className="font-mono font-bold tabular-nums text-accent">
                               {displayBest.toLocaleString()}
                             </span>
@@ -588,14 +591,14 @@ export function GameTankBattle() {
                         )}
                       </p>
                       <div className="my-3 grid grid-cols-2 gap-2">
-                        <MiniStat label="Sector" value={String(hud.level)} />
-                        <MiniStat label="Kills" value={String(hud.kills)} />
-                        <MiniStat label="Max Combo" value={String(hud.maxCombo)} />
-                        <MiniStat label="Bosses" value={String(hud.bossesDefeated)} />
+                        <MiniStat label={t('sector')} value={String(hud.level)} />
+                        <MiniStat label={t('kills')} value={String(hud.kills)} />
+                        <MiniStat label={t('maxCombo')} value={String(hud.maxCombo)} />
+                        <MiniStat label={t('bosses')} value={String(hud.bossesDefeated)} />
                       </div>
                       <button type="button" onClick={startGame} className={`${BTN_PRIMARY} w-full`}>
                         <IconRestart />
-                        <span>Play Again</span>
+                        <span>{tc('playAgain')}</span>
                       </button>
                     </section>
                   </motion.div>
@@ -609,11 +612,11 @@ export function GameTankBattle() {
 
           {/* 4. Mobile twin-stick controls (same input path as keyboard / mouse) */}
           <div className="mt-4 flex w-full max-w-[480px] items-center justify-between gap-2 sm:hidden">
-            <Joystick label="Move" onChange={(x, y) => setStick('move', x, y)} />
+            <Joystick label={t('stick.move')} stickLabel={t('stick.moveAria')} onChange={(x, y) => setStick('move', x, y)} />
             <div className="flex flex-col items-center gap-2">
               <button
                 type="button"
-                aria-label={hud.status === 'PAUSED' ? 'Resume' : 'Pause'}
+                aria-label={hud.status === 'PAUSED' ? t('resume') : t('pause')}
                 className={`${BTN_SECONDARY} h-11 w-11 px-0`}
                 onClick={togglePause}
               >
@@ -621,10 +624,10 @@ export function GameTankBattle() {
               </button>
               <MuteButton muted={hud.isMuted} onClick={toggleMute} square />
             </div>
-            <Joystick label="Aim + Fire" onChange={(x, y) => setStick('aim', x, y)} />
+            <Joystick label={t('stick.aim')} stickLabel={t('stick.aimAria')} onChange={(x, y) => setStick('aim', x, y)} />
           </div>
           <p className="mt-3 text-center text-xs text-foreground-muted sm:hidden">
-            Left stick moves · right stick aims and fires · or hold the arena to fire at a spot
+            {t('stick.hint')}
           </p>
         </div>
       </div>
@@ -637,6 +640,8 @@ export function GameTankBattle() {
 const ROW_LABEL = 'text-[9px] font-semibold uppercase tracking-wider text-foreground-muted';
 
 function MissionBar({ hud }: { hud: HudState }) {
+  const t = useTranslations('play.tankbattle');
+  const tx = useTankText();
   const sectorTag = `S${String(hud.level).padStart(2, '0')}`;
   if (hud.isBossSector) return <BossBar hud={hud} sectorTag={sectorTag} />;
 
@@ -647,17 +652,17 @@ function MissionBar({ hud }: { hud: HudState }) {
         {sectorTag}
       </span>
       <div className="min-w-0 flex-1 leading-tight">
-        <div className={ROW_LABEL}>Sector</div>
-        <div className="truncate text-sm font-semibold text-foreground">{hud.sectorName || 'Standby'}</div>
+        <div className={ROW_LABEL}>{t('sector')}</div>
+        <div className="truncate text-sm font-semibold text-foreground">{hud.sectorName ? tx(hud.sectorName) : t('standby')}</div>
       </div>
       <div
         className="flex shrink-0 items-center gap-1.5"
         role="img"
-        aria-label={`Uplinks ${hud.nodesCaptured} of ${hud.nodesTotal} captured`}
+        aria-label={t('uplinksAria', { captured: hud.nodesCaptured, total: hud.nodesTotal })}
       >
         <IconUplink className={allUplinks ? 'text-accent' : 'text-foreground-muted'} />
         <span className="flex flex-col leading-tight">
-          <span className={`${ROW_LABEL} hidden sm:block`}>Uplinks</span>
+          <span className={`${ROW_LABEL} hidden sm:block`}>{t('uplinks')}</span>
           <span
             className={`w-[3ch] font-mono text-sm font-bold tabular-nums ${allUplinks ? 'text-accent' : 'text-foreground'}`}
           >
@@ -665,10 +670,10 @@ function MissionBar({ hud }: { hud: HudState }) {
           </span>
         </span>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5" role="img" aria-label={`${hud.hostilesLeft} hostiles left`}>
+      <div className="flex shrink-0 items-center gap-1.5" role="img" aria-label={t('hostilesAria', { count: hud.hostilesLeft })}>
         <IconTarget className="text-foreground-muted" />
         <span className="flex flex-col leading-tight">
-          <span className={`${ROW_LABEL} hidden sm:block`}>Hostiles</span>
+          <span className={`${ROW_LABEL} hidden sm:block`}>{t('hostiles')}</span>
           <span className="w-[3ch] font-mono text-sm font-bold tabular-nums text-foreground">{hud.hostilesLeft}</span>
         </span>
       </div>
@@ -677,31 +682,39 @@ function MissionBar({ hud }: { hud: HudState }) {
 }
 
 function BossBar({ hud, sectorTag }: { hud: HudState; sectorTag: string }) {
+  const t = useTranslations('play.tankbattle');
+  const tx = useTankText();
   const boss = hud.boss;
   const frac = boss ? Math.max(0, Math.min(1, boss.hp / boss.maxHp)) : 0;
   const pct = Math.round(frac * 100);
   const state = boss?.state ?? 'destroyed';
   const vulnerable = state === 'fighting';
   const statusText =
-    state === 'intro' ? 'Incoming' : state === 'shifting' ? 'Shielded' : state === 'destroyed' ? 'Destroyed' : `${pct}%`;
+    state === 'intro'
+      ? t('boss.incoming')
+      : state === 'shifting'
+        ? t('boss.shielded')
+        : state === 'destroyed'
+          ? t('boss.destroyed')
+          : `${pct}%`;
 
   return (
     <div className="flex h-12 flex-col justify-center gap-1.5 border-b border-border px-3">
       <div className="flex items-center gap-2 leading-none">
         <span className="shrink-0 rounded-full border border-red-400/40 bg-red-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300">
-          Boss
+          {t('boss.tag')}
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
-          {boss ? boss.name : hud.sectorName || sectorTag}
+          {boss ? tx(boss.name) : hud.sectorName ? tx(hud.sectorName) : sectorTag}
           {boss && (
-            <span className="ml-2 hidden text-xs font-normal text-foreground-muted sm:inline">{boss.subtitle}</span>
+            <span className="ml-2 hidden text-xs font-normal text-foreground-muted sm:inline">{tx(boss.subtitle)}</span>
           )}
         </span>
         {boss && (
           <span
             className="flex shrink-0 items-center gap-1"
             role="img"
-            aria-label={`Phase ${boss.phase} of ${boss.phases}`}
+            aria-label={t('boss.phaseAria', { phase: boss.phase, phases: boss.phases })}
           >
             {Array.from({ length: boss.phases }, (_, i) => (
               <span
@@ -727,7 +740,7 @@ function BossBar({ hud, sectorTag }: { hud: HudState; sectorTag: string }) {
       <div
         className="relative h-2 overflow-hidden rounded-full border border-border bg-background"
         role="meter"
-        aria-label={boss ? `${boss.name} hull` : 'Boss hull'}
+        aria-label={boss ? t('boss.hullOf', { name: tx(boss.name) }) : t('boss.hull')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
@@ -756,10 +769,11 @@ function VitalsBar({ hud, heatPct, comboMult }: { hud: HudState; heatPct: number
   const hullCritical = hud.hull === 1;
   const heatFill = hud.overheated ? 'bg-red-400' : heatPct >= 70 ? 'bg-amber-400' : 'bg-slate-400';
   const comboOn = hud.combo > 1;
+  const t = useTranslations('play.tankbattle');
   return (
     <div className="grid h-12 grid-cols-4 divide-x divide-border border-t border-border">
-      <VitalCell label="Hull">
-        <div className="flex w-full gap-1" role="img" aria-label={`Hull ${hud.hull} of ${CONFIG.maxHull}`}>
+      <VitalCell label={t('hull')}>
+        <div className="flex w-full gap-1" role="img" aria-label={t('hullAria', { hull: hud.hull, max: CONFIG.maxHull })}>
           {Array.from({ length: CONFIG.maxHull }, (_, i) => (
             <span
               key={i}
@@ -770,32 +784,32 @@ function VitalsBar({ hud, heatPct, comboMult }: { hud: HudState; heatPct: number
           ))}
         </div>
       </VitalCell>
-      <VitalCell label="Lives">
-        <span className="flex items-center gap-1 text-foreground" role="img" aria-label={`${hud.lives} lives`}>
+      <VitalCell label={t('lives')}>
+        <span className="flex items-center gap-1 text-foreground" role="img" aria-label={t('livesAria', { count: hud.lives })}>
           <IconTank />
           <span className="font-mono text-sm font-bold tabular-nums">×{hud.lives}</span>
         </span>
       </VitalCell>
       <VitalCell
-        label="Heat"
+        label={t('heat')}
         aside={
           <span
             className={`w-[4ch] text-right font-mono text-[9px] font-bold tabular-nums ${
               hud.overheated ? 'text-red-300' : 'text-foreground-muted'
             }`}
           >
-            {hud.overheated ? 'LOCK' : `${heatPct}%`}
+            {hud.overheated ? t('lock') : `${heatPct}%`}
           </span>
         }
       >
         <div
           className="h-1.5 w-full overflow-hidden rounded-full bg-background"
           role="meter"
-          aria-label="Cannon heat"
+          aria-label={t('heatAria')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={heatPct}
-          aria-valuetext={hud.overheated ? 'Overheated, cannon locked' : `${heatPct}%`}
+          aria-valuetext={hud.overheated ? t('overheated') : `${heatPct}%`}
         >
           <div
             className={`h-full ${heatFill} transition-[width] duration-100 motion-reduce:transition-none`}
@@ -803,7 +817,7 @@ function VitalsBar({ hud, heatPct, comboMult }: { hud: HudState; heatPct: number
           />
         </div>
       </VitalCell>
-      <VitalCell label="Combo">
+      <VitalCell label={t('combo')}>
         <span className={`font-mono text-sm font-bold tabular-nums ${comboOn ? 'text-accent' : 'text-foreground-muted'}`}>
           x{comboMult.toFixed(2)}
         </span>
@@ -826,20 +840,22 @@ function VitalCell({ label, aside, children }: { label: string; aside?: ReactNod
 
 type TimedPower = 'overclock' | 'ricochet' | 'barrier' | 'scatter';
 
-const POWER_SLOTS: { kind: TimedPower; label: string; duration: number; Icon: () => ReactNode }[] = [
-  { kind: 'overclock', label: 'Overclock', duration: CONFIG.overclockDuration, Icon: IconOverclock },
-  { kind: 'ricochet', label: 'Ricochet+', duration: CONFIG.ricochetDuration, Icon: IconRicochet },
-  { kind: 'barrier', label: 'Barrier', duration: CONFIG.barrierDuration, Icon: IconBarrier },
-  { kind: 'scatter', label: 'Scatter', duration: CONFIG.scatterDuration, Icon: IconScatter },
+const POWER_SLOTS: { kind: TimedPower; duration: number; Icon: () => ReactNode }[] = [
+  { kind: 'overclock', duration: CONFIG.overclockDuration, Icon: IconOverclock },
+  { kind: 'ricochet', duration: CONFIG.ricochetDuration, Icon: IconRicochet },
+  { kind: 'barrier', duration: CONFIG.barrierDuration, Icon: IconBarrier },
+  { kind: 'scatter', duration: CONFIG.scatterDuration, Icon: IconScatter },
 ];
 
 const RING_R = 11;
 const RING_C = 2 * Math.PI * RING_R;
 
 function PowerTray({ hud }: { hud: HudState }) {
+  const t = useTranslations('play.tankbattle');
   return (
-    <ul className="grid h-11 grid-cols-4 gap-1.5 border-t border-border bg-background-secondary/40 px-2" aria-label="Power-ups">
-      {POWER_SLOTS.map(({ kind, label, duration, Icon }) => {
+    <ul className="grid h-11 grid-cols-4 gap-1.5 border-t border-border bg-background-secondary/40 px-2" aria-label={t('powerUps')}>
+      {POWER_SLOTS.map(({ kind, duration, Icon }) => {
+        const label = t(`power.${kind}`);
         const left = Math.max(0, hud[kind]);
         const active = left > 0;
         const frac = active ? Math.min(1, left / duration) : 0;
@@ -849,7 +865,7 @@ function PowerTray({ hud }: { hud: HudState }) {
           <li
             key={kind}
             className="flex min-w-0 items-center gap-1.5"
-            aria-label={active ? `${label} active, ${secs} seconds left` : `${label} inactive`}
+            aria-label={active ? t('powerActive', { label, secs }) : t('powerInactive', { label })}
           >
             <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center ${active ? 'text-accent' : 'text-foreground-muted/60'}`}>
               <svg className="absolute inset-0 -rotate-90" width="28" height="28" viewBox="0 0 28 28" aria-hidden>
@@ -896,7 +912,15 @@ function PowerTray({ hud }: { hud: HudState }) {
 
 // ── Small presentational pieces ───────────────────────────────────────────────
 
-function Joystick({ label, onChange }: { label: string; onChange: (x: number, y: number) => void }) {
+function Joystick({
+  label,
+  stickLabel,
+  onChange,
+}: {
+  label: string;
+  stickLabel: string;
+  onChange: (x: number, y: number) => void;
+}) {
   const baseRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const pointerIdRef = useRef<number | null>(null);
@@ -935,7 +959,7 @@ function Joystick({ label, onChange }: { label: string; onChange: (x: number, y:
       <div
         ref={baseRef}
         role="group"
-        aria-label={`${label} stick`}
+        aria-label={stickLabel}
         className="relative h-32 w-32 touch-none select-none rounded-full border border-border bg-surface"
         onPointerDown={(e) => {
           if (pointerIdRef.current !== null) return; // already held by another finger
@@ -970,6 +994,7 @@ function Joystick({ label, onChange }: { label: string; onChange: (x: number, y:
 }
 
 function MuteButton({ muted, onClick, square = false }: { muted: boolean; onClick: () => void; square?: boolean }) {
+  const t = useTranslations('play.tankbattle');
   return (
     <button
       type="button"
@@ -978,9 +1003,9 @@ function MuteButton({ muted, onClick, square = false }: { muted: boolean; onClic
         onClick();
       }}
       className={`${BTN_SECONDARY} ${square ? 'h-11 w-11 px-0' : ''}`}
-      aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+      aria-label={muted ? t('unmute') : t('mute')}
       aria-pressed={muted}
-      title={muted ? 'Unmute (M)' : 'Mute (M)'}
+      title={muted ? t('unmuteKey') : t('muteKey')}
     >
       {muted ? <IconMuted /> : <IconSound />}
     </button>
@@ -1038,16 +1063,17 @@ function Kbd({ children }: { children: ReactNode }) {
 
 // ── Briefing legend: mini silhouettes in the same colours as the canvas units (renderShared.ts) ──
 
-const ENEMY_LEGEND: { kind: EnemyKind; name: string; desc: string }[] = [
-  { kind: 'skitter', name: 'Skitter', desc: 'fast drone' },
-  { kind: 'bulwark', name: 'Bulwark', desc: 'shielded front' },
-  { kind: 'mortar', name: 'Mortar', desc: 'lobbed shells' },
-  { kind: 'hunter', name: 'Hunter', desc: 'red aim line' },
-  { kind: 'ram', name: 'Ram', desc: 'lane charger' },
-  { kind: 'sapper', name: 'Sapper', desc: 'lays mines' },
-  { kind: 'splitter', name: 'Splitter', desc: 'breaks in two' },
-  { kind: 'warden', name: 'Warden', desc: 'shields allies' },
-  { kind: 'phantom', name: 'Phantom', desc: 'blinks, snipes' },
+/** Names and one-line notes live in `play.tankbattle.enemies.<kind>`. */
+const ENEMY_LEGEND: { kind: EnemyKind }[] = [
+  { kind: 'skitter' },
+  { kind: 'bulwark' },
+  { kind: 'mortar' },
+  { kind: 'hunter' },
+  { kind: 'ram' },
+  { kind: 'sapper' },
+  { kind: 'splitter' },
+  { kind: 'warden' },
+  { kind: 'phantom' },
 ];
 
 function hexPoints(r: number, rot = 0): string {

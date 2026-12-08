@@ -14,38 +14,32 @@ import { SegmentPill } from '@/components/wall/Segment';
 import { FOCUS, LABEL } from '@/components/wall/ui';
 import { PenArrow } from '@/components/notebook/doodles';
 import { Glyph } from '@/components/notebook/Glyph';
+import { useTranslations } from 'next-intl';
 
 // ── Difficulty Configurations (Unified Gentle Solid Palette, No Gradients) ───
 
 interface DifficultyConfig {
-  label: string;
   size: string;
   gridDim: number;
-  description: string;
-  estTime: string;
+  /** Message key under play.nonogram.levels */
+  key: 'easy' | 'medium' | 'hard';
 }
 
 const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
   EASY: {
-    label: 'Easy',
     size: '5×5',
     gridDim: 5,
-    description: 'Quick & breezy 5×5 matrix. Perfect for beginners and fast arcade solves.',
-    estTime: '~1 min',
+    key: 'easy',
   },
   MEDIUM: {
-    label: 'Medium',
     size: '10×10',
     gridDim: 10,
-    description: 'Balanced 10×10 grid. Satisfying tactical deduction with multi-cell lines.',
-    estTime: '~3-5 min',
+    key: 'medium',
   },
   HARD: {
-    label: 'Hard',
     size: '15×15',
     gridDim: 15,
-    description: 'Advanced 15×15 matrix. Deep logical cross-referencing for puzzle veterans.',
-    estTime: '~8-12 min',
+    key: 'hard',
   },
 };
 
@@ -151,6 +145,7 @@ function LevelSelectScreen({
   onToggleSound,
   bestTimes,
 }: LevelSelectScreenProps) {
+  const t = useTranslations('play.nonogram');
   const currentCfg = DIFFICULTY_CONFIG[selectedDifficulty];
 
   return (
@@ -167,7 +162,7 @@ function LevelSelectScreen({
           Neon <span className="text-pen">Nonogram</span>
         </h1>
         <p className="text-foreground-secondary mt-2 text-sm sm:text-base max-w-md mx-auto">
-          Deduce numerical clues to illuminate the matrix & reveal lively pixel art
+          {t('subtitle')}
         </p>
       </div>
 
@@ -175,9 +170,9 @@ function LevelSelectScreen({
       <div className="w-full space-y-3 mb-8">
         <div className="flex items-center justify-between px-1">
           <span className={`${LABEL} text-pen`}>
-            Select difficulty
+            {t('selectDifficulty')}
           </span>
-          <span className="font-hand text-[14px] font-bold text-foreground-muted">3 lives per game</span>
+          <span className="font-hand text-[14px] font-bold text-foreground-muted">{t('livesPerGame')}</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -202,7 +197,7 @@ function LevelSelectScreen({
                 {isSelected && <SegmentPill id="nonogram-level" className="rounded-[6px] opacity-60" />}
                 {/* Header: Label + Size badge */}
                 <div className="relative mb-2 flex w-full items-center justify-between">
-                  <span className="font-hand text-[22px] font-bold leading-none text-accent">{cfg.label}</span>
+                  <span className="font-hand text-[22px] font-bold leading-none text-accent">{t(`levels.${cfg.key}.name`)}</span>
                   <span
                     className={`rounded-md border px-2 py-0.5 font-mono text-xs font-bold transition-colors ${
                       isSelected
@@ -216,16 +211,16 @@ function LevelSelectScreen({
 
                 {/* Description */}
                 <p className="relative mb-4 min-h-[36px] text-xs leading-relaxed text-foreground-secondary">
-                  {cfg.description}
+                  {t(`levels.${cfg.key}.desc`)}
                 </p>
 
                 {/* Footer: Time Estimate + Best Time */}
                 <div className="relative flex items-center justify-between border-t border-dashed border-border pt-2.5 text-[11px] text-foreground-muted">
                   <span className="font-hand text-[13px] font-bold">
-                    {cfg.estTime}
+                    {t(`levels.${cfg.key}.time`)}
                   </span>
                   <span className="flex items-center gap-1 font-mono font-bold text-foreground-secondary">
-                    <span className="font-hand text-[13px] font-bold text-pen">Best</span>
+                    <span className="font-hand text-[13px] font-bold text-pen">{t('best')}</span>
                     <span>{bestTime > 0 ? formatTime(bestTime) : '--:--'}</span>
                   </span>
                 </div>
@@ -241,7 +236,7 @@ function LevelSelectScreen({
         onClick={onStart}
         className={`btn-ink mb-6 h-14 w-full max-w-sm gap-2 text-[16px] ${FOCUS}`}
       >
-        <span>Play {currentCfg.label} ({currentCfg.size})</span>
+        <span>{t('playLevel', { level: t(`levels.${currentCfg.key}.name`), size: currentCfg.size })}</span>
         <svg width="18" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M1.5 8.5C8 7.2 15 7 23 8M18.5 3.3l5 4.7-5 4.7" />
         </svg>
@@ -250,18 +245,18 @@ function LevelSelectScreen({
       {/* Mouse Guide Pill */}
       <div className="mb-6 flex flex-wrap items-center justify-center gap-3 rounded-[4px] bg-[rgb(255_219_51/0.3)] px-4 py-2.5 text-xs text-foreground-secondary">
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="font-semibold text-accent">Left click:</span>
-          <span className="text-foreground">Fill Icon</span>
+          <span className="font-semibold text-accent">{t('guide.left')}</span>
+          <span className="text-foreground">{t('guide.fill')}</span>
         </div>
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="font-semibold text-pen">Right click:</span>
-          <span className="text-foreground">Cross out</span>
+          <span className="font-semibold text-pen">{t('guide.right')}</span>
+          <span className="text-foreground">{t('guide.cross')}</span>
         </div>
         <span className="text-border">•</span>
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="font-semibold text-foreground">3 lives:</span>
-          <span className="text-foreground">Mistakes Shake</span>
+          <span className="font-semibold text-foreground">{t('guide.lives')}</span>
+          <span className="text-foreground">{t('guide.shake')}</span>
         </div>
       </div>
 
@@ -272,7 +267,7 @@ function LevelSelectScreen({
           onClick={onShowRules}
           className={`btn-pencil h-9 min-h-9 gap-1.5 border-[1.5px] px-3.5 text-[13px] ${FOCUS}`}
         >
-          <span>How to Play</span>
+          <span>{t('howToPlay')}</span>
         </button>
 
         <button
@@ -280,7 +275,7 @@ function LevelSelectScreen({
           onClick={onToggleSound}
           className={`btn-pencil h-9 min-h-9 gap-1.5 border-[1.5px] px-3.5 text-[13px] ${FOCUS}`}
         >
-          <span>Sound: {isMuted ? 'Off' : 'On'}</span>
+          <span>{isMuted ? t('soundOff') : t('soundOn')}</span>
         </button>
       </div>
     </motion.div>
@@ -290,6 +285,8 @@ function LevelSelectScreen({
 // ── Main GameNonogram Component ────────────────────────────────────────────────
 
 export function GameNonogram() {
+  const t = useTranslations('play.nonogram');
+  const tc = useTranslations('play.common');
   const { user } = useAuth();
   const { startSession, ensureSessionToken, getElapsedDuration, getSeed, getSessionToken } = useGameSession('nonogram');
 
@@ -569,7 +566,7 @@ export function GameNonogram() {
   // If in MENU status, render Level Select Screen
   if (status === 'MENU') {
     if (daily && !menuOpened) {
-      return <p className="py-24 text-center text-sm text-foreground-secondary">Dealing today’s picture…</p>;
+      return <p className="py-24 text-center text-sm text-foreground-secondary">{t('dealing')}</p>;
     }
     return (
       <div className="flex flex-col items-center select-none w-full max-w-4xl mx-auto px-2">
@@ -593,17 +590,17 @@ export function GameNonogram() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 role="dialog"
                 aria-modal="true"
-                aria-label="How to play"
+                aria-label={t('howToPlay')}
                 className="sheet taped relative w-full max-w-md rounded-[6px] p-6 pt-7 sm:p-7 sm:pt-8 [--tape-rot:2deg]"
               >
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-hand text-[1.5rem] font-bold leading-tight text-accent">
-                    How to play
+                    {t('howToPlay')}
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowRules(false)}
-                    aria-label="Close"
+                    aria-label={t('close')}
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
                   >
                     <CloseGlyph />
@@ -612,18 +609,18 @@ export function GameNonogram() {
 
                 <div className="text-xs text-foreground-secondary space-y-3 leading-relaxed">
                   <p>
-                    <strong>1. Objective:</strong> Use the numbers on each row and column to deduce and illuminate the correct neon cells, revealing a hidden pixel picture.
+                    {t.rich('rules.objective', { b: (c) => <strong>{c}</strong> })}
                   </p>
                   <p>
-                    <strong>2. Clue Numbers:</strong> Each number represents a consecutive run of filled cells in that row or column. For example, <code className="px-1 rounded bg-surface-hover text-accent font-mono">3 1</code> means a group of 3 filled cells, followed by at least one empty cell, then 1 filled cell.
+                    {t.rich('rules.clues', { b: (c) => <strong>{c}</strong>, code: (c) => <code className="px-1 rounded bg-surface-hover text-accent font-mono">{c}</code> })}
                   </p>
                   <p>
-                    <strong>3. Controls:</strong>
-                    <br />• <strong>Left Click / Drag:</strong> Fill cell with lively icon.
-                    <br />• <strong>Right Click / Drag:</strong> Mark a cell with a cross (rule out empty cells).
+                    <strong>{t('rules.controls')}</strong>
+                    <br />• {t.rich('rules.fill', { b: (c) => <strong>{c}</strong> })}
+                    <br />• {t.rich('rules.cross', { b: (c) => <strong>{c}</strong> })}
                   </p>
                   <p>
-                    <strong>4. Mistakes & Hearts:</strong> You start with 3 hearts. An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
+                    {t.rich('rules.mistakes', { b: (c) => <strong>{c}</strong> })}
                   </p>
                 </div>
 
@@ -632,7 +629,7 @@ export function GameNonogram() {
                   onClick={() => setShowRules(false)}
                   className="mt-6 w-full py-3 rounded-2xl bg-accent hover:bg-accent-hover text-white font-bold text-xs transition-colors cursor-pointer"
                 >
-                  Got It, Let&apos;s Play!
+                  {t('rules.gotIt')}
                 </button>
               </motion.div>
             </div>
@@ -658,17 +655,17 @@ export function GameNonogram() {
               type="button"
               onClick={openMenu}
               className="px-2.5 py-1.5 rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:bg-surface-hover text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95"
-              title="Return to Level Selection (Esc)"
+              title={t('backTitle')}
             >
               <span>‹</span>
-              <span>Levels</span>
+              <span>{t('levelsLink')}</span>
             </button>
 
             <div>
               <h1 className="flex items-center gap-2 font-hand text-lg font-bold text-accent sm:text-xl">
                 Neon Nonogram
                 <span className="text-xs px-2 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/30 font-bold">
-                  {DIFFICULTY_CONFIG[selectedDifficulty].label} ({currentPuzzle.width}×{currentPuzzle.height})
+                  {t(`levels.${DIFFICULTY_CONFIG[selectedDifficulty].key}.name`)} ({currentPuzzle.width}×{currentPuzzle.height})
                 </span>
               </h1>
             </div>
@@ -680,7 +677,7 @@ export function GameNonogram() {
             <button
               type="button"
               onClick={toggleSound}
-              aria-label={isMuted ? 'Unmute sound' : 'Mute sound'}
+              aria-label={isMuted ? t('unmute') : t('mute')}
               aria-pressed={isMuted}
               className={`flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground ${isMuted ? 'bg-pen-light text-pen' : ''} ${FOCUS}`}
             >
@@ -691,8 +688,8 @@ export function GameNonogram() {
             <button
               type="button"
               onClick={() => setShowRules(true)}
-              title="How to Play"
-              aria-label="How to play"
+              title={t('howToPlay')}
+              aria-label={t('howToPlay')}
               className={`flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground ${FOCUS}`}
             >
               <HelpIcon />
@@ -704,9 +701,9 @@ export function GameNonogram() {
         <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-border/60">
           {/* Mouse Controls Indicator */}
           <div className="hidden sm:flex items-center gap-2 text-[11px] text-foreground-muted">
-            <span className="text-accent font-semibold">Left click: fill</span>
+            <span className="text-accent font-semibold">{t('hud.fill')}</span>
             <span aria-hidden="true">·</span>
-            <span className="text-pen font-semibold">Right click: cross out</span>
+            <span className="text-pen font-semibold">{t('hud.cross')}</span>
           </div>
 
           {/* Right Stats & Hearts */}
@@ -716,7 +713,7 @@ export function GameNonogram() {
               <span className="text-accent">
                 <ClockGlyph />
               </span>
-              <span className="sr-only">Time </span>
+              <span className="sr-only">{t('time')} </span>
               <span className="font-mono font-bold text-xs text-foreground tabular-nums">
                 {formatTime(timer)}
               </span>
@@ -726,12 +723,12 @@ export function GameNonogram() {
             {currentBestTime > 0 && (
               <div
                 className="flex items-center gap-1 rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-2.5 py-1"
-                title="Your best clear time for this grid size"
+                title={t('bestTitle')}
               >
                 <span className="text-[#c48a0c]">
                   <TrophyGlyph />
                 </span>
-                <span className="sr-only">Best </span>
+                <span className="sr-only">{t('best')} </span>
                 <span className="font-mono font-bold text-xs text-foreground-secondary tabular-nums">
                   {formatTime(currentBestTime)}
                 </span>
@@ -750,7 +747,7 @@ export function GameNonogram() {
                   : { scale: 1, x: 0 }
               }
               role="img"
-              aria-label={`${3 - mistakes} of 3 lives left`}
+              aria-label={t('livesAria', { left: 3 - mistakes })}
               className={`relative flex items-center gap-1.5 rounded-[6px] border px-3 py-1 shadow-surface-sm transition-colors duration-200 ${
                 isShaking ? 'border-pen bg-pen-light' : 'border-border bg-surface'
               }`}
@@ -790,7 +787,7 @@ export function GameNonogram() {
                     transition={{ duration: 0.45 }}
                     className="absolute -top-1 left-1/2 -translate-x-1/2 pointer-events-none rounded-[4px] bg-pen px-2 py-0.5 font-hand text-[12px] font-bold whitespace-nowrap text-white"
                   >
-                    −1 life
+                    {t('lifeLost')}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -973,17 +970,17 @@ export function GameNonogram() {
       {/* ── Subtitle Hints ────────────────────────────────────────────── */}
       <div className="w-full flex items-center justify-between text-[11px] text-foreground-muted mt-3 px-3">
         <div className="flex items-center gap-2">
-          <span>Left Click: <strong className="text-foreground-secondary">Fill Icon</strong></span>
+          <span>{t.rich('hints.left', { b: (c) => <strong className="text-foreground-secondary">{c}</strong> })}</span>
           <span>•</span>
-          <span>Right Click: <strong className="text-foreground-secondary">Cross Out</strong></span>
+          <span>{t.rich('hints.right', { b: (c) => <strong className="text-foreground-secondary">{c}</strong> })}</span>
           <span>•</span>
-          <span>Drag: <strong className="text-foreground-secondary">Continuous Paint</strong></span>
+          <span>{t.rich('hints.drag', { b: (c) => <strong className="text-foreground-secondary">{c}</strong> })}</span>
         </div>
         <div className="flex items-center gap-2">
           <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface font-mono text-[10px]">
             Esc
           </kbd>
-          <span>Levels</span>
+          <span>{t('levelsLink')}</span>
         </div>
       </div>
 
@@ -998,14 +995,14 @@ export function GameNonogram() {
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               role="dialog"
               aria-modal="true"
-              aria-label={`${currentPuzzle.title} solved`}
+              aria-label={t('won.aria', { title: currentPuzzle.title })}
               className="sticky-note taped relative flex w-full max-w-md flex-col items-center px-6 pb-6 pt-8 text-center sm:px-7 [--note-color:var(--sticky-green)] [--note-rot:-1deg]"
             >
               <span
                 aria-hidden="true"
                 className="stamp stamp-in absolute -right-2 -top-4 h-14 w-14 bg-paper/85 text-[13px] [--stamp-delay:0.2s] [--stamp-rot:12deg]"
               >
-                Solved
+                {t('won.stamp')}
               </span>
               {/* The revealed picture's icon */}
               <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-paper/80 text-accent">
@@ -1013,10 +1010,10 @@ export function GameNonogram() {
               </div>
 
               <h2 className="font-hand text-[1.9rem] font-bold leading-none mb-2">
-                {currentPuzzle.title} solved!
+                {t('won.title', { title: currentPuzzle.title })}
               </h2>
               <p className="text-sm text-[#5b5230] mb-3 max-w-xs">
-                You have successfully revealed the hidden pixel art!
+                {t('won.body')}
               </p>
 
               {/* New Record Banner */}
@@ -1025,12 +1022,12 @@ export function GameNonogram() {
                   <span className="text-[#c48a0c]">
                     <TrophyGlyph />
                   </span>
-                  <span className="hl">New fastest time!</span>
+                  <span className="hl">{t('won.record')}</span>
                 </p>
               )}
 
               {/* Stars */}
-              <div className="flex items-center gap-2 text-3xl mb-4" role="img" aria-label={`${stars} of 3 stars`}>
+              <div className="flex items-center gap-2 text-3xl mb-4" role="img" aria-label={t('won.stars', { stars })}>
                 {[1, 2, 3].map((starIdx) => (
                   <span
                     key={starIdx}
@@ -1048,7 +1045,7 @@ export function GameNonogram() {
               <div className="w-full grid grid-cols-3 gap-2.5 mb-5">
                 <div className="rounded-[6px] bg-paper/80 p-3">
                   <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">
-                    Time
+                    {t('time')}
                   </span>
                   <span className="font-mono text-base font-bold tabular-nums text-[#2b2614]">
                     {formatTime(timer)}
@@ -1057,7 +1054,7 @@ export function GameNonogram() {
 
                 <div className="rounded-[6px] bg-paper/80 p-3">
                   <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">
-                    Mistakes
+                    {t('mistakes')}
                   </span>
                   <span className="font-mono text-base font-bold tabular-nums text-[#2b2614]">
                     {mistakes} / 3
@@ -1066,7 +1063,7 @@ export function GameNonogram() {
 
                 <div className="rounded-[6px] bg-paper/80 p-3">
                   <span className="block font-hand text-[12px] font-bold uppercase tracking-[0.1em] text-pen mb-0.5">
-                    Score
+                    {tc('score')}
                   </span>
                   <span className="font-mono text-base font-bold tabular-nums text-accent">
                     {score}
@@ -1081,7 +1078,7 @@ export function GameNonogram() {
                   onClick={handleNextPuzzle}
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  <span>Play Next Puzzle</span>
+                  <span>{t('won.next')}</span>
                   <PenArrow className="h-3 w-6" draw={false} />
                 </button>
                 <button
@@ -1089,7 +1086,7 @@ export function GameNonogram() {
                   onClick={openMenu}
                   className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  Change Level
+                  {t('changeLevel')}
                 </button>
               </div>
             </motion.div>
@@ -1105,7 +1102,7 @@ export function GameNonogram() {
               exit={{ opacity: 0, scale: 0.9 }}
               role="dialog"
               aria-modal="true"
-              aria-label="Out of lives"
+              aria-label={t('lost.aria')}
               className="sticky-note taped relative flex w-full max-w-sm flex-col items-center px-6 pb-6 pt-8 text-center sm:px-7 [--note-color:var(--sticky-pink)] [--note-rot:1deg]"
             >
               <span
@@ -1115,10 +1112,10 @@ export function GameNonogram() {
                 3/3
               </span>
               <h3 className="font-hand text-[1.9rem] font-bold leading-none mb-2">
-                Out of lives!
+                {t('lost.title')}
               </h3>
               <p className="text-sm text-[#5b5230] mb-5 leading-relaxed">
-                You made 3 mistakes in this puzzle. Review the board or start fresh with a new matrix!
+                {t('lost.body')}
               </p>
 
               <div className="w-full flex flex-col gap-2.5">
@@ -1127,7 +1124,7 @@ export function GameNonogram() {
                   onClick={handleNextPuzzle}
                   className={`btn-ink h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  <span>Play Again</span>
+                  <span>{tc('playAgain')}</span>
                   <PenArrow className="h-3 w-6" draw={false} />
                 </button>
                 <button
@@ -1135,7 +1132,7 @@ export function GameNonogram() {
                   onClick={openMenu}
                   className={`btn-pencil h-11 w-full text-[14px] ${FOCUS}`}
                 >
-                  Change Level
+                  {t('changeLevel')}
                 </button>
               </div>
             </motion.div>
@@ -1151,17 +1148,17 @@ export function GameNonogram() {
               exit={{ opacity: 0, scale: 0.95 }}
               role="dialog"
               aria-modal="true"
-              aria-label="How to play"
+              aria-label={t('howToPlay')}
               className="sheet taped relative w-full max-w-md rounded-[6px] p-6 pt-7 sm:p-7 sm:pt-8 [--tape-rot:2deg]"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-hand text-[1.5rem] font-bold leading-tight text-accent">
-                  How to play
+                  {t('howToPlay')}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowRules(false)}
-                  aria-label="Close"
+                  aria-label={t('close')}
                   className={`flex h-9 w-9 items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
                 >
                   <CloseGlyph />
@@ -1170,18 +1167,18 @@ export function GameNonogram() {
 
               <div className="text-xs text-foreground-secondary space-y-3 leading-relaxed">
                 <p>
-                  <strong>1. Objective:</strong> Use the numbers on each row and column to deduce and illuminate the correct neon cells, revealing a hidden pixel picture.
+                  {t.rich('rules.objective', { b: (c) => <strong>{c}</strong> })}
                 </p>
                 <p>
-                  <strong>2. Clue Numbers:</strong> Each number represents a consecutive run of filled cells in that row or column. For example, <code className="px-1 rounded bg-surface-hover text-accent font-mono">3 1</code> means a group of 3 filled cells, followed by at least one empty cell, then 1 filled cell.
+                  {t.rich('rules.clues', { b: (c) => <strong>{c}</strong>, code: (c) => <code className="px-1 rounded bg-surface-hover text-accent font-mono">{c}</code> })}
                 </p>
                 <p>
-                  <strong>3. Controls:</strong>
-                  <br />• <strong>Left Click / Drag:</strong> Fill cell with lively icon.
-                  <br />• <strong>Right Click / Drag:</strong> Mark a cell with a cross (rule out empty cells).
+                  <strong>{t('rules.controls')}</strong>
+                  <br />• {t.rich('rules.fill', { b: (c) => <strong>{c}</strong> })}
+                  <br />• {t.rich('rules.cross', { b: (c) => <strong>{c}</strong> })}
                 </p>
                 <p>
-                  <strong>4. Mistakes & Hearts:</strong> You start with 3 hearts. An incorrect fill or cross costs 1 heart, shakes the board, and auto-corrects the cell. Game is lost if all 3 lives are depleted!
+                  {t.rich('rules.mistakes', { b: (c) => <strong>{c}</strong> })}
                 </p>
               </div>
 
@@ -1190,7 +1187,7 @@ export function GameNonogram() {
                 onClick={() => setShowRules(false)}
                 className="mt-6 w-full py-3 rounded-2xl bg-accent hover:bg-accent-hover text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                Got It, Let&apos;s Play!
+                {t('rules.gotIt')}
               </button>
             </motion.div>
           </div>

@@ -69,7 +69,38 @@ export const LABEL = {
   padX: 9,
 } as const;
 
+/** Canvas words in the player's interface language (the defaults are English). */
+export interface CometLabels {
+  wave: (n: number) => string;
+  waveClear: (n: number) => string;
+  clearLine: (bonus: number, accuracy: number) => string;
+  heavy: string;
+  lockOn: string;
+  combo: (n: number) => string;
+  pulse: string;
+  attackSent: string;
+  incoming: string;
+  split: string;
+  plusPulse: string;
+}
+
+export const EN_LABELS: CometLabels = {
+  wave: (n) => `WAVE ${n}`,
+  waveClear: (n) => `WAVE ${n} CLEAR`,
+  clearLine: (bonus, accuracy) => `+${bonus.toLocaleString('en-US')}  ·  ${accuracy.toFixed(1)}% accuracy`,
+  heavy: 'Heavy comet incoming',
+  lockOn: 'Type to lock on',
+  combo: (n) => `COMBO ${n}`,
+  pulse: 'PULSE',
+  attackSent: 'ATTACK SENT',
+  incoming: 'INCOMING',
+  split: 'SPLIT',
+  plusPulse: '+1 PULSE',
+};
+
 export interface RenderState {
+  /** Canvas words; English when omitted. */
+  labels?: CometLabels;
   status: GameStatus;
   lang: Language;
   assist: AssistId;
@@ -472,7 +503,8 @@ function drawHud(ctx: CanvasRenderingContext2D, s: RenderState) {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = COLORS.textMuted;
-  ctx.fillText(`WAVE ${s.wave}`, 10, 10);
+  const L = s.labels ?? EN_LABELS;
+  ctx.fillText(L.wave(s.wave), 10, 10);
   ctx.fillStyle = COLORS.text;
   ctx.fillText(s.score.toLocaleString('en-US'), 10, line2);
 
@@ -480,14 +512,14 @@ function drawHud(ctx: CanvasRenderingContext2D, s: RenderState) {
   ctx.fillStyle = s.multiplier > 1 ? COLORS.accent : COLORS.textMuted;
   ctx.fillText(`x${s.multiplier}`, V_WIDTH - 10, 10);
   ctx.fillStyle = COLORS.textMuted;
-  ctx.fillText(`COMBO ${s.combo}`, V_WIDTH - 10, line2);
+  ctx.fillText(L.combo(s.combo), V_WIDTH - 10, line2);
 
   // Pulse charges (bottom-right): small diamonds
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = COLORS.textMuted;
   const by = V_HEIGHT - 16;
-  ctx.fillText('PULSE', V_WIDTH - 12 - 3 * 14, by);
+  ctx.fillText(L.pulse, V_WIDTH - 12 - 3 * 14, by);
   for (let i = 0; i < 3; i++) {
     const cx = V_WIDTH - 16 - i * 14;
     ctx.fillStyle = i < s.pulses ? COLORS.accent : COLORS.rock;
@@ -601,11 +633,12 @@ export function renderFrame(ctx: CanvasRenderingContext2D, s: RenderState) {
 
   if (s.status !== 'IDLE') drawHud(ctx, s);
 
+  const labels = s.labels ?? EN_LABELS;
   if (s.status === 'PLAYING' && s.bannerTimer > 0) {
     drawBanner(
       ctx,
-      `WAVE ${s.wave}`,
-      s.heavyWave ? 'Heavy comet incoming' : 'Type to lock on',
+      labels.wave(s.wave),
+      s.heavyWave ? labels.heavy : labels.lockOn,
       s.bannerTimer / 0.4,
       s.heavyWave ? COLORS.heavy : COLORS.textMuted,
       s.textScale,
@@ -614,8 +647,8 @@ export function renderFrame(ctx: CanvasRenderingContext2D, s: RenderState) {
   if (s.status === 'WAVE_CLEAR') {
     drawBanner(
       ctx,
-      `WAVE ${s.wave} CLEAR`,
-      `+${s.clearBonus.toLocaleString('en-US')}  ·  ${s.clearAccuracy.toFixed(1)}% accuracy`,
+      labels.waveClear(s.wave),
+      labels.clearLine(s.clearBonus, s.clearAccuracy),
       1,
       COLORS.accent,
       s.textScale,
