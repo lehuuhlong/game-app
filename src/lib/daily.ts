@@ -254,6 +254,13 @@ function row(e: Pick<IDailyEntry, 'username' | 'score' | 'timeSec' | 'guesses'>,
   return { rank, username: e.username, score: e.score, timeSec: e.timeSec, guesses: e.guesses };
 }
 
+/** Whether the player has used today's ranked attempt (started or finished): the /games banner hides then. */
+export async function hasPlayedDaily(userId: string, day: string = vnDayKey()): Promise<boolean> {
+  if (!mongoose.Types.ObjectId.isValid(userId)) return false;
+  await dbConnect();
+  return Boolean(await DailyEntry.exists({ day, userId: new mongoose.Types.ObjectId(userId) }));
+}
+
 export async function getDailyState(userId: string | null, day: string = vnDayKey()): Promise<DailyState> {
   const challenge = await getChallenge(day);
   const rule = dailyRuleFor(day);
