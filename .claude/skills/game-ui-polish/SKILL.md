@@ -14,7 +14,7 @@ Source of truth: `DESIGN.md` for tokens and rules, and `src/app/globals.css` for
 
 1. **Paper with two writing colours.** Pages are paper (`bg-paper`, white `bg-surface` sheets, `border-border`, graphite `text-foreground` / `-secondary` / `-muted`).
    - **Ink** (`text-accent`, `bg-cta`, `#26379a`) is for headings, links, focus and actions.
-   - **Pen** (`text-pen`, `#cf2f46`) is for scores, ranks, HUD labels, eyebrows, stamps and errors.
+   - **Pen** (`text-pen`, `#cf2f46`) is for scores, ranks, HUD labels, group labels, stamps and errors.
    - **Highlighter** (`bg-highlighter`, `.hl`) means "you / here / now".
 2. **Game screens are the only dark thing.** A canvas or board drawn for a dark ground sits in `<div data-surface="arena" className="dark screen …">`. Inside, the tokens re-point to the dark ramp, so `bg-surface`, `text-foreground`, `bg-cta`, `text-accent` and `dark:` all work. Everything around the screen (title, HUD boxes, hints, rules, results) stays on paper.
 3. **Primary CTA = `BTN_PRIMARY` / `.btn-ink` / `bg-cta hover:bg-cta-hover text-cta-foreground`.**
@@ -80,11 +80,10 @@ Bump a changing value with `<motion.span key={value} initial={{ scale: 1.3, opac
 **Page head (portal pages)**
 
 ```tsx
-import { HEADING, LABEL } from '@/components/wall/ui';
+import { HEADING } from '@/components/wall/ui';
 import { Squiggle } from '@/components/notebook/doodles';
 
-<p className={`${LABEL} text-pen`}>Eyebrow</p>
-<h1 className={`${HEADING} relative mt-1 inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
+<h1 className={`${HEADING} relative inline-block text-[clamp(2.4rem,5vw,3.4rem)] leading-none`}>
   Page
   <Squiggle className="absolute -bottom-3 left-0 h-3 w-full text-highlighter" draw={false} />
 </h1>

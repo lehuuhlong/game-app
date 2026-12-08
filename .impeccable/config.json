@@ -1,0 +1,42 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "src/app/globals.css"
+        ],
+        "createdAt": "2026-12-08T01:39:02.529Z",
+        "reason": "User chose the 'Vở ô li' squared-notebook direction: the two-axis ruling is the page itself (DESIGN.md North Star)"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "*",
+        "files": [
+          "src/app/globals.css"
+        ],
+        "createdAt": "2026-12-08T01:39:02.536Z",
+        "reason": "Agent: --ease-stamp overshoot is the stamp and number pop documented in DESIGN.md Motion"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "*",
+        "files": [
+          "src/games/line98/GameLine98.tsx"
+        ],
+        "createdAt": "2026-12-08T01:39:02.541Z",
+        "reason": "Agent: the selected Line 98 ball bounces and new balls pop in; the ball is the subject"
+      }
+    ]
+  }
+}

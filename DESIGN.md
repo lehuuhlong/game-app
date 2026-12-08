@@ -11,11 +11,11 @@ colors:
   foreground-muted: "#64636d"
   ink: "#26379a"
   ink-hover: "#1b2a7e"
-  ink-light: "rgba(38, 55, 154, 0.08)"
+  ink-light: "rgb(38 55 154 / 0.08)"
   pen: "#cf2f46"
   pen-hover: "#b3263b"
-  pen-light: "rgba(207, 47, 70, 0.08)"
-  highlighter: "rgba(255, 219, 51, 0.66)"
+  pen-light: "rgb(207 47 70 / 0.08)"
+  highlighter: "rgb(255 219 51 / 0.66)"
   sticky: "#ffe56e"
   sticky-pink: "#ffcfdb"
   sticky-blue: "#cfe5ff"
@@ -24,15 +24,15 @@ colors:
   sticky-lilac: "#e6dcfa"
   sticky-ink: "#2b2614"
   sticky-ink-secondary: "#5b5230"
-  rule-major: "rgba(122, 98, 196, 0.2)"
-  rule-minor: "rgba(122, 98, 196, 0.08)"
-  margin-rule: "rgba(224, 96, 122, 0.8)"
-  card-rule: "rgba(80, 112, 184, 0.11)"
-  card-margin: "rgba(224, 96, 122, 0.45)"
-  tape: "rgba(222, 212, 180, 0.8)"
-  tape-pink: "rgba(244, 172, 190, 0.75)"
-  tape-blue: "rgba(160, 196, 238, 0.75)"
-  tape-mint: "rgba(168, 220, 190, 0.75)"
+  rule-major: "rgb(122 98 196 / 0.2)"
+  rule-minor: "rgb(122 98 196 / 0.08)"
+  margin-rule: "rgb(224 96 122 / 0.8)"
+  card-rule: "rgb(80 112 184 / 0.11)"
+  card-margin: "rgb(224 96 122 / 0.45)"
+  tape: "rgb(222 212 180 / 0.8)"
+  tape-pink: "rgb(244 172 190 / 0.75)"
+  tape-blue: "rgb(160 196 238 / 0.75)"
+  tape-mint: "rgb(168 220 190 / 0.75)"
   border: "#dcdbd2"
   border-hover: "#b6b5ab"
   genre-arcade: "#e0653a"
@@ -264,10 +264,10 @@ Fonts load in `src/app/fonts.ts`:
 
 ### Hierarchy
 - **Display** (Mali 700, clamp(2.35rem, 5.2vw, 4.1rem), leading 1.08, tracking -0.01em, ink): the home hero line only.
-- **Page heading** (`HEADING` in `wall/ui.ts`: Mali 700, ink; clamp(2.4rem, 5vw, 3.4rem), leading 1): `/games`, `/leaderboard`, `/rewards`, `/friends`, `/daily`. It is often underlined with a highlighter `Squiggle` (`notebook/doodles.tsx`).
+- **Page heading** (`HEADING` in `src/components/wall/ui.ts`: Mali 700, ink; clamp(2.4rem, 5vw, 3.4rem), leading 1): `/games`, `/leaderboard`, `/rewards`, `/friends`, `/daily`. It is often underlined with a highlighter `Squiggle` (`src/components/notebook/doodles.tsx`).
 - **Section heading** (Mali 700, clamp(1.9rem, 3.6vw, 2.6rem), ink): home sections and large page sections.
 - **Game title** (Mali 700, clamp(2rem, 4.4vw, 2.75rem), ink): the title row on every game page, with a one-line `text-sm text-foreground-secondary` pitch beneath.
-- **Label** (`LABEL`: Mali 700, 13px, uppercase, tracking 0.12em; colour from the caller, usually `text-pen`): eyebrows above headings, group names, toast kinds.
+- **Label** (`LABEL`: Mali 700, 13px, uppercase, tracking 0.12em; colour from the caller, usually `text-pen`): group names, notes under a heading, toast kinds. Never an eyebrow above a heading.
 - **HUD label** (Mali 700, 12px, uppercase, tracking 0.1em, `text-pen`) above a `font-mono text-lg font-bold tabular-nums` value.
 - **Body** (Be Vietnam Pro 400, 14–15px, leading 1.6, `text-foreground-secondary`, max ~36rem measure).
 - **UI** (Be Vietnam Pro 600, 13–15px): buttons, segments, inputs, table text.
@@ -307,7 +307,7 @@ Paper physics, not glass and not glow.
   - Ruled index cards (`.sheet`) 3px; other cards 12px (`--radius`).
   - Large panels and screens 16px (`--radius-lg`).
   - Avatars, dots and the stamp are round.
-- **Hand-drawn lines:** doodles, underlines and arrows are SVG paths with round caps that are a hair off straight (`box()` and `hatch()` in `GameVisualGraphic.tsx`; `Squiggle`, `PenArrow`, `CurlyArrow`, `Tick`, `PenCircle`, `DoodleStar`, `Tally` in `notebook/doodles.tsx`). Reuse them before drawing new ones.
+- **Hand-drawn lines:** doodles, underlines and arrows are SVG paths with round caps that are a hair off straight (`box()` and `hatch()` in `GameVisualGraphic.tsx`; `Squiggle`, `PenArrow`, `CurlyArrow`, `Tick`, `PenCircle`, `DoodleStar`, `Tally` in `src/components/notebook/doodles.tsx`). Reuse them before drawing new ones.
 - **Borders:** 1px `border-border` on sheets and inputs; 1.5–2px ink on pencil buttons and avatar discs.
 
 ## Components
@@ -332,7 +332,7 @@ Notebook pieces live in `src/app/globals.css` (classes) and `src/components/note
 Sticky, `bg-paper` with a bottom border and 64px tall. The brand sits on the left, then Mali 17px nav links. The active link sits on a skewed highlighter swipe that slides between links (`nav-indicator`). The right side holds the Rewards chip, the Friends button, and the user menu or sign-in. Below `lg`, links move into a drawer that closes on Escape, an outside click and navigation.
 
 ### Game notes and previews
-- **GameNote** (`notebook/GameNote.tsx`) is how a game is shown in lists: its doodle on the genre's sticky note, a ruled sheet underneath, and a name tag (title, players, duration, a "New" / "Played" / "Duel" / "N rooms open" mark) taped across the lower edge. `layout="wide"` puts the tag beside the note from `sm` up.
+- **GameNote** (`src/components/notebook/GameNote.tsx`) is how a game is shown in lists: its doodle on the genre's sticky note, a ruled sheet underneath, and a name tag (title, players, duration, a "New" / "Played" / "Duel" / "N rooms open" mark) taped across the lower edge. `layout="wide"` puts the tag beside the note from `sm` up.
 - **ArtNote** is the decorative doodle note for page heads and banners. The surrounding page names the game.
 - **Preview doodles** (`GameVisualGraphic.tsx`, 192×112 plate, subject inside x 12–180, transparent ground): ink outlines, pen for scores and hits, graphite for quiet parts, coloured-pencil fills and hatching. They animate with SMIL loops and hold still off-screen via `usePausedSvg`.
 
@@ -343,7 +343,7 @@ A white tray (`SEGMENTS`: 10px radius, border, `shadow-surface-sm`, 4px padding)
 - **Title row:** the game title in Mali ink and its pitch on the left. On the right are **HUD boxes**, red-pen boxes written on the page: `rounded-[6px] border-[1.5px] border-pen/55 bg-paper/60 px-4 py-1.5 min-w-[80px]` with no shadow, a Mali pen label over a mono value. "Best" takes `text-accent`. The value pops (spring scale) when it changes.
 - **Keyboard hints:** `kbd` chips (`rounded border border-border bg-surface font-mono text-[10px]`) on `sm` and up; touch hints or on-screen controls below that.
 - **Boards on paper:** a white or `bg-background-secondary` board with ink grid lines and pen marks.
-- **Screens:** `<div data-surface="arena" className="dark screen …">`. Overlays inside a screen use screen tokens (`bg-background/75` scrim, a `bg-surface/95` card, `bg-cta` action).
+- **Screens:** `<div data-surface="arena" className="dark screen …">`. Overlays inside a screen use screen tokens (a `bg-background` scrim at 75%, a `bg-surface` card at 95%, a `bg-cta` action).
 - **Results:** a duel's end is a `ResultNote` (outcome-coloured sticky note, stamp, actions as children). A solo run's end is a sticky note or a taped sheet with a stamp for a new best, a big score and `BTN_PRIMARY` "Play again".
 - **Lobbies and waiting rooms** are taped sheets on paper; each online game draws its own. A lobby (play vs bot, create a room, join a room) is **one** taped sheet split into sections by dashed pencil rules (`divide-y divide-dashed divide-border-hover`), never a stack of separate cards; `BotSetupCard` takes `section` to sit inside it. A `/games/<id>?room=CODE` invite link (friend invites, "Rooms open now") goes through `useRoomDeepLink` (`src/lib/roomDeepLink.ts`): the code fills the join input and the game joins the room the way its Join button does, after the username prompt for a guest.
 - **Rules / how to play:** a row of three tilted sticky notes under the board (step number in Mali pen, title, one line).
@@ -405,7 +405,7 @@ Everything is drawn, stamped, stuck or swiped onto the page. Content is visible 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** build pages from the notebook pieces: paper, `.sheet`, `.sticky-note`, tape, the stamp, the highlighter, doodles and `GameNote`. Reuse the `wall/ui.ts` recipes for headings, labels, buttons, segments and inputs.
+- **Do** build pages from the notebook pieces: paper, `.sheet`, `.sticky-note`, tape, the stamp, the highlighter, doodles and `GameNote`. Reuse the `src/components/wall/ui.ts` recipes for headings, labels, buttons, segments and inputs.
 - **Do** keep ink for headings, links and actions, and pen for scores, ranks, labels and stamps. The highlighter means "you / here / now".
 - **Do** use `bg-cta` / `.btn-ink` for the primary action, so a screen re-points it correctly.
 - **Do** use SVG icons drawn like pen strokes (24×24, `stroke="currentColor"`, round caps) for every control.
@@ -437,14 +437,14 @@ These are:
 - The toast stack.
 - The coin-continue dialog (`src/components/progress/`).
 
-All of them are paper. Cards are `.sheet`s (`CARD` in `rewards/ui.tsx`), headings and labels use the `wall/ui.ts` recipes, and tabs and filters use `SEGMENTS` + `SegmentPill`. Every claim, buy and continue action is `bg-cta` / `BTN_PRIMARY`. Coins, XP, streaks and countdowns use `font-mono tabular-nums`, and icons come from `progress/icons.tsx`.
+All of them are paper. Cards are `.sheet`s (`CARD` in `src/components/rewards/ui.tsx`), headings and labels use the `src/components/wall/ui.ts` recipes, and tabs and filters use `SEGMENTS` + `SegmentPill`. Every claim, buy and continue action is `bg-cta` / `BTN_PRIMARY`. Coins, XP, streaks and countdowns use `font-mono tabular-nums`, and icons come from `src/components/progress/icons.tsx`.
 - **Coin:** a stroked SVG disc (`CoinIcon`) with its amount in `text-tape-gold`. It marks currency, never an action.
 - **Toasts** (`ToastStack.tsx`):
   - A burst is revealed one toast at a time, 420 ms apart, with at most 3 on screen and the rest queued.
   - Each toast slides in from the right on a spring (380/34) and leaves by sliding right with a 260 ms ease-in, while the toasts below glide up (`AnimatePresence mode="popLayout"` + `layout="position"`).
   - A waiting toast enters only 320 ms after one leaves, once the stack has settled.
   - Hover or focus pauses a toast's 5.2 s clock. Under reduced motion, toasts only fade.
-- **Attention dots:** the Event tab dot and the navbar Rewards dot mean "something to claim now" (`eventNeedsAttention` in `progress/attention.ts`): today's gift is unopened or a finished event quest is unclaimed. They never mean just "an event is running".
+- **Attention dots:** the Event tab dot and the navbar Rewards dot mean "something to claim now" (`eventNeedsAttention` in `src/components/progress/attention.ts`): today's gift is unopened or a finished event quest is unclaimed. They never mean just "an event is running".
 - **Quest tiers:** easy, medium, hard and weekly use the muted `TIER_COLOR` dots. Achievement tiers (bronze, silver, gold, secret) appear on the medal only.
 - **Avatar frames:** drawn SVG rings (`AvatarFrame.tsx`) are cosmetics, so they may carry their own colours and ornaments. They never wrap UI controls.
 - **Continue dialog:**

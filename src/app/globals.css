@@ -50,6 +50,8 @@
   --sticky-green: #d4f0c2;
   --sticky-peach: #ffd9c4;
   --sticky-lilac: #e6dcfa;
+  /* Text on a note: .sticky-note sets #2b2614; secondary lines use this (6.2:1 on yellow). */
+  --sticky-ink-secondary: #5b5230;
 
   /* Ruling: big ô-li squares, thin writing lines, the margin rule */
   --rule-major: rgb(122 98 196 / 0.2);
