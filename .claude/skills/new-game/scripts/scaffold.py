@@ -8,8 +8,9 @@ Example:
     python3 .claude/skills/new-game/scripts/scaffold.py tankbattle TankBattle "Cyber Tank 1990" bestScoreTankBattle
 
 Creates src/games/<id>/{types.ts, sounds.ts, use<Name>Engine.ts, Game<Name>.tsx, index.ts}
-and src/app/[locale]/games/<id>/page.tsx, then lists the placeholders left to fill in by hand.
-Never overwrites existing files. It does NOT register the game anywhere: follow
+and src/app/[locale]/games/<id>/{page.tsx, opengraph-image.tsx}, adds the English copy
+(games.<id>.description and play.<id>) to src/i18n/messages/en.json, then lists the
+placeholders left to fill in by hand. Never overwrites existing files or message keys. It does NOT register the game anywhere: follow
 references/touchpoints.md for that, then run verify-game/scripts/check_registration.py.
 
 Standard library only. Python 3.9+ on macOS, Linux and Windows (Windows: `py -3 ...`).
@@ -18,6 +19,7 @@ Standard library only. Python 3.9+ on macOS, Linux and Windows (Windows: `py -3 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -25,6 +27,9 @@ from pathlib import Path
 TEMPLATE_DIR = Path(__file__).resolve().parents[1] / "assets"  # <skill>/scripts/ → <skill>/assets/
 REPO_MARKER = Path("src", "config", "games.ts")
 AUTH_PROVIDER = Path("src", "components", "auth", "AuthProvider.tsx")
+MESSAGES_DIR = Path("src", "i18n", "messages")
+MESSAGES_TEMPLATE = "messages.en.json.tmpl"  # {"description": …, "play": {…}} for games.<id> / play.<id>
+TRANSLATIONS = ("vi", "zh", "ja", "ko")
 
 PLACEHOLDER = re.compile(r"__(GAME_ID|Name|TITLE|STAT_FIELD)__")
 LEFTOVER = re.compile(r"__[A-Z_]+__|TODO\(game\)")
@@ -118,17 +123,38 @@ def main() -> int:
             text = f.read()
         rendered.append((dst, PLACEHOLDER.sub(lambda m: values[m.group(1)], text)))
 
+    # English copy for the new game: games.<id>.description and play.<id> in en.json.
+    en_path = root / MESSAGES_DIR / "en.json"
+    with open(TEMPLATE_DIR / MESSAGES_TEMPLATE, encoding="utf-8") as f:
+        copy_text = PLACEHOLDER.sub(lambda m: values[m.group(1)], f.read())
+    copy = json.loads(copy_text)
+    messages = json.loads(en_path.read_text(encoding="utf-8"))
+    taken = [f"{group}.{args.game_id}" for group in ("games", "play") if args.game_id in messages.get(group, {})]
+    if taken:
+        for key in taken:
+            print(f"refusing to overwrite existing key {key} in {rel(en_path)}", file=sys.stderr)
+        return 1
+    messages.setdefault("games", {})[args.game_id] = {"description": copy["description"]}
+    messages.setdefault("play", {})[args.game_id] = copy["play"]
+
     game_dir.mkdir(parents=True, exist_ok=True)
     route_dir.mkdir(parents=True, exist_ok=True)
     for dst, text in rendered:
         with open(dst, "x", encoding="utf-8", newline="") as f:  # "x" = fail instead of overwriting
             f.write(text)
         print(f"created {rel(dst)}")
+    en_path.write_text(json.dumps(messages, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"added games.{args.game_id} and play.{args.game_id} to {rel(en_path)}")
 
     leftovers = [
         f"{rel(dst)}:{number}:{line}"
         for dst, text in rendered
         for number, line in enumerate(text.splitlines(), 1)
+        if LEFTOVER.search(line)
+    ] + [
+        f"{rel(en_path)} ({key}): {line.strip()}"
+        for key, line in (("games." + args.game_id, copy["description"]),)
+        + tuple((f"play.{args.game_id}.{k}", v) for k, v in copy["play"].items())
         if LEFTOVER.search(line)
     ]
     print()
@@ -141,6 +167,9 @@ def main() -> int:
         field_known = False
     if not field_known:
         print(f"Note: tsc reports '{args.stat_field}' missing on AuthUser until you register it (touchpoints.md §4).")
+    others = ", ".join(f"{lang}.json" for lang in TRANSLATIONS)
+    print(f"Translate games.{args.game_id} and play.{args.game_id} into {others} (same keys and {{arguments}});")
+    print("  check_messages.py fails until then (pass --allow-missing while drafting).")
     print("Next: register the game (.claude/skills/new-game/references/touchpoints.md), then run")
     print(f"  python3 .claude/skills/verify-game/scripts/check_registration.py {args.game_id} {args.stat_field}")
     return 0

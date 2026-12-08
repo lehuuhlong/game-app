@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T02:05:20+00:00",
+  "generatedAt": "2026-12-08T15:36:17+00:00",
   "title": "Design System: Game Portal",
   "extensions": {
     "colorMeta": {
@@ -1108,6 +1108,22 @@
       "description": "Dark game screen taped onto the paper; the only dark surface.",
       "html": "<div class=\"ds-screen\"><p>Canvas</p></div>",
       "css": ".ds-screen{display:grid;place-items:center;min-height:180px;border-radius:16px;background:#0b1020;color:#f1f5f9;font-family:var(--font-geist-mono,monospace);box-shadow:0 0 0 1px rgb(15 18 40 / .7),0 3px 6px rgb(20 18 40 / .18),0 26px 50px -18px rgb(20 18 40 / .5)}"
+    },
+    {
+      "name": "Switch",
+      "kind": "custom",
+      "refersTo": "switch",
+      "description": "On/off setting: the knob slides; on is an ink border, a highlighter tint and an ink knob.",
+      "html": "<span class=\"ds-switch-row\"><button type=\"button\" role=\"switch\" aria-checked=\"false\" class=\"ds-switch\"><span class=\"ds-knob\"></span></button><button type=\"button\" role=\"switch\" aria-checked=\"true\" class=\"ds-switch ds-on\"><span class=\"ds-knob\"></span></button></span>",
+      "css": ".ds-switch-row{display:inline-flex;gap:16px}.ds-switch{position:relative;display:inline-flex;align-items:center;width:56px;height:32px;padding:0;border-radius:9999px;border:1.5px solid var(--border-hover,#b6b5ab);background:var(--surface,#ffffff);cursor:pointer;transition:background-color .2s,border-color .2s}.ds-knob{position:absolute;left:3px;width:22px;height:22px;border-radius:9999px;border:1.5px solid var(--border-hover,#b6b5ab);background:var(--paper,#fbfbf7);transition:transform .2s}.ds-on{border-color:var(--accent,#26379a);background:rgb(255 219 51 / .55)}.ds-on .ds-knob{transform:translateX(24px);border-color:var(--accent,#26379a);background:var(--accent,#26379a)}@media (prefers-reduced-motion:reduce){.ds-knob{transition:none}}"
+    },
+    {
+      "name": "Account Menu",
+      "kind": "custom",
+      "refersTo": "menu",
+      "description": "Navbar dropdown on a sheet: name and level, Profile and Settings rows, Sign out in pen below a dashed rule.",
+      "html": "<div class=\"ds-menu\" role=\"menu\"><div class=\"ds-menu-head\"><p class=\"ds-menu-name\">long</p><p class=\"ds-menu-level\">Level 12</p></div><div class=\"ds-menu-rows\"><button type=\"button\" role=\"menuitem\" class=\"ds-menu-item ds-hot\">Profile</button><button type=\"button\" role=\"menuitem\" class=\"ds-menu-item\">Settings</button></div><div class=\"ds-menu-foot\"><button type=\"button\" role=\"menuitem\" class=\"ds-menu-item ds-out\">Sign out</button></div></div>",
+      "css": ".ds-menu{width:248px;padding:6px;border:1px solid var(--border,#dcdbd2);border-radius:10px;background:var(--surface,#ffffff);box-shadow:var(--shadow-xl,0 4px 8px rgb(52 44 20 / .08),0 26px 48px -14px rgb(52 44 20 / .34))}.ds-menu-head{padding:8px 12px 10px;border-bottom:1px dashed var(--border-hover,#b6b5ab)}.ds-menu-name{margin:0;font-family:var(--font-mali,'Mali',cursive);font-size:17px;font-weight:700;color:var(--accent,#26379a)}.ds-menu-level{margin:0;font-family:var(--font-mali,'Mali',cursive);font-size:13px;font-weight:700;color:var(--pen,#cf2f46)}.ds-menu-rows{padding:6px 0}.ds-menu-foot{padding-top:6px;border-top:1px dashed var(--border-hover,#b6b5ab)}.ds-menu-item{display:flex;width:100%;min-height:44px;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:8px;background:transparent;font-family:var(--font-be-vietnam,'Be Vietnam Pro',sans-serif);font-size:14px;font-weight:600;color:var(--foreground,#23222a);text-align:left;cursor:pointer}.ds-menu-item:hover,.ds-hot{background:rgb(255 219 51 / .34)}.ds-out{color:var(--pen,#cf2f46)}.ds-out:hover{background:var(--pen-light,rgb(207 47 70 / .08))}"
     }
   ],
   "narrative": {
@@ -1135,6 +1151,11 @@
         "name": "The Hand-Only-For-Short Rule",
         "body": "Mali is for a few words at a time: headings, labels, stamps, note titles, nav. Never set paragraphs, form fields or tables in it.",
         "section": "typography"
+      },
+      {
+        "name": "The Translated-Text Rule",
+        "body": "The interface ships in English, Vietnamese, Simplified Chinese, Japanese and Korean (next-intl; see `.claude/CLAUDE.md`). Mali and Be Vietnam Pro carry Latin and Vietnamese only, so Chinese, Japanese and Korean fall back to the system face, where uppercase and letter-spacing do nothing. Vietnamese strings run longest. Size labels, buttons, tabs and HUD boxes to their content (no fixed widths on text), let a line wrap or `truncate` it, and check `/vi` and `/ja` at 375px as well as English.",
+        "section": "typography"
       }
     ],
     "dos": [
@@ -1147,7 +1168,8 @@
       "**Do** tilt notes slightly and alternate the tilt across a row; keep text, inputs and tables straight.",
       "**Do** slide the active marker of every tab bar and segmented control (shared `layoutId`, the springs above).",
       "**Do** put dark-ground play areas in a `.screen` with `data-surface=\"arena\"` and `dark`, and keep everything around them on paper.",
-      "**Do** check 375px and desktop, keyboard only, and reduced motion."
+      "**Do** check 375px and desktop, keyboard only, and reduced motion, and look at a translated page (`/vi`, `/ja`) as well as English.",
+      "**Do** take every interface string from the message files (`useTranslations` / `getTranslations`); a design change that adds words adds keys to `en.json` and the four translations."
     ],
     "donts": [
       "**Don't** bring back the dark sanctuary: no page-level dark grounds, frosted glass panels, neon halos, `blur-3xl` lights or Saira display type. Screen tokens stay inside screens.",
