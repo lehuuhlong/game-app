@@ -2638,6 +2638,78 @@
         "over": "Bạn được {score, number} điểm! Chọn tên người dùng để lưu điểm lên bảng xếp hạng.",
         "cleared": "Đã vượt màn {level} với {score, number} điểm! Chọn tên người dùng để lưu tiến trình."
       }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "Khủng long sơ sinh",
+        "l2": "Trinh sát Raptor",
+        "l3": "Thợ săn T-Rex",
+        "l4": "Kẻ săn mồi đỉnh cao",
+        "l5": "Người sống sót sau thiên thạch"
+      },
+      "level": "Cấp {level}",
+      "levelNamed": "Cấp {level}: {name}",
+      "canvas": {
+        "ceilingSliding": "TRẦN ĐANG TRƯỢT XUỐNG!",
+        "dropIn": "HẠ TRẦN SAU {seconds}s",
+        "danger": "VÙNG NGUY HIỂM",
+        "next": "TIẾP",
+        "dropping": "ĐANG HẠ!",
+        "fouls": "LỖI",
+        "ceilingDropped": "TRẦN ĐÃ HẠ!",
+        "timeUp": "HẾT GIỜ! TRẦN ĐANG HẠ...",
+        "missed": "BẮN TRƯỢT! TRẦN ĐANG HẠ...",
+        "combo": "+{points} (COMBO {mult}x!)",
+        "timeBonus": "+{seconds}s THỜI GIAN!",
+        "levelUp": "CẤP {level}: {name}!",
+        "dropBonus": "+{points} THƯỞNG RƠI!",
+        "allCleared": "SẠCH HẾT TRỨNG! +1000",
+        "victory": "CHIẾN THẮNG!",
+        "gameOver": "KẾT THÚC",
+        "score": "Điểm: {score}",
+        "stats": "Nổ: {popped}  •  Rơi: {dropped}  •  Combo cao nhất: {combo}x",
+        "playAgain": "Bấm để chơi lại",
+        "paused": "TẠM DỪNG",
+        "pausedHint": "Nhấn P hoặc bấm Tiếp tục"
+      },
+      "loginSubtitle": "Bạn được {score, number} điểm trong Dino Egg Pop! Chọn tên người dùng để lưu điểm lên bảng xếp hạng.",
+      "back": "Về danh sách game",
+      "leaderboard": "Bảng xếp hạng",
+      "mute": "Tắt tiếng (M)",
+      "unmute": "Bật tiếng (M)",
+      "pauseKey": "Tạm dừng (P)",
+      "resumeKey": "Tiếp tục (P)",
+      "restartKey": "Chơi lại (R)",
+      "dropIn": "Hạ trần sau",
+      "timeOnPop": "+Giờ khi nổ",
+      "missTolerance": "Số lần trượt cho phép",
+      "combo": "Combo",
+      "intro": "Ngắm bằng chuột, bật tường và ghép từ 3 quả trứng cùng màu trở lên!",
+      "playNow": "Chơi ngay",
+      "paused": "Đã tạm dừng",
+      "pausedHint": "Nhấn P hoặc bấm bên dưới để chơi tiếp",
+      "resume": "Tiếp tục",
+      "victoryTitle": "Chiến thắng! Sạch bàn",
+      "victoryBody": "Bắn quá đỉnh! Bạn đã dọn sạch mọi quả trứng.",
+      "reached": "Đã đến cấp {level} ({name})!",
+      "maxCombo": "Combo cao nhất",
+      "popped": "Nổ:",
+      "dropped": "Rơi:",
+      "signIn": "Đăng nhập để lưu điểm cao",
+      "saved": "Đã lưu điểm lên bảng xếp hạng",
+      "howTo": {
+        "title": "Cách chơi",
+        "aim": "<b>Không có đường ngắm</b>: ngắm kiểu arcade cổ điển bằng mắt và cảm giác. Hãy xoay nòng pháo!",
+        "timer": "<b>Đồng hồ hạ trần</b>: trần trượt xuống khi đồng hồ về 0 hoặc hết lượt trượt!",
+        "bonus": "<b>+Thưởng giờ</b>: nổ cụm từ 3 quả được cộng thêm 2–4 giây!",
+        "levels": "<b>Tăng cấp</b>: điểm càng cao càng mở thêm trứng tím, cam và đồng hồ hạ trần nhanh hơn!",
+        "danger": "<b>Vùng nguy hiểm</b>: đừng để trứng vượt qua vạch đỏ ở dưới cùng!"
+      },
+      "keys": {
+        "title": "Phím tắt",
+        "pause": "Tạm dừng / tiếp tục",
+        "mute": "Bật/tắt tiếng"
+      }
     }
   }
 }

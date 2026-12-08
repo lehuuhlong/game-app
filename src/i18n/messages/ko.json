@@ -2638,6 +2638,78 @@
         "over": "{score, number}점을 얻었어요! 사용자 이름을 정해 순위표에 점수를 저장하세요.",
         "cleared": "{score, number}점으로 레벨 {level} 정복! 사용자 이름을 정해 진행 상황을 저장하세요."
       }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "정글 새끼",
+        "l2": "랩터 정찰병",
+        "l3": "티렉스 사냥꾼",
+        "l4": "최상위 포식자",
+        "l5": "운석 생존자"
+      },
+      "level": "레벨 {level}",
+      "levelNamed": "레벨 {level}: {name}",
+      "canvas": {
+        "ceilingSliding": "천장이 내려와요!",
+        "dropIn": "{seconds}초 후 하강",
+        "danger": "위험 구역",
+        "next": "다음",
+        "dropping": "하강 중!",
+        "fouls": "실수",
+        "ceilingDropped": "천장이 내려왔어요!",
+        "timeUp": "시간 종료! 천장 하강 중...",
+        "missed": "빗나갔어요! 천장 하강 중...",
+        "combo": "+{points} ({mult}x 콤보!)",
+        "timeBonus": "+{seconds}초!",
+        "levelUp": "레벨 {level}: {name}!",
+        "dropBonus": "+{points} 낙하 보너스!",
+        "allCleared": "알을 모두 없앴어요! +1000",
+        "victory": "승리!",
+        "gameOver": "게임 오버",
+        "score": "점수: {score}",
+        "stats": "터뜨림: {popped}  •  떨어뜨림: {dropped}  •  최대 콤보: {combo}x",
+        "playAgain": "클릭해서 다시 하기",
+        "paused": "일시 정지",
+        "pausedHint": "P를 누르거나 재개를 클릭하세요"
+      },
+      "loginSubtitle": "Dino Egg Pop에서 {score, number}점을 얻었어요! 사용자 이름을 정해 순위표에 점수를 저장하세요.",
+      "back": "게임 목록으로",
+      "leaderboard": "순위표",
+      "mute": "소리 끄기 (M)",
+      "unmute": "소리 켜기 (M)",
+      "pauseKey": "일시 정지 (P)",
+      "resumeKey": "재개 (P)",
+      "restartKey": "다시 시작 (R)",
+      "dropIn": "하강까지",
+      "timeOnPop": "터뜨리면 시간+",
+      "missTolerance": "허용 실수",
+      "combo": "콤보",
+      "intro": "마우스로 조준하고 벽에 튕겨 같은 색 알을 3개 이상 맞추세요!",
+      "playNow": "지금 플레이",
+      "paused": "일시 정지됨",
+      "pausedHint": "P를 누르거나 아래를 클릭해 재개하세요",
+      "resume": "재개",
+      "victoryTitle": "승리! 모두 제거",
+      "victoryBody": "훌륭한 사격! 판의 알을 모두 없앴어요.",
+      "reached": "레벨 {level}({name}) 도달!",
+      "maxCombo": "최대 콤보",
+      "popped": "터뜨림:",
+      "dropped": "떨어뜨림:",
+      "signIn": "로그인하고 최고 점수 저장",
+      "saved": "순위표에 점수를 저장했어요",
+      "howTo": {
+        "title": "플레이 방법",
+        "aim": "<b>조준선 없음</b>: 눈과 감으로 조준하는 클래식 아케이드. 포신을 돌리세요!",
+        "timer": "<b>하강 타이머</b>: 타이머가 0이 되거나 실수를 다 쓰면 천장이 내려와요!",
+        "bonus": "<b>+시간 보너스</b>: 3개 이상 터뜨리면 2~4초가 늘어나요!",
+        "levels": "<b>레벨 상승</b>: 점수가 높을수록 보라색·주황색 알이 나오고 하강도 빨라져요!",
+        "danger": "<b>위험 구역</b>: 알이 아래쪽 빨간 선을 넘지 않게 하세요!"
+      },
+      "keys": {
+        "title": "단축키",
+        "pause": "일시 정지 / 재개",
+        "mute": "음소거 전환"
+      }
     }
   }
 }

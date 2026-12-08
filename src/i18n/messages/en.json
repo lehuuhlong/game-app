@@ -2638,6 +2638,78 @@
         "over": "You scored {score, number} points! Choose a username to save your score to the leaderboard.",
         "cleared": "Level {level} conquered with {score, number} points! Choose a username to save your progress."
       }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "Jungle Hatchling",
+        "l2": "Raptor Scout",
+        "l3": "T-Rex Hunter",
+        "l4": "Apex Predator",
+        "l5": "Meteor Survivor"
+      },
+      "level": "Level {level}",
+      "levelNamed": "Level {level}: {name}",
+      "canvas": {
+        "ceilingSliding": "CEILING SLIDING DOWN!",
+        "dropIn": "DROP IN {seconds}s",
+        "danger": "DANGER ZONE",
+        "next": "NEXT",
+        "dropping": "DROPPING!",
+        "fouls": "FOULS",
+        "ceilingDropped": "CEILING DROPPED!",
+        "timeUp": "TIME'S UP! CEILING DROPPING...",
+        "missed": "MISSED SHOTS! CEILING DROPPING...",
+        "combo": "+{points} ({mult}x COMBO!)",
+        "timeBonus": "+{seconds}s TIME!",
+        "levelUp": "LEVEL {level}: {name}!",
+        "dropBonus": "+{points} DROP BONUS!",
+        "allCleared": "ALL EGGS CLEARED! +1000",
+        "victory": "VICTORY!",
+        "gameOver": "GAME OVER",
+        "score": "Score: {score}",
+        "stats": "Popped: {popped}  •  Dropped: {dropped}  •  Max combo: {combo}x",
+        "playAgain": "Click to play again",
+        "paused": "PAUSED",
+        "pausedHint": "Press P or click Resume"
+      },
+      "loginSubtitle": "You scored {score, number} points in Dino Egg Pop! Choose a username to save your score to the leaderboard.",
+      "back": "Back to games",
+      "leaderboard": "Leaderboard",
+      "mute": "Mute sound (M)",
+      "unmute": "Unmute sound (M)",
+      "pauseKey": "Pause (P)",
+      "resumeKey": "Resume (P)",
+      "restartKey": "Restart game (R)",
+      "dropIn": "Drop in",
+      "timeOnPop": "+Time on pop",
+      "missTolerance": "Miss tolerance",
+      "combo": "Combo",
+      "intro": "Aim with your mouse, bounce off walls, and match 3 or more eggs of the same color!",
+      "playNow": "Play now",
+      "paused": "Game paused",
+      "pausedHint": "Press P or click below to resume",
+      "resume": "Resume",
+      "victoryTitle": "Victory! All cleared",
+      "victoryBody": "Outstanding shooting! You cleared all eggs on the board.",
+      "reached": "Level {level} ({name}) reached!",
+      "maxCombo": "Max combo",
+      "popped": "Popped:",
+      "dropped": "Dropped:",
+      "signIn": "Sign in to save high score",
+      "saved": "Score saved to the leaderboard",
+      "howTo": {
+        "title": "How to play",
+        "aim": "<b>No guide line</b>: classic arcade aiming by eye & intuition. Rotate the cannon barrel!",
+        "timer": "<b>Drop timer</b>: the ceiling slides down when the timer reaches 0 or fouls run out!",
+        "bonus": "<b>+Time bonus</b>: popping match-3 clusters adds +2s to +4s!",
+        "levels": "<b>Level scaling</b>: higher scores unlock purple & orange eggs with faster drop timers!",
+        "danger": "<b>Danger zone</b>: don't let eggs cross the red deadline at the bottom!"
+      },
+      "keys": {
+        "title": "Keyboard shortcuts",
+        "pause": "Pause / resume",
+        "mute": "Toggle mute"
+      }
     }
   }
 }

@@ -2638,6 +2638,78 @@
         "over": "你获得了 {score, number} 分！选择一个用户名，把分数保存到排行榜。",
         "cleared": "以 {score, number} 分通过第 {level} 关！选择一个用户名来保存进度。"
       }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "丛林幼崽",
+        "l2": "迅猛龙斥候",
+        "l3": "霸王龙猎手",
+        "l4": "顶级掠食者",
+        "l5": "陨石幸存者"
+      },
+      "level": "等级 {level}",
+      "levelNamed": "等级 {level}：{name}",
+      "canvas": {
+        "ceilingSliding": "天花板正在下滑！",
+        "dropIn": "{seconds} 秒后下降",
+        "danger": "危险区域",
+        "next": "下一个",
+        "dropping": "下降中！",
+        "fouls": "失误",
+        "ceilingDropped": "天花板下降了！",
+        "timeUp": "时间到！天花板下降中……",
+        "missed": "射偏了！天花板下降中……",
+        "combo": "+{points}（{mult} 倍连击！）",
+        "timeBonus": "+{seconds} 秒！",
+        "levelUp": "等级 {level}：{name}！",
+        "dropBonus": "+{points} 掉落奖励！",
+        "allCleared": "所有蛋都清除了！+1000",
+        "victory": "胜利！",
+        "gameOver": "游戏结束",
+        "score": "分数：{score}",
+        "stats": "消除：{popped}  •  掉落：{dropped}  •  最高连击：{combo}x",
+        "playAgain": "点击再玩一次",
+        "paused": "已暂停",
+        "pausedHint": "按 P 或点击继续"
+      },
+      "loginSubtitle": "你在 Dino Egg Pop 中获得了 {score, number} 分！选择一个用户名，把分数保存到排行榜。",
+      "back": "返回游戏列表",
+      "leaderboard": "排行榜",
+      "mute": "静音 (M)",
+      "unmute": "取消静音 (M)",
+      "pauseKey": "暂停 (P)",
+      "resumeKey": "继续 (P)",
+      "restartKey": "重新开始 (R)",
+      "dropIn": "下降倒计时",
+      "timeOnPop": "消除加时",
+      "missTolerance": "可失误次数",
+      "combo": "连击",
+      "intro": "用鼠标瞄准，借墙反弹，凑齐 3 个或更多同色的蛋！",
+      "playNow": "立即开始",
+      "paused": "游戏已暂停",
+      "pausedHint": "按 P 或点击下方继续",
+      "resume": "继续",
+      "victoryTitle": "胜利！全部清除",
+      "victoryBody": "射得漂亮！你清除了盘面上所有的蛋。",
+      "reached": "到达等级 {level}（{name}）！",
+      "maxCombo": "最高连击",
+      "popped": "消除：",
+      "dropped": "掉落：",
+      "signIn": "登录以保存最高分",
+      "saved": "分数已保存到排行榜",
+      "howTo": {
+        "title": "玩法",
+        "aim": "<b>没有瞄准线</b>：经典街机玩法，全凭眼力和直觉。转动炮管吧！",
+        "timer": "<b>下降计时</b>：计时归零或失误用完时，天花板会下滑！",
+        "bonus": "<b>+时间奖励</b>：消除三连组合可增加 2–4 秒！",
+        "levels": "<b>等级提升</b>：分数越高，会解锁紫色和橙色的蛋，下降也更快！",
+        "danger": "<b>危险区域</b>：别让蛋越过底部的红线！"
+      },
+      "keys": {
+        "title": "键盘快捷键",
+        "pause": "暂停 / 继续",
+        "mute": "切换静音"
+      }
     }
   }
 }

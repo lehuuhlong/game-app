@@ -2638,6 +2638,78 @@
         "over": "{score, number} 点を獲得！ユーザー名を決めてランキングにスコアを保存しよう。",
         "cleared": "{score, number} 点でレベル {level} を制覇！ユーザー名を決めて進行状況を保存しよう。"
       }
+    },
+    "eggpop": {
+      "levels": {
+        "l1": "ジャングルの赤ちゃん",
+        "l2": "ラプトル偵察兵",
+        "l3": "T-Rex ハンター",
+        "l4": "頂点の捕食者",
+        "l5": "隕石の生存者"
+      },
+      "level": "レベル {level}",
+      "levelNamed": "レベル {level}：{name}",
+      "canvas": {
+        "ceilingSliding": "天井が下がってくる！",
+        "dropIn": "あと {seconds} 秒で下降",
+        "danger": "危険ゾーン",
+        "next": "次",
+        "dropping": "下降中！",
+        "fouls": "ミス",
+        "ceilingDropped": "天井が下がった！",
+        "timeUp": "時間切れ！天井が下がる…",
+        "missed": "ミスショット！天井が下がる…",
+        "combo": "+{points}（{mult}x コンボ！）",
+        "timeBonus": "+{seconds} 秒！",
+        "levelUp": "レベル {level}：{name}！",
+        "dropBonus": "+{points} 落下ボーナス！",
+        "allCleared": "卵を全部消した！+1000",
+        "victory": "勝利！",
+        "gameOver": "ゲームオーバー",
+        "score": "スコア：{score}",
+        "stats": "消した数：{popped}  •  落とした数：{dropped}  •  最大コンボ：{combo}x",
+        "playAgain": "クリックでもう一度",
+        "paused": "一時停止",
+        "pausedHint": "P キーか「再開」をクリック"
+      },
+      "loginSubtitle": "Dino Egg Pop で {score, number} 点を獲得！ユーザー名を決めてランキングにスコアを保存しよう。",
+      "back": "ゲーム一覧へ戻る",
+      "leaderboard": "ランキング",
+      "mute": "ミュート (M)",
+      "unmute": "ミュート解除 (M)",
+      "pauseKey": "一時停止 (P)",
+      "resumeKey": "再開 (P)",
+      "restartKey": "リスタート (R)",
+      "dropIn": "下降まで",
+      "timeOnPop": "消すと時間+",
+      "missTolerance": "ミス許容数",
+      "combo": "コンボ",
+      "intro": "マウスで狙い、壁で跳ね返して、同じ色の卵を 3 つ以上そろえよう！",
+      "playNow": "今すぐ遊ぶ",
+      "paused": "一時停止中",
+      "pausedHint": "P キーか下のボタンで再開",
+      "resume": "再開",
+      "victoryTitle": "勝利！全消し",
+      "victoryBody": "見事な腕前！盤面の卵をすべて消しました。",
+      "reached": "レベル {level}（{name}）に到達！",
+      "maxCombo": "最大コンボ",
+      "popped": "消した数：",
+      "dropped": "落とした数：",
+      "signIn": "ログインしてハイスコアを保存",
+      "saved": "スコアをランキングに保存しました",
+      "howTo": {
+        "title": "遊び方",
+        "aim": "<b>ガイド線なし</b>：目と勘で狙うクラシックなアーケード。砲身を回そう！",
+        "timer": "<b>下降タイマー</b>：タイマーが 0 になるかミスが尽きると天井が下がります！",
+        "bonus": "<b>+タイムボーナス</b>：3 つそろえて消すと 2〜4 秒増えます！",
+        "levels": "<b>レベル上昇</b>：スコアが上がると紫とオレンジの卵が加わり、下降も速くなります！",
+        "danger": "<b>危険ゾーン</b>：卵を下の赤いラインより下に来させないで！"
+      },
+      "keys": {
+        "title": "キーボードショートカット",
+        "pause": "一時停止 / 再開",
+        "mute": "ミュート切替"
+      }
     }
   }
 }

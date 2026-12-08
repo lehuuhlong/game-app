@@ -47,6 +47,32 @@ export const MAX_FOULS = 5; // misses before ceiling descends
 export const DANGER_ROW = GRID_ROWS - 3; // Row 12 is the danger threshold
 export const DEADLINE_ROW = GRID_ROWS - 2; // Row 13 is immediate game over
 
+/** Canvas text, built by the screen in the player's language. */
+export interface EggLabels {
+  ceilingSliding: string;
+  dropIn: (seconds: string) => string;
+  danger: string;
+  next: string;
+  dropping: string;
+  fouls: string;
+  ceilingDropped: string;
+  timeUp: string;
+  missed: string;
+  combo: (points: number, mult: number) => string;
+  timeBonus: (seconds: string) => string;
+  levelUp: (level: number) => string;
+  dropBonus: (points: number) => string;
+  allCleared: string;
+  victory: string;
+  gameOver: string;
+  score: (score: number) => string;
+  level: (level: number) => string;
+  stats: (popped: number, dropped: number, combo: number) => string;
+  playAgain: string;
+  paused: string;
+  pausedHint: string;
+}
+
 export interface DifficultyLevel {
   level: number;
   name: string;
@@ -398,6 +424,7 @@ function drawDescentTimer(
   maxTime: number,
   isCeilingWarning: boolean,
   time: number,
+  labels: EggLabels,
 ) {
   const barX = 24;
   const barY = 5;
@@ -465,14 +492,14 @@ function drawDescentTimer(
   if (isCeilingWarning) {
     const flash = Math.sin(time * 0.025) > 0;
     ctx.fillStyle = flash ? "#ef4444" : "#fca5a5";
-    ctx.fillText("CEILING SLIDING DOWN!", CANVAS_WIDTH / 2, badgeY + badgeH / 2);
+    ctx.fillText(labels.ceilingSliding, CANVAS_WIDTH / 2, badgeY + badgeH / 2);
   } else if (timeLeft <= 3.5) {
     const flash = Math.sin(time * 0.02) > 0;
     ctx.fillStyle = flash ? "#ef4444" : "#f59e0b";
-    ctx.fillText(`DROP IN ${timeLeft.toFixed(1)}s`, CANVAS_WIDTH / 2, badgeY + badgeH / 2);
+    ctx.fillText(labels.dropIn(timeLeft.toFixed(1)), CANVAS_WIDTH / 2, badgeY + badgeH / 2);
   } else {
     ctx.fillStyle = "rgba(148, 163, 184, 0.9)";
-    ctx.fillText(`⏱️ DROP IN ${timeLeft.toFixed(1)}s`, CANVAS_WIDTH / 2, badgeY + badgeH / 2);
+    ctx.fillText(`⏱️ ${labels.dropIn(timeLeft.toFixed(1))}`, CANVAS_WIDTH / 2, badgeY + badgeH / 2);
   }
 
   ctx.restore();
@@ -483,6 +510,7 @@ function drawDangerLine(
   ctx: CanvasRenderingContext2D,
   hasDanger: boolean,
   time: number,
+  labels: EggLabels,
 ) {
   const dangerY = GRID_TOP_OFFSET + DANGER_ROW * ROW_HEIGHT + ROW_HEIGHT * 0.5;
 
@@ -504,7 +532,7 @@ function drawDangerLine(
     ctx.fillStyle = `rgba(239, 68, 68, ${0.6 + pulse * 0.4})`;
     ctx.font = "bold 10px 'Inter', sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText("DANGER ZONE", CANVAS_WIDTH - 12, dangerY - 6);
+    ctx.fillText(labels.danger, CANVAS_WIDTH - 12, dangerY - 6);
   }
 
   ctx.restore();
@@ -519,8 +547,9 @@ function drawShooter(
   recoil: number,
   foulsLeft: number,
   maxFouls: number,
-  isDescending: boolean = false,
-  isCeilingWarning: boolean = false,
+  isDescending: boolean,
+  isCeilingWarning: boolean,
+  labels: EggLabels,
 ) {
   ctx.save();
 
@@ -590,7 +619,7 @@ function drawShooter(
   ctx.fillStyle = "rgba(255,255,255,0.45)";
   ctx.font = "bold 9px 'Inter', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("NEXT", previewX, previewY - 18);
+  ctx.fillText(labels.next, previewX, previewY - 18);
   drawEgg(ctx, previewX, previewY, nextColor, EGG_RADIUS * 0.72);
 
   // Fouls / Descent Warning Dots (left of shooter)
@@ -599,7 +628,7 @@ function drawShooter(
   ctx.fillStyle = isCeilingWarning ? "#ef4444" : "rgba(255,255,255,0.45)";
   ctx.font = "bold 9px 'Inter', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(isCeilingWarning ? "DROPPING!" : "FOULS", foulsX, foulsY - 18);
+  ctx.fillText(isCeilingWarning ? labels.dropping : labels.fouls, foulsX, foulsY - 18);
 
   const startX = foulsX - ((maxFouls - 1) * 12) / 2;
   for (let i = 0; i < maxFouls; i++) {
@@ -785,8 +814,12 @@ export interface UseEggEngineReturn {
   canvasHeight: number;
 }
 
-export function useEggEngine(): UseEggEngineReturn {
+export function useEggEngine(labels: EggLabels): UseEggEngineReturn {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const labelsRef = useRef(labels);
+  useEffect(() => {
+    labelsRef.current = labels;
+  }, [labels]);
   const rafRef = useRef<number>(0);
 
   // Game state refs
@@ -1016,7 +1049,7 @@ export function useEggEngine(): UseEggEngineReturn {
     slideStartTimeRef.current = performance.now();
     isCeilingSlidingRef.current = true;
     spawnScorePopup(
-      "CEILING DROPPED!",
+      labelsRef.current.ceilingDropped,
       CANVAS_WIDTH / 2,
       GRID_TOP_OFFSET + 24,
       "#f97316",
@@ -1043,8 +1076,8 @@ export function useEggEngine(): UseEggEngineReturn {
 
       const msg =
         reason === "time"
-          ? "⏱️ TIME'S UP! CEILING DROPPING..."
-          : "MISSED SHOTS! CEILING DROPPING...";
+          ? `⏱️ ${labelsRef.current.timeUp}`
+          : labelsRef.current.missed;
       spawnScorePopup(msg, CANVAS_WIDTH / 2, GRID_TOP_OFFSET + 32, "#ef4444");
 
       if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
@@ -1129,10 +1162,10 @@ export function useEggEngine(): UseEggEngineReturn {
 
         const popupText =
           comboMult > 1
-            ? `+${matchPoints} (${comboMult}x COMBO!)`
+            ? labelsRef.current.combo(matchPoints, comboMult)
             : `+${matchPoints}`;
         spawnScorePopup(popupText, avgX, avgY, "#facc15");
-        spawnScorePopup(`+${timeBonus.toFixed(1)}s TIME!`, avgX, avgY - 24, "#4ade80");
+        spawnScorePopup(labelsRef.current.timeBonus(timeBonus.toFixed(1)), avgX, avgY - 24, "#4ade80");
 
         // Check dynamic Level Up
         const newDiff = getDifficultyForScore(scoreRef.current);
@@ -1145,7 +1178,7 @@ export function useEggEngine(): UseEggEngineReturn {
             descentTimeLeftRef.current + 4.5,
           );
           spawnScorePopup(
-            `LEVEL ${newDiff.level}: ${newDiff.name.toUpperCase()}!`,
+            labelsRef.current.levelUp(newDiff.level),
             CANVAS_WIDTH / 2,
             CANVAS_HEIGHT / 2 - 25,
             "#38bdf8",
@@ -1194,7 +1227,7 @@ export function useEggEngine(): UseEggEngineReturn {
           );
 
           spawnScorePopup(
-            `+${dropPoints} DROP BONUS!`,
+            labelsRef.current.dropBonus(dropPoints),
             orphanAvgX,
             orphanAvgY,
             "#38bdf8",
@@ -1205,7 +1238,7 @@ export function useEggEngine(): UseEggEngineReturn {
         if (checkVictory()) {
           scoreRef.current += 1000;
           spawnScorePopup(
-            "ALL EGGS CLEARED! +1000",
+            labelsRef.current.allCleared,
             CANVAS_WIDTH / 2,
             CANVAS_HEIGHT / 2,
             "#4ade80",
@@ -1377,7 +1410,7 @@ export function useEggEngine(): UseEggEngineReturn {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(
-        isVictory ? "VICTORY!" : "GAME OVER",
+        isVictory ? labelsRef.current.victory : labelsRef.current.gameOver,
         CANVAS_WIDTH / 2,
         CANVAS_HEIGHT / 2 - 45,
       );
@@ -1385,16 +1418,15 @@ export function useEggEngine(): UseEggEngineReturn {
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "bold 22px 'Inter', sans-serif";
       ctx.fillText(
-        `Score: ${scoreRef.current}`,
+        labelsRef.current.score(scoreRef.current),
         CANVAS_WIDTH / 2,
         CANVAS_HEIGHT / 2 - 5,
       );
 
-      const diff = getDifficultyForScore(scoreRef.current);
       ctx.fillStyle = "#38bdf8";
       ctx.font = "bold 14px 'Inter', sans-serif";
       ctx.fillText(
-        `Level ${levelRef.current}: ${diff.name}`,
+        labelsRef.current.level(levelRef.current),
         CANVAS_WIDTH / 2,
         CANVAS_HEIGHT / 2 + 25,
       );
@@ -1402,7 +1434,7 @@ export function useEggEngine(): UseEggEngineReturn {
       ctx.fillStyle = "#94a3b8";
       ctx.font = "13px 'Inter', sans-serif";
       ctx.fillText(
-        `Popped: ${eggsPoppedRef.current}  •  Dropped: ${clustersDroppedRef.current}  •  Max Combo: ${maxComboRef.current}x`,
+        labelsRef.current.stats(eggsPoppedRef.current, clustersDroppedRef.current, maxComboRef.current),
         CANVAS_WIDTH / 2,
         CANVAS_HEIGHT / 2 + 50,
       );
@@ -1410,7 +1442,7 @@ export function useEggEngine(): UseEggEngineReturn {
       ctx.fillStyle = "rgba(56,189,248,0.9)";
       ctx.font = "bold 15px 'Inter', sans-serif";
       ctx.fillText(
-        "Click to Play Again",
+        labelsRef.current.playAgain,
         CANVAS_WIDTH / 2,
         CANVAS_HEIGHT / 2 + 88,
       );
@@ -1511,8 +1543,9 @@ export function useEggEngine(): UseEggEngineReturn {
         maxDescentTimeRef.current,
         isCeilingWarningRef.current,
         time,
+        labelsRef.current,
       );
-      drawDangerLine(ctx, hasDangerEggs(), time);
+      drawDangerLine(ctx, hasDangerEggs(), time, labelsRef.current);
       drawFallingEggs(ctx, fallingEggsRef.current);
       drawParticles(ctx, particlesRef.current);
       drawScorePopups(ctx, scorePopupsRef.current);
@@ -1534,6 +1567,7 @@ export function useEggEngine(): UseEggEngineReturn {
           currentDiff.foulTolerance,
           phaseRef.current === "descending",
           isCeilingWarningRef.current,
+          labelsRef.current,
         );
 
         if (isPausedRef.current) {
@@ -1544,10 +1578,10 @@ export function useEggEngine(): UseEggEngineReturn {
           ctx.font = "bold 28px 'Inter', sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText("PAUSED", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+          ctx.fillText(labelsRef.current.paused, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
           ctx.fillStyle = "#94a3b8";
           ctx.font = "14px 'Inter', sans-serif";
-          ctx.fillText("Press P or click Resume", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 35);
+          ctx.fillText(labelsRef.current.pausedHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 35);
           ctx.restore();
         }
       } else {
