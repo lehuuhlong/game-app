@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 interface ScoreBoardProps {
   score: number;
@@ -9,11 +10,12 @@ interface ScoreBoardProps {
 }
 
 export function ScoreBoard({ score, bestScore, moveCount }: ScoreBoardProps) {
+  const tc = useTranslations("play.common");
   return (
     <div className="flex items-center gap-3">
-      <ScoreBox label="Score" value={score} />
-      <ScoreBox label="Best" value={bestScore} accent />
-      <ScoreBox label="Moves" value={moveCount} />
+      <ScoreBox label={tc("score")} value={score} />
+      <ScoreBox label={tc("best")} value={bestScore} accent />
+      <ScoreBox label={tc("moves")} value={moveCount} />
     </div>
   );
 }

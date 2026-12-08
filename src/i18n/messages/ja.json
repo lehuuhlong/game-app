@@ -1796,5 +1796,68 @@
       "actions": "このアカウントへの管理操作",
       "none": "なし。"
     }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "スコアを保存しよう！",
+      "saveSubtitle": "{score} 点獲得！ユーザー名を入力してランキングに保存しよう。",
+      "or": "または",
+      "toMove": "で移動",
+      "newGame": "ニューゲーム",
+      "overStamp": "終了",
+      "scoreLine": "スコア：<b>{score}</b>",
+      "gameOver": "ゲームオーバー",
+      "finalScore": "最終スコア：<b>{score}</b>",
+      "tryAgain": "もう一度",
+      "score": "スコア",
+      "best": "ベスト",
+      "moves": "手数",
+      "space": "スペース",
+      "restart": "リスタート",
+      "playAgain": "もう一度遊ぶ",
+      "startGame": "ゲーム開始",
+      "speedUp": "進むほどスピードアップ",
+      "newHighScore": "ハイスコア更新",
+      "bestLine": "ベスト：<b>{score}</b>"
+    },
+    "2048": {
+      "tagline": "タイルを合わせて <b>2048</b> を目指そう！",
+      "swipe": "スワイプでタイルを動かす",
+      "reached": "<b>{tile}</b> に到達！",
+      "keepGoing": "続ける"
+    },
+    "trex": {
+      "tagline": "Chrome の定番<b>オフライン恐竜ゲーム</b>をリメイク。",
+      "jump": "ジャンプ",
+      "duck": "しゃがむ",
+      "tapJump": "タップでジャンプ",
+      "canvasOver": "ゲ ー ム オ ー バ ー",
+      "canvasRestart": "スペースかタップでリスタート",
+      "canvasStart": "スペースかタップでスタート"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {プラチナメダル} gold {金メダル} silver {銀メダル} other {銅メダル}}",
+      "tagline": "パイプをすり抜け、リズムを掴んでハイスコアを狙おう。",
+      "flap": "羽ばたく",
+      "touch": "タッチで飛ぶ",
+      "arena": "Flappy Bird のゲーム画面",
+      "ready": "飛ぶ準備はいい？",
+      "readyHint": "スペース、↑、または画面タップで羽ばたいてパイプを抜けよう。",
+      "tapHint": "画面のどこかをタップで羽ばたく",
+      "tips": {
+        "timing": {
+          "title": "タイミングがすべて",
+          "copy": "連打は禁物。少し沈ませて、上下のリズムを滑らかに保とう。"
+        },
+        "ahead": {
+          "title": "先を見る",
+          "copy": "鳥ばかり見ずに、次のパイプの隙間に注目しよう。"
+        },
+        "dynamic": {
+          "title": "変化する難しさ",
+          "copy": "スコアが上がるほどスピードが上がり、隙間が狭くなります。"
+        }
+      }
+    }
   }
 }

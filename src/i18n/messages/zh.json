@@ -1796,5 +1796,68 @@
       "actions": "对此账号的管理操作",
       "none": "无。"
     }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "保存你的分数！",
+      "saveSubtitle": "你得了 {score} 分！输入用户名即可保存到排行榜。",
+      "or": "或",
+      "toMove": "移动",
+      "newGame": "新游戏",
+      "overStamp": "结束",
+      "scoreLine": "分数：<b>{score}</b>",
+      "gameOver": "游戏结束",
+      "finalScore": "最终得分：<b>{score}</b>",
+      "tryAgain": "再试一次",
+      "score": "分数",
+      "best": "最佳",
+      "moves": "步数",
+      "space": "空格",
+      "restart": "重新开始",
+      "playAgain": "再玩一次",
+      "startGame": "开始游戏",
+      "speedUp": "速度会随进度提升",
+      "newHighScore": "新纪录",
+      "bestLine": "最佳：<b>{score}</b>"
+    },
+    "2048": {
+      "tagline": "合并方块，冲向 <b>2048！</b>",
+      "swipe": "滑动来移动方块",
+      "reached": "你达到了 <b>{tile}</b>！",
+      "keepGoing": "继续"
+    },
+    "trex": {
+      "tagline": "Chrome 经典的<b>离线恐龙游戏</b>，全新演绎。",
+      "jump": "跳跃",
+      "duck": "下蹲",
+      "tapJump": "点击跳跃",
+      "canvasOver": "游 戏 结 束",
+      "canvasRestart": "按空格或点击重新开始",
+      "canvasStart": "按空格或点击开始"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {白金奖牌} gold {金牌} silver {银牌} other {铜牌}}",
+      "tagline": "穿越管道，掌握节奏，冲击最高分。",
+      "flap": "扇翅",
+      "touch": "触摸飞行",
+      "arena": "Flappy Bird 游戏区",
+      "ready": "准备起飞？",
+      "readyHint": "按空格、↑ 或点击任意处扇翅，穿过管道。",
+      "tapHint": "点击屏幕任意处扇翅",
+      "tips": {
+        "timing": {
+          "title": "时机就是一切",
+          "copy": "不要狂点——让小鸟稍微下沉，保持平稳的上下节奏。"
+        },
+        "ahead": {
+          "title": "向前看",
+          "copy": "把目光放在下一个管道缺口，而不是只盯着小鸟。"
+        },
+        "dynamic": {
+          "title": "动态挑战",
+          "copy": "分数越高，速度越快，管道缺口越窄。"
+        }
+      }
+    }
   }
 }

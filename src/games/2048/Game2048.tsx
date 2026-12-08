@@ -12,8 +12,11 @@ import type { Direction } from "./types";
 import { localSeed } from "@/lib/seededRandom";
 import { useDailyMode } from "@/components/daily/DailyContext";
 import { isTypingTarget } from "@/lib/keyTargets";
+import { useTranslations } from "next-intl";
 
 export function Game2048() {
+  const t = useTranslations("play.2048");
+  const tc = useTranslations("play.common");
   const {
     tiles,
     score,
@@ -213,8 +216,8 @@ export function Game2048() {
       {/* Login modal shown after game over when not logged in */}
       {showLogin && (
         <LoginModal
-          title="Save your score!"
-          subtitle={`You scored ${score.toLocaleString()}! Enter a username to save it to the leaderboard.`}
+          title={tc("saveTitle")}
+          subtitle={tc("saveSubtitle", { score: score.toLocaleString() })}
           onSuccess={() => setShowLogin(false)}
           onClose={() => setShowLogin(false)}
         />
@@ -225,8 +228,7 @@ export function Game2048() {
           <div>
             <h1 className="font-hand text-[clamp(2rem,4.4vw,2.75rem)] font-bold leading-tight tracking-[-0.005em] text-accent">2048</h1>
             <p className="text-sm text-foreground-secondary mt-0.5">
-              Join the tiles, get to{" "}
-              <span className="hl font-bold text-foreground">2048!</span>
+              {t.rich("tagline", { b: (c) => <span className="hl font-bold text-foreground">{c}</span> })}
             </p>
           </div>
           <ScoreBoard score={score} bestScore={displayBestScore} moveCount={moveCount} />
@@ -235,9 +237,9 @@ export function Game2048() {
         <div className="w-full flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-foreground-muted">
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">←↑↓→</kbd>
-            <span>or</span>
+            <span>{tc("or")}</span>
             <kbd className="px-1.5 py-0.5 rounded border border-border bg-surface text-foreground-secondary font-mono text-[10px]">WASD</kbd>
-            <span>to move</span>
+            <span>{tc("toMove")}</span>
           </div>
           <button
             onClick={handleRestart}
@@ -247,7 +249,7 @@ export function Game2048() {
               <polyline points="1 4 1 10 7 10" />
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
             </svg>
-            New Game
+            {tc("newGame")}
           </button>
         </div>
 
@@ -267,7 +269,7 @@ export function Game2048() {
           />
         </div>
 
-        <p className="sm:hidden text-xs text-foreground-muted text-center">Swipe to move tiles</p>
+        <p className="sm:hidden text-xs text-foreground-muted text-center">{t("swipe")}</p>
       </div>
     </>
   );

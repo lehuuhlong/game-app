@@ -1796,5 +1796,68 @@
       "actions": "Thao tác quản trị trên tài khoản này",
       "none": "Không có."
     }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "Lưu điểm của bạn!",
+      "saveSubtitle": "Bạn đạt {score} điểm! Nhập tên để lưu lên bảng xếp hạng.",
+      "or": "hoặc",
+      "toMove": "để di chuyển",
+      "newGame": "Ván mới",
+      "overStamp": "Hết",
+      "scoreLine": "Điểm: <b>{score}</b>",
+      "gameOver": "Kết thúc",
+      "finalScore": "Điểm cuối: <b>{score}</b>",
+      "tryAgain": "Chơi lại",
+      "score": "Điểm",
+      "best": "Kỷ lục",
+      "moves": "Nước đi",
+      "space": "Space",
+      "restart": "Chơi lại",
+      "playAgain": "Chơi lại",
+      "startGame": "Bắt đầu",
+      "speedUp": "Tốc độ tăng dần khi bạn tiến xa",
+      "newHighScore": "Kỷ lục mới",
+      "bestLine": "Kỷ lục: <b>{score}</b>"
+    },
+    "2048": {
+      "tagline": "Ghép các ô, chạm tới <b>2048!</b>",
+      "swipe": "Vuốt để di chuyển ô",
+      "reached": "Bạn đã đạt <b>{tile}</b>!",
+      "keepGoing": "Chơi tiếp"
+    },
+    "trex": {
+      "tagline": "<b>Trò khủng long offline</b> kinh điển của Chrome, làm mới.",
+      "jump": "nhảy",
+      "duck": "cúi",
+      "tapJump": "Chạm để nhảy",
+      "canvasOver": "K Ế T   T H Ú C",
+      "canvasRestart": "Nhấn Space hoặc chạm để chơi lại",
+      "canvasStart": "Nhấn Space hoặc chạm để bắt đầu"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {Huy chương bạch kim} gold {Huy chương vàng} silver {Huy chương bạc} other {Huy chương đồng}}",
+      "tagline": "Luồn qua các ống, giữ nhịp và săn kỷ lục.",
+      "flap": "vỗ cánh",
+      "touch": "chạm để bay",
+      "arena": "Khu chơi Flappy Bird",
+      "ready": "Sẵn sàng bay chưa?",
+      "readyHint": "Nhấn Space, ↑ hoặc chạm bất kỳ đâu để vỗ cánh bay qua các ống.",
+      "tapHint": "Chạm bất kỳ đâu trên màn hình để vỗ cánh",
+      "tips": {
+        "timing": {
+          "title": "Thời điểm là tất cả",
+          "copy": "Đừng chạm liên tục — để chim hạ nhẹ một chút để giữ nhịp lên xuống đều."
+        },
+        "ahead": {
+          "title": "Nhìn về phía trước",
+          "copy": "Hãy nhìn vào khe ống tiếp theo thay vì chỉ nhìn con chim."
+        },
+        "dynamic": {
+          "title": "Thử thách tăng dần",
+          "copy": "Điểm càng cao, tốc độ càng nhanh và khe ống càng hẹp."
+        }
+      }
+    }
   }
 }

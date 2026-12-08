@@ -1796,5 +1796,68 @@
       "actions": "Admin actions on this account",
       "none": "None."
     }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "Save your score!",
+      "saveSubtitle": "You scored {score}! Enter a username to save it to the leaderboard.",
+      "or": "or",
+      "toMove": "to move",
+      "newGame": "New Game",
+      "overStamp": "Over",
+      "scoreLine": "Score: <b>{score}</b>",
+      "gameOver": "Game Over",
+      "finalScore": "Final score: <b>{score}</b>",
+      "tryAgain": "Try Again",
+      "score": "Score",
+      "best": "Best",
+      "moves": "Moves",
+      "space": "Space",
+      "restart": "Restart",
+      "playAgain": "Play Again",
+      "startGame": "Start Game",
+      "speedUp": "Speed increases as you progress",
+      "newHighScore": "New high score",
+      "bestLine": "Best: <b>{score}</b>"
+    },
+    "2048": {
+      "tagline": "Join the tiles, get to <b>2048!</b>",
+      "swipe": "Swipe to move tiles",
+      "reached": "You reached <b>{tile}</b>!",
+      "keepGoing": "Keep Going"
+    },
+    "trex": {
+      "tagline": "Chrome's classic <b>offline dinosaur game</b>, reimagined.",
+      "jump": "jump",
+      "duck": "duck",
+      "tapJump": "Tap to jump",
+      "canvasOver": "G A M E   O V E R",
+      "canvasRestart": "Press Space or Tap to restart",
+      "canvasStart": "Press Space or Tap to start"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {Platinum Medal} gold {Gold Medal} silver {Silver Medal} other {Bronze Medal}}",
+      "tagline": "Weave through pipes, master your rhythm, and chase your high score.",
+      "flap": "flap",
+      "touch": "touch to fly",
+      "arena": "Flappy Bird game arena",
+      "ready": "Ready to fly?",
+      "readyHint": "Press Space, ↑, or tap anywhere to flap upwards through the pipes.",
+      "tapHint": "Tap anywhere on screen to flap",
+      "tips": {
+        "timing": {
+          "title": "Timing is Everything",
+          "copy": "Don't spam taps — let the bird dip slightly to maintain smooth vertical rhythm."
+        },
+        "ahead": {
+          "title": "Look Ahead",
+          "copy": "Focus your eyes on the next pipe opening rather than just staring at the bird."
+        },
+        "dynamic": {
+          "title": "Dynamic Challenge",
+          "copy": "Speed accelerates and pipe gaps narrow gradually as your score climbs."
+        }
+      }
+    }
   }
 }

@@ -19,6 +19,7 @@ import type {
   EngineConfig,
 } from "./types";
 import { isTypingTarget } from "@/lib/keyTargets";
+import { useTranslations } from "next-intl";
 
 // ── Constants ────────────────────────────────────────────────────────
 
@@ -301,6 +302,13 @@ function checkCollision(dino: Dino, obs: Obstacle): boolean {
 export function useTrexEngine(config: Partial<EngineConfig> = {}) {
   // Memoize config to prevent recreating gameLoop on every render
   const cfg = useRef({ ...DEFAULT_CONFIG, ...config }).current;
+
+  // Canvas lines in the player's language (read by the draw calls).
+  const tr = useTranslations("play.trex");
+  const textRef = useRef({ over: tr("canvasOver"), restart: tr("canvasRestart"), start: tr("canvasStart") });
+  useEffect(() => {
+    textRef.current = { over: tr("canvasOver"), restart: tr("canvasRestart"), start: tr("canvasStart") };
+  }, [tr]);
 
   // React state (only updated on meaningful events, not every frame)
   const [gameState, setGameState] = useState<TrexGameState>({
@@ -620,10 +628,10 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
         ctx.fillStyle = "#535353";
         ctx.font = "bold 20px monospace";
         ctx.textAlign = "center";
-        ctx.fillText("G A M E   O V E R", w / 2, h / 2 - 20);
+        ctx.fillText(textRef.current.over, w / 2, h / 2 - 20);
 
         ctx.font = "14px monospace";
-        ctx.fillText("Press Space or Tap to restart", w / 2, h / 2 + 10);
+        ctx.fillText(textRef.current.restart, w / 2, h / 2 + 10);
       }
     },
     [cfg.groundY, cfg.canvasWidth]
@@ -684,7 +692,7 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
     ctx.fillStyle = "#535353";
     ctx.font = "14px monospace";
     ctx.textAlign = "center";
-    ctx.fillText("Press Space or Tap to start", canvas.width / 2, canvas.height / 2);
+    ctx.fillText(textRef.current.start, canvas.width / 2, canvas.height / 2);
   }, [resetEngine, cfg.groundY, cfg.canvasWidth]);
 
   // ── Key handlers ───────────────────────────────────────────────

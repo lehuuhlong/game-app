@@ -1796,5 +1796,68 @@
       "actions": "이 계정에 대한 관리 작업",
       "none": "없음."
     }
+  },
+  "play": {
+    "common": {
+      "saveTitle": "점수를 저장하세요!",
+      "saveSubtitle": "{score}점을 얻었어요! 이름을 입력하면 순위표에 저장돼요.",
+      "or": "또는",
+      "toMove": "로 이동",
+      "newGame": "새 게임",
+      "overStamp": "끝",
+      "scoreLine": "점수: <b>{score}</b>",
+      "gameOver": "게임 오버",
+      "finalScore": "최종 점수: <b>{score}</b>",
+      "tryAgain": "다시 하기",
+      "score": "점수",
+      "best": "최고",
+      "moves": "이동",
+      "space": "스페이스",
+      "restart": "다시 시작",
+      "playAgain": "다시 플레이",
+      "startGame": "게임 시작",
+      "speedUp": "진행할수록 빨라져요",
+      "newHighScore": "최고 기록 경신",
+      "bestLine": "최고: <b>{score}</b>"
+    },
+    "2048": {
+      "tagline": "타일을 합쳐 <b>2048</b>을 만드세요!",
+      "swipe": "스와이프해서 타일 이동",
+      "reached": "<b>{tile}</b> 달성!",
+      "keepGoing": "계속하기"
+    },
+    "trex": {
+      "tagline": "Chrome의 클래식 <b>오프라인 공룡 게임</b>을 새롭게.",
+      "jump": "점프",
+      "duck": "숙이기",
+      "tapJump": "탭해서 점프",
+      "canvasOver": "게 임 오 버",
+      "canvasRestart": "스페이스나 탭으로 다시 시작",
+      "canvasStart": "스페이스나 탭으로 시작"
+    },
+    "flappybird": {
+      "medal": "{kind, select, platinum {플래티넘 메달} gold {금메달} silver {은메달} other {동메달}}",
+      "tagline": "파이프 사이를 지나 리듬을 익히고 최고 점수에 도전하세요.",
+      "flap": "날갯짓",
+      "touch": "터치해서 날기",
+      "arena": "Flappy Bird 게임 화면",
+      "ready": "날 준비 됐나요?",
+      "readyHint": "스페이스, ↑ 또는 아무 곳이나 탭해서 날갯짓으로 파이프를 통과하세요.",
+      "tapHint": "화면 아무 곳이나 탭해서 날갯짓",
+      "tips": {
+        "timing": {
+          "title": "타이밍이 전부",
+          "copy": "연타하지 마세요. 새가 살짝 내려가게 두면 위아래 리듬이 부드러워져요."
+        },
+        "ahead": {
+          "title": "앞을 보기",
+          "copy": "새만 보지 말고 다음 파이프 틈을 보세요."
+        },
+        "dynamic": {
+          "title": "점점 어려워지는 도전",
+          "copy": "점수가 오를수록 속도가 빨라지고 틈이 좁아져요."
+        }
+      }
+    }
   }
 }
