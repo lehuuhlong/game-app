@@ -17,6 +17,7 @@ import { DailyProvider, type DailyMode } from "./DailyContext";
 import { DAILY_GAME_COMPONENTS } from "./dailyGames";
 import { ChallengeSkeleton } from "./ChallengeSkeleton";
 import { stateCache } from "./stateCache";
+import { forgetOpenDaily } from "./playedStore";
 import { vnDayKey } from "@/lib/vnTime";
 import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
@@ -227,6 +228,7 @@ export function DailyChallenge() {
 
   const start = () => {
     dailyCache.drop();
+    forgetOpenDaily();
     setStartError(null);
     setForfeited(false);
     setPhase("ranked");
