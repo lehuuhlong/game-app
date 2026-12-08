@@ -933,6 +933,7 @@
     "tooManyPinAccount": "오늘 이 계정에 PIN 시도가 너무 많아요. 내일 다시 시도해 주세요.",
     "tooManyLegacyOpens": "이 네트워크에서 계정을 너무 많이 열었어요. 나중에 다시 시도해 주세요.",
     "serverBusy": "서버가 바빠요. 1분 후에 다시 시도해 주세요.",
+    "socketUnreachable": "게임 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "pinLocked": "PIN을 너무 많이 틀렸어요. 이 계정은 15분간 잠겨요.",
     "tooManySessions": "게임을 너무 많이 시작했어요. 조금 천천히 해 주세요.",
     "tooManyMatches": "경기 결과 제출이 너무 많아요. 조금 천천히 해 주세요.",

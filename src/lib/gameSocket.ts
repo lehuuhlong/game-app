@@ -13,6 +13,14 @@ export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhos
 
 const CLIENT_ID_KEY = 'gp-socket-client-id';
 
+/**
+ * Shown when the socket server cannot be reached (down, restarting, or refusing this origin).
+ * Keep in sync with src/i18n/errorText.ts (`errors.socketUnreachable`).
+ */
+export const SOCKET_UNREACHABLE_MESSAGE = 'Cannot reach the game server. Please try again in a moment.';
+/** A failed connection is reported to the game at most this often while it keeps retrying. */
+const UNREACHABLE_REPORT_MS = 10_000;
+
 function clientId(): string {
   try {
     const existing = sessionStorage.getItem(CLIENT_ID_KEY);
@@ -46,11 +54,31 @@ export function connectGameSocket(
   opts: Partial<ManagerOptions & SocketOptions> = {},
   purpose?: 'presence'
 ): Socket {
-  return io(url, {
+  const socket = io(url, {
     transports: ['websocket', 'polling'],
     ...opts,
     auth: (cb) => {
       void fetchToken().then((token) => cb({ token, clientId: clientId(), ...(purpose ? { purpose } : {}) }));
     },
+  });
+  if (purpose !== 'presence') reportUnreachable(socket);
+  return socket;
+}
+
+/**
+ * Socket.io keeps retrying a failed connection and buffers the room events meanwhile, so
+ * without this a game would wait silently. Hand the failure to the game's own `error`
+ * listeners (the ones that show server errors such as "Room not found.").
+ */
+function reportUnreachable(socket: Socket) {
+  let reportedAt = 0;
+  socket.on('connect', () => {
+    reportedAt = 0;
+  });
+  socket.on('connect_error', () => {
+    const now = Date.now();
+    if (now - reportedAt < UNREACHABLE_REPORT_MS) return;
+    reportedAt = now;
+    for (const listener of socket.listeners('error')) listener({ message: SOCKET_UNREACHABLE_MESSAGE });
   });
 }

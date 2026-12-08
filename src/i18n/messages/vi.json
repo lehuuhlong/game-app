@@ -933,6 +933,7 @@
     "tooManyPinAccount": "Tài khoản này đã bị nhập PIN quá nhiều lần hôm nay. Vui lòng thử lại vào ngày mai.",
     "tooManyLegacyOpens": "Mạng này đã mở quá nhiều tài khoản. Vui lòng thử lại sau.",
     "serverBusy": "Máy chủ đang bận. Vui lòng thử lại sau một phút.",
+    "socketUnreachable": "Không kết nối được máy chủ trò chơi. Vui lòng thử lại sau giây lát.",
     "pinLocked": "Nhập sai PIN quá nhiều lần. Tài khoản bị khóa 15 phút.",
     "tooManySessions": "Bắt đầu quá nhiều lượt chơi. Chậm lại một chút nhé.",
     "tooManyMatches": "Gửi kết quả trận quá nhiều. Chậm lại một chút nhé.",

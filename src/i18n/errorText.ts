@@ -25,6 +25,7 @@ const EXACT: Record<string, string> = {
   "Too many PIN attempts for this account today. Please try again tomorrow.": "tooManyPinAccount",
   "Too many accounts opened from this network. Please try again later.": "tooManyLegacyOpens",
   "The server is busy. Please try again in a minute.": "serverBusy",
+  "Cannot reach the game server. Please try again in a moment.": "socketUnreachable",
   "Too many wrong PINs. This account is locked for 15 minutes.": "pinLocked",
   "Too many game sessions started. Please slow down.": "tooManySessions",
   "Too many match submissions. Please slow down.": "tooManyMatches",

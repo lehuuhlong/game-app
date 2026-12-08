@@ -933,6 +933,7 @@
     "tooManyPinAccount": "今天此账号的 PIN 尝试过多，请明天再试。",
     "tooManyLegacyOpens": "此网络打开的账号过多，请稍后再试。",
     "serverBusy": "服务器繁忙，请一分钟后再试。",
+    "socketUnreachable": "无法连接到游戏服务器，请稍后再试。",
     "pinLocked": "PIN 错误次数过多，此账号已锁定 15 分钟。",
     "tooManySessions": "开局过于频繁，请放慢速度。",
     "tooManyMatches": "提交对局过于频繁，请放慢速度。",
