@@ -1,6 +1,6 @@
-// Billiards — physics runs on the clients; the server relays shots and settles forfeits.
-// The result is signed from the final "settled" report of the player who took the last shot
-// (the server cannot re-run the physics, so it only checks that the reporter is the shooter).
+// Billiards — physics runs on the clients; the server relays shots, tracks whose turn it is and settles forfeits.
+// A rack is signed only when both clients agree: the shooter's final "settled" report names the winner and
+// the opponent confirms it with billiards_settled_ack (the server cannot re-run the physics).
 
 import type { Room } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
@@ -8,8 +8,45 @@ import { rooms } from "../core/rooms";
 import type { GameModule } from "./types";
 import { beginSignedMatch, issueMatchResult } from "../core/matchSignature";
 
-/** Username of the player who took the last shot, per room (survives a reconnect mid-shot). */
-const lastShooter = new Map<string, string>();
+/** The opponent must confirm a winning report within this time, or nothing is signed. */
+const CONFIRM_TIMEOUT_MS = 10_000;
+/** Minimum gap between two rematch requests of a room. */
+const RESTART_COOLDOWN_MS = 2_000;
+
+interface PendingWin {
+  /** Seat number (1 or 2) of the player who reported the final shot. */
+  reporterSeat: 1 | 2;
+  winner: 1 | 2;
+  scores: Record<string, number>;
+  timer: NodeJS.Timeout;
+}
+
+interface BilliardsState {
+  /** Seat number (1 or 2) allowed to shoot next: seat 1 breaks, then the seat each settled report names. */
+  turn: 1 | 2;
+  /** A shot was fired and its settled report has not arrived yet. */
+  shotInFlight: boolean;
+  pending: PendingWin | null;
+  lastRestartAt: number;
+}
+
+const billiardsStates = new Map<string, BilliardsState>();
+
+function clearPending(st: BilliardsState) {
+  if (st.pending) clearTimeout(st.pending.timer);
+  st.pending = null;
+}
+
+/** The billiards room and the sender's seat (1 or 2) for a relayed event, or null for anyone else. */
+function seatedIn(socket: GameSocket, data: unknown) {
+  const roomId = (data as { roomId?: unknown } | null)?.roomId;
+  if (typeof roomId !== "string") return null;
+  const room = rooms.get(roomId);
+  if (!room || room.gameType !== "billiards" || room.status !== "playing") return null;
+  const index = room.players.findIndex((p) => p.socketId === socket.id);
+  if (index < 0 || index > 1) return null;
+  return { room, seat: (index + 1) as 1 | 2, state: billiardsStates.get(room.id) };
+}
 
 // ── Leave / disconnect: the remaining player wins ─────────────────
 
@@ -19,6 +56,8 @@ function handleBilliardsLeave(room: Room, socket: GameSocket, io: GameIO) {
   const stayingPlayer = room.players.find((p) => p.socketId !== socket.id);
 
   if (leavingPlayer && stayingPlayer) {
+    const st = billiardsStates.get(roomId);
+    if (st) clearPending(st);
     room.status = "finished";
     const winnerNum: 1 | 2 = room.players.indexOf(stayingPlayer) === 0 ? 1 : 2;
 
@@ -35,67 +74,115 @@ function handleBilliardsLeave(room: Room, socket: GameSocket, io: GameIO) {
 
 function registerBilliardsEvents(socket: GameSocket, io: GameIO) {
   socket.on("billiards_aim", (data) => {
-    socket.to(data.roomId).emit("billiards_remote_aim", data);
+    const ctx = seatedIn(socket, data);
+    if (!ctx) return;
+    socket.to(ctx.room.id).emit("billiards_remote_aim", data);
   });
 
   socket.on("billiards_shoot", (data) => {
-    const room = rooms.get(data?.roomId);
-    const shooter = room?.gameType === "billiards" ? room.players.find((p) => p.socketId === socket.id) : undefined;
-    if (room && shooter) lastShooter.set(room.id, shooter.username);
-    socket.to(data.roomId).emit("billiards_remote_shoot", data);
+    const ctx = seatedIn(socket, data);
+    if (!ctx || !ctx.state) return;
+    // Only the player on turn shoots, and not while a winning report waits for confirmation
+    if (ctx.seat !== ctx.state.turn || ctx.state.pending) return;
+    ctx.state.shotInFlight = true;
+    socket.to(ctx.room.id).emit("billiards_remote_shoot", data);
   });
 
   socket.on("billiards_settled", (data) => {
-    socket.to(data.roomId).emit("billiards_remote_settled", data);
+    const ctx = seatedIn(socket, data);
+    if (!ctx || !ctx.state) return;
+    const { room, seat, state } = ctx;
+    // Only the shooter of the shot in flight reports its outcome
+    if (seat !== state.turn || !state.shotInFlight || state.pending) return;
+    if (data.currentPlayer !== 1 && data.currentPlayer !== 2) return;
+    state.shotInFlight = false;
+    state.turn = data.currentPlayer;
+    socket.to(room.id).emit("billiards_remote_settled", data);
 
-    // The shot that ended the rack: sign the result once
-    const room = rooms.get(data?.roomId);
-    if (!room || room.gameType !== "billiards" || room.status !== "playing") return;
     if (data.winner !== 1 && data.winner !== 2) return;
-    const reporter = room.players.find((p) => p.socketId === socket.id);
-    if (!reporter || lastShooter.get(room.id) !== reporter.username) return;
-    const winner = room.players[data.winner - 1];
-    if (!winner || room.players.length < 2) return;
-    room.status = "finished";
+    if (room.players.length < 2) return;
+    // The rack ended: wait for the opponent's confirmation before signing anything
     const potted = data.pottedHistory ?? { 1: [], 2: [] };
     const scores: Record<string, number> = {};
     room.players.slice(0, 2).forEach((p, i) => {
       const list = potted[(i + 1) as 1 | 2];
       scores[p.username] = Array.isArray(list) ? Math.min(list.length, 15) : 0;
     });
+    const roomId = room.id;
+    const timer = setTimeout(() => {
+      const st = billiardsStates.get(roomId);
+      if (st?.pending?.timer !== timer) return;
+      st.pending = null;
+      console.log(`⚠️ Billiards [${roomId}]: the winning report was not confirmed in time, nothing signed`);
+    }, CONFIRM_TIMEOUT_MS);
+    state.pending = { reporterSeat: seat, winner: data.winner, scores, timer };
+  });
+
+  // The opponent of the shooter confirms the winner it was told about
+  socket.on("billiards_settled_ack", (data) => {
+    const ctx = seatedIn(socket, data);
+    if (!ctx?.state?.pending) return;
+    const { room, seat, state } = ctx;
+    const pending = state.pending!;
+    if (seat === pending.reporterSeat) return;
+    if (data.winner !== pending.winner) {
+      // The two clients disagree: sign nothing
+      clearPending(state);
+      console.log(`⚠️ Billiards [${room.id}]: clients disagree on the winner, nothing signed`);
+      return;
+    }
+    const winner = room.players[pending.winner - 1];
+    const scores = pending.scores;
+    clearPending(state);
+    if (!winner || room.players.length < 2) return;
+    room.status = "finished";
     const result = issueMatchResult(room, winner.username, "win", scores);
     if (result) io.to(room.id).emit("billiards_match_result", { result });
     console.log(`🎱 Billiards game over in room ${room.id}: ${winner.username} wins`);
   });
 
   socket.on("billiards_ball_in_hand_move", (data) => {
-    socket.to(data.roomId).emit("billiards_remote_ball_in_hand_move", data);
+    const ctx = seatedIn(socket, data);
+    if (!ctx) return;
+    socket.to(ctx.room.id).emit("billiards_remote_ball_in_hand_move", data);
   });
 
   socket.on("billiards_ball_in_hand_confirm", (data) => {
-    socket.to(data.roomId).emit("billiards_remote_ball_in_hand_confirm", data);
+    const ctx = seatedIn(socket, data);
+    if (!ctx) return;
+    socket.to(ctx.room.id).emit("billiards_remote_ball_in_hand_confirm", data);
   });
 
   // Rematch sent by the Billiards client (keeps player order, unlike the shared restart_game)
   socket.on("billiards_restart", ({ roomId }) => {
+    if (typeof roomId !== "string") return;
     const room = rooms.get(roomId);
-    if (!room || room.players.length < 2) {
+    // Only a billiards room: this event must never reopen another game's finished room
+    if (!room || room.gameType !== "billiards") return;
+    if (room.players.length < 2) {
       socket.emit("error", { message: "Cannot restart: Opponent has left the room." });
       return;
     }
     // Rematch only from a room member after the rack ended (see restart_game in handlers.ts)
     if (!room.players.some((p) => p.socketId === socket.id) || room.status !== "finished") return;
+    const st = billiardsStates.get(room.id);
+    const now = Date.now();
+    if (st && now - st.lastRestartAt < RESTART_COOLDOWN_MS) return;
     room.status = "playing";
     restartBilliards(room, io);
   });
 
   socket.on("billiards_sync_physics", (data) => {
-    socket.to(data.roomId).emit("billiards_remote_sync_physics", data);
+    const ctx = seatedIn(socket, data);
+    if (!ctx) return;
+    socket.to(ctx.room.id).emit("billiards_remote_sync_physics", data);
   });
 }
 
 function startBilliards(room: Room, io: GameIO) {
-  lastShooter.delete(room.id);
+  const previous = billiardsStates.get(room.id);
+  if (previous) clearPending(previous);
+  billiardsStates.set(room.id, { turn: 1, shotInFlight: false, pending: null, lastRestartAt: Date.now() });
   beginSignedMatch(room);
   const p1 = room.players[0];
   const p2 = room.players[1];
@@ -130,7 +217,9 @@ export const billiardsModule: GameModule = {
   },
   onPlayerLeave: handleBilliardsLeave,
   cleanup(roomId) {
-    lastShooter.delete(roomId);
+    const st = billiardsStates.get(roomId);
+    if (st) clearPending(st);
+    billiardsStates.delete(roomId);
   },
   registerEvents: registerBilliardsEvents,
 };

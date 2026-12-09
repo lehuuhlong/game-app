@@ -16,7 +16,7 @@ function handleMonopolyLeave(room: Room, socket: GameSocket, io: GameIO) {
   const state = mpStates.get(roomId);
   const leavingPlayer = room.players.find((p) => p.socketId === socket.id);
 
-  if (state && leavingPlayer) {
+  if (state && !state.winner && leavingPlayer) {
     const mpPlayer = state.players.find((p) => p.playerId === leavingPlayer.id);
     if (mpPlayer) {
       // Mark as inactive and release all properties

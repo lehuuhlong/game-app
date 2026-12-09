@@ -1,6 +1,7 @@
 // Socket.io core: room lifecycle shared by every multiplayer game.
 // Game-specific state and events live in games/<id>.ts (see games/types.ts → GameModule).
 
+import type { GameType } from "./types";
 import type { GameIO, GameSocket } from "./core/types";
 import {
   rooms,
@@ -141,7 +142,7 @@ export function registerSocketHandlers(io: GameIO): void {
     // ── Join Room ────────────────────────────────────────────────
     socket.on("join_room", ({ roomId, gameType, username: requestedName, action, language, words }: any) => {
       if (socket.data.presenceSocket) return;
-      if (typeof roomId !== "string" || !ROOM_ID.test(roomId) || !getGameModule(gameType)) {
+      if (typeof roomId !== "string" || !ROOM_ID.test(roomId) || typeof gameType !== "string" || !getGameModule(gameType)) {
         socket.emit("error", { message: "Room not found." });
         return;
       }
@@ -188,11 +189,11 @@ export function registerSocketHandlers(io: GameIO): void {
 
         room = {
           id: roomId,
-          gameType,
+          gameType: gameType as GameType,
           players: [],
           status: "waiting",
           createdAt: new Date(),
-          language: gameType === "wordchain" ? (language || "en") : undefined,
+          language: gameType === "wordchain" ? (language === "vi" ? "vi" : "en") : undefined,
         };
         getGameModule(gameType)?.configureRoom?.(room, { words });
         rooms.set(roomId, room);
@@ -384,7 +385,10 @@ export function registerSocketHandlers(io: GameIO): void {
       // could push made-up profiles into the players' pages).
       const room = typeof roomId === "string" ? rooms.get(roomId) : undefined;
       if (!room || !room.players.some((p) => p.socketId === socket.id)) return;
-      socket.to(roomId).emit("match_saved", { users: Array.isArray(users) ? users.slice(0, 6) : [], round });
+      socket.to(roomId).emit("match_saved", {
+        users: Array.isArray(users) ? users.slice(0, 6) : [],
+        round: typeof round === "number" && Number.isFinite(round) ? round : undefined,
+      });
       console.log(`📊 Match stats synced for room ${roomId}`);
     });
 

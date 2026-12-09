@@ -485,6 +485,8 @@ export interface ClientToServerEvents {
   billiards_settled: (data: BilliardsSettledData) => void;
   billiards_ball_in_hand_move: (data: BilliardsBallInHandData) => void;
   billiards_ball_in_hand_confirm: (data: BilliardsConfirmBallInHandData) => void;
+  /** The opponent of the shooter confirms the winner named by the final billiards_settled report. */
+  billiards_settled_ack: (data: { roomId: string; winner: 1 | 2 }) => void;
   billiards_restart: (data: { roomId: string }) => void;
   billiards_sync_physics: (data: BilliardsPhysicsSyncData) => void;
   match_saved: (data: { roomId: string; users: any[]; round?: number }) => void;

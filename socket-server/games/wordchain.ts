@@ -184,7 +184,7 @@ function startWCTimer(roomId: string, io: GameIO) {
 function handleWCTimeout(roomId: string, io: GameIO) {
   const room = rooms.get(roomId);
   const state = wcStates.get(roomId);
-  if (!room || !state || room.status !== "playing") return;
+  if (!room || !state || room.status !== "playing" || state.winner !== null) return;
 
   // The player whose turn it was loses
   const loserId = state.currentTurnPlayerId;
@@ -224,7 +224,7 @@ function handleWordChainLeave(room: Room, socket: GameSocket, io: GameIO) {
     (p) => p.socketId !== socket.id
   );
 
-  if (state && leavingPlayer && stayingPlayer) {
+  if (state && state.winner === null && leavingPlayer && stayingPlayer) {
     room.status = "finished";
     state.winner = stayingPlayer.id;
     state.endReason = "disconnect";
@@ -246,6 +246,37 @@ function handleWordChainLeave(room: Room, socket: GameSocket, io: GameIO) {
 
 function registerWordChainEvents(socket: GameSocket, io: GameIO) {
   socket.on("wc_submit_word", async ({ roomId, word }) => {
+    // An async listener that throws is an unhandled rejection (fatal on Node 22): validate the
+    // payload first and keep the whole body inside try/catch.
+    if (typeof roomId !== "string") return;
+    if (typeof word !== "string" || word.length > 64) {
+      socket.emit("wc_word_rejected", {
+        word: typeof word === "string" ? word.slice(0, 64) : "",
+        reason: "Invalid word.",
+      });
+      return;
+    }
+    try {
+      await handleWCSubmit(socket, io, roomId, word);
+    } catch (err) {
+      console.error(`Word Chain submit failed in room ${roomId}:`, err);
+    }
+  });
+
+  // A client's early timeout notice: honoured only once the turn really ran out on the server clock
+  // (the server timer settles it anyway; the clock starts with the first word, like on the client)
+  socket.on("wc_timeout", (data) => {
+    const roomId = data?.roomId;
+    const room = typeof roomId === "string" ? rooms.get(roomId) : undefined;
+    const state = room ? wcStates.get(room.id) : undefined;
+    if (!room || !state || !room.players.some((p) => p.socketId === socket.id)) return;
+    if (state.chain.length === 0 || Date.now() - state.turnStartedAt < (WC_TURN_DURATION - 1) * 1000) return;
+    handleWCTimeout(room.id, io);
+  });
+}
+
+async function handleWCSubmit(socket: GameSocket, io: GameIO, roomId: string, word: string) {
+  {
     const room = rooms.get(roomId);
     if (!room || room.status !== "playing" || room.gameType !== "wordchain") return;
 
@@ -348,18 +379,7 @@ function registerWordChainEvents(socket: GameSocket, io: GameIO) {
     startWCTimer(roomId, io);
 
     console.log(`📝 Word Chain [${roomId}]: "${trimmed}" by ${player.username} → next: ${otherPlayer.username}`);
-  });
-
-  // A client's early timeout notice: honoured only once the turn really ran out on the server clock
-  // (the server timer settles it anyway; the clock starts with the first word, like on the client)
-  socket.on("wc_timeout", (data) => {
-    const roomId = data?.roomId;
-    const room = typeof roomId === "string" ? rooms.get(roomId) : undefined;
-    const state = room ? wcStates.get(room.id) : undefined;
-    if (!room || !state || !room.players.some((p) => p.socketId === socket.id)) return;
-    if (state.chain.length === 0 || Date.now() - state.turnStartedAt < (WC_TURN_DURATION - 1) * 1000) return;
-    handleWCTimeout(room.id, io);
-  });
+  }
 }
 
 export const wordChainModule: GameModule = {

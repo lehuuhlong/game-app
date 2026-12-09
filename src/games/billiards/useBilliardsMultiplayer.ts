@@ -171,6 +171,10 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
 
     socket.on("billiards_remote_settled", (data) => {
       optionsRef.current.onRemoteSettled?.(data);
+      // Confirm a winning report: the server signs the rack only when both players agree
+      if ((data.winner === 1 || data.winner === 2) && roomIdRef.current) {
+        socket.emit("billiards_settled_ack", { roomId: roomIdRef.current, winner: data.winner });
+      }
     });
 
     socket.on("billiards_remote_ball_in_hand_move", (data) => {

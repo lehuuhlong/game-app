@@ -190,6 +190,8 @@ function clearChessClock(roomId: string) {
 /** End the match on time: losingColor's clock ran out. */
 function finishChessOnTime(room: Room, gameState: ChessGameState, losingColor: ChessColor, io: GameIO) {
   clearChessClock(room.id);
+  // Never sign a second result for a game that already has one
+  if (gameState.winner !== null) return;
   const winnerColor: ChessColor = losingColor === "w" ? "b" : "w";
   room.status = "finished";
   if (losingColor === "w") gameState.whiteTime = 0;
@@ -238,7 +240,7 @@ function handleChessLeave(room: Room, socket: GameSocket, io: GameIO) {
   const leavingPlayer = room.players.find((p) => p.socketId === socket.id);
   const stayingPlayer = room.players.find((p) => p.socketId !== socket.id);
 
-  if (state && leavingPlayer && stayingPlayer) {
+  if (state && state.winner === null && leavingPlayer && stayingPlayer) {
     room.status = "finished";
     clearChessClock(room.id);
     const winnerColor: ChessColor =
@@ -268,7 +270,7 @@ function registerChessEvents(socket: GameSocket, io: GameIO) {
     if (!room || room.status !== "playing" || room.gameType !== "chess") return;
 
     const gameState = chessStates.get(roomId);
-    if (!gameState) return;
+    if (!gameState || gameState.winner !== null) return;
 
     const player = room.players.find((p) => p.socketId === socket.id);
     if (!player) return;

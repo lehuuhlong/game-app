@@ -72,6 +72,8 @@ function clearCaroTimer(roomId: string) {
 /** The player on turn ran out of time: the other one wins. */
 function finishCaroOnTime(room: Room, gameState: CaroGameState, losingPlayer: "X" | "O", io: GameIO) {
   clearCaroTimer(room.id);
+  // Never sign a second result for a game that already has one
+  if (gameState.winner !== null) return;
   room.status = "finished";
   const winner = losingPlayer === "X" ? "O" : "X";
   gameState.winner = winner;
@@ -108,7 +110,7 @@ function handleCaroLeave(room: Room, socket: GameSocket, io: GameIO) {
   const leavingPlayer = room.players.find((p) => p.socketId === socket.id);
   const stayingPlayer = room.players.find((p) => p.socketId !== socket.id);
 
-  if (leavingPlayer && stayingPlayer) {
+  if (leavingPlayer && stayingPlayer && (!state || state.winner === null)) {
     clearCaroTimer(roomId);
     room.status = "finished";
     const winnerSymbol = room.players.indexOf(stayingPlayer) === 0 ? "X" : "O";

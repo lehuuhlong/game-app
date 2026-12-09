@@ -173,7 +173,9 @@ export function checkMonopolyWinner(state: MonopolyGameState): string | null {
  * Check if a space index is a valid target destination for World Tour.
  * Disallows 4 main corners (0, 8, 16, 24) and chance and tax spaces.
  */
-export function isWorldTourTargetValid(spaceIndex: number): boolean {
+export function isWorldTourTargetValid(spaceIndex: unknown): spaceIndex is number {
+  // The index comes from a socket payload: only a whole number inside the board qualifies
+  if (typeof spaceIndex !== "number" || !Number.isInteger(spaceIndex)) return false;
   if (spaceIndex < 0 || spaceIndex >= MONOPOLY_BOARD.length) {
     return false;
   }

@@ -6,6 +6,15 @@ import { registerSocketHandlers } from "./handlers";
 import { getActiveLobbies } from "./core/lobbies";
 import { installShutdownHandlers } from "./core/shutdown";
 
+// Last resort: a bug in one handler must not end every running match. Handlers validate their own
+// payloads; this only keeps the process alive (and visible in the logs) when one slips through.
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught exception (server kept running):", err);
+});
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection (server kept running):", reason);
+});
+
 const app = express();
 const port = parseInt(process.env.PORT || "4000", 10);
 

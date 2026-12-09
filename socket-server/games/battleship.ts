@@ -82,7 +82,7 @@ function handleBattleshipLeave(room: Room, socket: GameSocket, io: GameIO) {
   const leavingPlayer = room.players.find((p) => p.socketId === socket.id);
   const stayingPlayer = room.players.find((p) => p.socketId !== socket.id);
 
-  if (state && leavingPlayer && stayingPlayer) {
+  if (state && state.phase !== "finished" && leavingPlayer && stayingPlayer) {
     room.status = "finished";
     state.phase = "finished";
     state.winner = stayingPlayer.id;
