@@ -53,6 +53,23 @@ export function loadPikachuProgress(userId?: string | null): PikachuSaveData | n
 }
 
 /**
+ * Removes this account's local checkpoint (its own slot, and the generic mirror when that copy
+ * belongs to the same account) without touching the guest slot or the cloud.
+ */
+export function removeLocalPikachuProgress(userId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(getPikachuSaveKey(userId));
+    const raw = localStorage.getItem(STORAGE_KEY_PREFIX);
+    if (raw && (JSON.parse(raw) as { userId?: string | null } | null)?.userId === userId) {
+      localStorage.removeItem(STORAGE_KEY_PREFIX);
+    }
+  } catch (e) {
+    console.error('Failed to remove Pikachu progress:', e);
+  }
+}
+
+/**
  * Clears saved checkpoint from localStorage and MongoDB (e.g. on Game Over or upon resume).
  * `sessionToken`: the token of the run that resumes the checkpoint; the server hands the
  * checkpoint's vouched play time to that run (src/lib/pikachuSave.ts).

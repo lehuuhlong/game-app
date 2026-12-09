@@ -13,6 +13,7 @@ import { useGameSession } from '@/hooks/useGameSession';
 import {
   loadPikachuProgress,
   getPikachuSaveKey,
+  removeLocalPikachuProgress,
   savePikachuProgress,
   clearPikachuProgress,
   fetchPikachuDbProgress,
@@ -167,11 +168,7 @@ export function GamePikachu() {
               setSavedProgress(adopted);
               prepareLevel(adopted.nextLevelIdx, adopted.score, adopted.hintsLeft);
             } else {
-              try {
-                localStorage.removeItem(getPikachuSaveKey(user.id));
-              } catch {
-                /* ignore */
-              }
+              removeLocalPikachuProgress(user.id);
               setSavedProgress(null);
             }
           }
