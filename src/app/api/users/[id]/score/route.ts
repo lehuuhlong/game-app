@@ -27,7 +27,8 @@ import { scoreCheckSeconds } from '@/lib/scoreDuration';
  * request + deal take well under 2 s, so 15 s leaves room for a slow network or a throttled
  * background tab). Minesweeper starts its timer at the first reveal while the token starts when
  * the board appears, so the thinking time before the first click is unbounded; 120 s covers
- * all but the longest pauses, and a longer pause only makes the recorded time slower.
+ * all but the longest pauses; idle before the first reveal beyond 120 s is counted in the recorded
+ * time (the time is floored at the server clock minus 120 s).
  */
 const TIME_TRIAL_GRACE_S: Record<string, number> = { sudoku: 15, nonogram: 15, minesweeper: 120 };
 
@@ -229,7 +230,9 @@ export async function PATCH(
     const trialTime = (v: unknown): number | null => {
       const n = num(v);
       if (n === null) return null;
-      return Math.max(n, elapsedSeconds - (TIME_TRIAL_GRACE_S[game] ?? 0));
+      const floor = elapsedSeconds - (TIME_TRIAL_GRACE_S[game] ?? 0);
+      // Keep the client's time when it already clears the floor; a floored value is a whole second.
+      return n >= floor ? n : Math.ceil(floor);
     };
     const bestScore = (field: string, v: unknown) => {
       const n = num(v);
