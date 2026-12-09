@@ -21,6 +21,16 @@ import { recordOpsEvent } from '@/lib/opsLog';
 import { sanitizePikachuSave } from '@/lib/pikachuSave';
 import { scoreCheckSeconds } from '@/lib/scoreDuration';
 
+/**
+ * How far (seconds) a time-trial's own timer may trail the server's run clock for an honest
+ * player. Sudoku and Nonogram start their timer in the same click that deals the puzzle (token
+ * request + deal take well under 2 s, so 15 s leaves room for a slow network or a throttled
+ * background tab). Minesweeper starts its timer at the first reveal while the token starts when
+ * the board appears, so the thinking time before the first click is unbounded; 120 s covers
+ * all but the longest pauses, and a longer pause only makes the recorded time slower.
+ */
+const TIME_TRIAL_GRACE_S: Record<string, number> = { sudoku: 15, nonogram: 15, minesweeper: 120 };
+
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
   beginner: 'msBestBeginner',
   intermediate: 'msBestIntermediate',
@@ -213,6 +223,14 @@ export async function PATCH(
     const fasterTimes: [string, number][] = [];
 
     const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+    // A recorded time-trial best can never be shorter than the server clock allows: the client's
+    // timer starts after the run token (Sudoku/Nonogram: right after the deal; Minesweeper: at
+    // the first reveal), so it can trail the server clock by `TIME_TRIAL_GRACE_S[game]` at most.
+    const trialTime = (v: unknown): number | null => {
+      const n = num(v);
+      if (n === null) return null;
+      return Math.max(n, elapsedSeconds - (TIME_TRIAL_GRACE_S[game] ?? 0));
+    };
     const bestScore = (field: string, v: unknown) => {
       const n = num(v);
       if (n !== null && n > 0) max[field] = n;
@@ -231,13 +249,13 @@ export async function PATCH(
         if (!field) {
           return NextResponse.json({ error: 'Invalid difficulty' }, { status: 400 });
         }
-        const time = num(body.time);
+        const time = trialTime(body.time);
         if (time !== null && time > 0) fasterTimes.push([field, time]);
         break;
       }
       case 'nonogram': {
         const field = typeof body.level === 'string' ? NONOGRAM_FIELD_MAP[body.level.toLowerCase()] : undefined;
-        const time = num(body.time);
+        const time = trialTime(body.time);
         if (field && time !== null && time > 0) fasterTimes.push([field, Math.round(time)]);
         bestScore('bestScoreNonogram', body.score);
         break;

@@ -592,7 +592,7 @@ export async function POST(request: Request) {
         };
       }
 
-      const storedGameData =
+      let storedGameData =
         isBotMatch && botLevel
           ? {
               roomId: String(gameData.roomId ?? "").slice(0, 64),
@@ -605,6 +605,14 @@ export async function POST(request: Request) {
           : gameData && typeof gameData === "object"
           ? withoutReplayLog(gameType, gameData)
           : {};
+      // Only a verified signed result may carry a signature (the unique signature indexes cover
+      // every game type): a solo or bot match must not be able to take another result's key.
+      if (!isSignedMultiplayer && !isTypeCometDuel) {
+        const rest: Record<string, unknown> = { ...storedGameData };
+        delete rest.signed;
+        delete rest.signature;
+        storedGameData = rest;
+      }
 
       let match;
       try {
