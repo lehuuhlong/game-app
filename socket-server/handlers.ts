@@ -1,6 +1,7 @@
 // Socket.io core: room lifecycle shared by every multiplayer game.
 // Game-specific state and events live in games/<id>.ts (see games/types.ts → GameModule).
 
+import { guardSocketHandlers } from "./core/guardHandlers";
 import type { GameType } from "./types";
 import type { GameIO, GameSocket } from "./core/types";
 import {
@@ -121,6 +122,8 @@ export function registerSocketHandlers(io: GameIO): void {
   io.use(authenticateSocket);
 
   io.on("connection", (socket) => {
+    // Before any listener is added: every socket.on below (and in the game modules) fails locally.
+    guardSocketHandlers(socket);
     console.log(`🔌 Client connected: ${socket.id}`);
     trackConnect(socket, io);
     io.emit("online_players_count", playerSocketCount(io));

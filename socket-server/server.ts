@@ -4,13 +4,18 @@ import { Server as SocketIOServer } from "socket.io";
 import cors from "cors";
 import { registerSocketHandlers } from "./handlers";
 import { getActiveLobbies } from "./core/lobbies";
-import { installShutdownHandlers } from "./core/shutdown";
+import { exitAfterCrash, installShutdownHandlers } from "./core/shutdown";
 
-// Last resort: a bug in one handler must not end every running match. Handlers validate their own
-// payloads; this only keeps the process alive (and visible in the logs) when one slips through.
+// A bug in one socket handler fails only that event: core/guardHandlers.ts wraps every listener
+// in a try/catch. An exception that still reaches here came from somewhere else (a timer, library
+// code) and may have left rooms, timers or seat maps half-updated. Running on in that state risks
+// wrong results being signed, so log, cancel the matches, close the server and exit with code 1;
+// Railway restarts the service, and a hung close is cut off after 3 s (core/shutdown.ts).
 process.on("uncaughtException", (err) => {
-  console.error("Uncaught exception (server kept running):", err);
+  console.error("Uncaught exception, exiting:", err);
+  exitAfterCrash("uncaught exception");
 });
+// A rejected promise does not interrupt a handler half-way, so it stays log-only.
 process.on("unhandledRejection", (reason) => {
   console.error("Unhandled promise rejection (server kept running):", reason);
 });
