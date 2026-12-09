@@ -14,8 +14,8 @@ import { useErrorText } from "@/i18n/errorText";
 
 export const CARD = "sheet relative rounded-[6px]";
 export const LABEL = `${HAND_LABEL} text-foreground-muted`;
-export const BTN = `btn-ink h-10 min-h-10 px-4 text-[13px] ${FOCUS}`;
-export const BTN_GHOST = `btn-pencil h-10 min-h-10 px-4 text-[13px] ${FOCUS}`;
+export const BTN = `btn-ink h-11 min-h-11 px-4 text-[13px] ${FOCUS}`;
+export const BTN_GHOST = `btn-pencil h-11 min-h-11 px-4 text-[13px] ${FOCUS}`;
 
 export function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (

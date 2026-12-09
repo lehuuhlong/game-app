@@ -116,7 +116,7 @@ export function ProfileHeader({ profile, isOwner, compareHref, friendSlot, onRen
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className={`absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface text-accent shadow-surface-md transition-colors duration-200 hover:border-accent disabled:opacity-60 sm:h-10 sm:w-10 ${FOCUS}`}
+                className={`absolute -bottom-1 -right-1 flex min-h-11 min-w-11 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface text-accent shadow-surface-md transition-colors duration-200 hover:border-accent disabled:opacity-60 ${FOCUS}`}
                 aria-label={t('changeAvatar')}
                 title={t('changeAvatar')}
               >
