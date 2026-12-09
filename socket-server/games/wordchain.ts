@@ -165,6 +165,11 @@ function createInitialWCState(
   };
 }
 
+// Time left on the current turn, measured on the server clock so clients need no clock sync
+function wcTurnRemainingMs(state: WordChainGameState): number {
+  return Math.max(0, state.turnDuration * 1000 - (Date.now() - state.turnStartedAt));
+}
+
 // ── Word Chain timer management ──────────────────────────────────
 
 function clearWCTimer(roomId: string) {
@@ -418,12 +423,12 @@ export const wordChainModule: GameModule = {
     beginSignedMatch(room);
     // The first player's turn clock runs from the start, so stalling before word one loses
     startWCTimer(room.id, io);
-    io.to(room.id).emit("wc_game_started", { room, gameState });
+    io.to(room.id).emit("wc_game_started", { room, gameState, turnRemainingMs: wcTurnRemainingMs(gameState) });
   },
   resync(room, socket) {
     const gs = wcStates.get(room.id);
     if (gs) {
-      socket.emit("wc_game_started", { room, gameState: gs });
+      socket.emit("wc_game_started", { room, gameState: gs, turnRemainingMs: wcTurnRemainingMs(gs) });
     }
   },
   onPlayerLeave: handleWordChainLeave,

@@ -12,11 +12,12 @@ import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { verifyAndConsumeGameSession } from '@/lib/gameSession';
+import GameSession from '@/models/GameSession';
 import { requireOwner } from '@/lib/authSession';
 import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
 import { isProgressiveGame, isScoreGame } from '@/config/gameRules';
-import { checkReplay } from '@/lib/replay';
+import { checkReplay, isReplayedGame } from '@/lib/replay';
 import { CONTINUE_RULES } from '@/config/progression/continues';
 import { paidContinues } from '@/lib/progression/actions';
 import { recordOpsEvent } from '@/lib/opsLog';
@@ -135,10 +136,18 @@ export async function PATCH(
     // 2.5 Seeded games: the input log must replay, from the run's seed, to the reported result
     // Revives in the log are accepted only up to the continues this account paid for in this run.
     const scoreClaims = sessionVerification.claims;
-    const paid =
-      scoreClaims && CONTINUE_RULES[game] && !scoreClaims.day && !scoreClaims.week && scoreClaims.userSegment !== 'guest'
-        ? await paidContinues(scoreClaims.userSegment, scoreClaims.runId)
-        : 0;
+    let paid = 0;
+    if (
+      scoreClaims && scoreClaims.seed && isReplayedGame(game) && CONTINUE_RULES[game] &&
+      !scoreClaims.day && !scoreClaims.week && scoreClaims.userSegment !== 'guest'
+    ) {
+      try {
+        paid = await paidContinues(scoreClaims.userSegment, scoreClaims.runId);
+      } catch (err) {
+        // The token is already consumed: a lookup failure must not burn the run, so count no paid revives
+        console.error('Could not read the paid continues of the run:', err);
+      }
+    }
     const replayRejection = checkReplay(game, scoreClaims, body, 'score', paid);
     if (replayRejection) {
       return NextResponse.json({ error: replayRejection }, { status: 400 });
@@ -222,6 +231,29 @@ export async function PATCH(
 
     await dbConnect();
 
+    // A guest who wins and signs in afterwards submits this score long after the run ended: the
+    // server clock then includes the result screen and the sign-in. When the run's match was
+    // already recorded, its completion time is the end of the clock for the time-trial floor.
+    let clockEndSeconds = elapsedSeconds;
+    if (TIME_TRIAL_GRACE_S[game] !== undefined && sessionVerification.claims?.runId) {
+      try {
+        const finished = await GameSession.findOne({
+          runId: sessionVerification.claims.runId,
+          matchSubmitted: true,
+          completedAt: { $ne: null },
+        })
+          .sort({ completedAt: 1 })
+          .select('completedAt')
+          .lean();
+        if (finished?.completedAt) {
+          const sinceDone = (Date.now() - new Date(finished.completedAt).getTime()) / 1000;
+          if (Number.isFinite(sinceDone) && sinceDone > 0) clockEndSeconds = Math.max(0, elapsedSeconds - sinceDone);
+        }
+      } catch (err) {
+        console.error('Could not read the run completion time for the time floor:', err);
+      }
+    }
+
     // 4. Update game records atomically. Every write is a single MongoDB operator ($max for
     // "higher is better", $inc for counters, a conditional $set for "lower is better" times),
     // so two submissions landing together can never overwrite each other's result.
@@ -238,7 +270,7 @@ export async function PATCH(
     const trialTime = (v: unknown): number | null => {
       const n = num(v);
       if (n === null) return null;
-      const floor = elapsedSeconds - (TIME_TRIAL_GRACE_S[game] ?? 0);
+      const floor = clockEndSeconds - (TIME_TRIAL_GRACE_S[game] ?? 0);
       // Keep the client's time when it already clears the floor; a floored value is a whole second.
       return n >= floor ? n : Math.ceil(floor);
     };

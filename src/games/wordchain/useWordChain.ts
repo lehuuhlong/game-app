@@ -97,9 +97,9 @@ export function useWordChain(userId?: string) {
     }
   }, []);
 
-  const startTimer = useCallback(() => {
+  const startTimer = useCallback((seconds: number = TURN_DURATION) => {
     stopTimer();
-    setTimeLeft(TURN_DURATION);
+    setTimeLeft(seconds);
     timerRef.current = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -192,7 +192,7 @@ export function useWordChain(userId?: string) {
       });
 
       // ── Game started ──────────────────────────────────────────
-      socket.on("wc_game_started", ({ room, gameState }: any) => {
+      socket.on("wc_game_started", ({ room, gameState, turnRemainingMs }: any) => {
         const mappedPlayers = room.players.map((p: any) => ({
           id: p.id,
           username: p.username,
@@ -214,10 +214,13 @@ export function useWordChain(userId?: string) {
           fallbackTimerRef.current = null;
         }
         setScreen("playing");
-        // Timer starts visually when the first word is submitted (a resync mid-game restarts it)
-        setTimeLeft(20);
-        stopTimer();
-        if (Array.isArray(gameState.chain) && gameState.chain.length > 0) startTimer();
+        // The server turn clock runs from the start, so the visible timer does too; a resync
+        // continues from the time the server says is left on the turn
+        const remaining =
+          typeof turnRemainingMs === "number"
+            ? Math.min(TURN_DURATION, Math.max(1, Math.ceil(turnRemainingMs / 1000)))
+            : TURN_DURATION;
+        startTimer(remaining);
       });
 
       // ── Word accepted ─────────────────────────────────────────

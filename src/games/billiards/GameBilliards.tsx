@@ -91,6 +91,7 @@ export function GameBilliards() {
     rulesRef,
     onShotStart,
     previewShotWinner,
+    notePotted,
     evaluateShot,
     resetRules,
     setBallInHand,
@@ -180,6 +181,7 @@ export function GameBilliards() {
             (b) => b.label === `ball-${data.sunkBall!.id}`
           );
           if (ball) {
+            notePotted(data.sunkBall.id);
             addSinkingBall(ball.label, ball.position, {
               x: data.sunkBall.pocketX,
               y: data.sunkBall.pocketY,

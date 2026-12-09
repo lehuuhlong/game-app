@@ -472,6 +472,12 @@ export function useBilliardsRules() {
     return potted.includes(0) ? other : current;
   }, []);
 
+  // Record a ball the shooter reported as pocketed (the non-shooter removes it without a local pocket collision)
+  const notePotted = useCallback((ballNumber: number) => {
+    if (ballNumber < 0 || pottedThisShotRef.current.includes(ballNumber)) return;
+    pottedThisShotRef.current.push(ballNumber);
+  }, []);
+
   // ── Toggle ball in hand manually (e.g. after confirming placement) ──────
 
   const setBallInHand = useCallback((active: boolean) => {
@@ -497,6 +503,7 @@ export function useBilliardsRules() {
     rulesRef,
     onShotStart,
     previewShotWinner,
+    notePotted,
     evaluateShot,
     resetRules,
     setBallInHand,

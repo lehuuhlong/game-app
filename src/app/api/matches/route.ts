@@ -144,7 +144,8 @@ export async function GET(request: Request) {
         page,
         limit,
         total,
-        totalPages: Math.ceil(listed / limit),
+        // Pages past the skip clamp would repeat rows, so the count stops there
+        totalPages: Math.min(Math.ceil(listed / limit), Math.floor(MAX_SKIP / limit) + 1),
         /** Rows this viewer may page through (the history cap), or null without one. */
         historyCap,
       },
@@ -161,7 +162,7 @@ export async function GET(request: Request) {
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
-import { checkReplay, withoutReplayLog } from "@/lib/replay";
+import { checkReplay, isReplayedGame, withoutReplayLog } from "@/lib/replay";
 import { CONTINUE_RULES } from "@/config/progression/continues";
 import { paidContinues } from "@/lib/progression/actions";
 import { finishDailyRun } from "@/lib/daily";
@@ -453,10 +454,18 @@ export async function POST(request: Request) {
         const runData: Record<string, unknown> = { ...(gameData ?? {}), score: soloPlayer.score, result: soloPlayer.result };
         // Revives in the log are accepted only up to the continues this account paid for in this run.
         const matchClaims = sessionVerification.claims;
-        const paid =
-          matchClaims && CONTINUE_RULES[gameType] && !matchClaims.day && !matchClaims.week && matchClaims.userSegment !== "guest"
-            ? await paidContinues(matchClaims.userSegment, matchClaims.runId)
-            : 0;
+        let paid = 0;
+        if (
+          matchClaims && matchClaims.seed && isReplayedGame(gameType) && CONTINUE_RULES[gameType] &&
+          !matchClaims.day && !matchClaims.week && matchClaims.userSegment !== "guest"
+        ) {
+          try {
+            paid = await paidContinues(matchClaims.userSegment, matchClaims.runId);
+          } catch (err) {
+            // The token is already consumed: a lookup failure must not burn the run, so count no paid revives
+            console.error("Could not read the paid continues of the run:", err);
+          }
+        }
         const replayRejection = checkReplay(
           gameType,
           matchClaims,

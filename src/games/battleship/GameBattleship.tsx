@@ -392,23 +392,29 @@ export function GameBattleship() {
                   <div
                     role="status"
                     className="sticky-note taped relative mb-6 flex w-full flex-col items-center justify-between gap-5 p-6 md:flex-row [--note-rot:-0.4deg]"
-                    style={{ '--note-color': winner.id === playerId ? 'var(--sticky-green)' : 'var(--sticky-pink)' } as React.CSSProperties}
+                    style={{ '--note-color': winner.id === '' ? 'var(--sticky-blue)' : winner.id === playerId ? 'var(--sticky-green)' : 'var(--sticky-pink)' } as React.CSSProperties}
                   >
                     <div className="flex items-center gap-5">
                       <span aria-hidden="true" className="stamp stamp-in h-16 w-16 shrink-0 bg-paper/85 text-[17px] [--stamp-delay:0.2s] [--stamp-rot:-12deg]">
-                        {winner.id === playerId ? t('stampWin') : t('stampLoss')}
+                        {winner.id === '' ? t('stampNoResult') : winner.id === playerId ? t('stampWin') : t('stampLoss')}
                       </span>
                       <div>
                         <h2 className="font-hand text-[2.2rem] font-bold leading-none">
-                          {winner.id === playerId ? tr('victory') : t('defeat')}
+                          {winner.id === '' ? t('noResultTitle') : winner.id === playerId ? tr('victory') : t('defeat')}
                         </h2>
                         <p className="mt-1.5 font-medium text-[#5b5230]">
-                          {winner.id === playerId
+                          {winner.id === ''
+                            ? t('noResultBody')
+                            : winner.id === playerId
                             ? endReason === 'disconnect'
                               ? tr('opponentLeftWin')
+                              : endReason === 'timeout'
+                              ? t('timeoutWin')
                               : t('sankAll')
                             : endReason === 'disconnect'
                             ? tr('youLeft')
+                            : endReason === 'timeout'
+                            ? t('timeoutLoss')
                             : t('sankYours', { name: winner.name })}
                         </p>
                       </div>

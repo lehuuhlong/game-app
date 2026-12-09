@@ -349,7 +349,8 @@ export function GameCaro() {
         if (last) setLastMove({ row: last.x, col: last.y });
         startTimer();
       }
-      // Otherwise the timer starts after the first move — don't start yet
+      // The server turn clock runs from the start (first move included), so the timer starts now
+      else startTimer();
     });
 
     socket.on("move_made", ({ move, gameState }: any) => {

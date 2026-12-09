@@ -101,14 +101,16 @@ export function useAimTrainer() {
     [ensureSessionToken, refreshUser]
   );
 
+  const userId = user?.id;
+  const username = user?.username;
   const saveScore = useCallback(
     (finalScore: number, finalMisses: number) => {
       if (scoreSavedRef.current) return;
       scoreSavedRef.current = true;
       const duration = getElapsedDuration() || 60;
 
-      if (user?.id) {
-        void submitScore(user.id, user.username, finalScore, finalMisses, duration);
+      if (userId) {
+        void submitScore(userId, username ?? "", finalScore, finalMisses, duration);
       } else if (finalScore > 0) {
         // Guest: keep the result and offer sign-in; it is saved once the account is known.
         pendingRef.current = { score: finalScore, misses: finalMisses, duration };
@@ -116,7 +118,7 @@ export function useAimTrainer() {
         setShowLogin(true);
       }
     },
-    [getElapsedDuration, submitScore, user?.id, user?.username]
+    [getElapsedDuration, submitScore, userId, username]
   );
 
   // A guest signed in after the run: save the pending result on their account.

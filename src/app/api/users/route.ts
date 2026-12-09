@@ -66,7 +66,8 @@ export async function GET(request: Request) {
         page,
         limit,
         total,
-        totalPages: Math.ceil(total / limit),
+        // Pages past the skip clamp would repeat rows, so the count stops there
+        totalPages: Math.min(Math.ceil(total / limit), Math.floor(MAX_SKIP / limit) + 1),
       },
     });
   } catch (error) {

@@ -1,16 +1,15 @@
 import { pageMetadata } from "@/i18n/metadata";
 import { DailyChallenge } from "@/components/daily/DailyChallenge";
+import { DAILY_GAME_IDS } from "@/config/daily";
 import { ScopedMessages } from "@/i18n/ScopedMessages";
 
 export const generateMetadata = pageMetadata("daily");
 
-/** The games daily runs can play (`DAILY_GAME_COMPONENTS`); their screens read `play.<id>`. */
-const GAMES = ["2048", "line98", "sudoku", "nonogram", "minesweeper", "wordle", "latticeburst", "blockdrop"];
-
+/** Daily games read play.<id>: the catalogs come from DAILY_GAMES, not a copied list. */
 export default async function DailyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return (
-    <ScopedMessages locale={locale} games={GAMES}>
+    <ScopedMessages locale={locale} games={DAILY_GAME_IDS}>
       <DailyChallenge />
     </ScopedMessages>
   );

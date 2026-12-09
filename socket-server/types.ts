@@ -539,7 +539,7 @@ export interface ServerToClientEvents {
   game_over: (data: { winner: string | null; gameState?: CaroGameState; reason?: string; result?: SignedMatchResult }) => void;
 
   // Word Chain
-  wc_game_started: (data: { room: Room; gameState: WordChainGameState }) => void;
+  wc_game_started: (data: { room: Room; gameState: WordChainGameState; turnRemainingMs?: number }) => void;
   wc_word_accepted: (data: { entry: WordChainEntry; gameState: WordChainGameState }) => void;
   wc_word_rejected: (data: { word: string; reason: string }) => void;
   wc_turn_changed: (data: { currentTurnPlayerId: string; turnStartedAt: number }) => void;
