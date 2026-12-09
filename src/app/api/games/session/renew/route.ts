@@ -1,16 +1,18 @@
 /**
  * POST /api/games/session/renew — a fresh token for a run in progress.
- * Body: { gameType, sessionToken, userId? }
+ * Body: { gameType, sessionToken }
  *
  * Keeps the run's id, start time and seed, so the server's clock covers the whole run however
- * many tokens it uses. Also binds a guest run to the account that signed in mid-run.
- * No database access. Rate limited per IP.
+ * many tokens it uses. A run never changes hands: a guest run stays a guest run. The caller
+ * is the account of a current sign-in (one lookup) or a guest; a `userId` in the body is
+ * ignored. Rate limited per IP.
  */
 
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { renewGameSession, sessionOwner } from "@/lib/gameSession";
-import { getAuthClaims } from "@/lib/authSession";
+import { requireSignedIn } from "@/lib/authSession";
+import dbConnect from "@/lib/mongodb";
 import { isSessionGame } from "@/config/gameRules";
 
 export async function POST(request: Request) {
@@ -30,7 +32,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const owner = sessionOwner(getAuthClaims(request)?.userId, body?.userId);
+    await dbConnect();
+    const owner = sessionOwner(await requireSignedIn(request));
     const renewed = renewGameSession(body?.sessionToken, gameType, owner);
     if (!renewed.ok) {
       return NextResponse.json({ error: renewed.error }, { status: renewed.status });

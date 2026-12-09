@@ -15,7 +15,7 @@ import { verifyAndConsumeGameSession } from '@/lib/gameSession';
 import { requireOwner } from '@/lib/authSession';
 import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
-import { isScoreGame } from '@/config/gameRules';
+import { isProgressiveGame, isScoreGame } from '@/config/gameRules';
 import { checkReplay } from '@/lib/replay';
 import { recordOpsEvent } from '@/lib/opsLog';
 import { sanitizePikachuSave } from '@/lib/pikachuSave';
@@ -102,10 +102,14 @@ export async function PATCH(
       );
     }
 
+    // Only progressive games save checkpoints; any other submission is the final one, whatever
+    // the body says (same rule as verifyAndConsumeGameSession).
+    const isFinal = isProgressiveGame(game) ? body.isFinal !== false : true;
+
     const sessionVerification = await verifyAndConsumeGameSession(
       sessionToken,
       game,
-      { userId: id, action: 'score', isFinal: body.isFinal !== false }
+      { userId: id, action: 'score', isFinal }
     );
 
     if (!sessionVerification.valid) {
@@ -254,7 +258,7 @@ export async function PATCH(
           const clean = sanitizePikachuSave(body.savedGame, { score: reportedScore, maxDurationS: elapsedSeconds });
           if (!clean) return NextResponse.json({ error: 'Invalid save payload' }, { status: 400 });
           set.pikachuSavedGame = clean;
-        } else if (body.savedGame === null || body.isFinal === true) {
+        } else if (body.savedGame === null || (isFinal && body.isFinal === true)) {
           set.pikachuSavedGame = null;
         }
         break;
@@ -268,6 +272,11 @@ export async function PATCH(
     }
 
     const filterId = new mongoose.Types.ObjectId(id);
+
+    // Stored bests before this save, to tell whether the save improved one (personal-best XP).
+    const aimScore = game === 'aimtrainer' ? num(body.score) : null;
+    const bestFields = [...Object.keys(max), ...fasterTimes.map(([f]) => f), ...(aimScore !== null ? ['aimTrainerBestScore'] : [])];
+    const before = bestFields.length ? await User.findById(filterId).select(bestFields.join(' ')).lean() : null;
 
     for (const [field, time] of fasterTimes) {
       await User.updateOne(
@@ -308,8 +317,19 @@ export async function PATCH(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Rewards: bonus XP for a new personal best (once per session, never blocks the save)
-    if (body.isFinal !== false && sessionVerification.claims) {
+    // Rewards: bonus XP only when this final save raised a stored best (a higher score, or a
+    // faster time for the time-trial games); once per session, never blocks the save.
+    const after = user as unknown as Record<string, unknown>;
+    const prev = (before ?? {}) as Record<string, unknown>;
+    const improved =
+      Object.keys(max).some((f) => Number(after[f]) > (Number(prev[f]) || 0)) ||
+      fasterTimes.some(([f]) => {
+        const was = Number(prev[f]) || 0;
+        const now = Number(after[f]) || 0;
+        return now > 0 && (was <= 0 || now < was);
+      }) ||
+      (aimScore !== null && aimScore > 0 && Number(after.aimTrainerBestScore) > (Number(prev.aimTrainerBestScore) || 0));
+    if (isFinal && improved && sessionVerification.claims) {
       await recordPersonalBest(id, sessionVerification.claims.sessionId, game);
     }
 

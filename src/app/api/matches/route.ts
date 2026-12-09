@@ -395,7 +395,9 @@ export async function POST(request: Request) {
           { status: sessionVerification.status || 400 }
         );
       }
-      matchDuration = sessionVerification.elapsedSeconds || matchDuration;
+      // The server's run clock is the duration, even when it is 0: the client's value is never
+      // used for a run that carries a token (anti-cheat, rewards and the stored match).
+      matchDuration = sessionVerification.elapsedSeconds ?? 0;
       sessionConsumed = true;
       tokenOwner = sessionVerification.claims?.userSegment ?? "guest";
       // Seeded solo games: the run's input log must replay to the posted result
