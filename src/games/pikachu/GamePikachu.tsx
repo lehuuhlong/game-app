@@ -151,12 +151,13 @@ export function GamePikachu() {
           if (cloudSave) {
             setSavedProgress(cloudSave);
             prepareLevel(cloudSave.nextLevelIdx, cloudSave.score, cloudSave.hintsLeft);
-          } else {
-            // The cloud has no save. Adopt a local one of this account or of the guest slot (a run
-            // saved before signing in) instead of wiping it; the next checkpoint save uploads it.
-            const local = loadPikachuProgress(user.id) ?? loadPikachuProgress(null);
-            if (local) {
-              const adopted: PikachuSaveData = { ...local, userId: user.id };
+          } else if (cloudSave === null) {
+            // The cloud has no save. A guest save made before signing in is adopted instead of
+            // wiped (the next checkpoint save uploads it); a stale user-slot save was consumed on
+            // another device and is cleared. A failed request (undefined) changes nothing.
+            const guest = loadPikachuProgress(null);
+            if (guest) {
+              const adopted: PikachuSaveData = { ...guest, userId: user.id };
               savePikachuProgress(adopted);
               try {
                 localStorage.removeItem(getPikachuSaveKey(null));
@@ -166,6 +167,11 @@ export function GamePikachu() {
               setSavedProgress(adopted);
               prepareLevel(adopted.nextLevelIdx, adopted.score, adopted.hintsLeft);
             } else {
+              try {
+                localStorage.removeItem(getPikachuSaveKey(user.id));
+              } catch {
+                /* ignore */
+              }
               setSavedProgress(null);
             }
           }

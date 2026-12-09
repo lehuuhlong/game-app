@@ -75,12 +75,13 @@ export function clearPikachuProgress(userId?: string | null, sessionToken?: stri
 }
 
 /**
- * Asynchronously fetches cloud saved game from MongoDB.
+ * Asynchronously fetches cloud saved game from MongoDB. Resolves null when the cloud has no
+ * save and undefined when the request failed (so callers do not treat an outage as "no save").
  */
-export async function fetchPikachuDbProgress(userId: string): Promise<PikachuSaveData | null> {
+export async function fetchPikachuDbProgress(userId: string): Promise<PikachuSaveData | null | undefined> {
   try {
     const res = await fetch(`/api/users/${userId}/save?game=pikachu`);
-    if (!res.ok) return null;
+    if (!res.ok) return undefined;
     const json = await res.json();
     if (json && json.savedGame && isValidSaveData(json.savedGame)) {
       return {
@@ -91,7 +92,7 @@ export async function fetchPikachuDbProgress(userId: string): Promise<PikachuSav
     return null;
   } catch (err) {
     console.error('fetchPikachuDbProgress error:', err);
-    return null;
+    return undefined;
   }
 }
 
