@@ -167,6 +167,8 @@ export function GameSudoku() {
   const { startSession, ensureSessionToken, getSeed, getSessionToken } = useGameSession('sudoku');
   const [showLogin, setShowLogin] = useState(false);
   const scoreSavedRef = useRef(false);
+  // The match is posted once; a guest win waits (scoreSavedRef unset) until the player signs in.
+  const matchRecordedRef = useRef(false);
   const userRef = useRef(user);
   useEffect(() => {
     userRef.current = user;
@@ -202,6 +204,7 @@ export function GameSudoku() {
   useEffect(() => {
     if (gameState === 'playing') {
       scoreSavedRef.current = false;
+      matchRecordedRef.current = false;
       setShowLogin(false);
     }
   }, [gameState]);
@@ -224,12 +227,15 @@ export function GameSudoku() {
     if (gameState === 'won') {
       setSavedTime(elapsedSeconds);
       if (scoreSavedRef.current) return;
-      scoreSavedRef.current = true;
+      if (user) scoreSavedRef.current = true;
+      else if (matchRecordedRef.current) return;
+      const recordNow = !matchRecordedRef.current;
+      matchRecordedRef.current = true;
 
       (async () => {
         // Save match to global history
         const sessionToken = await ensureSessionToken(user?.id, user?.username);
-        fetch('/api/matches', {
+        if (recordNow) fetch('/api/matches', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

@@ -36,6 +36,8 @@ export function Game2048() {
   const { startSession, ensureSessionToken, getElapsedDuration, getSeed } = useGameSession("2048");
   const boardRef = useRef<HTMLDivElement>(null);
   const scoreSavedRef = useRef(false);
+  // The match is posted once; a guest result waits (scoreSavedRef unset) until the player signs in.
+  const matchRecordedRef = useRef(false);
   const [showLogin, setShowLogin] = useState(false);
   const startedRef = useRef(false);
   const userRef = useRef(user);
@@ -116,12 +118,16 @@ export function Game2048() {
   useEffect(() => {
     if (gameStatus === "playing") {
       scoreSavedRef.current = false;
+      matchRecordedRef.current = false;
       return;
     }
 
     if (gameStatus !== "lost" && gameStatus !== "won") return;
     if (scoreSavedRef.current) return;
-    scoreSavedRef.current = true;
+    if (user) scoreSavedRef.current = true;
+    else if (matchRecordedRef.current) return;
+    const recordNow = !matchRecordedRef.current;
+    matchRecordedRef.current = true;
 
     (async () => {
       const highestTile = Math.max(...tiles.map((t) => t.value), 0);
@@ -130,7 +136,7 @@ export function Game2048() {
       const isGameOver = gameStatus === "lost";
 
       // Save to global matches history on final game over (lost)
-      if (isGameOver) recordMatch(Promise.resolve(sessionToken));
+      if (isGameOver && recordNow) recordMatch(Promise.resolve(sessionToken));
 
       if (!user) return;
 
@@ -169,6 +175,7 @@ export function Game2048() {
       recordMatch(ensureSessionToken(u?.id, u?.username));
     }
     scoreSavedRef.current = false;
+    matchRecordedRef.current = false;
     setShowLogin(false);
     void newRun();
   }, [newRun, daily, gameStatus, tiles, recordMatch, ensureSessionToken]);

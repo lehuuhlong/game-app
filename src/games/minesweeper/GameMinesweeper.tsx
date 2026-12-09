@@ -126,6 +126,8 @@ export function GameMinesweeper() {
   const { startSession, getSessionToken, ensureSessionToken, getSeed } = useGameSession('minesweeper');
   const [showLogin, setShowLogin] = useState(false);
   const scoreSavedRef = useRef(false);
+  // The match is posted once; a guest win waits (scoreSavedRef unset) until the player signs in.
+  const matchRecordedRef = useRef(false);
   const userRef = useRef(user);
   useEffect(() => {
     userRef.current = user;
@@ -188,16 +190,20 @@ export function GameMinesweeper() {
   useEffect(() => {
     if (gameStatus === 'playing') {
       scoreSavedRef.current = false;
+      matchRecordedRef.current = false;
     }
 
     if (!gameOver) return;
     if (scoreSavedRef.current) return;
-    scoreSavedRef.current = true;
+    if (user) scoreSavedRef.current = true;
+    else if (matchRecordedRef.current) return;
+    const recordNow = !matchRecordedRef.current;
+    matchRecordedRef.current = true;
 
     (async () => {
       // Record match history
       const sessionToken = await ensureSessionToken(user?.id, user?.username);
-      fetch('/api/matches', {
+      if (recordNow) fetch('/api/matches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -308,6 +314,7 @@ export function GameMinesweeper() {
 
   const handleRestart = useCallback(() => {
     scoreSavedRef.current = false;
+    matchRecordedRef.current = false;
     setShowLogin(false);
     restartGame();
     void newRun();

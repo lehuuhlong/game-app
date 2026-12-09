@@ -31,7 +31,7 @@ export type PikachuNotice =
   | { key: 'levelStart' | 'resumed' | 'saved'; level: number }
   | { key: 'autoShuffle' | 'noMoves' | 'reshuffled' };
 
-export function usePikachuLogic() {
+export function usePikachuLogic(userId?: string | null) {
   const [levelIdx, setLevelIdx] = useState(0);
   const currentConfig: LevelConfig = getLevelConfig(levelIdx);
 
@@ -56,6 +56,17 @@ export function usePikachuLogic() {
   const messageTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   /** Pending removal of a matched pair (the ~300 ms burst); null when none is in flight. */
   const removalTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Latest values for timers, so side effects run outside state updaters (StrictMode runs updaters twice).
+  /** Who is signed in when the hook mounts; later sign-ins are handled by the game's ready-state effect. */
+  const initialUserIdRef = useRef(userId);
+  const boardRef = useRef<Cell[][]>([]);
+  const statusRef = useRef<PikachuGameStatus>('ready');
+  const timeLeftRef = useRef(currentConfig.timeLimit);
+  useEffect(() => {
+    boardRef.current = board;
+    statusRef.current = status;
+    timeLeftRef.current = timeLeft;
+  }, [board, status, timeLeft]);
 
   const cancelPendingRemoval = useCallback(() => {
     if (removalTimerRef.current) clearTimeout(removalTimerRef.current);
@@ -126,7 +137,7 @@ export function usePikachuLogic() {
 
   // Initialize: if saved progress exists, prepare standby state; else start Level 1
   useEffect(() => {
-    const saved = loadPikachuProgress();
+    const saved = loadPikachuProgress(initialUserIdRef.current);
     if (saved) {
       setSavedProgress(saved);
       prepareLevel(saved.nextLevelIdx, saved.score, saved.hintsLeft);
@@ -147,15 +158,19 @@ export function usePikachuLogic() {
     if (status !== 'playing') return;
 
     const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          setStatus('game_over');
-          playGameOverSound(isMuted);
-          return 0;
-        }
-        return prev - 1;
-      });
+      const next = timeLeftRef.current - 1;
+      if (next <= 0) {
+        clearInterval(timer);
+        // A level clear that already landed wins over a late tick.
+        if (statusRef.current !== 'playing') return;
+        timeLeftRef.current = 0;
+        setTimeLeft(0);
+        setStatus('game_over');
+        playGameOverSound(isMuted);
+        return;
+      }
+      timeLeftRef.current = next;
+      setTimeLeft(next);
     }, 1000);
 
     return () => clearInterval(timer);
@@ -274,47 +289,48 @@ export function usePikachuLogic() {
         removalTimerRef.current = null;
         setActivePath(null);
 
-        setBoard((prevBoard) => {
-          let updated = copyBoard(prevBoard);
-          for (const row of updated) {
-            for (const c of row) {
-              if (c.tile && removedIds.has(c.tile.id)) c.tile = null;
-              c.isRemoving = false;
-            }
+        // The clock ran out during the burst: the run is over, keep game_over.
+        if (statusRef.current === 'game_over') return;
+
+        let updated = copyBoard(boardRef.current);
+        for (const row of updated) {
+          for (const c of row) {
+            if (c.tile && removedIds.has(c.tile.id)) c.tile = null;
+            c.isRemoving = false;
           }
+        }
 
-          // Apply level-specific gravity
-          if (currentConfig.gravity !== 'none') {
-            updated = applyGravity(updated, currentConfig.gravity);
-          }
+        // Apply level-specific gravity
+        if (currentConfig.gravity !== 'none') {
+          updated = applyGravity(updated, currentConfig.gravity);
+        }
 
-          const remainingPairs = pairsLeft - 1;
-          setPairsLeft(remainingPairs);
+        const remainingPairs = pairsLeft - 1;
+        setPairsLeft(remainingPairs);
 
-          if (remainingPairs <= 0) {
-            // Level Cleared!
-            playLevelUpSound(isMuted);
-            // Award time bonus: 10 points per remaining second
-            const timeBonus = timeLeft * 10;
-            setScore((s) => s + timeBonus + 500);
-            if (levelIdx === LEVELS.length - 1) {
-              setStatus('victory');
-            } else {
-              setStatus('level_cleared');
-            }
+        if (remainingPairs <= 0) {
+          // Level Cleared!
+          playLevelUpSound(isMuted);
+          // Award time bonus: 10 points per remaining second
+          const timeBonus = timeLeftRef.current * 10;
+          setScore((s) => s + timeBonus + 500);
+          if (levelIdx === LEVELS.length - 1) {
+            setStatus('victory');
           } else {
-            // Check if moves are still possible
-            const available = findAvailableMove(updated);
-            if (!available) {
-              // Auto-shuffle if locked
-              showNotification({ key: 'autoShuffle' }, 2000);
-              playShuffleSound(isMuted);
-              updated = shuffleBoard(updated);
-            }
+            setStatus('level_cleared');
           }
+        } else {
+          // Check if moves are still possible
+          const available = findAvailableMove(updated);
+          if (!available) {
+            // Auto-shuffle if locked
+            showNotification({ key: 'autoShuffle' }, 2000);
+            playShuffleSound(isMuted);
+            updated = shuffleBoard(updated);
+          }
+        }
 
-          return updated;
-        });
+        setBoard(updated);
       }, 300);
     },
     [
@@ -327,7 +343,6 @@ export function usePikachuLogic() {
       isMuted,
       currentConfig,
       pairsLeft,
-      timeLeft,
       levelIdx,
       showNotification,
       cancelPendingRemoval,
