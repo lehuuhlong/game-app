@@ -17,6 +17,8 @@ import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
 import { isProgressiveGame, isScoreGame } from '@/config/gameRules';
 import { checkReplay } from '@/lib/replay';
+import { CONTINUE_RULES } from '@/config/progression/continues';
+import { paidContinues } from '@/lib/progression/actions';
 import { recordOpsEvent } from '@/lib/opsLog';
 import { sanitizePikachuSave } from '@/lib/pikachuSave';
 import { scoreCheckSeconds } from '@/lib/scoreDuration';
@@ -131,7 +133,13 @@ export async function PATCH(
     }
 
     // 2.5 Seeded games: the input log must replay, from the run's seed, to the reported result
-    const replayRejection = checkReplay(game, sessionVerification.claims, body, 'score');
+    // Revives in the log are accepted only up to the continues this account paid for in this run.
+    const scoreClaims = sessionVerification.claims;
+    const paid =
+      scoreClaims && CONTINUE_RULES[game] && !scoreClaims.day && !scoreClaims.week && scoreClaims.userSegment !== 'guest'
+        ? await paidContinues(scoreClaims.userSegment, scoreClaims.runId)
+        : 0;
+    const replayRejection = checkReplay(game, scoreClaims, body, 'score', paid);
     if (replayRejection) {
       return NextResponse.json({ error: replayRejection }, { status: 400 });
     }

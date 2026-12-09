@@ -8,6 +8,7 @@
 import GameEvent from '@/models/GameEvent';
 import BoardScore from '@/models/BoardScore';
 import User from '@/models/User';
+import PlayerProgress from '@/models/PlayerProgress';
 import { dayIndexFromKey, vnDateParts, vnDayKey } from '@/lib/vnTime';
 import {
   CHECKIN_CYCLE,
@@ -494,6 +495,15 @@ export function quoteContinue(p: ProgressDoc, sessionId: string, game: string, r
   const used = p.run.sessionId === sessionId ? p.run.continues : 0;
   const stage = priceStage(game, rawStage, score, elapsedSec);
   return { cost: continueCost(game, stage, used), used, max: rule.max, stage, stageLabel: rule.stageLabel, coins: p.coins };
+}
+
+/**
+ * Coin continues an account bought for one run (`PlayerProgress.run`, keyed by the run id that
+ * /api/progress/continue records). The replay verifiers accept no more revives than this.
+ */
+export async function paidContinues(userId: string, runId: string): Promise<number> {
+  const doc = await PlayerProgress.findOne({ userId }).select('run').lean<{ run?: { sessionId?: string; continues?: number } }>();
+  return doc?.run?.sessionId === runId ? Math.max(0, doc.run.continues ?? 0) : 0;
 }
 
 // ── Leaderboard settlement ──────────────────────────────────────────

@@ -23,8 +23,8 @@ export const verifyNonogram: ReplayVerifier = (seed, data) => {
   if (!Number.isInteger(hints) || hints < 0) return fail('Invalid hint count');
 
   const score = reportedNumber(data, 'score');
-  if (score !== null && score !== nonogramScore(difficulty, time, mistakes, hints)) {
-    return fail('Score does not match the time, mistakes and hints');
+  if (score === null || score !== nonogramScore(difficulty, time, mistakes, hints)) {
+    return fail('Score is missing or does not match the time, mistakes and hints');
   }
   return PASS;
 };

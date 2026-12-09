@@ -162,6 +162,8 @@ import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
 import { checkReplay, withoutReplayLog } from "@/lib/replay";
+import { CONTINUE_RULES } from "@/config/progression/continues";
+import { paidContinues } from "@/lib/progression/actions";
 import { finishDailyRun } from "@/lib/daily";
 import { finishWeeklyRun } from "@/lib/weekly";
 import { recordOpsEvent } from "@/lib/opsLog";
@@ -244,6 +246,22 @@ export async function POST(request: Request) {
     }
     if (gameData !== undefined && gameData !== null && (typeof gameData !== "object" || Array.isArray(gameData))) {
       return NextResponse.json({ error: "Invalid gameData" }, { status: 400 });
+    }
+    // A reported score is a finite number: a string would skip the replay's score comparison and
+    // then be cast by Mongoose. Nothing is consumed before this check.
+    if (players.some((p: { score?: unknown }) => p.score !== undefined && (typeof p.score !== "number" || !Number.isFinite(p.score)))) {
+      return NextResponse.json({ error: "Invalid player score" }, { status: 400 });
+    }
+    // One account cannot fill two seats, and a run token records exactly one player (a second row
+    // would skip the seeded replay, which runs on single-player submissions).
+    const seatedIds = players
+      .filter((p: { isBot?: unknown; userId?: unknown }) => p.isBot !== true && p.userId)
+      .map((p: { userId?: unknown }) => String(p.userId));
+    if (new Set(seatedIds).size !== seatedIds.length) {
+      return NextResponse.json({ error: "Duplicate players in match" }, { status: 400 });
+    }
+    if (typeof sessionToken === "string" && sessionToken && players.length !== 1) {
+      return NextResponse.json({ error: "A solo run records exactly one player" }, { status: 400 });
     }
 
     // Practice games against the built-in bot: recorded for match history only,
@@ -431,12 +449,20 @@ export async function POST(request: Request) {
       tokenOwner = sessionVerification.claims?.userSegment ?? "guest";
       // Seeded solo games: the run's input log must replay to the posted result
       const soloPlayer = players.length === 1 ? players[0] : null;
-      if (soloPlayer && gameData && typeof gameData === "object") {
+      if (soloPlayer) {
+        const runData: Record<string, unknown> = { ...(gameData ?? {}), score: soloPlayer.score, result: soloPlayer.result };
+        // Revives in the log are accepted only up to the continues this account paid for in this run.
+        const matchClaims = sessionVerification.claims;
+        const paid =
+          matchClaims && CONTINUE_RULES[gameType] && !matchClaims.day && !matchClaims.week && matchClaims.userSegment !== "guest"
+            ? await paidContinues(matchClaims.userSegment, matchClaims.runId)
+            : 0;
         const replayRejection = checkReplay(
           gameType,
-          sessionVerification.claims,
-          { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
-          "match"
+          matchClaims,
+          runData,
+          "match",
+          paid
         );
         if (replayRejection) {
           return NextResponse.json({ error: replayRejection }, { status: 400 });
@@ -445,7 +471,7 @@ export async function POST(request: Request) {
         if (sessionVerification.claims?.day) {
           await finishDailyRun(
             sessionVerification.claims,
-            { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
+            runData,
             sessionVerification.elapsedSeconds ?? 0
           );
         }
@@ -453,7 +479,7 @@ export async function POST(request: Request) {
         if (sessionVerification.claims?.week) {
           await finishWeeklyRun(
             sessionVerification.claims,
-            { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
+            runData,
             sessionVerification.elapsedSeconds ?? 0
           );
         }

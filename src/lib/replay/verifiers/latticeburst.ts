@@ -27,7 +27,7 @@ export const verifyLatticeBurst: ReplayVerifier = (seed, data, claims) => {
   const run = replayRun(runSeed, log);
   if (!run.ok) return fail(`Placement log does not replay: ${run.reason}`);
   const score = reportedNumber(data, 'score');
-  if (score !== null && score !== run.score) return fail('Score does not match the replayed placements');
+  if (score === null || score !== run.score) return fail('Score is missing or does not match the replayed placements');
   const lines = reportedNumber(data, 'lines');
   if (lines !== null && lines !== run.lines) return fail('Lines do not match the replayed placements');
   const moves = reportedNumber(data, 'moves');
