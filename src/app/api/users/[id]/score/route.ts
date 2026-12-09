@@ -25,6 +25,9 @@ import { recordOpsEvent } from '@/lib/opsLog';
 import { sanitizePikachuSave } from '@/lib/pikachuSave';
 import { scoreCheckSeconds } from '@/lib/scoreDuration';
 
+/** Time trials whose verifier skips a reported loss: the score route always checks them as a win. */
+const WIN_ONLY_REPLAY_GAMES = new Set(['minesweeper', 'sudoku']);
+
 /**
  * How far (seconds) a time-trial's own timer may trail the server's run clock for an honest
  * player. Sudoku and Nonogram start their timer in the same click that deals the puzzle (token
@@ -149,9 +152,10 @@ export async function PATCH(
         console.error('Could not read the paid continues of the run:', err);
       }
     }
-    // Every score submission is a win: a Minesweeper body claiming a loss must not skip the
-    // replay (which passes a loss) and still save a best time.
-    const replayBody = game === 'minesweeper' ? { ...body, result: 'win' } : body;
+    // Every score submission of a time trial is a win: a body claiming a loss must not skip the
+    // replay (the Minesweeper and Sudoku verifiers pass a loss) and still save a best time.
+    // Nonogram's verifier ignores `result` and always checks the solved grid.
+    const replayBody = WIN_ONLY_REPLAY_GAMES.has(game) ? { ...body, result: 'win' } : body;
     const replayRejection = checkReplay(game, scoreClaims, replayBody, 'score', paid);
     if (replayRejection) {
       return NextResponse.json({ error: replayRejection }, { status: 400 });
