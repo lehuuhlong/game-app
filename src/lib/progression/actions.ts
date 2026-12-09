@@ -32,6 +32,7 @@ import { CONTINUE_RULES, continueCost, normalizeStage, stageFloorFromTime } from
 import { WIN_STAT_FIELDS } from '@/config/progression/achievements';
 import { WEEKLY_CHAMPION_TITLE, WEEKLY_CLOSE_SLACK_MS, isWeekKey, weekEndMs, weeklyPrize, weeklyRuleFor } from '@/config/weekly';
 import { getGameDisplayTitle } from '@/config/games';
+import { runMaxAgeMs } from '@/config/gameRules';
 import { weeklyRankOf } from '@/lib/weekly';
 import {
   ProgressError,
@@ -473,37 +474,62 @@ function priceStage(game: string, rawStage: unknown, score: unknown, elapsedSec:
   return Math.max(normalizeStage(rule, rawStage, score), stageFloorFromTime(rule, elapsedSec));
 }
 
+/** Most per-run continue entries kept on a player (oldest dropped first). */
+const MAX_RUN_ENTRIES = 8;
+
+type RunSlots = { run?: { sessionId?: string; continues?: number } | null; runs?: { sessionId?: string; game?: string; continues?: number; at?: Date | string }[] | null };
+
+/** Continues already bought for one run: its own entry, else the legacy single slot. */
+function continuesFor(p: RunSlots, sessionId: string): number {
+  const entry = p.runs?.find((r) => r.sessionId === sessionId);
+  if (entry) return Math.max(0, entry.continues ?? 0);
+  return p.run?.sessionId === sessionId ? Math.max(0, p.run.continues ?? 0) : 0;
+}
+
+/** Records one more paid continue for a run, pruning expired entries and keeping the newest few. */
+function recordContinue(p: ProgressDoc, sessionId: string, game: string, used: number) {
+  const now = Date.now();
+  const kept = (p.runs ?? []).filter(
+    (r) => r.sessionId !== sessionId && now - new Date(r.at).getTime() <= runMaxAgeMs(r.game),
+  );
+  kept.push({ sessionId, game, continues: used + 1, at: new Date(now) });
+  p.runs = kept.slice(-MAX_RUN_ENTRIES);
+  // The legacy slot now lives in `runs`; clear it so it can't shadow a later run with the same id.
+  if (p.run?.sessionId === sessionId) p.run = { sessionId: '', continues: 0 };
+}
+
 function useContinue(p: ProgressDoc, ctx: Ctx, sessionId: string, game: string, rawStage: unknown, score: unknown, elapsedSec: number): ContinueResult {
   const rule = CONTINUE_RULES[game];
   if (!rule) throw new ProgressError('This game has no continues');
-  if (p.run.sessionId !== sessionId) p.run = { sessionId, continues: 0 };
+  const used = continuesFor(p, sessionId);
   const stage = priceStage(game, rawStage, score, elapsedSec);
-  const cost = continueCost(game, stage, p.run.continues);
+  const cost = continueCost(game, stage, used);
   if (cost === null) throw new ProgressError('No continues left for this run');
   if (p.coins < cost) throw new ProgressError('Not enough coins', 402);
   p.coins -= cost;
-  p.run.continues += 1;
+  recordContinue(p, sessionId, game, used);
   p.stats.continues += 1;
   evaluateAchievements(p, ctx);
-  return { cost, used: p.run.continues, max: rule.max, nextCost: continueCost(game, stage, p.run.continues), coins: p.coins };
+  return { cost, used: used + 1, max: rule.max, nextCost: continueCost(game, stage, used + 1), coins: p.coins };
 }
 
 /** Price quote for the next continue in a run (read-only). */
 export function quoteContinue(p: ProgressDoc, sessionId: string, game: string, rawStage: unknown, score: unknown, elapsedSec: number) {
   const rule = CONTINUE_RULES[game];
   if (!rule) return null;
-  const used = p.run.sessionId === sessionId ? p.run.continues : 0;
+  const used = continuesFor(p, sessionId);
   const stage = priceStage(game, rawStage, score, elapsedSec);
   return { cost: continueCost(game, stage, used), used, max: rule.max, stage, stageLabel: rule.stageLabel, coins: p.coins };
 }
 
 /**
- * Coin continues an account bought for one run (`PlayerProgress.run`, keyed by the run id that
- * /api/progress/continue records). The replay verifiers accept no more revives than this.
+ * Coin continues an account bought for one run (`PlayerProgress.runs`, keyed by the run id that
+ * /api/progress/continue records; the legacy `run` slot is the fallback). The replay verifiers
+ * accept no more revives than this.
  */
 export async function paidContinues(userId: string, runId: string): Promise<number> {
-  const doc = await PlayerProgress.findOne({ userId }).select('run').lean<{ run?: { sessionId?: string; continues?: number } }>();
-  return doc?.run?.sessionId === runId ? Math.max(0, doc.run.continues ?? 0) : 0;
+  const doc = await PlayerProgress.findOne({ userId }).select('run runs').lean<RunSlots>();
+  return doc ? continuesFor(doc, runId) : 0;
 }
 
 // ── Leaderboard settlement ──────────────────────────────────────────

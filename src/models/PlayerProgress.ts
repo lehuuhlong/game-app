@@ -75,10 +75,23 @@ export interface IPlayerProgress extends Document {
   trophies: { board: string; label: string; rank: number; at: Date }[];
   boards: string[];
   settled: string[];
+  /** Legacy single run slot (before per-run entries); still read so runs in flight at deploy count. */
   run: { sessionId: string; continues: number };
+  /**
+   * Coin continues bought per run (newest last, at most MAX_RUN_ENTRIES, pruned past the run
+   * maximum age), so a purchase in one game never overwrites another run's count.
+   */
+  runs: IRunContinues[];
   notices: INotice[];
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface IRunContinues {
+  sessionId: string;
+  game: string;
+  continues: number;
+  at: Date;
 }
 
 const QuestSchema = new Schema<IQuestState>(
@@ -182,6 +195,10 @@ const PlayerProgressSchema = new Schema<IPlayerProgress>(
     run: {
       sessionId: { type: String, default: '' },
       continues: { type: Number, default: 0 },
+    },
+    runs: {
+      type: [{ sessionId: String, game: String, continues: Number, at: Date, _id: false }],
+      default: [],
     },
     notices: {
       type: [
