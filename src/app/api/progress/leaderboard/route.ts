@@ -11,6 +11,7 @@ import { getActiveEvent } from '@/config/progression/events';
 import { avatarSrc } from '@/lib/avatar';
 import { EMPTY_LOOK, looksOf } from '@/lib/progression/looks';
 import User from '@/models/User';
+import { bannedUserIds } from '@/lib/bannedUsers';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,9 @@ export async function GET(request: Request) {
     const board = kind === 'event' ? (getActiveEvent() ? `event:${getActiveEvent()!.id}` : null) : `season:${currentSeason().id}`;
     if (!board) return NextResponse.json({ board: null, rows: [] });
     await dbConnect();
-    const ranked = await BoardScore.find({ board, value: { $gt: 0 } })
+    // Suspended accounts (admin page) never rank: left out before the limit, so the top 50 is full.
+    const banned = await bannedUserIds();
+    const ranked = await BoardScore.find({ board, value: { $gt: 0 }, userId: { $nin: banned } })
       .sort({ value: -1, updatedAt: 1 })
       .limit(50)
       .lean();
@@ -28,8 +31,7 @@ export async function GET(request: Request) {
       .select('_id username avatarVersion banned')
       .lean();
     const byId = new Map(users.map((u) => [u._id.toString(), u]));
-    // Suspended accounts (admin page) never rank.
-    const rows = ranked.filter((r) => !byId.get(r.userId.toString())?.banned);
+    const rows = ranked;
     const looks = await looksOf(rows.map((r) => r.userId.toString()));
     return NextResponse.json({
       board,

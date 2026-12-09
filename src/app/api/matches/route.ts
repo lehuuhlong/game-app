@@ -21,13 +21,20 @@ const inFlightMatchSubmissions = new Map<string, Promise<{ status: number; data:
 
 export async function GET(request: Request) {
   try {
+    const rate = await checkRateLimit(`matches_get:${getClientIp(request)}`, 120, 60_000);
+    if (!rate.success) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfter) } }
+      );
+    }
     await dbConnect();
 
     const { searchParams } = new URL(request.url);
     const gameType = searchParams.get("gameType");
     const username = searchParams.get("username");
     const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "20", 10) || 20, 1), 100);
-    const page = Math.min(Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1), 10_000);
+    const page = Math.min(Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1), Math.floor(MAX_SKIP / limit) + 1);
     const skip = (page - 1) * limit;
 
     const filter: Record<string, unknown> = {};
@@ -67,7 +74,8 @@ export async function GET(request: Request) {
             .skip(skip)
             .limit(take)
             .lean(),
-      Match.countDocuments(filter),
+      // The unfiltered total is a metadata read, not a collection scan.
+      Object.keys(filter).length === 0 ? Match.estimatedDocumentCount() : Match.countDocuments(filter),
     ]);
     const listed = historyCap === null ? total : Math.min(total, historyCap);
 
@@ -167,12 +175,26 @@ import { getAuthClaims } from "@/lib/authSession";
 const OWNER_HISTORY = 30;
 /** Matches of a player's history everyone else sees. */
 const VISITOR_HISTORY = 5;
+/** Deepest skip GET /api/matches allows (a page past it is clamped to the last one). */
+const MAX_SKIP = 5_000;
 /** Largest table any game seats (Monopoly). */
 const MAX_PLAYERS = 6;
 /** Largest stored gameData (serialized, without the audit log), after replay logs are stripped. */
 const MAX_GAME_DATA_CHARS = 32_000;
 /** Most entries in a stored audit log (Line 98 `actionLog`). */
 const MAX_ACTION_LOG = 20_000;
+/** Largest serialized audit log: Line 98 moves are { t, from: {r,c}, to: {r,c} }, about 70 characters each. */
+const MAX_ACTION_LOG_CHARS = 500_000;
+/** Games that keep an `actionLog` on the stored match (it predates replay and stays for audits). */
+const ACTION_LOG_GAMES: readonly string[] = ["line98"];
+
+/** One audit-log entry: a number, or a flat tuple/record of numbers (nested once, e.g. from/to cells). */
+function isSmallEntry(entry: unknown, depth = 0): boolean {
+  if (typeof entry === "number") return Number.isFinite(entry);
+  if (!entry || typeof entry !== "object" || depth > 1) return false;
+  const values = Array.isArray(entry) ? entry : Object.values(entry);
+  return values.length <= 8 && values.every((v) => isSmallEntry(v, depth + 1));
+}
 
 const MULTIPLAYER_GAMES = [
   "caro",
@@ -366,10 +388,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "A game session is required to record this match" }, { status: 403 });
     }
     if (gameData) {
-      // Line 98's audit log is stored too: bounded by entries, the rest by size.
+      // Only games that use the audit log may keep one; its entries are small numeric records
+      // and its size is bounded. Everything else is bounded by serialized size.
       const { actionLog, ...rest } = withoutReplayLog(gameType, gameData) as Record<string, unknown>;
-      const logTooLong = actionLog !== undefined && (!Array.isArray(actionLog) || actionLog.length > MAX_ACTION_LOG);
-      if (logTooLong || JSON.stringify(rest).length > MAX_GAME_DATA_CHARS) {
+      const keepsLog = ACTION_LOG_GAMES.includes(gameType) && actionLog !== undefined;
+      const badLog =
+        keepsLog &&
+        (!Array.isArray(actionLog) ||
+          actionLog.length > MAX_ACTION_LOG ||
+          !actionLog.every((e) => isSmallEntry(e)) ||
+          JSON.stringify(actionLog).length > MAX_ACTION_LOG_CHARS);
+      if (badLog || JSON.stringify(rest).length > MAX_GAME_DATA_CHARS) {
         return NextResponse.json({ error: "Match data is too large" }, { status: 413 });
       }
     }
@@ -605,6 +634,12 @@ export async function POST(request: Request) {
           : gameData && typeof gameData === "object"
           ? withoutReplayLog(gameType, gameData)
           : {};
+      // The audit log is kept only for the games that use it.
+      if (!ACTION_LOG_GAMES.includes(gameType) && "actionLog" in storedGameData) {
+        const kept: Record<string, unknown> = { ...storedGameData };
+        delete kept.actionLog;
+        storedGameData = kept;
+      }
       // Only a verified signed result may carry a signature (the unique signature indexes cover
       // every game type): a solo or bot match must not be able to take another result's key.
       if (!isSignedMultiplayer && !isTypeCometDuel) {

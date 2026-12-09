@@ -7,6 +7,7 @@
 
 import GameEvent from '@/models/GameEvent';
 import BoardScore from '@/models/BoardScore';
+import User from '@/models/User';
 import { dayIndexFromKey, vnDateParts, vnDayKey } from '@/lib/vnTime';
 import {
   CHECKIN_CYCLE,
@@ -528,8 +529,13 @@ function boardInfo(board: string): { end: number; label: string; championTitle?:
 async function boardPlace(board: string, userId: ProgressDoc['userId']) {
   const mine = await BoardScore.findOne({ board, userId }).lean();
   if (!mine || !(mine.value > 0)) return null;
+  // Suspended accounts neither place nor count ahead (the public board hides them too); read
+  // from the database, not the cached list, because prizes depend on it.
+  const banned = await User.find({ banned: true }).distinct('_id');
+  if (banned.some((id) => String(id) === String(userId))) return null;
   const ahead = await BoardScore.countDocuments({
     board,
+    userId: { $nin: banned },
     $or: [{ value: { $gt: mine.value } }, { value: mine.value, updatedAt: { $lt: mine.updatedAt } }],
   });
   const rank = ahead + 1;

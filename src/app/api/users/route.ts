@@ -10,7 +10,11 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import { avatarSrc } from '@/lib/avatar';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { escapeRegex, sanitizeUsername, usernameKey } from '@/lib/username';
+
+/** Deepest skip the newest-players list allows (a page past it is clamped to the last one). */
+const MAX_SKIP = 5_000;
 
 const PUBLIC_FIELDS = '-__v -pikachuSavedGame -pinVersion -usernameKey -banned';
 
@@ -21,13 +25,20 @@ function intParam(value: string | null, fallback: number, min: number, max: numb
 
 export async function GET(request: Request) {
   try {
+    const rate = await checkRateLimit(`users_get:${getClientIp(request)}`, 120, 60_000);
+    if (!rate.success) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please slow down.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfter) } }
+      );
+    }
     await dbConnect();
 
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q');
     const usernameParam = searchParams.get('username');
     const limit = intParam(searchParams.get('limit'), 20, 1, 100);
-    const page = intParam(searchParams.get('page'), 1, 1, 10_000);
+    const page = intParam(searchParams.get('page'), 1, 1, Math.floor(MAX_SKIP / limit) + 1);
     const skip = (page - 1) * limit;
 
     // Build query filter (every branch is an index lookup: username or usernameKey)
