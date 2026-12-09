@@ -89,6 +89,7 @@ export function GameBilliards() {
     rulesState,
     rulesRef,
     onShotStart,
+    previewShotWinner,
     evaluateShot,
     resetRules,
     setBallInHand,
@@ -272,6 +273,19 @@ export function GameBilliards() {
     onMatchResult: (result) => {
       setSignedResult(result);
     },
+    onUnconfirmed: () => {
+      // No agreed winner: the rack ends without a record and both players may rematch
+      setPhase("idle");
+      phaseRef.current = "idle";
+      setIsAiming(false);
+      setAimPower(0);
+      setBallInHand(false);
+      syncRulesState({
+        gameOver: true,
+        winner: null,
+        winReason: "The rack result could not be confirmed, so nothing was recorded.",
+      });
+    },
     onMatchSaved: ({ users }) => {
       matchSavedRef.current = true;
       if (fallbackSubmitTimerRef.current) {
@@ -338,6 +352,9 @@ export function GameBilliards() {
           }
           snapAllBallsToStop();
 
+          // The opponent cross-checks the shooter's report with the result of its own simulation
+          if (!isShooter) multiplayer.noteLocalWinner(previewShotWinner());
+
           if (isShooter) {
             const result = evaluateShot(respotCueBall);
 
@@ -387,7 +404,7 @@ export function GameBilliards() {
         }
       }, 50);
     },
-    [areAllBallsStopped, snapAllBallsToStop, evaluateShot, respotCueBall, multiplayer, ballsRef, rulesRef]
+    [areAllBallsStopped, snapAllBallsToStop, evaluateShot, previewShotWinner, respotCueBall, multiplayer, ballsRef, rulesRef]
   );
 
   // ── Ball in Hand hook ────────────────────────────────────────────────────
@@ -924,9 +941,11 @@ export function GameBilliards() {
           {gameOver && (
             <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/45 p-6 backdrop-blur-[2px]">
               <ResultNote
-                outcome={winner === multiplayer.myPlayerNum ? "win" : "loss"}
+                outcome={winner === null ? "draw" : winner === multiplayer.myPlayerNum ? "win" : "loss"}
                 title={
-                  winner === multiplayer.myPlayerNum
+                  winner === null
+                    ? t("rackUnconfirmed")
+                    : winner === multiplayer.myPlayerNum
                     ? t("youWon")
                     : t("nameWon", { name: winner === 1 ? player1DisplayName : player2DisplayName })
                 }
@@ -1052,7 +1071,9 @@ export function GameBilliards() {
             } motion-safe:animate-pulse`} />
             <span className="font-bold">
               {gameOver
-                ? t(winner === multiplayer.myPlayerNum ? "youWonReason" : "opponentWonReason", { reason: ruleText(winReason) })
+                ? winner === null
+                  ? ruleText(winReason)
+                  : t(winner === multiplayer.myPlayerNum ? "youWonReason" : "opponentWonReason", { reason: ruleText(winReason) })
                 : phase === "shooting"
                 ? t("inMotion")
                 : isCurrentTurnMine

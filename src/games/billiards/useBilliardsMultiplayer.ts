@@ -40,6 +40,8 @@ interface UseBilliardsMultiplayerOptions {
   onRemoteSyncPhysics?: (data: BilliardsPhysicsSyncData) => void;
   onGameStarted?: () => void;
   onGameRestarted?: () => void;
+  /** The server could not get both clients to agree on the rack's winner: no result is recorded. */
+  onUnconfirmed?: () => void;
   onGameOver?: (data: { winner: 1 | 2; reason: string }) => void;
   /** The server-signed result (final shot or forfeit): the only thing /api/matches records. */
   onMatchResult?: (result: SignedMatchResult) => void;
@@ -65,6 +67,9 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
   const screenRef = useRef<MultiplayerScreen>("lobby");
   const myPlayerNumRef = useRef<1 | 2 | null>(null);
   const originalPlayersRef = useRef<Player[]>([]);
+  // The two halves of the cross-check on a final shot (undefined: not known yet)
+  const localWinnerRef = useRef<1 | 2 | null | undefined>(undefined);
+  const remoteWinnerRef = useRef<1 | 2 | null | undefined>(undefined);
   const optionsRef = useRef(options);
   optionsRef.current = options;
 
@@ -85,6 +90,18 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
       });
     }
     return socketRef.current;
+  }, []);
+
+  // Once both the shooter's report and this client's own result for the shot are known, answer a
+  // winning report with the winner found locally (the server signs only when both name the same one).
+  const answerShooter = useCallback(() => {
+    const remote = remoteWinnerRef.current;
+    const local = localWinnerRef.current;
+    if (remote === undefined || local === undefined) return;
+    remoteWinnerRef.current = undefined;
+    localWinnerRef.current = undefined;
+    if (remote === null || !socketRef.current || !roomIdRef.current) return;
+    socketRef.current.emit("billiards_settled_ack", { roomId: roomIdRef.current, winner: local });
   }, []);
 
   // ── Setup socket listeners ────────────────────────────────────────────
@@ -157,6 +174,10 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
       if (result) optionsRef.current.onMatchResult?.(result);
     });
 
+    socket.on("billiards_unconfirmed", () => {
+      optionsRef.current.onUnconfirmed?.();
+    });
+
     socket.on("billiards_match_result", ({ result }) => {
       optionsRef.current.onMatchResult?.(result);
     });
@@ -166,15 +187,15 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     });
 
     socket.on("billiards_remote_shoot", (data) => {
+      localWinnerRef.current = undefined;
+      remoteWinnerRef.current = undefined;
       optionsRef.current.onRemoteShoot?.(data);
     });
 
     socket.on("billiards_remote_settled", (data) => {
+      remoteWinnerRef.current = data.winner ?? null;
+      answerShooter();
       optionsRef.current.onRemoteSettled?.(data);
-      // Confirm a winning report: the server signs the rack only when both players agree
-      if ((data.winner === 1 || data.winner === 2) && roomIdRef.current) {
-        socket.emit("billiards_settled_ack", { roomId: roomIdRef.current, winner: data.winner });
-      }
     });
 
     socket.on("billiards_remote_ball_in_hand_move", (data) => {
@@ -213,7 +234,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
         setJoinError(message);
       }
     });
-  }, [username]);
+  }, [username, answerShooter]);
 
   // ── Actions ───────────────────────────────────────────────────────────
   const createRoom = useCallback((explicitUsername?: string) => {
@@ -319,6 +340,12 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     });
   }, []);
 
+  /** The non-shooter's own result for the shot just played (winner or null), once its balls stopped. */
+  const noteLocalWinner = useCallback((winner: 1 | 2 | null) => {
+    localWinnerRef.current = winner;
+    answerShooter();
+  }, [answerShooter]);
+
   const sendBallInHandMove = useCallback((pos: { x: number; y: number }) => {
     if (!socketRef.current || !roomIdRef.current) return;
     socketRef.current.emit("billiards_ball_in_hand_move", {
@@ -399,6 +426,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     sendAim,
     sendShoot,
     sendSettled,
+    noteLocalWinner,
     sendBallInHandMove,
     sendBallInHandConfirm,
     sendPhysicsTick,

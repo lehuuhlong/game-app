@@ -492,8 +492,8 @@ export interface ClientToServerEvents {
   billiards_settled: (data: BilliardsSettledData) => void;
   billiards_ball_in_hand_move: (data: BilliardsBallInHandData) => void;
   billiards_ball_in_hand_confirm: (data: BilliardsConfirmBallInHandData) => void;
-  /** The opponent of the shooter confirms the winner named by the final billiards_settled report. */
-  billiards_settled_ack: (data: { roomId: string; winner: 1 | 2 }) => void;
+  /** The shooter's opponent reports the winner (or null) its own rules evaluation found for the final shot. */
+  billiards_settled_ack: (data: { roomId: string; winner: 1 | 2 | null }) => void;
   billiards_restart: (data: { roomId: string }) => void;
   billiards_sync_physics: (data: BilliardsPhysicsSyncData) => void;
   match_saved: (data: { roomId: string; users: any[]; round?: number }) => void;
@@ -594,6 +594,8 @@ export interface ServerToClientEvents {
   billiards_remote_ball_in_hand_move: (data: BilliardsBallInHandData) => void;
   billiards_remote_ball_in_hand_confirm: (data: BilliardsConfirmBallInHandData) => void;
   billiards_game_restarted: () => void;
+  /** The two clients did not agree on the rack's winner (or one never answered): the room is finished with no signed result. */
+  billiards_unconfirmed: (data: { roomId: string }) => void;
   billiards_game_over: (data: { winner: 1 | 2; reason: string; result?: SignedMatchResult }) => void;
   /** The server signed the winner reported by the final shot (billiards physics runs on the clients). */
   billiards_match_result: (data: { result: SignedMatchResult }) => void;

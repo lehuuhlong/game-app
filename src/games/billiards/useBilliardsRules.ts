@@ -99,6 +99,8 @@ export function useBilliardsRules() {
   // Track first ball touched by the cue ball in the current shot
   const firstContactBallRef = useRef<number | null>(null);
   const collisionCleanupRef = useRef<(() => void) | null>(null);
+  // The rules as they stood when the current shot started (the opponent's report may overwrite rulesRef first)
+  const rulesAtShotRef = useRef<RulesState>({ ...INITIAL_RULES_STATE });
 
   // ── Sync ref with state ──────────────────────────────────────────────────
 
@@ -186,6 +188,7 @@ export function useBilliardsRules() {
   // ── Called when a shot starts (before applying force) ───────────────────
 
   const onShotStart = useCallback(() => {
+    rulesAtShotRef.current = rulesRef.current;
     pottedThisShotRef.current = [];
     firstContactBallRef.current = null;
     updateState((prev) => ({
@@ -452,6 +455,23 @@ export function useBilliardsRules() {
     [updateState]
   );
 
+  // ── The winner this client's own simulation finds for the shot just played ──
+  // Read-only twin of the 8-ball part of evaluateShot, used by the non-shooter to cross-check the
+  // shooter's report (the server signs a rack only when both clients name the same winner).
+  const previewShotWinner = useCallback((): 1 | 2 | null => {
+    const potted = pottedThisShotRef.current;
+    if (!potted.includes(8)) return null;
+    const rules = rulesAtShotRef.current;
+    const current = rules.currentPlayer;
+    const other: 1 | 2 = current === 1 ? 2 : 1;
+    if (rules.isBreakShot || !rules.groupsAssigned) return other;
+    const mine = current === 1 ? rules.player1 : rules.player2;
+    const objects = potted.filter((n) => n !== 0 && n !== 8);
+    const sameGroup = objects.filter((n) => (mine.group === "solid" ? n >= 1 && n <= 7 : n >= 9 && n <= 15));
+    if (mine.pottedBalls.length + sameGroup.length < 7) return other;
+    return potted.includes(0) ? other : current;
+  }, []);
+
   // ── Toggle ball in hand manually (e.g. after confirming placement) ──────
 
   const setBallInHand = useCallback((active: boolean) => {
@@ -476,6 +496,7 @@ export function useBilliardsRules() {
     rulesState,
     rulesRef,
     onShotStart,
+    previewShotWinner,
     evaluateShot,
     resetRules,
     setBallInHand,

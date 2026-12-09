@@ -1,6 +1,7 @@
 // Billiards — physics runs on the clients; the server relays shots, tracks whose turn it is and settles forfeits.
 // A rack is signed only when both clients agree: the shooter's final "settled" report names the winner and
-// the opponent confirms it with billiards_settled_ack (the server cannot re-run the physics).
+// the opponent sends billiards_settled_ack with the winner its own rules evaluation found (the server cannot
+// re-run the physics). Disagreement or silence ends the rack without a result.
 
 import type { Room } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
@@ -70,6 +71,14 @@ function handleBilliardsLeave(room: Room, socket: GameSocket, io: GameIO) {
   }
 }
 
+/** No agreed winner: end the rack without a signed result, so both players can start a rematch. */
+function finishUnconfirmed(roomId: string, io: GameIO) {
+  const room = rooms.get(roomId);
+  if (!room || room.gameType !== "billiards" || room.status !== "playing") return;
+  room.status = "finished";
+  io.to(roomId).emit("billiards_unconfirmed", { roomId });
+}
+
 // ── Socket events (relayed to the opponent) ───────────────────────
 
 function registerBilliardsEvents(socket: GameSocket, io: GameIO) {
@@ -113,7 +122,8 @@ function registerBilliardsEvents(socket: GameSocket, io: GameIO) {
       const st = billiardsStates.get(roomId);
       if (st?.pending?.timer !== timer) return;
       st.pending = null;
-      console.log(`⚠️ Billiards [${roomId}]: the winning report was not confirmed in time, nothing signed`);
+      console.log(`⚠️ Billiards [${roomId}]: the winning report was not confirmed in time`);
+      finishUnconfirmed(roomId, io);
     }, CONFIRM_TIMEOUT_MS);
     state.pending = { reporterSeat: seat, winner: data.winner, scores, timer };
   });
@@ -121,14 +131,15 @@ function registerBilliardsEvents(socket: GameSocket, io: GameIO) {
   // The opponent of the shooter confirms the winner it was told about
   socket.on("billiards_settled_ack", (data) => {
     const ctx = seatedIn(socket, data);
-    if (!ctx?.state?.pending) return;
+    if (!ctx?.state?.pending || (data.winner !== null && data.winner !== 1 && data.winner !== 2)) return;
     const { room, seat, state } = ctx;
     const pending = state.pending!;
     if (seat === pending.reporterSeat) return;
-    if (data.winner !== pending.winner) {
+    if ((data.winner ?? null) !== pending.winner) {
       // The two clients disagree: sign nothing
       clearPending(state);
-      console.log(`⚠️ Billiards [${room.id}]: clients disagree on the winner, nothing signed`);
+      console.log(`⚠️ Billiards [${room.id}]: clients disagree on the winner`);
+      finishUnconfirmed(room.id, io);
       return;
     }
     const winner = room.players[pending.winner - 1];
