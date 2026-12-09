@@ -10,8 +10,10 @@
  *   resyncs the game. If the room is gone, or already finished while the player was away,
  *   `onGone` runs so the game can leave to its lobby with a message.
  * - `player_disconnected` / `player_reconnected`: `away` holds the opponent's grace window.
- * - `rematch_status`: `rematchVotes` lists the usernames that asked for a rematch; it clears when
- *   one of `restartEvents` arrives (the match restarted) or the opponent leaves.
+ * - `rematch_status`: `rematchVotes` lists the usernames that asked for a rematch; the server also
+ *   says whether this seat voted (`youVoted`) and which other seats did (`others`), so the hook
+ *   never matches its own display name (the server may have sanitized it). It clears when one of
+ *   `restartEvents` arrives (the match restarted) or the opponent leaves.
  * The listeners are separate from each game's own `.on/.off` pairs and are detached on cleanup.
  */
 
@@ -41,6 +43,8 @@ export function useRoomLink(options: RoomLinkOptions) {
   const [away, setAway] = useState<{ at: number; graceMs: number } | null>(null);
   const [gone, setGone] = useState(false);
   const [rematchVotes, setRematchVotes] = useState<string[]>([]);
+  /** Seat-based view of the votes; null when the server predates `youVoted` (match by name then). */
+  const [rematchSeat, setRematchSeat] = useState<{ youVoted: boolean; others: string[] } | null>(null);
 
   const optionsRef = useRef(options);
   useEffect(() => {
@@ -102,16 +106,23 @@ export function useRoomLink(options: RoomLinkOptions) {
       setAway({ at: Date.now(), graceMs: typeof graceMs === "number" ? graceMs : 20_000 });
     };
     const onBack = () => setAway(null);
-    const onVotes = ({ roomId, votes }: { roomId?: string; votes?: string[] }) => {
+    const onVotes = ({ roomId, votes, youVoted, others }: { roomId?: string; votes?: string[]; youVoted?: boolean; others?: string[] }) => {
       if (roomId && roomId !== optionsRef.current.roomIdRef.current) return;
       setRematchVotes(Array.isArray(votes) ? votes : []);
+      setRematchSeat(
+        typeof youVoted === "boolean"
+          ? { youVoted, others: Array.isArray(others) ? others.filter((n) => typeof n === "string") : [] }
+          : null,
+      );
     };
     const onLeft = () => {
       setAway(null);
       setRematchVotes([]);
+      setRematchSeat(null);
     };
     const onRestart = () => {
       setRematchVotes([]);
+      setRematchSeat(null);
       setGone(false);
     };
 
@@ -139,10 +150,14 @@ export function useRoomLink(options: RoomLinkOptions) {
       setGone(false);
       setAway(null);
       setRematchVotes([]);
+      setRematchSeat(null);
     };
   }, [active]);
 
-  const clearRematch = useCallback(() => setRematchVotes([]), []);
+  const clearRematch = useCallback(() => {
+    setRematchVotes([]);
+    setRematchSeat(null);
+  }, []);
   const me = options.username;
   return {
     lost: active && lost,
@@ -151,9 +166,9 @@ export function useRoomLink(options: RoomLinkOptions) {
     away: active ? away : null,
     rematchVotes,
     /** This player already asked for a rematch and waits for the opponent. */
-    rematchSent: !!me && rematchVotes.includes(me),
+    rematchSent: rematchSeat ? rematchSeat.youVoted : !!me && rematchVotes.includes(me),
     /** The opponent asked for a rematch first (their name). */
-    rematchFrom: rematchVotes.find((v) => v !== me) ?? null,
+    rematchFrom: rematchSeat ? (rematchSeat.others[0] ?? null) : (rematchVotes.find((v) => v !== me) ?? null),
     clearRematch,
   };
 }
