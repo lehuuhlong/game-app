@@ -162,8 +162,7 @@ export async function GET(request: Request) {
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
-import { checkReplay, isReplayedGame, replayMode, withoutReplayLog } from "@/lib/replay";
-import { checkMinesweeperLog } from "@/lib/minesweeperServer";
+import { checkReplay, isReplayedGame, withoutReplayLog } from "@/lib/replay";
 import { CONTINUE_RULES } from "@/config/progression/continues";
 import { paidContinues } from "@/lib/progression/actions";
 import { finishDailyRun } from "@/lib/daily";
@@ -477,21 +476,12 @@ export async function POST(request: Request) {
         if (replayRejection) {
           return NextResponse.json({ error: replayRejection }, { status: 400 });
         }
-        // Minesweeper: a win's log must be the one the act route answered (its mines are server-only).
-        const minesLog =
-          gameType === "minesweeper"
-            ? await checkMinesweeperLog(matchClaims, runData, "match", replayMode())
-            : { matches: true, rejection: null };
-        if (minesLog.rejection) {
-          return NextResponse.json({ error: minesLog.rejection }, { status: 400 });
-        }
         // Daily Challenge run: this record finishes the player's ranked attempt (once).
         if (sessionVerification.claims?.day) {
           await finishDailyRun(
             sessionVerification.claims,
             runData,
-            sessionVerification.elapsedSeconds ?? 0,
-            minesLog.matches
+            sessionVerification.elapsedSeconds ?? 0
           );
         }
         // Weekly Tournament run: this record finishes that attempt (once).
@@ -499,8 +489,7 @@ export async function POST(request: Request) {
           await finishWeeklyRun(
             sessionVerification.claims,
             runData,
-            sessionVerification.elapsedSeconds ?? 0,
-            minesLog.matches
+            sessionVerification.elapsedSeconds ?? 0
           );
         }
       }

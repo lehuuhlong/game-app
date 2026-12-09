@@ -8,8 +8,6 @@ import { useTranslations } from "next-intl";
 interface CellProps {
   cell: Cell;
   gameOver: boolean;
-  /** Every mine is known, so a flag on a safe cell can be marked wrong (false while a seeded run waits for its layout). */
-  minesShown?: boolean;
   onReveal: (row: number, col: number) => void;
   onFlag: (row: number, col: number) => void;
   onChord: (row: number, col: number) => void;
@@ -31,7 +29,6 @@ const NUMBER_COLORS: Record<number, string> = {
 export const MinesweeperCell = memo(function MinesweeperCell({
   cell,
   gameOver,
-  minesShown = true,
   onReveal,
   onFlag,
   onChord,
@@ -123,7 +120,7 @@ export const MinesweeperCell = memo(function MinesweeperCell({
   }
 
   // Wrongly placed flag (game over, flagged but not a mine)
-  if (gameOver && minesShown && cell.isFlagged && !cell.isMine) {
+  if (gameOver && cell.isFlagged && !cell.isMine) {
     content = (
       <span className="relative inline-flex" role="img" aria-label={t("wrongFlag")}>
         <Glyph name="flag" size={16} className="text-pen opacity-60" />

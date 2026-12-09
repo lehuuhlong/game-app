@@ -2,14 +2,9 @@
  * Minesweeper rules as pure state transitions, shared by the game (useMinesweeper) and the
  * server replay (src/lib/replay).
  *
- * Mines are placed on the first reveal from a seed (a fresh seeded Rng each time, so
+ * Mines are placed on the first reveal from the run's seed (a fresh seeded Rng each time, so
  * StrictMode's double-invoked updaters place the same mines). A game is fully determined by
  * the seed, the difficulty and the list of actions (reveal, flag, chord, coin continue).
- *
- * For a saved (seeded) run that seed is the run's mine seed, `minesweeperMineSeed(runSeed)` in
- * src/lib/minesweeperServer.ts, which only the server knows: the act route, the verifier and the
- * replay viewer pass it here, and the browser only plays a board view (useMinesweeper). The
- * browser runs these rules itself only for unsaved play, with a local seed.
  */
 
 import { createRng } from "@/lib/seededRandom";

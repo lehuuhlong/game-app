@@ -1,8 +1,7 @@
 /**
  * GET /api/daily/replay?day=YYYY-MM-DD&player=<name> — one player's verified Daily Challenge
  * run: the day's seed and difficulty, the result and the input log the viewer replays
- * (src/lib/replay/frames.ts). Minesweeper entries carry the day's mine seed instead
- * (src/lib/minesweeperServer.ts), the seed its mines are placed from.
+ * (src/lib/replay/frames.ts).
  *
  * Today's runs reveal today's board, so they are shown only to players who have finished today's
  * attempt (or to the run's own player). Earlier days are open to everyone. Suspended accounts
@@ -22,7 +21,6 @@ import { vnDayKey } from '@/lib/vnTime';
 import { getGameDisplayTitle } from '@/config/games';
 import { dailyRuleFor } from '@/config/daily';
 import { wordleAnswer } from '@/lib/wordleServer';
-import { minesweeperMineSeed } from '@/lib/minesweeperServer';
 import { evaluateStatuses } from '@/games/wordle/evaluate';
 
 export const dynamic = 'force-dynamic';
@@ -88,8 +86,7 @@ export async function GET(request: Request) {
         title: getGameDisplayTitle(entry.game),
         metric: dailyRuleFor(day).metric,
         difficulty: challenge.difficulty,
-        // Minesweeper deals its mines from a server-derived seed; the viewer replays from that one.
-        seed: entry.game === 'minesweeper' ? minesweeperMineSeed(challenge.seed) : challenge.seed,
+        seed: challenge.seed,
         player: user.username,
         outcome: entry.outcome,
         score: entry.score,

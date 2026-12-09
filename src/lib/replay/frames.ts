@@ -159,7 +159,6 @@ function encodeMines(state: MinesweeperState): string {
   return out;
 }
 
-/** `s.seed` is the run's mine seed here (GET /api/daily/replay sends it for Minesweeper). */
 function buildMinesweeper(s: StoredReplay): BuiltReplay {
   const difficulty = (s.difficulty ?? 'beginner') as MinesDifficulty;
   const preset = DIFFICULTY_PRESETS[difficulty];

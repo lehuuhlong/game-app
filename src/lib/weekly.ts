@@ -147,8 +147,7 @@ export interface WeeklyFinish {
 export async function finishWeeklyRun(
   claims: SessionClaims,
   data: Record<string, unknown>,
-  elapsedSec: number,
-  serverLogMatches?: boolean
+  elapsedSec: number
 ): Promise<WeeklyFinish | null> {
   if (!claims.week || !claims.attempt || !isObjectId(claims.userSegment)) return null;
   try {
@@ -160,7 +159,7 @@ export async function finishWeeklyRun(
     const late = now > weekEndMs(week) + WEEKLY_CLOSE_SLACK_MS;
     const scored = late
       ? { outcome: 'late' as const, rankValue: null, score: null, timeSec: Math.max(1, Math.round(elapsedSec)), guesses: null }
-      : scoreRun(rule, claims, data, elapsedSec, serverLogMatches);
+      : scoreRun(rule, claims, data, elapsedSec);
 
     const entry = await WeeklyEntry.findOneAndUpdate(
       { week, userId, attempts: { $elemMatch: { runId: claims.runId, status: 'started' } } },
