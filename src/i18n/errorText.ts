@@ -182,6 +182,7 @@ const EXACT: Record<string, string> = {
   "Could not update the avatar": "avatarUpdateFailed",
   "Room expired.": "roomExpiredShort",
   "Room expired: nobody joined within 3 minutes.": "roomExpiredNobody",
+  "This match was cancelled after a server error.": "matchCancelledError",
   "Can only sell properties on your turn.": "mpSellTurn",
   "Cannot select World Cup host right now.": "mpWorldCupNow",
   "Cannot select chance target right now.": "mpChanceNow",

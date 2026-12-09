@@ -1086,6 +1086,7 @@
     "notVietnameseWord": "\"{word}\" is not a valid Vietnamese compound word.",
     "roomExpiredShort": "Room expired.",
     "roomExpiredNobody": "Room expired: nobody joined within 3 minutes.",
+    "matchCancelledError": "This match was cancelled after a server error.",
     "mpSellTurn": "Can only sell properties on your turn.",
     "mpWorldCupNow": "Cannot select World Cup host right now.",
     "mpChanceNow": "Cannot select chance target right now.",

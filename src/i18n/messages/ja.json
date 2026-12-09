@@ -1086,6 +1086,7 @@
     "notVietnameseWord": "「{word}」は有効なベトナム語の複合語ではありません。",
     "roomExpiredShort": "ルームの有効期限が切れました。",
     "roomExpiredNobody": "ルームの期限切れ：3 分以内に誰も参加しませんでした。",
+    "matchCancelledError": "サーバーエラーのため、この対戦は中止されました。",
     "mpSellTurn": "土地は自分の番にしか売れません。",
     "mpWorldCupNow": "今はワールドカップの開催地を選べません。",
     "mpChanceNow": "今はチャンスの対象を選べません。",

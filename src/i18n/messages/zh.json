@@ -1086,6 +1086,7 @@
     "notVietnameseWord": "“{word}”不是有效的越南语复合词。",
     "roomExpiredShort": "房间已过期。",
     "roomExpiredNobody": "房间已过期：3 分钟内无人加入。",
+    "matchCancelledError": "由于服务器错误，本场对局已取消。",
     "mpSellTurn": "只能在自己的回合出售地产。",
     "mpWorldCupNow": "现在无法选择世界杯主办地。",
     "mpChanceNow": "现在无法选择机会卡目标。",

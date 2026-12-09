@@ -1086,6 +1086,7 @@
     "notVietnameseWord": "\"{word}\"은(는) 올바른 베트남어 합성어가 아니에요.",
     "roomExpiredShort": "방이 만료됐어요.",
     "roomExpiredNobody": "방이 만료됐어요: 3분 안에 아무도 들어오지 않았어요.",
+    "matchCancelledError": "서버 오류로 이 경기가 취소됐어요.",
     "mpSellTurn": "내 차례에만 땅을 팔 수 있어요.",
     "mpWorldCupNow": "지금은 월드컵 개최지를 고를 수 없어요.",
     "mpChanceNow": "지금은 찬스 대상을 고를 수 없어요.",

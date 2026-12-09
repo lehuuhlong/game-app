@@ -73,8 +73,8 @@ function destroyRoom(roomId: string, io: GameIO) {
   clearRematchVotes(roomId);
 }
 
-/** Message for a room cancelled after a server error (translated as `errors.generic`). */
-const ROOM_FAILED_MESSAGE = "Something went wrong";
+/** Message for a room cancelled after a server error (`errors.matchCancelledError` on the client). */
+const ROOM_FAILED_MESSAGE = "This match was cancelled after a server error.";
 
 /**
  * One of a room's timers threw (core/guardHandlers.ts guardTimer): its state may be half-updated,
@@ -84,7 +84,8 @@ function cancelFailedRoom(roomId: string, io: GameIO) {
   const room = rooms.get(roomId);
   if (!room) return;
   console.log(`🧯 Room ${roomId} [${room.gameType}] cancelled after a server error.`);
-  io.to(roomId).emit("error", { message: ROOM_FAILED_MESSAGE });
+  // room_expired: every online game stops its clocks and returns to the lobby with the message.
+  io.to(roomId).emit("room_expired", { roomId, message: ROOM_FAILED_MESSAGE });
   const socketRoom = io.sockets.adapter.rooms.get(roomId);
   if (socketRoom) {
     for (const socketId of Array.from(socketRoom)) {

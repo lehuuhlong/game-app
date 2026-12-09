@@ -1086,6 +1086,7 @@
     "notVietnameseWord": "\"{word}\" không phải từ ghép tiếng Việt hợp lệ.",
     "roomExpiredShort": "Phòng đã hết hạn.",
     "roomExpiredNobody": "Phòng đã hết hạn: không ai vào trong 3 phút.",
+    "matchCancelledError": "Ván đấu đã bị hủy do lỗi máy chủ.",
     "mpSellTurn": "Chỉ được bán đất trong lượt của bạn.",
     "mpWorldCupNow": "Lúc này chưa thể chọn nơi đăng cai World Cup.",
     "mpChanceNow": "Lúc này chưa thể chọn mục tiêu cơ hội.",
