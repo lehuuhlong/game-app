@@ -162,7 +162,7 @@ function registerCaroEvents(socket: GameSocket, io: GameIO) {
     }
 
     gameState.board[x][y] = move.player;
-    gameState.moveHistory.push(move);
+    gameState.moveHistory.push({ roomId: room.id, x, y, player: move.player });
     gameState.currentTurn = move.player === "X" ? "O" : "X";
 
     caroTurnStartedAt.set(move.roomId, Date.now());

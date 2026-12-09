@@ -12,6 +12,7 @@ import {
 } from "./core/rooms";
 import { getActiveLobbies } from "./core/lobbies";
 import { forgetSignedMatch } from "./core/matchSignature";
+import { castRematchVote, clearRematchVotes } from "./core/rematch";
 import { ALL_GAME_MODULES, getGameModule, getMaxPlayers } from "./games";
 import type { GameEventContext } from "./games/types";
 import { authenticateSocket, guestName } from "./core/socketAuth";
@@ -36,6 +37,23 @@ const EVENTS_PER_SECOND = 40;
 /** Rooms one socket may create per minute. */
 const ROOMS_PER_MINUTE = 6;
 const ROOM_ID = /^[A-Za-z0-9_-]{1,64}$/;
+/** How long a disconnected player's seat is held in a running match before it is forfeited. */
+const RECONNECT_GRACE_MS = 20_000;
+
+/** Seats held after a disconnect: roomId -> playerId -> forfeit timer. */
+const graceTimers = new Map<string, Map<string, ReturnType<typeof setTimeout>>>();
+
+function clearGrace(roomId: string, playerId?: string) {
+  const timers = graceTimers.get(roomId);
+  if (!timers) return;
+  const ids = playerId ? [playerId] : [...timers.keys()];
+  for (const id of ids) {
+    const t = timers.get(id);
+    if (t) clearTimeout(t);
+    timers.delete(id);
+  }
+  if (timers.size === 0) graceTimers.delete(roomId);
+}
 
 /** The open-room list changed: send it to everyone, and push friends' presence changes. */
 function broadcastLobbies(io: GameIO) {
@@ -50,6 +68,8 @@ function destroyRoom(roomId: string, io: GameIO) {
   for (const mod of ALL_GAME_MODULES) mod.cleanup(roomId);
   forgetSignedMatch(roomId);
   clearRoomStartTimer(roomId);
+  clearGrace(roomId);
+  clearRematchVotes(roomId);
 }
 
 function handleRoomExpired(roomId: string, io: GameIO) {
@@ -230,7 +250,11 @@ export function registerSocketHandlers(io: GameIO): void {
       if (existingPlayer) {
         existingPlayer.socketId = socket.id;
         socket.join(roomId);
+        // Back inside the grace window: the seat is kept and the opponent is told
+        const wasAway = graceTimers.get(roomId)?.has(existingPlayer.id);
+        clearGrace(roomId, existingPlayer.id);
         socket.emit("room_joined", { room, playerId: existingPlayer.id });
+        if (wasAway) socket.to(roomId).emit("player_reconnected", { roomId, playerId: existingPlayer.id });
 
         // If game is playing, re-send game state so player is synced!
         if (room.status === "playing") {
@@ -353,6 +377,10 @@ export function registerSocketHandlers(io: GameIO): void {
       // player about to lose wipe the game before its result is signed
       if (!room.players.some((p) => p.socketId === socket.id) || room.status !== "finished") return;
 
+      // Every seated player must ask for the rematch; the vote is shown to the room
+      const voter = room.players.find((p) => p.socketId === socket.id)!;
+      if (!castRematchVote(room, voter.id, io)) return;
+
       // Prevent double restart
       const now = Date.now();
       if ((room as any).lastRestart && now - (room as any).lastRestart < 2000) {
@@ -407,7 +435,31 @@ export function registerSocketHandlers(io: GameIO): void {
       }
       const roomId = socket.data.currentRoom;
       // Shutting down: the server dropped the connection, the player did not leave (no forfeit).
-      if (roomId && !isClosing()) handleLeaveRoom(socket, roomId, io);
+      if (!roomId || isClosing()) return;
+      const room = rooms.get(roomId);
+      const seat = room?.players.find((p) => p.socketId === socket.id);
+      // A running match holds the seat for a grace period (refresh, network blip). Only a seat
+      // with a stable owner (account or guest clientId) can be reclaimed; otherwise leave now.
+      const owner = seat ? seatOwners.get(seat) : undefined;
+      if (room && seat && room.status === "playing" && owner && !owner.startsWith("g:socket:")) {
+        const timers = graceTimers.get(roomId) ?? new Map();
+        graceTimers.set(roomId, timers);
+        const existing = timers.get(seat.id);
+        if (existing) clearTimeout(existing);
+        timers.set(
+          seat.id,
+          setTimeout(() => {
+            clearGrace(roomId, seat.id);
+            const current = rooms.get(roomId);
+            // Reclaimed with a new socket meanwhile: nothing to forfeit
+            if (!current || seat.socketId !== socket.id) return;
+            handleLeaveRoom(socket, roomId, io);
+          }, RECONNECT_GRACE_MS)
+        );
+        socket.to(roomId).emit("player_disconnected", { roomId, playerId: seat.id, graceMs: RECONNECT_GRACE_MS });
+        return;
+      }
+      handleLeaveRoom(socket, roomId, io);
     });
   });
 
@@ -455,6 +507,9 @@ function handleLeaveRoom(socket: GameSocket, roomId: string, io: GameIO) {
     mod?.onPlayerLeave(room, socket, io);
   }
 
+  const leaver = room.players.find((p) => p.socketId === socket.id);
+  if (leaver) clearGrace(roomId, leaver.id);
+  clearRematchVotes(roomId);
   room.players = room.players.filter((p) => p.socketId !== socket.id);
   console.log(
     `👤 ${socket.data.username || socket.id} left room ${roomId} (${room.players.length} remaining)`

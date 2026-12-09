@@ -6,6 +6,7 @@
 import type { Room } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms } from "../core/rooms";
+import { castRematchVote } from "../core/rematch";
 import type { GameModule } from "./types";
 import { beginSignedMatch, issueMatchResult } from "../core/matchSignature";
 
@@ -179,6 +180,9 @@ function registerBilliardsEvents(socket: GameSocket, io: GameIO) {
     const st = billiardsStates.get(room.id);
     const now = Date.now();
     if (st && now - st.lastRestartAt < RESTART_COOLDOWN_MS) return;
+    // Both players must ask before the rack restarts
+    const voter = room.players.find((p) => p.socketId === socket.id)!;
+    if (!castRematchVote(room, voter.id, io)) return;
     room.status = "playing";
     restartBilliards(room, io);
   });

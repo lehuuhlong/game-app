@@ -20,6 +20,9 @@ const wcStates = new Map<string, WordChainGameState>();
 
 // Timers for Word Chain turns (server-authoritative)
 const wcTimers = new Map<string, ReturnType<typeof setTimeout>>();
+// Rooms with a submitted word still being checked against the dictionary
+const wcPending = new Set<string>();
+const DICTIONARY_TIMEOUT_MS = 5000;
 
 // ── Word Chain helpers ────────────────────────────────────────────
 
@@ -64,11 +67,12 @@ async function validateEnglishWord(word: string): Promise<boolean> {
     const res = await fetch(
       `https://freedictionaryapi.com/api/v1/entries/en/${encodeURIComponent(
         word.trim().toLowerCase()
-      )}`
+      )}`,
+      { signal: AbortSignal.timeout(DICTIONARY_TIMEOUT_MS) }
     );
     return res.status === 200;
   } catch {
-    // If the API is unreachable, allow the word (graceful degradation)
+    // If the API is unreachable or too slow (timeout), allow the word (graceful degradation)
     console.warn(`⚠ Dictionary API unreachable for "${word}", allowing.`);
     return true;
   }
@@ -303,6 +307,7 @@ async function handleWCSubmit(socket: GameSocket, io: GameIO, roomId: string, wo
     }
 
     const lower = trimmed.toLowerCase();
+    const chainLength = state.chain.length;
 
     // 1. Check chaining rule (skip for the first word)
     if (state.chain.length > 0) {
@@ -326,16 +331,31 @@ async function handleWCSubmit(socket: GameSocket, io: GameIO, roomId: string, wo
       return;
     }
 
+    // One dictionary check per room at a time: a second submit while one is pending is ignored
+    if (wcPending.has(roomId)) return;
+
     // 3. Dictionary validation
     let isValid = false;
-    if (state.language === "en") {
-      isValid = await validateEnglishWord(trimmed);
-    } else {
-      isValid = await validateVietnameseWord(trimmed);
+    wcPending.add(roomId);
+    try {
+      if (state.language === "en") {
+        isValid = await validateEnglishWord(trimmed);
+      } else {
+        isValid = await validateVietnameseWord(trimmed);
+      }
+    } finally {
+      wcPending.delete(roomId);
     }
 
-    // The turn may have timed out or the game ended while the dictionary was checked
-    if (room.status !== "playing" || state.winner !== null || state.currentTurnPlayerId !== player.id) return;
+    // The turn may have timed out, the game ended or the room was replaced while the dictionary was checked
+    if (
+      rooms.get(roomId) !== room ||
+      wcStates.get(roomId) !== state ||
+      room.status !== "playing" ||
+      state.winner !== null ||
+      state.currentTurnPlayerId !== player.id ||
+      state.chain.length !== chainLength
+    ) return;
 
     if (!isValid) {
       socket.emit("wc_word_rejected", {
@@ -409,6 +429,7 @@ export const wordChainModule: GameModule = {
   onPlayerLeave: handleWordChainLeave,
   cleanup(roomId) {
     wcStates.delete(roomId);
+    wcPending.delete(roomId);
     clearWCTimer(roomId);
   },
   registerEvents: registerWordChainEvents,

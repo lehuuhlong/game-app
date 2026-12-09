@@ -514,6 +514,12 @@ export interface ServerToClientEvents {
   player_joined: (data: { player: Player; room: Room }) => void;
   player_left: (data: { playerId: string; room: Room }) => void;
   room_expired: (data: { roomId: string; message: string }) => void;
+  /** A seated player dropped mid-match; their seat is held for graceMs. */
+  player_disconnected: (data: { roomId: string; playerId: string; graceMs: number }) => void;
+  /** The held seat was reclaimed within the grace window. */
+  player_reconnected: (data: { roomId: string; playerId: string }) => void;
+  /** Rematch votes so far (usernames); the match restarts when every seated player has voted. */
+  rematch_status: (data: { roomId: string; votes: string[] }) => void;
   match_saved: (data: { users: any[]; round?: number }) => void;
   /** Spectators: the room being watched (no socket ids) and how many are watching. */
   spectate_joined: (data: { room: Omit<Room, "players"> & { players: Omit<Player, "socketId">[] }; spectators: number }) => void;
