@@ -1,5 +1,6 @@
 // Monopoly — turn order, rent, taxes, passing Start, win checks and the event log.
 
+import { guardTimer } from "../../core/guardHandlers";
 import type { MonopolyGameState, MonopolyPlayerState, Room } from "../../types";
 import { MONOPOLY_BOARD } from "../../src/data/monopoly-board";
 import type { GameIO } from "../../core/types";
@@ -40,12 +41,12 @@ export function armMonopolyTurnTimer(room: Room, state: MonopolyGameState, io: G
   state.turnDeadline = Date.now() + MONOPOLY_TURN_MS;
   mpTurnTimers.set(
     room.id,
-    setTimeout(() => {
+    setTimeout(guardTimer("monopoly turn clock", () => {
       mpTurnTimers.delete(room.id);
       // Same match, still running, same player on turn
       if (room.status !== "playing" || state.winner || state.currentTurnPlayerId !== playerId) return;
       expireMonopolyTurn(room, state, playerId, io);
-    }, MONOPOLY_TURN_MS),
+    }, room.id), MONOPOLY_TURN_MS),
   );
 }
 

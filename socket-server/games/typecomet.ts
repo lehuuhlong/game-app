@@ -8,6 +8,7 @@
 // Clients simulate their own field and report progress; the server sanity-checks every report
 // (monotonic, rate-capped) and rate-limits attacks, so a tampered client can't inflate either.
 
+import { guardTimer } from "../core/guardHandlers";
 import type {
   Room,
   TypeCometEndReason,
@@ -308,7 +309,7 @@ export const typeCometModule: GameModule = {
     tcStates.set(room.id, state);
     tcTimers.set(
       room.id,
-      setTimeout(() => finishByTime(room.id, io), state.endsAt - Date.now() + END_GRACE_MS),
+      setTimeout(guardTimer("typecomet round clock", () => finishByTime(room.id, io), room.id), state.endsAt - Date.now() + END_GRACE_MS),
     );
     io.to(room.id).emit("tc_game_started", matchInfo(room.id, state));
     console.log(`☄️ Keystroke Comet duel [${room.id}] round ${round} (${state.words.lang}/${state.words.level})`);

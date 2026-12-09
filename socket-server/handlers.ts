@@ -1,7 +1,7 @@
 // Socket.io core: room lifecycle shared by every multiplayer game.
 // Game-specific state and events live in games/<id>.ts (see games/types.ts → GameModule).
 
-import { guardSocketHandlers } from "./core/guardHandlers";
+import { guardSocketHandlers, guardTimer, onRoomFailure } from "./core/guardHandlers";
 import type { GameType } from "./types";
 import type { GameIO, GameSocket } from "./core/types";
 import {
@@ -73,6 +73,32 @@ function destroyRoom(roomId: string, io: GameIO) {
   clearRematchVotes(roomId);
 }
 
+/** Message for a room cancelled after a server error (translated as `errors.generic`). */
+const ROOM_FAILED_MESSAGE = "Something went wrong";
+
+/**
+ * One of a room's timers threw (core/guardHandlers.ts guardTimer): its state may be half-updated,
+ * so cancel that room alone. Nobody is awarded a result, the seats are freed and spectators leave.
+ */
+function cancelFailedRoom(roomId: string, io: GameIO) {
+  const room = rooms.get(roomId);
+  if (!room) return;
+  console.log(`🧯 Room ${roomId} [${room.gameType}] cancelled after a server error.`);
+  io.to(roomId).emit("error", { message: ROOM_FAILED_MESSAGE });
+  const socketRoom = io.sockets.adapter.rooms.get(roomId);
+  if (socketRoom) {
+    for (const socketId of Array.from(socketRoom)) {
+      const s = io.sockets.sockets.get(socketId);
+      if (s && s.data.currentRoom === roomId) {
+        s.leave(roomId);
+        s.data.currentRoom = null;
+      }
+    }
+  }
+  destroyRoom(roomId, io);
+  broadcastLobbies(io);
+}
+
 function handleRoomExpired(roomId: string, io: GameIO) {
   clearRoomStartTimer(roomId);
   const room = rooms.get(roomId);
@@ -120,6 +146,8 @@ export function registerSocketHandlers(io: GameIO): void {
 
   // Every socket carries its identity (signed-in account or guest) from the handshake.
   io.use(authenticateSocket);
+  // A room timer that throws cancels only its own room (core/guardHandlers.ts).
+  onRoomFailure((roomId) => cancelFailedRoom(roomId, io));
 
   io.on("connection", (socket) => {
     // Before any listener is added: every socket.on below (and in the game modules) fails locally.
@@ -129,9 +157,9 @@ export function registerSocketHandlers(io: GameIO): void {
     io.emit("online_players_count", playerSocketCount(io));
     socket.emit("active_lobbies" as any, getActiveLobbies());
 
-    // Every event except get_active_lobbies carries an object payload. Handlers destructure it, and a
-    // throw inside a socket.io listener is uncaught (it would take the whole server down), so drop
-    // malformed packets here, before any game handler sees them.
+    // Every event except get_active_lobbies carries an object payload. Handlers destructure it, so
+    // drop malformed packets here, before any game logic sees them (a throw in a listener is only
+    // logged by guardSocketHandlers, but it may stop the handler half-way through a room update).
     // Token bucket per socket: a flood of events (or rooms) from one client is dropped.
     let tokens = EVENT_BURST;
     let refilledAt = Date.now();
@@ -453,13 +481,13 @@ export function registerSocketHandlers(io: GameIO): void {
         if (existing) clearTimeout(existing);
         timers.set(
           seat.id,
-          setTimeout(() => {
+          setTimeout(guardTimer("reconnect grace", () => {
             clearGrace(roomId, seat.id);
             const current = rooms.get(roomId);
             // Reclaimed with a new socket meanwhile: nothing to forfeit
             if (!current || seat.socketId !== socket.id) return;
             handleLeaveRoom(socket, roomId, io);
-          }, RECONNECT_GRACE_MS)
+          }, roomId), RECONNECT_GRACE_MS)
         );
         socket.to(roomId).emit("player_disconnected", { roomId, playerId: seat.id, graceMs: RECONNECT_GRACE_MS });
         return;
@@ -469,7 +497,7 @@ export function registerSocketHandlers(io: GameIO): void {
   });
 
   // Cleanup stale empty rooms every minute
-  setInterval(() => {
+  setInterval(guardTimer("stale room sweep", () => {
     const now = Date.now();
     for (const [id, room] of rooms) {
       if (
@@ -489,10 +517,10 @@ export function registerSocketHandlers(io: GameIO): void {
       }
     }
     broadcastLobbies(io);
-  }, 60_000);
+  }), 60_000);
 
   // Matches end inside the game modules (no lobby broadcast): catch those presence changes too.
-  setInterval(() => schedulePresence(io), 5_000);
+  setInterval(guardTimer("presence tick", () => schedulePresence(io)), 5_000);
 }
 
 function handleLeaveRoom(socket: GameSocket, roomId: string, io: GameIO) {

@@ -6,6 +6,7 @@
 // online or not, and the room they sit in (read from the room store, so nothing is reported by
 // clients). Only accounts on that signed list are shown or can be invited.
 
+import { guardTimer } from "./guardHandlers";
 import crypto from "crypto";
 import type { GameIO, GameSocket } from "./types";
 import type { FriendPresence } from "../types";
@@ -128,10 +129,10 @@ let flushTimer: ReturnType<typeof setTimeout> | null = null;
 /** Push presence changes soon (several room events in a row make one push). */
 export function schedulePresence(io: GameIO) {
   if (flushTimer) return;
-  flushTimer = setTimeout(() => {
+  flushTimer = setTimeout(guardTimer("presence flush", () => {
     flushTimer = null;
     flushPresence(io);
-  }, 250);
+  }), 250);
 }
 
 function flushPresence(io: GameIO) {

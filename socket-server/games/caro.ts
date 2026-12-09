@@ -1,5 +1,6 @@
 // Caro (5-in-a-row) — server-authoritative room logic.
 
+import { guardTimer } from "../core/guardHandlers";
 import type { CaroGameState, ChessMove, Room } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms } from "../core/rooms";
@@ -92,13 +93,13 @@ function armCaroTimer(room: Room, gameState: CaroGameState, io: GameIO) {
   const moves = gameState.moveHistory.length;
   caroTurnTimers.set(
     room.id,
-    setTimeout(() => {
+    setTimeout(guardTimer("caro turn clock", () => {
       caroTurnTimers.delete(room.id);
       // Same match, still running, nobody moved since
       if (caroStates.get(room.id) !== gameState || room.status !== "playing") return;
       if (gameState.currentTurn !== turn || gameState.moveHistory.length !== moves) return;
       finishCaroOnTime(room, gameState, turn, io);
-    }, TURN_HARD_LIMIT_MS),
+    }, room.id), TURN_HARD_LIMIT_MS),
   );
 }
 

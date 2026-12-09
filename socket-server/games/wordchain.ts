@@ -1,6 +1,7 @@
 // Word Chain — server-authoritative room logic.
 // English words are checked against an online dictionary, Vietnamese against src/data/vietnamese-words.txt.
 
+import { guardTimer } from "../core/guardHandlers";
 import fs from "fs";
 import path from "path";
 import type {
@@ -183,9 +184,9 @@ function clearWCTimer(roomId: string) {
 function startWCTimer(roomId: string, io: GameIO) {
   clearWCTimer(roomId);
 
-  const timer = setTimeout(() => {
+  const timer = setTimeout(guardTimer("wordchain turn clock", () => {
     handleWCTimeout(roomId, io);
-  }, (WC_TURN_DURATION + 1) * 1000); // +1s grace period
+  }, roomId), (WC_TURN_DURATION + 1) * 1000); // +1s grace period
 
   wcTimers.set(roomId, timer);
 }

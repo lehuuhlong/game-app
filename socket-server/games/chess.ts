@@ -1,6 +1,7 @@
 // Chess — server-authoritative room logic.
 // Moves are validated with chess.js; clocks are deducted on each move.
 
+import { guardTimer } from "../core/guardHandlers";
 import { Chess } from "chess.js";
 import type {
   ChessGameState,
@@ -217,12 +218,12 @@ function armChessClock(room: Room, gameState: ChessGameState, io: GameIO) {
   const delay = Math.max(0, left * 1000 - elapsedMs) + 1000;
   chessClockTimers.set(
     room.id,
-    setTimeout(() => {
+    setTimeout(guardTimer("chess clock", () => {
       chessClockTimers.delete(room.id);
       // Same match, still running, same player on move
       if (chessStates.get(room.id) !== gameState || room.status !== "playing" || gameState.currentTurn !== turn) return;
       finishChessOnTime(room, gameState, turn, io);
-    }, delay),
+    }, room.id), delay),
   );
 }
 

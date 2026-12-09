@@ -1,5 +1,6 @@
 // Battleship — server-authoritative room logic.
 
+import { guardTimer } from "../core/guardHandlers";
 import type { BattleshipGameState, ShipPlacement, ShipType, Room } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms } from "../core/rooms";
@@ -38,14 +39,14 @@ function armBSTimer(room: Room, state: BattleshipGameState, io: GameIO) {
   bsDeadlines.set(room.id, Date.now() + ms);
   bsTimers.set(
     room.id,
-    setTimeout(() => {
+    setTimeout(guardTimer("battleship turn clock", () => {
       bsTimers.delete(room.id);
       bsDeadlines.delete(room.id);
       // Same match, still running, same phase and turn
       if (bsStates.get(room.id) !== state || room.status !== "playing") return;
       if (state.phase !== phase || state.currentTurnPlayerId !== turn) return;
       finishBSOnTime(room, state, io);
-    }, ms),
+    }, room.id), ms),
   );
 }
 

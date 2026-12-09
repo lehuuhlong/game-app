@@ -3,6 +3,7 @@
 // the opponent sends billiards_settled_ack with the winner its own rules evaluation found (the server cannot
 // re-run the physics). Disagreement or silence ends the rack without a result.
 
+import { guardTimer } from "../core/guardHandlers";
 import type { Room } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms } from "../core/rooms";
@@ -119,13 +120,13 @@ function registerBilliardsEvents(socket: GameSocket, io: GameIO) {
       scores[p.username] = Array.isArray(list) ? Math.min(list.length, 15) : 0;
     });
     const roomId = room.id;
-    const timer = setTimeout(() => {
+    const timer = setTimeout(guardTimer("billiards result confirmation", () => {
       const st = billiardsStates.get(roomId);
       if (st?.pending?.timer !== timer) return;
       st.pending = null;
       console.log(`⚠️ Billiards [${roomId}]: the winning report was not confirmed in time`);
       finishUnconfirmed(roomId, io);
-    }, CONFIRM_TIMEOUT_MS);
+    }, roomId), CONFIRM_TIMEOUT_MS);
     state.pending = { reporterSeat: seat, winner: data.winner, scores, timer };
   });
 
