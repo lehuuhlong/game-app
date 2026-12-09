@@ -393,7 +393,7 @@ useEffect(() => {
                       className="w-full max-w-xs"
                     >
                       <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
-                      <button onClick={requestRematch} disabled={players.length < 2 || link.rematchSent || link.lost} aria-busy={link.rematchSent} className={`${BTN_PRIMARY} w-full`}>
+                      <button onClick={requestRematch} disabled={players.length < 2 || link.rematchSent || link.lost || link.gone} aria-busy={link.rematchSent} className={`${BTN_PRIMARY} w-full`}>
                         {link.rematchSent ? tr("rematchSent") : players.length < 2 ? tr("waiting") : tr("rematch")}
                       </button>
                       <button onClick={leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>

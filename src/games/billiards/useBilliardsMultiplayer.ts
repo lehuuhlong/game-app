@@ -66,6 +66,8 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
   const roomIdRef = useRef<string>("");
   // The rack has a result on screen: a rejoin must not throw the player to the lobby
   const rackOverRef = useRef(false);
+  // billiards_game_restarted precedes the restart's billiards_game_started
+  const restartedRef = useRef(false);
   const playerIdRef = useRef<string>("");
   const screenRef = useRef<MultiplayerScreen>("lobby");
   const myPlayerNumRef = useRef<1 | 2 | null>(null);
@@ -153,6 +155,10 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     });
 
     socket.on("billiards_game_started", ({ room: r, player1Id, player2Id }) => {
+      // A start while a rack is in progress is a resync after a reconnect: the table is not
+      // restored from the server, so it must never reset the local rack.
+      if (screenRef.current === "playing" && !rackOverRef.current && !restartedRef.current) return;
+      restartedRef.current = false;
       setRoom(r);
       originalPlayersRef.current = [...r.players];
       setRoomId(r.id);
@@ -216,6 +222,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     });
 
     socket.on("billiards_game_restarted", () => {
+      restartedRef.current = true;
       rackOverRef.current = false;
       optionsRef.current.onGameRestarted?.();
     });

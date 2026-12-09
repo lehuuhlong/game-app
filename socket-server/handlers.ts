@@ -443,7 +443,7 @@ export function registerSocketHandlers(io: GameIO): void {
       // A running match holds the seat for a grace period (refresh, network blip). Only a seat
       // with a stable owner (account or guest clientId) can be reclaimed; otherwise leave now.
       const owner = seat ? seatOwners.get(seat) : undefined;
-      if (room && seat && room.status === "playing" && owner && !owner.startsWith("g:socket:")) {
+      if (room && seat && room.status === "playing" && owner && !owner.startsWith("g:socket:") && !getGameModule(room.gameType)?.noSeatGrace) {
         const timers = graceTimers.get(roomId) ?? new Map();
         graceTimers.set(roomId, timers);
         const existing = timers.get(seat.id);

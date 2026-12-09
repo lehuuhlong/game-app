@@ -666,7 +666,7 @@ export function GameCaro() {
                   <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
                   <button
                     onClick={handleRematch}
-                    disabled={players.length < 2 || link.rematchSent || link.lost}
+                    disabled={players.length < 2 || link.rematchSent || link.lost || link.gone}
                     aria-busy={link.rematchSent}
                     className={`${BTN_PRIMARY} w-full`}
                   >

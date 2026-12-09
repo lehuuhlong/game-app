@@ -351,7 +351,7 @@ export function GameMonopoly() {
                 onEndTurn={endTurn}
                 onLeaveRoom={handleLeaveRoom}
                 onRematch={handleRematch}
-                rematchSent={link.rematchSent}
+                rematchSent={link.rematchSent || link.gone}
                 rematchFrom={link.rematchFrom}
                 isFinished={screen === 'finished'}
                 buyOffer={buyOffer}

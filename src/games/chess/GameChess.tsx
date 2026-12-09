@@ -427,7 +427,7 @@ export function GameChess() {
                     </div>
                   </dl>
                   <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
-                  <button onClick={rematch} disabled={link.rematchSent || link.lost} aria-busy={link.rematchSent} className={`${BTN_PRIMARY} w-full`}>
+                  <button onClick={rematch} disabled={link.rematchSent || link.lost || link.gone} aria-busy={link.rematchSent} className={`${BTN_PRIMARY} w-full`}>
                     {link.rematchSent ? tr("rematchSent") : t("rematch")}
                   </button>
                   <button onClick={leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>

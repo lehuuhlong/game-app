@@ -31,8 +31,6 @@ export interface RoomLinkOptions {
   restartEvents: string[];
   /** The rejoin found no room (or a finished one): leave to the lobby with this English message. */
   onGone: (reason: RoomGoneReason, message: string) => void;
-  /** Extra `join_room` fields (Word Chain sends its language). */
-  joinExtra?: () => Record<string, unknown>;
 }
 
 export const ROOM_GONE_MESSAGE = "The match ended or the room closed while you were away.";
@@ -41,6 +39,7 @@ export function useRoomLink(options: RoomLinkOptions) {
   const { active } = options;
   const [lost, setLost] = useState(false);
   const [away, setAway] = useState<{ at: number; graceMs: number } | null>(null);
+  const [gone, setGone] = useState(false);
   const [rematchVotes, setRematchVotes] = useState<string[]>([]);
 
   const optionsRef = useRef(options);
@@ -67,11 +66,15 @@ export function useRoomLink(options: RoomLinkOptions) {
       const onJoined = ({ room }: { room?: { status?: string } }) => {
         done();
         setLost(false);
-        if (room?.status === "finished") optionsRef.current.onGone("finished", ROOM_GONE_MESSAGE);
+        if (room?.status === "finished") {
+          setGone(true);
+          optionsRef.current.onGone("finished", ROOM_GONE_MESSAGE);
+        }
       };
       const onError = () => {
         done();
         setLost(false);
+        setGone(true);
         optionsRef.current.onGone("missing", ROOM_GONE_MESSAGE);
       };
       socket.on("room_joined", onJoined);
@@ -82,7 +85,6 @@ export function useRoomLink(options: RoomLinkOptions) {
         gameType: o.gameType,
         username: o.username,
         action: "join",
-        ...o.joinExtra?.(),
       });
     };
 
@@ -108,7 +110,10 @@ export function useRoomLink(options: RoomLinkOptions) {
       setAway(null);
       setRematchVotes([]);
     };
-    const onRestart = () => setRematchVotes([]);
+    const onRestart = () => {
+      setRematchVotes([]);
+      setGone(false);
+    };
 
     const restartEvents = optionsRef.current.restartEvents;
     socket.on("disconnect", onDisconnect);
@@ -131,6 +136,7 @@ export function useRoomLink(options: RoomLinkOptions) {
       socket.off("player_left", onLeft);
       for (const ev of restartEvents) socket.off(ev, onRestart);
       setLost(false);
+      setGone(false);
       setAway(null);
       setRematchVotes([]);
     };
@@ -140,6 +146,8 @@ export function useRoomLink(options: RoomLinkOptions) {
   const me = options.username;
   return {
     lost: active && lost,
+    /** The rejoin found the room finished or missing: no rematch is possible. */
+    gone: active && gone,
     away: active ? away : null,
     rematchVotes,
     /** This player already asked for a rematch and waits for the opponent. */

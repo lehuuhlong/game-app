@@ -418,7 +418,7 @@ export function GameBattleship() {
                       <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
                       <button
                         onClick={handleRematch}
-                        disabled={!room || room.players.length < 2 || link.rematchSent || link.lost}
+                        disabled={!room || room.players.length < 2 || link.rematchSent || link.lost || link.gone}
                         aria-busy={link.rematchSent}
                         className={`${BTN_PRIMARY} w-full px-8 md:w-auto`}
                       >

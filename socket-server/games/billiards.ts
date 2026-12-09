@@ -217,6 +217,7 @@ export const billiardsModule: GameModule = {
   title: "Billiards",
   maxPlayers: 2,
   autoStart: true,
+  noSeatGrace: true,
   start: startBilliards,
   restart: restartBilliards,
   resync(room, socket) {

@@ -23,6 +23,8 @@ export interface GameModule {
    * carry no hidden information; resync() is what a new spectator receives.
    */
   spectatable?: boolean;
+  /** true: a dropped connection forfeits the seat at once, no reconnect grace (Billiards: the table cannot be resynced). */
+  noSeatGrace?: boolean;
   /** true: a player leaving mid-match does not finish the room for the others (Monopoly). */
   continuesWithoutLeaver?: boolean;
   /** Optional: read room-creation options from the host's join_room payload (e.g. a word list). */

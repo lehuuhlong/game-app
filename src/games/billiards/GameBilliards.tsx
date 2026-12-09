@@ -987,7 +987,7 @@ export function GameBilliards() {
                     <button
                       type="button"
                       onClick={handleRestart}
-                      disabled={multiplayer.link.rematchSent || multiplayer.link.lost}
+                      disabled={multiplayer.link.rematchSent || multiplayer.link.lost || multiplayer.link.gone}
                       aria-busy={multiplayer.link.rematchSent}
                       className={`${BTN_PRIMARY} w-full`}
                     >
