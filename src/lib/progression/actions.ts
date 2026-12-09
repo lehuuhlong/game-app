@@ -180,11 +180,11 @@ export async function recordPlay(input: PlayInput): Promise<boolean> {
   }
 }
 
-/** Bonus XP for beating a personal best (score endpoint), once per session. */
-export async function recordPersonalBest(userId: string, sessionId: string, game: string): Promise<void> {
+/** Bonus XP for beating a personal best (score endpoint), once per run (renewed tokens share the run id). */
+export async function recordPersonalBest(userId: string, runId: string, game: string): Promise<void> {
   try {
     try {
-      await GameEvent.create({ key: `pb:${sessionId}`, userId, game });
+      await GameEvent.create({ key: `pb:${runId}`, userId, game });
     } catch (err) {
       if ((err as { code?: number })?.code === 11000) return;
       throw err;

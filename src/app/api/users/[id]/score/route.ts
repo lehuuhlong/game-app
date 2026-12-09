@@ -317,8 +317,8 @@ export async function PATCH(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Rewards: bonus XP only when this final save raised a stored best (a higher score, or a
-    // faster time for the time-trial games); once per session, never blocks the save.
+    // Rewards: bonus XP only when this save (checkpoint or final) raised a stored best (a higher score, or a
+    // faster time for the time-trial games); once per run, never blocks the save.
     const after = user as unknown as Record<string, unknown>;
     const prev = (before ?? {}) as Record<string, unknown>;
     const improved =
@@ -329,8 +329,8 @@ export async function PATCH(
         return now > 0 && (was <= 0 || now < was);
       }) ||
       (aimScore !== null && aimScore > 0 && Number(after.aimTrainerBestScore) > (Number(prev.aimTrainerBestScore) || 0));
-    if (isFinal && improved && sessionVerification.claims) {
-      await recordPersonalBest(id, sessionVerification.claims.sessionId, game);
+    if (improved && sessionVerification.claims) {
+      await recordPersonalBest(id, sessionVerification.claims.runId, game);
     }
 
     return NextResponse.json({
