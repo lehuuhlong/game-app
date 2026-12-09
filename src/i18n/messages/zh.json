@@ -1996,6 +1996,7 @@
       "lostTitle": "下次好运！",
       "wonLine": "你用了 {count, plural, other {# 次}}猜中！",
       "lostLine": "答案是 <word></word>",
+      "lostLineHidden": "排名对局中答案不会公开。下次好运！",
       "saved": "胜利已保存到排行榜",
       "newWord": "新单词",
       "loginSubtitle": "登录后可将 Wordle 胜利保存到排行榜！",

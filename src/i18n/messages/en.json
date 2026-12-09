@@ -1996,6 +1996,7 @@
       "lostTitle": "Better luck next time!",
       "wonLine": "You got it in {count, plural, one {# guess} other {# guesses}}!",
       "lostLine": "The word was <word></word>",
+      "lostLineHidden": "The word stays hidden in ranked games. Better luck next time!",
       "saved": "Win saved to the leaderboard",
       "newWord": "New Word",
       "loginSubtitle": "Log in to save your Wordle wins to the leaderboard!",

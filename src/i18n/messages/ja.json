@@ -1996,6 +1996,7 @@
       "lostTitle": "次は頑張ろう！",
       "wonLine": "{count, plural, other {#回}}で正解！",
       "lostLine": "正解は <word></word>",
+      "lostLineHidden": "ランク戦では正解は表示されません。次は頑張ろう！",
       "saved": "勝利をランキングに保存しました",
       "newWord": "新しい単語",
       "loginSubtitle": "ログインするとWordleの勝利がランキングに保存されます！",

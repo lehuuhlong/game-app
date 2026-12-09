@@ -1996,6 +1996,7 @@
       "lostTitle": "Chúc may mắn lần sau!",
       "wonLine": "Bạn đoán đúng sau {count, plural, other {# lượt}}!",
       "lostLine": "Từ cần tìm là <word></word>",
+      "lostLineHidden": "Từ cần tìm được giữ kín ở lượt xếp hạng. Chúc may mắn lần sau!",
       "saved": "Đã lưu trận thắng lên bảng xếp hạng",
       "newWord": "Từ mới",
       "loginSubtitle": "Đăng nhập để lưu các trận thắng Wordle lên bảng xếp hạng!",

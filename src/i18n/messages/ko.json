@@ -1996,6 +1996,7 @@
       "lostTitle": "다음엔 꼭 맞혀요!",
       "wonLine": "{count, plural, other {#번}} 만에 맞혔어요!",
       "lostLine": "정답은 <word></word>",
+      "lostLineHidden": "랭킹 게임에서는 정답이 공개되지 않아요. 다음엔 꼭!",
       "saved": "승리가 순위표에 저장됐어요",
       "newWord": "새 단어",
       "loginSubtitle": "로그인하면 Wordle 승리가 순위표에 저장돼요!",

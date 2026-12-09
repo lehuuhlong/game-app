@@ -1,14 +1,15 @@
 /**
  * POST /api/games/wordle/guess — check a Wordle guess against the run's hidden answer.
  * Body: { sessionToken, guesses: string[] (checked so far), proof, guess }
- * Returns: { statuses, won, lost, proof, solution? } (the answer only once the game is over).
+ * Returns: { statuses, won, lost, proof, solution? } (the answer only once the game is over, and
+ * never for a ranked Daily/Weekly run).
  *
- * See src/lib/wordleServer.ts. Stateless; rate limited per IP.
+ * See src/lib/wordleServer.ts. Each guess index is answered for one word only (recordGuess); rate limited per IP.
  */
 
 import { NextResponse } from 'next/server';
 import { checkUsableToken } from '@/lib/gameSession';
-import { checkGuess, verifyProgress, wordleAnswerKey } from '@/lib/wordleServer';
+import { checkGuess, recordGuess, verifyProgress, wordleAnswerKey } from '@/lib/wordleServer';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
@@ -28,12 +29,16 @@ export async function POST(request: Request) {
     const guess = typeof body?.guess === 'string' ? body.guess.toUpperCase() : '';
     const result = checkGuess(runId, body.guesses, guess, wordleAnswerKey(token.claims));
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+    if (!(await recordGuess(runId, body.guesses, guess))) {
+      return NextResponse.json({ error: 'Guess history does not match this game' }, { status: 409 });
+    }
+    const ranked = !!(token.claims.day || token.claims.week);
     return NextResponse.json({
       statuses: result.statuses,
       won: result.won,
       lost: result.lost,
       proof: result.proof,
-      solution: result.solution,
+      solution: ranked ? undefined : result.solution,
     });
   } catch (error) {
     console.error('POST /api/games/wordle/guess error:', error);
