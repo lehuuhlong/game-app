@@ -226,9 +226,11 @@ export function GameWordle() {
                   <p className="mt-1.5 text-sm text-[#5b5230]">
                     {gameStatus === "won"
                       ? t("wonLine", { count: currentRow })
-                      : t.rich("lostLine", {
-                          word: () => <span className="hl font-bold uppercase tracking-wider text-[#2b2614]">{solution}</span>,
-                        })}
+                      : solution
+                        ? t.rich("lostLine", {
+                            word: () => <span className="hl font-bold uppercase tracking-wider text-[#2b2614]">{solution}</span>,
+                          })
+                        : t("lostLineHidden")}
                   </p>
                   {gameStatus === "won" && user && (
                     <p className="mt-1 font-hand text-[14px] font-bold text-accent">{t("saved")}</p>

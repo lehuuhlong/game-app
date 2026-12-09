@@ -138,7 +138,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label={t("dismiss")}
-        className="-mr-2 -mt-2 flex h-8 w-8 items-center justify-center rounded-full text-[#5b5230] transition-colors hover:bg-pen-light hover:text-pen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+        className="-mr-3 -mt-3 flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#5b5230] transition-colors hover:bg-pen-light hover:text-pen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
       >
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M18 6 6 18M6 6l12 12" />

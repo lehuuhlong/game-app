@@ -14,14 +14,32 @@ import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
 import { avatarSrc } from "@/lib/avatar";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { sanitizeUsername, usernameKey } from "@/lib/username";
+
+/** Account for a typed name: exact username first, then the same-name key (never a regex). */
+async function findAccount(name: string) {
+  const select = "_id username avatarVersion";
+  return (
+    (await User.findOne({ username: name }).select(select).lean()) ??
+    (await User.findOne({ usernameKey: usernameKey(name) }).select(select).lean())
+  );
+}
 
 export async function GET(request: Request) {
   try {
+    const rate = await checkRateLimit(`h2h_get:${getClientIp(request)}`, 30, 60_000);
+    if (!rate.success) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfter) } }
+      );
+    }
     await dbConnect();
 
     const { searchParams } = new URL(request.url);
-    const p1 = searchParams.get("player1")?.trim();
-    const p2 = searchParams.get("player2")?.trim();
+    const p1 = sanitizeUsername(searchParams.get("player1") ?? "");
+    const p2 = sanitizeUsername(searchParams.get("player2") ?? "");
     const gameType = searchParams.get("gameType")?.trim();
 
     if (!p1 || !p2) {
@@ -39,22 +57,23 @@ export async function GET(request: Request) {
     }
 
     // Fetch user profiles for avatars & display
-    const [user1, user2] = await Promise.all([
-      User.findOne({ username: p1 })
-        .select("_id username avatarVersion")
-        .lean(),
-      User.findOne({ username: p2 })
-        .select("_id username avatarVersion")
-        .lean(),
-    ]);
+    const [user1, user2] = await Promise.all([findAccount(p1), findAccount(p2)]);
 
-    const user1Filter = user1
-      ? { $or: [{ "players.userId": user1._id }, { "players.username": p1 }] }
-      : { "players.username": p1 };
+    if (user1 && user2 && String(user1._id) === String(user2._id)) {
+      return NextResponse.json(
+        { error: "player1 and player2 must be distinct users" },
+        { status: 400 }
+      );
+    }
 
-    const user2Filter = user2
-      ? { $or: [{ "players.userId": user2._id }, { "players.username": p2 }] }
-      : { "players.username": p2 };
+    // An account is matched by userId only (a guest row or a former name never counts); a name
+    // without an account matches its exact, non-bot rows.
+    const playerFilter = (user: { _id: unknown } | null, name: string) =>
+      user
+        ? { "players.userId": user._id }
+        : { players: { $elemMatch: { username: name, userId: null, isBot: { $ne: true } } } };
+    const user1Filter = playerFilter(user1, p1);
+    const user2Filter = playerFilter(user2, p2);
 
     const query: Record<string, unknown> = {
       $and: [user1Filter, user2Filter],
@@ -65,20 +84,19 @@ export async function GET(request: Request) {
       query.gameType = gameType;
     }
 
-    // Line 98's audit log is never shown; the most recent games bound the work per request.
+    // The tally reads players, game type and duration only: gameData is fetched for the 15
+    // listed matches below. The most recent games bound the work per request.
     const matches = await Match.find(query)
-      .select("-__v -gameData.actionLog")
+      .select("players gameType duration createdAt")
       .sort({ createdAt: -1 })
       .limit(2000)
       .lean();
 
     const isP1 = (p: any) =>
-      (user1 && p.userId?.toString() === user1._id.toString()) ||
-      p.username === p1;
+      user1 ? p.userId?.toString() === user1._id.toString() : !p.userId && p.username === p1;
 
     const isP2 = (p: any) =>
-      (user2 && p.userId?.toString() === user2._id.toString()) ||
-      p.username === p2;
+      user2 ? p.userId?.toString() === user2._id.toString() : !p.userId && p.username === p2;
 
     let p1Wins = 0;
     let p2Wins = 0;
@@ -136,7 +154,15 @@ export async function GET(request: Request) {
     const p2WinRate =
       totalMatches > 0 ? Math.round((p2Wins / totalMatches) * 100) : 0;
 
-    const recentMatches = matches.slice(0, 15).map((m) => {
+    const recent = matches.slice(0, 15);
+    const recentData = recent.length
+      ? await Match.find({ _id: { $in: recent.map((m) => m._id) } })
+          .select("-__v -players -gameData.actionLog")
+          .lean()
+      : [];
+    const dataById = new Map(recentData.map((d) => [String(d._id), d.gameData]));
+
+    const recentMatches = recent.map((m) => {
       const p1Record = m.players.find(isP1);
       const p2Record = m.players.find(isP2);
       let outcome: "p1" | "p2" | "draw" = "draw";
@@ -150,7 +176,7 @@ export async function GET(request: Request) {
         p1Result: p1Record?.result || "draw",
         p2Result: p2Record?.result || "draw",
         duration: m.duration || 0,
-        gameData: m.gameData || {},
+        gameData: dataById.get(String(m._id)) || {},
         createdAt: m.createdAt,
       };
     });

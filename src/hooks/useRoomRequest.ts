@@ -7,7 +7,10 @@
  * during a slow connect used to reach the server later as its own room. A game calls `begin(socket)`
  * right before it emits `join_room` (after any `socket.off(...)` reset of its listeners, which
  * would drop the hook's own) and gives up when it returns false; the request ends with the
- * server's answer (`room_joined` or `error`), or after `ROOM_REQUEST_TIMEOUT_MS` without one.
+ * server's answer (`room_joined` or `error`), when the connection fails or drops (`disconnect` or the
+ * manager's `reconnect_failed`; a `connect_error` is ignored because socket.io keeps retrying: the optional
+ * `onNetworkError` callback gets "Network error", mapped in errorText.ts),
+ * or after `ROOM_REQUEST_TIMEOUT_MS` without one.
  * `pending` disables the lobby buttons meanwhile. The socket server also moves a socket out of
  * its old room when it asks for another (socket-server/handlers.ts), so a late request never
  * leaves a ghost room.
@@ -26,7 +29,7 @@ export function useRoomRequest() {
   const [pending, setPending] = useState(false);
   const active = useRef<(() => void) | null>(null);
 
-  const begin = useCallback((socket: AnySocket): boolean => {
+  const begin = useCallback((socket: AnySocket, onNetworkError?: (message: string) => void): boolean => {
     if (active.current) return false;
     const s = socket as Socket;
     const done = () => {
@@ -35,11 +38,22 @@ export function useRoomRequest() {
       clearTimeout(timer);
       s.off("room_joined", done);
       s.off("error", done);
+      s.io.off("reconnect_failed", failed);
+      s.off("disconnect", failed);
       setPending(false);
+    };
+    const failed = () => {
+      if (active.current !== done) return;
+      done();
+      onNetworkError?.("Network error");
     };
     const timer = setTimeout(done, ROOM_REQUEST_TIMEOUT_MS);
     s.on("room_joined", done);
     s.on("error", done);
+    // socket.io keeps retrying after a connect_error (a buffered join may still go through), so
+    // only a lost connection, the manager giving up, or the timeout ends the request
+    s.io.on("reconnect_failed", failed);
+    s.on("disconnect", failed);
     active.current = done;
     setPending(true);
     return true;

@@ -14,15 +14,24 @@ import dbConnect from "@/lib/mongodb";
 import Match from "@/models/Match";
 import User from "@/models/User";
 import { avatarSrc } from "@/lib/avatar";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { sanitizeUsername, usernameKey } from "@/lib/username";
 
 const MAX_MATCHES = 2000;
 
 export async function GET(request: Request) {
   try {
+    const rate = await checkRateLimit(`rivals_get:${getClientIp(request)}`, 30, 60_000);
+    if (!rate.success) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfter) } }
+      );
+    }
     await dbConnect();
 
     const { searchParams } = new URL(request.url);
-    const username = searchParams.get("username")?.trim();
+    const username = sanitizeUsername(searchParams.get("username") ?? "");
 
     if (!username) {
       return NextResponse.json(
@@ -31,24 +40,22 @@ export async function GET(request: Request) {
       );
     }
 
-    const targetUser = await User.findOne({
-      username,
-    })
-      .select("_id username")
-      .lean();
+    // Exact username first, then the same-name key (never a regex).
+    const targetUser =
+      (await User.findOne({ username }).select("_id username").lean()) ??
+      (await User.findOne({ usernameKey: usernameKey(username) }).select("_id username").lean());
 
     const matchQuery: Record<string, unknown> = {
       "players.1": { $exists: true }, // multiplayer matches (at least 2 players)
       "players.isBot": { $ne: true }, // practice games vs the bot are not rivalries
     };
 
+    // An account is matched by userId only (guest rows and former names never count); a name
+    // without an account matches its exact, non-bot rows.
     if (targetUser) {
-      matchQuery.$or = [
-        { "players.userId": targetUser._id },
-        { "players.username": username },
-      ];
+      matchQuery["players.userId"] = targetUser._id;
     } else {
-      matchQuery["players.username"] = username;
+      matchQuery.players = { $elemMatch: { username, userId: null, isBot: { $ne: true } } };
     }
 
     // Only what the rivalry tally reads: skips gameData (Line 98 stores its full action log there).
@@ -59,8 +66,7 @@ export async function GET(request: Request) {
       .lean();
 
     const isMe = (p: any) =>
-      (targetUser && p.userId?.toString() === targetUser._id.toString()) ||
-      p.username === username;
+      targetUser ? p.userId?.toString() === targetUser._id.toString() : !p.userId && p.username === username;
 
     const rivalMap: Record<
       string,

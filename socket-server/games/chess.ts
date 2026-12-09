@@ -1,6 +1,7 @@
 // Chess — server-authoritative room logic.
 // Moves are validated with chess.js; clocks are deducted on each move.
 
+import { guardTimer } from "../core/guardHandlers";
 import { Chess } from "chess.js";
 import type {
   ChessGameState,
@@ -190,6 +191,8 @@ function clearChessClock(roomId: string) {
 /** End the match on time: losingColor's clock ran out. */
 function finishChessOnTime(room: Room, gameState: ChessGameState, losingColor: ChessColor, io: GameIO) {
   clearChessClock(room.id);
+  // Never sign a second result for a game that already has one
+  if (gameState.winner !== null) return;
   const winnerColor: ChessColor = losingColor === "w" ? "b" : "w";
   room.status = "finished";
   if (losingColor === "w") gameState.whiteTime = 0;
@@ -215,12 +218,12 @@ function armChessClock(room: Room, gameState: ChessGameState, io: GameIO) {
   const delay = Math.max(0, left * 1000 - elapsedMs) + 1000;
   chessClockTimers.set(
     room.id,
-    setTimeout(() => {
+    setTimeout(guardTimer("chess clock", () => {
       chessClockTimers.delete(room.id);
       // Same match, still running, same player on move
       if (chessStates.get(room.id) !== gameState || room.status !== "playing" || gameState.currentTurn !== turn) return;
       finishChessOnTime(room, gameState, turn, io);
-    }, delay),
+    }, room.id), delay),
   );
 }
 
@@ -238,7 +241,7 @@ function handleChessLeave(room: Room, socket: GameSocket, io: GameIO) {
   const leavingPlayer = room.players.find((p) => p.socketId === socket.id);
   const stayingPlayer = room.players.find((p) => p.socketId !== socket.id);
 
-  if (state && leavingPlayer && stayingPlayer) {
+  if (state && state.winner === null && leavingPlayer && stayingPlayer) {
     room.status = "finished";
     clearChessClock(room.id);
     const winnerColor: ChessColor =
@@ -268,7 +271,7 @@ function registerChessEvents(socket: GameSocket, io: GameIO) {
     if (!room || room.status !== "playing" || room.gameType !== "chess") return;
 
     const gameState = chessStates.get(roomId);
-    if (!gameState) return;
+    if (!gameState || gameState.winner !== null) return;
 
     const player = room.players.find((p) => p.socketId === socket.id);
     if (!player) return;

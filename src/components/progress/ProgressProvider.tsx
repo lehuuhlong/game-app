@@ -28,6 +28,9 @@ interface ProgressContextValue {
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
+/** A tab shown again, or an auth sync, reloads progress only if the last load is this old. */
+const REVISIT_GAP_MS = 15_000;
+
 const WATCHED = /\/api\/matches(\?|$)|\/api\/users\/[^/]+\/score(\?|$)/;
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
@@ -45,6 +48,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const seen = useRef(new Set<string>());
   const userIdRef = useRef<string | null>(userId);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastLoad = useRef(0);
 
   useEffect(() => {
     userIdRef.current = userId;
@@ -91,6 +95,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         return;
       }
       setError(null);
+      lastLoad.current = Date.now();
       if (data?.progress) apply(data.progress);
     } catch {
       setError("Network error");
@@ -124,6 +129,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   // Load on sign-in / account switch / language change; clear on sign-out.
   useEffect(() => {
+    lastLoad.current = 0;
     if (!userId) return;
     const t = setTimeout(() => void refresh(), 0);
     return () => clearTimeout(t);
@@ -151,20 +157,31 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // No focus listener of its own: AuthProvider re-checks the sign-in on focus (throttled) and
-  // its `authSynced` brings progress along, so one focus loads progress once.
+  // Own revisit refresh (a tab shown again picks up changes made elsewhere), plus the
+  // `authSynced` retry, which skips a load that just succeeded so a focus loads progress once.
   useEffect(() => {
     const onChange = () => {
       if (refreshTimer.current) clearTimeout(refreshTimer.current);
       refreshTimer.current = setTimeout(() => void refresh(), 700);
     };
+    const onSynced = () => {
+      if (Date.now() - lastLoad.current < REVISIT_GAP_MS) return;
+      onChange();
+    };
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastLoad.current < REVISIT_GAP_MS) return;
+      onChange();
+    };
     window.addEventListener("progressMaybeChanged", onChange);
-    window.addEventListener("authSynced", onChange);
+    window.addEventListener("authSynced", onSynced);
     window.addEventListener("authChanged", onChange);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.removeEventListener("progressMaybeChanged", onChange);
-      window.removeEventListener("authSynced", onChange);
+      window.removeEventListener("authSynced", onSynced);
       window.removeEventListener("authChanged", onChange);
+      document.removeEventListener("visibilitychange", onVisible);
       if (refreshTimer.current) clearTimeout(refreshTimer.current);
     };
   }, [refresh]);

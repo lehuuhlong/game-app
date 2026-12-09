@@ -227,6 +227,9 @@ const UserSchema = new Schema<IUser>(
 // unbanning unsets the field, so the index holds only the suspended accounts.
 UserSchema.index({ banned: 1 }, { name: 'banned_only', partialFilterExpression: { banned: true } });
 
+// Newest-players list (GET /api/users without a filter sorts by createdAt).
+UserSchema.index({ createdAt: -1 });
+
 // Same-name check and name lookups. Partial: accounts without a key (see IUser) are skipped.
 UserSchema.index(
   { usernameKey: 1 },

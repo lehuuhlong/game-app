@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Socket } from 'socket.io-client';
 import { connectGameSocket } from '@/lib/gameSocket';
 import { useRoomRequest } from '@/hooks/useRoomRequest';
+import { useRoomLink } from '@/hooks/useRoomLink';
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -120,6 +121,7 @@ export function useMonopoly(username: string, userId?: string) {
       setBuyOffer(null);
       setUpgradeOffer(null);
       setWinner(null);
+      setEndReason(null);
       setMonopolyCelebration(null);
     });
 
@@ -303,7 +305,7 @@ export function useMonopoly(username: string, userId?: string) {
       if (onSuccess) {
         onJoinSuccessRef.current = onSuccess;
       }
-      roomRequest.begin(socket);
+      roomRequest.begin(socket, setJoinError);
       socket.emit('join_room', {
         roomId,
         gameType: 'monopoly',
@@ -399,20 +401,30 @@ export function useMonopoly(username: string, userId?: string) {
     socketRef.current?.emit('mp_declare_bankruptcy', { roomId: roomIdRef.current });
   }, []);
 
+  // Asking for a rematch only sends the vote: mp_game_started (after everyone agreed) resets the board
   const restart = useCallback(() => {
     if (!roomIdRef.current) return;
     if (fallbackSubmitTimerRef.current) {
       clearTimeout(fallbackSubmitTimerRef.current);
       fallbackSubmitTimerRef.current = null;
     }
-    matchSavedRef.current = false;
-    matchSubmittedToApiRef.current = false;
     socketRef.current?.emit('restart_game', { roomId: roomIdRef.current });
-    setBuyOffer(null);
-    setUpgradeOffer(null);
-    setWinner(null);
-    setEndReason(null);
   }, []);
+
+  // Connection loss, the opponent's grace window and rematch votes (shared with the other 1v1 games)
+  const link = useRoomLink({
+    socketRef,
+    roomIdRef,
+    gameType: 'monopoly',
+    active: room !== null,
+    username,
+    restartEvents: ['mp_game_started'],
+    onGone: (_reason, message) => {
+      if (winner) return;
+      leaveRoom(roomIdRef.current);
+      setJoinError(message);
+    },
+  });
 
   const dismissMonopolyCelebration = useCallback(() => {
     setMonopolyCelebration(null);
@@ -460,6 +472,7 @@ export function useMonopoly(username: string, userId?: string) {
     declareBankruptcy,
     endTurn,
     restart,
+    link,
     dismissMonopolyCelebration,
     worldTourTravel,
     hostWorldCup,

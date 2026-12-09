@@ -2,6 +2,7 @@
 // ROOMS_PER_NETWORK_PER_MINUTE new rooms, and the server never holds more than MAX_OPEN_ROOMS
 // (each room is kept in memory until it starts or expires).
 
+import { guardTimer } from "./guardHandlers";
 import type { GameSocket } from "./types";
 import { rooms } from "./rooms";
 
@@ -44,9 +45,9 @@ export function claimRoomCreation(socket: GameSocket): string | null {
 }
 
 // Forget networks that created nothing in the last minute.
-setInterval(() => {
+setInterval(guardTimer("room limit sweep", () => {
   const now = Date.now();
   for (const [network, times] of createdByNetwork) {
     if (!times.some((t) => now - t < 60_000)) createdByNetwork.delete(network);
   }
-}, 60_000).unref();
+}), 60_000).unref();

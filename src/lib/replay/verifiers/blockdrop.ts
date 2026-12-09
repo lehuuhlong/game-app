@@ -1,6 +1,6 @@
 import { CONTINUE_RULES } from '@/config/progression/continues';
 import { replayBlockDrop } from '@/games/blockdrop/engine';
-import { PASS, fail, reportedNumber, type ReplayVerifier } from '../types';
+import { PASS, allowedContinues, fail, reportedNumber, type ReplayVerifier } from '../types';
 
 const MAX_LOCKS = 20_000;
 
@@ -9,12 +9,12 @@ const MAX_LOCKS = 20_000;
  * be a resting position of the right piece; line clears and drop points are recounted and
  * must give the reported score, lines and level.
  */
-export const verifyBlockDrop: ReplayVerifier = (seed, data) => {
+export const verifyBlockDrop: ReplayVerifier = (seed, data, claims, paidContinues) => {
   const locks = data.locks;
   if (!Array.isArray(locks)) return fail('Lock log is missing');
   if (locks.length > MAX_LOCKS) return fail('Lock log is too long');
 
-  const run = replayBlockDrop(seed, locks, CONTINUE_RULES.blockdrop?.max ?? 0);
+  const run = replayBlockDrop(seed, locks, allowedContinues(claims, paidContinues, CONTINUE_RULES.blockdrop?.max ?? 0));
   if (!run.ok) return fail(`Lock log does not replay: ${run.reason}`);
 
   const score = reportedNumber(data, 'score');

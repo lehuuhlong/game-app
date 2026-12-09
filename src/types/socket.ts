@@ -298,6 +298,8 @@ export interface MonopolyGameState {
   shieldedSpaces?: number[];
   pendingChanceTarget?: MonopolyChanceTarget | null;
   lastChanceEvent?: MonopolyChanceEvent | null;
+  /** Epoch ms (server clock) when the current turn expires. */
+  turnDeadline?: number;
 }
 
 // ── Chess types ──────────────────────────────────────────────────
@@ -492,6 +494,8 @@ export interface ClientToServerEvents {
   billiards_settled: (data: BilliardsSettledData) => void;
   billiards_ball_in_hand_move: (data: BilliardsBallInHandData) => void;
   billiards_ball_in_hand_confirm: (data: BilliardsConfirmBallInHandData) => void;
+  /** The shooter's opponent reports the winner (or null) its own rules evaluation found for the final shot. */
+  billiards_settled_ack: (data: { roomId: string; winner: 1 | 2 | null }) => void;
   billiards_restart: (data: { roomId: string }) => void;
   billiards_sync_physics: (data: BilliardsPhysicsSyncData) => void;
   match_saved: (data: { roomId: string; users: any[]; round?: number }) => void;
@@ -510,6 +514,16 @@ export interface ServerToClientEvents {
   player_joined: (data: { player: Player; room: Room }) => void;
   player_left: (data: { playerId: string; room: Room }) => void;
   room_expired: (data: { roomId: string; message: string }) => void;
+  /** A seated player dropped mid-match; their seat is held for graceMs. */
+  player_disconnected: (data: { roomId: string; playerId: string; graceMs: number }) => void;
+  /** The held seat was reclaimed within the grace window. */
+  player_reconnected: (data: { roomId: string; playerId: string }) => void;
+  /** Rematch votes so far (usernames); the match restarts when every seated player has voted. */
+  /**
+   * Sent to each seated player: `votes` = every voter's name, `youVoted` = this seat voted,
+   * `others` = the names of the other seats that voted.
+   */
+  rematch_status: (data: { roomId: string; votes: string[]; youVoted: boolean; others: string[] }) => void;
   match_saved: (data: { users: any[]; round?: number }) => void;
   /** Spectators: the room being watched (no socket ids) and how many are watching. */
   spectate_joined: (data: { room: Omit<Room, "players"> & { players: Omit<Player, "socketId">[] }; spectators: number }) => void;
@@ -537,7 +551,7 @@ export interface ServerToClientEvents {
   game_over: (data: { winner: string | null; gameState?: CaroGameState; reason?: string; result?: SignedMatchResult }) => void;
 
   // Word Chain
-  wc_game_started: (data: { room: Room; gameState: WordChainGameState }) => void;
+  wc_game_started: (data: { room: Room; gameState: WordChainGameState; turnRemainingMs?: number }) => void;
   wc_word_accepted: (data: { entry: WordChainEntry; gameState: WordChainGameState }) => void;
   wc_word_rejected: (data: { word: string; reason: string }) => void;
   wc_turn_changed: (data: { currentTurnPlayerId: string; turnStartedAt: number }) => void;
@@ -559,6 +573,8 @@ export interface ServerToClientEvents {
     myState: BattleshipPlayerState;
     enemyShots: { x: number; y: number; result: "hit" | "miss" | "sunk" }[];
     winner: string | null;
+    /** Epoch ms (server clock) when the placement / shot deadline expires. */
+    turnDeadline?: number;
   }) => void;
   bs_fire_result: (data: {
     x: number;
@@ -567,6 +583,8 @@ export interface ServerToClientEvents {
     shipType?: ShipType;
     nextTurnPlayerId: string;
     firedBy: string;
+    /** Epoch ms (server clock) when the next shot's deadline expires. */
+    turnDeadline?: number;
   }) => void;
   bs_game_over: (data: { winnerId: string; winnerName: string; enemyShips?: ShipPlacement[]; reason?: string; result?: SignedMatchResult }) => void;
 
@@ -592,6 +610,8 @@ export interface ServerToClientEvents {
   billiards_remote_ball_in_hand_move: (data: BilliardsBallInHandData) => void;
   billiards_remote_ball_in_hand_confirm: (data: BilliardsConfirmBallInHandData) => void;
   billiards_game_restarted: () => void;
+  /** The two clients did not agree on the rack's winner (or one never answered): the room is finished with no signed result. */
+  billiards_unconfirmed: (data: { roomId: string }) => void;
   billiards_game_over: (data: { winner: 1 | 2; reason: string; result?: SignedMatchResult }) => void;
   /** The server signed the winner reported by the final shot (billiards physics runs on the clients). */
   billiards_match_result: (data: { result: SignedMatchResult }) => void;

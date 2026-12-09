@@ -10,6 +10,7 @@ import { ResultNote } from "@/components/notebook/ResultNote";
 import { SegmentPill } from "@/components/wall/Segment";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL, SEGMENTS, segment } from "@/components/wall/ui";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { RoomLinkNotice, RematchFromNote } from "@/components/shared/RoomLinkNotice";
 import { useWarmSocket } from "@/hooks/useRoomRequest";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
@@ -53,6 +54,7 @@ export function GameWordChain() {
     didIWin,
     leaveRoom,
     requestRematch,
+    link,
   } = useWordChain(user?.id || (user as any)?._id);
 
   // Connect while the signed-in player reads the lobby, so a click only waits for the room.
@@ -156,6 +158,8 @@ useEffect(() => {
             {t("subtitle")}
           </p>
         </div>
+
+        <RoomLinkNotice link={link} className="w-full shrink-0" />
 
         {/* ── LOBBY ─────────────────────────────────────────────── */}
         {screen === "lobby" && (
@@ -388,8 +392,9 @@ useEffect(() => {
                       detail={winnerMsg ? t(`result.${winnerMsg}`) : ""}
                       className="w-full max-w-xs"
                     >
-                      <button onClick={requestRematch} disabled={players.length < 2} className={`${BTN_PRIMARY} w-full`}>
-                        {players.length < 2 ? tr("waiting") : tr("rematch")}
+                      <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
+                      <button onClick={requestRematch} disabled={players.length < 2 || link.rematchSent || link.lost || link.gone} aria-busy={link.rematchSent} className={`${BTN_PRIMARY} w-full`}>
+                        {link.rematchSent ? tr("rematchSent") : players.length < 2 ? tr("waiting") : tr("rematch")}
                       </button>
                       <button onClick={leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
                         {tr("leave")}

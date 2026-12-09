@@ -10,6 +10,8 @@ import {
   advanceMonopolyTurn,
   handlePlayerPassedStart,
   checkAndNotifyMonopolyCompleted,
+  armMonopolyTurnTimer,
+  resetMonopolyTurnClock,
   isWorldTourTargetValid,
 } from "./rules";
 import { resolveSpace } from "./resolveSpace";
@@ -39,6 +41,8 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
     );
     mpStates.set(roomId, gameState);
     beginSignedMatch(room);
+    resetMonopolyTurnClock(roomId);
+    armMonopolyTurnTimer(room, gameState, io);
     io.to(roomId).emit("mp_game_started", { room, gameState });
     ctx.broadcastLobbies();
     console.log(`🎩 Monopoly started in room ${roomId} with ${room.players.length} players`);
@@ -464,7 +468,12 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
     const visitCount = isOwnProperty ? (mpPlayer.visitCounts?.[mpPlayer.position] ?? 1) : 1;
     const maxLevel = visitCount >= 2 ? 4 : 3;
 
-    const requestedLevel = typeof targetLevel === "number" ? targetLevel : currentLevel + 1;
+    // A level that is not a whole number (0.5, NaN, "2") would corrupt balances
+    if (targetLevel !== undefined && !Number.isInteger(targetLevel)) {
+      socket.emit("error", { message: "Invalid build level." });
+      return;
+    }
+    const requestedLevel: number = targetLevel ?? currentLevel + 1;
 
     if (requestedLevel <= currentLevel || requestedLevel > maxLevel || requestedLevel > 4) {
       socket.emit("error", { message: `Invalid build level. Maximum allowed is Level ${maxLevel}.` });
@@ -533,7 +542,7 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
       return;
     }
 
-    if (!mpPlayer.ownedProperties.includes(spaceIndex)) {
+    if (!Number.isInteger(spaceIndex) || !mpPlayer.ownedProperties.includes(spaceIndex)) {
       socket.emit("error", { message: "You do not own this property." });
       return;
     }
@@ -834,7 +843,7 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
       return;
     }
 
-    if (!mpPlayer.ownedProperties.includes(spaceIndex)) {
+    if (!Number.isInteger(spaceIndex) || !mpPlayer.ownedProperties.includes(spaceIndex)) {
       socket.emit("error", { message: "You can only select a property that you own." });
       return;
     }
@@ -877,6 +886,7 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
       return;
     }
 
+    if (!Number.isInteger(targetSpaceIndex)) return;
     const targetSpace = MONOPOLY_BOARD[targetSpaceIndex];
     if (!targetSpace) return;
 

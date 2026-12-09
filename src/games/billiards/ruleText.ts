@@ -18,6 +18,7 @@ const EXACT: Record<string, string> = {
   "No balls potted. Switching turns.": "noPot",
   "Opponent left the match — you win!": "opponentLeftWin",
   "You left the match.": "youLeft",
+  "The rack result could not be confirmed, so nothing was recorded.": "unconfirmed",
 };
 
 /** Lines with values: pattern, key, and the names of the captured values. */

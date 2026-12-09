@@ -21,13 +21,20 @@ const inFlightMatchSubmissions = new Map<string, Promise<{ status: number; data:
 
 export async function GET(request: Request) {
   try {
+    const rate = await checkRateLimit(`matches_get:${getClientIp(request)}`, 120, 60_000);
+    if (!rate.success) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfter) } }
+      );
+    }
     await dbConnect();
 
     const { searchParams } = new URL(request.url);
     const gameType = searchParams.get("gameType");
     const username = searchParams.get("username");
     const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "20", 10) || 20, 1), 100);
-    const page = Math.min(Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1), 10_000);
+    const page = Math.min(Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1), Math.floor(MAX_SKIP / limit) + 1);
     const skip = (page - 1) * limit;
 
     const filter: Record<string, unknown> = {};
@@ -67,7 +74,8 @@ export async function GET(request: Request) {
             .skip(skip)
             .limit(take)
             .lean(),
-      Match.countDocuments(filter),
+      // The unfiltered total is a metadata read, not a collection scan.
+      Object.keys(filter).length === 0 ? Match.estimatedDocumentCount() : Match.countDocuments(filter),
     ]);
     const listed = historyCap === null ? total : Math.min(total, historyCap);
 
@@ -136,7 +144,8 @@ export async function GET(request: Request) {
         page,
         limit,
         total,
-        totalPages: Math.ceil(listed / limit),
+        // Pages past the skip clamp would repeat rows, so the count stops there
+        totalPages: Math.min(Math.ceil(listed / limit), Math.floor(MAX_SKIP / limit) + 1),
         /** Rows this viewer may page through (the history cap), or null without one. */
         historyCap,
       },
@@ -153,7 +162,9 @@ export async function GET(request: Request) {
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyAndConsumeGameSession } from "@/lib/gameSession";
 import { isFastArcade as isFastArcadeGame } from "@/config/gameRules";
-import { checkReplay, withoutReplayLog } from "@/lib/replay";
+import { checkReplay, isReplayedGame, withoutReplayLog } from "@/lib/replay";
+import { CONTINUE_RULES } from "@/config/progression/continues";
+import { paidContinues } from "@/lib/progression/actions";
 import { finishDailyRun } from "@/lib/daily";
 import { finishWeeklyRun } from "@/lib/weekly";
 import { recordOpsEvent } from "@/lib/opsLog";
@@ -167,12 +178,26 @@ import { getAuthClaims } from "@/lib/authSession";
 const OWNER_HISTORY = 30;
 /** Matches of a player's history everyone else sees. */
 const VISITOR_HISTORY = 5;
+/** Deepest skip GET /api/matches allows (a page past it is clamped to the last one). */
+const MAX_SKIP = 5_000;
 /** Largest table any game seats (Monopoly). */
 const MAX_PLAYERS = 6;
 /** Largest stored gameData (serialized, without the audit log), after replay logs are stripped. */
 const MAX_GAME_DATA_CHARS = 32_000;
 /** Most entries in a stored audit log (Line 98 `actionLog`). */
 const MAX_ACTION_LOG = 20_000;
+/** Largest serialized audit log: Line 98 moves are { t, from: {r,c}, to: {r,c} }, about 70 characters each. */
+const MAX_ACTION_LOG_CHARS = 500_000;
+/** Games that keep an `actionLog` on the stored match (it predates replay and stays for audits). */
+const ACTION_LOG_GAMES: readonly string[] = ["line98"];
+
+/** One audit-log entry: a number, or a flat tuple/record of numbers (nested once, e.g. from/to cells). */
+function isSmallEntry(entry: unknown, depth = 0): boolean {
+  if (typeof entry === "number") return Number.isFinite(entry);
+  if (!entry || typeof entry !== "object" || depth > 1) return false;
+  const values = Array.isArray(entry) ? entry : Object.values(entry);
+  return values.length <= 8 && values.every((v) => isSmallEntry(v, depth + 1));
+}
 
 const MULTIPLAYER_GAMES = [
   "caro",
@@ -222,6 +247,22 @@ export async function POST(request: Request) {
     }
     if (gameData !== undefined && gameData !== null && (typeof gameData !== "object" || Array.isArray(gameData))) {
       return NextResponse.json({ error: "Invalid gameData" }, { status: 400 });
+    }
+    // A reported score is a finite number: a string would skip the replay's score comparison and
+    // then be cast by Mongoose. Nothing is consumed before this check.
+    if (players.some((p: { score?: unknown }) => p.score !== undefined && (typeof p.score !== "number" || !Number.isFinite(p.score)))) {
+      return NextResponse.json({ error: "Invalid player score" }, { status: 400 });
+    }
+    // One account cannot fill two seats, and a run token records exactly one player (a second row
+    // would skip the seeded replay, which runs on single-player submissions).
+    const seatedIds = players
+      .filter((p: { isBot?: unknown; userId?: unknown }) => p.isBot !== true && p.userId)
+      .map((p: { userId?: unknown }) => String(p.userId));
+    if (new Set(seatedIds).size !== seatedIds.length) {
+      return NextResponse.json({ error: "Duplicate players in match" }, { status: 400 });
+    }
+    if (typeof sessionToken === "string" && sessionToken && players.length !== 1) {
+      return NextResponse.json({ error: "A solo run records exactly one player" }, { status: 400 });
     }
 
     // Practice games against the built-in bot: recorded for match history only,
@@ -366,10 +407,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "A game session is required to record this match" }, { status: 403 });
     }
     if (gameData) {
-      // Line 98's audit log is stored too: bounded by entries, the rest by size.
+      // Only games that use the audit log may keep one; its entries are small numeric records
+      // and its size is bounded. Everything else is bounded by serialized size.
       const { actionLog, ...rest } = withoutReplayLog(gameType, gameData) as Record<string, unknown>;
-      const logTooLong = actionLog !== undefined && (!Array.isArray(actionLog) || actionLog.length > MAX_ACTION_LOG);
-      if (logTooLong || JSON.stringify(rest).length > MAX_GAME_DATA_CHARS) {
+      const keepsLog = ACTION_LOG_GAMES.includes(gameType) && actionLog !== undefined;
+      const badLog =
+        keepsLog &&
+        (!Array.isArray(actionLog) ||
+          actionLog.length > MAX_ACTION_LOG ||
+          !actionLog.every((e) => isSmallEntry(e)) ||
+          JSON.stringify(actionLog).length > MAX_ACTION_LOG_CHARS);
+      if (badLog || JSON.stringify(rest).length > MAX_GAME_DATA_CHARS) {
         return NextResponse.json({ error: "Match data is too large" }, { status: 413 });
       }
     }
@@ -395,17 +443,35 @@ export async function POST(request: Request) {
           { status: sessionVerification.status || 400 }
         );
       }
-      matchDuration = sessionVerification.elapsedSeconds || matchDuration;
+      // The server's run clock is the duration, even when it is 0: the client's value is never
+      // used for a run that carries a token (anti-cheat, rewards and the stored match).
+      matchDuration = sessionVerification.elapsedSeconds ?? 0;
       sessionConsumed = true;
       tokenOwner = sessionVerification.claims?.userSegment ?? "guest";
       // Seeded solo games: the run's input log must replay to the posted result
       const soloPlayer = players.length === 1 ? players[0] : null;
-      if (soloPlayer && gameData && typeof gameData === "object") {
+      if (soloPlayer) {
+        const runData: Record<string, unknown> = { ...(gameData ?? {}), score: soloPlayer.score, result: soloPlayer.result };
+        // Revives in the log are accepted only up to the continues this account paid for in this run.
+        const matchClaims = sessionVerification.claims;
+        let paid = 0;
+        if (
+          matchClaims && matchClaims.seed && isReplayedGame(gameType) && CONTINUE_RULES[gameType] &&
+          !matchClaims.day && !matchClaims.week && matchClaims.userSegment !== "guest"
+        ) {
+          try {
+            paid = await paidContinues(matchClaims.userSegment, matchClaims.runId);
+          } catch (err) {
+            // The token is already consumed: a lookup failure must not burn the run, so count no paid revives
+            console.error("Could not read the paid continues of the run:", err);
+          }
+        }
         const replayRejection = checkReplay(
           gameType,
-          sessionVerification.claims,
-          { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
-          "match"
+          matchClaims,
+          runData,
+          "match",
+          paid
         );
         if (replayRejection) {
           return NextResponse.json({ error: replayRejection }, { status: 400 });
@@ -414,7 +480,7 @@ export async function POST(request: Request) {
         if (sessionVerification.claims?.day) {
           await finishDailyRun(
             sessionVerification.claims,
-            { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
+            runData,
             sessionVerification.elapsedSeconds ?? 0
           );
         }
@@ -422,7 +488,7 @@ export async function POST(request: Request) {
         if (sessionVerification.claims?.week) {
           await finishWeeklyRun(
             sessionVerification.claims,
-            { ...gameData, score: soloPlayer.score, result: soloPlayer.result },
+            runData,
             sessionVerification.elapsedSeconds ?? 0
           );
         }
@@ -590,7 +656,7 @@ export async function POST(request: Request) {
         };
       }
 
-      const storedGameData =
+      let storedGameData =
         isBotMatch && botLevel
           ? {
               roomId: String(gameData.roomId ?? "").slice(0, 64),
@@ -603,6 +669,20 @@ export async function POST(request: Request) {
           : gameData && typeof gameData === "object"
           ? withoutReplayLog(gameType, gameData)
           : {};
+      // The audit log is kept only for the games that use it.
+      if (!ACTION_LOG_GAMES.includes(gameType) && "actionLog" in storedGameData) {
+        const kept: Record<string, unknown> = { ...storedGameData };
+        delete kept.actionLog;
+        storedGameData = kept;
+      }
+      // Only a verified signed result may carry a signature (the unique signature indexes cover
+      // every game type): a solo or bot match must not be able to take another result's key.
+      if (!isSignedMultiplayer && !isTypeCometDuel) {
+        const rest: Record<string, unknown> = { ...storedGameData };
+        delete rest.signed;
+        delete rest.signature;
+        storedGameData = rest;
+      }
 
       let match;
       try {

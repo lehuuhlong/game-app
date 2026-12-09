@@ -1,10 +1,11 @@
 /**
  * POST /api/games/session — start a run.
- * Body: { gameType, userId?, daily?, weekly? }
+ * Body: { gameType, daily?, weekly? }
  *
- * Returns a signed run token (src/lib/gameSession.ts) bound to the signed-in player (from the
- * `gp_auth` cookie; `userId` is used only when there is no cookie), plus the run's seed and
- * the token's expiry. No database access. Rate limited per IP.
+ * Returns a signed run token (src/lib/gameSession.ts) bound to the player with a current
+ * sign-in (the `gp_auth` cookie, checked against the account's pinVersion: one lookup) or to
+ * 'guest'; a `userId` in the body is ignored. Plus the run's seed and the token's expiry.
+ * Rate limited per IP.
  *
  * `daily: true` starts today's Daily Challenge run instead (src/lib/daily.ts): signed-in
  * players with a PIN only, today's game only, once a day (409 after that). The token carries
@@ -18,7 +19,7 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { issueGameSession, sessionOwner } from "@/lib/gameSession";
-import { getAuthClaims, NEEDS_PIN_ERROR, requireSignedIn } from "@/lib/authSession";
+import { NEEDS_PIN_ERROR, requireSignedIn } from "@/lib/authSession";
 import { startDailyRun } from "@/lib/daily";
 import { startWeeklyRun } from "@/lib/weekly";
 import dbConnect from "@/lib/mongodb";
@@ -65,7 +66,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const owner = sessionOwner(getAuthClaims(request)?.userId, body?.userId);
+    // The owner is the account of a current sign-in (one lookup), else a guest; `body.userId`
+    // is ignored.
+    await dbConnect();
+    const owner = sessionOwner(await requireSignedIn(request));
     return NextResponse.json(issueGameSession(gameType, owner), { status: 201 });
   } catch (error) {
     console.error("POST /api/games/session error:", error);

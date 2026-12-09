@@ -41,11 +41,28 @@ function playingRooms(): number {
   return n;
 }
 
-export function installShutdownHandlers(io: GameIO, httpServer: HttpServer): void {
-  let exiting = false;
+let exiting = false;
+let crashExit: ((reason: string) => void) | null = null;
 
-  const finish = (reason: string) => {
-    if (exiting) return;
+/**
+ * Leave after an uncaught exception: the in-memory state may be corrupt, so no grace period.
+ * Matches are cancelled as in a shutdown (`isClosing()`: no forfeits or signed results), clients
+ * are told, and the process exits with code 1 (Railway restarts it). Exits at once when the
+ * handlers are not installed yet.
+ */
+export function exitAfterCrash(reason: string): void {
+  process.exitCode = 1;
+  if (crashExit) crashExit(reason);
+  else process.exit(1);
+}
+
+export function installShutdownHandlers(io: GameIO, httpServer: HttpServer): void {
+  const finish = (reason: string, code = 0) => {
+    if (exiting) {
+      // Already leaving: a crash during the shutdown still ends with a failure code.
+      if (code !== 0) process.exitCode = code;
+      return;
+    }
     exiting = true;
     closing = true;
     console.log(`🛑 Shutting down (${reason}): ${rooms.size} room(s) left, ${io.engine.clientsCount} client(s).`);
@@ -54,10 +71,11 @@ export function installShutdownHandlers(io: GameIO, httpServer: HttpServer): voi
     }
     io.emit("error", { message: DRAINING_MESSAGE });
     // io.close() disconnects every socket and closes the HTTP server.
-    io.close(() => process.exit(0));
+    io.close(() => process.exit(process.exitCode ?? code));
     // Never hang on a stuck connection.
-    setTimeout(() => process.exit(0), 3_000).unref();
+    setTimeout(() => process.exit(process.exitCode ?? code), 3_000).unref();
   };
+  crashExit = (reason) => finish(reason, 1);
 
   const begin = (signal: NodeJS.Signals) => {
     if (draining) {

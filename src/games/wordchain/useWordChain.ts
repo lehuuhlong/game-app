@@ -27,9 +27,12 @@ import type {
   WordChainPlayer,
 } from "./types";
 import type { SignedMatchResult } from "@/types/socket";
+import { useRoomLink } from "@/hooks/useRoomLink";
 import { relayedStats, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 
 const TURN_DURATION = 20; // seconds — matches server
+/** The server checks a word for up to ~5 s; past this the submit button unlocks anyway. */
+const SUBMIT_TIMEOUT_MS = 10_000;
 
 // ── Hook ──────────────────────────────────────────────────────────
 
@@ -81,6 +84,7 @@ export function useWordChain(userId?: string) {
   const fallbackTimerRef = useRef<NodeJS.Timeout | null>(null);
   const playersRef = useRef<WordChainPlayer[]>([]);
   const usernameRef = useRef("");
+  const [myName, setMyName] = useState("");
   const userIdRef = useRef(userId);
   userIdRef.current = userId;
 
@@ -93,9 +97,9 @@ export function useWordChain(userId?: string) {
     }
   }, []);
 
-  const startTimer = useCallback(() => {
+  const startTimer = useCallback((seconds: number = TURN_DURATION) => {
     stopTimer();
-    setTimeLeft(TURN_DURATION);
+    setTimeLeft(seconds);
     timerRef.current = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -188,7 +192,7 @@ export function useWordChain(userId?: string) {
       });
 
       // ── Game started ──────────────────────────────────────────
-      socket.on("wc_game_started", ({ room, gameState }: any) => {
+      socket.on("wc_game_started", ({ room, gameState, turnRemainingMs }: any) => {
         const mappedPlayers = room.players.map((p: any) => ({
           id: p.id,
           username: p.username,
@@ -196,7 +200,7 @@ export function useWordChain(userId?: string) {
         }));
         setPlayers(mappedPlayers);
         playersRef.current = mappedPlayers;
-        setChain([]);
+        setChain(Array.isArray(gameState.chain) ? gameState.chain : []);
         setCurrentTurnPlayerId(gameState.currentTurnPlayerId);
         setGameLanguage(gameState.language);
         setWordInput("");
@@ -210,9 +214,13 @@ export function useWordChain(userId?: string) {
           fallbackTimerRef.current = null;
         }
         setScreen("playing");
-        // Timer starts visually when the first word is submitted
-        setTimeLeft(20);
-        stopTimer();
+        // The server turn clock runs from the start, so the visible timer does too; a resync
+        // continues from the time the server says is left on the turn
+        const remaining =
+          typeof turnRemainingMs === "number"
+            ? Math.min(TURN_DURATION, Math.max(1, Math.ceil(turnRemainingMs / 1000)))
+            : TURN_DURATION;
+        startTimer(remaining);
       });
 
       // ── Word accepted ─────────────────────────────────────────
@@ -238,6 +246,7 @@ export function useWordChain(userId?: string) {
       // ── Game over ─────────────────────────────────────────────
       socket.on("wc_game_over", (data: any) => {
         stopTimer();
+        setIsSubmitting(false);
         const win = data.winnerId === myPlayerIdRef.current;
         setDidIWin(win);
         
@@ -371,6 +380,7 @@ export function useWordChain(userId?: string) {
       // ── Error ─────────────────────────────────────────────────
       socket.on("error", ({ message }: any) => {
         setJoinError(message);
+        setIsSubmitting(false);
       });
     },
     [setScreen, startTimer, stopTimer]
@@ -385,10 +395,11 @@ export function useWordChain(userId?: string) {
       const id = Math.random().toString(36).slice(2, 8).toUpperCase();
       roomIdRef.current = id;
       usernameRef.current = username;
+      setMyName(username);
       setRoomId(id);
       setJoinError("");
       setupSocket(socket);
-      roomRequest.begin(socket);
+      roomRequest.begin(socket, setJoinError);
       socket.emit("join_room", {
         roomId: id,
         gameType: "wordchain",
@@ -412,10 +423,11 @@ export function useWordChain(userId?: string) {
       const socket = getSocket();
       roomIdRef.current = id;
       usernameRef.current = username;
+      setMyName(username);
       setRoomId(id);
       setJoinError("");
       setupSocket(socket);
-      roomRequest.begin(socket);
+      roomRequest.begin(socket, setJoinError);
       socket.emit("join_room", {
         roomId: id,
         gameType: "wordchain",
@@ -459,22 +471,43 @@ export function useWordChain(userId?: string) {
     setCopied(false);
   }, [stopTimer, setScreen]);
 
+  // Asking for a rematch only sends the vote: wc_game_started (after both agreed) resets the board
   const requestRematch = useCallback(() => {
     stopTimer();
     if (fallbackTimerRef.current) {
       clearTimeout(fallbackTimerRef.current);
       fallbackTimerRef.current = null;
     }
-    matchSavedRef.current = false;
-    matchSubmittedToApiRef.current = false;
     socketRef.current?.emit("restart_game", { roomId: roomIdRef.current });
-    setChain([]);
-    setWordInput("");
-    setRejectMsg("");
-    setWinnerMsg("");
-    setIsSubmitting(false);
-    setScreen("playing");
-  }, [stopTimer, setScreen]);
+  }, [stopTimer]);
+
+  // Connection loss, the opponent's grace window and rematch votes (shared with the other 1v1 games)
+  const link = useRoomLink({
+    socketRef,
+    roomIdRef,
+    gameType: "wordchain",
+    active: screen !== "lobby",
+    username: myName,
+    restartEvents: ["wc_game_started"],
+    onGone: (_reason, message) => {
+      if (screenRef.current === "finished") return;
+      leaveRoom();
+      setJoinError(message);
+    },
+  });
+
+  // A submit never stays locked: the answer may be lost with the connection or never come
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const socket = socketRef.current;
+    const unlock = () => setIsSubmitting(false);
+    const timer = setTimeout(unlock, SUBMIT_TIMEOUT_MS);
+    socket?.on("disconnect", unlock);
+    return () => {
+      clearTimeout(timer);
+      socket?.off("disconnect", unlock);
+    };
+  }, [isSubmitting]);
 
   // ── Word submission ────────────────────────────────────────────
 
@@ -576,5 +609,6 @@ export function useWordChain(userId?: string) {
     // Actions
     leaveRoom,
     requestRematch,
+    link,
   };
 }

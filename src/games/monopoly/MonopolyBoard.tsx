@@ -46,6 +46,10 @@ interface MonopolyBoardProps {
   onEndTurn?: () => void;
   onLeaveRoom?: () => void;
   onRematch?: () => void;
+  /** This player already asked for a rematch and waits for the others. */
+  rematchSent?: boolean;
+  /** Name of an opponent who asked for a rematch first. */
+  rematchFrom?: string | null;
   isFinished?: boolean;
   buyOffer?: { spaceIndex: number; spaceName: string; price: number } | null;
   upgradeOffer?: {
@@ -1371,6 +1375,8 @@ export function MonopolyBoard({
   onEndTurn,
   onLeaveRoom,
   onRematch,
+  rematchSent,
+  rematchFrom,
   isFinished,
   buyOffer,
   upgradeOffer,
@@ -1382,6 +1388,7 @@ export function MonopolyBoard({
   endReason,
 }: MonopolyBoardProps) {
   const t = useTranslations('play.monopoly');
+  const tRoom = useTranslations('play.room');
   const chance = useChanceText();
   const players = gameState?.players ?? [];
   const currentTurnPlayerId = gameState?.currentTurnPlayerId;
@@ -2028,15 +2035,20 @@ export function MonopolyBoard({
                       </div>
                     )}
                   </div>
+                  {rematchFrom && !rematchSent && (
+                    <div role="status" className="text-xs font-bold text-slate-900">{tRoom('rematchFrom', { name: rematchFrom })}</div>
+                  )}
                   {onRematch && (
                     <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={rematchSent ? undefined : { scale: 1.05 }}
+                      whileTap={rematchSent ? undefined : { scale: 0.95 }}
                       onClick={onRematch}
+                      disabled={rematchSent}
+                      aria-busy={rematchSent}
                       className="px-6 py-2.5 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs sm:text-sm shadow-2xl border-2 border-white/20 cursor-pointer flex items-center gap-1.5 transition-transform"
                     >
                       <Glyph name="refresh" strokeWidth={2.5} className="h-[1.15em] w-[1.15em]" />
-                      <span>{t('playAgainRematch')}</span>
+                      <span>{rematchSent ? tRoom('rematchSent') : t('playAgainRematch')}</span>
                     </motion.button>
                   )}
                 </motion.div>
@@ -2304,9 +2316,11 @@ export function MonopolyBoard({
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={onRematch}
-                className="px-3 py-1 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs shadow-md cursor-pointer"
+                disabled={rematchSent}
+                aria-busy={rematchSent}
+                className="px-3 py-1 bg-cta hover:bg-cta-hover text-cta-foreground font-black rounded-xl text-xs shadow-md cursor-pointer disabled:cursor-default disabled:opacity-70"
               >
-                {t('rematch')}
+                {rematchSent ? tRoom('rematchSent') : t('rematch')}
               </motion.button>
             )}
             {onLeaveRoom && (

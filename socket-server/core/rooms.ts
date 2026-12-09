@@ -1,3 +1,4 @@
+import { guardTimer } from "./guardHandlers";
 import type { Player, Room } from "../types";
 
 // ── In-memory room store ──────────────────────────────────────────
@@ -15,7 +16,7 @@ const roomStartTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 export function startRoomStartTimer(roomId: string, onExpire: () => void) {
   clearRoomStartTimer(roomId);
-  const timer = setTimeout(onExpire, ROOM_START_TIMEOUT_MS);
+  const timer = setTimeout(guardTimer("room start expiry", onExpire, roomId), ROOM_START_TIMEOUT_MS);
   roomStartTimers.set(roomId, timer);
 }
 
