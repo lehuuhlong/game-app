@@ -298,6 +298,7 @@ export function registerSocketHandlers(io: GameIO): void {
       // Auto-start when 2 players (games with a host-triggered start opt out)
       if (room.players.length === 2 && (mod?.autoStart ?? true)) {
         room.status = "playing";
+        clearRematchVotes(roomId);
         clearRoomStartTimer(roomId);
         mod?.start(room, io);
         console.log(`🎮 Game started in room ${roomId}`);
@@ -377,18 +378,19 @@ export function registerSocketHandlers(io: GameIO): void {
       // player about to lose wipe the game before its result is signed
       if (!room.players.some((p) => p.socketId === socket.id) || room.status !== "finished") return;
 
-      // Every seated player must ask for the rematch; the vote is shown to the room
-      const voter = room.players.find((p) => p.socketId === socket.id)!;
-      if (!castRematchVote(room, voter.id, io)) return;
-
-      // Prevent double restart
+      // Prevent double restart (checked before the vote so a completing vote is never swallowed)
       const now = Date.now();
       if ((room as any).lastRestart && now - (room as any).lastRestart < 2000) {
         return;
       }
+
+      // Every seated player must ask for the rematch; the vote is shown to the room
+      const voter = room.players.find((p) => p.socketId === socket.id)!;
+      if (!castRematchVote(room, voter.id, io)) return;
       (room as any).lastRestart = now;
 
       room.status = "playing";
+      clearRematchVotes(roomId);
       clearRoomStartTimer(roomId);
       // Rotate players so they alternate who goes first
       if (room.players.length === 2) {
