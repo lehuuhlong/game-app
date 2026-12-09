@@ -474,8 +474,14 @@ function priceStage(game: string, rawStage: unknown, score: unknown, elapsedSec:
   return Math.max(normalizeStage(rule, rawStage, score), stageFloorFromTime(rule, elapsedSec));
 }
 
-/** Most per-run continue entries kept on a player (oldest dropped first). */
-const MAX_RUN_ENTRIES = 8;
+/**
+ * Ceiling on per-run continue entries. Entries leave only when their run is past its maximum age
+ * (`runMaxAgeMs`), never to make room: dropping a live run's entry would reset its count and let
+ * it buy past `max`. The cap sits far above any realistic number of runs open at once; when every
+ * slot still holds a live run, a new run's purchase is refused ("No continues left for this run",
+ * already translated on the client) instead of evicting one.
+ */
+const MAX_RUN_ENTRIES = 32;
 
 type RunSlots = { run?: { sessionId?: string; continues?: number } | null; runs?: { sessionId?: string; game?: string; continues?: number; at?: Date | string }[] | null };
 
@@ -486,14 +492,16 @@ function continuesFor(p: RunSlots, sessionId: string): number {
   return p.run?.sessionId === sessionId ? Math.max(0, p.run.continues ?? 0) : 0;
 }
 
-/** Records one more paid continue for a run, pruning expired entries and keeping the newest few. */
-function recordContinue(p: ProgressDoc, sessionId: string, game: string, used: number) {
-  const now = Date.now();
-  const kept = (p.runs ?? []).filter(
+/** Entries of other runs still inside their run maximum age (expired ones are dropped). */
+function liveOtherRuns(p: ProgressDoc, sessionId: string, now: number) {
+  return (p.runs ?? []).filter(
     (r) => r.sessionId !== sessionId && now - new Date(r.at).getTime() <= runMaxAgeMs(r.game),
   );
-  kept.push({ sessionId, game, continues: used + 1, at: new Date(now) });
-  p.runs = kept.slice(-MAX_RUN_ENTRIES);
+}
+
+/** Records one more paid continue for a run; `kept` comes from liveOtherRuns (below the cap). */
+function recordContinue(p: ProgressDoc, kept: ProgressDoc['runs'], sessionId: string, game: string, used: number, now: number) {
+  p.runs = [...kept, { sessionId, game, continues: used + 1, at: new Date(now) }];
   // The legacy slot now lives in `runs`; clear it so it can't shadow a later run with the same id.
   if (p.run?.sessionId === sessionId) p.run = { sessionId: '', continues: 0 };
 }
@@ -506,8 +514,12 @@ function useContinue(p: ProgressDoc, ctx: Ctx, sessionId: string, game: string, 
   const cost = continueCost(game, stage, used);
   if (cost === null) throw new ProgressError('No continues left for this run');
   if (p.coins < cost) throw new ProgressError('Not enough coins', 402);
+  const now = Date.now();
+  const kept = liveOtherRuns(p, sessionId, now);
+  // Every slot holds another live run: refuse rather than evict one (see MAX_RUN_ENTRIES).
+  if (kept.length >= MAX_RUN_ENTRIES) throw new ProgressError('No continues left for this run');
   p.coins -= cost;
-  recordContinue(p, sessionId, game, used);
+  recordContinue(p, kept, sessionId, game, used, now);
   p.stats.continues += 1;
   evaluateAchievements(p, ctx);
   return { cost, used: used + 1, max: rule.max, nextCost: continueCost(game, stage, used + 1), coins: p.coins };
@@ -519,7 +531,8 @@ export function quoteContinue(p: ProgressDoc, sessionId: string, game: string, r
   if (!rule) return null;
   const used = continuesFor(p, sessionId);
   const stage = priceStage(game, rawStage, score, elapsedSec);
-  return { cost: continueCost(game, stage, used), used, max: rule.max, stage, stageLabel: rule.stageLabel, coins: p.coins };
+  const full = liveOtherRuns(p, sessionId, Date.now()).length >= MAX_RUN_ENTRIES;
+  return { cost: full ? null : continueCost(game, stage, used), used, max: rule.max, stage, stageLabel: rule.stageLabel, coins: p.coins };
 }
 
 /**
