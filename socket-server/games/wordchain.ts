@@ -264,13 +264,13 @@ function registerWordChainEvents(socket: GameSocket, io: GameIO) {
   });
 
   // A client's early timeout notice: honoured only once the turn really ran out on the server clock
-  // (the server timer settles it anyway; the clock starts with the first word, like on the client)
+  // (the server timer settles it anyway; the clock runs from the game start)
   socket.on("wc_timeout", (data) => {
     const roomId = data?.roomId;
     const room = typeof roomId === "string" ? rooms.get(roomId) : undefined;
     const state = room ? wcStates.get(room.id) : undefined;
     if (!room || !state || !room.players.some((p) => p.socketId === socket.id)) return;
-    if (state.chain.length === 0 || Date.now() - state.turnStartedAt < (WC_TURN_DURATION - 1) * 1000) return;
+    if (Date.now() - state.turnStartedAt < (WC_TURN_DURATION - 1) * 1000) return;
     handleWCTimeout(room.id, io);
   });
 }
@@ -334,6 +334,9 @@ async function handleWCSubmit(socket: GameSocket, io: GameIO, roomId: string, wo
       isValid = await validateVietnameseWord(trimmed);
     }
 
+    // The turn may have timed out or the game ended while the dictionary was checked
+    if (room.status !== "playing" || state.winner !== null || state.currentTurnPlayerId !== player.id) return;
+
     if (!isValid) {
       socket.emit("wc_word_rejected", {
         word,
@@ -393,8 +396,9 @@ export const wordChainModule: GameModule = {
     const gameState = createInitialWCState(lang, firstPlayer.id);
     wcStates.set(room.id, gameState);
     beginSignedMatch(room);
+    // The first player's turn clock runs from the start, so stalling before word one loses
+    startWCTimer(room.id, io);
     io.to(room.id).emit("wc_game_started", { room, gameState });
-    // Timer starts after the first word is submitted
   },
   resync(room, socket) {
     const gs = wcStates.get(room.id);

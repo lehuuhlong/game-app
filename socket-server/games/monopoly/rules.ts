@@ -5,6 +5,90 @@ import { MONOPOLY_BOARD } from "../../src/data/monopoly-board";
 import type { GameIO } from "../../core/types";
 import { issueMatchResult } from "../../core/matchSignature";
 
+/** A player has this long per turn (roll, buy, upgrade, ...) before the server ends it for them. */
+export const MONOPOLY_TURN_MS = 120_000;
+/** This many expired turns in a row and the player forfeits. */
+export const MONOPOLY_MAX_EXPIRED_TURNS = 3;
+
+const mpTurnTimers = new Map<string, NodeJS.Timeout>();
+/** Consecutive expired turns of the player on turn, per room. */
+const mpExpiredTurns = new Map<string, { playerId: string; count: number }>();
+
+export function clearMonopolyTurnTimer(roomId: string): void {
+  const t = mpTurnTimers.get(roomId);
+  if (t) clearTimeout(t);
+  mpTurnTimers.delete(roomId);
+}
+
+/** Releases the timers and strike counts of a room (game end, rematch, room destroy). */
+export function resetMonopolyTurnClock(roomId: string): void {
+  clearMonopolyTurnTimer(roomId);
+  mpExpiredTurns.delete(roomId);
+}
+
+/**
+ * Starts a fresh turn deadline for the player now on turn (sets state.turnDeadline for the clients);
+ * clears the clock when the game is over. The caller broadcasts the state afterwards.
+ */
+export function armMonopolyTurnTimer(room: Room, state: MonopolyGameState, io: GameIO): void {
+  clearMonopolyTurnTimer(room.id);
+  if (state.winner || room.status !== "playing") {
+    delete state.turnDeadline;
+    return;
+  }
+  const playerId = state.currentTurnPlayerId;
+  state.turnDeadline = Date.now() + MONOPOLY_TURN_MS;
+  mpTurnTimers.set(
+    room.id,
+    setTimeout(() => {
+      mpTurnTimers.delete(room.id);
+      // Same match, still running, same player on turn
+      if (room.status !== "playing" || state.winner || state.currentTurnPlayerId !== playerId) return;
+      expireMonopolyTurn(room, state, playerId, io);
+    }, MONOPOLY_TURN_MS),
+  );
+}
+
+/** The player on turn ran out of time: end the turn with no purchase, or forfeit after repeated expiries. */
+function expireMonopolyTurn(room: Room, state: MonopolyGameState, playerId: string, io: GameIO): void {
+  const mpPlayer = state.players.find((p) => p.playerId === playerId);
+  if (!mpPlayer || !mpPlayer.isActive) return;
+
+  const prev = mpExpiredTurns.get(room.id);
+  const count = prev && prev.playerId === playerId ? prev.count + 1 : 1;
+  mpExpiredTurns.set(room.id, { playerId, count });
+
+  // A debt the player neither paid nor settled can only be closed by bankruptcy
+  const forfeit = count >= MONOPOLY_MAX_EXPIRED_TURNS || state.turnPhase === "debt";
+  if (forfeit) {
+    const debt = state.pendingDebt;
+    const creditor = debt?.creditorId ? state.players.find((p) => p.playerId === debt.creditorId) : undefined;
+    if (creditor) creditor.balance += mpPlayer.balance;
+    if (state.worldCupSpaceIndex != null && mpPlayer.ownedProperties.includes(state.worldCupSpaceIndex)) {
+      state.worldCupSpaceIndex = null;
+    }
+    if (state.blackoutSpaces) {
+      state.blackoutSpaces = state.blackoutSpaces.filter((idx) => !mpPlayer.ownedProperties.includes(idx));
+    }
+    if (state.blackoutRemainingLaps) {
+      mpPlayer.ownedProperties.forEach((idx) => delete state.blackoutRemainingLaps![idx]);
+    }
+    if (state.shieldedSpaces) {
+      state.shieldedSpaces = state.shieldedSpaces.filter((idx) => !mpPlayer.ownedProperties.includes(idx));
+    }
+    mpPlayer.balance = 0;
+    mpPlayer.isActive = false;
+    mpPlayer.ownedProperties = [];
+    mpPlayer.houseLevels = {};
+    mpLog(state, `⏱ ${mpPlayer.username} ran out of time and forfeits.`);
+  } else {
+    mpLog(state, `⏱ ${mpPlayer.username} ran out of time — turn skipped.`);
+  }
+  state.pendingDebt = null;
+  state.pendingChanceTarget = null;
+  advanceMonopolyTurn(state, playerId, room, io, room.id, true);
+}
+
 /** Final balances by username: the signed per-player score of a Monopoly match. */
 export function monopolyScores(state: MonopolyGameState): Record<string, number> {
   return Object.fromEntries(state.players.map((p) => [p.username, p.balance || 0]));
@@ -248,12 +332,15 @@ export function advanceMonopolyTurn(
   currentPlayerId: string,
   room: Room,
   io: GameIO,
-  roomId: string
+  roomId: string,
+  expired = false
 ): void {
   const player = state.players.find((p) => p.playerId === currentPlayerId);
   if (player) {
     player.doublesCount = 0;
   }
+  // A turn the player ended themselves breaks their run of expired turns
+  if (!expired && mpExpiredTurns.get(roomId)?.playerId === currentPlayerId) mpExpiredTurns.delete(roomId);
 
   // 1. Check if only 1 active player remains -> that remaining player is the winner!
   const activePlayers = state.players.filter((p) => p.isActive);
@@ -264,6 +351,8 @@ export function advanceMonopolyTurn(
       state.winner = winner.playerId;
       state.turnPhase = "end";
       mpLog(state, `🏆 ${winner.username} wins the game!`);
+      resetMonopolyTurnClock(roomId);
+      delete state.turnDeadline;
       io.to(roomId).emit("mp_game_update", { gameState: { ...state } });
       io.to(roomId).emit("mp_game_over", {
         winnerId: winner.playerId,
@@ -285,6 +374,8 @@ export function advanceMonopolyTurn(
       state.winner = winnerId;
       state.turnPhase = "end";
       mpLog(state, `🏆 ${winner?.username || "Unknown"} wins the game!`);
+      resetMonopolyTurnClock(roomId);
+      delete state.turnDeadline;
       io.to(roomId).emit("mp_game_update", { gameState: { ...state } });
       io.to(roomId).emit("mp_game_over", {
         winnerId,
@@ -309,5 +400,6 @@ export function advanceMonopolyTurn(
     mpLog(state, `🎲 ${nextPlayer?.username || "Unknown"}'s turn — roll the dice!`);
   }
 
+  armMonopolyTurnTimer(room, state, io);
   io.to(roomId).emit("mp_game_update", { gameState: { ...state } });
 }

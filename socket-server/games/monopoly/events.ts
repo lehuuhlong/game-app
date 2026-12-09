@@ -10,6 +10,8 @@ import {
   advanceMonopolyTurn,
   handlePlayerPassedStart,
   checkAndNotifyMonopolyCompleted,
+  armMonopolyTurnTimer,
+  resetMonopolyTurnClock,
   isWorldTourTargetValid,
 } from "./rules";
 import { resolveSpace } from "./resolveSpace";
@@ -39,6 +41,8 @@ export function registerMonopolyEvents(socket: GameSocket, io: GameIO, ctx: Game
     );
     mpStates.set(roomId, gameState);
     beginSignedMatch(room);
+    resetMonopolyTurnClock(roomId);
+    armMonopolyTurnTimer(room, gameState, io);
     io.to(roomId).emit("mp_game_started", { room, gameState });
     ctx.broadcastLobbies();
     console.log(`🎩 Monopoly started in room ${roomId} with ${room.players.length} players`);

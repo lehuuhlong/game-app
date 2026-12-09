@@ -186,7 +186,6 @@ function registerCaroEvents(socket: GameSocket, io: GameIO) {
         result: issueMatchResult(room, won ? caroUsername(room, move.player) : null, won ? "win" : "draw"),
       });
     } else {
-      // The turn clock starts with the first move (like on the client)
       armCaroTimer(room, gameState, io);
     }
   });
@@ -199,13 +198,12 @@ function registerCaroEvents(socket: GameSocket, io: GameIO) {
     if (!gameState) return;
 
     // Only a real timeout counts: the claimed loser must be on turn and their clock must have run out
-    // (the clock starts with the first move, like on the client)
+    // (the clock runs from the game start, first move included)
     const turnStartedAt = caroTurnStartedAt.get(roomId);
     const isPlayer = room.players.some((p) => p.socketId === socket.id);
     if (
       !isPlayer ||
       losingPlayer !== gameState.currentTurn ||
-      gameState.moveHistory.length === 0 ||
       turnStartedAt === undefined ||
       Date.now() - turnStartedAt < TURN_TIMEOUT_MS
     ) {
@@ -224,9 +222,11 @@ export const caroModule: GameModule = {
   start(room, io) {
     const gameState = createInitialCaroState();
     caroStates.set(room.id, gameState);
-    caroTurnStartedAt.delete(room.id);
+    caroTurnStartedAt.set(room.id, Date.now());
     clearCaroTimer(room.id);
     beginSignedMatch(room);
+    // The first player's turn clock runs from the start, so stalling before move one loses
+    armCaroTimer(room, gameState, io);
     io.to(room.id).emit("game_started", { room, gameState });
   },
   resync(room, socket) {

@@ -5,7 +5,7 @@ import type { Room } from "../../types";
 import type { GameIO, GameSocket } from "../../core/types";
 import type { GameModule } from "../types";
 import { mpStates, createInitialMonopolyState, MONOPOLY_MAX_PLAYERS } from "./state";
-import { mpLog, getNextActivePlayer, checkMonopolyWinner, monopolyScores } from "./rules";
+import { mpLog, getNextActivePlayer, checkMonopolyWinner, monopolyScores, armMonopolyTurnTimer, resetMonopolyTurnClock } from "./rules";
 import { beginSignedMatch, issueMatchResult } from "../../core/matchSignature";
 import { registerMonopolyEvents } from "./events";
 
@@ -53,6 +53,8 @@ function handleMonopolyLeave(room: Room, socket: GameSocket, io: GameIO) {
         state.winner = winnerId;
         state.turnPhase = "end";
         mpLog(state, `🏆 ${winner?.username || "Unknown"} wins the game!`);
+        resetMonopolyTurnClock(roomId);
+        delete state.turnDeadline;
         io.to(roomId).emit("mp_game_update", { gameState: { ...state } });
         io.to(roomId).emit("mp_game_over", {
           winnerId,
@@ -62,6 +64,8 @@ function handleMonopolyLeave(room: Room, socket: GameSocket, io: GameIO) {
           result: winner ? issueMatchResult(room, winner.username, "disconnect", monopolyScores(state)) : undefined,
         });
       } else {
+        // The turn may have passed to the next player: they get a fresh deadline
+        if (state.currentTurnPlayerId !== leavingPlayer.id) armMonopolyTurnTimer(room, state, io);
         io.to(roomId).emit("mp_game_update", { gameState: { ...state } });
       }
     }
@@ -81,6 +85,8 @@ export const monopolyModule: GameModule = {
     );
     mpStates.set(room.id, gameState);
     beginSignedMatch(room);
+    resetMonopolyTurnClock(room.id);
+    armMonopolyTurnTimer(room, gameState, io);
     io.to(room.id).emit("mp_game_started", { room, gameState });
   },
   resync(room, socket) {
@@ -92,6 +98,7 @@ export const monopolyModule: GameModule = {
   onPlayerLeave: handleMonopolyLeave,
   cleanup(roomId) {
     mpStates.delete(roomId);
+    resetMonopolyTurnClock(roomId);
   },
   registerEvents: registerMonopolyEvents,
 };

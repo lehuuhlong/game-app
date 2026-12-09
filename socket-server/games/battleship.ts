@@ -10,7 +10,73 @@ import { beginSignedMatch, issueMatchResult } from "../core/matchSignature";
 const GRID_SIZE = 10;
 const FLEET: Record<ShipType, number> = { carrier: 5, battleship: 4, cruiser: 3, submarine: 3, destroyer: 2 };
 
+/** Both players must submit a fleet within this long, or the one who did not loses. */
+const BS_PLACEMENT_MS = 120_000;
+/** The player on turn must fire within this long, or loses. */
+const BS_SHOT_MS = 60_000;
+
 const bsStates = new Map<string, BattleshipGameState>();
+/** Server-side placement / shot deadline per room (one timer at a time). */
+const bsTimers = new Map<string, NodeJS.Timeout>();
+/** Epoch ms when the current deadline expires (sent to the clients). */
+const bsDeadlines = new Map<string, number>();
+
+function clearBSTimer(roomId: string) {
+  const t = bsTimers.get(roomId);
+  if (t) clearTimeout(t);
+  bsTimers.delete(roomId);
+  bsDeadlines.delete(roomId);
+}
+
+/** Starts the deadline for the current phase; on expiry the staller loses through the normal end path. */
+function armBSTimer(room: Room, state: BattleshipGameState, io: GameIO) {
+  clearBSTimer(room.id);
+  if (state.phase === "finished") return;
+  const phase = state.phase;
+  const turn = state.currentTurnPlayerId;
+  const ms = phase === "placement" ? BS_PLACEMENT_MS : BS_SHOT_MS;
+  bsDeadlines.set(room.id, Date.now() + ms);
+  bsTimers.set(
+    room.id,
+    setTimeout(() => {
+      bsTimers.delete(room.id);
+      bsDeadlines.delete(room.id);
+      // Same match, still running, same phase and turn
+      if (bsStates.get(room.id) !== state || room.status !== "playing") return;
+      if (state.phase !== phase || state.currentTurnPlayerId !== turn) return;
+      finishBSOnTime(room, state, io);
+    }, ms),
+  );
+}
+
+/** Ends the game by timeout: whoever has not submitted a fleet (placement) or is on turn (battle) loses. */
+function finishBSOnTime(room: Room, state: BattleshipGameState, io: GameIO) {
+  clearBSTimer(room.id);
+  // Never sign a second result for a game that already has one
+  if (state.phase === "finished") return;
+  const stallers =
+    state.phase === "placement"
+      ? room.players.filter((p) => !state.players[p.id]?.ready)
+      : room.players.filter((p) => p.id === state.currentTurnPlayerId);
+  const winner = stallers.length === 1 ? room.players.find((p) => p.id !== stallers[0].id) : undefined;
+  room.status = "finished";
+  state.phase = "finished";
+  state.winner = winner ? winner.id : null;
+  state.currentTurnPlayerId = null;
+  // Nobody wins when both players stalled the placement (no result is recorded)
+  const result = winner ? issueMatchResult(room, winner.username, "timeout") : undefined;
+  room.players.forEach((p) => {
+    const other = room.players.find((x) => x.id !== p.id);
+    io.to(p.socketId).emit("bs_game_over", {
+      winnerId: winner ? winner.id : "",
+      winnerName: winner ? winner.username : "",
+      reason: "timeout",
+      enemyShips: other ? state.players[other.id].ships : undefined,
+      result,
+    });
+  });
+  console.log(`⏱ Battleship timeout in room ${room.id}`);
+}
 
 // ── Battleship helpers ────────────────────────────────────────────
 
@@ -41,6 +107,7 @@ function broadcastBSGameState(roomId: string, io: GameIO) {
       myState: state.players[p.id],
       enemyShots: state.players[other.id].shots,
       winner: state.winner,
+      turnDeadline: bsDeadlines.get(roomId),
     });
   });
 }
@@ -83,6 +150,7 @@ function handleBattleshipLeave(room: Room, socket: GameSocket, io: GameIO) {
   const stayingPlayer = room.players.find((p) => p.socketId !== socket.id);
 
   if (state && state.phase !== "finished" && leavingPlayer && stayingPlayer) {
+    clearBSTimer(roomId);
     room.status = "finished";
     state.phase = "finished";
     state.winner = stayingPlayer.id;
@@ -128,6 +196,7 @@ function registerBattleshipEvents(socket: GameSocket, io: GameIO) {
       state.phase = "battle";
       // Randomly decide who goes first
       state.currentTurnPlayerId = room.players[Math.random() > 0.5 ? 0 : 1].id;
+      armBSTimer(room, state, io);
     }
 
     broadcastBSGameState(roomId, io);
@@ -190,6 +259,7 @@ function registerBattleshipEvents(socket: GameSocket, io: GameIO) {
       state.winner = player.id;
       state.currentTurnPlayerId = null;
       room.status = "finished";
+      clearBSTimer(roomId);
 
       io.to(roomId).emit("bs_fire_result", {
         x,
@@ -216,6 +286,7 @@ function registerBattleshipEvents(socket: GameSocket, io: GameIO) {
       // Let's implement classic rules: if hit, same player fires again.
       const nextTurnId = (result === "hit" || result === "sunk") ? player.id : enemy.id;
       state.currentTurnPlayerId = nextTurnId;
+      armBSTimer(room, state, io);
 
       io.to(roomId).emit("bs_fire_result", {
         x,
@@ -224,6 +295,7 @@ function registerBattleshipEvents(socket: GameSocket, io: GameIO) {
         shipType: hitShipType,
         nextTurnPlayerId: nextTurnId,
         firedBy: player.id,
+        turnDeadline: bsDeadlines.get(roomId),
       });
     }
   });
@@ -236,8 +308,10 @@ export const battleshipModule: GameModule = {
   start(room, io) {
     const p1Id = room.players[0].id;
     const p2Id = room.players[1].id;
-    bsStates.set(room.id, createInitialBSState(p1Id, p2Id));
+    const state = createInitialBSState(p1Id, p2Id);
+    bsStates.set(room.id, state);
     beginSignedMatch(room);
+    armBSTimer(room, state, io);
     broadcastBSGameState(room.id, io);
   },
   resync(room, _socket, io) {
@@ -247,6 +321,7 @@ export const battleshipModule: GameModule = {
   onPlayerLeave: handleBattleshipLeave,
   cleanup(roomId) {
     bsStates.delete(roomId);
+    clearBSTimer(roomId);
   },
   registerEvents: registerBattleshipEvents,
 };

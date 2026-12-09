@@ -298,6 +298,8 @@ export interface MonopolyGameState {
   shieldedSpaces?: number[];
   pendingChanceTarget?: MonopolyChanceTarget | null;
   lastChanceEvent?: MonopolyChanceEvent | null;
+  /** Epoch ms (server clock) when the current turn expires. */
+  turnDeadline?: number;
 }
 
 // ── Chess types ──────────────────────────────────────────────────
@@ -561,6 +563,8 @@ export interface ServerToClientEvents {
     myState: BattleshipPlayerState;
     enemyShots: { x: number; y: number; result: "hit" | "miss" | "sunk" }[];
     winner: string | null;
+    /** Epoch ms (server clock) when the placement / shot deadline expires. */
+    turnDeadline?: number;
   }) => void;
   bs_fire_result: (data: {
     x: number;
@@ -569,6 +573,8 @@ export interface ServerToClientEvents {
     shipType?: ShipType;
     nextTurnPlayerId: string;
     firedBy: string;
+    /** Epoch ms (server clock) when the next shot's deadline expires. */
+    turnDeadline?: number;
   }) => void;
   bs_game_over: (data: { winnerId: string; winnerName: string; enemyShips?: ShipPlacement[]; reason?: string; result?: SignedMatchResult }) => void;
 
