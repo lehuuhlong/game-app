@@ -2028,6 +2028,7 @@
       "lost": "游戏结束！",
       "clearedIn": "用时 {time} 扫清",
       "hitMine": "你踩到地雷了！",
+      "unverified": "与服务器的连接中断，本局无法验证。",
       "saved": "成绩已保存",
       "switchTitle": "游戏进行中",
       "switchBody": "切换到<level></level>将结束当前对局。继续吗？",

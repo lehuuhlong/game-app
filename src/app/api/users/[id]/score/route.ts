@@ -17,7 +17,8 @@ import { requireOwner } from '@/lib/authSession';
 import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
 import { isProgressiveGame, isScoreGame } from '@/config/gameRules';
-import { checkReplay, isReplayedGame } from '@/lib/replay';
+import { checkReplay, isReplayedGame, replayMode } from '@/lib/replay';
+import { checkMinesweeperLog } from '@/lib/minesweeperServer';
 import { CONTINUE_RULES } from '@/config/progression/continues';
 import { paidContinues } from '@/lib/progression/actions';
 import { recordOpsEvent } from '@/lib/opsLog';
@@ -151,6 +152,11 @@ export async function PATCH(
     const replayRejection = checkReplay(game, scoreClaims, body, 'score', paid);
     if (replayRejection) {
       return NextResponse.json({ error: replayRejection }, { status: 400 });
+    }
+    // Minesweeper: the log must be the one the act route answered (its mines are server-only).
+    if (game === 'minesweeper') {
+      const minesLog = await checkMinesweeperLog(scoreClaims, body, 'score', replayMode());
+      if (minesLog.rejection) return NextResponse.json({ error: minesLog.rejection }, { status: 400 });
     }
 
     const reportedDuration =

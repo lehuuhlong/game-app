@@ -2028,6 +2028,7 @@
       "lost": "ゲームオーバー！",
       "clearedIn": "{time}でクリア",
       "hitMine": "地雷を踏んだ！",
+      "unverified": "サーバーとの接続が切れたため、このゲームは検証できません。",
       "saved": "スコアを保存しました",
       "switchTitle": "プレイ中です",
       "switchBody": "<level></level>に切り替えると今のゲームは終了します。続けますか？",

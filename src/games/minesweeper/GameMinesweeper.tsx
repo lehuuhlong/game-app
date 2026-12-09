@@ -105,6 +105,20 @@ export function GameMinesweeper() {
   const t = useTranslations('play.minesweeper');
   const tc = useTranslations('play.common');
   const daily = useDailyMode();
+  const { user, refreshUser } = useAuth();
+  const { startSession, getSessionToken, ensureSessionToken, getSeed } = useGameSession('minesweeper');
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+  /**
+   * The run's token for the act route (server mode). Never starts a new run: a board with a
+   * seed always has the token it came with, so none means the run is gone.
+   */
+  const getRunToken = useCallback(async () => {
+    if (!getSessionToken()) return null;
+    return ensureSessionToken(userRef.current?.id, userRef.current?.username);
+  }, [getSessionToken, ensureSessionToken]);
   const {
     board,
     gameStatus,
@@ -116,28 +130,28 @@ export function GameMinesweeper() {
     chordReveal,
     restart: restartGame,
     revive,
+    endRun,
     changeDifficulty,
     setRunSeed,
     getActions,
     isGameInProgress,
-  } = useMinesweeper(((daily?.difficulty as Difficulty | null) ?? 'beginner'));
-
-  const { user, refreshUser } = useAuth();
-  const { startSession, getSessionToken, ensureSessionToken, getSeed } = useGameSession('minesweeper');
+    unverified,
+    minesShown,
+  } = useMinesweeper((daily?.difficulty as Difficulty | null) ?? 'beginner', { getToken: getRunToken });
   const [showLogin, setShowLogin] = useState(false);
   const scoreSavedRef = useRef(false);
   // The match is posted once; a guest win waits (scoreSavedRef unset) until the player signs in.
   const matchRecordedRef = useRef(false);
-  const userRef = useRef(user);
-  useEffect(() => {
-    userRef.current = user;
-  }, [user]);
 
-  /** Every board is a new run: a new run token, whose seed places the board's mines. */
+  /**
+   * Every board is a new run: a new run token. Its seed puts the board in server mode (the
+   * mines stay on the server); a board without a token (offline, or practice after the Daily
+   * attempt) is played locally and saves nothing.
+   */
   const newRun = useCallback(async () => {
     const u = userRef.current;
-    await startSession(u?.id, u?.username, true);
-    const seed = getSeed();
+    const token = await startSession(u?.id, u?.username, true);
+    const seed = token ? getSeed() : null;
     if (seed) setRunSeed(seed);
   }, [startSession, getSeed, setRunSeed]);
 
@@ -166,6 +180,8 @@ export function GameMinesweeper() {
       resetContinue();
       return;
     }
+    // A run that could not be verified has nothing to continue.
+    if (unverified) return;
     void offerContinue({
       stage: difficulty === 'expert' ? 3 : difficulty === 'intermediate' ? 2 : 1,
       getToken: () => ensureSessionToken(user?.id, user?.username),
@@ -175,8 +191,13 @@ export function GameMinesweeper() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- offer once per loss
   }, [lost]);
-  // A loss only ends the run once the continue offer is settled.
-  const gameOver = gameStatus === 'won' || (lost && cont.settled);
+  // A loss only ends the run once the continue offer is settled (or the run could not be verified).
+  const gameOver = gameStatus === 'won' || (lost && (cont.settled || unverified));
+  // The run is over for good: the server now shows the whole layout.
+  const runSettled = lost && cont.settled;
+  useEffect(() => {
+    if (runSettled) endRun();
+  }, [runSettled, endRun]);
 
   // ── Login prompt on game end (if not logged in) ─────────────────
   useEffect(() => {
@@ -404,6 +425,7 @@ export function GameMinesweeper() {
                   key={`${difficulty}-${cell.row}-${cell.col}`}
                   cell={cell}
                   gameOver={gameOver}
+                  minesShown={minesShown}
                   onReveal={revealCell}
                   onFlag={toggleFlag}
                   onChord={chordReveal}
@@ -439,7 +461,7 @@ export function GameMinesweeper() {
                   <div className="text-center">
                     <h2 className="font-hand text-[1.8rem] font-bold leading-none">{gameStatus === 'won' ? t('won') : t('lost')}</h2>
                     <p className="mt-1.5 text-sm text-[#5b5230]">
-                      {gameStatus === 'won' ? t('clearedIn', { time: formatTime(elapsedTime) }) : t('hitMine')}
+                      {gameStatus === 'won' ? t('clearedIn', { time: formatTime(elapsedTime) }) : unverified ? t('unverified') : t('hitMine')}
                     </p>
                     {gameStatus === 'won' && user && <p className="mt-1 font-hand text-[14px] font-bold text-accent">{t('saved')}</p>}
                   </div>

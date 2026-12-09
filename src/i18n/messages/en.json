@@ -2028,6 +2028,7 @@
       "lost": "Game Over!",
       "clearedIn": "Cleared in {time}",
       "hitMine": "You hit a mine!",
+      "unverified": "Lost touch with the server, so this game can't be verified.",
       "saved": "Score saved",
       "switchTitle": "Game in progress",
       "switchBody": "Switching to <level></level> will end your current game. Continue?",

@@ -2028,6 +2028,7 @@
       "lost": "게임 오버!",
       "clearedIn": "{time} 만에 클리어",
       "hitMine": "지뢰를 밟았어요!",
+      "unverified": "서버와 연결이 끊겨 이 게임은 확인할 수 없습니다.",
       "saved": "점수 저장됨",
       "switchTitle": "게임 진행 중",
       "switchBody": "<level></level>(으)로 바꾸면 지금 게임이 끝나요. 계속할까요?",

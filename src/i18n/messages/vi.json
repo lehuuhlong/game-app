@@ -2028,6 +2028,7 @@
       "lost": "Thua rồi!",
       "clearedIn": "Hoàn thành trong {time}",
       "hitMine": "Bạn đã đạp phải mìn!",
+      "unverified": "Mất kết nối với máy chủ nên ván này không thể xác minh.",
       "saved": "Đã lưu điểm",
       "switchTitle": "Ván đang chơi dở",
       "switchBody": "Chuyển sang <level></level> sẽ kết thúc ván hiện tại. Tiếp tục?",

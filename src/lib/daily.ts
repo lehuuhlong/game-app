@@ -126,14 +126,21 @@ export interface Scored {
  * Turn a finished run into its ranked value. `data` is the match gameData + score + result.
  * Shared with the Weekly Tournament (src/lib/weekly.ts), which ranks by the same rules.
  */
-export function scoreRun(rule: DailyGameRule, claims: SessionClaims, data: Record<string, unknown>, elapsedSec: number): Scored {
+export function scoreRun(
+  rule: DailyGameRule,
+  claims: SessionClaims,
+  data: Record<string, unknown>,
+  elapsedSec: number,
+  serverLogMatches = true
+): Scored {
   const timeSec = Math.max(1, Math.round(elapsedSec));
   const base: Scored = { outcome: 'unverified', rankValue: null, score: null, timeSec, guesses: null };
   if (rule.difficulty) {
     const reported = String(data.difficulty ?? data.level ?? '').toLowerCase();
     if (reported !== rule.difficulty) return base;
   }
-  if (!replayPasses(rule.id, claims, data)) return base;
+  // Minesweeper: the log must also be the one the act route answered (checkMinesweeperLog).
+  if (!serverLogMatches || !replayPasses(rule.id, claims, data)) return base;
 
   // A reported loss is never a win: the Sudoku and Minesweeper verifiers skip a loss (nothing to
   // prove), so `won: true` next to `result: 'loss'` would otherwise rank an unsolved board.
@@ -180,14 +187,15 @@ export interface DailyFinish {
 export async function finishDailyRun(
   claims: SessionClaims,
   data: Record<string, unknown>,
-  elapsedSec: number
+  elapsedSec: number,
+  serverLogMatches = true
 ): Promise<DailyFinish | null> {
   if (!claims.day || claims.userSegment === 'guest' || !mongoose.Types.ObjectId.isValid(claims.userSegment)) return null;
   try {
     const rule = dailyRuleFor(claims.day);
     if (rule.id !== claims.gameType) return null;
     const userId = new mongoose.Types.ObjectId(claims.userSegment);
-    const scored = scoreRun(rule, claims, data, elapsedSec);
+    const scored = scoreRun(rule, claims, data, elapsedSec, serverLogMatches);
 
     // A run that did not verify earns nothing and breaks the streak.
     const verified = scored.outcome !== 'unverified';
