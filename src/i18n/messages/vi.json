@@ -1045,6 +1045,7 @@
     "roomCodeEmpty": "Hãy nhập mã phòng.",
     "roomCodeLength": "Mã phòng gồm 6 chữ cái hoặc chữ số.",
     "roomNotFound": "Không tìm thấy phòng.",
+    "roomGone": "Trận đã kết thúc hoặc phòng đã đóng khi bạn vắng mặt.",
     "roomFull": "Phòng đã đầy.",
     "roomStarted": "Phòng này đã bắt đầu chơi.",
     "nameInRoom": "Đã có người chơi trùng tên trong phòng.",
@@ -2140,7 +2141,11 @@
       "draw": "Hòa",
       "victoryPlain": "Chiến thắng",
       "resigned": "Bạn đã đầu hàng.",
-      "connectedSoon": "Đã đủ 2/2 người — sắp bắt đầu!"
+      "connectedSoon": "Đã đủ 2/2 người — sắp bắt đầu!",
+      "connectionLost": "Mất kết nối — đang kết nối lại…",
+      "opponentAway": "Đối thủ mất kết nối — chờ {s} giây",
+      "rematchSent": "Đã đề nghị chơi lại — đang chờ đối thủ…",
+      "rematchFrom": "{name} muốn chơi lại"
     },
     "caro": {
       "subtitleBot": "5 quân liên tiếp để thắng — luyện với bot • không giới hạn giờ",

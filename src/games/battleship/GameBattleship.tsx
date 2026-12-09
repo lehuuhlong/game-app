@@ -10,6 +10,7 @@ import { SHIP_COLORS } from './types';
 import { HeadToHeadBadge } from '@/components/shared/HeadToHeadBadge';
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 import { useRoomDeepLink } from '@/lib/roomDeepLink';
+import { RoomLinkNotice, RematchFromNote } from '@/components/shared/RoomLinkNotice';
 import { useWarmSocket } from '@/hooks/useRoomRequest';
 import { isTypingTarget } from '@/lib/keyTargets';
 import { useTranslations } from 'next-intl';
@@ -57,6 +58,7 @@ export function GameBattleship() {
     readyUp,
     fire,
     restart,
+    link,
     leaveRoom,
     joinRoom: hookJoinRoom,
     roomPending,
@@ -184,7 +186,6 @@ export function GameBattleship() {
 
   const handleRematch = () => {
     restart();
-    setScreen('playing');
   };
 
   // Ships remaining count
@@ -317,6 +318,7 @@ export function GameBattleship() {
         {/* ── PLAYING / FINISHED ─────────────────────────────────── */}
         {(screen === 'playing' || screen === 'finished') && (
           <div className="w-full flex flex-col items-center gap-8">
+            <RoomLinkNotice link={link} className="w-full" />
             {/* Top Bar */}
             <div className="sheet relative flex w-full flex-col items-center justify-between gap-4 rounded-[6px] p-4 md:flex-row">
               <div className="flex items-center gap-4">
@@ -412,13 +414,17 @@ export function GameBattleship() {
                       </div>
                     </div>
 
-                    <button
-                      onClick={handleRematch}
-                      disabled={!room || room.players.length < 2}
-                      className={`${BTN_PRIMARY} w-full px-8 md:w-auto`}
-                    >
-                      {room && room.players.length >= 2 ? tr('playAgain') : tr('waiting')}
-                    </button>
+                    <div className="flex w-full flex-col items-center gap-2 md:w-auto">
+                      <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
+                      <button
+                        onClick={handleRematch}
+                        disabled={!room || room.players.length < 2 || link.rematchSent || link.lost}
+                        aria-busy={link.rematchSent}
+                        className={`${BTN_PRIMARY} w-full px-8 md:w-auto`}
+                      >
+                        {link.rematchSent ? tr('rematchSent') : room && room.players.length >= 2 ? tr('playAgain') : tr('waiting')}
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               )}

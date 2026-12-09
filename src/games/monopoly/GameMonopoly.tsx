@@ -8,6 +8,7 @@ import { useMonopoly } from './useMonopoly';
 import { MonopolyBoard } from './MonopolyBoard';
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 import { useRoomDeepLink } from '@/lib/roomDeepLink';
+import { RoomLinkNotice } from '@/components/shared/RoomLinkNotice';
 import { useWarmSocket } from '@/hooks/useRoomRequest';
 import { useTranslations } from 'next-intl';
 import { useErrorText } from '@/i18n/errorText';
@@ -57,6 +58,7 @@ export function GameMonopoly() {
     declareBankruptcy,
     endTurn,
     restart,
+    link,
     dismissMonopolyCelebration,
     worldTourTravel,
     hostWorldCup,
@@ -204,6 +206,8 @@ export function GameMonopoly() {
           </div>
         )}
 
+        <RoomLinkNotice link={link} className="w-full" />
+
         <AnimatePresence mode="wait">
           {/* ── LOBBY SCREEN (Synchronized with Caro / Battleship / Word Chain) ── */}
           {screen === 'lobby' && (
@@ -347,6 +351,8 @@ export function GameMonopoly() {
                 onEndTurn={endTurn}
                 onLeaveRoom={handleLeaveRoom}
                 onRematch={handleRematch}
+                rematchSent={link.rematchSent}
+                rematchFrom={link.rematchFrom}
                 isFinished={screen === 'finished'}
                 buyOffer={buyOffer}
                 upgradeOffer={upgradeOffer}

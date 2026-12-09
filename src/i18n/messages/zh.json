@@ -1045,6 +1045,7 @@
     "roomCodeEmpty": "请输入房间码。",
     "roomCodeLength": "房间码由 6 个字母或数字组成。",
     "roomNotFound": "找不到房间。",
+    "roomGone": "你离开期间，对局已结束或房间已关闭。",
     "roomFull": "房间已满。",
     "roomStarted": "这个房间的游戏已经开始了。",
     "nameInRoom": "房间里已有同名玩家。",
@@ -2140,7 +2141,11 @@
       "draw": "平局",
       "victoryPlain": "胜利",
       "resigned": "你认输了。",
-      "connectedSoon": "2/2 名玩家已连接——即将开始！"
+      "connectedSoon": "2/2 名玩家已连接——即将开始！",
+      "connectionLost": "连接中断——正在重新连接…",
+      "opponentAway": "对手已断线——等待 {s} 秒",
+      "rematchSent": "已请求再来一局——等待对手…",
+      "rematchFrom": "{name} 想再来一局"
     },
     "caro": {
       "subtitleBot": "连成 5 子获胜——人机练习 • 不限时",

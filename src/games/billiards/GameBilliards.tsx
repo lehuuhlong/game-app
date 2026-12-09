@@ -16,6 +16,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
 import { useWarmSocket } from "@/hooks/useRoomRequest";
+import { RoomLinkNotice, RematchFromNote } from "@/components/shared/RoomLinkNotice";
 import { isActivationTarget, isTypingTarget } from "@/lib/keyTargets";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
 import { ResultNote } from "@/components/notebook/ResultNote";
@@ -816,6 +817,7 @@ export function GameBilliards() {
       )}
 
       <div className="flex flex-col items-center gap-4">
+      <RoomLinkNotice link={multiplayer.link} className="w-full" />
       {/* ── Header ──────────────────────────────────────────────── */}
       <div className="w-full flex items-center justify-between gap-4">
         <div>
@@ -981,12 +983,19 @@ export function GameBilliards() {
                 !winReason?.includes("Opponent") &&
                 !winReason?.includes("disconnect") ? (
                   <>
-                    <button type="button" onClick={handleRestart} className={`${BTN_PRIMARY} w-full`}>
+                    <RematchFromNote from={multiplayer.link.rematchSent ? null : multiplayer.link.rematchFrom} />
+                    <button
+                      type="button"
+                      onClick={handleRestart}
+                      disabled={multiplayer.link.rematchSent || multiplayer.link.lost}
+                      aria-busy={multiplayer.link.rematchSent}
+                      className={`${BTN_PRIMARY} w-full`}
+                    >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                         <polyline points="1 4 1 10 7 10" />
                         <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                       </svg>
-                      {tr("playAgain")}
+                      {multiplayer.link.rematchSent ? tr("rematchSent") : tr("playAgain")}
                     </button>
                     <button type="button" onClick={multiplayer.leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
                       {t("backToLobby")}

@@ -19,6 +19,8 @@ import type { SignedMatchResult } from "@/types/socket";
 import { isSignedRecorder, relayedStats, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
 import { useRoomRequest, useWarmSocket } from "@/hooks/useRoomRequest";
+import { useRoomLink } from "@/hooks/useRoomLink";
+import { RoomLinkNotice, RematchFromNote } from "@/components/shared/RoomLinkNotice";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
 
@@ -307,7 +309,7 @@ export function GameCaro() {
       }
     });
 
-    socket.on("game_started", ({ room }: any) => {
+    socket.on("game_started", ({ room, gameState }: any) => {
       // Determine my symbol: first player in room = X, second = O
       const idx = room.players.findIndex((p: any) => p.id === myPlayerIdRef.current);
       mySymbolRef.current = idx === 0 ? "X" : "O";
@@ -332,7 +334,22 @@ export function GameCaro() {
       moveCountRef.current = 0;
       setWinnerMsg("");
       setScreen("playing");
-      // Timer starts after first move — don't start yet
+      // A resync after a reconnect carries the moves already played: restore them
+      const played = gameState?.moveHistory?.length ?? 0;
+      if (played > 0 && Array.isArray(gameState.board)) {
+        const restored: CellValue[][] = gameState.board.map((r: CellValue[]) => [...r]);
+        const last = gameState.moveHistory[played - 1];
+        boardRef.current = restored;
+        currentTurnRef.current = gameState.currentTurn === "O" ? "O" : "X";
+        gameStartedRef.current = true;
+        moveCountRef.current = played;
+        setBoard(restored);
+        setCurrentTurn(currentTurnRef.current);
+        setMoveCount(played);
+        if (last) setLastMove({ row: last.x, col: last.y });
+        startTimer();
+      }
+      // Otherwise the timer starts after the first move — don't start yet
     });
 
     socket.on("move_made", ({ move, gameState }: any) => {
@@ -391,7 +408,7 @@ export function GameCaro() {
     roomIdRef.current = id;
     setRoomId(id);
     setupSocket(socket);
-    roomRequest.begin(socket);
+    roomRequest.begin(socket, setJoinError);
     socket.emit("join_room", {
       roomId: id,
       gameType: "caro",
@@ -464,26 +481,30 @@ export function GameCaro() {
     setJoinError("");
   };
 
+  // Asking for a rematch only sends the vote: game_started (after both agreed) resets the board
   const handleRematch = () => {
     if (fallbackSubmitTimerRef.current) {
       clearTimeout(fallbackSubmitTimerRef.current);
       fallbackSubmitTimerRef.current = null;
     }
     matchSubmittedToApiRef.current = true;
-    stopTimer();
     socketRef.current?.emit("restart_game", { roomId: roomIdRef.current });
-    boardRef.current = makeEmptyBoard();
-    currentTurnRef.current = "X";
-    gameStartedRef.current = false;
-    setBoard(makeEmptyBoard());
-    setCurrentTurn("X");
-    setWinningCells([]);
-    setLastMove(null);
-    setMoveCount(0);
-    moveCountRef.current = 0;
-    setWinnerMsg("");
-    setScreen("playing");
   };
+
+  // Connection loss, the opponent's grace window and rematch votes (shared with the other 1v1 games)
+  const link = useRoomLink({
+    socketRef,
+    roomIdRef,
+    gameType: "caro",
+    active: screen !== "lobby",
+    username: user?.username,
+    restartEvents: ["game_started"],
+    onGone: (_reason, message) => {
+      if (screenRef.current === "finished") return;
+      handleLeaveRoom();
+      setJoinError(message);
+    },
+  });
 
   const isMyTurn = currentTurn === mySymbolRef.current;
   const timerPercent = (timeLeft / TURN_SECONDS) * 100;
@@ -511,6 +532,8 @@ export function GameCaro() {
               : t("subtitle", { seconds: TURN_SECONDS })}
           </p>
         </div>
+
+        <RoomLinkNotice link={link} className="w-full" />
 
         {/* ── PRACTICE VS BOT ───────────────────────────────────── */}
         {botGame && (
@@ -640,12 +663,14 @@ export function GameCaro() {
                   title={resultOutcome === "win" ? tr("victory") : resultOutcome === "draw" ? tr("drawGame") : tr("defeat")}
                   detail={winnerMsg ? t(`result.${winnerMsg}`) : ""}
                 >
+                  <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
                   <button
                     onClick={handleRematch}
-                    disabled={players.length < 2}
+                    disabled={players.length < 2 || link.rematchSent || link.lost}
+                    aria-busy={link.rematchSent}
                     className={`${BTN_PRIMARY} w-full`}
                   >
-                    {players.length < 2 ? tr("waiting") : tr("rematch")}
+                    {link.rematchSent ? tr("rematchSent") : players.length < 2 ? tr("waiting") : tr("rematch")}
                   </button>
                   <button onClick={handleLeaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
                     {tr("leaveRoom")}

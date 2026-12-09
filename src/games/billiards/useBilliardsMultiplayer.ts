@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Socket } from "socket.io-client";
 import { connectGameSocket } from "@/lib/gameSocket";
 import { useRoomRequest } from "@/hooks/useRoomRequest";
+import { useRoomLink } from "@/hooks/useRoomLink";
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -63,6 +64,8 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
 
   const socketRef = useRef<GameSocket | null>(null);
   const roomIdRef = useRef<string>("");
+  // The rack has a result on screen: a rejoin must not throw the player to the lobby
+  const rackOverRef = useRef(false);
   const playerIdRef = useRef<string>("");
   const screenRef = useRef<MultiplayerScreen>("lobby");
   const myPlayerNumRef = useRef<1 | 2 | null>(null);
@@ -154,6 +157,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
       originalPlayersRef.current = [...r.players];
       setRoomId(r.id);
       roomIdRef.current = r.id;
+      rackOverRef.current = false;
 
       const currentPId = playerIdRef.current;
       const isP1 =
@@ -170,6 +174,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     });
 
     socket.on("billiards_game_over", ({ winner, reason, result }) => {
+      rackOverRef.current = true;
       optionsRef.current.onGameOver?.({ winner, reason });
       if (result) optionsRef.current.onMatchResult?.(result);
     });
@@ -211,6 +216,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     });
 
     socket.on("billiards_game_restarted", () => {
+      rackOverRef.current = false;
       optionsRef.current.onGameRestarted?.();
     });
 
@@ -248,7 +254,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
 
     const socket = getSocket();
     setupSocket(socket);
-    roomRequest.begin(socket);
+    roomRequest.begin(socket, setJoinError);
 
     socket.emit("join_room", {
       roomId: code,
@@ -276,7 +282,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
 
       const socket = getSocket();
       setupSocket(socket);
-      roomRequest.begin(socket);
+      roomRequest.begin(socket, setJoinError);
 
       socket.emit("join_room", {
         roomId: cleanCode,
@@ -314,6 +320,21 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
       socketRef.current.emit("billiards_restart", { roomId: roomIdRef.current });
     }
   }, [room]);
+
+  // Connection loss, the opponent's grace window and rematch votes (shared with the other 1v1 games)
+  const link = useRoomLink({
+    socketRef,
+    roomIdRef,
+    gameType: "billiards",
+    active: screen !== "lobby",
+    username,
+    restartEvents: ["billiards_game_started", "billiards_game_restarted"],
+    onGone: (_reason, message) => {
+      if (rackOverRef.current) return;
+      leaveRoom();
+      setJoinError(message);
+    },
+  });
 
   // ── Relay Emitters ───────────────────────────────────────────────────
   const sendAim = useCallback((data: { cueAngle: number; aimDir: { x: number; y: number }; power: number }) => {
@@ -423,6 +444,7 @@ export function useBilliardsMultiplayer(options: UseBilliardsMultiplayerOptions 
     openSocket: getSocket,
     leaveRoom,
     restartOnlineGame,
+    link,
     sendAim,
     sendShoot,
     sendSettled,

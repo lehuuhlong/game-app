@@ -148,6 +148,7 @@ const EXACT: Record<string, string> = {
   "Please enter a room code.": "roomCodeEmpty",
   "Room codes have 6 letters or digits.": "roomCodeLength",
   "Room not found.": "roomNotFound",
+  "The match ended or the room closed while you were away.": "roomGone",
   "Room is full.": "roomFull",
   "Game has already started in this room.": "roomStarted",
   "A player with this name is already in the room.": "nameInRoom",

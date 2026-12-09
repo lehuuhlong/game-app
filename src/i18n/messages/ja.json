@@ -1045,6 +1045,7 @@
     "roomCodeEmpty": "ルームコードを入力してください。",
     "roomCodeLength": "ルームコードは6文字の英数字です。",
     "roomNotFound": "ルームが見つかりません。",
+    "roomGone": "離れている間に対戦が終わったか、ルームが閉じられました。",
     "roomFull": "ルームは満員です。",
     "roomStarted": "このルームではすでにゲームが始まっています。",
     "nameInRoom": "同じ名前のプレイヤーがすでにルームにいます。",
@@ -2140,7 +2141,11 @@
       "draw": "引き分け",
       "victoryPlain": "勝利",
       "resigned": "投了しました。",
-      "connectedSoon": "2/2人そろいました — まもなく開始！"
+      "connectedSoon": "2/2人そろいました — まもなく開始！",
+      "connectionLost": "接続が切れました — 再接続中…",
+      "opponentAway": "相手の接続が切れました — あと{s}秒待ちます",
+      "rematchSent": "再戦を申し込みました — 相手を待っています…",
+      "rematchFrom": "{name} が再戦を希望しています"
     },
     "caro": {
       "subtitleBot": "5つ並べたら勝ち — ボットと練習 • 時間無制限",

@@ -19,6 +19,7 @@ import type {
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms, clearRoomStartTimer } from "../core/rooms";
 import { signDuelResult } from "../core/matchSignature";
+import { clearRematchVotes } from "../core/rematch";
 import type { GameEventContext, GameModule } from "./types";
 
 const COUNTDOWN_MS = 3_500;
@@ -243,6 +244,7 @@ function registerTypeCometEvents(socket: GameSocket, io: GameIO, ctx: GameEventC
     }
     tcRematchVotes.delete(room.id);
     room.status = "playing";
+    clearRematchVotes(room.id);
     clearRoomStartTimer(room.id);
     typeCometModule.start(room, io);
     broadcastLobbies?.();

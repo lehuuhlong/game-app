@@ -1045,6 +1045,7 @@
     "roomCodeEmpty": "Please enter a room code.",
     "roomCodeLength": "Room codes have 6 letters or digits.",
     "roomNotFound": "Room not found.",
+    "roomGone": "The match ended or the room closed while you were away.",
     "roomFull": "Room is full.",
     "roomStarted": "Game has already started in this room.",
     "nameInRoom": "A player with this name is already in the room.",
@@ -2140,7 +2141,11 @@
       "draw": "Draw",
       "victoryPlain": "Victory",
       "resigned": "You resigned.",
-      "connectedSoon": "2/2 players connected — starting soon!"
+      "connectedSoon": "2/2 players connected — starting soon!",
+      "connectionLost": "Connection lost — reconnecting…",
+      "opponentAway": "Opponent disconnected — waiting {s}s",
+      "rematchSent": "Rematch requested — waiting for opponent…",
+      "rematchFrom": "{name} wants a rematch"
     },
     "caro": {
       "subtitleBot": "5 in a row to win — practice vs bot • untimed",
