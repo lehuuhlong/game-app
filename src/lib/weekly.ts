@@ -148,7 +148,7 @@ export async function finishWeeklyRun(
   claims: SessionClaims,
   data: Record<string, unknown>,
   elapsedSec: number,
-  serverLogMatches = true
+  serverLogMatches?: boolean
 ): Promise<WeeklyFinish | null> {
   if (!claims.week || !claims.attempt || !isObjectId(claims.userSegment)) return null;
   try {

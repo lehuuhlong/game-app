@@ -23,7 +23,11 @@ import type { SessionClaims } from '@/lib/gameSession';
 import { currentKey, hmac } from '@/lib/serverKeys';
 import MinesweeperRun from '@/models/MinesweeperRun';
 
-/** The seed a run's mines are placed from (hex). Never sent to the player of a live run. */
+/**
+ * The seed a run's mines are placed from (hex). Never sent to the player of a live run.
+ * Keyed by the current `seed` key: rotating GAME_SESSION_SECRET changes the boards of live
+ * runs and of earlier Daily replays (the same holds for Wordle answers).
+ */
 export function minesweeperMineSeed(runSeed: string): string {
   return hmac(currentKey('seed').key, `minesweeper-mines:${runSeed}`).toString('hex');
 }
@@ -105,6 +109,33 @@ const sameAction = (a: unknown, b: readonly unknown[]) =>
 
 export const sameActions = (a: readonly unknown[], b: readonly unknown[]) =>
   a.length === b.length && a.every((x, i) => Array.isArray(b[i]) && sameAction(x, b[i] as unknown[]));
+
+export type HistoryCheck = 'ok' | 'conflict' | 'ended';
+
+/**
+ * Check the client's `prior` against the run's stored history BEFORE anything is replayed, so
+ * no answer (not even an error) can depend on the mines of a branch the run never played.
+ * 'ok' when the stored list equals `prior`, or equals `prior + action` (a network retry of the
+ * last step); 'ended' when the run was ended and `action` is a new step; 'conflict' otherwise.
+ * Only lengths and plain values are compared, so a made-up history costs no replay.
+ */
+export async function checkHistory(
+  runId: string,
+  difficulty: Difficulty,
+  prior: MinesweeperAction[],
+  action: MinesweeperAction | null,
+): Promise<HistoryCheck> {
+  await dbConnect();
+  const stored = await MinesweeperRun.findOne({ runId }).select('difficulty actions ended').lean();
+  if (!stored) return prior.length === 0 ? 'ok' : 'conflict';
+  if (stored.difficulty !== difficulty || !Array.isArray(stored.actions)) return 'conflict';
+  const actions = stored.actions as unknown[];
+  if (actions.length === prior.length && sameActions(actions, prior)) {
+    return action && stored.ended ? 'ended' : 'ok';
+  }
+  if (action && actions.length === prior.length + 1 && sameActions(actions, [...prior, action])) return 'ok';
+  return 'conflict';
+}
 
 export type RecordResult = 'ok' | 'conflict' | 'ended';
 

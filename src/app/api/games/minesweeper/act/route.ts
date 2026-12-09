@@ -6,8 +6,9 @@
  * Returns: { status, cells: [row, col, adjacentMines][], hit?: [row, col], mines?: [row, col][] }
  * (`mines` only once the game is over for good: a win, a loss with no continue left, or "x").
  *
- * See src/lib/minesweeperServer.ts. Each run has one action history (recordAction); rate
- * limited per IP.
+ * See src/lib/minesweeperServer.ts. `prior` is checked against the stored history before
+ * anything is replayed (checkHistory), and each run has one action history (recordAction);
+ * rate limited per IP.
  */
 
 import { NextResponse } from 'next/server';
@@ -15,7 +16,7 @@ import { checkUsableToken } from '@/lib/gameSession';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { DIFFICULTIES, type MinesweeperAction } from '@/games/minesweeper/engine';
 import type { Difficulty } from '@/games/minesweeper/types';
-import { actReviveCap, answerAction, minesweeperMineSeed, recordAction } from '@/lib/minesweeperServer';
+import { actReviveCap, answerAction, checkHistory, minesweeperMineSeed, recordAction } from '@/lib/minesweeperServer';
 
 /** Longest action history a run may build (no real game comes close). */
 const MAX_ACTIONS = 5_000;
@@ -58,6 +59,14 @@ export async function POST(request: Request) {
     const end = isEnd(body?.action);
     if (!end && !isAction(body?.action)) return NextResponse.json({ error: 'Malformed action' }, { status: 400 });
     const action: MinesweeperAction | null = end ? null : (body.action as MinesweeperAction);
+
+    // The history is checked before any replay: a `prior` the run never played gets the same
+    // 409 whatever the mines are, so probing branches tells nothing (and costs no replay).
+    const history = await checkHistory(runId, difficulty, prior, action);
+    if (history === 'conflict') {
+      return NextResponse.json({ error: 'Action history does not match this game' }, { status: 409 });
+    }
+    if (history === 'ended') return NextResponse.json({ error: 'This game is over' }, { status: 400 });
 
     const answer = answerAction(minesweeperMineSeed(seed), difficulty, prior, action, actReviveCap(token.claims));
     if (!answer.ok) return NextResponse.json({ error: answer.error }, { status: 400 });

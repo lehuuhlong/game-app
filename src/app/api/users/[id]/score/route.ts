@@ -149,13 +149,16 @@ export async function PATCH(
         console.error('Could not read the paid continues of the run:', err);
       }
     }
-    const replayRejection = checkReplay(game, scoreClaims, body, 'score', paid);
+    // Every score submission is a win: a Minesweeper body claiming a loss must not skip the
+    // replay (which passes a loss) and still save a best time.
+    const replayBody = game === 'minesweeper' ? { ...body, result: 'win' } : body;
+    const replayRejection = checkReplay(game, scoreClaims, replayBody, 'score', paid);
     if (replayRejection) {
       return NextResponse.json({ error: replayRejection }, { status: 400 });
     }
     // Minesweeper: the log must be the one the act route answered (its mines are server-only).
     if (game === 'minesweeper') {
-      const minesLog = await checkMinesweeperLog(scoreClaims, body, 'score', replayMode());
+      const minesLog = await checkMinesweeperLog(scoreClaims, replayBody, 'score', replayMode());
       if (minesLog.rejection) return NextResponse.json({ error: minesLog.rejection }, { status: 400 });
     }
 

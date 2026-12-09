@@ -189,6 +189,8 @@ export function useMinesweeper(initialDifficulty: Difficulty = "beginner", optio
         if (gen !== genRef.current || stateRef.current.unverified) return;
         try {
           const token = await getTokenRef.current?.();
+          // A restart while the token was fetched: this action belongs to the old board.
+          if (gen !== genRef.current) return;
           if (!token) throw new Error("No run token");
           const reply = await postAct(token, answeredRef.current, action, difficulty);
           if (gen !== genRef.current) return;
