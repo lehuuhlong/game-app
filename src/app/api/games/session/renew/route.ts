@@ -3,7 +3,7 @@
  * Body: { gameType, sessionToken }
  *
  * Keeps the run's id, start time and seed, so the server's clock covers the whole run however
- * many tokens it uses. A run never changes hands: a guest run stays a guest run. The caller
+ * many tokens it uses. A guest run is re-issued to the account only when this request carries a verified current sign-in; an account's run never changes hands. The caller
  * is the account of a current sign-in (one lookup) or a guest; a `userId` in the body is
  * ignored. Rate limited per IP.
  */

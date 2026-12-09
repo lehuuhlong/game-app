@@ -261,8 +261,9 @@ export function issueWeeklySession(
 /**
  * Issue a fresh token for the run of `sessionToken`, keeping its run id, start and seed.
  * Works on expired tokens while the run is younger than its maximum age, so a run survives
- * a sleeping laptop. A run never changes hands: a guest run stays a guest run (signing in
- * mid-run does not move it onto the account) and an account's run stays that account's.
+ * a sleeping laptop. A guest run may be claimed by the account that signed in mid-run, but
+ * only through `owner` from a verified current sign-in (`sessionOwner`), never from a body
+ * field; an account's run never changes hands.
  */
 export function renewGameSession(
   sessionToken: unknown,
@@ -276,9 +277,10 @@ export function renewGameSession(
   if (now - claims.startTime > runMaxAgeMs(gameType)) {
     return { ok: false, error: 'This run is too old to continue. Please start a new game.', status: 403 };
   }
-  const userSegment = claims.userSegment;
-  if (owner !== 'guest' && userSegment !== 'guest' && owner !== userSegment) {
-    return { ok: false, error: 'This run belongs to another player', status: 403 };
+  let userSegment = claims.userSegment;
+  if (owner !== 'guest' && owner !== userSegment) {
+    if (userSegment !== 'guest') return { ok: false, error: 'This run belongs to another player', status: 403 };
+    userSegment = owner;
   }
   return {
     ok: true,
