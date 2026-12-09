@@ -194,6 +194,7 @@ export function GameBlockDrop() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const matchSavedRef = useRef(false);
   const userScoreSavedRef = useRef(false);
+  const scoreInFlightRef = useRef(false);
   const startedRef = useRef(false);
   const userRef = useRef(user);
   useEffect(() => {
@@ -279,7 +280,9 @@ export function GameBlockDrop() {
       targetLines: number,
       targetLevel: number
     ) => {
-      if (userScoreSavedRef.current || !targetUserId) return;
+      if (userScoreSavedRef.current || scoreInFlightRef.current || !targetUserId) return;
+      // Set synchronously: two effects can call this in the same commit, before the PATCH resolves.
+      scoreInFlightRef.current = true;
       setSaveStatus('saving');
       try {
         const sessionToken = await ensureSessionToken(targetUserId, user?.username);
@@ -310,6 +313,8 @@ export function GameBlockDrop() {
       } catch (err) {
         setSaveStatus('error');
         console.error('Failed to update Block Drop score:', err);
+      } finally {
+        scoreInFlightRef.current = false;
       }
     },
     [ensureSessionToken, getElapsedDuration, getLocks, refreshUser, user?.username]

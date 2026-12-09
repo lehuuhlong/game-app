@@ -40,7 +40,7 @@ export function GameNeonSnake() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canvasScale, setCanvasScale] = useState(1);
   const scoreSavedRef = useRef(false);
-  const wasPlayingRef = useRef(false);
+  const prevStatusRef = useRef(gameState.status);
 
   // Initialize game session on mount
   useEffect(() => {
@@ -49,13 +49,15 @@ export function GameNeonSnake() {
 
   // Auto-renew session when starting a run
   useEffect(() => {
-    if (gameState.status === "PLAYING" && !wasPlayingRef.current) {
+    const prev = prevStatusRef.current;
+    prevStatusRef.current = gameState.status;
+    if (gameState.status === "PLAYING" && prev !== "PLAYING") {
       // A coin continue resumes the same run: keep its session (and elapsed time).
       if (revivingRef.current) revivingRef.current = false;
-      else startSession(user?.id, user?.username, true);
-      scoreSavedRef.current = false;
+      // Resuming from pause is the same run too; only a start from IDLE/GAME_OVER gets a new token.
+      else if (prev !== "PAUSED") startSession(user?.id, user?.username, true);
+      if (prev !== "PAUSED") scoreSavedRef.current = false;
     }
-    wasPlayingRef.current = gameState.status === "PLAYING";
   }, [gameState.status, startSession, user?.id, user?.username]);
 
   // Responsive canvas scale for small screens

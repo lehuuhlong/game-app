@@ -191,6 +191,7 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
   const reduce = useReducedMotion();
   const titleId = useId();
   const cardRef = useRef<HTMLDivElement>(null);
+  const payRef = useRef<HTMLButtonElement>(null);
   const canAfford = quote ? quote.cost !== null && quote.coins >= quote.cost : false;
 
   // Leaving while the offer is open would drop the run unsaved (games save once it settles).
@@ -253,8 +254,9 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
     };
   }, [checking]);
 
-  // Keys go to the offer, not to the game underneath. Only Enter pays, and only after a short
-  // grace period with a fresh press (never Space, never a held key), so jump/restart keys
+  // Keys go to the offer, not to the game underneath. After a short grace period a fresh press
+  // (never a held key) of Enter/Space activates the focused control (End run, the coins link);
+  // Enter pays only when focus is on the pay button or the card itself, so jump/restart keys
   // pressed as the run ended can't spend coins by accident.
   useEffect(() => {
     if (!open) return;
@@ -264,8 +266,17 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
       if (e.key === "Tab") return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (e.key === "Escape") decline();
-      else if (e.key === "Enter" && !e.repeat && Date.now() - openedAt > KEY_GRACE_MS && canAfford) void accept();
+      if (e.key === "Escape") {
+        decline();
+        return;
+      }
+      const activates = e.key === "Enter" || e.key === " ";
+      if (!activates || e.repeat || Date.now() - openedAt <= KEY_GRACE_MS) return;
+      // The key is swallowed above, so activate a focused control in the card by hand.
+      const active = document.activeElement;
+      const control = active instanceof HTMLElement && cardRef.current?.contains(active) ? active.closest("button, a") : null;
+      if (control instanceof HTMLElement && control !== payRef.current) control.click();
+      else if ((control === payRef.current || e.key === "Enter") && canAfford) void accept();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -315,6 +326,7 @@ export function ContinueOffer({ controller }: { controller: ContinueController }
             <div className="mt-5 flex flex-col gap-2">
               <button
                 type="button"
+                ref={payRef}
                 onClick={() => void accept()}
                 disabled={!canAfford || phase === "paying"}
                 className="btn-ink h-11 gap-2 px-4 text-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

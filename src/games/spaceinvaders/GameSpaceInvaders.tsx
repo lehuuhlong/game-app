@@ -150,13 +150,14 @@ export function GameSpaceInvaders() {
     if (hudState.status === 'GAME_OVER' && !cont.settled) return;
 
     if (userScoreSavedRef.current) return;
-    userScoreSavedRef.current = true;
 
     const targetScore = hudState.score;
     saveLocalHighScore(targetScore);
 
+    // A guest's run stays unsaved so signing in on the game-over card saves it (this effect re-runs on user?.id).
     const targetUserId = user?.id;
     if (!targetUserId || targetScore <= 0) return;
+    userScoreSavedRef.current = true;
 
     (async () => {
       try {

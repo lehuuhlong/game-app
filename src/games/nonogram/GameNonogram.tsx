@@ -472,6 +472,8 @@ export function GameNonogram() {
   const handleStartGame = useCallback(
     async (diff = selectedDifficulty) => {
       scoreSavedRef.current = false;
+      // The level sent with the score and shown must be the one actually dealt (Daily/Weekly fix their own).
+      setSelectedDifficulty(diff);
       const u = userRef.current;
       await startSession(u?.id, u?.username, true);
       startNewGame(diff, getSeed() ?? localSeed());
