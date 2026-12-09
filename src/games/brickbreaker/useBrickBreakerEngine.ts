@@ -1264,6 +1264,9 @@ export function useBrickBreakerEngine(initialHighScore = 0, powerUpLabels?: Reco
     let animId: number;
 
     const gameLoop = (timestamp: number) => {
+      // Schedule the next frame first so one exception cannot stop the loop.
+      animId = requestAnimationFrame(gameLoop);
+      try {
       if (!lastTimeRef.current) lastTimeRef.current = timestamp;
       const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05);
       lastTimeRef.current = timestamp;
@@ -1797,8 +1800,9 @@ export function useBrickBreakerEngine(initialHighScore = 0, powerUpLabels?: Reco
       ctx.globalAlpha = 1;
 
       ctx.restore();
-
-      animId = requestAnimationFrame(gameLoop);
+      } catch (err) {
+        console.error('Brick Breaker frame error caught:', err);
+      }
     };
 
     animId = requestAnimationFrame(gameLoop);

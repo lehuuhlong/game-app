@@ -72,6 +72,7 @@ export function GameBrickBreaker() {
   const matchSavedRunIdRef = useRef<number>(0);
   const userScoreSavedRef = useRef<boolean>(false);
   const lastScoreRef = useRef<number>(0);
+  const prevUserIdRef = useRef<string | undefined>(user?.id);
   const lastStatsRef = useRef<{ level: number; bricksBroken: number; maxCombo: number }>({
     level: 1,
     bricksBroken: 0,
@@ -110,6 +111,8 @@ export function GameBrickBreaker() {
       lastRunIdRef.current = hudState.runId;
       lastSavedStageKeyRef.current = '';
       userScoreSavedRef.current = false;
+      // A new run must never resubmit the previous run's score.
+      lastScoreRef.current = 0;
       startSession(user?.id, user?.username, true);
     }
   }, [hudState.runId, startSession, user?.id, user?.username]);
@@ -205,7 +208,11 @@ export function GameBrickBreaker() {
 
   // ── Auto-save pending score when guest logs in ─────────────────────────────
   useEffect(() => {
-    if (user?.id && lastScoreRef.current > 0 && !userScoreSavedRef.current) {
+    // Only a guest -> signed-in transition may flush the pending score; a new
+    // saveUserScore identity (after refreshUser) must not re-run this.
+    const becameSignedIn = !prevUserIdRef.current && !!user?.id;
+    prevUserIdRef.current = user?.id;
+    if (becameSignedIn && user?.id && lastScoreRef.current > 0 && !userScoreSavedRef.current) {
       userScoreSavedRef.current = true;
       saveUserScore(
         user.id,

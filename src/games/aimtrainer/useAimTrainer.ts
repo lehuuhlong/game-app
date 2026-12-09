@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
+import { useAuth } from '@/components/auth';
 
 export type GameState = 'menu' | 'playing' | 'finished';
 
@@ -26,85 +27,105 @@ export function useAimTrainer() {
   }, []);
 
   const scoreSavedRef = useRef(false);
-  const { startSession, ensureSessionToken } = useGameSession('aimtrainer');
+  const pendingRef = useRef<{ score: number; misses: number; duration: number } | null>(null);
+  const [showLogin, setShowLogin] = useState(false);
+  const [loginScore, setLoginScore] = useState(0);
+  const { user, refreshUser } = useAuth();
+  const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession('aimtrainer');
 
   const startGame = useCallback(() => {
     scoreSavedRef.current = false;
+    pendingRef.current = null;
     setGameState('playing');
     setScore(0);
     setMisses(0);
     setTimeLeft(60);
     spawnTarget();
-
-    let u: { id?: string; username?: string } | null = null;
-    try {
-      const stored = localStorage.getItem("game-portal-user");
-      u = stored ? JSON.parse(stored) : null;
-    } catch {}
-    void startSession(u?.id, u?.username, true);
-  }, [spawnTarget, startSession]);
+    void startSession(user?.id, user?.username, true);
+  }, [spawnTarget, startSession, user?.id, user?.username]);
 
   const scoreRef = useRef(score);
   scoreRef.current = score;
   const missesRef = useRef(misses);
   missesRef.current = misses;
 
-  const saveScore = useCallback((finalScore: number, finalMisses: number) => {
-    if (scoreSavedRef.current) return;
-    scoreSavedRef.current = true;
+  const submitScore = useCallback(
+    async (
+      userId: string,
+      username: string,
+      finalScore: number,
+      finalMisses: number,
+      duration: number
+    ) => {
+      try {
+        const totalShots = finalScore + finalMisses;
+        const accuracy = totalShots > 0 ? Math.round((finalScore / totalShots) * 100) : 0;
+        const sessionToken = await ensureSessionToken(userId, username);
 
-    try {
-      const stored = localStorage.getItem("game-portal-user");
-      if (!stored) return;
-      const u = JSON.parse(stored);
-      if (!u?.id) return;
+        // Record match session
+        fetch('/api/matches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gameType: 'aimtrainer',
+            sessionToken,
+            players: [{ userId, username, score: finalScore, result: 'win' }],
+            duration,
+            gameData: { accuracy, misses: finalMisses },
+          }),
+        }).catch((err) => console.error('Failed to save Aim Trainer match:', err));
 
-      const totalShots = finalScore + finalMisses;
-      const accuracy = totalShots > 0 ? Math.round((finalScore / totalShots) * 100) : 0;
-      void (async () => {
-      const sessionToken = await ensureSessionToken(u.id, u.username);
+        // Update user score
+        const res = await fetch(`/api/users/${userId}/score`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            game: 'aimtrainer',
+            score: finalScore,
+            accuracy,
+            sessionToken,
+            duration,
+          }),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (d.aimTrainerBestScore !== undefined) {
+          refreshUser({
+            aimTrainerBestScore: d.aimTrainerBestScore,
+            aimTrainerBestAccuracy: d.aimTrainerBestAccuracy,
+          });
+        }
+      } catch (err) {
+        console.error('Failed to save Aim Trainer score:', err);
+      }
+    },
+    [ensureSessionToken, refreshUser]
+  );
 
-      // Update user score
-      fetch(`/api/users/${u.id}/score`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          game: "aimtrainer",
-          score: finalScore,
-          accuracy,
-          sessionToken,
-        }),
-      })
-        .then((r) => r.json())
-        .then((d) => {
-          if (d.aimTrainerBestScore !== undefined) {
-            u.aimTrainerBestScore = d.aimTrainerBestScore;
-            u.aimTrainerBestAccuracy = d.aimTrainerBestAccuracy;
-            localStorage.setItem("game-portal-user", JSON.stringify(u));
-            if (typeof window !== "undefined") {
-              window.dispatchEvent(new CustomEvent("userProfileUpdated"));
-            }
-          }
-        })
-        .catch(() => {});
+  const saveScore = useCallback(
+    (finalScore: number, finalMisses: number) => {
+      if (scoreSavedRef.current) return;
+      scoreSavedRef.current = true;
+      const duration = getElapsedDuration() || 60;
 
-      // Record match session
-      fetch("/api/matches", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          gameType: "aimtrainer",
-          sessionToken,
-          players: [{ userId: u.id || u._id, username: u.username, score: finalScore, result: "win" }],
-          duration: 60,
-          gameData: { accuracy, misses: finalMisses },
-        }),
-      }).catch(() => {});
-      })();
-    } catch {
-      // ignore
-    }
-  }, [ensureSessionToken]);
+      if (user?.id) {
+        void submitScore(user.id, user.username, finalScore, finalMisses, duration);
+      } else if (finalScore > 0) {
+        // Guest: keep the result and offer sign-in; it is saved once the account is known.
+        pendingRef.current = { score: finalScore, misses: finalMisses, duration };
+        setLoginScore(finalScore);
+        setShowLogin(true);
+      }
+    },
+    [getElapsedDuration, submitScore, user?.id, user?.username]
+  );
+
+  // A guest signed in after the run: save the pending result on their account.
+  useEffect(() => {
+    const pending = pendingRef.current;
+    if (!user?.id || !pending) return;
+    pendingRef.current = null;
+    void submitScore(user.id, user.username, pending.score, pending.misses, pending.duration);
+  }, [user?.id, user?.username, submitScore]);
 
   const endGame = useCallback(() => {
     if (timerRef.current) {
@@ -162,6 +183,9 @@ export function useAimTrainer() {
     startGame,
     handleTargetClick,
     handleMissClick,
-    setGameState
+    setGameState,
+    showLogin,
+    setShowLogin,
+    loginScore,
   };
 }

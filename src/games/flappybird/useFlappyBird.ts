@@ -426,11 +426,11 @@ export function useFlappyBird(externalHighScore = 0) {
     };
 
     const render = (time: number) => {
+      // Schedule the next frame first so one exception cannot stop the loop.
+      animationFrame = requestAnimationFrame(render);
+      try {
       const canvas = canvasRef.current;
-      if (!canvas) {
-        animationFrame = requestAnimationFrame(render);
-        return;
-      }
+      if (!canvas) return;
 
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -591,8 +591,9 @@ export function useFlappyBird(externalHighScore = 0) {
         ctx.fillStyle = "#ffffff";
         ctx.fillText(String(scoreRef.current), CONFIG.canvasWidth / 2, 86);
       }
-
-      animationFrame = requestAnimationFrame(render);
+      } catch (err) {
+        console.error("Flappy Bird frame error caught:", err);
+      }
     };
 
     animationFrame = requestAnimationFrame(render);

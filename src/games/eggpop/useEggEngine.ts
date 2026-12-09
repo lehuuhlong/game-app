@@ -887,6 +887,9 @@ export function useEggEngine(labels: EggLabels): UseEggEngineReturn {
     },
   });
 
+  const lastSyncAtRef = useRef(0);
+  const lastSyncedPhaseRef = useRef<string>("");
+
   const syncState = useCallback(() => {
     const currentDiff = getDifficultyForScore(scoreRef.current);
     setState({
@@ -1460,6 +1463,9 @@ export function useEggEngine(labels: EggLabels): UseEggEngineReturn {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
+      // Schedule the next frame first so one exception cannot stop the loop.
+      rafRef.current = requestAnimationFrame(render);
+      try {
       if (!isPausedRef.current) {
         const now = performance.now();
         const dt =
@@ -1588,8 +1594,15 @@ export function useEggEngine(labels: EggLabels): UseEggEngineReturn {
         drawEndOverlay(ctx, phaseRef.current === "victory");
       }
 
-      syncState();
-      rafRef.current = requestAnimationFrame(render);
+      // Throttle the per-frame React sync to ~8 Hz; phase changes (game over, victory) sync at once.
+      if (phaseRef.current !== lastSyncedPhaseRef.current || time - lastSyncAtRef.current >= 120) {
+        lastSyncedPhaseRef.current = phaseRef.current;
+        lastSyncAtRef.current = time;
+        syncState();
+      }
+      } catch (err) {
+        console.error("Egg Pop frame error caught:", err);
+      }
     },
     [
       updateFlyingEgg,
