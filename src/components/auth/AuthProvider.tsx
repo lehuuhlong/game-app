@@ -119,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     finally { setIsLoading(false); }
 
     let lastSync = 0;
+    let inFlight = false;
     const syncWithServer = (targetUser?: AuthUser | null) => {
       const u = targetUser || (function() {
         try {
@@ -126,8 +127,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return s ? JSON.parse(s) : null;
         } catch { return null; }
       })();
-      if (!u || (!u.id && !u.username)) return;
-      lastSync = Date.now();
+      if (!u || (!u.id && !u.username) || inFlight) return;
+      inFlight = true;
 
       const param = u.id ? `id=${encodeURIComponent(u.id)}` : `username=${encodeURIComponent(u.username)}`;
       fetch(`/api/auth/login?${param}`)
@@ -149,6 +150,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
         .then((data) => {
           if (data && data.user) {
+            // Only a successful sync counts toward the focus throttle; a failed one retries.
+            lastSync = Date.now();
             // The response also (re)set the sign-in cookie: anything that failed without it
             // (rewards loaded before the first sync) can retry now.
             window.dispatchEvent(new CustomEvent("authSynced"));
@@ -163,7 +166,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
           }
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          inFlight = false;
+        });
     };
 
     if (initialUser) {

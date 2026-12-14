@@ -3,6 +3,7 @@
 import { useAimTrainer } from './useAimTrainer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import { LoginModal } from '@/components/auth/LoginModal';
 
 export function GameAimTrainer() {
   const t = useTranslations('play.aimtrainer');
@@ -16,13 +17,25 @@ export function GameAimTrainer() {
     startGame,
     handleTargetClick,
     handleMissClick,
-    setGameState
+    setGameState,
+    showLogin,
+    setShowLogin,
+    loginScore,
   } = useAimTrainer();
 
   const totalShots = score + misses;
   const accuracy = totalShots > 0 ? Math.round((score / totalShots) * 100) : 0;
 
   return (
+    <>
+      {showLogin && (
+        <LoginModal
+          title={tc('saveTitle')}
+          subtitle={tc('saveSubtitle', { score: loginScore })}
+          onSuccess={() => setShowLogin(false)}
+          onClose={() => setShowLogin(false)}
+        />
+      )}
     <div className="flex flex-col items-center gap-6 max-w-5xl mx-auto w-full px-4 h-[calc(100vh-8rem)] min-h-[500px]">
       {/* Header */}
       <div className="w-full flex items-center justify-between shrink-0">
@@ -137,5 +150,6 @@ export function GameAimTrainer() {
         </AnimatePresence>
       </div>
     </div>
+    </>
   );
 }

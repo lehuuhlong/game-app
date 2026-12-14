@@ -12,6 +12,8 @@ import { ElectricPathOverlay } from './ElectricPathOverlay';
 import { useGameSession } from '@/hooks/useGameSession';
 import {
   loadPikachuProgress,
+  getPikachuSaveKey,
+  removeLocalPikachuProgress,
   savePikachuProgress,
   clearPikachuProgress,
   fetchPikachuDbProgress,
@@ -90,7 +92,7 @@ export function GamePikachu() {
     resumeSavedGame,
     startNewGame,
     showNotification,
-  } = usePikachuLogic();
+  } = usePikachuLogic(user?.id);
 
   // ── Sync High Score & Persistence ──────────────────────────────────
   const { startSession, ensureSessionToken, getElapsedDuration } = useGameSession('pikachu');
@@ -150,10 +152,25 @@ export function GamePikachu() {
           if (cloudSave) {
             setSavedProgress(cloudSave);
             prepareLevel(cloudSave.nextLevelIdx, cloudSave.score, cloudSave.hintsLeft);
-          } else {
-            // DB has no save (e.g. was consumed on another device)
-            clearPikachuProgress(user.id);
-            setSavedProgress(null);
+          } else if (cloudSave === null) {
+            // The cloud has no save. A guest save made before signing in is adopted instead of
+            // wiped (the next checkpoint save uploads it); a stale user-slot save was consumed on
+            // another device and is cleared. A failed request (undefined) changes nothing.
+            const guest = loadPikachuProgress(null);
+            if (guest) {
+              const adopted: PikachuSaveData = { ...guest, userId: user.id };
+              savePikachuProgress(adopted);
+              try {
+                localStorage.removeItem(getPikachuSaveKey(null));
+              } catch {
+                /* ignore */
+              }
+              setSavedProgress(adopted);
+              prepareLevel(adopted.nextLevelIdx, adopted.score, adopted.hintsLeft);
+            } else {
+              removeLocalPikachuProgress(user.id);
+              setSavedProgress(null);
+            }
           }
         });
       }

@@ -283,6 +283,23 @@ export function useBlockEngine() {
     commit({ isPaused: !s.isPaused });
   }, [commit]);
 
+  // Pause (never resume) when the tab is hidden or the window loses focus.
+  useEffect(() => {
+    const pauseIfRunning = () => {
+      const s = stateRef.current;
+      if (!s.isGameOver && !s.isPaused) commit({ isPaused: true });
+    };
+    const onVisibility = () => {
+      if (document.hidden) pauseIfRunning();
+    };
+    window.addEventListener('blur', pauseIfRunning);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', pauseIfRunning);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [commit]);
+
   /** The run's lock log (see engine.ts LockRecord). */
   const getLocks = useCallback(() => locksRef.current, []);
 

@@ -228,14 +228,14 @@ function issue(
 }
 
 /**
- * The account a new token is bound to: the signed-in cookie's user when there is one;
- * otherwise the account the request names (accounts without a PIN and without a cookie stay
- * playable, and the score route still refuses PIN-protected ones without their cookie).
+ * The account a new token is bound to: the account of a current sign-in (`requireSignedIn`:
+ * cookie signature and current pinVersion), otherwise 'guest'. A user id named in the request
+ * body is never trusted, so nobody can start a run, and so write matches and rewards, as
+ * another player. A signed-in account without a PIN still owns its token; the score and
+ * match routes refuse to record for it until a PIN is set.
  */
-export function sessionOwner(cookieUserId: string | null | undefined, requestedUserId: unknown): string {
-  if (isObjectId(cookieUserId)) return cookieUserId;
-  if (isObjectId(requestedUserId)) return requestedUserId;
-  return 'guest';
+export function sessionOwner(auth: { ok: boolean; userId?: string }): string {
+  return auth.ok && isObjectId(auth.userId) ? auth.userId : 'guest';
 }
 
 /** Start a new run: no database access. */
@@ -261,8 +261,9 @@ export function issueWeeklySession(
 /**
  * Issue a fresh token for the run of `sessionToken`, keeping its run id, start and seed.
  * Works on expired tokens while the run is younger than its maximum age, so a run survives
- * a sleeping laptop. A guest run can be claimed by the account that signs in mid-run; an
- * account's run never changes hands.
+ * a sleeping laptop. A guest run may be claimed by the account that signed in mid-run, but
+ * only through `owner` from a verified current sign-in (`sessionOwner`), never from a body
+ * field; an account's run never changes hands.
  */
 export function renewGameSession(
   sessionToken: unknown,
@@ -337,15 +338,17 @@ export async function verifyAndConsumeGameSession(
 
   const action = options?.action || 'score';
   const progressive = isProgressiveGame(gameType);
-  const isFinal = options?.isFinal ?? !progressive;
+  // Only progressive games may save checkpoints; every other submission is the final one, so
+  // the "run already recorded" check below cannot be skipped with `isFinal: false`.
+  const isFinal = progressive ? (options?.isFinal ?? false) : true;
   const { sessionId } = claims;
 
   await dbConnect();
 
   // A run is recorded once. Renewing gives the run a new token id, so a finished run is also
   // looked up by its run id: a renewed token cannot record the same run's match, or its final
-  // score, a second time.
-  if (claims.runId !== sessionId && (action === 'match' || isFinal)) {
+  // score, a second time, and a progressive run that is completed takes no more checkpoints.
+  if (claims.runId !== sessionId) {
     const finished = await GameSession.exists({
       runId: claims.runId,
       sessionId: { $ne: sessionId },

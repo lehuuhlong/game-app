@@ -10,6 +10,7 @@ import { SHIP_COLORS } from './types';
 import { HeadToHeadBadge } from '@/components/shared/HeadToHeadBadge';
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from '@/components/wall/ui';
 import { useRoomDeepLink } from '@/lib/roomDeepLink';
+import { RoomLinkNotice, RematchFromNote } from '@/components/shared/RoomLinkNotice';
 import { useWarmSocket } from '@/hooks/useRoomRequest';
 import { isTypingTarget } from '@/lib/keyTargets';
 import { useTranslations } from 'next-intl';
@@ -57,6 +58,7 @@ export function GameBattleship() {
     readyUp,
     fire,
     restart,
+    link,
     leaveRoom,
     joinRoom: hookJoinRoom,
     roomPending,
@@ -184,7 +186,6 @@ export function GameBattleship() {
 
   const handleRematch = () => {
     restart();
-    setScreen('playing');
   };
 
   // Ships remaining count
@@ -317,6 +318,7 @@ export function GameBattleship() {
         {/* ── PLAYING / FINISHED ─────────────────────────────────── */}
         {(screen === 'playing' || screen === 'finished') && (
           <div className="w-full flex flex-col items-center gap-8">
+            <RoomLinkNotice link={link} className="w-full" />
             {/* Top Bar */}
             <div className="sheet relative flex w-full flex-col items-center justify-between gap-4 rounded-[6px] p-4 md:flex-row">
               <div className="flex items-center gap-4">
@@ -390,35 +392,45 @@ export function GameBattleship() {
                   <div
                     role="status"
                     className="sticky-note taped relative mb-6 flex w-full flex-col items-center justify-between gap-5 p-6 md:flex-row [--note-rot:-0.4deg]"
-                    style={{ '--note-color': winner.id === playerId ? 'var(--sticky-green)' : 'var(--sticky-pink)' } as React.CSSProperties}
+                    style={{ '--note-color': winner.id === '' ? 'var(--sticky-blue)' : winner.id === playerId ? 'var(--sticky-green)' : 'var(--sticky-pink)' } as React.CSSProperties}
                   >
                     <div className="flex items-center gap-5">
                       <span aria-hidden="true" className="stamp stamp-in h-16 w-16 shrink-0 bg-paper/85 text-[17px] [--stamp-delay:0.2s] [--stamp-rot:-12deg]">
-                        {winner.id === playerId ? t('stampWin') : t('stampLoss')}
+                        {winner.id === '' ? t('stampNoResult') : winner.id === playerId ? t('stampWin') : t('stampLoss')}
                       </span>
                       <div>
                         <h2 className="font-hand text-[2.2rem] font-bold leading-none">
-                          {winner.id === playerId ? tr('victory') : t('defeat')}
+                          {winner.id === '' ? t('noResultTitle') : winner.id === playerId ? tr('victory') : t('defeat')}
                         </h2>
                         <p className="mt-1.5 font-medium text-[#5b5230]">
-                          {winner.id === playerId
+                          {winner.id === ''
+                            ? t('noResultBody')
+                            : winner.id === playerId
                             ? endReason === 'disconnect'
                               ? tr('opponentLeftWin')
+                              : endReason === 'timeout'
+                              ? t('timeoutWin')
                               : t('sankAll')
                             : endReason === 'disconnect'
                             ? tr('youLeft')
+                            : endReason === 'timeout'
+                            ? t('timeoutLoss')
                             : t('sankYours', { name: winner.name })}
                         </p>
                       </div>
                     </div>
 
-                    <button
-                      onClick={handleRematch}
-                      disabled={!room || room.players.length < 2}
-                      className={`${BTN_PRIMARY} w-full px-8 md:w-auto`}
-                    >
-                      {room && room.players.length >= 2 ? tr('playAgain') : tr('waiting')}
-                    </button>
+                    <div className="flex w-full flex-col items-center gap-2 md:w-auto">
+                      <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
+                      <button
+                        onClick={handleRematch}
+                        disabled={!room || room.players.length < 2 || link.rematchSent || link.lost || link.gone}
+                        aria-busy={link.rematchSent}
+                        className={`${BTN_PRIMARY} w-full px-8 md:w-auto`}
+                      >
+                        {link.rematchSent ? tr('rematchSent') : room && room.players.length >= 2 ? tr('playAgain') : tr('waiting')}
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               )}

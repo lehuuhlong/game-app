@@ -10,11 +10,12 @@ import { SeasonalProvider } from "@/components/seasonal";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider } from "next-intl";
 import { hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { OG_LOCALES } from "@/i18n/config";
 import { routing } from "@/i18n/routing";
 import { alternates } from "@/i18n/metadata";
+import { ROUTE_SCOPED_NAMESPACES } from "@/i18n/ScopedMessages";
 
 type Params = Promise<{ locale: string }>;
 
@@ -66,6 +67,9 @@ export default async function RootLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("common");
+  // Route-scoped namespaces (play.*, admin) are added by the routes that read them.
+  const messages: Record<string, unknown> = { ...(await getMessages({ locale })) };
+  for (const name of ROUTE_SCOPED_NAMESPACES) delete messages[name];
   return (
     <html
       lang={locale}
@@ -83,7 +87,7 @@ export default async function RootLayout({
         >
           {t("skipToContent")}
         </a>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages as never}>
           <AuthProvider>
             <SeasonalProvider>
               <ProgressProvider>

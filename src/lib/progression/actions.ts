@@ -7,6 +7,8 @@
 
 import GameEvent from '@/models/GameEvent';
 import BoardScore from '@/models/BoardScore';
+import User from '@/models/User';
+import PlayerProgress from '@/models/PlayerProgress';
 import { dayIndexFromKey, vnDateParts, vnDayKey } from '@/lib/vnTime';
 import {
   CHECKIN_CYCLE,
@@ -30,6 +32,7 @@ import { CONTINUE_RULES, continueCost, normalizeStage, stageFloorFromTime } from
 import { WIN_STAT_FIELDS } from '@/config/progression/achievements';
 import { WEEKLY_CHAMPION_TITLE, WEEKLY_CLOSE_SLACK_MS, isWeekKey, weekEndMs, weeklyPrize, weeklyRuleFor } from '@/config/weekly';
 import { getGameDisplayTitle } from '@/config/games';
+import { runMaxAgeMs } from '@/config/gameRules';
 import { weeklyRankOf } from '@/lib/weekly';
 import {
   ProgressError,
@@ -180,11 +183,11 @@ export async function recordPlay(input: PlayInput): Promise<boolean> {
   }
 }
 
-/** Bonus XP for beating a personal best (score endpoint), once per session. */
-export async function recordPersonalBest(userId: string, sessionId: string, game: string): Promise<void> {
+/** Bonus XP for beating a personal best (score endpoint), once per run (renewed tokens share the run id). */
+export async function recordPersonalBest(userId: string, runId: string, game: string): Promise<void> {
   try {
     try {
-      await GameEvent.create({ key: `pb:${sessionId}`, userId, game });
+      await GameEvent.create({ key: `pb:${runId}`, userId, game });
     } catch (err) {
       if ((err as { code?: number })?.code === 11000) return;
       throw err;
@@ -471,28 +474,75 @@ function priceStage(game: string, rawStage: unknown, score: unknown, elapsedSec:
   return Math.max(normalizeStage(rule, rawStage, score), stageFloorFromTime(rule, elapsedSec));
 }
 
+/**
+ * Ceiling on per-run continue entries. Entries leave only when their run is past its maximum age
+ * (`runMaxAgeMs`), never to make room: dropping a live run's entry would reset its count and let
+ * it buy past `max`. The cap sits far above any realistic number of runs open at once; when every
+ * slot still holds a live run, a new run's purchase is refused ("No continues left for this run",
+ * already translated on the client) instead of evicting one.
+ */
+const MAX_RUN_ENTRIES = 32;
+
+type RunSlots = { run?: { sessionId?: string; continues?: number } | null; runs?: { sessionId?: string; game?: string; continues?: number; at?: Date | string }[] | null };
+
+/** Continues already bought for one run: its own entry, else the legacy single slot. */
+function continuesFor(p: RunSlots, sessionId: string): number {
+  const entry = p.runs?.find((r) => r.sessionId === sessionId);
+  if (entry) return Math.max(0, entry.continues ?? 0);
+  return p.run?.sessionId === sessionId ? Math.max(0, p.run.continues ?? 0) : 0;
+}
+
+/** Entries of other runs still inside their run maximum age (expired ones are dropped). */
+function liveOtherRuns(p: ProgressDoc, sessionId: string, now: number) {
+  return (p.runs ?? []).filter(
+    (r) => r.sessionId !== sessionId && now - new Date(r.at).getTime() <= runMaxAgeMs(r.game),
+  );
+}
+
+/** Records one more paid continue for a run; `kept` comes from liveOtherRuns (below the cap). */
+function recordContinue(p: ProgressDoc, kept: ProgressDoc['runs'], sessionId: string, game: string, used: number, now: number) {
+  p.runs = [...kept, { sessionId, game, continues: used + 1, at: new Date(now) }];
+  // The legacy slot now lives in `runs`; clear it so it can't shadow a later run with the same id.
+  if (p.run?.sessionId === sessionId) p.run = { sessionId: '', continues: 0 };
+}
+
 function useContinue(p: ProgressDoc, ctx: Ctx, sessionId: string, game: string, rawStage: unknown, score: unknown, elapsedSec: number): ContinueResult {
   const rule = CONTINUE_RULES[game];
   if (!rule) throw new ProgressError('This game has no continues');
-  if (p.run.sessionId !== sessionId) p.run = { sessionId, continues: 0 };
+  const used = continuesFor(p, sessionId);
   const stage = priceStage(game, rawStage, score, elapsedSec);
-  const cost = continueCost(game, stage, p.run.continues);
+  const cost = continueCost(game, stage, used);
   if (cost === null) throw new ProgressError('No continues left for this run');
   if (p.coins < cost) throw new ProgressError('Not enough coins', 402);
+  const now = Date.now();
+  const kept = liveOtherRuns(p, sessionId, now);
+  // Every slot holds another live run: refuse rather than evict one (see MAX_RUN_ENTRIES).
+  if (kept.length >= MAX_RUN_ENTRIES) throw new ProgressError('No continues left for this run');
   p.coins -= cost;
-  p.run.continues += 1;
+  recordContinue(p, kept, sessionId, game, used, now);
   p.stats.continues += 1;
   evaluateAchievements(p, ctx);
-  return { cost, used: p.run.continues, max: rule.max, nextCost: continueCost(game, stage, p.run.continues), coins: p.coins };
+  return { cost, used: used + 1, max: rule.max, nextCost: continueCost(game, stage, used + 1), coins: p.coins };
 }
 
 /** Price quote for the next continue in a run (read-only). */
 export function quoteContinue(p: ProgressDoc, sessionId: string, game: string, rawStage: unknown, score: unknown, elapsedSec: number) {
   const rule = CONTINUE_RULES[game];
   if (!rule) return null;
-  const used = p.run.sessionId === sessionId ? p.run.continues : 0;
+  const used = continuesFor(p, sessionId);
   const stage = priceStage(game, rawStage, score, elapsedSec);
-  return { cost: continueCost(game, stage, used), used, max: rule.max, stage, stageLabel: rule.stageLabel, coins: p.coins };
+  const full = liveOtherRuns(p, sessionId, Date.now()).length >= MAX_RUN_ENTRIES;
+  return { cost: full ? null : continueCost(game, stage, used), used, max: rule.max, stage, stageLabel: rule.stageLabel, coins: p.coins };
+}
+
+/**
+ * Coin continues an account bought for one run (`PlayerProgress.runs`, keyed by the run id that
+ * /api/progress/continue records; the legacy `run` slot is the fallback). The replay verifiers
+ * accept no more revives than this.
+ */
+export async function paidContinues(userId: string, runId: string): Promise<number> {
+  const doc = await PlayerProgress.findOne({ userId }).select('run runs').lean<RunSlots>();
+  return doc ? continuesFor(doc, runId) : 0;
 }
 
 // ── Leaderboard settlement ──────────────────────────────────────────
@@ -528,8 +578,13 @@ function boardInfo(board: string): { end: number; label: string; championTitle?:
 async function boardPlace(board: string, userId: ProgressDoc['userId']) {
   const mine = await BoardScore.findOne({ board, userId }).lean();
   if (!mine || !(mine.value > 0)) return null;
+  // Suspended accounts neither place nor count ahead (the public board hides them too); read
+  // from the database, not the cached list, because prizes depend on it.
+  const banned = await User.find({ banned: true }).distinct('_id');
+  if (banned.some((id) => String(id) === String(userId))) return null;
   const ahead = await BoardScore.countDocuments({
     board,
+    userId: { $nin: banned },
     $or: [{ value: { $gt: mine.value } }, { value: mine.value, updatedAt: { $lt: mine.updatedAt } }],
   });
   const rank = ahead + 1;

@@ -498,7 +498,7 @@ export function DailyChallenge() {
                           href={replayHref(state.day, r.username)}
                           aria-label={t("watchRun", { name: r.username })}
                           title={t("watchReplay")}
-                          className={`-my-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface text-accent transition-colors duration-200 hover:border-accent hover:bg-[var(--accent-light)] ${FOCUS}`}
+                          className={`-my-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-border-hover bg-surface text-accent transition-colors duration-200 hover:border-accent hover:bg-[var(--accent-light)] ${FOCUS}`}
                         >
                           <PlayIcon />
                         </Link>

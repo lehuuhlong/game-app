@@ -21,11 +21,14 @@ export const GAME_MODULES: Partial<Record<GameType, GameModule>> = {
 
 export const ALL_GAME_MODULES: GameModule[] = Object.values(GAME_MODULES);
 
-export function getGameModule(gameType: string): GameModule | undefined {
+export function getGameModule(gameType: unknown): GameModule | undefined {
+  // The argument comes straight from a socket payload: only a plain own key may index the registry
+  // (an object payload would throw while being turned into a key, "constructor" would hit the prototype).
+  if (typeof gameType !== "string" || !Object.prototype.hasOwnProperty.call(GAME_MODULES, gameType)) return undefined;
   return GAME_MODULES[gameType as GameType];
 }
 
 /** Rooms for game types without a module still hold 2 players. */
-export function getMaxPlayers(gameType: string): number {
+export function getMaxPlayers(gameType: unknown): number {
   return getGameModule(gameType)?.maxPlayers ?? 2;
 }

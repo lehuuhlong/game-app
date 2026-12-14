@@ -7,12 +7,15 @@
  * so every player gets the same word), every
  * guess is checked by POST /api/games/wordle/guess, and each answer carries a signature of
  * the guesses so far. The score and match routes verify that signature, so a win can only be
- * recorded with the guesses the server actually checked. Stateless: no database.
+ * recorded with the guesses the server actually checked. The checked guesses of each run are
+ * also kept in WordleRun, so a run has one guess history (see recordGuess).
  */
 
 import { SOLUTION_WORDS, VALID_GUESSES } from '@/games/wordle/dictionary';
 import { evaluateStatuses } from '@/games/wordle/evaluate';
 import { MAX_GUESSES, WORD_LENGTH, type LetterStatus } from '@/games/wordle/types';
+import dbConnect from '@/lib/mongodb';
+import WordleRun from '@/models/WordleRun';
 import { currentKey, hmac, safeEqual, verificationKeys } from '@/lib/serverKeys';
 
 /** Answers the player can type (five letters, in the guess list). */
@@ -88,4 +91,34 @@ export function wordleOutcome(answerKey: string, guesses: string[]): { won: bool
     guessesCount: won ? index + 1 : guesses.length,
     finished: won || guesses.length >= MAX_GUESSES,
   };
+}
+
+const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((g, i) => g === b[i]);
+
+/**
+ * Record `guess` as the next guess of a run whose stored history must equal `previous`.
+ * Returns true when it was appended, or when the very same (previous, guess) pair is already
+ * stored (a network retry gets the same answer); false for any other branch of the history.
+ */
+export async function recordGuess(runId: string, previous: string[], guess: string): Promise<boolean> {
+  await dbConnect();
+  const next = [...previous, guess];
+  try {
+    if (previous.length === 0) {
+      const res = await WordleRun.updateOne(
+        { runId },
+        { $setOnInsert: { runId, guesses: next, createdAt: new Date() } },
+        { upsert: true },
+      );
+      if (res.upsertedCount === 1) return true;
+    } else {
+      const updated = await WordleRun.findOneAndUpdate({ runId, guesses: previous }, { $push: { guesses: guess } });
+      if (updated) return true;
+    }
+  } catch (error) {
+    // A concurrent first guess lost the unique-index race: fall through to the stored list.
+    if ((error as { code?: number }).code !== 11000) throw error;
+  }
+  const stored = await WordleRun.findOne({ runId }).select('guesses').lean();
+  return !!stored && sameList(stored.guesses, next);
 }

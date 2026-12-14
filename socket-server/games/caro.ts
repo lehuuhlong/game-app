@@ -1,5 +1,6 @@
 // Caro (5-in-a-row) — server-authoritative room logic.
 
+import { guardTimer } from "../core/guardHandlers";
 import type { CaroGameState, ChessMove, Room } from "../types";
 import type { GameIO, GameSocket } from "../core/types";
 import { rooms } from "../core/rooms";
@@ -72,6 +73,8 @@ function clearCaroTimer(roomId: string) {
 /** The player on turn ran out of time: the other one wins. */
 function finishCaroOnTime(room: Room, gameState: CaroGameState, losingPlayer: "X" | "O", io: GameIO) {
   clearCaroTimer(room.id);
+  // Never sign a second result for a game that already has one
+  if (gameState.winner !== null) return;
   room.status = "finished";
   const winner = losingPlayer === "X" ? "O" : "X";
   gameState.winner = winner;
@@ -90,13 +93,13 @@ function armCaroTimer(room: Room, gameState: CaroGameState, io: GameIO) {
   const moves = gameState.moveHistory.length;
   caroTurnTimers.set(
     room.id,
-    setTimeout(() => {
+    setTimeout(guardTimer("caro turn clock", () => {
       caroTurnTimers.delete(room.id);
       // Same match, still running, nobody moved since
       if (caroStates.get(room.id) !== gameState || room.status !== "playing") return;
       if (gameState.currentTurn !== turn || gameState.moveHistory.length !== moves) return;
       finishCaroOnTime(room, gameState, turn, io);
-    }, TURN_HARD_LIMIT_MS),
+    }, room.id), TURN_HARD_LIMIT_MS),
   );
 }
 
@@ -108,7 +111,7 @@ function handleCaroLeave(room: Room, socket: GameSocket, io: GameIO) {
   const leavingPlayer = room.players.find((p) => p.socketId === socket.id);
   const stayingPlayer = room.players.find((p) => p.socketId !== socket.id);
 
-  if (leavingPlayer && stayingPlayer) {
+  if (leavingPlayer && stayingPlayer && (!state || state.winner === null)) {
     clearCaroTimer(roomId);
     room.status = "finished";
     const winnerSymbol = room.players.indexOf(stayingPlayer) === 0 ? "X" : "O";
@@ -160,7 +163,7 @@ function registerCaroEvents(socket: GameSocket, io: GameIO) {
     }
 
     gameState.board[x][y] = move.player;
-    gameState.moveHistory.push(move);
+    gameState.moveHistory.push({ roomId: room.id, x, y, player: move.player });
     gameState.currentTurn = move.player === "X" ? "O" : "X";
 
     caroTurnStartedAt.set(move.roomId, Date.now());
@@ -184,7 +187,6 @@ function registerCaroEvents(socket: GameSocket, io: GameIO) {
         result: issueMatchResult(room, won ? caroUsername(room, move.player) : null, won ? "win" : "draw"),
       });
     } else {
-      // The turn clock starts with the first move (like on the client)
       armCaroTimer(room, gameState, io);
     }
   });
@@ -197,13 +199,12 @@ function registerCaroEvents(socket: GameSocket, io: GameIO) {
     if (!gameState) return;
 
     // Only a real timeout counts: the claimed loser must be on turn and their clock must have run out
-    // (the clock starts with the first move, like on the client)
+    // (the clock runs from the game start, first move included)
     const turnStartedAt = caroTurnStartedAt.get(roomId);
     const isPlayer = room.players.some((p) => p.socketId === socket.id);
     if (
       !isPlayer ||
       losingPlayer !== gameState.currentTurn ||
-      gameState.moveHistory.length === 0 ||
       turnStartedAt === undefined ||
       Date.now() - turnStartedAt < TURN_TIMEOUT_MS
     ) {
@@ -222,9 +223,11 @@ export const caroModule: GameModule = {
   start(room, io) {
     const gameState = createInitialCaroState();
     caroStates.set(room.id, gameState);
-    caroTurnStartedAt.delete(room.id);
+    caroTurnStartedAt.set(room.id, Date.now());
     clearCaroTimer(room.id);
     beginSignedMatch(room);
+    // The first player's turn clock runs from the start, so stalling before move one loses
+    armCaroTimer(room, gameState, io);
     io.to(room.id).emit("game_started", { room, gameState });
   },
   resync(room, socket) {

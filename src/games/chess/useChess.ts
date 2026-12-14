@@ -14,6 +14,7 @@ import type {
   Player,
 } from "@/types/socket";
 import type { Screen, CapturedPieces } from "./types";
+import { useRoomLink } from "@/hooks/useRoomLink";
 import { relayedStats, signedMatchData, signedMatchPlayers } from "@/lib/signedMatch";
 import {
   playMoveSound,
@@ -434,7 +435,7 @@ export function useChess(username: string) {
 
     const socket = getSocket();
     setupSocket(socket);
-    roomRequest.begin(socket);
+    roomRequest.begin(socket, setJoinError);
 
     socket.emit("join_room", {
       roomId: code,
@@ -459,7 +460,7 @@ export function useChess(username: string) {
       setRoomId(cleanCode);
       const socket = getSocket();
       setupSocket(socket);
-      roomRequest.begin(socket);
+      roomRequest.begin(socket, setJoinError);
 
       socket.emit("join_room", {
         roomId: cleanCode,
@@ -497,6 +498,21 @@ export function useChess(username: string) {
     setError(null);
     setJoinError(null);
   }, [stopTimer]);
+
+  // Connection loss, the opponent's grace window and rematch votes (shared with the other 1v1 games)
+  const link = useRoomLink({
+    socketRef,
+    roomIdRef,
+    gameType: "chess",
+    active: screen !== "lobby",
+    username,
+    restartEvents: ["chess_game_started"],
+    onGone: (_reason, message) => {
+      if (screenRef.current === "finished") return;
+      leaveRoom();
+      setJoinError(message);
+    },
+  });
 
   const resign = useCallback(() => {
     if (!roomIdRef.current || screenRef.current !== "playing") return;
@@ -660,5 +676,6 @@ export function useChess(username: string) {
     getPossibleMoves,
     resign,
     rematch,
+    link,
   };
 }

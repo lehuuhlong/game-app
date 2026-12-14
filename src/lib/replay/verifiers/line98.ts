@@ -14,7 +14,7 @@ export const verifyLine98: ReplayVerifier = (seed, data) => {
   if (!run.ok) return fail(`Move log does not replay: ${run.reason}`);
 
   const score = reportedNumber(data, 'score');
-  if (score !== null && score !== run.score) return fail('Score does not match the replayed moves');
+  if (score === null || score !== run.score) return fail('Score is missing or does not match the replayed moves');
   const moveCount = reportedNumber(data, 'moveCount');
   if (moveCount !== null && moveCount !== run.moveCount) return fail('Move count does not match the replayed moves');
   return PASS;

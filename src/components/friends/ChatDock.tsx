@@ -216,7 +216,7 @@ export function ChatDock({ peerId }: { peerId: string }) {
           type="button"
           onClick={close}
           aria-label={t("close")}
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
+          className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[8px] text-foreground-muted transition-colors hover:bg-pen-light hover:text-pen ${FOCUS}`}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" />

@@ -46,6 +46,16 @@ export function validateGameScore(
       if (durationSeconds > 0 && score / durationSeconds > 100) {
         return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold' };
       }
+      // Every ball cleared was spawned: 5 at the start + 3 per move, and one ball scores at most
+      // ~54 (a 33-ball four-line crossing pays 1,780 = 890 x 2), so 60 per ball is a hard ceiling.
+      // The client always sends `moveCount`; a scored run without it must not skip these checks.
+      const moveCountRaw = extraData.moveCount;
+      if (score > 200 && !(typeof moveCountRaw === 'number' && Number.isInteger(moveCountRaw) && moveCountRaw >= 0)) {
+        return { valid: false, reason: 'Line 98 score reported without a valid move count' };
+      }
+      if (typeof moveCountRaw === 'number' && score > 60 * (5 + 3 * moveCountRaw)) {
+        return { valid: false, reason: 'Line 98 score exceeds the maximum for the moves played' };
+      }
       // Check move count if provided
       if (typeof extraData.moveCount === 'number') {
         if (score > 200 && extraData.moveCount < 2) {
@@ -101,6 +111,10 @@ export function validateGameScore(
       }
       if (durationSeconds > 0 && score / durationSeconds > 350) {
         return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for 2048' };
+      }
+      // Ceiling of a 4x4 board: 3,932,156 points with every tile up to 131,072 merged (engine.ts GRID_SIZE 4).
+      if (score > 3_932_156) {
+        return { valid: false, reason: '2048 score exceeds the maximum possible on a 4x4 board' };
       }
       if (extraData.highestTile) {
         const tile = Number(extraData.highestTile);
@@ -186,9 +200,19 @@ export function validateGameScore(
         return { valid: false, reason: 'Block Drop score exceeds realistic threshold' };
       }
 
-      const lines = typeof extraData.lines === 'number' ? extraData.lines : undefined;
+      // The level is derived from the cleared lines with the engine's own formula
+      // (src/games/blockdrop/engine.ts `levelFor`), never trusted from the request. A score above
+      // 1,500 can only come from clearing lines, so it must report an integer line count.
+      const rawLines = extraData.lines;
+      if (rawLines !== undefined && (typeof rawLines !== 'number' || !Number.isInteger(rawLines) || rawLines < 0)) {
+        return { valid: false, reason: 'Invalid lines cleared count' };
+      }
+      const lines = rawLines as number | undefined;
+      if (score > 1500 && lines === undefined) {
+        return { valid: false, reason: 'Block Drop score reported without a lines cleared count' };
+      }
       const level = typeof extraData.level === 'number' ? extraData.level : undefined;
-      const calculatedLevel = level || (lines !== undefined ? Math.floor(lines / 10) + 1 : 1);
+      const calculatedLevel = lines !== undefined ? Math.floor(lines / 10) + 1 : 1;
 
       // 2. Proportional duration check:
       // In Block Drop, rapid hard-drops can yield high points, especially at higher levels
@@ -246,9 +270,30 @@ export function validateGameScore(
       if (durationSeconds > 0 && score / durationSeconds > 350) {
         return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Dino Egg Pop' };
       }
-      if (typeof extraData.shotsFired === 'number') {
-        if (score > 200 && extraData.shotsFired < 2) {
+      // The client always sends `shotsFired`; a scored run without it must not skip the checks below.
+      const shots = extraData.shotsFired;
+      if (score > 200 && !(typeof shots === 'number' && Number.isInteger(shots) && shots >= 0)) {
+        return { valid: false, reason: 'Dino Egg Pop score reported without a valid shot count' };
+      }
+      if (typeof shots === 'number' && Number.isInteger(shots) && shots >= 0) {
+        if (score > 200 && shots < 2) {
           return { valid: false, reason: 'Shots fired is too low for reported score' };
+        }
+        // A shot flies at 24 px/frame (EGG_SPEED) and resolves on landing: even a near-stack shot takes
+        // ~0.12 s, so 10 shots/s is already beyond a button-masher.
+        if (shots > durationSeconds * 10 + 10) {
+          return { valid: false, reason: 'Dino Egg Pop shot count is too high for the elapsed time' };
+        }
+        // Hard ceiling from the engine (src/games/eggpop/useEggEngine.ts). Eggs ever on the field:
+        // the opening 5 rows (<= 60) + one row (<= 12) per ceiling descent + the fired eggs. A descent
+        // needs the timer (>= 7 s at the hardest level) or 3 fouls (the lowest tolerance) = 3 shots.
+        // A pop pays 10 per egg and a drop 25 per egg, both x the combo; every combo step is a pop
+        // of >= 3 eggs, so the combo is <= min(shots, eggs / 3). All cleared: +1,000.
+        const descents = Math.floor(durationSeconds / 7) + Math.floor(shots / 3) + 1;
+        const eggs = 60 + 12 * descents + shots;
+        const maxCombo = Math.min(shots, Math.floor(eggs / 3));
+        if (score > 25 * eggs * maxCombo + 1000) {
+          return { valid: false, reason: 'Dino Egg Pop score exceeds the maximum for the shots fired' };
         }
       }
       return { valid: true };
@@ -314,6 +359,9 @@ export function validateGameScore(
           ? extraData.extraData.kills
           : undefined;
 
+      const waveRaw = extraData.wave ?? extraData.extraData?.wave;
+      const wave = typeof waveRaw === 'number' ? waveRaw : undefined;
+
       if (score > 5000000) {
         return { valid: false, reason: 'Space Invaders score exceeds maximum realistic threshold' };
       }
@@ -326,9 +374,25 @@ export function validateGameScore(
       if (durationSeconds > 0 && score / durationSeconds > 5000) {
         return { valid: false, reason: 'Rate of score exceeds maximum realistic threshold for Space Invaders' };
       }
-      if (kills !== undefined) {
-        if (score > 500 && kills === 0) {
+      // The client always sends `kills` and `wave`; a scored run without them must not skip the checks.
+      if (score > 500) {
+        if (!(kills !== undefined && Number.isInteger(kills) && kills >= 0) || !(wave !== undefined && Number.isInteger(wave) && wave >= 1 && wave <= 10_000)) {
+          return { valid: false, reason: 'Space Invaders score reported without valid run statistics' };
+        }
+        if (kills === 0) {
           return { valid: false, reason: 'Score reported with 0 enemy ships destroyed' };
+        }
+        // Every point is a kill or a boss bonus (useSpaceInvadersEngine.ts): a kill pays its base
+        // x combo (<= 5); the best base at loop L (50 waves each) is max(UFO-rush mothership 1,400,
+        // sector-5 bastion 460 + 80 (L - 1)); a boss kill adds (4,000 + 5 x 1,500) x L on every
+        // 10th wave and (1,800 + 5 x 600) x L on every other 5th. Escort drones pay their base.
+        const loop = Math.floor((wave! - 1) / 50) + 1;
+        const maxBase = Math.max(1_400, 460 + 80 * (loop - 1));
+        const mainBosses = Math.floor(wave! / 10);
+        const miniBosses = Math.floor(wave! / 5) - mainBosses;
+        const bossAllowance = loop * (mainBosses * 11_500 + miniBosses * 4_800);
+        if (score > kills! * 5 * maxBase + bossAllowance) {
+          return { valid: false, reason: 'Space Invaders score is inconsistent with enemies destroyed and the wave reached' };
         }
       }
       return { valid: true };

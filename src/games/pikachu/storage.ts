@@ -15,9 +15,7 @@ export function savePikachuProgress(data: PikachuSaveData): boolean {
   if (typeof window === 'undefined') return false;
   try {
     const serialized = JSON.stringify(data);
-    if (data.userId) {
-      localStorage.setItem(getPikachuSaveKey(data.userId), serialized);
-    }
+    localStorage.setItem(getPikachuSaveKey(data.userId), serialized);
     localStorage.setItem(STORAGE_KEY_PREFIX, serialized);
     return true;
   } catch (e) {
@@ -27,44 +25,47 @@ export function savePikachuProgress(data: PikachuSaveData): boolean {
 }
 
 /**
- * Loads a saved Pikachu checkpoint from localStorage.
- * Checks user-specific slot first, then falls back to generic slot.
+ * Loads a saved Pikachu checkpoint from localStorage. A signed-in player reads their own slot
+ * (or the generic slot when it carries their id); a guest reads only the guest slot (or a
+ * generic save that has no owner). Another account's save is never returned.
  */
 export function loadPikachuProgress(userId?: string | null): PikachuSaveData | null {
   if (typeof window === 'undefined') return null;
   try {
-    // 1. Try user-specific save if userId is known
-    if (userId) {
-      const userSave = localStorage.getItem(getPikachuSaveKey(userId));
-      if (userSave) {
-        const parsed = JSON.parse(userSave);
-        if (isValidSaveData(parsed)) return parsed;
-      }
-    }
+    const read = (key: string): PikachuSaveData | null => {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return isValidSaveData(parsed) ? parsed : null;
+    };
 
-    // 2. Check general slot
-    const genericSave = localStorage.getItem(STORAGE_KEY_PREFIX);
-    if (genericSave) {
-      const parsed = JSON.parse(genericSave);
-      if (isValidSaveData(parsed)) {
-        // If save belongs to another specific user, avoid cross-user conflict
-        if (!parsed.userId || !userId || parsed.userId === userId) {
-          return parsed;
-        }
-      }
-    }
+    const own = read(getPikachuSaveKey(userId));
+    if (own && (own.userId ?? null) === (userId ?? null)) return own;
 
-    // 3. Check guest slot as fallback
-    const guestSave = localStorage.getItem(getPikachuSaveKey(null));
-    if (guestSave) {
-      const parsed = JSON.parse(guestSave);
-      if (isValidSaveData(parsed)) return parsed;
-    }
+    const generic = read(STORAGE_KEY_PREFIX);
+    if (generic && (generic.userId ?? null) === (userId ?? null)) return generic;
 
     return null;
   } catch (e) {
     console.error('Failed to load Pikachu progress:', e);
     return null;
+  }
+}
+
+/**
+ * Removes this account's local checkpoint (its own slot, and the generic mirror when that copy
+ * belongs to the same account) without touching the guest slot or the cloud.
+ */
+export function removeLocalPikachuProgress(userId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(getPikachuSaveKey(userId));
+    const raw = localStorage.getItem(STORAGE_KEY_PREFIX);
+    if (raw && (JSON.parse(raw) as { userId?: string | null } | null)?.userId === userId) {
+      localStorage.removeItem(STORAGE_KEY_PREFIX);
+    }
+  } catch (e) {
+    console.error('Failed to remove Pikachu progress:', e);
   }
 }
 
@@ -91,12 +92,13 @@ export function clearPikachuProgress(userId?: string | null, sessionToken?: stri
 }
 
 /**
- * Asynchronously fetches cloud saved game from MongoDB.
+ * Asynchronously fetches cloud saved game from MongoDB. Resolves null when the cloud has no
+ * save and undefined when the request failed (so callers do not treat an outage as "no save").
  */
-export async function fetchPikachuDbProgress(userId: string): Promise<PikachuSaveData | null> {
+export async function fetchPikachuDbProgress(userId: string): Promise<PikachuSaveData | null | undefined> {
   try {
     const res = await fetch(`/api/users/${userId}/save?game=pikachu`);
-    if (!res.ok) return null;
+    if (!res.ok) return undefined;
     const json = await res.json();
     if (json && json.savedGame && isValidSaveData(json.savedGame)) {
       return {
@@ -107,7 +109,7 @@ export async function fetchPikachuDbProgress(userId: string): Promise<PikachuSav
     return null;
   } catch (err) {
     console.error('fetchPikachuDbProgress error:', err);
-    return null;
+    return undefined;
   }
 }
 

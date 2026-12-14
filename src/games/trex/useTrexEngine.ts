@@ -452,6 +452,7 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
 
     if (isGameOverRef.current || !isPlayingRef.current) return;
 
+    try {
     // ── 60 Hz cap ──────────────────────────────────────────────
     const prev = lastFrameAt.current;
     lastFrameAt.current = now;
@@ -598,6 +599,13 @@ export function useTrexEngine(config: Partial<EngineConfig> = {}) {
     renderFrame(ctx, canvas.width, canvas.height);
 
     animFrameRef.current = requestAnimationFrame(gameLoop);
+    } catch (err) {
+      // Keep the run alive: one bad frame must not freeze the loop.
+      console.error("T-Rex frame error caught:", err);
+      if (!isGameOverRef.current && isPlayingRef.current) {
+        animFrameRef.current = requestAnimationFrame(gameLoop);
+      }
+    }
   }, [cfg, spawnObstacle]);
 
   // ── Render a single frame ──────────────────────────────────────

@@ -12,14 +12,31 @@ import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { verifyAndConsumeGameSession } from '@/lib/gameSession';
+import GameSession from '@/models/GameSession';
 import { requireOwner } from '@/lib/authSession';
 import { recordPersonalBest } from '@/lib/progression/actions';
 import { validateGameScore, validateActionLog } from '@/lib/gameSecurity';
-import { isScoreGame } from '@/config/gameRules';
-import { checkReplay } from '@/lib/replay';
+import { isProgressiveGame, isScoreGame } from '@/config/gameRules';
+import { checkReplay, isReplayedGame } from '@/lib/replay';
+import { CONTINUE_RULES } from '@/config/progression/continues';
+import { paidContinues } from '@/lib/progression/actions';
 import { recordOpsEvent } from '@/lib/opsLog';
 import { sanitizePikachuSave } from '@/lib/pikachuSave';
 import { scoreCheckSeconds } from '@/lib/scoreDuration';
+
+/** Time trials whose verifier skips a reported loss: the score route always checks them as a win. */
+const WIN_ONLY_REPLAY_GAMES = new Set(['minesweeper', 'sudoku']);
+
+/**
+ * How far (seconds) a time-trial's own timer may trail the server's run clock for an honest
+ * player. Sudoku and Nonogram start their timer in the same click that deals the puzzle (token
+ * request + deal take well under 2 s, so 15 s leaves room for a slow network or a throttled
+ * background tab). Minesweeper starts its timer at the first reveal while the token starts when
+ * the board appears, so the thinking time before the first click is unbounded; 120 s covers
+ * all but the longest pauses; idle before the first reveal beyond 120 s is counted in the recorded
+ * time (the time is floored at the server clock minus 120 s).
+ */
+const TIME_TRIAL_GRACE_S: Record<string, number> = { sudoku: 15, nonogram: 15, minesweeper: 120 };
 
 const MS_FIELD_MAP: Record<string, 'msBestBeginner' | 'msBestIntermediate' | 'msBestExpert'> = {
   beginner: 'msBestBeginner',
@@ -102,10 +119,14 @@ export async function PATCH(
       );
     }
 
+    // Only progressive games save checkpoints; any other submission is the final one, whatever
+    // the body says (same rule as verifyAndConsumeGameSession).
+    const isFinal = isProgressiveGame(game) ? body.isFinal !== false : true;
+
     const sessionVerification = await verifyAndConsumeGameSession(
       sessionToken,
       game,
-      { userId: id, action: 'score', isFinal: body.isFinal !== false }
+      { userId: id, action: 'score', isFinal }
     );
 
     if (!sessionVerification.valid) {
@@ -116,7 +137,25 @@ export async function PATCH(
     }
 
     // 2.5 Seeded games: the input log must replay, from the run's seed, to the reported result
-    const replayRejection = checkReplay(game, sessionVerification.claims, body, 'score');
+    // Revives in the log are accepted only up to the continues this account paid for in this run.
+    const scoreClaims = sessionVerification.claims;
+    let paid = 0;
+    if (
+      scoreClaims && scoreClaims.seed && isReplayedGame(game) && CONTINUE_RULES[game] &&
+      !scoreClaims.day && !scoreClaims.week && scoreClaims.userSegment !== 'guest'
+    ) {
+      try {
+        paid = await paidContinues(scoreClaims.userSegment, scoreClaims.runId);
+      } catch (err) {
+        // The token is already consumed: a lookup failure must not burn the run, so count no paid revives
+        console.error('Could not read the paid continues of the run:', err);
+      }
+    }
+    // Every score submission of a time trial is a win: a body claiming a loss must not skip the
+    // replay (the Minesweeper and Sudoku verifiers pass a loss) and still save a best time.
+    // Nonogram's verifier ignores `result` and always checks the solved grid.
+    const replayBody = WIN_ONLY_REPLAY_GAMES.has(game) ? { ...body, result: 'win' } : body;
+    const replayRejection = checkReplay(game, scoreClaims, replayBody, 'score', paid);
     if (replayRejection) {
       return NextResponse.json({ error: replayRejection }, { status: 400 });
     }
@@ -199,6 +238,29 @@ export async function PATCH(
 
     await dbConnect();
 
+    // A guest who wins and signs in afterwards submits this score long after the run ended: the
+    // server clock then includes the result screen and the sign-in. When the run's match was
+    // already recorded, its completion time is the end of the clock for the time-trial floor.
+    let clockEndSeconds = elapsedSeconds;
+    if (TIME_TRIAL_GRACE_S[game] !== undefined && sessionVerification.claims?.runId) {
+      try {
+        const finished = await GameSession.findOne({
+          runId: sessionVerification.claims.runId,
+          matchSubmitted: true,
+          completedAt: { $ne: null },
+        })
+          .sort({ completedAt: 1 })
+          .select('completedAt')
+          .lean();
+        if (finished?.completedAt) {
+          const sinceDone = (Date.now() - new Date(finished.completedAt).getTime()) / 1000;
+          if (Number.isFinite(sinceDone) && sinceDone > 0) clockEndSeconds = Math.max(0, elapsedSeconds - sinceDone);
+        }
+      } catch (err) {
+        console.error('Could not read the run completion time for the time floor:', err);
+      }
+    }
+
     // 4. Update game records atomically. Every write is a single MongoDB operator ($max for
     // "higher is better", $inc for counters, a conditional $set for "lower is better" times),
     // so two submissions landing together can never overwrite each other's result.
@@ -209,6 +271,16 @@ export async function PATCH(
     const fasterTimes: [string, number][] = [];
 
     const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+    // A recorded time-trial best can never be shorter than the server clock allows: the client's
+    // timer starts after the run token (Sudoku/Nonogram: right after the deal; Minesweeper: at
+    // the first reveal), so it can trail the server clock by `TIME_TRIAL_GRACE_S[game]` at most.
+    const trialTime = (v: unknown): number | null => {
+      const n = num(v);
+      if (n === null) return null;
+      const floor = clockEndSeconds - (TIME_TRIAL_GRACE_S[game] ?? 0);
+      // Keep the client's time when it already clears the floor; a floored value is a whole second.
+      return n >= floor ? n : Math.ceil(floor);
+    };
     const bestScore = (field: string, v: unknown) => {
       const n = num(v);
       if (n !== null && n > 0) max[field] = n;
@@ -227,13 +299,13 @@ export async function PATCH(
         if (!field) {
           return NextResponse.json({ error: 'Invalid difficulty' }, { status: 400 });
         }
-        const time = num(body.time);
+        const time = trialTime(body.time);
         if (time !== null && time > 0) fasterTimes.push([field, time]);
         break;
       }
       case 'nonogram': {
         const field = typeof body.level === 'string' ? NONOGRAM_FIELD_MAP[body.level.toLowerCase()] : undefined;
-        const time = num(body.time);
+        const time = trialTime(body.time);
         if (field && time !== null && time > 0) fasterTimes.push([field, Math.round(time)]);
         bestScore('bestScoreNonogram', body.score);
         break;
@@ -254,7 +326,7 @@ export async function PATCH(
           const clean = sanitizePikachuSave(body.savedGame, { score: reportedScore, maxDurationS: elapsedSeconds });
           if (!clean) return NextResponse.json({ error: 'Invalid save payload' }, { status: 400 });
           set.pikachuSavedGame = clean;
-        } else if (body.savedGame === null || body.isFinal === true) {
+        } else if (body.savedGame === null || (isFinal && body.isFinal === true)) {
           set.pikachuSavedGame = null;
         }
         break;
@@ -268,6 +340,11 @@ export async function PATCH(
     }
 
     const filterId = new mongoose.Types.ObjectId(id);
+
+    // Stored bests before this save, to tell whether the save improved one (personal-best XP).
+    const aimScore = game === 'aimtrainer' ? num(body.score) : null;
+    const bestFields = [...Object.keys(max), ...fasterTimes.map(([f]) => f), ...(aimScore !== null ? ['aimTrainerBestScore'] : [])];
+    const before = bestFields.length ? await User.findById(filterId).select(bestFields.join(' ')).lean() : null;
 
     for (const [field, time] of fasterTimes) {
       await User.updateOne(
@@ -308,9 +385,20 @@ export async function PATCH(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Rewards: bonus XP for a new personal best (once per session, never blocks the save)
-    if (body.isFinal !== false && sessionVerification.claims) {
-      await recordPersonalBest(id, sessionVerification.claims.sessionId, game);
+    // Rewards: bonus XP only when this save (checkpoint or final) raised a stored best (a higher score, or a
+    // faster time for the time-trial games); once per run, never blocks the save.
+    const after = user as unknown as Record<string, unknown>;
+    const prev = (before ?? {}) as Record<string, unknown>;
+    const improved =
+      Object.keys(max).some((f) => Number(after[f]) > (Number(prev[f]) || 0)) ||
+      fasterTimes.some(([f]) => {
+        const was = Number(prev[f]) || 0;
+        const now = Number(after[f]) || 0;
+        return now > 0 && (was <= 0 || now < was);
+      }) ||
+      (aimScore !== null && aimScore > 0 && Number(after.aimTrainerBestScore) > (Number(prev.aimTrainerBestScore) || 0));
+    if (improved && sessionVerification.claims) {
+      await recordPersonalBest(id, sessionVerification.claims.runId, game);
     }
 
     return NextResponse.json({

@@ -16,6 +16,7 @@ import type { ChessColor } from "@/types/socket";
 import { ResultNote } from "@/components/notebook/ResultNote";
 import { BTN_PRIMARY, FOCUS, HEADING, INPUT, LABEL } from "@/components/wall/ui";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
+import { RoomLinkNotice, RematchFromNote } from "@/components/shared/RoomLinkNotice";
 import { useWarmSocket } from "@/hooks/useRoomRequest";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/errorText";
@@ -90,6 +91,7 @@ export function GameChess() {
     getPossibleMoves,
     resign,
     rematch,
+    link,
   } = useChess(user?.username || "Guest");
 
   const handleCreateRoom = useCallback(() => {
@@ -331,6 +333,7 @@ export function GameChess() {
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Main Left/Center Board Column */}
             <div className="lg:col-span-8 flex flex-col items-center space-y-3 w-full">
+              <RoomLinkNotice link={link} className="w-full max-w-[540px]" />
               {/* Rival Badge if 2 players */}
               {user?.username && (
                 <div className="w-full max-w-[540px] flex justify-between items-center px-1">
@@ -423,8 +426,9 @@ export function GameChess() {
                       <dd className="font-mono font-semibold tabular-nums text-[#2b2614]">{gameState?.moveHistory.length || 0}</dd>
                     </div>
                   </dl>
-                  <button onClick={rematch} className={`${BTN_PRIMARY} w-full`}>
-                    {t("rematch")}
+                  <RematchFromNote from={link.rematchSent ? null : link.rematchFrom} />
+                  <button onClick={rematch} disabled={link.rematchSent || link.lost || link.gone} aria-busy={link.rematchSent} className={`${BTN_PRIMARY} w-full`}>
+                    {link.rematchSent ? tr("rematchSent") : t("rematch")}
                   </button>
                   <button onClick={leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
                     {t("backToLobby")}

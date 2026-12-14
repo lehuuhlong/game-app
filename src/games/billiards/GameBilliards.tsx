@@ -16,6 +16,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { useRoomDeepLink } from "@/lib/roomDeepLink";
 import { useWarmSocket } from "@/hooks/useRoomRequest";
+import { RoomLinkNotice, RematchFromNote } from "@/components/shared/RoomLinkNotice";
 import { isActivationTarget, isTypingTarget } from "@/lib/keyTargets";
 import { HeadToHeadBadge } from "@/components/shared/HeadToHeadBadge";
 import { ResultNote } from "@/components/notebook/ResultNote";
@@ -89,6 +90,8 @@ export function GameBilliards() {
     rulesState,
     rulesRef,
     onShotStart,
+    previewShotWinner,
+    notePotted,
     evaluateShot,
     resetRules,
     setBallInHand,
@@ -178,6 +181,7 @@ export function GameBilliards() {
             (b) => b.label === `ball-${data.sunkBall!.id}`
           );
           if (ball) {
+            notePotted(data.sunkBall.id);
             addSinkingBall(ball.label, ball.position, {
               x: data.sunkBall.pocketX,
               y: data.sunkBall.pocketY,
@@ -272,6 +276,19 @@ export function GameBilliards() {
     onMatchResult: (result) => {
       setSignedResult(result);
     },
+    onUnconfirmed: () => {
+      // No agreed winner: the rack ends without a record and both players may rematch
+      setPhase("idle");
+      phaseRef.current = "idle";
+      setIsAiming(false);
+      setAimPower(0);
+      setBallInHand(false);
+      syncRulesState({
+        gameOver: true,
+        winner: null,
+        winReason: "The rack result could not be confirmed, so nothing was recorded.",
+      });
+    },
     onMatchSaved: ({ users }) => {
       matchSavedRef.current = true;
       if (fallbackSubmitTimerRef.current) {
@@ -338,6 +355,9 @@ export function GameBilliards() {
           }
           snapAllBallsToStop();
 
+          // The opponent cross-checks the shooter's report with the result of its own simulation
+          if (!isShooter) multiplayer.noteLocalWinner(previewShotWinner());
+
           if (isShooter) {
             const result = evaluateShot(respotCueBall);
 
@@ -387,7 +407,7 @@ export function GameBilliards() {
         }
       }, 50);
     },
-    [areAllBallsStopped, snapAllBallsToStop, evaluateShot, respotCueBall, multiplayer, ballsRef, rulesRef]
+    [areAllBallsStopped, snapAllBallsToStop, evaluateShot, previewShotWinner, respotCueBall, multiplayer, ballsRef, rulesRef]
   );
 
   // ── Ball in Hand hook ────────────────────────────────────────────────────
@@ -799,6 +819,7 @@ export function GameBilliards() {
       )}
 
       <div className="flex flex-col items-center gap-4">
+      <RoomLinkNotice link={multiplayer.link} className="w-full" />
       {/* ── Header ──────────────────────────────────────────────── */}
       <div className="w-full flex items-center justify-between gap-4">
         <div>
@@ -924,9 +945,11 @@ export function GameBilliards() {
           {gameOver && (
             <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/45 p-6 backdrop-blur-[2px]">
               <ResultNote
-                outcome={winner === multiplayer.myPlayerNum ? "win" : "loss"}
+                outcome={winner === null ? "draw" : winner === multiplayer.myPlayerNum ? "win" : "loss"}
                 title={
-                  winner === multiplayer.myPlayerNum
+                  winner === null
+                    ? t("rackUnconfirmed")
+                    : winner === multiplayer.myPlayerNum
                     ? t("youWon")
                     : t("nameWon", { name: winner === 1 ? player1DisplayName : player2DisplayName })
                 }
@@ -962,12 +985,19 @@ export function GameBilliards() {
                 !winReason?.includes("Opponent") &&
                 !winReason?.includes("disconnect") ? (
                   <>
-                    <button type="button" onClick={handleRestart} className={`${BTN_PRIMARY} w-full`}>
+                    <RematchFromNote from={multiplayer.link.rematchSent ? null : multiplayer.link.rematchFrom} />
+                    <button
+                      type="button"
+                      onClick={handleRestart}
+                      disabled={multiplayer.link.rematchSent || multiplayer.link.lost || multiplayer.link.gone}
+                      aria-busy={multiplayer.link.rematchSent}
+                      className={`${BTN_PRIMARY} w-full`}
+                    >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                         <polyline points="1 4 1 10 7 10" />
                         <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
                       </svg>
-                      {tr("playAgain")}
+                      {multiplayer.link.rematchSent ? tr("rematchSent") : tr("playAgain")}
                     </button>
                     <button type="button" onClick={multiplayer.leaveRoom} className={`btn-pencil h-10 min-h-10 w-full text-[13px] ${FOCUS}`}>
                       {t("backToLobby")}
@@ -1052,7 +1082,9 @@ export function GameBilliards() {
             } motion-safe:animate-pulse`} />
             <span className="font-bold">
               {gameOver
-                ? t(winner === multiplayer.myPlayerNum ? "youWonReason" : "opponentWonReason", { reason: ruleText(winReason) })
+                ? winner === null
+                  ? ruleText(winReason)
+                  : t(winner === multiplayer.myPlayerNum ? "youWonReason" : "opponentWonReason", { reason: ruleText(winReason) })
                 : phase === "shooting"
                 ? t("inMotion")
                 : isCurrentTurnMine

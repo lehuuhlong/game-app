@@ -36,6 +36,7 @@ export function Game2048() {
   const { startSession, ensureSessionToken, getElapsedDuration, getSeed } = useGameSession("2048");
   const boardRef = useRef<HTMLDivElement>(null);
   const scoreSavedRef = useRef(false);
+  // A guest result waits (scoreSavedRef stays unset) until the player signs in.
   const [showLogin, setShowLogin] = useState(false);
   const startedRef = useRef(false);
   const userRef = useRef(user);
@@ -121,7 +122,7 @@ export function Game2048() {
 
     if (gameStatus !== "lost" && gameStatus !== "won") return;
     if (scoreSavedRef.current) return;
-    scoreSavedRef.current = true;
+    if (user) scoreSavedRef.current = true;
 
     (async () => {
       const highestTile = Math.max(...tiles.map((t) => t.value), 0);

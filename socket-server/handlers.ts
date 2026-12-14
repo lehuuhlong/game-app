@@ -1,6 +1,8 @@
 // Socket.io core: room lifecycle shared by every multiplayer game.
 // Game-specific state and events live in games/<id>.ts (see games/types.ts → GameModule).
 
+import { guardSocketHandlers, guardTimer, onRoomFailure } from "./core/guardHandlers";
+import type { GameType } from "./types";
 import type { GameIO, GameSocket } from "./core/types";
 import {
   rooms,
@@ -11,6 +13,7 @@ import {
 } from "./core/rooms";
 import { getActiveLobbies } from "./core/lobbies";
 import { forgetSignedMatch } from "./core/matchSignature";
+import { castRematchVote, clearRematchVotes } from "./core/rematch";
 import { ALL_GAME_MODULES, getGameModule, getMaxPlayers } from "./games";
 import type { GameEventContext } from "./games/types";
 import { authenticateSocket, guestName } from "./core/socketAuth";
@@ -35,6 +38,23 @@ const EVENTS_PER_SECOND = 40;
 /** Rooms one socket may create per minute. */
 const ROOMS_PER_MINUTE = 6;
 const ROOM_ID = /^[A-Za-z0-9_-]{1,64}$/;
+/** How long a disconnected player's seat is held in a running match before it is forfeited. */
+const RECONNECT_GRACE_MS = 20_000;
+
+/** Seats held after a disconnect: roomId -> playerId -> forfeit timer. */
+const graceTimers = new Map<string, Map<string, ReturnType<typeof setTimeout>>>();
+
+function clearGrace(roomId: string, playerId?: string) {
+  const timers = graceTimers.get(roomId);
+  if (!timers) return;
+  const ids = playerId ? [playerId] : [...timers.keys()];
+  for (const id of ids) {
+    const t = timers.get(id);
+    if (t) clearTimeout(t);
+    timers.delete(id);
+  }
+  if (timers.size === 0) graceTimers.delete(roomId);
+}
 
 /** The open-room list changed: send it to everyone, and push friends' presence changes. */
 function broadcastLobbies(io: GameIO) {
@@ -49,6 +69,35 @@ function destroyRoom(roomId: string, io: GameIO) {
   for (const mod of ALL_GAME_MODULES) mod.cleanup(roomId);
   forgetSignedMatch(roomId);
   clearRoomStartTimer(roomId);
+  clearGrace(roomId);
+  clearRematchVotes(roomId);
+}
+
+/** Message for a room cancelled after a server error (`errors.matchCancelledError` on the client). */
+const ROOM_FAILED_MESSAGE = "This match was cancelled after a server error.";
+
+/**
+ * One of a room's timers threw (core/guardHandlers.ts guardTimer): its state may be half-updated,
+ * so cancel that room alone. Nobody is awarded a result, the seats are freed and spectators leave.
+ */
+function cancelFailedRoom(roomId: string, io: GameIO) {
+  const room = rooms.get(roomId);
+  if (!room) return;
+  console.log(`🧯 Room ${roomId} [${room.gameType}] cancelled after a server error.`);
+  // room_expired: every online game stops its clocks and returns to the lobby with the message.
+  io.to(roomId).emit("room_expired", { roomId, message: ROOM_FAILED_MESSAGE });
+  const socketRoom = io.sockets.adapter.rooms.get(roomId);
+  if (socketRoom) {
+    for (const socketId of Array.from(socketRoom)) {
+      const s = io.sockets.sockets.get(socketId);
+      if (s && s.data.currentRoom === roomId) {
+        s.leave(roomId);
+        s.data.currentRoom = null;
+      }
+    }
+  }
+  destroyRoom(roomId, io);
+  broadcastLobbies(io);
 }
 
 function handleRoomExpired(roomId: string, io: GameIO) {
@@ -98,16 +147,20 @@ export function registerSocketHandlers(io: GameIO): void {
 
   // Every socket carries its identity (signed-in account or guest) from the handshake.
   io.use(authenticateSocket);
+  // A room timer that throws cancels only its own room (core/guardHandlers.ts).
+  onRoomFailure((roomId) => cancelFailedRoom(roomId, io));
 
   io.on("connection", (socket) => {
+    // Before any listener is added: every socket.on below (and in the game modules) fails locally.
+    guardSocketHandlers(socket);
     console.log(`🔌 Client connected: ${socket.id}`);
     trackConnect(socket, io);
     io.emit("online_players_count", playerSocketCount(io));
     socket.emit("active_lobbies" as any, getActiveLobbies());
 
-    // Every event except get_active_lobbies carries an object payload. Handlers destructure it, and a
-    // throw inside a socket.io listener is uncaught (it would take the whole server down), so drop
-    // malformed packets here, before any game handler sees them.
+    // Every event except get_active_lobbies carries an object payload. Handlers destructure it, so
+    // drop malformed packets here, before any game logic sees them (a throw in a listener is only
+    // logged by guardSocketHandlers, but it may stop the handler half-way through a room update).
     // Token bucket per socket: a flood of events (or rooms) from one client is dropped.
     let tokens = EVENT_BURST;
     let refilledAt = Date.now();
@@ -141,7 +194,7 @@ export function registerSocketHandlers(io: GameIO): void {
     // ── Join Room ────────────────────────────────────────────────
     socket.on("join_room", ({ roomId, gameType, username: requestedName, action, language, words }: any) => {
       if (socket.data.presenceSocket) return;
-      if (typeof roomId !== "string" || !ROOM_ID.test(roomId) || !getGameModule(gameType)) {
+      if (typeof roomId !== "string" || !ROOM_ID.test(roomId) || typeof gameType !== "string" || !getGameModule(gameType)) {
         socket.emit("error", { message: "Room not found." });
         return;
       }
@@ -188,11 +241,11 @@ export function registerSocketHandlers(io: GameIO): void {
 
         room = {
           id: roomId,
-          gameType,
+          gameType: gameType as GameType,
           players: [],
           status: "waiting",
           createdAt: new Date(),
-          language: gameType === "wordchain" ? (language || "en") : undefined,
+          language: gameType === "wordchain" ? (language === "vi" ? "vi" : "en") : undefined,
         };
         getGameModule(gameType)?.configureRoom?.(room, { words });
         rooms.set(roomId, room);
@@ -229,7 +282,11 @@ export function registerSocketHandlers(io: GameIO): void {
       if (existingPlayer) {
         existingPlayer.socketId = socket.id;
         socket.join(roomId);
+        // Back inside the grace window: the seat is kept and the opponent is told
+        const wasAway = graceTimers.get(roomId)?.has(existingPlayer.id);
+        clearGrace(roomId, existingPlayer.id);
         socket.emit("room_joined", { room, playerId: existingPlayer.id });
+        if (wasAway) socket.to(roomId).emit("player_reconnected", { roomId, playerId: existingPlayer.id });
 
         // If game is playing, re-send game state so player is synced!
         if (room.status === "playing") {
@@ -273,6 +330,7 @@ export function registerSocketHandlers(io: GameIO): void {
       // Auto-start when 2 players (games with a host-triggered start opt out)
       if (room.players.length === 2 && (mod?.autoStart ?? true)) {
         room.status = "playing";
+        clearRematchVotes(roomId);
         clearRoomStartTimer(roomId);
         mod?.start(room, io);
         console.log(`🎮 Game started in room ${roomId}`);
@@ -352,14 +410,19 @@ export function registerSocketHandlers(io: GameIO): void {
       // player about to lose wipe the game before its result is signed
       if (!room.players.some((p) => p.socketId === socket.id) || room.status !== "finished") return;
 
-      // Prevent double restart
+      // Prevent double restart (checked before the vote so a completing vote is never swallowed)
       const now = Date.now();
       if ((room as any).lastRestart && now - (room as any).lastRestart < 2000) {
         return;
       }
+
+      // Every seated player must ask for the rematch; the vote is shown to the room
+      const voter = room.players.find((p) => p.socketId === socket.id)!;
+      if (!castRematchVote(room, voter.id, io)) return;
       (room as any).lastRestart = now;
 
       room.status = "playing";
+      clearRematchVotes(roomId);
       clearRoomStartTimer(roomId);
       // Rotate players so they alternate who goes first
       if (room.players.length === 2) {
@@ -384,7 +447,10 @@ export function registerSocketHandlers(io: GameIO): void {
       // could push made-up profiles into the players' pages).
       const room = typeof roomId === "string" ? rooms.get(roomId) : undefined;
       if (!room || !room.players.some((p) => p.socketId === socket.id)) return;
-      socket.to(roomId).emit("match_saved", { users: Array.isArray(users) ? users.slice(0, 6) : [], round });
+      socket.to(roomId).emit("match_saved", {
+        users: Array.isArray(users) ? users.slice(0, 6) : [],
+        round: typeof round === "number" && Number.isFinite(round) ? round : undefined,
+      });
       console.log(`📊 Match stats synced for room ${roomId}`);
     });
 
@@ -403,12 +469,36 @@ export function registerSocketHandlers(io: GameIO): void {
       }
       const roomId = socket.data.currentRoom;
       // Shutting down: the server dropped the connection, the player did not leave (no forfeit).
-      if (roomId && !isClosing()) handleLeaveRoom(socket, roomId, io);
+      if (!roomId || isClosing()) return;
+      const room = rooms.get(roomId);
+      const seat = room?.players.find((p) => p.socketId === socket.id);
+      // A running match holds the seat for a grace period (refresh, network blip). Only a seat
+      // with a stable owner (account or guest clientId) can be reclaimed; otherwise leave now.
+      const owner = seat ? seatOwners.get(seat) : undefined;
+      if (room && seat && room.status === "playing" && owner && !owner.startsWith("g:socket:") && !getGameModule(room.gameType)?.noSeatGrace) {
+        const timers = graceTimers.get(roomId) ?? new Map();
+        graceTimers.set(roomId, timers);
+        const existing = timers.get(seat.id);
+        if (existing) clearTimeout(existing);
+        timers.set(
+          seat.id,
+          setTimeout(guardTimer("reconnect grace", () => {
+            clearGrace(roomId, seat.id);
+            const current = rooms.get(roomId);
+            // Reclaimed with a new socket meanwhile: nothing to forfeit
+            if (!current || seat.socketId !== socket.id) return;
+            handleLeaveRoom(socket, roomId, io);
+          }, roomId), RECONNECT_GRACE_MS)
+        );
+        socket.to(roomId).emit("player_disconnected", { roomId, playerId: seat.id, graceMs: RECONNECT_GRACE_MS });
+        return;
+      }
+      handleLeaveRoom(socket, roomId, io);
     });
   });
 
   // Cleanup stale empty rooms every minute
-  setInterval(() => {
+  setInterval(guardTimer("stale room sweep", () => {
     const now = Date.now();
     for (const [id, room] of rooms) {
       if (
@@ -428,10 +518,10 @@ export function registerSocketHandlers(io: GameIO): void {
       }
     }
     broadcastLobbies(io);
-  }, 60_000);
+  }), 60_000);
 
   // Matches end inside the game modules (no lobby broadcast): catch those presence changes too.
-  setInterval(() => schedulePresence(io), 5_000);
+  setInterval(guardTimer("presence tick", () => schedulePresence(io)), 5_000);
 }
 
 function handleLeaveRoom(socket: GameSocket, roomId: string, io: GameIO) {
@@ -451,6 +541,9 @@ function handleLeaveRoom(socket: GameSocket, roomId: string, io: GameIO) {
     mod?.onPlayerLeave(room, socket, io);
   }
 
+  const leaver = room.players.find((p) => p.socketId === socket.id);
+  if (leaver) clearGrace(roomId, leaver.id);
+  clearRematchVotes(roomId);
   room.players = room.players.filter((p) => p.socketId !== socket.id);
   console.log(
     `👤 ${socket.data.username || socket.id} left room ${roomId} (${room.players.length} remaining)`

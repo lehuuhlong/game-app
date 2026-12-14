@@ -295,6 +295,7 @@ export function GameNonogram() {
   const [showRules, setShowRules] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
   const scoreSavedRef = useRef(false);
+  const matchRecordedRef = useRef(false);
 
   // Touch long-press handling for mobile devices to trigger Right Click (CROSS)
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -382,17 +383,20 @@ export function GameNonogram() {
   useEffect(() => {
     if (status !== 'WON') return;
     if (scoreSavedRef.current) return;
-    scoreSavedRef.current = true;
-
     const currentUserId = user?.id;
     const currentUsername = user?.username;
+    // The match is posted once; a guest win waits (scoreSavedRef unset) until the player signs in.
+    if (currentUserId) scoreSavedRef.current = true;
+    else if (matchRecordedRef.current) return;
+    const recordNow = !matchRecordedRef.current;
+    matchRecordedRef.current = true;
 
     (async () => {
       try {
         const sessionToken = await ensureSessionToken(currentUserId, currentUsername);
         const elapsed = getElapsedDuration();
 
-        await fetch('/api/matches', {
+        if (recordNow) await fetch('/api/matches', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -472,6 +476,9 @@ export function GameNonogram() {
   const handleStartGame = useCallback(
     async (diff = selectedDifficulty) => {
       scoreSavedRef.current = false;
+      matchRecordedRef.current = false;
+      // The level sent with the score and shown must be the one actually dealt (Daily/Weekly fix their own).
+      setSelectedDifficulty(diff);
       const u = userRef.current;
       await startSession(u?.id, u?.username, true);
       startNewGame(diff, getSeed() ?? localSeed());

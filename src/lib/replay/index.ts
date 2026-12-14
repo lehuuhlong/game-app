@@ -103,7 +103,8 @@ export function checkReplay(
   game: string,
   claims: SessionClaims | undefined,
   data: Record<string, unknown>,
-  where: 'score' | 'match'
+  where: 'score' | 'match',
+  paidContinues = 0
 ): string | null {
   const verifier = VERIFIERS[game];
   const mode = replayMode();
@@ -111,7 +112,7 @@ export function checkReplay(
 
   let result: ReplayResult;
   try {
-    result = verifier(claims.seed, data, claims);
+    result = verifier(claims.seed, data, claims, paidContinues);
   } catch (err) {
     result = { ok: false, reason: `Replay failed: ${(err as Error).message}` };
   }

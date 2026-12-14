@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { Socket } from 'socket.io-client';
 import { connectGameSocket } from '@/lib/gameSocket';
 import { useRoomRequest } from '@/hooks/useRoomRequest';
+import { useRoomLink } from '@/hooks/useRoomLink';
 import { 
   ClientToServerEvents, 
   ServerToClientEvents, 
@@ -142,6 +143,7 @@ export function useBattleship(username: string, userId?: string) {
           clearTimeout(fallbackTimerRef.current);
           fallbackTimerRef.current = null;
         }
+        setEndReason(null);
         setRevealedEnemyShips([]);
         setEnemySunkTypes([]);
         setPlacedShips([]);
@@ -367,7 +369,7 @@ export function useBattleship(username: string, userId?: string) {
     if (onSuccess) {
       onJoinSuccessRef.current = onSuccess;
     }
-    roomRequest.begin(socket);
+    roomRequest.begin(socket, setJoinError);
     socket.emit('join_room', { roomId, gameType: 'battleship', username, userId, action } as any);
     return true;
   }, [username, userId, getSocket, setupSocket, roomRequest]);
@@ -540,30 +542,32 @@ export function useBattleship(username: string, userId?: string) {
     socketRef.current.emit('bs_fire', { roomId: roomIdRef.current, x, y });
   }, [phase, currentTurnPlayerId, playerId]);
 
+  // Asking for a rematch only sends the vote: the board resets when the server starts the new
+  // placement phase (bs_game_state), i.e. once both players agreed.
   const restart = useCallback(() => {
     if (socketRef.current) {
       if (fallbackTimerRef.current) {
         clearTimeout(fallbackTimerRef.current);
         fallbackTimerRef.current = null;
       }
-      matchSavedRef.current = false;
-      matchSubmittedToApiRef.current = false;
       socketRef.current.emit('restart_game', { roomId: roomIdRef.current });
-      setWinner(null);
-      setEndReason(null);
-      setPlacedShips([]);
-      setCurrentShipIndex(0);
-      setPhase('placement');
-      setMyState(null);
-      setEnemyShots([]);
-      setIsVertical(false);
-      setEnemySunkTypes([]);
-      setRevealedEnemyShips([]);
-      setLocalShots([]);
-      localShotsRef.current = [];
-      firedCoordsRef.current.clear();
     }
   }, []);
+
+  // Connection loss, the opponent's grace window and rematch votes (shared with the other 1v1 games)
+  const link = useRoomLink({
+    socketRef,
+    roomIdRef,
+    gameType: 'battleship',
+    active: room !== null,
+    username,
+    restartEvents: ['bs_game_state'],
+    onGone: (_reason, message) => {
+      if (phaseRef.current === 'finished') return;
+      leaveRoom(roomIdRef.current);
+      setJoinError(message);
+    },
+  });
 
   /** Reconstruct sunk enemy ship placements from shot data */
   const sunkEnemyShips = useMemo(() => {
@@ -594,6 +598,7 @@ export function useBattleship(username: string, userId?: string) {
     readyUp,
     fire,
     restart,
+    link,
     joinRoom,
     roomPending: roomRequest.pending,
     openSocket: getSocket,
