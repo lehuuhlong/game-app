@@ -7,7 +7,9 @@
  */
 
 import { Link } from "@/i18n/navigation";
-import { useSyncExternalStore } from "react";
+import { useVietnamDate } from "@/hooks/useVietnamDate";
+import { Postcard } from "@/components/tet/Art";
+import { TET_ID, TET_OPEN, TET_END, TRAILS_OPEN, tetDay } from "@/config/tet2027";
 import { useFormatter, useTranslations } from "next-intl";
 import { useProgressText } from "@/i18n/progressText";
 import { findEventByTheme, getActiveEvent, type SeasonalEvent } from "@/config/progression/events";
@@ -19,25 +21,43 @@ function daysLeft(ev: SeasonalEvent, now: number) {
   return Math.max(0, Math.ceil((ev.end - now) / 86400000));
 }
 
-// Client clock in whole minutes (a stable snapshot), refreshed every minute.
-function subscribeMinute(cb: () => void) {
-  const t = setInterval(cb, 60_000);
-  return () => clearInterval(t);
-}
-const readMinute = () => Math.floor(Date.now() / 60_000) * 60_000;
-
 export function EventBanner() {
   const t = useTranslations("eventBanner");
   const format = useFormatter();
   const text = useProgressText();
   const fmt = (ms: number) => format.dateTime(ms, { month: "short", day: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
   const { theme } = useSeasonal();
-  const now = useSyncExternalStore(subscribeMinute, readMinute, () => null);
-  if (!theme || now === null) return null;
+  const spring = useTranslations("tet");
+  const now = useVietnamDate();
+  if (!theme || !now) return null;
 
   const active = getActiveEvent(now);
   const ev = active?.theme === theme ? active : findEventByTheme(theme, now);
   if (!ev) return null;
+  if (ev.id === TET_ID) {
+    const day = tetDay(now);
+    return (
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-labelledby="event-banner-title">
+        <div className="sheet taped flex flex-col items-center gap-4 px-5 py-7 sm:flex-row sm:gap-9 sm:p-9 [--tape-color:var(--event-accent)]">
+          <Postcard />
+          <div className="min-w-0 flex-1 text-center sm:text-left">
+            <h2 id="event-banner-title" className="font-hand text-4xl font-bold text-accent">{text.eventName(ev)}</h2>
+            <span className="stamp mt-3 h-auto w-auto rounded-[6px] border-2 px-2 py-1 text-sm tabular-nums">
+              {fmt(TET_OPEN)} – {fmt(TET_END - 1)}
+            </span>
+            <p className="my-4 text-foreground-secondary">{text.eventTagline(ev)}</p>
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link href="/games/tettreats" className="btn-ink">{t("play", { game: "Tet Treats" })}</Link>
+              {day && now < TRAILS_OPEN
+                ? <p className="text-sm">{spring("soon", { game: "Goat Trails", date: fmt(TRAILS_OPEN) })}</p>
+                : <Link href="/games/goattrails" className="btn-pencil">{t("play", { game: "Goat Trails" })}</Link>}
+              <Link href="/rewards?tab=event" className="btn-pencil">{spring("calendar")}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
   const live = active?.id === ev.id;
   const featured = getGameById(ev.featuredGame);
   const left = daysLeft(ev, now);

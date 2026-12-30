@@ -434,6 +434,12 @@
     },
     "battleship": {
       "description": "投入战术海战。巧妙部署你的舰队，在这款经典实时多人游戏中击沉敌舰。"
+    },
+    "tettreats": {
+      "description": "在60秒内为客人摆好新年果盘。配对所有点心，延续连击。"
+    },
+    "goattrails": {
+      "description": "带小羊穿过三座花园，不走回头路，捡齐所有红包。"
     }
   },
   "progress": {
@@ -545,7 +551,13 @@
         "secret-2048-tile": "那个数字",
         "secret-night-owl": "夜猫子",
         "secret-second-wind": "重振旗鼓",
-        "secret-collector": "收藏家"
+        "secret-collector": "收藏家",
+        "tettreats-score-1": "第一盘点心",
+        "tettreats-score-2": "热情主人",
+        "tettreats-score-3": "宴席大师",
+        "goattrails-score-1": "花园探路者",
+        "goattrails-score-2": "步步稳健",
+        "goattrails-score-3": "完美路线"
       },
       "hidden": "继续游戏即可发现",
       "desc": {
@@ -629,7 +641,29 @@
       "title-night-wanderer": "夜行者",
       "seasonRing": "第 {n} 赛季之环",
       "seasonChampion": "第 {n} 赛季冠军",
-      "seasonVeteran": "第 {n} 赛季老兵"
+      "seasonVeteran": "第 {n} 赛季老兵",
+      "title-first-guest": "开门贵客",
+      "frame-goat": "玉羊",
+      "frame-fan": "春花扇",
+      "frame-knot": "如意结",
+      "frame-jade": "玉如意",
+      "frame-crane": "云鹤",
+      "frame-peony": "牡丹王",
+      "frame-azure": "蓝星",
+      "frame-phoenix": "火凤凰",
+      "frame-imperial": "金冠",
+      "frame-koi": "双锦鲤",
+      "frame-lotus": "白莲",
+      "frame-lion": "醒狮迎福",
+      "frame-dragon": "青龙腾云",
+      "frame-swallow": "春燕",
+      "frame-peach": "桃花灯",
+      "frame-stag": "雪鹿",
+      "frame-peacock": "孔雀开屏",
+      "frame-morpho": "蓝闪蝶",
+      "frame-rose": "茶香月季",
+      "frame-luna": "星月",
+      "frame-shell": "海洋之珠"
     },
     "season": "第 {n} 赛季",
     "chips": {
@@ -688,6 +722,10 @@
       "halloween": {
         "name": "丰收之夜",
         "tagline": "秋叶与夜间游戏的惊悚一周。"
+      },
+      "tet-2027": {
+        "name": "丁未羊年",
+        "tagline": "摆好新年果盘，和小羊一起找红包。"
       }
     },
     "eventQuests": {
@@ -1896,6 +1934,48 @@
       "noEvents": "最近 30 天没有。",
       "actions": "对此账号的管理操作",
       "none": "无。"
+    },
+    "events": {
+      "title": "活动与边框",
+      "subtitle": "只读 · 越南时间 (UTC+7)",
+      "calendar": "活动日历",
+      "active": "进行中",
+      "upcoming": "即将开始",
+      "past": "已结束",
+      "waiting": "等待优先活动结束",
+      "none": "暂无活动",
+      "theme": "主题",
+      "board": "计分活动",
+      "overlap": "日期重叠",
+      "appearance": "颜色与特效",
+      "preview": "预览主题",
+      "gifts": "每日礼物",
+      "total": "每日礼物总计",
+      "library": "边框库",
+      "source": "来源",
+      "search": "按名称或边框编号搜索",
+      "all": "全部",
+      "noMatch": "没有匹配的边框。",
+      "mine": "我的头像",
+      "sources": {
+        "shop": "商店",
+        "event": "活动",
+        "season": "赛季通行证",
+        "milestone": "签到",
+        "trophy": "周赛冠军",
+        "default": "默认"
+      },
+      "particles": {
+        "snow": "雪花",
+        "spark": "火花",
+        "petal": "花瓣",
+        "heart": "爱心",
+        "star": "星星",
+        "bubble": "泡泡",
+        "lantern": "灯笼",
+        "leaf": "落叶",
+        "flower": "花朵"
+      }
     }
   },
   "play": {
@@ -3750,6 +3830,48 @@
         "wantsRematch": "{name} 想要再战。",
         "column": "第 {wave} 波 · {lost, select, yes {基地失守} other {护盾 {shields}}}"
       }
+    },
+    "tettreats": {
+      "coconut": "椰丝",
+      "ginger": "姜片",
+      "lotus": "莲子",
+      "melon": "瓜子",
+      "citrus": "金桔",
+      "peanut": "花生糖",
+      "summary": "接待{count}位 · 最长连击{streak}",
+      "left": "剩余",
+      "streak": "连击",
+      "guest": "第{count}位客人",
+      "serve": "上菜",
+      "extra": "多了{items}",
+      "missing": "少了{items}",
+      "hint": "再次点击可移除点心。",
+      "subtitle": "摆好果盘迎新春。",
+      "rule1": "在60秒内满足尽可能多的客人。",
+      "rule2": "点击或按1–6选择点心，按上菜或回车确认。",
+      "rule3": "每盘100分，连击每次多20分，最多200分。出错中断连击。"
+    },
+    "goattrails": {
+      "summary": "{count}步通过3座花园",
+      "garden": "花园",
+      "gifts": "红包",
+      "steps": "步数",
+      "goat": "小羊",
+      "visited": "已走过",
+      "tree": "树",
+      "gift": "红包",
+      "locked": "集齐三个红包开门。",
+      "gate": "大门已开，快去出口！",
+      "empty": "空格",
+      "invalid": "请选择小羊旁边的空格。",
+      "undo": "撤销",
+      "reset": "重走本园",
+      "stuck": "无路可走，撤销再试。",
+      "hint": "点击相邻格子或使用方向键。",
+      "subtitle": "带小羊在三座花园里找红包。",
+      "rule1": "每座花园集齐三个红包再到大门。",
+      "rule2": "点击相邻格子或使用方向键，避开树木和走过的路。",
+      "rule3": "每园400分，每多走一步扣10分，最低300分。撤销（退格键）和重走保留已走步数。"
     }
   },
   "settings": {
@@ -3819,5 +3941,53 @@
       "note": "在本设备上退出。你的进度会保留在账户中。",
       "button": "退出登录"
     }
+  },
+  "frames": {
+    "common": "普通",
+    "rare": "稀有",
+    "epic": "史诗",
+    "legendary": "传说",
+    "mythic": "神话",
+    "weekly": "赢得{date}开始的周赛冠军",
+    "guide": "边框等级",
+    "commonHint": "花费150–400金币。",
+    "rareHint": "花费800–1,600金币或达到签到里程碑。",
+    "epicHint": "活动商店或赛季通行证。",
+    "legendaryHint": "在活动指定日期领取。",
+    "mythicHint": "在有边框奖励的周赛中获得第一名。",
+    "winners": "周赛冠军"
+  },
+  "tet": {
+    "soon": "{game}将于{date}开放",
+    "calendar": "42天红包日历",
+    "day": "第{day}天 / 42",
+    "preview": "预览",
+    "inShop": "春节商店 · 1月5日 – 2月13日 · {price}金币",
+    "giftDate": "{date}领取",
+    "coins": "{count}金币",
+    "today": "今天",
+    "signIn": "登录领取",
+    "equipped": "已佩戴",
+    "equip": "佩戴",
+    "previous": "上一周",
+    "next": "下一周",
+    "week": "第{week}周 / 6",
+    "received": "已领取",
+    "missed": "已错过",
+    "later": "即将开放",
+    "reset": "每天00:00更新 (UTC+7)",
+    "tryFrames": "试戴春节边框",
+    "newYear": "元旦礼物",
+    "ranked": "{date}开始排名",
+    "board": "春节排行榜",
+    "mute": "静音",
+    "unmute": "开启声音",
+    "practice": "试玩 · 不保存分数",
+    "finished": "本局结束",
+    "saving": "正在保存…",
+    "saved": "分数已保存",
+    "failed": "分数保存失败",
+    "loading": "准备中…",
+    "gifts": "礼物和商店"
   }
 }

@@ -86,3 +86,4 @@ coverage/
 # anything else dropped in scripts/ stays local. Never put credentials in a tracked script.
 # ==========================================
 .agents/teamwork
+docs/

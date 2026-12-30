@@ -11,6 +11,8 @@
  */
 
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { subscribeVietnamDate } from "@/hooks/useVietnamDate";
+import { tetDay } from "@/config/tet2027";
 import { usePathname } from "@/i18n/navigation";
 import { THEMES, getActiveEvent, type ParticleKind, type ThemeId } from "@/config/progression/events";
 
@@ -40,15 +42,16 @@ function resolveTheme(): ThemeId | null {
   } catch {
     // storage blocked: fall through to the calendar
   }
+  if (tetDay(Date.now())) return "tet";
   return getActiveEvent()?.theme ?? null;
 }
 
-// Re-check hourly so a long-open tab flips when an event starts or ends.
+// Re-check at midnight in Vietnam and when a sleeping tab returns.
 function subscribeTheme(cb: () => void) {
-  const t = setInterval(cb, 60 * 60 * 1000);
+  const stop = subscribeVietnamDate(cb);
   window.addEventListener("popstate", cb);
   return () => {
-    clearInterval(t);
+    stop();
     window.removeEventListener("popstate", cb);
   };
 }
@@ -77,6 +80,7 @@ export function SeasonalProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.dataset.holidayFx = effects ? "on" : "off";
     if (!theme) {
       root.removeAttribute("data-event");
       root.style.removeProperty("--event-accent");
@@ -89,7 +93,7 @@ export function SeasonalProvider({ children }: { children: ReactNode }) {
     root.style.setProperty("--event-accent", t.accent);
     root.style.setProperty("--event-accent-soft", t.accentSoft);
     root.style.setProperty("--event-secondary", t.secondary);
-  }, [theme]);
+  }, [theme, effects]);
 
   const value = useMemo(
     () => ({

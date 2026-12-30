@@ -51,6 +51,8 @@ export interface ProfileData {
   bestScoreLine98?: number;
   bestScoreNeonSnake?: number;
   bestScoreBlockDrop?: number;
+  bestScoreTetTreats?: number;
+  bestScoreGoatTrails?: number;
   bestScoreEggPop?: number;
   bestScoreNonogram?: number;
   bestScoreBrickBreaker?: number;
@@ -85,6 +87,8 @@ export const MERGE_MAX_FIELDS: NumKey[] = [
   'bestScoreLine98',
   'bestScoreNeonSnake',
   'bestScoreBlockDrop',
+  'bestScoreTetTreats',
+  'bestScoreGoatTrails',
   'bestScoreEggPop',
   'bestScoreNonogram',
   'bestScoreBrickBreaker',
@@ -225,6 +229,8 @@ const RECORDS: Record<string, Builder> = {
   line98: (p) => score(p.bestScoreLine98),
   neonsnake: (p) => score(p.bestScoreNeonSnake),
   blockdrop: (p) => score(p.bestScoreBlockDrop),
+  tettreats: (p) => score(p.bestScoreTetTreats),
+  goattrails: (p) => score(p.bestScoreGoatTrails),
   eggpop: (p) => score(p.bestScoreEggPop),
   brickbreaker: (p) => score(p.bestScoreBrickBreaker),
   spaceinvaders: (p) => score(p.bestScoreSpaceInvaders),

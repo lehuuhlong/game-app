@@ -2,6 +2,8 @@
 
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
+import { useVietnamDate } from "@/hooks/useVietnamDate";
+import { gameAvailable } from "@/config/tet2027";
 import { GAMES, MULTIPLAYER_GAMES } from "@/config/games";
 import { useTranslations } from "next-intl";
 import { BrandMark } from "./BrandMark";
@@ -35,6 +37,7 @@ function UpArrow({ className }: { className?: string }) {
 
 export function Footer() {
   const pathname = usePathname() ?? "/";
+  const today = useVietnamDate();
   const year = new Date().getUTCFullYear();
   const t = useTranslations("footer");
   const tn = useTranslations("nav");
@@ -70,7 +73,7 @@ export function Footer() {
           <div className="max-w-xs">
             <BrandMark />
             <p className="mt-3 text-sm leading-relaxed text-foreground-secondary">
-              {t("blurb", { games: GAMES.length, live: MULTIPLAYER_GAMES.length })}
+              {t("blurb", { games: GAMES.filter((g) => gameAvailable(g.id, today)).length, live: MULTIPLAYER_GAMES.length })}
             </p>
           </div>
 

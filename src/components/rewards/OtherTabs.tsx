@@ -1,15 +1,18 @@
 "use client";
 
+import { FrameGuide, FrameBadge } from "@/components/progress/FrameTier";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { ClientProgress } from "@/lib/progression/serialize";
 import { useProgress, CheckIcon, FramedAvatar, GiftIcon, LockIcon, PlayerBadges, StarIcon, type PlayerLook } from "@/components/progress";
 import { useAuth } from "@/components/auth";
 import { EventEmblem } from "@/components/seasonal";
+import { TetCalendar } from "./TetCalendar";
+import { TET_ID } from "@/config/tet2027";
 import { getNextEvent } from "@/config/progression/events";
 import { gameTitle } from "@/config/progression/quests";
 import { getGameById } from "@/config/games";
-import type { CosmeticDef } from "@/config/progression/cosmetics";
+import { frameTier, FRAME_TIERS, type CosmeticDef } from "@/config/progression/cosmetics";
 import { SegmentPill } from "@/components/wall/Segment";
 import { FOCUS, SEGMENTS, segment } from "@/components/wall/ui";
 import { PrizeDoodle } from "@/components/notebook/Prize";
@@ -269,12 +272,12 @@ function ShopItem({ item, coins }: { item: ClientProgress["shop"][number]; coins
       {item.theme && (
         <span className="absolute -right-1.5 -top-2 rotate-6 rounded-[3px] bg-pen px-1.5 py-0.5 font-hand text-[11px] font-bold text-white shadow-surface-sm">{t("limited")}</span>
       )}
-      <div className="flex h-14 items-center">
-        <CosmeticPreview c={item} size={52} />
+      <div className="flex min-h-14 items-center">
+        <CosmeticPreview c={item} size={item.kind === "frame" ? 92 : 52} />
       </div>
       <div>
         <p className="font-hand text-[16px] font-bold text-accent">{item.name}</p>
-        <p className="mt-0.5 font-hand text-[12px] font-bold uppercase tracking-[0.14em] text-foreground-muted">{t(`kinds.${item.kind}`)}</p>
+        {item.kind === "frame" ? <FrameBadge id={item.id} /> : <p className="mt-0.5 font-hand text-[12px] font-bold uppercase tracking-[0.14em] text-foreground-muted">{t("kinds.title")}</p>}
       </div>
       {item.owned ? (
         <span className="inline-flex min-h-10 items-center gap-1.5 font-hand text-[15px] font-bold text-pen">
@@ -301,6 +304,8 @@ export function EventTab({ p }: { p: ClientProgress }) {
   if (!ev) {
     const next = getNextEvent();
     return (
+      <>
+      <TetCalendar />
       <Section title={t("title")}>
         <div className={`${CARD} flex flex-col items-center gap-4 p-8 text-center`}>
           {next && <EventEmblem theme={next.theme} size={120} />}
@@ -312,6 +317,7 @@ export function EventTab({ p }: { p: ClientProgress }) {
           )}
         </div>
       </Section>
+      </>
     );
   }
   const featured = getGameById(ev.featuredGame);
@@ -319,6 +325,8 @@ export function EventTab({ p }: { p: ClientProgress }) {
   const limited = p.shop.filter((s) => s.theme === ev.theme);
   return (
     <>
+      <TetCalendar />
+      {ev.id !== TET_ID && <div className="mt-8 scroll-mt-24" id="new-year">
       <Section title={ev.name} aside={<Countdown to={ev.end} kind="ends" />}>
         <div
           className={`${CARD} taped-corners border-[1.5px] p-5 sm:p-6`}
@@ -332,7 +340,7 @@ export function EventTab({ p }: { p: ClientProgress }) {
                 {t.rich("dayOf", { day: ev.day, length: ev.length, b: (c) => <span className="font-bold text-pen">{c}</span> })}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
-                <button type="button" className={BTN} disabled={opened || gift.busy !== null} onClick={() => gift.run("gift", () => act({ action: "claimEventGift" }))}>
+                <button type="button" className={BTN} disabled={opened || gift.busy !== null} onClick={() => gift.run("gift", () => act({ action: "claimEventGift", eventId: ev.id, day: ev.day }))}>
                   <GiftIcon size={14} />
                   {opened ? t("giftOpened") : t("openGift", { coins: ev.giftToday })}
                 </button>
@@ -374,6 +382,8 @@ export function EventTab({ p }: { p: ClientProgress }) {
         </div>
       </Section>
 
+      </div>}
+
       <Section title={t("quests")} aside={ev.questTitle ? <span className="font-hand text-[14px] text-foreground-muted">{t("questsNote", { title: ev.questTitle })}</span> : undefined}>
         <ul className="grid gap-3 sm:grid-cols-2">
           {ev.quests.map((q) => {
@@ -396,7 +406,7 @@ export function EventTab({ p }: { p: ClientProgress }) {
                       <CheckIcon size={15} /> {t("claimed")}
                     </span>
                   ) : (
-                    <button type="button" className={BTN} disabled={!done || quest.busy !== null} onClick={() => quest.run(q.id, () => act({ action: "claimEventQuest", id: q.id }))}>
+                    <button type="button" className={BTN} disabled={!done || quest.busy !== null} onClick={() => quest.run(q.id, () => act({ action: "claimEventQuest", id: q.id, eventId: ev.id }))}>
                       {done ? t("claim") : t("inProgress")}
                     </button>
                   )}
@@ -408,6 +418,7 @@ export function EventTab({ p }: { p: ClientProgress }) {
         <ErrorNote error={quest.error} />
       </Section>
 
+      <div id="tet-board" className="mt-12 scroll-mt-24">
       <Section
         title={t("board", { game: ev.featuredTitle })}
         aside={
@@ -420,6 +431,7 @@ export function EventTab({ p }: { p: ClientProgress }) {
         <Leaderboard board="event" />
       </Section>
 
+      </div>
       {limited.length > 0 && (
         <Section title={t("limited")}>
           <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -440,7 +452,8 @@ export function ShopTab({ p }: { p: ClientProgress }) {
   const { busy, error, run } = useAction();
   const t = useTranslations("rewards.shop");
   const owned = p.cosmetics.owned.filter((c): c is NonNullable<typeof c> => Boolean(c));
-  const frames = owned.filter((c) => c.kind === "frame");
+  const frames = owned.filter((c) => c.kind === "frame")
+    .sort((a, b) => FRAME_TIERS.indexOf(frameTier(b)) - FRAME_TIERS.indexOf(frameTier(a)));
   const titles = owned.filter((c) => c.kind === "title");
   return (
     <>
@@ -453,6 +466,7 @@ export function ShopTab({ p }: { p: ClientProgress }) {
       </Section>
 
       <Section title={t("collection")}>
+        <FrameGuide season={p.season.number} />
         <div className="grid gap-4 lg:grid-cols-2">
           <div className={`${CARD} p-4`}>
             <p className={LABEL}>{t("frame")}</p>
@@ -478,9 +492,9 @@ export function ShopTab({ p }: { p: ClientProgress }) {
                 >
                   {p.cosmetics.frame === f.id && <SegmentPill id="equip-frame" className="rounded-[8px]" />}
                   <span className="relative flex">
-                    <CosmeticPreview c={f} size={32} />
+                    <CosmeticPreview c={f} size={60} />
                   </span>
-                  <span className="relative">{f.name}</span>
+                  <span className="relative flex flex-col items-start gap-1">{f.name}<FrameBadge id={f.id} /></span>
                 </button>
               ))}
               {!frames.length && <p className="font-hand text-[15px] text-foreground-muted">{t("noFrames")}</p>}

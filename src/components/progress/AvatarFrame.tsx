@@ -1,45 +1,17 @@
 /**
  * Avatar with an optional cosmetic frame (ring + small holiday ornament).
- * Renders the same at any size; the ornament sits at the top-right of the ring.
+ * Limited editions share the same portrait inset across every surface.
  */
 
+import { ornate, OrnateFrame } from "./OrnateFrame";
 import { getFrame, type FrameDef } from "@/config/progression/cosmetics";
 
 function Ornament({ frame }: { frame: FrameDef }) {
   const c = frame.accent;
   const r = frame.ring;
   switch (frame.ornament) {
-    case "snow":
-      return <path d="M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3" stroke={c} strokeWidth="1.6" strokeLinecap="round" />;
-    case "holly":
-      return (
-        <g>
-          <ellipse cx="-3" cy="0" rx="4" ry="2" fill="#5f8a6a" transform="rotate(-25)" />
-          <ellipse cx="3" cy="0" rx="4" ry="2" fill="#5f8a6a" transform="rotate(25)" />
-          <circle r="1.9" fill="#b45a5a" />
-        </g>
-      );
     case "spark":
       return <path d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z" fill={c} />;
-    case "blossom":
-    case "flower":
-      return (
-        <g fill={frame.ornament === "blossom" ? "#e3c46e" : c}>
-          {[0, 72, 144, 216, 288].map((a) => (
-            <ellipse key={a} cx="0" cy="-3.2" rx="2.1" ry="3" transform={`rotate(${a})`} />
-          ))}
-          <circle r="1.4" fill={r} />
-        </g>
-      );
-    case "envelope":
-      return (
-        <g>
-          <rect x="-4.5" y="-6" width="9" height="12" rx="1.2" fill="#b5564e" />
-          <circle cy="-1" r="1.8" fill="#d9b56a" />
-        </g>
-      );
-    case "heart":
-      return <path d="M0 5S-5.5 1.5-5.5-1.8A2.8 2.8 0 0 1 0-3.2a2.8 2.8 0 0 1 5.5 1.4C5.5 1.5 0 5 0 5Z" fill={c} />;
     case "star":
       return <path d="m0-6 1.8 3.6 4 .6-2.9 2.8.7 4L0 3.1-3.6 5l.7-4-2.9-2.8 4-.6Z" fill="#d9b56a" />;
     case "lantern":
@@ -79,6 +51,7 @@ function Ornament({ frame }: { frame: FrameDef }) {
 export function FrameRing({ frameId, size }: { frameId: string | null | undefined; size: number }) {
   const frame = getFrame(frameId);
   if (!frame) return null;
+  if (ornate(frame)) return <OrnateFrame frame={frame} size={size} />;
   const dash = frame.pattern === "dashed" ? "7 5" : frame.pattern === "dotted" ? "1.5 4.5" : undefined;
   return (
     <svg
@@ -112,7 +85,8 @@ export function FramedAvatar({
   username: string;
   size?: number;
 }) {
-  const inset = frameId ? Math.round(size * 0.11) : 0;
+  const frame = getFrame(frameId);
+  const inset = frame ? Math.round(size * (ornate(frame) ? 0.13 : 0.11)) : 0;
   const initial = Array.from(username)[0]?.toUpperCase() || "?";
   return (
     <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>

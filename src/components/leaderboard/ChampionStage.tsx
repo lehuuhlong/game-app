@@ -6,6 +6,8 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { motion } from 'framer-motion';
 import { useHydratedReducedMotion } from '@/components/shared/useHydratedReducedMotion';
 import { useAuth } from '@/components/auth';
+import { useVietnamDate } from '@/hooks/useVietnamDate';
+import { gameAvailable } from '@/config/tet2027';
 import { GAMES } from '@/config/games';
 import { ArtNote } from '@/components/notebook/ArtNote';
 import { GenrePill } from '@/components/wall/Genre';
@@ -349,7 +351,9 @@ export function ChampionStage({
 
   // The selected game and level live in the URL, so a title fight can be linked and
   // switching tabs comes back to the same board.
-  const index = boardIndex(params.get('game'));
+  const today = useVietnamDate();
+  const requested = params.get('game');
+  const index = boardIndex(requested && gameAvailable(requested, today) ? requested : null);
   const game = BOARD_GAMES[index];
   const requestedLevel = params.get('level');
   const level = game.levels?.some((l) => l.id === requestedLevel) ? (requestedLevel as string) : defaultLevel(game);
@@ -447,7 +451,7 @@ export function ChampionStage({
         />
         <div className="min-w-0 flex-1">
           <GamePicker
-            games={BOARD_GAMES}
+            games={BOARD_GAMES.filter((g) => gameAvailable(g.id, today))}
             value={game.id}
             champions={champions}
             onChange={(id) => {

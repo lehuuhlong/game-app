@@ -7,6 +7,7 @@ import { CHECKIN_CYCLE, MONTH_MILESTONES, levelFromXp, QUEST_REWARDS, WEEKLY_QUE
 import { describeQuest, gameTitle, type QuestDef } from '@/config/progression/quests';
 import { ACHIEVEMENTS, achievementProgress } from '@/config/progression/achievements';
 import { SEASON_TIERS, SEASON_XP_PER_TIER, currentSeason, seasonTier, seasonTierReward } from '@/config/progression/seasons';
+import { gameAvailable, OPENING_GIFTS, tetDay, TET_ID } from '@/config/tet2027';
 import { THEMES, eventDayNumber, eventGiftCoins, eventLength } from '@/config/progression/events';
 import { getCosmetic } from '@/config/progression/cosmetics';
 import { statMap, type Ctx, type ProgressDoc } from './core';
@@ -37,6 +38,7 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
   const stats = statMap(p, ctx.userStats);
   const unlocked = new Map(p.achievements.map((a) => [a.id, a.at]));
   const ev = ctx.event;
+  const springDay = tetDay(ctx.now);
   const { day, daysInMonth } = vnDateParts(ctx.now);
   const streak = p.checkIn.streak;
   const checkedInToday = p.checkIn.lastDay === ctx.today;
@@ -98,7 +100,7 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
       chest: WEEKLY_CHEST,
       resetAt: nextVnWeekStart(ctx.now),
     },
-    achievements: ACHIEVEMENTS.map((a) => {
+    achievements: ACHIEVEMENTS.filter((a) => !a.game || gameAvailable(a.game, ctx.now)).map((a) => {
       const at = unlocked.get(a.id);
       const hidden = a.secret && !at;
       return {
@@ -125,6 +127,13 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
         return { tier: i + 1, coins: r.coins, cosmetic: r.cosmetic ? text.cosmetic(r.cosmetic) : null, claimed: p.season.claimed.includes(i + 1) };
       }),
     },
+    tet: springDay ? {
+      day: springDay,
+      opened: [
+        ...OPENING_GIFTS.flatMap((id, i) => p.cosmetics.owned.includes(id) ? [i + 1] : []),
+        ...(ev?.id === TET_ID ? p.event.gifts.map((d) => d + OPENING_GIFTS.length) : []),
+      ],
+    } : null,
     event: ev
       ? {
           id: ev.id,

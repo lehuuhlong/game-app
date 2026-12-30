@@ -434,6 +434,12 @@
     },
     "battleship": {
       "description": "Tham gia trận hải chiến chiến thuật. Bố trí hạm đội khéo léo và đánh chìm tàu địch trong game nhiều người chơi kinh điển theo thời gian thực."
+    },
+    "tettreats": {
+      "description": "Xếp khay mứt Tết mời khách trong 60 giây. Chọn đúng từng món để nối dài chuỗi điểm."
+    },
+    "goattrails": {
+      "description": "Dẫn dê con qua ba khu vườn, nhặt đủ lì xì mà không đi lại đường cũ."
     }
   },
   "progress": {
@@ -545,7 +551,13 @@
         "secret-2048-tile": "Con số ấy",
         "secret-night-owl": "Cú đêm",
         "secret-second-wind": "Hồi sức",
-        "secret-collector": "Nhà sưu tầm"
+        "secret-collector": "Nhà sưu tầm",
+        "tettreats-score-1": "Khay mứt đầu tiên",
+        "tettreats-score-2": "Chủ nhà hiếu khách",
+        "tettreats-score-3": "Cao thủ đãi tiệc",
+        "goattrails-score-1": "Thám hiểm vườn xuân",
+        "goattrails-score-2": "Bước chân vững vàng",
+        "goattrails-score-3": "Lối đi hoàn hảo"
       },
       "hidden": "Cứ chơi tiếp để khám phá",
       "desc": {
@@ -629,7 +641,29 @@
       "title-night-wanderer": "Lữ khách bóng đêm",
       "seasonRing": "Viền Mùa {n}",
       "seasonChampion": "Vô địch Mùa {n}",
-      "seasonVeteran": "Lão làng Mùa {n}"
+      "seasonVeteran": "Lão làng Mùa {n}",
+      "title-first-guest": "Khách mở hàng",
+      "frame-goat": "Dê ngọc",
+      "frame-fan": "Quạt hoa xuân",
+      "frame-knot": "Kết duyên",
+      "frame-jade": "Ngọc như ý",
+      "frame-crane": "Hạc vân",
+      "frame-peony": "Mẫu đơn vương",
+      "frame-azure": "Lam tinh",
+      "frame-phoenix": "Phượng hoàng lửa",
+      "frame-imperial": "Kim miện",
+      "frame-koi": "Song ngư",
+      "frame-lotus": "Bạch liên",
+      "frame-lion": "Lân đón lộc",
+      "frame-dragon": "Thanh long vân vũ",
+      "frame-swallow": "Én dệt xuân",
+      "frame-peach": "Đào thắm đèn hoa",
+      "frame-stag": "Hươu tuyết",
+      "frame-peacock": "Khổng tước",
+      "frame-morpho": "Lam điệp",
+      "frame-rose": "Hồng trà",
+      "frame-luna": "Trăng sao",
+      "frame-shell": "Ngọc đại dương"
     },
     "season": "Mùa {n}",
     "chips": {
@@ -688,6 +722,10 @@
       "halloween": {
         "name": "Đêm mùa gặt",
         "tagline": "Một tuần rùng rợn với lá thu và game đêm khuya."
+      },
+      "tet-2027": {
+        "name": "Tết Đinh Mùi",
+        "tagline": "Mời khách một khay mứt, rồi cùng dê con đi hái lộc."
       }
     },
     "eventQuests": {
@@ -1896,6 +1934,48 @@
       "noEvents": "Không có trong 30 ngày qua.",
       "actions": "Thao tác quản trị trên tài khoản này",
       "none": "Không có."
+    },
+    "events": {
+      "title": "Sự kiện & khung",
+      "subtitle": "Chỉ xem · Giờ Việt Nam (UTC+7)",
+      "calendar": "Lịch sự kiện",
+      "active": "Đang diễn ra",
+      "upcoming": "Sắp tới",
+      "past": "Đã kết thúc",
+      "waiting": "Chờ sự kiện ưu tiên kết thúc",
+      "none": "Chưa có sự kiện",
+      "theme": "Giao diện",
+      "board": "Tính điểm",
+      "overlap": "Trùng lịch",
+      "appearance": "Màu sắc và hiệu ứng",
+      "preview": "Xem trước giao diện",
+      "gifts": "Quà theo ngày",
+      "total": "Tổng xu từ lịch quà",
+      "library": "Thư viện khung",
+      "source": "Nguồn nhận",
+      "search": "Tìm theo tên hoặc mã khung",
+      "all": "Tất cả",
+      "noMatch": "Không tìm thấy khung phù hợp.",
+      "mine": "Dùng ảnh của tôi",
+      "sources": {
+        "shop": "Cửa hàng",
+        "event": "Sự kiện",
+        "season": "Vé mùa",
+        "milestone": "Điểm danh",
+        "trophy": "Vô địch tuần",
+        "default": "Mặc định"
+      },
+      "particles": {
+        "snow": "Tuyết rơi",
+        "spark": "Tia sáng",
+        "petal": "Cánh hoa",
+        "heart": "Trái tim",
+        "star": "Ngôi sao",
+        "bubble": "Bong bóng",
+        "lantern": "Đèn lồng",
+        "leaf": "Lá rơi",
+        "flower": "Hoa"
+      }
     }
   },
   "play": {
@@ -3750,6 +3830,48 @@
         "wantsRematch": "{name} muốn đấu lại.",
         "column": "đợt {wave} · {lost, select, yes {mất trạm} other {{shields} khiên}}"
       }
+    },
+    "tettreats": {
+      "coconut": "Mứt dừa",
+      "ginger": "Mứt gừng",
+      "lotus": "Hạt sen",
+      "melon": "Hạt dưa",
+      "citrus": "Mứt quất",
+      "peanut": "Kẹo lạc",
+      "summary": "{count} khách · Chuỗi dài nhất {streak}",
+      "left": "Còn lại",
+      "streak": "Chuỗi",
+      "guest": "Khách thứ {count}",
+      "serve": "Mời khách",
+      "extra": "Thừa {items}",
+      "missing": "Thiếu {items}",
+      "hint": "Chạm lại một món để bỏ khỏi khay.",
+      "subtitle": "Chọn đúng mứt, đón khách đầu xuân.",
+      "rule1": "Trong 60 giây, chọn đủ món khách muốn.",
+      "rule2": "Chạm món hoặc bấm 1–6, rồi bấm Mời khách hoặc Enter.",
+      "rule3": "Đúng được 100 điểm, mỗi lần đúng liên tiếp thêm 20, tối đa 200 mỗi khay. Sai sẽ mất chuỗi."
+    },
+    "goattrails": {
+      "summary": "Qua 3 vườn trong {count} bước",
+      "garden": "Vườn",
+      "gifts": "Lì xì",
+      "steps": "Bước",
+      "goat": "Dê con",
+      "visited": "Đã đi qua",
+      "tree": "Cây",
+      "gift": "Bao lì xì",
+      "locked": "Nhặt đủ ba bao để mở cổng.",
+      "gate": "Cổng đã mở, đến cổng nào!",
+      "empty": "Ô trống",
+      "invalid": "Chọn ô trống ngay cạnh dê con.",
+      "undo": "Lùi một bước",
+      "reset": "Đi lại vườn này",
+      "stuck": "Hết đường rồi! Lùi lại để tìm lối khác.",
+      "hint": "Chạm ô bên cạnh hoặc dùng phím mũi tên.",
+      "subtitle": "Theo chân dê con hái lộc qua ba khu vườn.",
+      "rule1": "Mỗi vườn có 3 bao lì xì. Nhặt đủ rồi đến cổng.",
+      "rule2": "Chạm ô liền kề hoặc dùng phím mũi tên. Tránh cây và đường đã đi.",
+      "rule3": "Mỗi vườn tối đa 400 điểm, mỗi bước thừa trừ 10, tối thiểu 300. Lùi bằng Backspace hoặc đi lại vẫn tính bước đã đi."
     }
   },
   "settings": {
@@ -3819,5 +3941,53 @@
       "note": "Đăng xuất khỏi thiết bị này. Tiến trình vẫn được giữ trong tài khoản.",
       "button": "Đăng xuất"
     }
+  },
+  "frames": {
+    "common": "Thường",
+    "rare": "Hiếm",
+    "epic": "Sử thi",
+    "legendary": "Huyền thoại",
+    "mythic": "Thần thoại",
+    "weekly": "Hạng 1 giải tuần bắt đầu {date}",
+    "guide": "Phân hạng khung",
+    "commonHint": "Mua với 150–400 xu.",
+    "rareHint": "Tích đủ 800–1.600 xu hoặc đạt mốc điểm danh.",
+    "epicHint": "Mua trong sự kiện hoặc mở bằng vé mùa.",
+    "legendaryHint": "Mở quà đúng ngày đặc biệt của sự kiện.",
+    "mythicHint": "Đứng đầu giải tuần có khung dành cho nhà vô địch.",
+    "winners": "Vô địch tuần"
+  },
+  "tet": {
+    "soon": "{game} mở ngày {date}",
+    "calendar": "Lịch lì xì 42 ngày",
+    "day": "Ngày {day} / 42",
+    "preview": "Xem trước",
+    "inShop": "Cửa hàng Tết · 05/01 – 13/02 · {price} xu",
+    "giftDate": "Nhận quà ngày {date}",
+    "coins": "{count} xu",
+    "today": "Hôm nay",
+    "signIn": "Đăng nhập nhận quà",
+    "equipped": "Đang dùng",
+    "equip": "Dùng ngay",
+    "previous": "Tuần trước",
+    "next": "Tuần sau",
+    "week": "Tuần {week} / 6",
+    "received": "Đã nhận",
+    "missed": "Đã lỡ",
+    "later": "Sắp mở",
+    "reset": "Lì xì mới lúc 00:00 (UTC+7)",
+    "tryFrames": "Thử khung Tết",
+    "newYear": "Xem quà Năm mới",
+    "ranked": "Thi điểm từ {date}",
+    "board": "Bảng xếp hạng Tết",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "practice": "Chơi thử · Không lưu điểm",
+    "finished": "Hoàn thành",
+    "saving": "Đang lưu điểm…",
+    "saved": "Đã lưu điểm",
+    "failed": "Chưa lưu được điểm",
+    "loading": "Đang chuẩn bị…",
+    "gifts": "Quà Tết và cửa hàng"
   }
 }

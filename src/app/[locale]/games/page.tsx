@@ -3,6 +3,8 @@
 import { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { useVietnamDate } from '@/hooks/useVietnamDate';
+import { gameAvailable } from '@/config/tet2027';
 import { GAMES, MULTIPLAYER_GAMES, getNewGames, isNewGame, type GameInfo } from '@/config/games';
 import { useAuth } from '@/components/auth';
 import { buildRecords, type ProfileData } from '@/components/profile/records';
@@ -28,6 +30,8 @@ const GAME_DURATIONS: Record<string, string> = {
   'flappybird': '1–5m',
   'wordchain': '3–10m',
   'aimtrainer': '1m',
+  'tettreats': '1m',
+  'goattrails': '2–4m',
   'battleship': '10–20m',
   'monopoly': '15–45m',
   'chess': '10–30m',
@@ -61,16 +65,16 @@ type Players = 'any' | 'solo' | 'multi';
 // Labels come from `catalog.tabs.<id>`.
 const TABS: { id: string; genre?: GenreId }[] = [
   { id: 'all' },
-  ...(getNewGames().length > 0 ? [{ id: 'new' }] : []),
+  { id: 'new' },
   ...MODES.map((m) => ({ id: m.id, genre: m.id as GenreId })),
 ];
 
 const PLAYERS: Players[] = ['any', 'solo', 'multi'];
 
-function gamesForTab(id: string): GameInfo[] {
-  if (id === 'new') return getNewGames();
+function gamesForTab(id: string, today: number): GameInfo[] {
+  if (id === 'new') return getNewGames(today);
   const mode = MODES.find((m) => m.id === id);
-  return mode ? GAMES.filter(mode.match) : GAMES;
+  return GAMES.filter((g) => gameAvailable(g.id, today) && (!mode || mode.match(g)));
 }
 
 function tabFromParams(params: URLSearchParams) {
@@ -103,7 +107,10 @@ function GamesCatalogContent({ params }: { params: Params }) {
   const { user } = useAuth();
   const live = useArcadeLive();
   // The URL is the source of truth for the genre, so nav links and Back keep it in sync.
-  const tab = tabFromParams(new URLSearchParams(params.toString()));
+  const today = useVietnamDate();
+  const requested = tabFromParams(new URLSearchParams(params.toString()));
+  const hasNew = getNewGames(today).length > 0;
+  const tab = requested === 'new' && !hasNew ? 'all' : requested;
   const [query, setQuery] = useState('');
   const [players, setPlayers] = useState<Players>('any');
   const t = useTranslations('catalog');
@@ -115,11 +122,11 @@ function GamesCatalogContent({ params }: { params: Params }) {
     []
   );
 
-  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, gamesForTab(t.id).length])), []);
+  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, gamesForTab(t.id, today).length])), [today]);
 
   const library = useMemo(() => {
     const term = query.trim().toLowerCase();
-    const list = gamesForTab(tab).filter((g) => {
+    const list = gamesForTab(tab, today).filter((g) => {
       if (players === 'solo' && g.minPlayers > 1) return false;
       if (players === 'multi' && g.maxPlayers < 2) return false;
       if (term && !`${g.title} ${g.tags.join(' ')}`.toLowerCase().includes(term)) return false;
@@ -127,7 +134,7 @@ function GamesCatalogContent({ params }: { params: Params }) {
     });
     // The New filter keeps its newest-first order; everything else reads A–Z.
     return tab === 'new' ? list : [...list].sort((a, b) => a.title.localeCompare(b.title));
-  }, [tab, players, query]);
+  }, [tab, players, query, today]);
 
   const filtered = tab !== 'all' || players !== 'any' || query.trim() !== '';
 
@@ -177,7 +184,7 @@ function GamesCatalogContent({ params }: { params: Params }) {
           </div>
           <p className="font-hand text-[17px] text-foreground-secondary">
             {t.rich('summary', {
-              games: GAMES.length,
+              games: counts.all,
               live: MULTIPLAYER_GAMES.length,
               n: (chunks) => <span className="font-bold tabular-nums text-pen">{chunks}</span>,
             })}{' '}
@@ -215,7 +222,7 @@ function GamesCatalogContent({ params }: { params: Params }) {
               aria-label={t('genre')}
               className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
             >
-              {TABS.map((item) => {
+              {TABS.filter((item) => item.id !== 'new' || hasNew).map((item) => {
                 const active = item.id === tab;
                 return (
                   <button
@@ -309,7 +316,7 @@ function GamesCatalogContent({ params }: { params: Params }) {
                         tilt={TILTS[i % TILTS.length]}
                         index={i}
                         duel={MULTIPLAYER_GAMES.includes(g.id)}
-                        isNew={isNewGame(g)}
+                        isNew={isNewGame(g, today)}
                         liveRooms={roomsByGame[g.id]}
                         played={played.has(g.id)}
                       />

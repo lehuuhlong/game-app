@@ -97,6 +97,8 @@ const BOARD_IDS = [
   'line98',
   'neonsnake',
   'blockdrop',
+  'tettreats',
+  'goattrails',
   'eggpop',
   'nonogram',
   'brickbreaker',

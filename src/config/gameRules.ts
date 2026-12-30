@@ -23,6 +23,8 @@ export const SESSION_GAMES = [
   'sudoku',
   'chess',
   'aimtrainer',
+  'tettreats',
+  'goattrails',
   'battleship',
   'monopoly',
   'pikachu',
@@ -90,6 +92,8 @@ const TOKEN_TTL_MS: Record<string, number> = {
   flappybird: 30 * MIN,
   trex: 30 * MIN,
   aimtrainer: 15 * MIN,
+  tettreats: 15 * MIN,
+  goattrails: 60 * MIN,
   wordle: 60 * MIN,
   minesweeper: 4 * HOUR, // long expert games and breaks
   sudoku: 6 * HOUR, // difficult puzzles and breaks

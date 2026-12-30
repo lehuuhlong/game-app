@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useDailyGoal } from "@/i18n/useDailyGoal";
 import { dailyRuleFor } from "@/config/daily";
+import { useVietnamDate } from "@/hooks/useVietnamDate";
+import { gameAvailable } from "@/config/tet2027";
 import { GAMES, getGameDisplayTitle } from "@/config/games";
 import { nextVnReset, vnDayIndex, vnDayKey, vnDayStartMs } from "@/lib/vnTime";
 import type { ArcadeLive } from "@/components/landing/observatory/useArcadeLive";
@@ -160,7 +162,8 @@ function HiScores({ className = "" }: { className?: string }) {
 }
 
 export function HomeHero({ live }: { live: ArcadeLive }) {
-  const total = GAMES.length;
+  const today = useVietnamDate();
+  const total = GAMES.filter((g) => gameAvailable(g.id, today)).length;
   const t = useTranslations("home.hero");
   return (
     <section className="relative mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8 lg:pb-20">

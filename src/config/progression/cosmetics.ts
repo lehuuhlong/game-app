@@ -1,9 +1,9 @@
 /**
  * Cosmetics: avatar frames and profile titles. Purely visual — nothing here changes gameplay.
- * Colors stay in the muted palette of DESIGN.md; holiday frames carry a small ornament.
+ * Frame ornaments share one renderer across the catalog, profile and game boards.
  */
 
-export type FrameOrnament = 'none' | 'snow' | 'holly' | 'spark' | 'blossom' | 'envelope' | 'heart' | 'star' | 'lantern' | 'moon' | 'leaf' | 'flower' | 'sun' | 'laurel';
+export type FrameOrnament = 'koi' | 'lotus' | 'lion' | 'dragon' | 'swallow' | 'peach' | 'stag' | 'peacock' | 'morpho' | 'rose' | 'luna' | 'shell' | 'fan' | 'knot' | 'jade' | 'crane' | 'peony' | 'azure' | 'phoenix' | 'imperial' | 'none' | 'goat' | 'snow' | 'holly' | 'spark' | 'blossom' | 'envelope' | 'heart' | 'star' | 'lantern' | 'moon' | 'leaf' | 'flower' | 'sun' | 'laurel';
 export type CosmeticSource = 'shop' | 'event' | 'season' | 'milestone' | 'trophy' | 'default';
 
 export interface FrameDef {
@@ -41,6 +41,10 @@ export const COSMETICS: CosmeticDef[] = [
   frame({ id: 'frame-bronze', name: 'Bronze Ring', ring: '#a8774f', accent: '#c99a72', pattern: 'double', ornament: 'none', source: 'shop', price: 400 }),
   frame({ id: 'frame-silver', name: 'Silver Ring', ring: '#aab4c3', accent: '#d5dbe4', pattern: 'double', ornament: 'none', source: 'shop', price: 800 }),
   frame({ id: 'frame-gold', name: 'Gold Ring', ring: '#c9a44c', accent: '#e3c77f', pattern: 'double', ornament: 'laurel', source: 'shop', price: 1600 }),
+  frame({ id: 'frame-morpho', name: 'Blue Morpho', ring: '#28205e', accent: '#849aff', pattern: 'double', ornament: 'morpho', source: 'shop', price: 1200 }),
+  frame({ id: 'frame-rose', name: 'Tea Roses', ring: '#835232', accent: '#ffdca3', pattern: 'double', ornament: 'rose', source: 'shop', price: 800 }),
+  frame({ id: 'frame-luna', name: 'Starry Crescent', ring: '#332864', accent: '#a69afc', pattern: 'double', ornament: 'luna', source: 'shop', price: 1000 }),
+  frame({ id: 'frame-shell', name: 'Ocean Pearl', ring: '#196783', accent: '#7df3df', pattern: 'double', ornament: 'shell', source: 'shop', price: 1400 }),
   title({ id: 'title-enthusiast', name: 'Arcade Enthusiast', source: 'shop', price: 200 }),
   title({ id: 'title-strategist', name: 'Strategist', source: 'shop', price: 350 }),
   title({ id: 'title-speedrunner', name: 'Speedrunner', source: 'shop', price: 350 }),
@@ -59,9 +63,28 @@ export const COSMETICS: CosmeticDef[] = [
   frame({ id: 'frame-firework', name: 'Firework Ring', ring: '#8d84c9', accent: '#d9c98a', pattern: 'dotted', ornament: 'spark', source: 'event', price: 450, theme: 'newyear' }),
   title({ id: 'title-countdown', name: 'Countdown Hero', source: 'event', theme: 'newyear' }),
   // Tet
+  title({ id: 'title-first-guest', name: 'First Guest', source: 'event', theme: 'tet' }),
+  frame({ id: 'frame-goat', name: 'Little Goat Ring', ring: '#26379a', accent: '#d49a48', pattern: 'double', ornament: 'goat', source: 'event', theme: 'tet' }),
   frame({ id: 'frame-blossom', name: 'Apricot Blossom Ring', ring: '#c9a54f', accent: '#e8cf86', pattern: 'solid', ornament: 'blossom', source: 'event', theme: 'tet' }),
   frame({ id: 'frame-envelope', name: 'Lucky Envelope Ring', ring: '#b5564e', accent: '#d9b56a', pattern: 'double', ornament: 'envelope', source: 'event', price: 500, theme: 'tet' }),
   title({ id: 'title-lucky-star', name: 'Lucky Star', source: 'event', theme: 'tet' }),
+  frame({ id: 'frame-fan', name: 'Spring Fan', ring: '#bc1d22', accent: '#eeb851', pattern: 'double', ornament: 'fan', source: 'event', theme: 'tet' }),
+  frame({ id: 'frame-knot', name: 'Fortune Knot', ring: '#991821', accent: '#ffd35a', pattern: 'solid', ornament: 'knot', source: 'event', theme: 'tet' }),
+  frame({ id: 'frame-koi', name: 'Twin Koi', ring: '#1a6381', accent: '#7ee7dd', pattern: 'double', ornament: 'koi', source: 'event', theme: 'tet' }),
+  frame({ id: 'frame-lotus', name: 'White Lotus', ring: '#246065', accent: '#a2efe4', pattern: 'double', ornament: 'lotus', source: 'event', theme: 'tet' }),
+  frame({ id: 'frame-lion', name: 'Lucky Lion', ring: '#941838', accent: '#ffb639', pattern: 'double', ornament: 'lion', source: 'event', theme: 'tet' }),
+  frame({ id: 'frame-dragon', name: 'Cloud Dragon', ring: '#103d51', accent: '#28c0a7', pattern: 'double', ornament: 'dragon', source: 'event', theme: 'tet' }),
+  frame({ id: 'frame-swallow', name: 'Spring Swallows', ring: '#355840', accent: '#afdf79', pattern: 'double', ornament: 'swallow', source: 'event', theme: 'tet', price: 420 }),
+  frame({ id: 'frame-peach', name: 'Peach Lanterns', ring: '#852443', accent: '#ffa39c', pattern: 'double', ornament: 'peach', source: 'event', theme: 'tet', price: 550 }),
+  frame({ id: 'frame-stag', name: 'Frost Stag', ring: '#384781', accent: '#c9faff', pattern: 'double', ornament: 'stag', source: 'event', theme: 'christmas', price: 500 }),
+  frame({ id: 'frame-peacock', name: 'Royal Peacock', ring: '#27215e', accent: '#58dfde', pattern: 'double', ornament: 'peacock', source: 'event', theme: 'newyear', price: 600 }),
+  // Exclusive to first place on a specific weekly board. Never sold.
+  frame({ id: 'frame-jade', name: 'Jade Scepter', ring: '#146d64', accent: '#52dec6', pattern: 'double', ornament: 'jade', source: 'trophy', theme: 'tet' }),
+  frame({ id: 'frame-crane', name: 'Cloud Crane', ring: '#475279', accent: '#fffede', pattern: 'double', ornament: 'crane', source: 'trophy', theme: 'tet' }),
+  frame({ id: 'frame-peony', name: 'Royal Peony', ring: '#a92362', accent: '#ff9ba7', pattern: 'double', ornament: 'peony', source: 'trophy', theme: 'tet' }),
+  frame({ id: 'frame-azure', name: 'Azure Star', ring: '#272697', accent: '#57d7f5', pattern: 'double', ornament: 'azure', source: 'trophy', theme: 'tet' }),
+  frame({ id: 'frame-phoenix', name: 'Fire Phoenix', ring: '#c2263a', accent: '#ff902b', pattern: 'double', ornament: 'phoenix', source: 'trophy', theme: 'tet' }),
+  frame({ id: 'frame-imperial', name: 'Imperial Crown', ring: '#822994', accent: '#ffe372', pattern: 'double', ornament: 'imperial', source: 'trophy', theme: 'tet' }),
   // Valentine
   frame({ id: 'frame-heart', name: 'Sweetheart Ring', ring: '#c07a8c', accent: '#e3b3bf', pattern: 'solid', ornament: 'heart', source: 'event', price: 350, theme: 'valentine' }),
   title({ id: 'title-sweetheart', name: 'Sweetheart', source: 'event', theme: 'valentine' }),
@@ -110,6 +133,18 @@ export function getFrame(id: string | null | undefined): FrameDef | null {
 export function getTitle(id: string | null | undefined): TitleDef | null {
   const c = getCosmetic(id);
   return c && c.kind === 'title' ? c : null;
+}
+
+// Rarity reflects the unlock requirement. Availability is a separate label.
+export const FRAME_TIERS = ['common', 'rare', 'epic', 'legendary', 'mythic'] as const;
+export type FrameTier = typeof FRAME_TIERS[number];
+
+export function frameTier(frame: FrameDef): FrameTier {
+  if (frame.source === 'trophy') return 'mythic';
+  if (frame.source === 'event') return frame.price ? 'epic' : 'legendary';
+  if (frame.source === 'season') return 'epic';
+  if (frame.source === 'milestone' || (frame.price ?? 0) >= 800) return 'rare';
+  return 'common';
 }
 
 /** Items always for sale. */

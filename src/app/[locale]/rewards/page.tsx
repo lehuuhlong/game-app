@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useAuth, LoginModal } from "@/components/auth";
 import { useProgress, FramedAvatar, LockIcon, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
+import { TetCalendar } from "@/components/rewards/TetCalendar";
 import { TodayTab } from "@/components/rewards/TodayTab";
 import { AchievementsTab, EventTab, SeasonTab, ShopTab } from "@/components/rewards/OtherTabs";
 import { BTN, BTN_GHOST, Bar, CARD, Coins, LABEL } from "@/components/rewards/ui";
@@ -49,10 +50,11 @@ function RewardsInner() {
   if (!isLoading && !user) {
     return (
       <Shell>
-        <div className="mx-auto max-w-xl px-4 py-20 text-center sm:py-24">
+        <div className={`mx-auto px-4 text-center ${tab === "event" ? "max-w-5xl py-12" : "max-w-xl py-20 sm:py-24"}`}>
           <div className="flex justify-center text-left">
             <Title />
           </div>
+          {tab === "event" && <TetCalendar onLogin={() => setShowLogin(true)} />}
           <div className="sticky-note taped mx-auto mt-12 max-w-md px-6 pb-6 pt-7 [--note-rot:-1.2deg]">
             <p className="font-hand text-[19px] font-bold leading-snug text-[#2b2614]">
               {t("signInPitch")}

@@ -295,6 +295,26 @@ export const GAMES: GameInfo[] = [
     maxPlayers: 1,
     tags: ['Puzzle', 'Single Player', 'Strategy', 'Endless'],
   },
+  {
+    id: 'tettreats',
+    title: 'Tet Treats',
+    description: 'Serve trays of festive treats in 60 seconds. Match every order to keep your streak going.',
+    route: '/games/tettreats',
+    releasedAt: '2027-01-03',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Arcade', 'Single Player', 'Reflex', 'Tet'],
+  },
+  {
+    id: 'goattrails',
+    title: 'Goat Trails',
+    description: 'Guide a little goat through three gardens. Collect every lucky envelope without crossing your trail.',
+    route: '/games/goattrails',
+    releasedAt: '2027-01-04',
+    minPlayers: 1,
+    maxPlayers: 1,
+    tags: ['Puzzle', 'Single Player', 'Strategy', 'Tet'],
+  },
 ];
 
 export const MULTIPLAYER_GAMES = [
@@ -316,6 +336,8 @@ export const GAME_DURATIONS: Record<string, string> = {
   flappybird: '1–5m',
   wordchain: '3–10m',
   aimtrainer: '1m',
+  tettreats: '1m',
+  goattrails: '2–4m',
   battleship: '10–20m',
   monopoly: '15–45m',
   chess: '10–30m',
@@ -345,6 +367,8 @@ export const GAME_MODES: Record<string, GamePlayMode[]> = {
   trex: ['solo'],
   wordchain: ['online'],
   aimtrainer: ['solo'],
+  tettreats: ['solo'],
+  goattrails: ['solo'],
   battleship: ['online'],
   monopoly: ['online'],
   chess: ['online', 'bot'],
@@ -373,6 +397,8 @@ export const GAME_RANKED_METRIC: Record<string, GameRankedMetric> = {
   trex: 'score',
   wordchain: 'wins',
   aimtrainer: 'score',
+  tettreats: 'score',
+  goattrails: 'score',
   battleship: 'wins',
   monopoly: 'wins',
   chess: 'wins',
@@ -396,6 +422,8 @@ export const SCORE_GAMES = [
   'trex',
   'flappybird',
   'aimtrainer',
+  'tettreats',
+  'goattrails',
   'line98',
   'neonsnake',
   'blockdrop',
@@ -426,7 +454,7 @@ export const NEW_GAME_WINDOW_DAYS = 21;
 
 export function isNewGame(game: GameInfo, now: number = Date.now()): boolean {
   if (!game.releasedAt) return false;
-  const released = Date.parse(`${game.releasedAt}T00:00:00Z`);
+  const released = Date.parse(`${game.releasedAt}T00:00:00+07:00`);
   if (Number.isNaN(released) || released > now) return false;
   return now - released < NEW_GAME_WINDOW_DAYS * 86_400_000;
 }

@@ -32,6 +32,7 @@ import { verifyNonogram } from './verifiers/nonogram';
 import { verifyMinesweeper } from './verifiers/minesweeper';
 import { verifyWordle } from './verifiers/wordle';
 import { verifyLatticeBurst } from './verifiers/latticeburst';
+import { verifyTetTreats, verifyGoatTrails } from './verifiers/tet';
 import { verifyBlockDrop } from './verifiers/blockdrop';
 
 const VERIFIERS: Record<string, ReplayVerifier> = {
@@ -43,6 +44,8 @@ const VERIFIERS: Record<string, ReplayVerifier> = {
   wordle: verifyWordle,
   latticeburst: verifyLatticeBurst,
   blockdrop: verifyBlockDrop,
+  tettreats: verifyTetTreats,
+  goattrails: verifyGoatTrails,
 };
 
 /**
@@ -58,6 +61,8 @@ const LOG_FIELDS: Record<string, string[]> = {
   wordle: ['guesses', 'proof'],
   latticeburst: ['log', 'origin'],
   blockdrop: ['locks'],
+  tettreats: ['trays'],
+  goattrails: ['trail'],
 };
 
 /** A match's gameData without the game's replay log fields. */
@@ -107,7 +112,8 @@ export function checkReplay(
   paidContinues = 0
 ): string | null {
   const verifier = VERIFIERS[game];
-  const mode = replayMode();
+  // These games launch with deterministic verification on both write paths.
+  const mode = game === 'goattrails' || game === 'tettreats' ? 'enforce' : replayMode();
   if (!verifier || mode === 'off' || !claims?.seed) return null;
 
   let result: ReplayResult;

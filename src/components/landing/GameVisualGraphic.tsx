@@ -1,5 +1,6 @@
 'use client';
 
+import { Goat, Citrus, Coconut, Lotus, Packet } from '@/components/tet/Art';
 import type { ReactNode } from 'react';
 
 interface GameVisualGraphicProps {
@@ -1440,6 +1441,8 @@ const LABELS: Record<string, string> = {
   minesweeper: 'Minesweeper',
   sudoku: 'Sudoku',
   aimtrainer: 'Aim Trainer',
+  tettreats: 'Tet Treats',
+  goattrails: 'Goat Trails',
   wordchain: 'Word Chain',
   pikachu: 'Pikachu',
   billiards: '8 Ball Pool',
@@ -1484,6 +1487,27 @@ export function GameVisualGraphic({ id, className = '' }: GameVisualGraphicProps
         {id === 'minesweeper' && <MinesweeperArt />}
         {id === 'sudoku' && <SudokuArt />}
         {id === 'aimtrainer' && <AimArt />}
+        {id === 'tettreats' && (
+          <g transform="translate(96 55)">
+            <ellipse rx="74" ry="43" stroke={INK} strokeWidth="2" fill={PAPER} />
+            <g transform="translate(-37 6)"><Coconut /></g>
+            <g transform="translate(37 6)"><Citrus /></g>
+            <g transform="translate(0 -15)">
+              <animateTransform attributeName="transform" type="translate" values="0 -15;0 -21;0 -15" dur="2s" repeatCount="indefinite" />
+              <Lotus />
+            </g>
+          </g>
+        )}
+        {id === 'goattrails' && (
+          <g transform="translate(75 62)">
+            <Goat />
+            <path d="M29 15q17 12 35-2" stroke={INK} strokeWidth="2.5" fill="none" strokeDasharray="3 4" />
+            <g transform="translate(75 -14)">
+              <animateTransform attributeName="transform" type="rotate" additive="sum" values="0;12;0" dur="2s" repeatCount="indefinite" />
+              <Packet />
+            </g>
+          </g>
+        )}
         {id === 'wordchain' && <WordChainArt />}
         {id === 'pikachu' && <PairArt />}
         {id === 'billiards' && <PoolArt />}

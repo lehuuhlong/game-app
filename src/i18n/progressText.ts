@@ -63,6 +63,7 @@ export function progressText(t: LooseTranslator, locale: string) {
   };
 
   const eventKey = (id: string, theme?: string) => {
+    if (id === "tet-2027") return id;
     if (/^womensday-oct-/.test(id)) return "womensday-oct";
     return theme ?? id.replace(/-\d{4}$/, "");
   };

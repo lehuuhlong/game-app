@@ -118,6 +118,8 @@ function toClientUser(user: InstanceType<typeof User>, hasPin: boolean) {
     bestScoreLine98: user.bestScoreLine98 ?? 0,
     bestScoreNeonSnake: user.bestScoreNeonSnake ?? 0,
     bestScoreBlockDrop: user.bestScoreBlockDrop ?? 0,
+    bestScoreTetTreats: user.bestScoreTetTreats ?? 0,
+    bestScoreGoatTrails: user.bestScoreGoatTrails ?? 0,
     bestScoreEggPop: user.bestScoreEggPop ?? 0,
     bestScoreNonogram: user.bestScoreNonogram ?? 0,
     bestScoreBrickBreaker: user.bestScoreBrickBreaker ?? 0,

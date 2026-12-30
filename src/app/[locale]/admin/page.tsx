@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth, LoginModal } from "@/components/auth";
 import { StatusScreen, LostIcon } from "@/components/shared/StatusScreen";
+import { Link } from "@/i18n/navigation";
 import { AccountPanel } from "@/components/admin/AccountPanel";
-import { CARD, LABEL, Section, Tile, formatWhen, gameName, useKindLabel } from "@/components/admin/ui";
+import { BTN_PRIMARY, CARD, LABEL, Section, Tile, formatWhen, gameName, useKindLabel } from "@/components/admin/ui";
 import { useLocale, useTranslations } from "next-intl";
 
 type GameRow = {
@@ -114,6 +115,7 @@ export default function AdminPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{t("title")}</h1>
           <p className={`${LABEL} mt-1`}>{t("subtitle")}</p>
+          {status === "ok" && <Link className={`${BTN_PRIMARY} mt-4`} href="/admin/events">{t("events.title")}</Link>}
         </div>
         <div className="flex items-center gap-3">
           <label htmlFor="admin-window" className="text-sm text-foreground-secondary">

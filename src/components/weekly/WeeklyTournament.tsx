@@ -7,6 +7,7 @@
  * as in the Daily Challenge (fixed difficulty, no coin continues, a restart ends the attempt).
  */
 
+import { ChampionFrame } from "@/components/progress/FrameTier";
 import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, LoginModal } from "@/components/auth";
@@ -475,6 +476,7 @@ export function WeeklyTournament() {
                         {p.title ? ` · ${t("prizeTitle")}` : ""}
                         {p.trophy ? ` · ${t("prizeTrophy")}` : ""}
                       </span>
+                      {i === 0 && <ChampionFrame week={state.week} />}
                     </span>
                   </li>
                 ))}

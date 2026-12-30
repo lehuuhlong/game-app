@@ -1,0 +1,1 @@
+export { GameTetTreats } from './GameTetTreats';

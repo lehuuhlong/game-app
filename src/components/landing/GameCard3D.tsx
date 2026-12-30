@@ -25,6 +25,8 @@ export const GAME_DURATIONS: Record<string, string> = {
   'flappybird': '1–5m',
   'wordchain': '3–10m',
   'aimtrainer': '1m',
+  'tettreats': '1m',
+  'goattrails': '2–4m',
   'battleship': '10–20m',
   'monopoly': '15–45m',
   'chess': '10–30m',

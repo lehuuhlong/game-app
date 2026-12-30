@@ -26,6 +26,8 @@ export type AllGameType =
   | "line98"
   | "neonsnake"
   | "blockdrop"
+  | "tettreats"
+  | "goattrails"
   | "eggpop"
   | "nonogram"
   | "brickbreaker"
@@ -79,6 +81,8 @@ const MatchSchema = new Schema<IMatch>(
         "line98",
         "neonsnake",
         "blockdrop",
+        "tettreats",
+        "goattrails",
         "eggpop",
         "nonogram",
         "brickbreaker",

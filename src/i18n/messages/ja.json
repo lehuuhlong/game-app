@@ -434,6 +434,12 @@
     },
     "battleship": {
       "description": "戦術的な海戦に挑もう。艦隊を巧みに配置し、定番のリアルタイム対戦ゲームで敵艦を撃沈しよう。"
+    },
+    "tettreats": {
+      "description": "60秒でお正月のお菓子を盛り付けよう。注文どおりに揃えてコンボを伸ばそう。"
+    },
+    "goattrails": {
+      "description": "子ヤギを3つの庭に案内しよう。同じ道を通らずにお年玉を全部集めよう。"
     }
   },
   "progress": {
@@ -545,7 +551,13 @@
         "secret-2048-tile": "あの数字",
         "secret-night-owl": "夜ふかし",
         "secret-second-wind": "セカンドウィンド",
-        "secret-collector": "コレクター"
+        "secret-collector": "コレクター",
+        "tettreats-score-1": "初めてのお盆",
+        "tettreats-score-2": "おもてなし上手",
+        "tettreats-score-3": "宴の達人",
+        "goattrails-score-1": "庭の探検家",
+        "goattrails-score-2": "確かな足取り",
+        "goattrails-score-3": "完璧な道のり"
       },
       "hidden": "遊び続けると見つかります",
       "desc": {
@@ -629,7 +641,29 @@
       "title-night-wanderer": "夜の放浪者",
       "seasonRing": "シーズン {n} の輪",
       "seasonChampion": "シーズン {n} 王者",
-      "seasonVeteran": "シーズン {n} のベテラン"
+      "seasonVeteran": "シーズン {n} のベテラン",
+      "title-first-guest": "最初のお客様",
+      "frame-goat": "翡翠の子ヤギ",
+      "frame-fan": "春の扇",
+      "frame-knot": "福結び",
+      "frame-jade": "翡翠の如意",
+      "frame-crane": "雲の鶴",
+      "frame-peony": "牡丹王",
+      "frame-azure": "蒼星",
+      "frame-phoenix": "火の鳳凰",
+      "frame-imperial": "黄金の冠",
+      "frame-koi": "双鯉",
+      "frame-lotus": "白蓮",
+      "frame-lion": "福を呼ぶ獅子",
+      "frame-dragon": "雲を舞う青龍",
+      "frame-swallow": "春のつばめ",
+      "frame-peach": "桃の花灯り",
+      "frame-stag": "雪の鹿",
+      "frame-peacock": "孔雀の舞",
+      "frame-morpho": "青い蝶",
+      "frame-rose": "ティーローズ",
+      "frame-luna": "星と三日月",
+      "frame-shell": "海の真珠"
     },
     "season": "シーズン {n}",
     "chips": {
@@ -688,6 +722,10 @@
       "halloween": {
         "name": "収穫の夜",
         "tagline": "落ち葉と夜のゲームの不気味な一週間。"
+      },
+      "tet-2027": {
+        "name": "未年のお正月",
+        "tagline": "お菓子を振る舞い、子ヤギとお年玉を探そう。"
       }
     },
     "eventQuests": {
@@ -1896,6 +1934,48 @@
       "noEvents": "過去30日間はありません。",
       "actions": "このアカウントへの管理操作",
       "none": "なし。"
+    },
+    "events": {
+      "title": "イベントとフレーム",
+      "subtitle": "閲覧専用 · ベトナム時間 (UTC+7)",
+      "calendar": "イベント日程",
+      "active": "開催中",
+      "upcoming": "開催予定",
+      "past": "終了",
+      "waiting": "優先イベントの終了待ち",
+      "none": "開催中のイベントはありません",
+      "theme": "テーマ",
+      "board": "ランキング",
+      "overlap": "期間の重複",
+      "appearance": "色とエフェクト",
+      "preview": "テーマを見る",
+      "gifts": "毎日のギフト",
+      "total": "デイリーギフト合計",
+      "library": "フレーム一覧",
+      "source": "入手方法",
+      "search": "名前またはIDで検索",
+      "all": "すべて",
+      "noMatch": "該当するフレームがありません。",
+      "mine": "自分のアバター",
+      "sources": {
+        "shop": "ショップ",
+        "event": "イベント",
+        "season": "シーズンパス",
+        "milestone": "出席",
+        "trophy": "週間大会優勝",
+        "default": "デフォルト"
+      },
+      "particles": {
+        "snow": "雪",
+        "spark": "火花",
+        "petal": "花びら",
+        "heart": "ハート",
+        "star": "星",
+        "bubble": "泡",
+        "lantern": "ランタン",
+        "leaf": "落ち葉",
+        "flower": "花"
+      }
     }
   },
   "play": {
@@ -3750,6 +3830,48 @@
         "wantsRematch": "{name} が再戦を希望しています。",
         "column": "ウェーブ {wave} · {lost, select, yes {ステーション喪失} other {シールド {shields}}}"
       }
+    },
+    "tettreats": {
+      "coconut": "ココナッツ",
+      "ginger": "生姜",
+      "lotus": "ハスの実",
+      "melon": "瓜の種",
+      "citrus": "金柑",
+      "peanut": "ピーナッツ飴",
+      "summary": "{count}人 · 最大{streak}連続",
+      "left": "残り",
+      "streak": "連続",
+      "guest": "{count}人目",
+      "serve": "出す",
+      "extra": "余分なもの {items}",
+      "missing": "足りないもの {items}",
+      "hint": "もう一度タップすると外せます。",
+      "subtitle": "甘いお菓子でおもてなし。",
+      "rule1": "60秒でできるだけ多くの注文を揃えよう。",
+      "rule2": "タップか1〜6で選び、出すかEnterで決定。",
+      "rule3": "正解は100点。連続正解で20点ずつ増えて最大200点。間違えるとコンボ終了。"
+    },
+    "goattrails": {
+      "summary": "3つの庭を{count}歩でクリア",
+      "garden": "庭",
+      "gifts": "お年玉",
+      "steps": "歩数",
+      "goat": "子ヤギ",
+      "visited": "通過済み",
+      "tree": "木",
+      "gift": "お年玉",
+      "locked": "3つ集めると門が開きます。",
+      "gate": "門が開きました！出口へ。",
+      "empty": "空きマス",
+      "invalid": "子ヤギの隣の空きマスを選ぼう。",
+      "undo": "一歩戻る",
+      "reset": "庭をやり直す",
+      "stuck": "行き止まり！一歩戻ろう。",
+      "hint": "隣をタップするか矢印キーで移動。",
+      "subtitle": "3つの庭でお年玉を探そう。",
+      "rule1": "各庭でお年玉を3つ集めて門へ。",
+      "rule2": "隣をタップするか矢印キーで移動。木と通った道は避けよう。",
+      "rule3": "各庭400点から余分な一歩ごとに10点減り、最低300点。戻る（Backspace）や再挑戦でも歩数は残ります。"
     }
   },
   "settings": {
@@ -3819,5 +3941,53 @@
       "note": "この端末からログアウトします。進行状況はアカウントに残ります。",
       "button": "ログアウト"
     }
+  },
+  "frames": {
+    "common": "コモン",
+    "rare": "レア",
+    "epic": "エピック",
+    "legendary": "レジェンド",
+    "mythic": "ミシック",
+    "weekly": "{date}開始の週間大会で優勝",
+    "guide": "フレームのランク",
+    "commonHint": "150〜400コインで購入。",
+    "rareHint": "800〜1,600コインで購入、または出席目標を達成。",
+    "epicHint": "イベントショップまたはシーズンパス。",
+    "legendaryHint": "イベントの指定日に受け取る。",
+    "mythicHint": "フレームが賞品の週間大会で優勝。",
+    "winners": "週間大会優勝"
+  },
+  "tet": {
+    "soon": "{game}は{date}に公開",
+    "calendar": "42日間のお年玉",
+    "day": "{day}日目 / 42",
+    "preview": "プレビュー",
+    "inShop": "旧正月ショップ · 1月5日 – 2月13日 · {price}コイン",
+    "giftDate": "{date}に受け取る",
+    "coins": "{count}コイン",
+    "today": "今日",
+    "signIn": "ログインして受け取る",
+    "equipped": "装備中",
+    "equip": "装備",
+    "previous": "前の週",
+    "next": "次の週",
+    "week": "第{week}週 / 6",
+    "received": "受取済み",
+    "missed": "受取期限切れ",
+    "later": "近日公開",
+    "reset": "毎日00:00更新 (UTC+7)",
+    "tryFrames": "お正月のフレームを試す",
+    "newYear": "新年のギフト",
+    "ranked": "{date}からランキング開始",
+    "board": "旧正月ランキング",
+    "mute": "消音",
+    "unmute": "音を出す",
+    "practice": "練習 · 記録は保存されません",
+    "finished": "終了",
+    "saving": "保存中…",
+    "saved": "スコアを保存しました",
+    "failed": "保存できませんでした",
+    "loading": "準備中…",
+    "gifts": "ギフトとショップ"
   }
 }

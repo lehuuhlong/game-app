@@ -112,6 +112,8 @@ const SCORE_BOARDS: Record<string, Board> = {
   flappybird: scoreBoard("bestScoreFlappy"),
   neonsnake: scoreBoard("bestScoreNeonSnake"),
   blockdrop: scoreBoard("bestScoreBlockDrop"),
+  tettreats: scoreBoard("bestScoreTetTreats"),
+  goattrails: scoreBoard("bestScoreGoatTrails"),
   line98: scoreBoard("bestScoreLine98"),
   eggpop: scoreBoard("bestScoreEggPop"),
   brickbreaker: scoreBoard("bestScoreBrickBreaker"),

@@ -23,6 +23,7 @@ import { NEEDS_PIN_ERROR, requireSignedIn } from "@/lib/authSession";
 import { startDailyRun } from "@/lib/daily";
 import { startWeeklyRun } from "@/lib/weekly";
 import dbConnect from "@/lib/mongodb";
+import { gameAvailable } from "@/config/tet2027";
 import { isFastArcade, isSessionGame } from "@/config/gameRules";
 
 export async function POST(request: Request) {
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const gameType = typeof body?.gameType === "string" ? body.gameType : "";
 
-    if (!isSessionGame(gameType)) {
+    if (!isSessionGame(gameType) || !gameAvailable(gameType, Date.now())) {
       return NextResponse.json({ error: "Invalid or missing gameType" }, { status: 400 });
     }
 

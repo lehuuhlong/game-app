@@ -26,6 +26,7 @@ import {
 } from '@/config/progression/rewards';
 import { describeQuest, questReward, rerollQuest, type QuestDef } from '@/config/progression/quests';
 import { SEASON_TIERS, currentSeason, rankReward, seasonByNumber, seasonTier, seasonTierReward } from '@/config/progression/seasons';
+import { championFrame, OPENING_GIFTS, TET_GIFT_FRAMES, TET_ID, tetDay } from '@/config/tet2027';
 import { THEMES, eventDayNumber, eventGiftCoins, eventLength, getEventById } from '@/config/progression/events';
 import { SHOP_PERMANENT, getCosmetic } from '@/config/progression/cosmetics';
 import { CONTINUE_RULES, continueCost, normalizeStage, stageFloorFromTime } from '@/config/progression/continues';
@@ -388,6 +389,17 @@ function claimEventQuest(p: ProgressDoc, ctx: Ctx, id: string) {
   evaluateAchievements(p, ctx);
 }
 
+function claimOpeningGift(p: ProgressDoc, ctx: Ctx, requestedDay: unknown) {
+  const day = tetDay(ctx.now);
+  const cosmetic = OPENING_GIFTS[day - 1];
+  if (!cosmetic || day !== requestedDay) throw new ProgressError('No gift today');
+  if (p.cosmetics.owned.includes(cosmetic)) throw new ProgressError("Today's gift is already open");
+  grant(p, ctx, { cosmetic }, {
+    kind: 'event', title: 'Lunar New Year',
+    msg: { t: [{ k: 'eventGift', e: TET_ID, v: { day } }] },
+  });
+}
+
 function claimEventGift(p: ProgressDoc, ctx: Ctx) {
   const ev = ctx.event;
   if (!ev || p.event.id !== ev.id) throw new ProgressError('No event is running');
@@ -397,11 +409,13 @@ function claimEventGift(p: ProgressDoc, ctx: Ctx) {
   markEventJoined(p);
   p.event.gifts.push(day);
   const giftFrame = THEMES[ev.theme].giftFrame;
-  const cosmetic = giftFrame && ev.giftFrameDay === day ? giftFrame : undefined;
+  const cosmetic = ev.id === TET_ID
+    ? TET_GIFT_FRAMES[day + OPENING_GIFTS.length]
+    : giftFrame && ev.giftFrameDay === day ? giftFrame : undefined;
   grant(p, ctx, { coins: eventGiftCoins(ev, day), cosmetic }, {
     kind: 'event',
     title: `${ev.name} · Day ${day} gift`,
-    msg: { t: [{ k: 'eventGift', e: ev.id, v: { day } }] },
+    msg: { t: [{ k: 'eventGift', e: ev.id, v: { day: ev.id === TET_ID ? day + OPENING_GIFTS.length : day } }] },
   });
   evaluateAchievements(p, ctx);
 }
@@ -657,6 +671,8 @@ async function claimWeekly(p: ProgressDoc, ctx: Ctx, board: string) {
       msg: { t: [{ b: board }, { k: 'rank', v: { rank } }], d: [{ k: 'weeklyPrize' }] },
     },
   );
+  const frame = rank === 1 && championFrame(board.slice('weekly:'.length));
+  if (frame) grant(p, ctx, { cosmetic: frame });
   return { rank, coins: reward.coins };
 }
 
@@ -697,8 +713,9 @@ export type ProgressAction =
   | { action: 'claimQuest'; scope: 'daily' | 'weekly'; id: string }
   | { action: 'reroll'; id: string }
   | { action: 'claimSeason'; tier?: number }
-  | { action: 'claimEventQuest'; id: string }
-  | { action: 'claimEventGift' }
+  | { action: 'claimEventQuest'; id: string; eventId?: string }
+  | { action: 'claimOpeningGift'; day: number }
+  | { action: 'claimEventGift'; eventId?: string; day?: number }
   | { action: 'claimWeekly'; board: string }
   | { action: 'buy'; id: string }
   | { action: 'equip'; slot: 'frame' | 'title'; id: string | null }
@@ -707,7 +724,12 @@ export type ProgressAction =
 
 export async function runAction(userId: string, body: Record<string, unknown>) {
   const apply = async (p: ProgressDoc, ctx: Ctx) => {
+    // A click in a stale tab must not claim a different event's gift or quest.
+    if ((body.action === 'claimEventGift' || body.action === 'claimEventQuest') &&
+      body.eventId !== undefined && body.eventId !== ctx.event?.id) throw new ProgressError('No event is running');
     switch (body.action) {
+      case 'claimOpeningGift':
+        return claimOpeningGift(p, ctx, body.day);
       case 'checkin':
         return checkIn(p, ctx);
       case 'claimQuest':
@@ -719,6 +741,9 @@ export async function runAction(userId: string, body: Record<string, unknown>) {
       case 'claimEventQuest':
         return claimEventQuest(p, ctx, String(body.id ?? ''));
       case 'claimEventGift':
+        if (ctx.event && body.day !== undefined && body.day !== eventDayNumber(ctx.event, ctx.now)) {
+          throw new ProgressError('No gift today');
+        }
         return claimEventGift(p, ctx);
       case 'claimWeekly':
         return claimWeekly(p, ctx, String(body.board ?? ''));

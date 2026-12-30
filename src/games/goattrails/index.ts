@@ -1,0 +1,1 @@
+export { GameGoatTrails } from './GameGoatTrails';

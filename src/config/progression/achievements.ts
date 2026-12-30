@@ -43,6 +43,8 @@ const SCORE_SETS: [string, string, [number, number, number], [string, string, st
   ['latticeburst', 'bestScoreLatticeBurst', [1000, 3000, 8000], ['Spark', 'Chain Reaction', 'Lattice Sage']],
   ['line98', 'bestScoreLine98', [200, 600, 1500], ['Line Up', 'Color Weaver', 'Ninety-Eight Master']],
   ['pikachu', 'pikachuBestScore', [3000, 10000, 30000], ['Pair Finder', 'Match Maker', 'Link Legend']],
+  ['tettreats', 'bestScoreTetTreats', [500, 1500, 3000], ['First Tray', 'Gracious Host', 'Feast Master']],
+  ['goattrails', 'bestScoreGoatTrails', [900, 1100, 1200], ['Garden Scout', 'Sure Footed', 'Perfect Trail']],
   ['aimtrainer', 'aimTrainerBestScore', [25, 45, 65], ['Steady Hand', 'Sharpshooter', 'Pinpoint']],
 ];
 

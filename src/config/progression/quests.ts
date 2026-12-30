@@ -5,6 +5,7 @@
  * that passed the anti-cheat rules.
  */
 
+import { gameAvailable } from '@/config/tet2027';
 import { GAMES, GAME_MODES } from '@/config/games';
 import { seededRandom } from '@/lib/vnTime';
 import { QUEST_REWARDS, WEEKLY_QUEST_REWARD } from './rewards';
@@ -48,6 +49,8 @@ export const SCORE_TARGETS: Record<string, [number, number, number]> = {
   pikachu: [2000, 6000, 15000],
   aimtrainer: [20, 35, 50],
   nonogram: [300, 800, 1500],
+  tettreats: [500, 900, 1800],
+  goattrails: [900, 1050, 1150],
 };
 
 export const SCORE_QUEST_GAMES = Object.keys(SCORE_TARGETS);
@@ -66,6 +69,12 @@ export function gameTitle(id?: string): string {
   return GAMES.find((g) => g.id === id)?.title ?? id;
 }
 
+// Use the quest seed's date, so all players (including rerolls) see the same pool.
+function available(ids: string[], key: string) {
+  const at = Date.parse(`${key}T00:00:00+07:00`);
+  return ids.filter((id) => gameAvailable(id, at));
+}
+
 function pick<T>(rand: () => number, list: readonly T[]): T {
   return list[Math.floor(rand() * list.length) % list.length];
 }
@@ -77,7 +86,8 @@ function pick<T>(rand: () => number, list: readonly T[]): T {
 export function dailyFeaturedGame(dayKey: string): string {
   const [y, m, d] = dayKey.split('-').map(Number);
   const idx = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
-  return SOLO_PLAYABLE[idx % SOLO_PLAYABLE.length];
+  const games = available(SOLO_PLAYABLE, dayKey);
+  return games[idx % games.length];
 }
 
 function featuredQuest(dayKey: string): QuestDef {
@@ -91,20 +101,20 @@ function featuredQuest(dayKey: string): QuestDef {
   return { id: `d-feat-${game}`, kind: 'plays_game', tier: 'hard', game, target: 2, featured: true };
 }
 
-function easyQuest(rand: () => number): QuestDef {
+function easyQuest(rand: () => number, dayKey: string): QuestDef {
   const roll = rand();
   if (roll < 0.4) return { id: 'd-plays-3', kind: 'plays', tier: 'easy', target: 3 };
   if (roll < 0.7) {
-    const game = pick(rand, SOLO_PLAYABLE);
+    const game = pick(rand, available(SOLO_PLAYABLE, dayKey));
     return { id: `d-pg-${game}`, kind: 'plays_game', tier: 'easy', game, target: 1 };
   }
   return { id: 'd-min-10', kind: 'minutes', tier: 'easy', target: 10 };
 }
 
-function mediumQuest(rand: () => number, avoid?: string): QuestDef {
+function mediumQuest(rand: () => number, dayKey: string, avoid?: string): QuestDef {
   const roll = rand();
   if (roll < 0.5) {
-    const options = SCORE_QUEST_GAMES.filter((g) => g !== avoid);
+    const options = available(SCORE_QUEST_GAMES, dayKey).filter((g) => g !== avoid);
     const game = pick(rand, options);
     return { id: `d-sc-${game}`, kind: 'score', tier: 'medium', game, target: SCORE_TARGETS[game][0] };
   }
@@ -116,7 +126,7 @@ function mediumQuest(rand: () => number, avoid?: string): QuestDef {
 export function dailyQuests(dayKey: string): QuestDef[] {
   const rand = seededRandom(`daily:${dayKey}`);
   const hard = featuredQuest(dayKey);
-  return [easyQuest(rand), mediumQuest(rand, hard.game), hard];
+  return [easyQuest(rand, dayKey), mediumQuest(rand, dayKey, hard.game), hard];
 }
 
 /** A replacement quest of the same tier (one reroll per day, seeded per player). */
@@ -124,10 +134,10 @@ export function rerollQuest(dayKey: string, userId: string, old: QuestDef, taken
   const rand = seededRandom(`reroll:${dayKey}:${userId}:${old.id}`);
   for (let i = 0; i < 12; i++) {
     let q: QuestDef;
-    if (old.tier === 'easy') q = easyQuest(rand);
-    else if (old.tier === 'medium') q = mediumQuest(rand);
+    if (old.tier === 'easy') q = easyQuest(rand, dayKey);
+    else if (old.tier === 'medium') q = mediumQuest(rand, dayKey);
     else {
-      const game = pick(rand, SCORE_QUEST_GAMES);
+      const game = pick(rand, available(SCORE_QUEST_GAMES, dayKey));
       q = rand() < 0.75
         ? { id: `d-rr-${game}`, kind: 'score', tier: 'hard', game, target: SCORE_TARGETS[game][1] }
         : { id: 'd-rr-wins', kind: 'wins', tier: 'hard', target: 1 };
@@ -140,7 +150,7 @@ export function rerollQuest(dayKey: string, userId: string, old: QuestDef, taken
 /** Five weekly quests for a Vietnam week (Monday key). */
 export function weeklyQuests(weekKey: string): QuestDef[] {
   const rand = seededRandom(`weekly:${weekKey}`);
-  const game = pick(rand, SCORE_QUEST_GAMES);
+  const game = pick(rand, available(SCORE_QUEST_GAMES, weekKey));
   return [
     { id: 'w-plays-25', kind: 'plays', tier: 'weekly', target: 25 },
     { id: 'w-distinct-8', kind: 'distinct', tier: 'weekly', target: 8 },

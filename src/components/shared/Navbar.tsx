@@ -2,9 +2,10 @@
 
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth, LoginModal } from "@/components/auth";
+import { useVietnamDate } from "@/hooks/useVietnamDate";
 import { getNewGames } from "@/config/games";
 import { BrandMark } from "./BrandMark";
 import { useProgress, CoinIcon, FlameIcon, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
@@ -64,8 +65,8 @@ export function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuId = useId();
 
-  // Compute new games dynamically so it never freezes across UTC day boundaries
-  const newCount = useMemo(() => getNewGames().length, []);
+  const today = useVietnamDate();
+  const newCount = getNewGames(today).length;
 
   // Escape and outside-click close for mobile drawer
   useEffect(() => {

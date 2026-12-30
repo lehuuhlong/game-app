@@ -629,6 +629,28 @@ export function validateGameScore(
       return { valid: true };
     }
 
+    case 'tettreats': {
+      // A full minute, at most two complete 4-6 action orders per second.
+      // The replay independently accounts for the exact streak bonuses.
+      const { served, longest } = extraData;
+      if (durationSeconds < 60 || !Number.isInteger(served) || served < 0 || served > 120 ||
+          !Number.isInteger(longest) || longest < (served ? 1 : 0) || longest > served ||
+          score % 20 !== 0 || score < served * 100 || score > served * 200) {
+        return { valid: false, reason: 'Invalid serving time, order count or streak' };
+      }
+      return { valid: true };
+    }
+
+    case 'goattrails': {
+      const steps = extraData.moveCount;
+      // The three shortest paths require at least 10 + 14 + 16 steps.
+      if (!Number.isInteger(steps) || steps < 40 || steps > 20000 || steps > (durationSeconds + 1) * 15 ||
+          score < 900 || score > 1200 || score % 10 !== 0) {
+        return { valid: false, reason: 'Invalid garden steps or bonus' };
+      }
+      return { valid: true };
+    }
+
     case 'aimtrainer': {
       // Aim Trainer is a fixed 60-second challenge
       if (durationSeconds < 15) {

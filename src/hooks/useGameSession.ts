@@ -52,6 +52,7 @@ export function useGameSession(gameType: string) {
   const sessionTokenRef = useRef<string | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const runIdRef = useRef<string | null>(null);
+  const runStartRef = useRef(0);
   const seedRef = useRef<string | null>(null);
   /** Account the token is bound to (null = guest). */
   const ownerRef = useRef<string | null>(null);
@@ -80,6 +81,7 @@ export function useGameSession(gameType: string) {
     sessionIdRef.current = data.sessionId;
     runIdRef.current = data.runId;
     seedRef.current = data.seed;
+    runStartRef.current = data.startTime;
     ownerRef.current = data.userId;
     startTimeRef.current = keepStart ?? data.startTime + offset;
     renewAtRef.current = data.issuedAt + offset + (data.expiresAt - data.issuedAt) * RENEW_AT;
@@ -259,6 +261,7 @@ export function useGameSession(gameType: string) {
 
   /** The run's seed (shared by every token of the run), or null before the first token. */
   const getSeed = useCallback(() => seedRef.current, []);
+  const getRunStart = useCallback(() => runStartRef.current, []);
   const getRunId = useCallback(() => runIdRef.current, []);
 
   const clearSession = useCallback(() => {
@@ -268,6 +271,7 @@ export function useGameSession(gameType: string) {
     sessionIdRef.current = null;
     runIdRef.current = null;
     seedRef.current = null;
+    runStartRef.current = 0;
     ownerRef.current = null;
     inFlightPromiseRef.current = null;
   }, []);
@@ -280,6 +284,7 @@ export function useGameSession(gameType: string) {
     getElapsedDuration,
     getSeed,
     getRunId,
+    getRunStart,
     clearSession,
     sessionTokenRef,
   };

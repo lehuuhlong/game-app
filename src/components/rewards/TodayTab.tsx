@@ -1,5 +1,6 @@
 "use client";
 
+import { ChampionFrame } from "@/components/progress/FrameTier";
 import { Link } from "@/i18n/navigation";
 import type { CSSProperties } from "react";
 import type { ClientProgress } from "@/lib/progression/serialize";
@@ -261,6 +262,7 @@ function WeeklyPrizeCard({ w, index }: { w: WeeklyPrize; index: number }) {
             <Coins n={w.coins} />
             {extras && <span>{extras}</span>}
           </p>
+          {w.rank === 1 && <ChampionFrame week={w.week} />}
         </div>
       </div>
       <div className="mt-4">

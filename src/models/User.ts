@@ -71,6 +71,8 @@ export interface IUser extends Document {
   bestScoreLine98: number; // Line 98: best score
   bestScoreNeonSnake: number; // Neon Snake: best score
   bestScoreBlockDrop: number; // Retro Block Drop: best score
+  bestScoreTetTreats: number;
+  bestScoreGoatTrails: number;
   bestScoreEggPop: number; // Dino Egg Pop: best score
   bestScoreNonogram: number; // Neon Nonogram: best score
   bestScoreBrickBreaker: number; // Neon Brick Breaker: best score
@@ -195,6 +197,8 @@ const UserSchema = new Schema<IUser>(
     bestScoreLine98: { type: Number, default: 0 },
     bestScoreNeonSnake: { type: Number, default: 0 },
     bestScoreBlockDrop: { type: Number, default: 0 },
+    bestScoreTetTreats: { type: Number, default: 0 },
+    bestScoreGoatTrails: { type: Number, default: 0 },
     bestScoreEggPop: { type: Number, default: 0 },
     bestScoreNonogram: { type: Number, default: 0 },
     bestScoreBrickBreaker: { type: Number, default: 0 },
@@ -246,6 +250,8 @@ UserSchema.index({ bestScore2048: -1 });
 UserSchema.index({ bestScoreLine98: -1 });
 UserSchema.index({ bestScoreNeonSnake: -1 });
 UserSchema.index({ bestScoreBlockDrop: -1 });
+UserSchema.index({ bestScoreTetTreats: -1 });
+UserSchema.index({ bestScoreGoatTrails: -1 });
 UserSchema.index({ bestScoreEggPop: -1 });
 UserSchema.index({ bestScoreNonogram: -1 });
 UserSchema.index({ bestScoreBrickBreaker: -1 });

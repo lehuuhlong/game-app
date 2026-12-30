@@ -380,6 +380,12 @@
     },
     "battleship": {
       "description": "Engage in tactical naval combat. Place your fleet strategically and sink the enemy's ships in this real-time multiplayer classic."
+    },
+    "tettreats": {
+      "description": "Serve trays of festive treats in 60 seconds. Match every order to keep your streak going."
+    },
+    "goattrails": {
+      "description": "Guide a little goat through three gardens. Collect every lucky envelope without crossing your trail."
     }
   },
   "auth": {
@@ -545,7 +551,13 @@
         "secret-2048-tile": "The Number",
         "secret-night-owl": "Night Owl",
         "secret-second-wind": "Second Wind",
-        "secret-collector": "Collector"
+        "secret-collector": "Collector",
+        "tettreats-score-1": "First Tray",
+        "tettreats-score-2": "Gracious Host",
+        "tettreats-score-3": "Feast Master",
+        "goattrails-score-1": "Garden Scout",
+        "goattrails-score-2": "Sure Footed",
+        "goattrails-score-3": "Perfect Trail"
       },
       "hidden": "Keep playing to discover it",
       "desc": {
@@ -629,7 +641,29 @@
       "title-night-wanderer": "Night Wanderer",
       "seasonRing": "Season {n} Ring",
       "seasonChampion": "Season {n} Champion",
-      "seasonVeteran": "Season {n} Veteran"
+      "seasonVeteran": "Season {n} Veteran",
+      "title-first-guest": "First Guest",
+      "frame-goat": "Jade Kid",
+      "frame-fan": "Spring Fan",
+      "frame-knot": "Fortune Knot",
+      "frame-jade": "Jade Scepter",
+      "frame-crane": "Cloud Crane",
+      "frame-peony": "Royal Peony",
+      "frame-azure": "Azure Star",
+      "frame-phoenix": "Fire Phoenix",
+      "frame-imperial": "Imperial Crown",
+      "frame-koi": "Twin Koi",
+      "frame-lotus": "White Lotus",
+      "frame-lion": "Lucky Lion",
+      "frame-dragon": "Cloud Dragon",
+      "frame-swallow": "Spring Swallows",
+      "frame-peach": "Peach Lanterns",
+      "frame-stag": "Frost Stag",
+      "frame-peacock": "Royal Peacock",
+      "frame-morpho": "Blue Morpho",
+      "frame-rose": "Tea Roses",
+      "frame-luna": "Starry Crescent",
+      "frame-shell": "Ocean Pearl"
     },
     "season": "Season {n}",
     "chips": {
@@ -688,6 +722,10 @@
       "halloween": {
         "name": "Harvest Night",
         "tagline": "A spooky week of autumn leaves and night games."
+      },
+      "tet-2027": {
+        "name": "Year of the Goat",
+        "tagline": "Serve a tray of treats and hunt for lucky envelopes with a little goat."
       }
     },
     "eventQuests": {
@@ -1896,6 +1934,48 @@
       "noEvents": "None in the last 30 days.",
       "actions": "Admin actions on this account",
       "none": "None."
+    },
+    "events": {
+      "title": "Events & frames",
+      "subtitle": "Read only · Vietnam time (UTC+7)",
+      "calendar": "Event calendar",
+      "active": "Live",
+      "upcoming": "Upcoming",
+      "past": "Ended",
+      "waiting": "Waiting for priority",
+      "none": "No live event",
+      "theme": "Theme",
+      "board": "Rankings",
+      "overlap": "Overlap",
+      "appearance": "Colors and effects",
+      "preview": "Preview theme",
+      "gifts": "Daily gifts",
+      "total": "Total daily gifts",
+      "library": "Frame library",
+      "source": "Source",
+      "search": "Find by name or frame ID",
+      "all": "All",
+      "noMatch": "No matching frames.",
+      "mine": "My avatar",
+      "sources": {
+        "shop": "Shop",
+        "event": "Event",
+        "season": "Season pass",
+        "milestone": "Check-in",
+        "trophy": "Weekly champion",
+        "default": "Default"
+      },
+      "particles": {
+        "snow": "Snow",
+        "spark": "Sparks",
+        "petal": "Petals",
+        "heart": "Hearts",
+        "star": "Stars",
+        "bubble": "Bubbles",
+        "lantern": "Lanterns",
+        "leaf": "Leaves",
+        "flower": "Flowers"
+      }
     }
   },
   "play": {
@@ -3750,6 +3830,48 @@
         "wantsRematch": "{name} wants a rematch.",
         "column": "wave {wave} · {lost, select, yes {station lost} other {{shields} shields}}"
       }
+    },
+    "tettreats": {
+      "coconut": "Coconut",
+      "ginger": "Ginger",
+      "lotus": "Lotus seeds",
+      "melon": "Melon seeds",
+      "citrus": "Kumquat",
+      "peanut": "Peanut brittle",
+      "summary": "{count} served · Best streak {streak}",
+      "left": "Time left",
+      "streak": "Streak",
+      "guest": "Guest {count}",
+      "serve": "Serve",
+      "extra": "Extra {items}",
+      "missing": "Missing {items}",
+      "hint": "Tap a treat again to remove it.",
+      "subtitle": "Welcome guests with a tray of sweets.",
+      "rule1": "Match as many orders as you can in 60 seconds.",
+      "rule2": "Tap treats or press 1–6, then Serve or Enter.",
+      "rule3": "Earn 100 points plus 20 for each consecutive match, up to 200 per tray. A miss breaks the streak."
+    },
+    "goattrails": {
+      "summary": "3 gardens in {count} steps",
+      "garden": "Garden",
+      "gifts": "Gifts",
+      "steps": "Steps",
+      "goat": "Little goat",
+      "visited": "Visited",
+      "tree": "Tree",
+      "gift": "Lucky envelope",
+      "locked": "Collect all three envelopes to open the gate.",
+      "gate": "Gate open! Head for the exit.",
+      "empty": "Empty cell",
+      "invalid": "Pick an open square next to the goat.",
+      "undo": "Undo",
+      "reset": "Restart garden",
+      "stuck": "No way forward! Undo to try another path.",
+      "hint": "Tap a neighbour or use the arrow keys.",
+      "subtitle": "Gather lucky envelopes in three gardens.",
+      "rule1": "Collect three envelopes, then reach the gate in each garden.",
+      "rule2": "Tap an adjacent square or use the arrow keys. Avoid trees and your trail.",
+      "rule3": "Start with 400 per garden. Each extra step costs 10 down to 300. Undo (Backspace) and restart keep steps taken."
     }
   },
   "settings": {
@@ -3819,5 +3941,53 @@
       "note": "Sign out of this device. Your progress stays with your account.",
       "button": "Sign out"
     }
+  },
+  "frames": {
+    "common": "Common",
+    "rare": "Rare",
+    "epic": "Epic",
+    "legendary": "Legendary",
+    "mythic": "Mythic",
+    "weekly": "Win the weekly tournament starting {date}",
+    "guide": "Frame tiers",
+    "commonHint": "Buy for 150–400 coins.",
+    "rareHint": "Spend 800–1,600 coins or reach a check-in milestone.",
+    "epicHint": "Event shop or season pass.",
+    "legendaryHint": "Claim on the designated event day.",
+    "mythicHint": "Finish first in a weekly tournament that awards a frame.",
+    "winners": "Weekly champions"
+  },
+  "tet": {
+    "soon": "{game} opens {date}",
+    "calendar": "42 days of lucky gifts",
+    "day": "Day {day} / 42",
+    "preview": "Preview",
+    "inShop": "Tết shop · Jan 5 – Feb 13 · {price} coins",
+    "giftDate": "Claim on {date}",
+    "coins": "{count} coins",
+    "today": "Today",
+    "signIn": "Sign in to claim",
+    "equipped": "Equipped",
+    "equip": "Equip",
+    "previous": "Previous week",
+    "next": "Next week",
+    "week": "Week {week} / 6",
+    "received": "Claimed",
+    "missed": "Missed",
+    "later": "Coming soon",
+    "reset": "New gift at 00:00 (UTC+7)",
+    "tryFrames": "Try on Tết frames",
+    "newYear": "New Year gifts",
+    "ranked": "Event rankings from {date}",
+    "board": "Tết leaderboard",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "practice": "Practice · Scores are not saved",
+    "finished": "Round complete",
+    "saving": "Saving score…",
+    "saved": "Score saved",
+    "failed": "Could not save score",
+    "loading": "Getting ready…",
+    "gifts": "Gifts & shop"
   }
 }

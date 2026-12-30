@@ -60,6 +60,8 @@ export interface AuthUser {
   bestScoreLine98?: number;
   bestScoreNeonSnake?: number;
   bestScoreBlockDrop?: number;
+  bestScoreTetTreats?: number;
+  bestScoreGoatTrails?: number;
   bestScoreEggPop?: number;
   bestScoreNonogram?: number;
   bestScoreBrickBreaker?: number;

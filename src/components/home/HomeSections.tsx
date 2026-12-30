@@ -2,6 +2,8 @@
 
 import { Link } from "@/i18n/navigation";
 import { useState, type ReactNode } from "react";
+import { useVietnamDate } from "@/hooks/useVietnamDate";
+import { gameAvailable } from "@/config/tet2027";
 import { GAMES, getGameById, getNewGames, type GameInfo } from "@/config/games";
 import { dailyQuests, describeQuest } from "@/config/progression/quests";
 import { QUEST_REWARDS } from "@/config/progression/rewards";
@@ -150,6 +152,7 @@ const TILTS = [-2.2, 1.6, -1, 2.2, -1.6, 1.2];
 
 export function HotGames({ ids }: { ids: string[] }) {
   const games = ids.map((id) => GAMES.find((g) => g.id === id)).filter((g): g is GameInfo => Boolean(g));
+  const today = useVietnamDate();
   const t = useTranslations("home.hot");
   return (
     <Page
@@ -158,7 +161,7 @@ export function HotGames({ ids }: { ids: string[] }) {
       note={t("note")}
       aside={
         <Link href="/games" className={`inline-flex min-h-11 items-center gap-2 font-hand text-lg font-bold text-accent ${FOCUS}`}>
-          {t("all", { count: GAMES.length })}
+          {t("all", { count: GAMES.filter((g) => gameAvailable(g.id, today)).length })}
           <PenArrow className="h-3.5 w-7" draw={false} />
         </Link>
       }

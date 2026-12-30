@@ -75,6 +75,7 @@ function matchDetail(m: MatchRow, won: boolean, scoreVal: number, t: HistoryT): 
     case 'latticeburst':
     case 'blockdrop':
       return d.lines ? t('lines', { count: d.lines }) : '';
+    case 'goattrails':
     case 'line98':
       return d.moveCount ? t('moves', { count: d.moveCount }) : '';
     case 'aimtrainer':

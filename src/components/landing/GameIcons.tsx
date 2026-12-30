@@ -638,6 +638,19 @@ export function getGameSvgIcon(id: string, className = '', size = 20) {
       return <Puzzle2048Icon className={className} size={size} />;
     case 'wordle':
       return <WordleIcon className={className} size={size} />;
+    case 'tettreats':
+      return (
+        <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M2 11h20q-2 9-10 9T2 11ZM8 21h8" />
+          <circle cx="6" cy="8" r="3" /><circle cx="12" cy="6" r="3" /><circle cx="18" cy="8" r="3" />
+        </svg>
+      );
+    case 'goattrails':
+      return (
+        <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+          <path d="M7 7Q4 5 6 2l4 4m7 1q3-2 1-5l-4 4M6 8Q3 6 1 9l4 3m13-4q3-2 5 1l-4 3M5 11Q5 6 12 6t7 5l-2 6q-5 6-10 0ZM9 12v1m6-1v1m-4 3h2m-3 4 2 2 2-2" />
+        </svg>
+      );
     case 'aimtrainer':
       return <AimTrainerIcon className={className} size={size} />;
     case 'minesweeper':

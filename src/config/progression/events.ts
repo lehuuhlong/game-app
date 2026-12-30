@@ -4,6 +4,7 @@
  * cosmetics. Dates are Vietnam calendar days (00:00 ICT); lunar holidays use a table.
  */
 
+import { TET_ID, TET_RANKED, TET_END, DAY_MS, OPENING_GIFTS, tetCoins } from '@/config/tet2027';
 import { vnDateToMs } from '@/lib/vnTime';
 import { SCORE_TARGETS } from './quests';
 
@@ -38,9 +39,9 @@ export interface ThemeDef {
 }
 
 export const THEMES: Record<ThemeId, ThemeDef> = {
-  christmas: { id: 'christmas', accent: '#8fb3d9', accentSoft: 'rgba(143,179,217,0.14)', secondary: '#b45a5a', particle: 'snow', chip: 'Winter', giftFrame: 'frame-frost', shopItems: ['frame-holly'], questTitle: 'title-snow-runner' },
-  newyear: { id: 'newyear', accent: '#b4a6e0', accentSoft: 'rgba(180,166,224,0.14)', secondary: '#d9c98a', particle: 'spark', chip: 'New Year', shopItems: ['frame-firework'], questTitle: 'title-countdown' },
-  tet: { id: 'tet', accent: '#d9b56a', accentSoft: 'rgba(217,181,106,0.14)', secondary: '#b5564e', particle: 'petal', chip: 'Tet', giftFrame: 'frame-blossom', shopItems: ['frame-envelope'], questTitle: 'title-lucky-star' },
+  christmas: { id: 'christmas', accent: '#8fb3d9', accentSoft: 'rgba(143,179,217,0.14)', secondary: '#b45a5a', particle: 'snow', chip: 'Winter', giftFrame: 'frame-frost', shopItems: ['frame-holly', 'frame-stag'], questTitle: 'title-snow-runner' },
+  newyear: { id: 'newyear', accent: '#b4a6e0', accentSoft: 'rgba(180,166,224,0.14)', secondary: '#d9c98a', particle: 'spark', chip: 'New Year', shopItems: ['frame-firework', 'frame-peacock'], questTitle: 'title-countdown' },
+  tet: { id: 'tet', accent: '#d9b56a', accentSoft: 'rgba(217,181,106,0.14)', secondary: '#b5564e', particle: 'petal', chip: 'Tet', giftFrame: 'frame-blossom', shopItems: ['frame-envelope', 'frame-swallow', 'frame-peach'], questTitle: 'title-lucky-star' },
   valentine: { id: 'valentine', accent: '#d59aaa', accentSoft: 'rgba(213,154,170,0.14)', secondary: '#9b5e72', particle: 'heart', chip: 'Valentine', shopItems: ['frame-heart'], questTitle: 'title-sweetheart' },
   womensday: { id: 'womensday', accent: '#cf9ab3', accentSoft: 'rgba(207,154,179,0.14)', secondary: '#8fae8a', particle: 'flower', chip: "Women's Day", shopItems: ['frame-flower'], questTitle: 'title-bloom' },
   reunification: { id: 'reunification', accent: '#d9b56a', accentSoft: 'rgba(217,181,106,0.14)', secondary: '#b5564e', particle: 'star', chip: '30/4', shopItems: ['frame-star'], questTitle: 'title-unity' },
@@ -93,7 +94,7 @@ function makeEvent(
   giftFrameDay?: number,
 ): SeasonalEvent {
   const days = Math.max(1, Math.round((end - start) / DAY));
-  const featuredGame = FEATURED_POOL[(year * 7 + Object.keys(THEMES).indexOf(theme) * 3) % FEATURED_POOL.length];
+  const featuredGame = theme === 'tet' && year === 2027 ? 'tettreats' : FEATURED_POOL[(year * 7 + Object.keys(THEMES).indexOf(theme) * 3) % FEATURED_POOL.length];
   const featuredTarget = SCORE_TARGETS[featuredGame]?.[1] ?? 1000;
   return {
     id: `${theme}-${year}`,
@@ -114,13 +115,17 @@ function makeEvent(
   };
 }
 
-function eventsForYear(y: number): SeasonalEvent[] {
+export function eventsForYear(y: number): SeasonalEvent[] {
   const out: SeasonalEvent[] = [];
   const d = (m: number, day: number, year = y) => vnDateToMs(year, m, day);
   const tet = TET[y];
   if (tet) {
     const t0 = d(tet[0], tet[1]);
-    out.push(makeEvent('tet', y, 'Lunar New Year', 'Open a lucky envelope every day and chase the spring leaderboard.', t0 - 7 * DAY, t0 + 8 * DAY, 8));
+    // Keep New Year's final two days and all other years' rotations intact.
+    const start = y === 2027 ? TET_RANKED : t0 - 7 * DAY;
+    const end = y === 2027 ? TET_END : t0 + 8 * DAY;
+    out.push(makeEvent('tet', y, 'Lunar New Year', 'Open a lucky envelope every day and chase the spring leaderboard.',
+      start, end, 1 + (t0 - start) / DAY_MS));
   }
   const ma = MID_AUTUMN[y];
   if (ma) {
@@ -178,6 +183,7 @@ export function eventLength(ev: SeasonalEvent): number {
 
 /** Coins in the daily gift for a given event day (seeded, 20–60, bigger on the last day). */
 export function eventGiftCoins(ev: SeasonalEvent, day: number): number {
+  if (ev.id === TET_ID) return tetCoins(day + OPENING_GIFTS.length);
   const base = 20 + ((day * 37 + Math.floor(ev.start / DAY)) % 9) * 5;
   return day === eventLength(ev) ? base + 60 : base;
 }

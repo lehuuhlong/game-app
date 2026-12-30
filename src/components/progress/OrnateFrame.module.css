@@ -1,0 +1,114 @@
+.star,
+.flower,
+.wing,
+.petal,
+.burst,
+.charm {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.charm {
+  transform-origin: center top;
+}
+.wing {
+  transform-origin: 95% 85%;
+}
+.petal {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-holiday-fx='off'])) .charm {
+    animation: swing 4.2s ease-in-out infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .burst {
+    animation: burst 3.1s ease-out infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .star {
+    animation: glint 3.6s ease-in-out infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .sweep {
+    animation: sweep 7s linear infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .wing {
+    animation: lift 4.8s ease-in-out infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .flower {
+    animation: bloom 5s ease-in-out infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .petal {
+    animation: drift 5.7s ease-in-out infinite;
+  }
+}
+@keyframes glint {
+  0%,
+  55%,
+  100% {
+    transform: scale(0.32) rotate(0);
+    opacity: 0.15;
+  }
+  71% {
+    transform: scale(1.22) rotate(90deg);
+    opacity: 1;
+  }
+  87% {
+    transform: scale(0.7) rotate(140deg);
+    opacity: 0.8;
+  }
+}
+@keyframes sweep {
+  to {
+    stroke-dashoffset: -497;
+  }
+}
+@keyframes lift {
+  50% {
+    transform: rotate(3deg) scale(1.035);
+  }
+}
+@keyframes bloom {
+  50% {
+    transform: rotate(9deg) scale(1.09);
+  }
+}
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(14px, 35px) rotate(125deg);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translate(-6px, 74px) rotate(260deg);
+  }
+}
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes burst {
+  0%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.25;
+  }
+  32% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  82% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
