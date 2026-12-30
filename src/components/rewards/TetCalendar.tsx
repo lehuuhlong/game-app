@@ -27,7 +27,10 @@ import {
 } from '@/config/tet2027';
 import { BTN, BTN_GHOST, CARD, ErrorNote, Section, useAction } from './ui';
 
-const FRAMES = [...Object.values(TET_GIFT_FRAMES).filter((id): id is string => !!id), ...THEMES.tet.shopItems.filter((id) => getFrame(id))];
+const FRAMES = [
+  ...Object.values(TET_GIFT_FRAMES).filter((id): id is string => !!id),
+  ...THEMES.tet.shopItems.filter((id) => getFrame(id)),
+];
 
 export function TetCalendar({ onLogin }: { onLogin?: () => void }) {
   const { progress } = useProgress();
@@ -77,11 +80,15 @@ function Calendar({ day, onLogin }: { day: number; onLogin?: () => void }) {
   const giftDay = Object.entries(TET_GIFT_FRAMES).find(([, id]) => id === item)?.[0];
   const frameHint = board
     ? frames('weekly', {
-        date: format.dateTime(new Date(board[0]), { day: 'numeric', month: 'short', timeZone: 'Asia/Ho_Chi_Minh' }),
+        date: format.dateTime(new Date(board[0]), {
+          day: 'numeric',
+          month: 'short',
+          timeZone: 'Asia/Ho_Chi_Minh',
+        }),
       })
     : giftDay
       ? t('giftDate', { date: date(Number(giftDay)) })
-      : t('inShop', {price: getFrame(item)?.price ?? 0});
+      : t('inShop', { price: getFrame(item)?.price ?? 0 });
   return (
     <Section
       title={t('calendar')}
@@ -263,7 +270,11 @@ function Calendar({ day, onLogin }: { day: number; onLogin?: () => void }) {
           {day > 0 && day <= 2 && (
             <p className="text-sm">
               {t('ranked', {
-                date: format.dateTime(TET_RANKED, { month: 'short', day: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }),
+                date: format.dateTime(TET_RANKED, {
+                  month: 'short',
+                  day: 'numeric',
+                  timeZone: 'Asia/Ho_Chi_Minh',
+                }),
               })}
             </p>
           )}

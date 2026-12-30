@@ -1,15 +1,20 @@
 import { NextResponse } from 'next/server';
 import { eventsForYear, getActiveEvent, eventGiftCoins, eventLength } from '@/config/progression/events';
 import { COSMETICS, getFrame, type FrameDef } from '@/config/progression/cosmetics';
-import { currentSeason } from '@/config/progression/seasons';
+import { currentSeason, seasonByNumber } from '@/config/progression/seasons';
+import { seasonAchievements } from '@/lib/progression/achievementRules';
+import { ACHIEVEMENT_REWARDS } from '@/config/progression/rewards';
+import { seasonQuests } from '@/lib/progression/seasonQuests';
+import { getProgressText } from '@/i18n/serverProgressText';
+import type { ProgressText } from '@/i18n/progressText';
 import { DAY_MS, TET_ID, TET_OPEN, tetDay } from '@/config/tet2027';
 import { requireAdmin } from '@/lib/adminAuth';
 import dbConnect from '@/lib/mongodb';
-import { VN_OFFSET_MS } from '@/lib/vnTime';
+import { vnDateToMs, VN_OFFSET_MS } from '@/lib/vnTime';
 
 const headers = { 'Cache-Control': 'private, no-store' };
 
-function overview(now: number) {
+function overview(now: number, text: ProgressText) {
   const year = new Date(now + VN_OFFSET_MS).getUTCFullYear();
   const events = [year - 1, year, year + 1]
     .flatMap(eventsForYear)
@@ -35,7 +40,19 @@ function overview(now: number) {
   const frames = [...COSMETICS, ...Array.from({ length: season.number }, (_, i) => getFrame(`s${i + 1}-frame`))].filter(
     (frame): frame is FrameDef => frame?.kind === 'frame',
   );
-  return { now, schedule, frames, activeId: getActiveEvent(now)?.id ?? null };
+  // Include both winters touching the planning year. Future secrets stay behind requireAdmin.
+  const last = currentSeason(vnDateToMs(Math.max(year, 2027), 12, 31));
+  const seasons = Array.from({ length: last.number }, (_, i) => ({
+    ...seasonByNumber(i + 1),
+    achievements: seasonAchievements(i + 1).map((a) => ({
+      id: a.id, name: text.achievementName(a.id), description: text.achievementDescription(a.id),
+      tier: text.tier(a.tier), reward: ACHIEVEMENT_REWARDS[a.tier],
+    })),
+    quests: seasonQuests(i + 1).map((q) => ({
+      id: q.id, description: text.quest(q), secret: Boolean(q.clue), reward: q.reward,
+    })),
+  }));
+  return { now, schedule, frames, seasons, activeId: getActiveEvent(now)?.id ?? null };
 }
 
 export type EventOverview = ReturnType<typeof overview>;
@@ -44,5 +61,5 @@ export async function GET(request: Request) {
   await dbConnect();
   const admin = await requireAdmin(request);
   if (!admin.ok) return NextResponse.json({ error: admin.error }, { status: admin.status, headers });
-  return NextResponse.json(overview(Date.now()), { headers });
+  return NextResponse.json(overview(Date.now(), await getProgressText()), { headers });
 }

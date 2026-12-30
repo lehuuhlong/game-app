@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { useProgressText } from '@/i18n/progressText';
 import { useAuth } from '@/components/auth';
 import { EventEmblem } from '@/components/seasonal';
+import { QuestCalendar } from './QuestCalendar';
 import { FrameRing, FramedAvatar } from '@/components/progress/AvatarFrame';
 import { FrameBadge } from '@/components/progress/FrameTier';
 import { FRAME_TIERS, frameTier, getCosmetic, type FrameDef } from '@/config/progression/cosmetics';
@@ -291,6 +292,7 @@ export function EventCatalog({ data, refresh }: { data: EventOverview; refresh: 
         </div>
         <EventDetails ev={ev} state={status(ev, data)} onFrames={() => showFrames(ev.theme)} />
       </div>
+      <QuestCalendar data={data} />
       <section ref={library} className="mt-10 scroll-mt-24" id="frames">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold">

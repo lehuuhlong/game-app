@@ -4,10 +4,11 @@ import { Suspense, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useAuth, LoginModal } from "@/components/auth";
-import { useProgress, FramedAvatar, LockIcon, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
+import { useProgress, FramedAvatar, LockIcon, eventNeedsAttention, seasonNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
 import { TetCalendar } from "@/components/rewards/TetCalendar";
 import { TodayTab } from "@/components/rewards/TodayTab";
-import { AchievementsTab, EventTab, SeasonTab, ShopTab } from "@/components/rewards/OtherTabs";
+import { AchievementsTab } from "@/components/rewards/AchievementsTab";
+import { EventTab, SeasonTab, ShopTab } from "@/components/rewards/OtherTabs";
 import { BTN, BTN_GHOST, Bar, CARD, Coins, LABEL } from "@/components/rewards/ui";
 import { SegmentPill } from "@/components/wall/Segment";
 import { HEADING, SEGMENTS, segment } from "@/components/wall/ui";
@@ -112,7 +113,9 @@ function RewardsInner() {
               {tab === id && <SegmentPill id="rewards-tab" />}
               <span className="relative">
                 {t(`tabs.${id}`)}
-                {((id === "event" && eventNeedsAttention(progress)) || (id === "today" && weeklyPrizeWaiting(progress))) && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-pen align-middle" aria-hidden="true" />}
+                {((id === "event" && eventNeedsAttention(progress)) ||
+                  (id === "season" && seasonNeedsAttention(progress)) ||
+                  (id === "today" && weeklyPrizeWaiting(progress))) && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-pen align-middle" aria-hidden="true" />}
               </span>
             </button>
           ))}
@@ -168,7 +171,7 @@ function RewardsInner() {
       <div role="tabpanel" className="mt-10">
         {tab === "today" && <TodayTab p={progress} />}
         {tab === "achievements" && <AchievementsTab p={progress} />}
-        {tab === "season" && <SeasonTab p={progress} />}
+        {tab === "season" && <SeasonTab key={progress.season.id} p={progress} />}
         {tab === "event" && <EventTab p={progress} />}
         {tab === "shop" && <ShopTab p={progress} />}
       </div>

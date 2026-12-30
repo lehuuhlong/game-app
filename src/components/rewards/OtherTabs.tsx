@@ -2,124 +2,28 @@
 
 import { FrameGuide, FrameBadge } from "@/components/progress/FrameTier";
 import { Link } from "@/i18n/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ClientProgress } from "@/lib/progression/serialize";
-import { useProgress, CheckIcon, FramedAvatar, GiftIcon, LockIcon, PlayerBadges, StarIcon, type PlayerLook } from "@/components/progress";
+import { useProgress, CheckIcon, FramedAvatar, GiftIcon, PlayerBadges, type PlayerLook } from "@/components/progress";
 import { useAuth } from "@/components/auth";
 import { EventEmblem } from "@/components/seasonal";
 import { TetCalendar } from "./TetCalendar";
+import { SeasonBadgeLink } from "./AchievementsTab";
+import { SeasonDeadline, SeasonQuests } from "./SeasonQuests";
 import { TET_ID } from "@/config/tet2027";
 import { getNextEvent } from "@/config/progression/events";
-import { gameTitle } from "@/config/progression/quests";
 import { getGameById } from "@/config/games";
 import { frameTier, FRAME_TIERS, type CosmeticDef } from "@/config/progression/cosmetics";
 import { SegmentPill } from "@/components/wall/Segment";
-import { FOCUS, SEGMENTS, segment } from "@/components/wall/ui";
+import { FOCUS } from "@/components/wall/ui";
 import { PrizeDoodle } from "@/components/notebook/Prize";
-import { BTN, BTN_GHOST, Bar, CARD, Coins, Countdown, ErrorNote, LABEL, Section, TIER_COLOR, useAction } from "./ui";
+import { BTN, BTN_GHOST, Bar, CARD, Coins, Countdown, ErrorNote, LABEL, Section, useAction } from "./ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useProgressText } from "@/i18n/progressText";
 
 /** A choice chip of the collection pickers; the chosen one carries the sliding highlighter. */
 const CHIP = `relative inline-flex min-h-11 items-center gap-2 rounded-[8px] border px-3 text-[13px] font-semibold transition-colors duration-200 ${FOCUS}`;
 const chipTone = (on: boolean) => (on ? "border-transparent text-foreground" : "border-border bg-surface text-foreground-secondary hover:border-border-hover hover:text-foreground");
-
-// ── Achievements ────────────────────────────────────────────────────
-
-type Filter = "all" | "games" | "milestones" | "secret";
-
-export function AchievementsTab({ p }: { p: ClientProgress }) {
-  const [filter, setFilter] = useState<Filter>("all");
-  const [game, setGame] = useState<string>("");
-  const t = useTranslations("rewards.achievements");
-  const text = useProgressText();
-  const locale = useLocale();
-  const unlocked = p.achievements.filter((a) => a.unlockedAt).length;
-  const games = useMemo(() => Array.from(new Set(p.achievements.map((a) => a.game).filter(Boolean))) as string[], [p.achievements]);
-  const list = p.achievements
-    .filter((a) => (filter === "games" ? a.game && a.tier !== "secret" : filter === "milestones" ? !a.game && a.tier !== "secret" : filter === "secret" ? a.tier === "secret" : true))
-    .filter((a) => (filter === "games" && game ? a.game === game : true))
-    .sort((a, b) => Number(Boolean(b.unlockedAt)) - Number(Boolean(a.unlockedAt)) || b.progress - a.progress);
-
-  return (
-    <Section
-      title={t("title")}
-      aside={
-        <span className="font-hand text-[14px] text-foreground-muted">
-          {t.rich("unlocked", { done: unlocked, total: p.achievements.length, b: (c) => <span className="font-bold tabular-nums text-pen">{c}</span> })}
-        </span>
-      }
-    >
-      <Bar value={unlocked} max={p.achievements.length} className="mb-5" />
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <div className={`${SEGMENTS} max-w-full overflow-x-auto`} role="group" aria-label={t("filter")}>
-          {(["all", "games", "milestones", "secret"] as Filter[]).map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
-              className={`${segment(filter === f)} shrink-0 capitalize`}
-            >
-              {/* The highlighter swipe slides between filters (DESIGN.md "Sliding indicators") */}
-              {filter === f && <SegmentPill id="achievements-filter" />}
-              <span className="relative">{t(`filters.${f}`)}</span>
-            </button>
-          ))}
-        </div>
-        {filter === "games" && (
-          <select
-            value={game}
-            onChange={(e) => setGame(e.target.value)}
-            aria-label={t("game")}
-            className={`h-11 cursor-pointer rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-semibold text-foreground-secondary shadow-surface-sm transition-colors duration-200 hover:border-border-hover ${FOCUS}`}
-          >
-            <option value="">{t("everyGame")}</option>
-            {games.map((g) => (
-              <option key={g} value={g}>
-                {gameTitle(g)}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((a, i) => (
-          <li key={a.id} className={`${CARD} flex gap-3.5 p-4`}>
-            {/* Unlocked: a round sticker in the tier's pencil, stuck on crooked. Locked: its pencil outline. */}
-            <span
-              aria-hidden="true"
-              className={`mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${a.unlockedAt ? "border-2 text-paper shadow-surface-md" : "border-2 border-dashed text-foreground-muted"}`}
-              style={
-                a.unlockedAt
-                  ? { backgroundColor: TIER_COLOR[a.tier], borderColor: "var(--paper)", outline: `1.5px solid ${TIER_COLOR[a.tier]}`, rotate: `${i % 2 ? 8 : -8}deg` }
-                  : { borderColor: "var(--border-hover)" }
-              }
-            >
-              {a.unlockedAt ? <StarIcon size={20} /> : <LockIcon size={16} />}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className={`truncate font-hand text-[16px] font-bold ${a.unlockedAt ? "text-accent" : "text-foreground-secondary"}`}>{a.name}</p>
-                <span className="font-hand text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: TIER_COLOR[a.tier] }}>
-                  {text.tier(a.tier)}
-                </span>
-              </div>
-              <p className="mt-0.5 text-[13px] leading-snug text-foreground-secondary">{a.description}</p>
-              {a.unlockedAt ? (
-                <p className="mt-2 font-hand text-[13px] font-bold tabular-nums text-pen">
-                  {t("gotIt", { date: new Date(a.unlockedAt).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" }) })}
-                </p>
-              ) : (
-                <Bar value={a.progress} max={1} className="mt-2.5" />
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
 
 // ── Leaderboard (season / event) ────────────────────────────────────
 
@@ -201,7 +105,7 @@ export function SeasonTab({ p }: { p: ClientProgress }) {
               </p>
               <p className="mt-2 text-[13px] tabular-nums text-foreground-muted">{t("xp", { xp: s.xp.toLocaleString(locale) })}</p>
             </div>
-            <button type="button" className={BTN} disabled={!claimable || busy !== null} onClick={() => run("all", () => act({ action: "claimSeason" }))}>
+            <button type="button" className={BTN} disabled={!claimable || busy !== null} onClick={() => run("all", () => act({ action: "claimSeason", seasonId: s.id }))}>
               {claimable ? t("claim", { count: claimable }) : t("nothing")}
             </button>
           </div>
@@ -242,8 +146,11 @@ export function SeasonTab({ p }: { p: ClientProgress }) {
             })}
           </ol>
           <p className="mt-4 font-hand text-[15px] text-foreground-secondary">{t("note")}</p>
+          <p className="mt-2 text-xs font-semibold tabular-nums text-pen"><SeasonDeadline end={s.end} /></p>
         </div>
       </Section>
+      <SeasonBadgeLink p={p} />
+      <SeasonQuests season={s} />
       <Section title={t("board")}>
         <Leaderboard board="season" />
       </Section>

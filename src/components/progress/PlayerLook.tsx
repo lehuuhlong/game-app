@@ -6,7 +6,7 @@
  * profiles. The frame itself is drawn by FramedAvatar.
  */
 
-import { ACHIEVEMENT_BY_ID } from "@/config/progression/achievements";
+import { badgeTier } from "@/config/progression/achievements";
 import { useProgressText } from "@/i18n/progressText";
 import type { PlayerLook } from "@/lib/progression/looks";
 import { StarIcon } from "./icons";
@@ -19,9 +19,9 @@ export const TIER_COLOR: Record<string, string> = { bronze: "#a0622f", silver: "
 /** One achievement as a round sticker in its tier's pencil, named for screen readers. */
 export function BadgeSticker({ id, size = 18, tilt = 0 }: { id: string; size?: number; tilt?: number }) {
   const text = useProgressText();
-  const def = ACHIEVEMENT_BY_ID.get(id);
-  if (!def) return null;
-  const color = TIER_COLOR[def.tier] ?? TIER_COLOR.bronze;
+  const tier = badgeTier(id);
+  if (!tier) return null;
+  const color = TIER_COLOR[tier] ?? TIER_COLOR.bronze;
   const name = text.achievementName(id);
   return (
     <span

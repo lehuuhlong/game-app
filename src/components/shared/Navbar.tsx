@@ -8,7 +8,7 @@ import { useAuth, LoginModal } from "@/components/auth";
 import { useVietnamDate } from "@/hooks/useVietnamDate";
 import { getNewGames } from "@/config/games";
 import { BrandMark } from "./BrandMark";
-import { useProgress, CoinIcon, FlameIcon, eventNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
+import { useProgress, CoinIcon, FlameIcon, eventNeedsAttention, seasonNeedsAttention, weeklyPrizeWaiting } from "@/components/progress";
 import { useSeasonal, EventStrip } from "@/components/seasonal";
 import { FriendsMenu } from "@/components/friends";
 import { useTranslations } from "next-intl";
@@ -233,7 +233,7 @@ function useClaimable() {
     progress.weekly.items.some((q) => !q.claimed && q.progress >= q.target) ||
     eventNeedsAttention(progress) ||
     weeklyPrizeWaiting(progress) ||
-    progress.season.tier > progress.season.tiers.filter((t) => t.claimed).length
+    seasonNeedsAttention(progress)
   );
 }
 

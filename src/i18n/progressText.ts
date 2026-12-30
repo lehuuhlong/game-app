@@ -9,7 +9,7 @@
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { getGameDisplayTitle } from "@/config/games";
-import { ACHIEVEMENT_BY_ID } from "@/config/progression/achievements";
+import { badgeTier, seasonBadge, type AchievementDef } from "@/config/progression/achievements";
 import { getCosmetic } from "@/config/progression/cosmetics";
 import type { ThemeId } from "@/config/progression/events";
 import { isWeekKey, weekStartMs, weeklyRuleFor } from "@/config/weekly";
@@ -28,8 +28,8 @@ export interface NoticePart {
   s?: number;
   /** A trophy board, e.g. `season:s3`. */
   b?: string;
-  /** A daily or weekly quest line. */
-  q?: { kind: string; target: number; game?: string | null };
+  /** A daily, weekly or discovered season quest. */
+  q?: { kind: string; target: number; game?: string | null; secondGame?: string };
 }
 
 /** Title and detail of a notice, each joined with " · ". */
@@ -47,7 +47,8 @@ export interface LooseTranslator {
 
 const ACHIEVEMENT_ID = /^(.+)-(score|wins)-(\d)$/;
 
-export function progressText(t: LooseTranslator, locale: string) {
+// Only the server supplies the rule lookup. A client can name an earned sticker by ID.
+export function progressText(t: LooseTranslator, locale: string, lookup?: (id: string) => AchievementDef | undefined) {
   const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const tr = (key: string, values?: Values, fallback = "") => (t.has(key) ? t(key, values) : fallback);
 
@@ -75,17 +76,25 @@ export function progressText(t: LooseTranslator, locale: string) {
   const season = (n: number) => tr("progress.season", { n }, `Season ${n}`);
 
   const achievementName = (id: string) => {
-    const def = ACHIEVEMENT_BY_ID.get(id);
-    return tr(`progress.achievements.names.${id}`, undefined, def?.name ?? id);
+    const badge = seasonBadge(id);
+    const name = tr(`progress.achievements.names.${badge?.nameKey ?? id}`, undefined, lookup?.(id)?.name ?? id);
+    return badge ? `${season(badge.number)} · ${name}` : name;
   };
 
   const achievementDescription = (id: string) => {
-    const def = ACHIEVEMENT_BY_ID.get(id);
+    const def = lookup?.(id);
     if (!def) return "";
     const target = num(def.target);
     const game = def.game ? getGameDisplayTitle(def.game) : "";
     const base = "progress.achievements.desc";
-    if (def.secret) return tr(`${base}.secret.${id}`, undefined, def.description);
+    if (def.season) {
+      const stat = def.stat.slice("season.".length);
+      if (stat === "tier") return tr("progress.achievements.pass", { target }, def.description);
+      if (stat === "secrets" || stat === "spring") return tr(`seasonConditions.${stat}`, undefined, def.description);
+      const kind = { bestDayWins: "day_wins", bestVariety: "day_variety", chests: "week_chests" }[stat] ?? stat;
+      return quest({ kind, target: def.target }, def.description);
+    }
+    if (def.secret) return tr(`seasonConditions.secret.${id}`, undefined, def.description);
     const meta = /^meta-(.+)-\d$/.exec(id);
     if (meta) return tr(`${base}.meta.${meta[1]}`, { target }, def.description);
     if (/-clear-/.test(id)) {
@@ -102,7 +111,7 @@ export function progressText(t: LooseTranslator, locale: string) {
     return def.description;
   };
 
-  const quest = (q: { kind: string; target: number; game?: string | null }, fallback = "") => {
+  const quest = (q: NonNullable<NoticePart["q"]>, fallback = "") => {
     const game = q.game ? getGameDisplayTitle(q.game) : "";
     const count = q.target;
     switch (q.kind) {
@@ -118,6 +127,24 @@ export function progressText(t: LooseTranslator, locale: string) {
         return game ? tr("quests.winsGame", { game }, fallback) : tr("quests.wins", { count }, fallback);
       case "minutes":
         return tr("quests.minutes", { count }, fallback);
+      case "day_wins":
+        return tr("seasonConditions.wins", { count }, fallback);
+      case "day_plays":
+        return tr("seasonConditions.plays", { count }, fallback);
+      case "week_chests":
+        return tr("seasonConditions.chests", { count }, fallback);
+      case "weekly_claims":
+        return tr("quests.weeklyClaims", { count }, fallback);
+      case "daily_claims":
+        return tr("quests.dailyClaims", { count }, fallback);
+      case "season_xp":
+        return tr("quests.seasonXp", { count: num(count) }, fallback);
+      case "day_variety":
+        return tr("seasonConditions.variety", { count }, fallback);
+      case "sweeps":
+        return tr("seasonConditions.sweeps", { count }, fallback);
+      case "pair":
+        return tr("seasonConditions.pair", { game, other: getGameDisplayTitle(q.secondGame ?? "") }, fallback);
       case "daily_quests":
         return tr("quests.dailyQuests", { count }, fallback);
       case "checkins":
@@ -187,7 +214,8 @@ export function progressText(t: LooseTranslator, locale: string) {
     achievementName,
     achievementDescription,
     secretName: () => tr("progress.secretName", undefined, "Secret achievement"),
-    secretDescription: () => tr("progress.achievements.hidden", undefined, "Keep playing to discover it"),
+    secretHint: (id: string) => tr(`seasonConditions.hints.${seasonBadge(id)?.nameKey ?? id}`, undefined, tr("progress.achievements.hidden")),
+    badgeCaption: (id: string) => badgeTier(id) === "secret" ? tr("progress.secretName") : achievementDescription(id),
     rank: (rank: number) => tr("progress.notices.rank", { rank }, `#${rank}`),
     tier: (tier: string) => tr(`progress.achievements.tiers.${tier}`, undefined, tier),
     quest,

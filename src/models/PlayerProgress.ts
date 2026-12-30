@@ -20,6 +20,23 @@ export interface IQuestState {
   claimed: boolean;
 }
 
+export interface ISeasonQuests {
+  wins: number;
+  seconds: number;
+  weeklyDone: number;
+  bestDayWins: number;
+  bestDayPlays: number;
+  chests: number;
+  plays: number;
+  games: string[];
+  checkins: number;
+  dailyDone: number;
+  best: number;
+  bestVariety: number;
+  sweeps: number;
+  claimed: string[];
+}
+
 export interface INotice {
   kind: 'achievement' | 'level' | 'quest' | 'checkin' | 'season' | 'event' | 'trophy' | 'reward';
   title: string;
@@ -60,7 +77,7 @@ export interface IPlayerProgress extends Document {
   weekly: { week: string; items: IQuestState[]; chestClaimed: boolean; checkinDays: string[]; games: string[] };
   checkIn: { lastDay: string; streak: number; freezes: number; month: string; monthDays: number[]; milestones: number[] };
   achievements: { id: string; at: Date }[];
-  season: { id: string; xp: number; claimed: number[] };
+  season: { id: string; xp: number; claimed: number[]; quests: ISeasonQuests };
   event: {
     id: string;
     plays: number;
@@ -104,6 +121,26 @@ const QuestSchema = new Schema<IQuestState>(
     featured: Boolean,
     progress: { type: Number, default: 0 },
     claimed: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
+const SeasonQuestsSchema = new Schema<ISeasonQuests>(
+  {
+    wins: { type: Number, default: 0 },
+    seconds: { type: Number, default: 0 },
+    weeklyDone: { type: Number, default: 0 },
+    bestDayWins: { type: Number, default: 0 },
+    bestDayPlays: { type: Number, default: 0 },
+    chests: { type: Number, default: 0 },
+    plays: Number,
+    games: [String],
+    checkins: Number,
+    dailyDone: Number,
+    best: Number,
+    bestVariety: Number,
+    sweeps: Number,
+    claimed: [String],
   },
   { _id: false },
 );
@@ -170,6 +207,7 @@ const PlayerProgressSchema = new Schema<IPlayerProgress>(
       id: { type: String, default: '' },
       xp: { type: Number, default: 0 },
       claimed: { type: [Number], default: [] },
+      quests: SeasonQuestsSchema,
     },
     event: {
       id: { type: String, default: '' },

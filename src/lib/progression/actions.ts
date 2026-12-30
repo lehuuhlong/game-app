@@ -5,6 +5,7 @@
  * per player.
  */
 
+import { seasonQuestProgress } from './seasonQuests';
 import GameEvent from '@/models/GameEvent';
 import BoardScore from '@/models/BoardScore';
 import User from '@/models/User';
@@ -25,7 +26,7 @@ import {
   WEEKLY_CHEST,
 } from '@/config/progression/rewards';
 import { describeQuest, questReward, rerollQuest, type QuestDef } from '@/config/progression/quests';
-import { SEASON_TIERS, currentSeason, rankReward, seasonByNumber, seasonTier, seasonTierReward } from '@/config/progression/seasons';
+import { SEASON_TIERS, rankReward, seasonByNumber, seasonTier, seasonTierReward } from '@/config/progression/seasons';
 import { championFrame, OPENING_GIFTS, TET_GIFT_FRAMES, TET_ID, tetDay } from '@/config/tet2027';
 import { THEMES, eventDayNumber, eventGiftCoins, eventLength, getEventById } from '@/config/progression/events';
 import { SHOP_PERMANENT, getCosmetic } from '@/config/progression/cosmetics';
@@ -119,6 +120,19 @@ function applyPlay(p: ProgressDoc, ctx: Ctx, input: PlayInput) {
   p.daily.xp += xp;
   p.daily.coins += coins;
   grant(p, ctx, { xp, coins });
+
+  // Seasons and game days reset at the same hour.
+  const season = p.season.quests;
+  season.plays += 1;
+  season.seconds += seconds;
+  if (win) season.wins += 1;
+  season.bestDayWins = Math.max(season.bestDayWins, p.daily.wins);
+  season.bestDayPlays = Math.max(season.bestDayPlays, p.daily.plays);
+  if (!season.games.includes(input.game)) season.games.push(input.game);
+  season.bestVariety = Math.max(season.bestVariety, p.daily.games.length);
+  if (score !== null && ctx.seasonQuests.some((q) => q.kind === 'score' && q.game === input.game)) {
+    season.best = Math.max(season.best, score);
+  }
 
   // Daily quests
   for (const q of p.quests.items) {
@@ -229,6 +243,7 @@ function checkIn(p: ProgressDoc, ctx: Ctx) {
   } else ci.streak = 1;
   ci.lastDay = ctx.today;
   p.stats.checkins += 1;
+  p.season.quests.checkins += 1;
   p.stats.bestStreak = Math.max(p.stats.bestStreak, ci.streak);
 
   const reward = CHECKIN_CYCLE[(ci.streak - 1) % CHECKIN_CYCLE.length];
@@ -277,6 +292,7 @@ function claimQuest(p: ProgressDoc, ctx: Ctx, scope: 'daily' | 'weekly', id: str
   if (q.claimed) throw new ProgressError('Reward already claimed');
   if (q.progress < q.target) throw new ProgressError('Quest not complete yet');
   q.claimed = true;
+  if (scope === 'weekly') p.season.quests.weeklyDone += 1;
   p.stats.questsDone += 1;
   grant(p, ctx, questReward(q.tier as QuestDef['tier']), {
     kind: 'quest',
@@ -286,10 +302,12 @@ function claimQuest(p: ProgressDoc, ctx: Ctx, scope: 'daily' | 'weekly', id: str
   });
 
   if (scope === 'daily') {
+    p.season.quests.dailyDone += 1;
     for (const w of p.weekly.items) if (w.kind === 'daily_quests') bumpQuest(p, w, 1, 'add');
     if (ctx.event && p.event.id === ctx.event.id) p.event.dailyDone += 1;
     if (!p.quests.bonusClaimed && p.quests.items.every((x) => x.claimed)) {
       p.quests.bonusClaimed = true;
+      p.season.quests.sweeps += 1;
       grant(p, ctx, DAILY_ALL_BONUS, {
         kind: 'quest',
         title: 'Daily sweep',
@@ -299,6 +317,7 @@ function claimQuest(p: ProgressDoc, ctx: Ctx, scope: 'daily' | 'weekly', id: str
     }
   } else if (!p.weekly.chestClaimed && p.weekly.items.every((x) => x.claimed)) {
     p.weekly.chestClaimed = true;
+    p.season.quests.chests += 1;
     grant(p, ctx, WEEKLY_CHEST, {
       kind: 'quest',
       title: 'Weekly chest',
@@ -328,8 +347,24 @@ function rerollDaily(p: ProgressDoc, ctx: Ctx, id: string) {
 
 // ── Season pass ─────────────────────────────────────────────────────
 
+function claimSeasonQuest(p: ProgressDoc, ctx: Ctx, seasonId: unknown, id: unknown) {
+  const q = ctx.seasonQuests.find((item) => item.id === id);
+  if (!q || seasonId !== ctx.season.id) throw new ProgressError('Quest not found', 404);
+  if (p.season.quests.claimed.includes(q.id)) throw new ProgressError('Reward already claimed');
+  if (seasonQuestProgress(p.season, q) < q.target) throw new ProgressError('Quest not complete yet');
+  p.season.quests.claimed.push(q.id);
+  p.stats.questsDone += 1;
+  const { kind, target, game, secondGame } = q;
+  grant(p, ctx, q.reward, {
+    kind: 'season',
+    title: 'Season quest reward',
+    msg: { t: [{ s: ctx.season.number }, { k: 'questReward' }], d: [{ q: { kind, target, game, secondGame } }] },
+  });
+  evaluateAchievements(p, ctx);
+}
+
 function claimSeasonTier(p: ProgressDoc, ctx: Ctx, tier: number) {
-  const season = currentSeason(ctx.now);
+  const { season } = ctx;
   if (!Number.isInteger(tier) || tier < 1 || tier > SEASON_TIERS) throw new ProgressError('Invalid tier');
   if (tier > seasonTier(p.season.xp)) throw new ProgressError('Tier not reached yet');
   if (p.season.claimed.includes(tier)) throw new ProgressError('Tier already claimed');
@@ -712,7 +747,8 @@ export type ProgressAction =
   | { action: 'checkin' }
   | { action: 'claimQuest'; scope: 'daily' | 'weekly'; id: string }
   | { action: 'reroll'; id: string }
-  | { action: 'claimSeason'; tier?: number }
+  | { action: 'claimSeason'; seasonId?: string; tier?: number }
+  | { action: 'claimSeasonQuest'; seasonId: string; id: string }
   | { action: 'claimEventQuest'; id: string; eventId?: string }
   | { action: 'claimOpeningGift'; day: number }
   | { action: 'claimEventGift'; eventId?: string; day?: number }
@@ -736,7 +772,10 @@ export async function runAction(userId: string, body: Record<string, unknown>) {
         return claimQuest(p, ctx, body.scope === 'weekly' ? 'weekly' : 'daily', String(body.id ?? ''));
       case 'reroll':
         return rerollDaily(p, ctx, String(body.id ?? ''));
+      case 'claimSeasonQuest':
+        return claimSeasonQuest(p, ctx, body.seasonId, body.id);
       case 'claimSeason':
+        if (body.seasonId !== undefined && body.seasonId !== ctx.season.id) throw new ProgressError('Invalid tier');
         return typeof body.tier === 'number' ? claimSeasonTier(p, ctx, body.tier) : claimAllSeasonTiers(p, ctx);
       case 'claimEventQuest':
         return claimEventQuest(p, ctx, String(body.id ?? ''));

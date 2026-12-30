@@ -238,7 +238,10 @@
     "wins": "{count, plural, one {战胜人机或对手一次} other {战胜人机或对手 # 次}}",
     "minutes": "游玩 {count} 分钟",
     "dailyQuests": "完成 {count} 个每日任务",
-    "checkins": "签到 {count} 天"
+    "checkins": "签到 {count} 天",
+    "dailyClaims": "领取 {count} 个每日任务的奖励",
+    "seasonXp": "获得 {count} 赛季经验",
+    "weeklyClaims": "领取 {count} 个每周任务的奖励"
   },
   "dailyGoals": {
     "2048": "最高分获胜。",
@@ -557,7 +560,20 @@
         "tettreats-score-3": "宴席大师",
         "goattrails-score-1": "花园探路者",
         "goattrails-score-2": "步步稳健",
-        "goattrails-score-3": "完美路线"
+        "goattrails-score-3": "完美路线",
+        "season-badge-1": "精彩开场",
+        "season-badge-3": "满级通行证",
+        "season-badge-4": "印章守护者",
+        "s1-badge-2": "七日迎春",
+        "s1-badge-5": "新春贵客",
+        "s2-badge-2": "春日斗士",
+        "s2-badge-5": "五瓣花",
+        "s3-badge-2": "悠长夏日",
+        "s3-badge-5": "海底宝藏",
+        "s4-badge-2": "秋日漫游",
+        "s4-badge-5": "满月",
+        "s5-badge-2": "雪地足迹",
+        "s5-badge-5": "水晶雪球"
       },
       "hidden": "继续游戏即可发现",
       "desc": {
@@ -575,13 +591,6 @@
           "quests": "完成 {target} 个任务",
           "minutes": "累计游玩 {target} 分钟",
           "events": "参加 {target} 次季节活动"
-        },
-        "secret": {
-          "secret-wordle-ace": "第一次猜测就解出 Wordle",
-          "secret-2048-tile": "拼出 2048 方块",
-          "secret-night-owl": "在午夜到凌晨 4 点之间完成一局游戏",
-          "secret-second-wind": "使用续关让一局继续",
-          "secret-collector": "拥有 10 件装扮"
         }
       },
       "levels": {
@@ -600,7 +609,8 @@
         "silver": "银",
         "gold": "金",
         "secret": "秘密"
-      }
+      },
+      "pass": "达到赛季通行证第 {target} 级"
     },
     "cosmetics": {
       "frame-steel": "钢之环",
@@ -770,7 +780,8 @@
       "rank": "第 {rank} 名",
       "weeklyPrize": "每周锦标赛奖励",
       "finalReward": "最终排行榜奖励",
-      "dailyChallenge": "每日挑战"
+      "dailyChallenge": "每日挑战",
+      "secretDiscovered": "发现隐藏任务"
     }
   },
   "toasts": {
@@ -1519,11 +1530,16 @@
         "all": "全部",
         "games": "游戏",
         "milestones": "里程碑",
-        "secret": "隐藏"
+        "secret": "隐藏",
+        "season": "赛季"
       },
       "game": "游戏",
       "everyGame": "所有游戏",
-      "gotIt": "已获得 · {date}"
+      "gotIt": "已获得 · {date}",
+      "seasonTitle": "赛季成就",
+      "seasonNote": "达成后自动发奖，徽章永久保留。",
+      "hintNote": "每个徽章都有一条线索，解锁后可查看名称和条件。",
+      "archive": "往季徽章"
     },
     "board": {
       "empty": "榜上还没有人，来当第一个吧。",
@@ -1540,7 +1556,26 @@
       "tierPrize": "第 {tier} 级：{coins} 金币",
       "tierPrizeCosmetic": "第 {tier} 级：{coins} 金币 + {cosmetic}",
       "note": "第 15 级：赛季头像框。第 30 级：赛季称号。赛季榜前 3 名获得奖杯，第 1 名获得冠军称号。",
-      "board": "赛季排行榜"
+      "board": "赛季排行榜",
+      "quests": "赛季任务",
+      "secrets": "隐藏任务",
+      "secret": "隐藏",
+      "found": "已发现 {done}/{total}",
+      "deadline": "请在 {time}（越南时间）前领取奖励",
+      "sealed": "达成隐藏条件即可拆信领奖。",
+      "hints": {
+        "journey": "新的一天开始前，多去几个游戏逛逛吧。",
+        "stamps": "今天的任务盖满章了，明天也来试试吧。",
+        "spring": "跟着羊蹄印，去找春节的点心吧。",
+        "podium": "趁着今天的胜势再来几局。",
+        "encore": "新的一天开始前，再来一局。",
+        "key": "集齐一周的五枚印章，钥匙就会转动。",
+        "tiles": "连一对图案，再让彩球排成一线。",
+        "blocks": "打碎砖墙，再接住落下的方块。",
+        "comet": "在星空中打字，然后瞄准。",
+        "chase": "躲开仙人掌，再去迷宫里找吃的。"
+      },
+      "earnBy": "在 {time}（越南时间）前解锁"
     },
     "shop": {
       "limited": "限定",
@@ -1975,6 +2010,18 @@
         "lantern": "灯笼",
         "leaf": "落叶",
         "flower": "花朵"
+      },
+      "plan": {
+        "title": "任务日历 · {year}",
+        "note": "越南时间（UTC+7）。每日、每周和赛季任务于09:00重置。预览含隐藏任务和刷新前的单项奖励。",
+        "day": "预览日期",
+        "reset": "默认日期",
+        "export": "下载 {year} 年 CSV",
+        "group": "任务组",
+        "start": "开始 (UTC+7)",
+        "end": "截止 (UTC+7)",
+        "objective": "目标",
+        "coins": "金币"
       }
     }
   },
@@ -3989,5 +4036,35 @@
     "failed": "分数保存失败",
     "loading": "准备中…",
     "gifts": "礼物和商店"
+  },
+  "seasonConditions": {
+    "variety": "在一个游戏日内玩 {count} 款不同的游戏",
+    "sweeps": "获得 {count} 次每日任务全清奖励",
+    "pair": "在 {game} 和 {other} 中各完成一局",
+    "wins": "在一天内战胜电脑或玩家 {count} 次",
+    "plays": "在一天内完成 {count} 局",
+    "chests": "开启 {count} 个每周宝箱",
+    "secret": {
+      "secret-wordle-ace": "第一次猜测就解出 Wordle",
+      "secret-2048-tile": "拼出 2048 方块",
+      "secret-night-owl": "在午夜到凌晨 4 点之间完成一局游戏",
+      "secret-second-wind": "使用续关让一局继续",
+      "secret-collector": "拥有 10 件装扮"
+    },
+    "secrets": "领取本赛季全部 3 个隐藏任务奖励",
+    "spring": "本赛季完成 Tet Treats 和 Goat Trails 各一局，并获得一次每日任务全清奖励",
+    "hints": {
+      "season-badge-4": "别忘了密信中的礼物。",
+      "s1-badge-5": "两款春节游戏和盖满章的每日任务。",
+      "s2-badge-5": "一个春日能赢几场？",
+      "s3-badge-5": "每周任务尽头藏着宝物。",
+      "s4-badge-5": "月圆前多攒几个完美的日子。",
+      "s5-badge-5": "下次重置前多玩几款不同的游戏。",
+      "secret-wordle-ace": "有时第一个词就够了。",
+      "secret-2048-tile": "合并到游戏名出现在棋盘上。",
+      "secret-night-owl": "城市沉睡时还有游戏在等你。",
+      "secret-second-wind": "一次失误也能再出发。",
+      "secret-collector": "衣柜里还有空间。"
+    }
   }
 }

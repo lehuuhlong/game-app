@@ -238,7 +238,10 @@
     "wins": "{count, plural, one {Win a match against the bot or a rival} other {Win # matches against the bot or a rival}}",
     "minutes": "Play for {count} minutes",
     "dailyQuests": "Complete {count} daily quests",
-    "checkins": "Check in on {count} days"
+    "checkins": "Check in on {count} days",
+    "dailyClaims": "Claim rewards for {count} daily quests",
+    "seasonXp": "Earn {count} season XP",
+    "weeklyClaims": "Claim rewards for {count} weekly quests"
   },
   "dailyGoals": {
     "2048": "Highest score wins.",
@@ -557,7 +560,20 @@
         "tettreats-score-3": "Feast Master",
         "goattrails-score-1": "Garden Scout",
         "goattrails-score-2": "Sure Footed",
-        "goattrails-score-3": "Perfect Trail"
+        "goattrails-score-3": "Perfect Trail",
+        "season-badge-1": "Opening Act",
+        "season-badge-3": "Full Pass",
+        "season-badge-4": "Seal Keeper",
+        "s1-badge-2": "Seven Spring Visits",
+        "s1-badge-5": "New Year Guest",
+        "s2-badge-2": "Spring Duelist",
+        "s2-badge-5": "Five Petals",
+        "s3-badge-2": "Long Summer",
+        "s3-badge-5": "Sunken Treasure",
+        "s4-badge-2": "Autumn Tour",
+        "s4-badge-5": "Full Moon",
+        "s5-badge-2": "Snow Tracks",
+        "s5-badge-5": "Snow Globe"
       },
       "hidden": "Keep playing to discover it",
       "desc": {
@@ -575,13 +591,6 @@
           "quests": "Complete {target} quests",
           "minutes": "Play for {target} minutes",
           "events": "Take part in {target} seasonal events"
-        },
-        "secret": {
-          "secret-wordle-ace": "Solve a Wordle on the very first guess",
-          "secret-2048-tile": "Reach the 2048 tile",
-          "secret-night-owl": "Finish a game between midnight and 4 AM",
-          "secret-second-wind": "Use a continue to keep a run alive",
-          "secret-collector": "Own 10 cosmetics"
         }
       },
       "levels": {
@@ -600,7 +609,8 @@
         "silver": "Silver",
         "gold": "Gold",
         "secret": "Secret"
-      }
+      },
+      "pass": "Reach tier {target} on the season pass"
     },
     "cosmetics": {
       "frame-steel": "Steel Ring",
@@ -770,7 +780,8 @@
       "rank": "#{rank}",
       "weeklyPrize": "Weekly Tournament prize",
       "finalReward": "Final leaderboard reward",
-      "dailyChallenge": "Daily Challenge"
+      "dailyChallenge": "Daily Challenge",
+      "secretDiscovered": "Secret quest discovered"
     }
   },
   "toasts": {
@@ -1519,11 +1530,16 @@
         "all": "All",
         "games": "Games",
         "milestones": "Milestones",
-        "secret": "Secret"
+        "secret": "Secret",
+        "season": "Seasonal"
       },
       "game": "Game",
       "everyGame": "Every game",
-      "gotIt": "Got it · {date}"
+      "gotIt": "Got it · {date}",
+      "seasonTitle": "Season achievements",
+      "seasonNote": "Rewards are automatic. Earned badges stay in your collection.",
+      "hintNote": "Each clue hides a goal. Unlock the badge to reveal it.",
+      "archive": "Past seasons"
     },
     "board": {
       "empty": "No one on the board yet. Be the first.",
@@ -1540,7 +1556,26 @@
       "tierPrize": "Tier {tier}: {coins} coins",
       "tierPrizeCosmetic": "Tier {tier}: {coins} coins + {cosmetic}",
       "note": "Tier 15: season ring. Tier 30: season title. Top 3 on the season board win a trophy, #1 the champion title.",
-      "board": "Season leaderboard"
+      "board": "Season leaderboard",
+      "quests": "Season quests",
+      "secrets": "Secret quests",
+      "secret": "Secret",
+      "found": "{done}/{total} discovered",
+      "deadline": "Claim by {time} (UTC+7)",
+      "sealed": "The seal breaks when you meet the hidden goal.",
+      "hints": {
+        "journey": "How far can you wander before the day resets?",
+        "stamps": "A perfect page deserves another tomorrow.",
+        "spring": "A trail of hoofprints leads to a tray of Tết treats.",
+        "podium": "Keep that winning feeling going until tomorrow.",
+        "encore": "One more round before the day turns.",
+        "key": "Five little tasks can turn a key.",
+        "tiles": "Match a pair, then line up the marbles.",
+        "blocks": "Break a wall and catch the falling blocks.",
+        "comet": "Type among the stars, then take aim.",
+        "chase": "Dodge the cacti, then find a snack in the maze."
+      },
+      "earnBy": "Unlock by {time} (UTC+7)"
     },
     "shop": {
       "limited": "Limited",
@@ -1975,6 +2010,18 @@
         "lantern": "Lanterns",
         "leaf": "Leaves",
         "flower": "Flowers"
+      },
+      "plan": {
+        "title": "Quest calendar · {year}",
+        "note": "Vietnam time (UTC+7). Days, weeks and seasons reset at 09:00. The preview includes secret goals and individual rewards before rerolls.",
+        "day": "Preview date",
+        "reset": "Default date",
+        "export": "Download {year} CSV",
+        "group": "Quest group",
+        "start": "Start (UTC+7)",
+        "end": "End, exclusive (UTC+7)",
+        "objective": "Objective",
+        "coins": "Coins"
       }
     }
   },
@@ -3989,5 +4036,35 @@
     "failed": "Could not save score",
     "loading": "Getting ready…",
     "gifts": "Gifts & shop"
+  },
+  "seasonConditions": {
+    "variety": "Play {count} different games in a single day",
+    "sweeps": "Earn the daily sweep bonus {count} times",
+    "pair": "Finish a round of both {game} and {other}",
+    "wins": "Win {count} matches in one day against bots or players",
+    "plays": "Finish {count} rounds in one day",
+    "chests": "{count, plural, one {Open a weekly chest} other {Open # weekly chests}}",
+    "secret": {
+      "secret-wordle-ace": "Solve a Wordle on the very first guess",
+      "secret-2048-tile": "Reach the 2048 tile",
+      "secret-night-owl": "Finish a game between midnight and 4 AM",
+      "secret-second-wind": "Use a continue to keep a run alive",
+      "secret-collector": "Own 10 cosmetics"
+    },
+    "secrets": "Claim all three secret season quest rewards",
+    "spring": "Finish both Tet Treats and Goat Trails and earn a daily sweep bonus this season",
+    "hints": {
+      "season-badge-4": "Every sealed letter has a gift inside.",
+      "s1-badge-5": "A festive pair and a perfect page of daily tasks.",
+      "s2-badge-5": "How many victories can one spring day hold?",
+      "s3-badge-5": "Look for treasure at the end of each weekly list.",
+      "s4-badge-5": "Collect more perfect days as the moon grows.",
+      "s5-badge-5": "Try many different games before the next reset.",
+      "secret-wordle-ace": "Sometimes the first word is all you need.",
+      "secret-2048-tile": "Merge until the game lives up to its name.",
+      "secret-night-owl": "The arcade gets quiet while the city sleeps.",
+      "secret-second-wind": "A setback does not have to end a run.",
+      "secret-collector": "Make some room in your wardrobe."
+    }
   }
 }

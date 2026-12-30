@@ -6,9 +6,10 @@ import { ExtraMessages } from "@/components/shared/ExtraMessages";
 /**
  * Namespaces the root layout leaves out of every page's client payload: the per-game screen
  * copy (`play`, ~half of all messages) and the admin console. Pages that read them wrap
- * their client components in `ScopedMessages`.
+ * their client components in `ScopedMessages`. Secret season conditions are rendered only
+ * on the server after discovery or admin authorization.
  */
-export const ROUTE_SCOPED_NAMESPACES = ["play", "admin"] as const;
+export const ROUTE_SCOPED_NAMESPACES = ["play", "admin", "seasonConditions"] as const;
 
 type Tree = Record<string, unknown>;
 

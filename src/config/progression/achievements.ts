@@ -15,6 +15,8 @@ export interface AchievementDef {
   tier: AchievementTier;
   /** Game id for per-game achievements (groups them in the UI). */
   game?: string;
+  /** Earning window for a permanent season badge. */
+  season?: number;
   /** Stat key: a User field, or `p.<counter>` for a progression counter. */
   stat: string;
   /** Unlocks when stat >= target, or (lowerIsBetter) when 0 < stat <= target. */
@@ -106,14 +108,6 @@ const META_SETS: [string, string, [number, number, number], [string, string, str
   ['events', 'p.eventsJoined', [1, 4, 10], ['Festive', 'Celebrant', 'Every Holiday'], (n) => `Take part in ${n} seasonal events`],
 ];
 
-const SECRETS: AchievementDef[] = [
-  { id: 'secret-wordle-ace', name: 'Hole in One', description: 'Solve a Wordle on the very first guess', tier: 'secret', game: 'wordle', stat: 'wordleGuesses1', target: 1, secret: true },
-  { id: 'secret-2048-tile', name: 'The Number', description: 'Reach the 2048 tile', tier: 'secret', game: '2048', stat: 'highest2048Tile', target: 2048, secret: true },
-  { id: 'secret-night-owl', name: 'Night Owl', description: 'Finish a game between midnight and 4 AM', tier: 'secret', stat: 'p.nightPlays', target: 1, secret: true },
-  { id: 'secret-second-wind', name: 'Second Wind', description: 'Use a continue to keep a run alive', tier: 'secret', stat: 'p.continues', target: 1, secret: true },
-  { id: 'secret-collector', name: 'Collector', description: 'Own 10 cosmetics', tier: 'secret', stat: 'p.cosmetics', target: 10, secret: true },
-];
-
 function build(): AchievementDef[] {
   const out: AchievementDef[] = [];
   for (const [game, stat, targets, names] of SCORE_SETS) {
@@ -136,11 +130,33 @@ function build(): AchievementDef[] {
       out.push({ id: `meta-${key}-${i + 1}`, name: names[i], description: desc(fmt(target)), tier: TIERS[i], stat, target }),
     );
   }
-  return [...out, ...SECRETS];
+  return out;
 }
 
-export const ACHIEVEMENTS: AchievementDef[] = build();
-export const ACHIEVEMENT_BY_ID = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
+// Only public goals and badge metadata belong in the browser. The remaining
+// rules are in src/lib/progression/achievementRules.ts.
+export const PUBLIC_ACHIEVEMENTS = build();
+const publicById = new Map(PUBLIC_ACHIEVEMENTS.map((a) => [a.id, a]));
+export const SEASON_BADGE_TIERS = ['bronze', 'silver', 'gold', 'secret', 'secret'] as const;
+
+export function badgeEdition(number: number) {
+  return number === 1 ? 1 : 2 + ((number - 2) % 4);
+}
+
+export function seasonBadge(id: string) {
+  const match = /^s([1-9]\d{0,2})-badge-([1-5])$/.exec(id);
+  if (!match) return null;
+  const number = Number(match[1]);
+  const slot = Number(match[2]);
+  const edition = badgeEdition(number);
+  const nameKey = slot === 2 || slot === 5 ? `s${edition}-badge-${slot}` : `season-badge-${slot}`;
+  return { number, slot, tier: SEASON_BADGE_TIERS[slot - 1], nameKey };
+}
+
+export function badgeTier(id: string): AchievementTier | undefined {
+  if (id.startsWith('secret-')) return 'secret';
+  return seasonBadge(id)?.tier ?? publicById.get(id)?.tier;
+}
 
 export function isAchieved(a: AchievementDef, stats: Record<string, number>): boolean {
   const v = Number(stats[a.stat] ?? 0);

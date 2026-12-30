@@ -13,8 +13,10 @@ import User from '@/models/User';
 import { vnDayKey, vnMonthKey, vnWeekKey } from '@/lib/vnTime';
 import { dailyQuests, weeklyQuests, describeQuest, type QuestDef } from '@/config/progression/quests';
 import { levelFromXp, levelUpCoins, ACHIEVEMENT_REWARDS } from '@/config/progression/rewards';
-import { ACHIEVEMENTS, WIN_STAT_FIELDS, isAchieved } from '@/config/progression/achievements';
-import { currentSeason } from '@/config/progression/seasons';
+import { activeAchievements, seasonAchievementStats } from './achievementRules';
+import { WIN_STAT_FIELDS, isAchieved } from '@/config/progression/achievements';
+import { currentSeason, type SeasonInfo } from '@/config/progression/seasons';
+import { initialSeasonQuests, seasonQuestProgress, seasonQuests, type SeasonQuest } from './seasonQuests';
 import { getActiveEvent, type SeasonalEvent } from '@/config/progression/events';
 import { getCosmetic } from '@/config/progression/cosmetics';
 
@@ -26,6 +28,8 @@ export interface Ctx {
   event: SeasonalEvent | null;
   /** User stat fields for achievements (empty when the caller didn't load them). */
   userStats: Record<string, number>;
+  season: SeasonInfo;
+  seasonQuests: SeasonQuest[];
   seasonDirty: boolean;
   eventDirty: boolean;
   /** The win baseline was taken in this very update (it already includes the match being counted). */
@@ -62,6 +66,13 @@ export function questState(q: QuestDef) {
 /** Bring the document up to date with today, this week, this season and the active event. */
 export function rollover(p: ProgressDoc, ctx: Ctx) {
   const { today, now } = ctx;
+  // Recover legacy counters before resetting the last recorded day, week and month.
+  const { season } = ctx;
+  if (p.season.id !== season.id) {
+    p.season = { id: season.id, xp: 0, claimed: [], quests: initialSeasonQuests(p, season) };
+  } else if (!p.season.quests) {
+    p.season.quests = initialSeasonQuests(p, season);
+  }
   if (p.daily.day !== today) {
     p.daily = { day: today, plays: 0, xp: 0, coins: 0, seconds: 0, games: [], wins: 0, botWins: 0 };
   }
@@ -77,10 +88,6 @@ export function rollover(p: ProgressDoc, ctx: Ctx) {
     p.checkIn.month = month;
     p.checkIn.monthDays = [];
     p.checkIn.milestones = [];
-  }
-  const season = currentSeason(now);
-  if (p.season.id !== season.id) {
-    p.season = { id: season.id, xp: 0, claimed: [] };
   }
   const evId = ctx.event?.id ?? '';
   if (p.event.id !== evId) {
@@ -150,14 +157,15 @@ function ensureWinBaseline(p: ProgressDoc, ctx: Ctx) {
   ctx.winBaselineFresh = true;
 }
 
-export function statMap(p: ProgressDoc, userStats: Record<string, number>): Record<string, number> {
+export function statMap(p: ProgressDoc, ctx: Ctx): Record<string, number> {
   const wins: Record<string, number> = {};
   for (const game of Object.keys(WIN_STAT_FIELDS)) {
     wins[`w.${game}`] = (p.winBaseline?.get(game) ?? 0) + (p.gameWins?.get(game) ?? 0);
   }
   return {
-    ...userStats,
+    ...ctx.userStats,
     ...wins,
+    ...seasonAchievementStats(p.season, ctx.seasonQuests),
     'p.plays': p.stats.plays,
     'p.distinct': p.gamesPlayed.length,
     'p.onlineWins': p.stats.onlineWins,
@@ -174,13 +182,14 @@ export function statMap(p: ProgressDoc, userStats: Record<string, number>): Reco
 
 /** Unlock every achievement whose condition now holds (rewards can unlock more: loop). */
 export function evaluateAchievements(p: ProgressDoc, ctx: Ctx) {
+  const available = activeAchievements(ctx.season.number);
   for (let pass = 0; pass < 3; pass++) {
     const have = new Set(p.achievements.map((a) => a.id));
-    const stats = statMap(p, ctx.userStats);
-    const fresh = ACHIEVEMENTS.filter((a) => !have.has(a.id) && isAchieved(a, stats));
+    const stats = statMap(p, ctx);
+    const fresh = available.filter((a) => !have.has(a.id) && isAchieved(a, stats));
     if (!fresh.length) return;
     for (const a of fresh) {
-      p.achievements.push({ id: a.id, at: new Date() });
+      p.achievements.push({ id: a.id, at: new Date(ctx.now) });
       grant(p, ctx, ACHIEVEMENT_REWARDS[a.tier], { kind: 'achievement', title: a.name, detail: a.description, msg: { t: [{ a: a.id }], d: [{ ad: a.id }] } });
     }
   }
@@ -243,7 +252,10 @@ export async function withProgress<R>(
     }
     if (username && p.username !== username) p.username = username;
     const now = Date.now();
+    const season = currentSeason(now);
     const ctx: Ctx = {
+      season,
+      seasonQuests: seasonQuests(season.number),
       now,
       today: vnDayKey(now),
       event: getActiveEvent(now),
@@ -255,7 +267,21 @@ export async function withProgress<R>(
     rollover(p, ctx);
     ensureWinBaseline(p, ctx);
     try {
+      // Compare inside the retry loop so concurrent requests announce a discovery only once.
+      const pending = ctx.seasonQuests.filter((q) => seasonQuestProgress(p.season, q) < q.target);
       const result = await fn(p, ctx);
+      for (const q of pending) {
+        if (seasonQuestProgress(p.season, q) < q.target) continue;
+        const { kind, target, game, secondGame } = q;
+        pushNotice(p, {
+          kind: 'quest',
+          title: q.clue ? 'Secret quest discovered' : 'Season quest complete',
+          msg: {
+            t: [{ s: season.number }, { k: q.clue ? 'secretDiscovered' : 'questComplete' }],
+            d: [{ q: { kind, target, game, secondGame } }, { k: 'claimReward' }],
+          },
+        });
+      }
       await p.save();
       await syncBoards(p, ctx);
       return { result, progress: p, ctx };

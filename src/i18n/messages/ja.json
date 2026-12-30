@@ -238,7 +238,10 @@
     "wins": "{count, plural, one {ボットかライバルに1回勝つ} other {ボットかライバルに # 回勝つ}}",
     "minutes": "{count} 分間遊ぶ",
     "dailyQuests": "デイリークエストを {count} 個達成する",
-    "checkins": "{count} 日チェックインする"
+    "checkins": "{count} 日チェックインする",
+    "dailyClaims": "デイリークエストの報酬を{count}回受け取る",
+    "seasonXp": "シーズンXPを{count}獲得する",
+    "weeklyClaims": "ウィークリークエストの報酬を{count}回受け取る"
   },
   "dailyGoals": {
     "2048": "最高スコアの人が勝ち。",
@@ -557,7 +560,20 @@
         "tettreats-score-3": "宴の達人",
         "goattrails-score-1": "庭の探検家",
         "goattrails-score-2": "確かな足取り",
-        "goattrails-score-3": "完璧な道のり"
+        "goattrails-score-3": "完璧な道のり",
+        "season-badge-1": "開幕の合図",
+        "season-badge-3": "完走の証",
+        "season-badge-4": "封印の守り手",
+        "s1-badge-2": "春の七日間",
+        "s1-badge-5": "新春の賓客",
+        "s2-badge-2": "春の決闘者",
+        "s2-badge-5": "五弁の花",
+        "s3-badge-2": "長い夏",
+        "s3-badge-5": "海底の宝",
+        "s4-badge-2": "秋めぐり",
+        "s4-badge-5": "満月",
+        "s5-badge-2": "雪の足跡",
+        "s5-badge-5": "スノードーム"
       },
       "hidden": "遊び続けると見つかります",
       "desc": {
@@ -575,13 +591,6 @@
           "quests": "クエストを {target} 個達成",
           "minutes": "合計 {target} 分遊ぶ",
           "events": "季節イベントに {target} 回参加"
-        },
-        "secret": {
-          "secret-wordle-ace": "1回目の推測で Wordle を解く",
-          "secret-2048-tile": "2048 のタイルを作る",
-          "secret-night-owl": "深夜0時から午前4時の間にゲームを終える",
-          "secret-second-wind": "コンティニューでランを続ける",
-          "secret-collector": "着せ替えアイテムを10個持つ"
         }
       },
       "levels": {
@@ -600,7 +609,8 @@
         "silver": "シルバー",
         "gold": "ゴールド",
         "secret": "シークレット"
-      }
+      },
+      "pass": "シーズンパスでティア{target}に到達"
     },
     "cosmetics": {
       "frame-steel": "スチールの輪",
@@ -770,7 +780,8 @@
       "rank": "{rank} 位",
       "weeklyPrize": "ウィークリー大会の賞品",
       "finalReward": "最終ランキング報酬",
-      "dailyChallenge": "デイリーチャレンジ"
+      "dailyChallenge": "デイリーチャレンジ",
+      "secretDiscovered": "隠しクエストを発見"
     }
   },
   "toasts": {
@@ -1519,11 +1530,16 @@
         "all": "すべて",
         "games": "ゲーム",
         "milestones": "マイルストーン",
-        "secret": "シークレット"
+        "secret": "シークレット",
+        "season": "シーズン"
       },
       "game": "ゲーム",
       "everyGame": "すべてのゲーム",
-      "gotIt": "獲得 · {date}"
+      "gotIt": "獲得 · {date}",
+      "seasonTitle": "シーズン実績",
+      "seasonNote": "達成すると報酬が自動で届き、バッジは次のシーズンにも残ります。",
+      "hintNote": "ヒントを頼りにバッジを解放すると、名前と条件がわかります。",
+      "archive": "過去のシーズン"
     },
     "board": {
       "empty": "まだ誰もいません。最初の一人になろう。",
@@ -1540,7 +1556,26 @@
       "tierPrize": "ティア {tier}：{coins} コイン",
       "tierPrizeCosmetic": "ティア {tier}：{coins} コイン + {cosmetic}",
       "note": "ティア15：シーズンリング。ティア30：シーズン称号。シーズンランキング上位3人にトロフィー、1位にチャンピオン称号。",
-      "board": "シーズンランキング"
+      "board": "シーズンランキング",
+      "quests": "シーズンクエスト",
+      "secrets": "隠しクエスト",
+      "secret": "シークレット",
+      "found": "発見済み {done}/{total}",
+      "deadline": "{time}（ベトナム時間）までに報酬を受け取ろう",
+      "sealed": "隠し条件を満たすと封が開き、報酬を受け取れます。",
+      "hints": {
+        "journey": "日付が変わるまでに、いろんなゲームを巡ってみよう。",
+        "stamps": "今日のページが満点なら、明日も挑戦しよう。",
+        "spring": "ヤギの足跡の先に、テトのお菓子が待っている。",
+        "podium": "今日は調子がいいね。もう何勝か狙ってみよう。",
+        "encore": "日付が変わる前にもう一勝負。",
+        "key": "今週のスタンプを5個集めると鍵が回るよ。",
+        "tiles": "絵をつなげたら、次は玉を一列に。",
+        "blocks": "レンガを壊して、落ちてくるブロックを並べよう。",
+        "comet": "星空でタイピングしたら、次は狙いを定めよう。",
+        "chase": "サボテンをよけたら、迷路でおやつを探そう。"
+      },
+      "earnBy": "{time}（ベトナム時間）までに解放"
     },
     "shop": {
       "limited": "限定",
@@ -1975,6 +2010,18 @@
         "lantern": "ランタン",
         "leaf": "落ち葉",
         "flower": "花"
+      },
+      "plan": {
+        "title": "クエストカレンダー · {year}",
+        "note": "ベトナム時間（UTC+7）。日・週・シーズンは09:00に更新。隠し条件と入れ替え前の個別報酬を表示します。",
+        "day": "表示日",
+        "reset": "既定の日付",
+        "export": "{year}年のCSVを保存",
+        "group": "グループ",
+        "start": "開始 (UTC+7)",
+        "end": "終了 (UTC+7)",
+        "objective": "条件",
+        "coins": "コイン"
       }
     }
   },
@@ -3989,5 +4036,35 @@
     "failed": "保存できませんでした",
     "loading": "準備中…",
     "gifts": "ギフトとショップ"
+  },
+  "seasonConditions": {
+    "variety": "ゲーム内の1日で{count}種類のゲームを遊ぶ",
+    "sweeps": "デイリー全達成ボーナスを{count}回獲得する",
+    "pair": "{game}と{other}を1回ずつ最後まで遊ぶ",
+    "wins": "1日でボットや他のプレイヤーに{count}回勝つ",
+    "plays": "1日で{count}回最後まで遊ぶ",
+    "chests": "週間宝箱を{count}回開ける",
+    "secret": {
+      "secret-wordle-ace": "1回目の推測で Wordle を解く",
+      "secret-2048-tile": "2048 のタイルを作る",
+      "secret-night-owl": "深夜0時から午前4時の間にゲームを終える",
+      "secret-second-wind": "コンティニューでランを続ける",
+      "secret-collector": "着せ替えアイテムを10個持つ"
+    },
+    "secrets": "シーズンの隠しクエスト3つの報酬をすべて受け取る",
+    "spring": "今シーズンにTet TreatsとGoat Trailsを最後まで遊び、デイリー全達成ボーナスを獲得",
+    "hints": {
+      "season-badge-4": "封筒の中の贈り物を忘れずに。",
+      "s1-badge-5": "テトの二つの遊びと、満点のデイリー。",
+      "s2-badge-5": "春の一日で何勝できるかな。",
+      "s3-badge-5": "週間リストの先に宝物があるよ。",
+      "s4-badge-5": "満月までに満点の日を集めよう。",
+      "s5-badge-5": "次の更新までにたくさんのゲームを巡ろう。",
+      "secret-wordle-ace": "最初の一言が鍵かも。",
+      "secret-2048-tile": "盤上にゲームの名前が現れるまで合体。",
+      "secret-night-owl": "街が眠るころも遊べるよ。",
+      "secret-second-wind": "つまずいても、もう一度。",
+      "secret-collector": "コレクションを増やしてみよう。"
+    }
   }
 }

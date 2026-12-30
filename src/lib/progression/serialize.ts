@@ -5,13 +5,15 @@
 import { nextVnReset, nextVnWeekStart, vnDateParts } from '@/lib/vnTime';
 import { CHECKIN_CYCLE, MONTH_MILESTONES, levelFromXp, QUEST_REWARDS, WEEKLY_QUEST_REWARD, DAILY_ALL_BONUS, WEEKLY_CHEST } from '@/config/progression/rewards';
 import { describeQuest, gameTitle, type QuestDef } from '@/config/progression/quests';
-import { ACHIEVEMENTS, achievementProgress } from '@/config/progression/achievements';
-import { SEASON_TIERS, SEASON_XP_PER_TIER, currentSeason, seasonTier, seasonTierReward } from '@/config/progression/seasons';
+import { achievementCollection } from './achievementRules';
+import { achievementProgress } from '@/config/progression/achievements';
+import { SEASON_TIERS, SEASON_XP_PER_TIER, seasonTier, seasonTierReward } from '@/config/progression/seasons';
 import { gameAvailable, OPENING_GIFTS, tetDay, TET_ID } from '@/config/tet2027';
 import { THEMES, eventDayNumber, eventGiftCoins, eventLength } from '@/config/progression/events';
 import { getCosmetic } from '@/config/progression/cosmetics';
 import { statMap, type Ctx, type ProgressDoc } from './core';
 import { shopItemsFor } from './actions';
+import { seasonQuestProgress } from './seasonQuests';
 import type { ProgressText } from '@/i18n/progressText';
 
 function quest(q: ProgressDoc['quests']['items'][number], text: ProgressText) {
@@ -34,8 +36,8 @@ function quest(q: ProgressDoc['quests']['items'][number], text: ProgressText) {
 /** `text` puts names and lines in the request's interface language (getProgressText). */
 export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boolean }, text: ProgressText) {
   const lv = levelFromXp(p.xp);
-  const season = currentSeason(ctx.now);
-  const stats = statMap(p, ctx.userStats);
+  const { season } = ctx;
+  const stats = statMap(p, ctx);
   const unlocked = new Map(p.achievements.map((a) => [a.id, a.at]));
   const ev = ctx.event;
   const springDay = tetDay(ctx.now);
@@ -100,17 +102,18 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
       chest: WEEKLY_CHEST,
       resetAt: nextVnWeekStart(ctx.now),
     },
-    achievements: ACHIEVEMENTS.filter((a) => !a.game || gameAvailable(a.game, ctx.now)).map((a) => {
+    achievements: achievementCollection(season.number, unlocked.keys()).filter((a) => !a.game || gameAvailable(a.game, ctx.now)).map((a, i) => {
       const at = unlocked.get(a.id);
       const hidden = a.secret && !at;
       return {
-        id: a.id,
+        id: hidden ? `locked-${i}` : a.id,
+        season: a.season ?? null,
         name: hidden ? text.secretName() : text.achievementName(a.id),
-        description: hidden ? text.secretDescription() : text.achievementDescription(a.id),
+        description: hidden ? text.secretHint(a.id) : text.achievementDescription(a.id),
         tier: a.tier,
-        game: a.game ?? null,
+        game: hidden ? null : a.game ?? null,
         unlockedAt: at ? new Date(at).getTime() : null,
-        progress: hidden ? 0 : achievementProgress(a, stats),
+        progress: at ? 1 : hidden ? 0 : achievementProgress(a, stats),
       };
     }),
     season: {
@@ -122,6 +125,24 @@ export function toClientProgress(p: ProgressDoc, ctx: Ctx, opts: { hasPin: boole
       xp: p.season.xp,
       tier: seasonTier(p.season.xp),
       xpPerTier: SEASON_XP_PER_TIER,
+      quests: ctx.seasonQuests.map((q) => {
+        const progress = Math.min(q.target, seasonQuestProgress(p.season, q));
+        const claimed = p.season.quests.claimed.includes(q.id);
+        if (q.clue && !claimed && progress < q.target) {
+          return { id: q.id, locked: true as const, secret: true, clue: q.clue };
+        }
+        return {
+          id: q.id,
+          locked: false as const,
+          secret: Boolean(q.clue),
+          description: text.quest(q),
+          progress,
+          target: q.target,
+          game: q.kind === 'score' ? q.game : undefined,
+          claimed,
+          reward: q.reward,
+        };
+      }),
       tiers: Array.from({ length: SEASON_TIERS }, (_, i) => {
         const r = seasonTierReward(season.number, i + 1);
         return { tier: i + 1, coins: r.coins, cosmetic: r.cosmetic ? text.cosmetic(r.cosmetic) : null, claimed: p.season.claimed.includes(i + 1) };
@@ -209,7 +230,10 @@ export function toPublicProgress(p: ProgressDoc, text: ProgressText) {
     badges: showcaseOf(p),
     streak: p.checkIn.streak,
     bestStreak: p.stats.bestStreak,
-    achievements: p.achievements.map((a) => ({ id: a.id, at: new Date(a.at).getTime() })),
+    achievements: p.achievements.map((a) => ({
+      id: a.id, at: new Date(a.at).getTime(),
+      description: text.badgeCaption(a.id),
+    })),
     trophies: p.trophies.map((t) => ({ label: text.board(t.board, t.label), rank: t.rank })),
   };
 }

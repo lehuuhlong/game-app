@@ -238,7 +238,10 @@
     "wins": "{count, plural, one {봇이나 상대를 한 번 이기기} other {봇이나 상대를 #번 이기기}}",
     "minutes": "{count}분 동안 플레이하기",
     "dailyQuests": "일일 퀘스트 {count}개 완료하기",
-    "checkins": "{count}일 출석 체크하기"
+    "checkins": "{count}일 출석 체크하기",
+    "dailyClaims": "일일 퀘스트 보상 {count}회 받기",
+    "seasonXp": "시즌 XP {count} 획득하기",
+    "weeklyClaims": "주간 퀘스트 보상 {count}회 받기"
   },
   "dailyGoals": {
     "2048": "최고 점수가 이깁니다.",
@@ -557,7 +560,20 @@
         "tettreats-score-3": "잔치의 달인",
         "goattrails-score-1": "정원 탐험가",
         "goattrails-score-2": "힘찬 발걸음",
-        "goattrails-score-3": "완벽한 길"
+        "goattrails-score-3": "완벽한 길",
+        "season-badge-1": "화려한 시작",
+        "season-badge-3": "시즌 완주",
+        "season-badge-4": "봉인의 수호자",
+        "s1-badge-2": "봄맞이 일주일",
+        "s1-badge-5": "설날의 귀빈",
+        "s2-badge-2": "봄의 결투사",
+        "s2-badge-5": "다섯 꽃잎",
+        "s3-badge-2": "긴 여름",
+        "s3-badge-5": "바닷속 보물",
+        "s4-badge-2": "가을 산책",
+        "s4-badge-5": "보름달",
+        "s5-badge-2": "눈 위의 발자국",
+        "s5-badge-5": "스노 글로브"
       },
       "hidden": "계속 플레이하면 알 수 있어요",
       "desc": {
@@ -575,13 +591,6 @@
           "quests": "퀘스트 {target}개 완료",
           "minutes": "총 {target}분 플레이",
           "events": "시즌 이벤트 {target}번 참여"
-        },
-        "secret": {
-          "secret-wordle-ace": "첫 번째 추측에 Wordle 맞히기",
-          "secret-2048-tile": "2048 타일 만들기",
-          "secret-night-owl": "자정부터 새벽 4시 사이에 게임 한 판 끝내기",
-          "secret-second-wind": "이어하기로 판을 계속하기",
-          "secret-collector": "꾸미기 아이템 10개 보유"
         }
       },
       "levels": {
@@ -600,7 +609,8 @@
         "silver": "실버",
         "gold": "골드",
         "secret": "비밀"
-      }
+      },
+      "pass": "시즌 패스 {target}단계 달성"
     },
     "cosmetics": {
       "frame-steel": "강철 테두리",
@@ -770,7 +780,8 @@
       "rank": "{rank}위",
       "weeklyPrize": "주간 토너먼트 상품",
       "finalReward": "최종 순위 보상",
-      "dailyChallenge": "데일리 챌린지"
+      "dailyChallenge": "데일리 챌린지",
+      "secretDiscovered": "숨겨진 퀘스트 발견"
     }
   },
   "toasts": {
@@ -1519,11 +1530,16 @@
         "all": "전체",
         "games": "게임",
         "milestones": "이정표",
-        "secret": "비밀"
+        "secret": "비밀",
+        "season": "시즌"
       },
       "game": "게임",
       "everyGame": "모든 게임",
-      "gotIt": "달성 · {date}"
+      "gotIt": "달성 · {date}",
+      "seasonTitle": "시즌 업적",
+      "seasonNote": "달성 시 보상이 자동 지급되며 획득한 배지는 계속 보관됩니다.",
+      "hintNote": "힌트로 배지를 잠금 해제하면 이름과 조건이 공개됩니다.",
+      "archive": "지난 시즌 배지"
     },
     "board": {
       "empty": "아직 아무도 없어요. 첫 번째가 되어 보세요.",
@@ -1540,7 +1556,26 @@
       "tierPrize": "{tier}단계: 코인 {coins}개",
       "tierPrizeCosmetic": "{tier}단계: 코인 {coins}개 + {cosmetic}",
       "note": "15단계: 시즌 링. 30단계: 시즌 칭호. 시즌 순위 3위 안에 들면 트로피, 1위는 챔피언 칭호.",
-      "board": "시즌 순위표"
+      "board": "시즌 순위표",
+      "quests": "시즌 퀘스트",
+      "secrets": "숨겨진 퀘스트",
+      "secret": "비밀",
+      "found": "{done}/{total} 발견",
+      "deadline": "{time}(베트남 시간) 전까지 보상을 받으세요",
+      "sealed": "숨겨진 조건을 달성하면 편지를 열고 보상을 받을 수 있어요.",
+      "hints": {
+        "journey": "하루가 바뀌기 전에 여러 게임을 둘러보세요.",
+        "stamps": "오늘 도장을 다 모았다면 내일도 도전해 보세요.",
+        "spring": "염소 발자국을 따라 설날 간식을 찾아보세요.",
+        "podium": "오늘의 승리를 이어 가세요.",
+        "encore": "하루가 끝나기 전에 한 판 더.",
+        "key": "이번 주 도장 다섯 개가 열쇠가 될 거예요.",
+        "tiles": "같은 그림을 연결하고 구슬을 한 줄로 놓아 보세요.",
+        "blocks": "벽돌을 깨고 떨어지는 블록을 받아 보세요.",
+        "comet": "별빛 속에서 타자를 치고 과녁을 겨눠 보세요.",
+        "chase": "선인장을 피하고 미로에서 간식을 찾아보세요."
+      },
+      "earnBy": "{time}(베트남 시간) 전까지 잠금 해제"
     },
     "shop": {
       "limited": "한정",
@@ -1975,6 +2010,18 @@
         "lantern": "등불",
         "leaf": "낙엽",
         "flower": "꽃"
+      },
+      "plan": {
+        "title": "퀘스트 달력 · {year}",
+        "note": "베트남 시간(UTC+7) 09:00에 일일, 주간, 시즌 퀘스트가 초기화됩니다. 숨겨진 조건 및 교체 전 개별 보상이 표시됩니다.",
+        "day": "미리 볼 날짜",
+        "reset": "기본 날짜",
+        "export": "{year}년 CSV 다운로드",
+        "group": "퀘스트 그룹",
+        "start": "시작 (UTC+7)",
+        "end": "종료 (UTC+7)",
+        "objective": "조건",
+        "coins": "코인"
       }
     }
   },
@@ -3989,5 +4036,35 @@
     "failed": "점수를 저장하지 못했어요",
     "loading": "준비 중…",
     "gifts": "선물과 상점"
+  },
+  "seasonConditions": {
+    "variety": "게임 내 하루 동안 서로 다른 게임 {count}종 플레이하기",
+    "sweeps": "일일 퀘스트 전체 완료 보너스 {count}회 받기",
+    "pair": "{game} 및 {other} 각 한 판 마치기",
+    "wins": "하루에 봇 또는 다른 플레이어를 상대로 {count}승 거두기",
+    "plays": "하루에 {count}판 마치기",
+    "chests": "주간 상자 {count}개 열기",
+    "secret": {
+      "secret-wordle-ace": "첫 번째 추측에 Wordle 맞히기",
+      "secret-2048-tile": "2048 타일 만들기",
+      "secret-night-owl": "자정부터 새벽 4시 사이에 게임 한 판 끝내기",
+      "secret-second-wind": "이어하기로 판을 계속하기",
+      "secret-collector": "꾸미기 아이템 10개 보유"
+    },
+    "secrets": "시즌 숨겨진 퀘스트 3개의 보상을 모두 받기",
+    "spring": "이번 시즌에 Tet Treats와 Goat Trails를 각각 한 판 마치고 일일 퀘스트 전체 완료 보너스 받기",
+    "hints": {
+      "season-badge-4": "비밀 편지 속 선물을 잊지 마세요.",
+      "s1-badge-5": "설날 게임 두 개와 도장이 가득한 하루.",
+      "s2-badge-5": "봄날 하루에 몇 번 이길 수 있을까요?",
+      "s3-badge-5": "주간 목록 끝에서 보물을 찾아보세요.",
+      "s4-badge-5": "보름달이 뜨기 전에 완벽한 하루를 모아 보세요.",
+      "s5-badge-5": "다음 초기화 전에 다양한 게임을 즐겨 보세요.",
+      "secret-wordle-ace": "첫 단어만으로 충분할지도 몰라요.",
+      "secret-2048-tile": "게임 이름이 나올 때까지 합쳐 보세요.",
+      "secret-night-owl": "도시가 잠든 뒤에도 게임은 계속돼요.",
+      "secret-second-wind": "넘어져도 다시 이어갈 수 있어요.",
+      "secret-collector": "옷장에 컬렉션을 더 채워 보세요."
+    }
   }
 }

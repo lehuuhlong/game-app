@@ -93,7 +93,10 @@ function makeEvent(
   end: number,
   giftFrameDay?: number,
 ): SeasonalEvent {
-  const days = Math.max(1, Math.round((end - start) / DAY));
+  // In 2027 the Tết board takes the first three Valentine dates. Size quests to the
+  // playable window without moving its calendar, gift days or leaderboard deadline.
+  const scoringStart = theme === 'valentine' && year === 2027 ? Math.max(start, TET_END) : start;
+  const days = Math.max(1, Math.round((end - scoringStart) / DAY));
   const featuredGame = theme === 'tet' && year === 2027 ? 'tettreats' : FEATURED_POOL[(year * 7 + Object.keys(THEMES).indexOf(theme) * 3) % FEATURED_POOL.length];
   const featuredTarget = SCORE_TARGETS[featuredGame]?.[1] ?? 1000;
   return {

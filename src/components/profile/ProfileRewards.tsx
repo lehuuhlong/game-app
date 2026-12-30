@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useProgressText } from '@/i18n/progressText';
-import { ACHIEVEMENT_BY_ID } from '@/config/progression/achievements';
+import { badgeTier } from '@/config/progression/achievements';
 import { StarIcon, FlameIcon } from '@/components/progress';
 import { PrizeDoodle } from '@/components/notebook/Prize';
 import { HEADING } from '@/components/wall/ui';
@@ -21,7 +21,7 @@ export interface PublicProgress {
   badges?: string[];
   streak: number;
   bestStreak: number;
-  achievements: { id: string; at: number }[];
+  achievements: { id: string; at: number; description: string }[];
   trophies: { label: string; rank: number }[];
 }
 
@@ -55,7 +55,7 @@ export function ProfileRewards({ data }: { data: PublicProgress | null }) {
   const text = useProgressText();
   if (!data || (!data.achievements.length && !data.trophies.length)) return null;
   const recent = [...data.achievements].sort((a, b) => b.at - a.at).slice(0, 18);
-  const gold = data.achievements.filter((a) => ACHIEVEMENT_BY_ID.get(a.id)?.tier === 'gold').length;
+  const gold = data.achievements.filter((a) => badgeTier(a.id) === 'gold').length;
   return (
     <section aria-labelledby="profile-rewards" className="sheet relative mt-6 rounded-[6px] p-5 sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -84,21 +84,21 @@ export function ProfileRewards({ data }: { data: PublicProgress | null }) {
       )}
       <ul className="mt-5 grid grid-cols-1 gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
         {recent.map((a, i) => {
-          const def = ACHIEVEMENT_BY_ID.get(a.id);
-          if (!def) return null;
+          const tier = badgeTier(a.id);
+          if (!tier) return null;
           return (
             <li key={a.id} className="flex items-center gap-3 border-b border-[color:var(--rule-major)] py-2.5">
               {/* A round sticker in the tier's pencil, stuck on crooked */}
               <span
                 aria-hidden="true"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-paper text-paper shadow-surface-sm"
-                style={{ backgroundColor: TIER[def.tier], outline: `1.5px solid ${TIER[def.tier]}`, rotate: `${i % 2 ? 8 : -8}deg` }}
+                style={{ backgroundColor: TIER[tier], outline: `1.5px solid ${TIER[tier]}`, rotate: `${i % 2 ? 8 : -8}deg` }}
               >
                 <StarIcon size={15} />
               </span>
               <div className="min-w-0">
-                <p className="truncate font-hand text-[15px] font-bold text-accent">{text.achievementName(def.id)}</p>
-                <p className="truncate text-[12.5px] text-foreground-muted">{text.achievementDescription(def.id)}</p>
+                <p className="truncate font-hand text-[15px] font-bold text-accent">{text.achievementName(a.id)}</p>
+                <p className="truncate text-[12.5px] text-foreground-muted">{a.description}</p>
               </div>
             </li>
           );

@@ -6,16 +6,16 @@ import { useAuth, LoginModal } from '@/components/auth';
 import { LostIcon, StatusScreen } from '@/components/shared/StatusScreen';
 import { EventCatalog } from '@/components/admin/EventCatalog';
 import { BTN_SECONDARY } from '@/components/admin/ui';
-import { useVietnamDate } from '@/hooks/useVietnamDate';
+import { useNextRewardChange } from '@/hooks/useVietnamDate';
 import type { EventOverview } from '@/app/api/admin/events/route';
 
 function CatalogRequest() {
   const t = useTranslations('admin');
-  const day = useVietnamDate();
+  const nextChange = useNextRewardChange();
   const [data, setData] = useState<EventOverview | 'denied' | 'error' | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!day) return;
+    if (!nextChange) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -29,7 +29,7 @@ function CatalogRequest() {
     }
     void load();
     return () => controller.abort();
-  }, [attempt, day]);
+  }, [attempt, nextChange]);
 
   if (data === 'denied')
     return (

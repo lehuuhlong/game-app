@@ -4,7 +4,10 @@
  * 30-tier pass and ranks the season leaderboard.
  */
 
-import { vnDateToMs } from '@/lib/vnTime';
+import { RESET_HOUR, vnDateToMs } from '@/lib/vnTime';
+
+// Season boundaries follow the game day, independently of midnight event launches.
+const seasonStart = (year: number, month: number) => vnDateToMs(year, month, 1) + RESET_HOUR * 3_600_000;
 
 export const SEASON_TIERS = 30;
 export const SEASON_XP_PER_TIER = 250;
@@ -25,7 +28,7 @@ export function seasonByNumber(n: number): SeasonInfo {
   const endIdx = startMonthIdx + 3;
   const ey = 2026 + Math.floor(endIdx / 12);
   const em = (endIdx % 12) + 1;
-  return { number: n, id: `s${n}`, name: `Season ${n}`, start: vnDateToMs(sy, sm, 1), end: vnDateToMs(ey, em, 1) };
+  return { number: n, id: `s${n}`, name: `Season ${n}`, start: seasonStart(sy, sm), end: seasonStart(ey, em) };
 }
 
 export function currentSeason(at: number = Date.now()): SeasonInfo {

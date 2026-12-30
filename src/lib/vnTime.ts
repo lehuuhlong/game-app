@@ -4,7 +4,7 @@
  * check-in calendar) uses these keys, on the server and in the UI, so a game day always starts
  * at RESET_HOUR:00 ICT and a game week on Monday at RESET_HOUR:00, whatever the browser's time
  * zone is. Between 00:00 and the reset hour it is still the previous game day.
- * Event and season dates (`vnDateToMs`) stay on the plain calendar (00:00 ICT).
+ * Seasons change at the same reset hour. Event dates use the plain calendar (00:00 ICT).
  */
 
 export const VN_OFFSET_MS = 7 * 60 * 60 * 1000;

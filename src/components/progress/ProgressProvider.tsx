@@ -13,7 +13,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocale } from "next-intl";
 import type { ClientProgress } from "@/lib/progression/serialize";
 import { useAuth } from "@/components/auth";
-import { useVietnamDate } from "@/hooks/useVietnamDate";
+import { useNextRewardChange } from "@/hooks/useVietnamDate";
 import { ToastStack, type Toast } from "./ToastStack";
 
 interface ProgressContextValue {
@@ -39,7 +39,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const userId = user?.id ?? null;
   // Names and lines arrive in the interface language: load again when it changes.
   const locale = useLocale();
-  const date = useVietnamDate();
+  const nextChange = useNextRewardChange();
   // Progress is stored with the account it belongs to, so a sign-out or account switch
   // hides the old data at once without clearing state from an effect.
   const [owned, setOwned] = useState<{ uid: string; data: ClientProgress } | null>(null);
@@ -132,10 +132,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   // Load on sign-in / account switch / language change; clear on sign-out.
   useEffect(() => {
     lastLoad.current = 0;
-    if (!userId || !date) return;
+    if (!userId || !nextChange) return;
     const t = setTimeout(() => void refresh(), 0);
     return () => clearTimeout(t);
-  }, [userId, refresh, locale, date]);
+  }, [userId, refresh, locale, nextChange]);
 
   // Refresh after any finished run, wherever it was posted from.
   useEffect(() => {

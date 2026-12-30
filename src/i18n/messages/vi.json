@@ -238,7 +238,10 @@
     "wins": "{count, plural, one {Thắng một trận trước bot hoặc đối thủ} other {Thắng # trận trước bot hoặc đối thủ}}",
     "minutes": "Chơi trong {count} phút",
     "dailyQuests": "Hoàn thành {count} nhiệm vụ ngày",
-    "checkins": "Điểm danh {count} ngày"
+    "checkins": "Điểm danh {count} ngày",
+    "dailyClaims": "Nhận thưởng {count} nhiệm vụ ngày",
+    "seasonXp": "Tích lũy {count} XP mùa",
+    "weeklyClaims": "Nhận thưởng {count} nhiệm vụ tuần"
   },
   "dailyGoals": {
     "2048": "Điểm cao nhất thắng.",
@@ -557,7 +560,20 @@
         "tettreats-score-3": "Cao thủ đãi tiệc",
         "goattrails-score-1": "Thám hiểm vườn xuân",
         "goattrails-score-2": "Bước chân vững vàng",
-        "goattrails-score-3": "Lối đi hoàn hảo"
+        "goattrails-score-3": "Lối đi hoàn hảo",
+        "season-badge-1": "Khởi đầu rực rỡ",
+        "season-badge-3": "Trọn vẹn mùa giải",
+        "season-badge-4": "Người giữ ấn",
+        "s1-badge-2": "Bảy ngày du xuân",
+        "s1-badge-5": "Khách quý ngày Tết",
+        "s2-badge-2": "Đấu sĩ mùa xuân",
+        "s2-badge-5": "Hoa năm cánh",
+        "s3-badge-2": "Ngày hè dài",
+        "s3-badge-5": "Kho báu đáy biển",
+        "s4-badge-2": "Dạo bước mùa thu",
+        "s4-badge-5": "Trăng tròn",
+        "s5-badge-2": "Dấu chân trên tuyết",
+        "s5-badge-5": "Quả cầu tuyết"
       },
       "hidden": "Cứ chơi tiếp để khám phá",
       "desc": {
@@ -575,13 +591,6 @@
           "quests": "Hoàn thành {target} nhiệm vụ",
           "minutes": "Chơi tổng cộng {target} phút",
           "events": "Tham gia {target} sự kiện theo mùa"
-        },
-        "secret": {
-          "secret-wordle-ace": "Giải Wordle ngay lượt đoán đầu tiên",
-          "secret-2048-tile": "Tạo được ô 2048",
-          "secret-night-owl": "Chơi xong một ván từ nửa đêm đến 4 giờ sáng",
-          "secret-second-wind": "Dùng lượt chơi tiếp để giữ ván",
-          "secret-collector": "Sở hữu 10 món trang trí"
         }
       },
       "levels": {
@@ -600,7 +609,8 @@
         "silver": "Bạc",
         "gold": "Vàng",
         "secret": "Bí mật"
-      }
+      },
+      "pass": "Đạt mốc {target} trên thẻ mùa"
     },
     "cosmetics": {
       "frame-steel": "Viền thép",
@@ -770,7 +780,8 @@
       "rank": "#{rank}",
       "weeklyPrize": "Giải thưởng Giải đấu tuần",
       "finalReward": "Thưởng bảng xếp hạng chung cuộc",
-      "dailyChallenge": "Thử thách hằng ngày"
+      "dailyChallenge": "Thử thách hằng ngày",
+      "secretDiscovered": "Đã khám phá nhiệm vụ ẩn"
     }
   },
   "toasts": {
@@ -1512,18 +1523,23 @@
       "chestReward": "+{xp} XP · +1 lượt giữ chuỗi"
     },
     "achievements": {
-      "title": "Thành tích",
+      "title": "Thành tựu",
       "unlocked": "Đã mở <b>{done}/{total}</b>",
-      "filter": "Lọc thành tích",
+      "filter": "Lọc thành tựu",
       "filters": {
         "all": "Tất cả",
         "games": "Trò chơi",
         "milestones": "Cột mốc",
-        "secret": "Bí mật"
+        "secret": "Bí mật",
+        "season": "Theo mùa"
       },
       "game": "Trò chơi",
       "everyGame": "Mọi trò chơi",
-      "gotIt": "Đã đạt · {date}"
+      "gotIt": "Đã đạt · {date}",
+      "seasonTitle": "Thành tựu mùa",
+      "seasonNote": "Tự nhận quà khi đạt mốc. Huy hiệu đã mở được giữ qua các mùa.",
+      "hintNote": "Mỗi huy hiệu có một gợi ý. Đạt mục tiêu để xem tên và điều kiện.",
+      "archive": "Huy hiệu mùa trước"
     },
     "board": {
       "empty": "Chưa ai có tên trên bảng. Hãy là người đầu tiên.",
@@ -1540,7 +1556,26 @@
       "tierPrize": "Bậc {tier}: {coins} xu",
       "tierPrizeCosmetic": "Bậc {tier}: {coins} xu + {cosmetic}",
       "note": "Bậc 15: khung mùa. Bậc 30: danh hiệu mùa. Top 3 bảng mùa nhận cúp, hạng 1 nhận danh hiệu vô địch.",
-      "board": "Bảng xếp hạng mùa"
+      "board": "Bảng xếp hạng mùa",
+      "quests": "Nhiệm vụ mùa",
+      "secrets": "Nhiệm vụ ẩn",
+      "secret": "Bí mật",
+      "found": "Đã khám phá {done}/{total}",
+      "deadline": "Nhận thưởng trước {time} (giờ Việt Nam)",
+      "sealed": "Đạt điều kiện ẩn để mở thư và nhận quà.",
+      "hints": {
+        "journey": "Trước khi sang ngày mới, thử ghé thêm vài trò nhé.",
+        "stamps": "Hôm nay đủ dấu son rồi, mai lại thử nhé.",
+        "spring": "Theo dấu chân dê, tìm về mâm bánh Tết.",
+        "podium": "Hôm nay đang thắng, thử thêm vài trận nhé.",
+        "encore": "Thêm một ván nữa trước khi sang ngày mới.",
+        "key": "Đủ năm dấu trong tuần, chìa khóa sẽ xoay.",
+        "tiles": "Nối một cặp hình rồi xếp bi thành hàng.",
+        "blocks": "Phá tường gạch rồi đón những khối rơi.",
+        "comet": "Gõ phím giữa trời sao, rồi thử tài ngắm bắn.",
+        "chase": "Né xương rồng rồi tìm món ăn trong mê cung."
+      },
+      "earnBy": "Mở trước {time} (giờ Việt Nam)"
     },
     "shop": {
       "limited": "Giới hạn",
@@ -1592,7 +1627,7 @@
       "sections": "Các mục phần thưởng",
       "tabs": {
         "today": "Hôm nay",
-        "achievements": "Thành tích",
+        "achievements": "Thành tựu",
         "season": "Mùa giải",
         "event": "Sự kiện",
         "shop": "Cửa hàng"
@@ -1975,6 +2010,18 @@
         "lantern": "Đèn lồng",
         "leaf": "Lá rơi",
         "flower": "Hoa"
+      },
+      "plan": {
+        "title": "Lịch nhiệm vụ · {year}",
+        "note": "Giờ Việt Nam (UTC+7). Ngày, tuần và mùa đổi lúc 09:00. Lịch gồm cả nhiệm vụ ẩn và quà từng nhiệm vụ, chưa tính lượt đổi nhiệm vụ của người chơi.",
+        "day": "Ngày xem",
+        "reset": "Ngày mặc định",
+        "export": "Tải CSV năm {year}",
+        "group": "Nhóm nhiệm vụ",
+        "start": "Bắt đầu (UTC+7)",
+        "end": "Kết thúc (UTC+7)",
+        "objective": "Điều kiện",
+        "coins": "Xu"
       }
     }
   },
@@ -3989,5 +4036,35 @@
     "failed": "Chưa lưu được điểm",
     "loading": "Đang chuẩn bị…",
     "gifts": "Quà Tết và cửa hàng"
+  },
+  "seasonConditions": {
+    "variety": "Chơi {count} game khác nhau trong cùng một ngày",
+    "sweeps": "Nhận thưởng trọn bộ nhiệm vụ ngày {count} lần",
+    "pair": "Chơi xong một ván {game} và một ván {other}",
+    "wins": "Thắng {count} trận với bot hoặc người chơi trong cùng một ngày",
+    "plays": "Chơi xong {count} ván trong cùng một ngày",
+    "chests": "Mở {count} rương tuần",
+    "secret": {
+      "secret-wordle-ace": "Giải Wordle ngay lượt đoán đầu tiên",
+      "secret-2048-tile": "Tạo được ô 2048",
+      "secret-night-owl": "Chơi xong một ván từ nửa đêm đến 4 giờ sáng",
+      "secret-second-wind": "Dùng lượt chơi tiếp để giữ ván",
+      "secret-collector": "Sở hữu 10 món trang trí"
+    },
+    "secrets": "Nhận thưởng cả 3 nhiệm vụ ẩn của mùa",
+    "spring": "Chơi xong Tet Treats và Goat Trails, đồng thời nhận thưởng trọn bộ nhiệm vụ ngày trong mùa này",
+    "hints": {
+      "season-badge-4": "Đừng để quên quà trong những lá thư bí mật.",
+      "s1-badge-5": "Hai trò ngày Tết và một trang nhiệm vụ đầy dấu son.",
+      "s2-badge-5": "Một ngày xuân có thể ghi bao nhiêu chiến thắng?",
+      "s3-badge-5": "Kho báu nằm cuối danh sách nhiệm vụ tuần.",
+      "s4-badge-5": "Gom thêm những ngày trọn vẹn trước đêm trăng tròn.",
+      "s5-badge-5": "Thử thật nhiều trò trước lần làm mới tiếp theo.",
+      "secret-wordle-ace": "Có khi chỉ cần một từ đầu tiên.",
+      "secret-2048-tile": "Ghép đến khi tên trò chơi xuất hiện trên bàn.",
+      "secret-night-owl": "Khi phố đã ngủ, vẫn còn một ván chờ bạn.",
+      "secret-second-wind": "Vấp ngã rồi vẫn có thể đi tiếp.",
+      "secret-collector": "Tủ đồ của bạn còn chỗ trống đấy."
+    }
   }
 }
