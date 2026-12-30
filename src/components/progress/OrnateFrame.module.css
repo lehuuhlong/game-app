@@ -116,9 +116,17 @@
 .fin,
 .flutter,
 .nod,
-.glide {
+.glide,
+.gear,
+.gearReverse,
+.wisp {
   transform-box: fill-box;
   transform-origin: center bottom;
+}
+.gear,
+.gearReverse,
+.wisp {
+  transform-origin: center;
 }
 .flutter {
   transform-origin: right center;
@@ -152,6 +160,31 @@
   }
   :global(html:not([data-holiday-fx='off'])) .bubble {
     animation: bubble 4s ease-in-out infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .gear {
+    animation: orbit 18s linear infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .gearReverse {
+    animation: orbitReverse 15s linear infinite;
+  }
+  :global(html:not([data-holiday-fx='off'])) .wisp {
+    animation: wisp 3.8s ease-in-out infinite;
+  }
+}
+@keyframes orbitReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes wisp {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.95);
+    opacity: 0.88;
+  }
+  50% {
+    transform: translateY(-5px) scale(1.06);
+    opacity: 1;
   }
 }
 @keyframes swim {

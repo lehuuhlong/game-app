@@ -35,14 +35,6 @@ function Ornament({ frame }: { frame: FrameDef }) {
           ))}
         </g>
       );
-    case "laurel":
-      return (
-        <g fill={c}>
-          {[-50, -20, 10, 40].map((a) => (
-            <ellipse key={a} cx="0" cy="-4" rx="1.4" ry="2.6" transform={`rotate(${a})`} />
-          ))}
-        </g>
-      );
     default:
       return null;
   }

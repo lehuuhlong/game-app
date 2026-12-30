@@ -673,7 +673,13 @@
       "frame-morpho": "Blue Morpho",
       "frame-rose": "Tea Roses",
       "frame-luna": "Starry Crescent",
-      "frame-shell": "Ocean Pearl"
+      "frame-shell": "Ocean Pearl",
+      "frame-kitsune": "Spirit Kitsune",
+      "frame-celestial": "Astral Orrery",
+      "frame-stainedglass": "Rose Window",
+      "frame-mushroom": "Firefly Grove",
+      "frame-clockwork": "Chrono Gear",
+      "frame-origami": "Prism Origami"
     },
     "season": "Season {n}",
     "chips": {
@@ -3997,7 +4003,7 @@
     "mythic": "Mythic",
     "weekly": "Win the weekly tournament starting {date}",
     "guide": "Frame tiers",
-    "commonHint": "Buy for 150–400 coins.",
+    "commonHint": "Buy for 150–600 coins.",
     "rareHint": "Spend 800–1,600 coins or reach a check-in milestone.",
     "epicHint": "Event shop or season pass.",
     "legendaryHint": "Claim on the designated event day.",

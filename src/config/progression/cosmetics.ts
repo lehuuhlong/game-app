@@ -3,7 +3,7 @@
  * Frame ornaments share one renderer across the catalog, profile and game boards.
  */
 
-export type FrameOrnament = 'koi' | 'lotus' | 'lion' | 'dragon' | 'swallow' | 'peach' | 'stag' | 'peacock' | 'morpho' | 'rose' | 'luna' | 'shell' | 'fan' | 'knot' | 'jade' | 'crane' | 'peony' | 'azure' | 'phoenix' | 'imperial' | 'none' | 'goat' | 'snow' | 'holly' | 'spark' | 'blossom' | 'envelope' | 'heart' | 'star' | 'lantern' | 'moon' | 'leaf' | 'flower' | 'sun' | 'laurel';
+export type FrameOrnament = 'bronze' | 'silver' | 'kitsune' | 'celestial' | 'stainedglass' | 'mushroom' | 'clockwork' | 'origami' | 'sakura' | 'solstice' | 'maple' | 'koi' | 'lotus' | 'lion' | 'dragon' | 'swallow' | 'peach' | 'stag' | 'peacock' | 'morpho' | 'rose' | 'luna' | 'shell' | 'fan' | 'knot' | 'jade' | 'crane' | 'peony' | 'azure' | 'phoenix' | 'imperial' | 'none' | 'goat' | 'snow' | 'holly' | 'spark' | 'blossom' | 'envelope' | 'heart' | 'star' | 'lantern' | 'moon' | 'leaf' | 'flower' | 'sun' | 'laurel';
 export type CosmeticSource = 'shop' | 'event' | 'season' | 'milestone' | 'trophy' | 'default';
 
 export interface FrameDef {
@@ -38,13 +38,19 @@ export const COSMETICS: CosmeticDef[] = [
   // Permanent shop
   frame({ id: 'frame-steel', name: 'Steel Ring', ring: '#7d8fb0', accent: '#a9b8d4', pattern: 'solid', ornament: 'none', source: 'shop', price: 150 }),
   frame({ id: 'frame-orbit', name: 'Orbit Ring', ring: '#5070b8', accent: '#93a9de', pattern: 'dashed', ornament: 'none', source: 'shop', price: 250 }),
-  frame({ id: 'frame-bronze', name: 'Bronze Ring', ring: '#a8774f', accent: '#c99a72', pattern: 'double', ornament: 'none', source: 'shop', price: 400 }),
-  frame({ id: 'frame-silver', name: 'Silver Ring', ring: '#aab4c3', accent: '#d5dbe4', pattern: 'double', ornament: 'none', source: 'shop', price: 800 }),
-  frame({ id: 'frame-gold', name: 'Gold Ring', ring: '#c9a44c', accent: '#e3c77f', pattern: 'double', ornament: 'laurel', source: 'shop', price: 1600 }),
+  frame({ id: 'frame-bronze', name: 'Bronze Ring', ring: '#a8774f', accent: '#c99a72', pattern: 'double', ornament: 'bronze', source: 'shop', price: 600 }),
+  frame({ id: 'frame-silver', name: 'Silver Ring', ring: '#aab4c3', accent: '#d5dbe4', pattern: 'double', ornament: 'silver', source: 'shop', price: 1000 }),
+  frame({ id: 'frame-gold', name: 'Gold Ring', ring: '#c9a44c', accent: '#e3c77f', pattern: 'double', ornament: 'laurel', source: 'shop', price: 1500 }),
   frame({ id: 'frame-morpho', name: 'Blue Morpho', ring: '#28205e', accent: '#849aff', pattern: 'double', ornament: 'morpho', source: 'shop', price: 1200 }),
   frame({ id: 'frame-rose', name: 'Tea Roses', ring: '#835232', accent: '#ffdca3', pattern: 'double', ornament: 'rose', source: 'shop', price: 800 }),
   frame({ id: 'frame-luna', name: 'Starry Crescent', ring: '#332864', accent: '#a69afc', pattern: 'double', ornament: 'luna', source: 'shop', price: 1000 }),
   frame({ id: 'frame-shell', name: 'Ocean Pearl', ring: '#196783', accent: '#7df3df', pattern: 'double', ornament: 'shell', source: 'shop', price: 1400 }),
+  frame({ id: 'frame-kitsune', name: 'Spirit Kitsune', ring: '#591c34', accent: '#ffb266', pattern: 'double', ornament: 'kitsune', source: 'shop', price: 1500 }),
+  frame({ id: 'frame-celestial', name: 'Astral Orrery', ring: '#1a274f', accent: '#e8c468', pattern: 'double', ornament: 'celestial', source: 'shop', price: 1400 }),
+  frame({ id: 'frame-stainedglass', name: 'Rose Window', ring: '#2a2240', accent: '#f0b84e', pattern: 'double', ornament: 'stainedglass', source: 'shop', price: 1600 }),
+  frame({ id: 'frame-mushroom', name: 'Firefly Grove', ring: '#244232', accent: '#a6e676', pattern: 'double', ornament: 'mushroom', source: 'shop', price: 1100 }),
+  frame({ id: 'frame-clockwork', name: 'Chrono Gear', ring: '#5c351e', accent: '#dfa94a', pattern: 'double', ornament: 'clockwork', source: 'shop', price: 1300 }),
+  frame({ id: 'frame-origami', name: 'Prism Origami', ring: '#30365e', accent: '#ffd27d', pattern: 'double', ornament: 'origami', source: 'shop', price: 900 }),
   title({ id: 'title-enthusiast', name: 'Arcade Enthusiast', source: 'shop', price: 200 }),
   title({ id: 'title-strategist', name: 'Strategist', source: 'shop', price: 350 }),
   title({ id: 'title-speedrunner', name: 'Speedrunner', source: 'shop', price: 350 }),
@@ -110,6 +116,13 @@ export const COSMETICS: CosmeticDef[] = [
 
 const BY_ID = new Map(COSMETICS.map((c) => [c.id, c]));
 
+const SEASON_FRAME_STYLES: ReadonlyArray<{ ring: string; accent: string; ornament: FrameOrnament }> = [
+  { ring: '#6d7fb8', accent: '#b7c4e8', ornament: 'spark' },
+  { ring: '#7a344c', accent: '#ffc4d4', ornament: 'sakura' },
+  { ring: '#14667a', accent: '#ffe06b', ornament: 'solstice' },
+  { ring: '#6e2220', accent: '#f2b64c', ornament: 'maple' },
+];
+
 /** Season pass cosmetics are generated per season: `s<n>-frame`, `s<n>-title`. */
 export function getCosmetic(id: string | null | undefined): CosmeticDef | null {
   if (!id) return null;
@@ -119,7 +132,9 @@ export function getCosmetic(id: string | null | undefined): CosmeticDef | null {
   if (!m) return null;
   const n = Number(m[1]);
   if (m[2] === 'frame') {
-    return { id, kind: 'frame', name: `Season ${n} Ring`, ring: '#6d7fb8', accent: '#b7c4e8', pattern: 'double', ornament: 'spark', source: 'season' };
+    const len = SEASON_FRAME_STYLES.length;
+    const style = SEASON_FRAME_STYLES[((n - 1) % len + len) % len];
+    return { id, kind: 'frame', name: `Season ${n} Ring`, pattern: 'double', source: 'season', ...style };
   }
   if (m[2] === 'champion') return { id, kind: 'title', name: `Season ${n} Champion`, source: 'trophy' };
   return { id, kind: 'title', name: `Season ${n} Veteran`, source: 'season' };

@@ -1,6 +1,9 @@
 import type { FrameDef } from '@/config/progression/cosmetics';
+import { creativeIllustrations } from './CreativeFrames';
 import { illustrations } from './FrameIllustrations';
 import styles from './OrnateFrame.module.css';
+
+const allIllustrations = { ...illustrations, ...creativeIllustrations };
 
 const amber = ['#8c460e', '#e49217', '#ffd558', '#fff6be'];
 const jade = ['#123657', '#197f99', '#40e4df', '#ccfffb'];
@@ -10,11 +13,12 @@ const ice = ['#2f357d', '#5465d2', '#83ddff', '#f1fdff'];
 
 export function ornate(frame: FrameDef) {
   return (
-    !!illustrations[frame.ornament] ||
+    !!allIllustrations[frame.ornament] ||
     frame.source === 'trophy' ||
+    frame.source === 'season' ||
     frame.theme === 'tet' ||
     frame.theme === 'christmas' ||
-    ['frame-heart', 'frame-flower', 'frame-firework', 's1-frame'].includes(frame.id)
+    ['frame-heart', 'frame-flower', 'frame-firework'].includes(frame.id)
   );
 }
 
@@ -411,7 +415,7 @@ function Holly() {
 function Winter({ id, compact }: { id: string; compact: boolean }) {
   const holly = id === 'frame-holly';
   const fireworks = id === 'frame-firework';
-  const polar = id === 's1-frame';
+  const polar = /^s\d{1,3}-frame$/.test(id);
   return (
     <>
       {polar ? (
@@ -612,7 +616,7 @@ function Champion({ kind, compact }: { kind: FrameDef['ornament']; compact: bool
 
 function Artwork({ frame, compact }: { frame: FrameDef; compact: boolean }) {
   const kind = frame.ornament;
-  const Illustration = illustrations[kind];
+  const Illustration = allIllustrations[kind];
   if (Illustration) return <Illustration frame={frame} compact={compact} />;
   if (frame.source === 'trophy') return <Champion kind={kind} compact={compact} />;
   switch (kind) {

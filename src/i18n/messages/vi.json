@@ -673,7 +673,13 @@
       "frame-morpho": "Lam điệp",
       "frame-rose": "Hồng trà",
       "frame-luna": "Trăng sao",
-      "frame-shell": "Ngọc đại dương"
+      "frame-shell": "Ngọc đại dương",
+      "frame-kitsune": "Hồ ly linh hỏa",
+      "frame-celestial": "Tinh bàn thiên văn",
+      "frame-stainedglass": "Kính màu hoàng gia",
+      "frame-mushroom": "Nấm tiên đom đóm",
+      "frame-clockwork": "Đồng hồ cơ khí",
+      "frame-origami": "Hạc giấy ngũ sắc"
     },
     "season": "Mùa {n}",
     "chips": {
@@ -3997,7 +4003,7 @@
     "mythic": "Thần thoại",
     "weekly": "Hạng 1 giải tuần bắt đầu {date}",
     "guide": "Phân hạng khung",
-    "commonHint": "Mua với 150–400 xu.",
+    "commonHint": "Mua với 150–600 xu.",
     "rareHint": "Tích đủ 800–1.600 xu hoặc đạt mốc điểm danh.",
     "epicHint": "Mua trong sự kiện hoặc mở bằng vé mùa.",
     "legendaryHint": "Mở quà đúng ngày đặc biệt của sự kiện.",

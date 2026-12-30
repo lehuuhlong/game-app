@@ -673,7 +673,13 @@
       "frame-morpho": "蓝闪蝶",
       "frame-rose": "茶香月季",
       "frame-luna": "星月",
-      "frame-shell": "海洋之珠"
+      "frame-shell": "海洋之珠",
+      "frame-kitsune": "灵狐灯火",
+      "frame-celestial": "星盘浑天",
+      "frame-stainedglass": "彩绘玫瑰窗",
+      "frame-mushroom": "萤火菌林",
+      "frame-clockwork": "发条齿轮",
+      "frame-origami": "七彩纸鹤"
     },
     "season": "第 {n} 赛季",
     "chips": {
@@ -3997,7 +4003,7 @@
     "mythic": "神话",
     "weekly": "赢得{date}开始的周赛冠军",
     "guide": "边框等级",
-    "commonHint": "花费150–400金币。",
+    "commonHint": "花费150–600金币。",
     "rareHint": "花费800–1,600金币或达到签到里程碑。",
     "epicHint": "活动商店或赛季通行证。",
     "legendaryHint": "在活动指定日期领取。",

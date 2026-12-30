@@ -673,7 +673,13 @@
       "frame-morpho": "青い蝶",
       "frame-rose": "ティーローズ",
       "frame-luna": "星と三日月",
-      "frame-shell": "海の真珠"
+      "frame-shell": "海の真珠",
+      "frame-kitsune": "霊狐の灯",
+      "frame-celestial": "天球儀",
+      "frame-stainedglass": "ステンドグラス",
+      "frame-mushroom": "蛍の森",
+      "frame-clockwork": "歯車時計",
+      "frame-origami": "彩り折り鶴"
     },
     "season": "シーズン {n}",
     "chips": {
@@ -3997,7 +4003,7 @@
     "mythic": "ミシック",
     "weekly": "{date}開始の週間大会で優勝",
     "guide": "フレームのランク",
-    "commonHint": "150〜400コインで購入。",
+    "commonHint": "150〜600コインで購入。",
     "rareHint": "800〜1,600コインで購入、または出席目標を達成。",
     "epicHint": "イベントショップまたはシーズンパス。",
     "legendaryHint": "イベントの指定日に受け取る。",

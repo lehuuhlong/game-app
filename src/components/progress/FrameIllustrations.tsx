@@ -3,13 +3,13 @@ import type { FrameDef, FrameOrnament } from '@/config/progression/cosmetics';
 import fx from './OrnateFrame.module.css';
 
 type Props = { frame: FrameDef; compact: boolean };
-const gold = '#ffcf62';
-const edge = '#92532a';
-const pearl = '#fff9d9';
+export const gold = '#ffcf62';
+export const edge = '#92532a';
+export const pearl = '#fff9d9';
 
 // Local artwork uses the portrait centre as its origin. Keep the inner
 // opening clear, including while a pendant swings or a wing folds.
-function Rim({ frame, fine = false }: { frame: FrameDef; fine?: boolean }) {
+export function Rim({ frame, fine = false }: { frame: FrameDef; fine?: boolean }) {
   return (
     <>
       <circle r="80" fill="none" stroke={frame.ring} strokeWidth={fine ? 5 : 10} />
@@ -34,7 +34,7 @@ function Rim({ frame, fine = false }: { frame: FrameDef; fine?: boolean }) {
   );
 }
 
-function Pair({ children }: { children: ReactNode }) {
+export function Pair({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
@@ -43,7 +43,7 @@ function Pair({ children }: { children: ReactNode }) {
   );
 }
 
-function Bead({ x = 0, y = 0, r = 6, tint = '#99dadd' }: { x?: number; y?: number; r?: number; tint?: string }) {
+export function Bead({ x = 0, y = 0, r = 6, tint = '#99dadd' }: { x?: number; y?: number; r?: number; tint?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${r / 6})`}>
       <circle r="6" fill={tint} stroke={edge} strokeWidth=".9" />
@@ -53,7 +53,7 @@ function Bead({ x = 0, y = 0, r = 6, tint = '#99dadd' }: { x?: number; y?: numbe
   );
 }
 
-function Star({ x = 0, y = 0, s = 1 }: { x?: number; y?: number; s?: number }) {
+export function Star({ x = 0, y = 0, s = 1 }: { x?: number; y?: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path
